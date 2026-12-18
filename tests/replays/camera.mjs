@@ -1,5 +1,4 @@
 import { font } from '../adapters/node-font.mjs';
-import { streetById } from '../../dist/streets/engine/index.js';
 import { setScrollGate } from '../adapters/engine-views.mjs';
 import assert from 'node:assert/strict';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
@@ -73,14 +72,14 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
 
       if (name === 'frame.before' && !started && camera.stepUnits === 8) {
         played.origin = camera.worldColumn;
-        played.layout = streetById(current.streets, level).panorama.name;
+        played.layout = current.streets[level - 1].panorama.name;
 
         if (check) {
           assert.equal(played.origin, expected.origin, `${label} checkpoint origin`);
           assert.equal(played.layout, expected.layout, `${label} layout`);
         }
 
-        assert.equal(current.session.active.streetId, level);
+        assert.equal(current.session.active.streetIndex, level - 1);
         assert.equal(current.session.active.checkpoint, checkpoint);
         started = true;
       }

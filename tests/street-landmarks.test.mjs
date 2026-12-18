@@ -125,12 +125,12 @@ test('every restart point and end gate resolves to its recorded world column', (
     assert.deepEqual(
       street.checkpoints.map(({ at }) => street.columnAt(at ?? 0)),
       RECORDED_RESTART_COLUMNS[index % 5],
-      `street ${street.id}`,
+      `street ${index + 1}`,
     );
     assert.equal(
       street.columnAt(last.gate ?? 100),
       RECORDED_END_GATES[index % 5],
-      `gate ${street.id}`,
+      `gate ${index + 1}`,
     );
   }
 });

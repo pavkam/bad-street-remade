@@ -4,8 +4,6 @@ import { Impact } from '../dist/units/impact.js';
 import { FAMILIES } from '../dist/units/families.js';
 import { game as createGame } from '../dist/game/game.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
-import { tenthStreet } from '../dist/streets/street-ten.js';
-import { Street } from '../dist/streets/engine/index.js';
 import { lurkerStreet } from '../dist/examples/lurker/street.js';
 import {
   lurker,
@@ -19,26 +17,21 @@ import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.
 import { statesOf } from './adapters/street-units.mjs';
 
 const families = [...FAMILIES, lurkers];
-const streets = [
-  ...TEN_STREETS.map((original) =>
-    original === tenthStreet ? new Street({ ...tenthStreet, nextId: 11 }) : original,
-  ),
-  lurkerStreet(lurker, 11, 1),
-];
+const streets = [...TEN_STREETS, lurkerStreet(lurker)];
 
 test('progression: street 10 leads to 11, which leads to 1', () => {
   const game = createGame({ randomInteger: () => 0, streets, families });
 
-  game.session.active.streetId = 10;
+  game.session.active.streetIndex = 9;
   game.stagePlay.enterNextStreet();
-  assert.equal(game.session.active.streetId, 11);
+  assert.equal(game.session.active.streetIndex, 10);
   game.stagePlay.enterNextStreet();
-  assert.equal(game.session.active.streetId, 1);
+  assert.equal(game.session.active.streetIndex, 0);
 });
 
 for (const checkpoint of [0, 1]) {
   test(`street 11 at restart point ${checkpoint} spawns its lurkers (component level)`, () => {
-    const play = startStreet({ streets, families, streetId: 11, checkpoint });
+    const play = startStreet({ streets, families, streetIndex: 10, checkpoint });
     const entered = play.until(() => play.present(LURKER_KIND), 900);
 
     assert.notEqual(entered, null, 'a lurker came on');

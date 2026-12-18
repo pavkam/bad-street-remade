@@ -23,29 +23,35 @@ const names = [
   'ten',
 ];
 
-for (const definition of TEN_STREETS.filter((d) => !selected || d.id === selected)) {
+for (const [index, definition] of TEN_STREETS.entries()) {
+  const number = index + 1;
+
+  if (selected && number !== selected) {
+    continue;
+  }
+
   const entries = definition.checkpoints;
 
-  test(`Street ${definition.id}: authored activation and restart entries`, () => {
+  test(`Street ${number}: authored activation and restart entries`, () => {
     for (const checkpoint of entries.keys()) {
       const game = createGame();
 
-      game.session.active.streetId = definition.id;
+      game.session.active.streetIndex = index;
       game.session.active.checkpoint = checkpoint;
       game.stage.startActiveStreet();
       assert.equal(activeEncounter(game.stage).street, definition);
       assert.equal(activeEncounter(game.stage).firstCheckpoint, checkpoint);
     }
 
-    const source = readFileSync(`src/streets/street-${names[definition.id]}.ts`, 'utf8');
+    const source = readFileSync(`src/streets/street-${names[number]}.ts`, 'utf8');
 
     assert.doesNotMatch(source, /STAGE_STEPS|STAGE_SCRIPTS|stageStep\d|stage-scripts/);
   });
 
   for (const checkpoint of entries.keys()) {
     for (const scenario of ['ordinary', 'backpressure', 'allocation-results']) {
-      test(`Street ${definition.id} checkpoint ${checkpoint}: complete schedule under ${scenario}`, () => {
-        const current = scheduleFixture(definition.id, checkpoint, scenario);
+      test(`Street ${number} checkpoint ${checkpoint}: complete schedule under ${scenario}`, () => {
+        const current = scheduleFixture(number, checkpoint, scenario);
 
         for (let tick = 0; tick < 960 && !current.game.stage.encounter.finished; tick++) {
           current.advance(tick);
@@ -68,9 +74,9 @@ test('native stage progression preserves the shipped variant order and rejects i
   const game = createGame();
 
   while (order.length < 11) {
-    game.session.active.streetId = order.at(-1);
+    game.session.active.streetIndex = order.at(-1) - 1;
     game.stagePlay.enterNextStreet();
-    order.push(game.session.active.streetId);
+    order.push(game.session.active.streetIndex + 1);
   }
 
   assert.deepEqual(order, [1, 2, 3, 4, 5, 6, 7, 9, 8, 10, 6]);
@@ -83,7 +89,7 @@ test('native stage progression preserves the shipped variant order and rejects i
     [3, 3],
     [10, 3],
   ]) {
-    game.session.active.streetId = variant;
+    game.session.active.streetIndex = variant - 1;
     game.session.active.checkpoint = checkpoint;
     assert.throws(() => game.stage.startActiveStreet(), /Unsupported stage/);
   }
@@ -95,7 +101,7 @@ test('native stage progression preserves the shipped variant order and rejects i
 test('a game given its own copy of the families still selects the authored schedule', () => {
   const custom = createGame({ families: [...FAMILIES] });
 
-  custom.session.active.streetId = 1;
+  custom.session.active.streetIndex = 0;
   custom.stage.startActiveStreet();
   assert.equal(activeEncounter(custom.stage).street, firstStreet);
 });

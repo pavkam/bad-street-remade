@@ -8,13 +8,13 @@ test('game methods keep their own session, input and stop state when passed to a
   const first = game(testHost());
   const second = game(testHost());
   const { newGame, startSession, pollKey, stop } = first;
-  const session = newGame(2, 3);
+  const session = newGame(2, 2);
 
   assert.equal(Object.getPrototypeOf(first), Object.prototype);
   startSession(session);
   first.keyboard.press('KeyX', 'x');
   assert.equal(first.session, session);
-  assert.equal(first.street.id, 3);
+  assert.equal(first.street, first.streets[2]);
   assert.equal(second.session.isDemo, true);
   assert.equal(second.pollKey(), undefined);
   assert.equal(pollKey(), 'X');
@@ -23,12 +23,12 @@ test('game methods keep their own session, input and stop state when passed to a
   assert.equal(second.isStopped(), false);
 });
 
-test('the game rejects malformed options and ambiguous street ids at construction', () => {
+test('the game rejects malformed options and malformed streets at construction', () => {
   assert.throws(() => game(null), /options must/);
   assert.throws(() => game({ streets: {} }), /streets must/);
   assert.throws(() => game({ streets: [] }), /at least one street/);
-  assert.throws(() => game({ streets: [{ id: 0 }] }), /street\.id must/);
-  assert.throws(() => game({ streets: [{ id: 3 }, { id: 3 }] }), /Duplicate street id 3/);
+  assert.throws(() => game({ streets: [{}] }), /street must implement restartAt/);
+  assert.throws(() => game({ nextStreetIndex: 1 }), /nextStreetIndex must/);
   assert.throws(() => game({ families: [null] }), /family must/);
   assert.throws(() => game({ artwork: { sprites: {}, hud: new Map() } }), /get\(\)/);
   assert.throws(
@@ -82,8 +82,8 @@ test('bad player counts, streets and session handoffs leave the current session 
     assert.throws(() => newGame(count), RangeError);
   }
 
-  assert.throws(() => newGame(1, 0), /streetId must/);
-  assert.throws(() => newGame(1, 99), /Unknown street 99/);
+  assert.throws(() => newGame(1, -1), /streetIndex must/);
+  assert.throws(() => newGame(1, 99), /streetIndex must/);
   assert.throws(() => startSession(null), /session must/);
   const invalid = newGame(1);
 

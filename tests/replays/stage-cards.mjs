@@ -35,7 +35,7 @@ function cardCase(spec) {
       ordinalOfTurn(session.turn),
       playerCountOf(session),
       ...displayedDigitsOf(session.active),
-      session.active.streetId,
+      session.active.streetIndex + 1,
     ],
     recorder: () => frameRecorder({ holds: 3 }),
     result: (recorder) => compactRecord(recorder.finish()),

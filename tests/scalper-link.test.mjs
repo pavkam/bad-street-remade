@@ -51,7 +51,7 @@ function world({ bombFirst = false, near = false } = {}) {
 
   useMode(game, 1);
   game.session.turn = 'first';
-  game.session.active.streetId = 1;
+  game.session.active.streetIndex = 0;
   emptyStreet(game);
   const player = bringIn(game, 'player');
   const early = bombFirst ? bringIn(game, 'bomb') : undefined;

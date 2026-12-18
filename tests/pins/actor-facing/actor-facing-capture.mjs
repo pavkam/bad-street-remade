@@ -29,7 +29,7 @@ export function captureActorFacing() {
 
   useMode(game, 1);
   game.session.turn = 'first';
-  game.session.active.streetId = 1;
+  game.session.active.streetIndex = 0;
   emptyStreet(game);
   bringIn(game, 'player');
   const actor = bringIn(game, 'mafioso-from-right');

@@ -1,6 +1,7 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
 import { STEP_MS } from '../../dist/timing.js';
 import { StagePlay } from '../../dist/game/stage-play.js';
+import { nextShippedStreetIndex } from '../../dist/streets/shipped-streets.js';
 import { opposing } from '../../dist/game/player-orders.js';
 import { buttonsOf, holdButtons, maskOf } from './buttons.mjs';
 import { packedFromPoints } from './bcd-score.mjs';
@@ -51,19 +52,19 @@ export function stageNumberOf(player) {
 }
 
 export function recordedStageNumberOf(player) {
-  return player.stage === 'not-started' && player.streetId > 0
+  return player.stage === 'not-started' && player.streetIndex >= 0
     ? player.stageNumber - 1
     : player.stageNumber;
 }
 
 export function recordedStreetOf(player) {
-  return player.stage === 'not-started' && player.streetId > 0
-    ? player.streetId - 1
-    : player.streetId;
+  return player.stage === 'not-started' && player.streetIndex >= 0
+    ? player.streetIndex
+    : player.streetIndex + 1;
 }
 
 // Recorded entry states hold the displayed ASCII digits.
-// Recorded entry states and fixtures name the street `variant` (and `level`); the player calls it streetId.
+// Recorded entry states and fixtures name the street `variant` (and `level`); the game uses a zero-based list position.
 // Every name in an entry is either translated here or a field of the player: any other name throws, so
 // a field renamed in the game can never be dropped silently (the tapes hand over `completionCountdown`,
 // `variant`, `difficulty`, `stageTens`, `stageOnes` and `progress`).
@@ -104,7 +105,7 @@ export function assignPlayerState(
   }
 
   if (variant !== undefined) {
-    player.streetId = variant;
+    player.streetIndex = variant - 1;
   }
 
   if (progress !== undefined) {
@@ -165,7 +166,7 @@ export function stageOutcomeOf(components, services) {
     }),
   );
 
-  return new StagePlay(game).outcomeAfterCheck().then((outcome) => {
+  return new StagePlay(game, nextShippedStreetIndex).outcomeAfterCheck().then((outcome) => {
     if (outcome !== 'to-menu') {
       return outcome;
     }
@@ -189,9 +190,9 @@ export function startGame(game, count) {
 }
 
 /** Puts both players before their first stage of this street, which is also their stage number. */
-export function startOnStreet(session, streetId) {
+export function startOnStreet(session, number) {
   for (const player of session.players) {
-    Object.assign(player, { streetId, stageNumber: streetId, stage: 'not-started' });
+    Object.assign(player, { streetIndex: number - 1, stageNumber: number, stage: 'not-started' });
   }
 }
 
@@ -252,11 +253,11 @@ const passedRecords = new WeakMap();
 function trackProgress(session) {
   const { moveOnTo, passTurn } = session;
 
-  session.moveOnTo = (streetId) => {
+  session.moveOnTo = (streetIndex) => {
     const player = session.active;
     const digit = player.stageNumber % 10;
 
-    moveOnTo(streetId);
+    moveOnTo(streetIndex);
     passedRecords.set(player, true);
     passedDigits.set(player, digit);
   };
@@ -332,7 +333,7 @@ export function recordedSessionOf({ session, lobby }) {
     // The menu set the stage number to the street it offers, which the demo kept.
     stageNumber: recordedStageNumberOf(
       menu?.open
-        ? { stage: 'not-started', streetId: menu.street, stageNumber: menu.street }
+        ? { stage: 'not-started', streetIndex: menu.street - 1, stageNumber: menu.street }
         : { ...session.active, ...(session.isDemo && menu && { stageNumber: menu.street }) },
     ),
     lives,

@@ -1,6 +1,6 @@
 /**
  * A file exports at most one class, and is named after it, so that what a component is made of shows
- * in its file names (`encounter-state.ts` holds `EncounterState`). Classes a file keeps to itself
+ * in its file names (`stage-director.ts` holds `StageDirector`). Classes a file keeps to itself
  * do not count. A component's interfaces stand together in the `index.ts` of its folder.
  */
 export default {

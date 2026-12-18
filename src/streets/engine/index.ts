@@ -1,3 +1,10 @@
+import {
+  validateArray,
+  validateBoolean,
+  validateInteger,
+  validateNumber,
+  validateObject,
+} from '../../utils.js';
 import { StreetColumnUnits, StreetHeight } from '../../geometry.js';
 import type { Image } from '../../rendering/index.js';
 import { SpawnBehavior } from '../../units/action.js';
@@ -13,9 +20,13 @@ export type ScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';
  * he faces. Down throws on every street, and a direction a street leaves out has no attack: he stands.
  */
 export interface StreetAttacks {
+  /** Attack with up held. */
   readonly up: ActionClass;
+  /** Attack in the direction the player faces. */
   readonly forward: ActionClass;
+  /** Attack behind the player. Omit to stand still on this input. */
   readonly back?: ActionClass;
+  /** Attack with up and forward held together. */
   readonly upForward?: ActionClass;
 }
 
@@ -35,19 +46,21 @@ export interface Checkpoint<Mark extends string = string> {
   readonly timePenaltySeconds?: number;
   /** Where the end gate holds the picture when it is not the street's end, as a percent of its length. */
   readonly gate?: number;
+  /** Run this stretch until the next checkpoint or the end of the street. */
   readonly play: (scene: EncounterScene<Mark>) => StreetSequence<boolean>;
 }
 
 /** A named place along a street, as a percent of its length; scripts name it by its id. */
 export interface StreetMark<Mark extends string = string> {
+  /** Name used by the checkpoint scripts. */
   readonly id: Mark;
+  /** Distance from the start as a percentage of the panorama width. */
   readonly percent: number;
 }
 
 /** A street as its author states it: the fields of `Street`. */
 export interface StreetSpec<Mark extends string = string> {
-  readonly id: number;
-  readonly nextId: number;
+  /** Whole seconds on the clock at the opening, from 1 to 999. */
   readonly timeLimitSeconds: number;
   /** How close the player must be, before the margin, for an enemy of this street to act on it, in world units. */
   readonly enemyReach: number;
@@ -72,7 +85,10 @@ export interface StreetSpec<Mark extends string = string> {
    * the player's, and can come from the street before): the stage then opens as the opening does,
    * with this penalty. A street without it refuses such an entry.
    */
-  readonly unlistedRestartPoint?: { readonly timePenaltySeconds: number };
+  readonly unlistedRestartPoint?: {
+    /** Penalty for replaying the opening from a carried checkpoint. */
+    readonly timePenaltySeconds: number;
+  };
 }
 
 /** A street's script: what a wave reply (`Reply`) may answer, and what the step gives back (`Result`). */
@@ -84,8 +100,11 @@ export type StreetSequence<Reply = void, Result = void> = Generator<
 
 /** An enemy a script spawned, which it can wait for: `defeated` waits until no enemy of its kind is left. */
 export interface Spawned {
+  /** The family whose entrance was requested. */
   readonly cast: EnemyCast;
+  /** Script label used in diagnostics and artwork checks. */
   readonly label: string;
+  /** Entrance edge for a family that can arrive from either side. */
   readonly from?: EntrySide;
 }
 
@@ -94,18 +113,25 @@ export interface Spawned {
  * The host owns the live units, camera and the player who earns each checkpoint.
  */
 export interface EncounterHost {
+  /** Available spawn presets keyed by their registered names. */
   readonly spawns: Readonly<Record<string, UnitSpawn>>;
+  /** Try to admit a unit and report whether it entered, was dropped or must wait. */
   enter(spawn: UnitSpawn, behavior?: SpawnBehavior): SpawnResult;
+  /** Whether any active enemy uses this exact spawn preset. */
   hasAnyOf(spawn: UnitSpawn): boolean;
+  /** Tell the matching enemies to leave, or all enemies if no preset is given. */
   triggerEnemyTimeouts(spawn?: UnitSpawn): void;
+  /** Whether the camera has advanced beyond this world column. */
   hasPassedColumn(column: number): boolean;
+  /** Save the next restart point for the active player. */
   reachCheckpoint(index: number): void;
 }
 
 /** What a street's script may do: spawn, wait for places and enemies, repeat waves and hold a fight. */
 export interface EncounterScene<Mark extends string = string> {
+  /** The definition being played, shared across restarts. */
   readonly street: Street;
-  /** Spawns `cast` (see `Encounter.spawn`); `yield*` gives back the enemy, for `defeated`. */
+  /** Yield the entrance request and return a handle for `defeated`. */
   spawn(cast: EnemyCast, label: string, options?: SpawnOptions): StreetSequence<boolean, Spawned>;
   /** Waits until no enemy of the spawned one's kind (and side) is left. */
   defeated(spawned: Spawned): StreetSignal;
@@ -117,20 +143,28 @@ export interface EncounterScene<Mark extends string = string> {
     label: string,
     body: (focus: EncounterScene<Mark>) => StreetSequence<boolean>,
   ): StreetSequence<boolean>;
+  /** Wait for the mark, then send the previous wave away in the same update. */
   arriveAt(mark: Mark, leaving?: EnemyCast): StreetSequence<boolean>;
+  /** Wait for the camera to pass a named mark. */
   waitPast(mark: Mark): StreetSignal;
+  /** Repeat a wave until the camera has passed the mark. */
   repeatThrough(mark: Mark): StreetSignal;
+  /** Repeat a wave while at least one matching enemy remains. */
   repeatWhileEnemiesRemain(cast: EnemyCast, label: string, which?: EnemyFilter): StreetSignal;
+  /** Block the script until the matching enemies have left. */
   waitForEnemies(cast: EnemyCast, label: string, which?: EnemyFilter): StreetSignal;
+  /** Ask matching enemies to leave. Omitting the cast selects the entire wave. */
   triggerEnemyTimeouts(cast?: EnemyCast, which?: EnemyFilter): void;
 }
 
 /** Which enemies of a family: those that entered from one edge, or all of a one-entry family. */
 export interface EnemyFilter {
+  /** Entrance edge for a family that can arrive from either side. */
   readonly from?: EntrySide;
 }
 
 export interface SpawnOptions extends EnemyFilter {
+  /** Override the normal action on arrival. */
   readonly behavior?: SpawnBehavior;
 }
 
@@ -148,135 +182,148 @@ export enum StreetSignal {
  * How enemies come onto the street, the same on every street. They name the side an enemy enters
  * from and how it then moves; an enemy without a side (a scalper, a bulldog) takes only the move.
  */
+/** Use the right entrance and the enemy's default action. */
 export const fromRight = { from: 'right' } as const;
+/** Use the left entrance and the enemy's default action. */
 export const fromLeft = { from: 'left' } as const;
-/** Rushing: the fast approach. */
+/** Enter from the right with the fast approach. */
 export const rushFromRight = { from: 'right', behavior: SpawnBehavior.FastApproach } as const;
+/** Enter from the left with the fast approach. */
 export const rushFromLeft = { from: 'left', behavior: SpawnBehavior.FastApproach } as const;
+/** Start a patrol from the right. */
 export const patrolFromRight = { from: 'right', behavior: SpawnBehavior.Patrol } as const;
+/** Start a patrol from the left. */
 export const patrolFromLeft = { from: 'left', behavior: SpawnBehavior.Patrol } as const;
+/** Approach slowly from the right. */
 export const slowFromRight = { from: 'right', behavior: SpawnBehavior.SlowApproach } as const;
+/** Approach slowly from the left. */
 export const slowFromLeft = { from: 'left', behavior: SpawnBehavior.SlowApproach } as const;
+/** Start the margin approach at the right entrance. */
 export const marginFromRight = { from: 'right', behavior: SpawnBehavior.MarginApproach } as const;
+/** Use the repeated approach from the right. */
 export const repeatedFromRight = {
   from: 'right',
   behavior: SpawnBehavior.RepeatedApproach,
 } as const;
+/** Start a patrol using the only entrance of a single-entry family. */
 export const patrolling = { behavior: SpawnBehavior.Patrol } as const;
 
-/** Street time limits fit the three-digit stage clock. */
-const LONGEST_TIME_LIMIT_SECONDS = 999;
-
-/**
- * A street: everything about a level in one value. Its picture, its parameters (time limit, enemy
- * reach, momentum, the player's attacks), its progression (`nextId`) and its script, the restart points that each
- * hold what happens from there to the next. The constructor throws a RangeError for a street whose
- * time limit the clock cannot count, the panel cannot show, or a restart point's penalty uses up.
- */
-export class Street<const Mark extends string = string> {
-  readonly id: number;
-  readonly nextId: number;
-  readonly timeLimitSeconds: number;
-  readonly enemyReach: number;
-  readonly fastMomentum?: boolean;
-  readonly attacks: StreetAttacks;
-  readonly panorama: Image;
-  readonly checkpoints: readonly Checkpoint<Mark>[];
+/** The definition plus the geometry and restart rules derived from its artwork and checkpoints. */
+export interface Street<Mark extends string = string> extends StreetSpec<Mark> {
+  /** All named places in script order. Empty on a street with no landmarks. */
   readonly marks: readonly StreetMark<Mark>[];
-  readonly unlistedRestartPoint?: { readonly timePenaltySeconds: number };
-
-  constructor(spec: StreetSpec<Mark>) {
-    const { id, timeLimitSeconds } = spec;
-
-    if (
-      !Number.isInteger(timeLimitSeconds) ||
-      timeLimitSeconds < 1 ||
-      timeLimitSeconds > LONGEST_TIME_LIMIT_SECONDS
-    ) {
-      throw new RangeError(
-        `Street ${String(id)} has a time limit of ${String(timeLimitSeconds)} seconds; the clock counts whole seconds from 1 to ${String(LONGEST_TIME_LIMIT_SECONDS)}`,
-      );
-    }
-
-    for (const { timePenaltySeconds = 0 } of [
-      ...spec.checkpoints,
-      spec.unlistedRestartPoint ?? {},
-    ]) {
-      if (timePenaltySeconds >= timeLimitSeconds) {
-        throw new RangeError(
-          `Street ${String(id)} takes ${String(timePenaltySeconds)} seconds off at a restart point, which leaves nothing of its ${String(timeLimitSeconds)}`,
-        );
+  /** Length of the panorama in world columns. */
+  readonly columns: number;
+  /** Round an authored percentage to the nearest world column. */
+  columnAt(percent: number): number;
+  /** Resolve a named mark or an explicit percentage. */
+  percentOf(place: Mark | number): number;
+  /** Seconds remaining after the restart penalty. */
+  secondsFrom(checkpoint: number): number;
+  /** Select the checkpoint to play, or return undefined for an unsupported restart. */
+  restartAt(checkpoint: number):
+    | {
+        /** First checkpoint script to execute. */
+        index: number;
+        /** Entry panorama and gate for the selected checkpoint. */
+        opens: Checkpoint<Mark>;
+        /** Seconds deducted from the opening time limit. */
+        timePenaltySeconds: number;
       }
-    }
+    | undefined;
+}
 
-    this.id = id;
-    this.nextId = spec.nextId;
-    this.timeLimitSeconds = timeLimitSeconds;
-    this.enemyReach = spec.enemyReach;
-    this.attacks = spec.attacks;
-    this.panorama = spec.panorama;
-    this.checkpoints = spec.checkpoints;
-    this.marks = spec.marks ?? [];
+/** Runtime values that stay visible to the game between encounters. */
+export interface EncounterState {
+  /** Repeating waves can skip an entry when there is no room. */
+  unavailableSpawn: 'retry' | 'skip';
+  /** True when the last checkpoint script has returned. */
+  finished: boolean;
+  /** Whether the camera can move, is waiting for a wave, or reached the end. */
+  scrollGate: ScrollGate;
+}
 
-    // Left unset, not undefined, so that a street copied field by field stays the same street.
-    if (spec.fastMomentum !== undefined) {
-      this.fastMomentum = spec.fastMomentum;
-    }
+/** Execution of a single street from a particular checkpoint. */
+export interface Encounter {
+  /** Shared definition. All mutable progress belongs to this run. */
+  readonly street: Street;
+  /** Index of the first checkpoint script, including the fallback to the opening. */
+  readonly firstCheckpoint: number;
+  /** Scroll and wave state read by the stage director. */
+  readonly state: EncounterState;
+  /** A blocked step waits for a retry. A yielded step resumes on the next update. */
+  readonly status: 'ready' | 'running' | 'waiting' | 'yielded' | 'finished' | 'cancelled';
+  /** Run up to the next pause and publish completion to the stage director. */
+  advance(): void;
+  /** Run one script update and report whether execution has stopped. */
+  tick(): boolean;
+  /** Close the generator once and discard any retry. */
+  cancel(): void;
+}
 
-    if (spec.unlistedRestartPoint !== undefined) {
-      this.unlistedRestartPoint = spec.unlistedRestartPoint;
-    }
+/** Build a reusable street. Its position and successor belong to the game that plays it. */
+export function street<const Mark extends string = string>(spec: StreetSpec<Mark>): Street<Mark> {
+  validateObject(spec, 'spec');
+  const { checkpoints, marks = [], panorama, timeLimitSeconds, unlistedRestartPoint } = spec;
+
+  validateInteger(timeLimitSeconds, 'timeLimitSeconds', 1, LONGEST_TIME_LIMIT_SECONDS);
+  validateInteger(spec.enemyReach, 'spec.enemyReach');
+
+  if (spec.fastMomentum !== undefined) {
+    validateBoolean(spec.fastMomentum, 'spec.fastMomentum');
   }
 
-  /** The length of the street in world columns: its picture's over a column's. What marks are percents of. */
-  get columns(): number {
-    const { width, height } = this.panorama;
+  validateObject(spec.attacks, 'spec.attacks');
+  validateObject(panorama, 'panorama');
+  validateInteger(panorama.width, 'panorama.width', 1);
+  validateInteger(panorama.height, 'panorama.height', 1);
+  validateArray(checkpoints, 'checkpoints');
+  validateArray(marks, 'marks');
 
-    return (width * StreetHeight) / height / StreetColumnUnits;
+  if (checkpoints.length === 0) {
+    throw new RangeError('A street needs an opening checkpoint');
   }
 
-  /**
-   * The world column of a place along the street, given as a percentage of its length (0 is where
-   * the street starts, 100 its end gate). Percentages carry two decimals, so rounding to the nearest
-   * column reproduces every authored column: the error of a two-decimal percentage is at most 0.005%
-   * of a street, about a hundredth of a column.
-   */
-  columnAt(percent: number): number {
-    return Math.round((this.columns * percent) / 100);
-  }
+  const names = new Set<string>();
 
-  /** The seconds a stage has from restart point `checkpoint`: the time limit less the point's penalty. */
-  secondsFrom(checkpoint: number): number {
-    const restartPoint = this.restartAt(checkpoint);
+  for (const mark of marks) {
+    validateObject(mark, 'mark');
 
-    if (restartPoint === undefined) {
-      throw new RangeError(`Street ${String(this.id)} has no restart point ${String(checkpoint)}`);
+    if (typeof mark.id !== 'string' || !mark.id || names.has(mark.id)) {
+      throw new TypeError('mark.id must be a unique, nonempty string');
     }
 
-    // The constructor refuses a street whose penalties leave nothing of its limit.
-    return this.timeLimitSeconds - restartPoint.timePenaltySeconds;
+    names.add(mark.id);
+    validatePercent(mark.percent, 'mark.percent');
   }
 
-  /** The percent along the street of a place: a mark's id, or a percent itself. */
-  percentOf(place: Mark | number): number {
-    if (typeof place === 'number') {
-      return place;
+  for (const checkpoint of checkpoints) {
+    validateObject(checkpoint, 'checkpoint');
+
+    if (typeof checkpoint.play !== 'function') {
+      throw new TypeError('checkpoint.play must be a function');
     }
 
-    const mark = this.marks.find(({ id }) => id === place);
-
-    if (!mark) {
-      throw new RangeError(`Street ${String(this.id)} has no mark "${place}"`);
+    if (checkpoint.at !== undefined) {
+      validatePercent(checkpoint.at, 'checkpoint.at');
     }
 
-    return mark.percent;
+    if (checkpoint.gate !== undefined) {
+      validatePercent(checkpoint.gate, 'checkpoint.gate');
+    }
+
+    validatePenalty(checkpoint.timePenaltySeconds ?? 0, timeLimitSeconds);
   }
 
-  /** How a stage of this street starts for a player at restart point `checkpoint`; undefined if it cannot. */
-  restartAt(
-    checkpoint: number,
-  ): { index: number; opens: Checkpoint; timePenaltySeconds: number } | undefined {
-    const listed = this.checkpoints[checkpoint];
+  if (unlistedRestartPoint !== undefined) {
+    validateObject(unlistedRestartPoint, 'unlistedRestartPoint');
+    validatePenalty(unlistedRestartPoint.timePenaltySeconds, timeLimitSeconds);
+  }
+
+  const columns = (panorama.width * StreetHeight) / panorama.height / StreetColumnUnits;
+
+  function restartAt(checkpoint: number): ReturnType<Street<Mark>['restartAt']> {
+    const listed = checkpoints[checkpoint];
 
     if (listed) {
       return {
@@ -286,24 +333,72 @@ export class Street<const Mark extends string = string> {
       };
     }
 
-    const opening = this.checkpoints[0];
-    const unlisted = this.unlistedRestartPoint;
+    // A restart carried from the previous street may pay a penalty but replay the opening.
+    const opening = checkpoints[0];
 
-    if (!opening || !unlisted || checkpoint !== this.checkpoints.length) {
-      return undefined;
+    if (opening && unlistedRestartPoint && checkpoint === checkpoints.length) {
+      return {
+        index: 0,
+        opens: opening,
+        timePenaltySeconds: unlistedRestartPoint.timePenaltySeconds,
+      };
     }
 
-    return { index: 0, opens: opening, timePenaltySeconds: unlisted.timePenaltySeconds };
+    return undefined;
+  }
+
+  return {
+    ...spec,
+    marks,
+    columns,
+    restartAt,
+    columnAt(percent) {
+      validateNumber(percent, 'percent');
+
+      return Math.round((columns * percent) / 100);
+    },
+    secondsFrom(checkpoint) {
+      const restart = restartAt(checkpoint);
+
+      if (!restart) {
+        throw new RangeError(`Street has no restart point ${String(checkpoint)}`);
+      }
+
+      return timeLimitSeconds - restart.timePenaltySeconds;
+    },
+    percentOf(place) {
+      if (typeof place === 'number') {
+        return place;
+      }
+
+      const mark = marks.find(({ id }) => id === place);
+
+      if (!mark) {
+        throw new RangeError(`Street has no mark "${place}"`);
+      }
+
+      return mark.percent;
+    },
+  };
+}
+
+/** The stage clock has three digits. */
+const LONGEST_TIME_LIMIT_SECONDS = 999;
+
+function validatePercent(value: number, name: string): void {
+  validateNumber(value, name);
+
+  if (value < 0 || value > 100) {
+    throw new RangeError(`${name} must be between 0 and 100`);
   }
 }
 
-/** The street with this id among `streets`. Progression is each street's `nextId`. */
-export function streetById(streets: readonly Street[], id: number): Street {
-  const found = streets.find((candidate) => candidate.id === id);
+function validatePenalty(seconds: number, limit: number): void {
+  validateInteger(seconds, 'timePenaltySeconds');
 
-  if (!found) {
-    throw new RangeError(`Unknown street ${String(id)}`);
+  if (seconds >= limit) {
+    throw new RangeError(
+      `A penalty of ${String(seconds)} leaves nothing of its ${String(limit)} seconds`,
+    );
   }
-
-  return found;
 }

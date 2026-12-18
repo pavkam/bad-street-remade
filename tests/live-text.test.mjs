@@ -50,10 +50,10 @@ test('the menu rejects invalid street and player choices', () => {
   const { lobby } = createGame();
 
   assert.throws(() => lobby.offerStreet(1.5), RangeError);
+  lobby.offerStreet(6);
   lobby.offerStreet(7);
-  lobby.offerStreet(8);
-  lobby.offerStreet(2);
-  assert.equal(lobby.furthestStreetId, 7);
+  lobby.offerStreet(1);
+  assert.equal(lobby.furthestStreetIndex, 6);
 });
 
 test('invalid lines cannot reach the renderer', async () => {

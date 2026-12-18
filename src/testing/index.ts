@@ -18,7 +18,7 @@ export type SpeakerRequest =
 /** What `testHost` is told: the game's options, and what to watch and steer. */
 export interface TestHostOptions extends Pick<
   GameOptions,
-  'streets' | 'families' | 'randomInteger'
+  'streets' | 'nextStreetIndex' | 'families' | 'randomInteger'
 > {
   /** The most pictures the game may show (3000). */
   readonly presentationBudget?: number;

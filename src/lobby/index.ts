@@ -4,8 +4,10 @@ import type { FlowStep, Session } from '../game/index.js';
 export interface Lobby {
   open(): Promise<void>;
   choose(): Promise<Session | undefined>;
-  offerStreet(streetId: number): void;
-  readonly furthestStreetId: number;
+  /** Unlock a menu choice for a reached list position, up to the seventh street. */
+  offerStreet(streetIndex: number): void;
+  /** Highest selectable zero-based position in the street list. */
+  readonly furthestStreetIndex: number;
   checkDemoExit(): Promise<FlowStep>;
   finishDemo(): Promise<void>;
 }

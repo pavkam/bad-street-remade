@@ -3,7 +3,7 @@ import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from './index.js
 import { UnitKind } from '../units/kinds.js';
 import { knockdown } from '../sounds/index.js';
 import { CLOCK_DIGITS, STAGE_DIGITS } from '../hud/index.js';
-import { formatCounter, ok } from '../utils.js';
+import { formatCounter, ok, validateInteger } from '../utils.js';
 import { image } from '../rendering/index.js';
 
 /** The "STAGE n" message stays up this long. */
@@ -49,7 +49,10 @@ type LifecycleOutcome = FlowStep | 'restart-stage';
 
 /** Playing the stages: each stage's cards, scene set-up, frame loop and time-bonus screen. */
 export class StagePlay {
-  constructor(private readonly game: Game) {}
+  constructor(
+    private readonly game: Game,
+    private readonly nextStreetIndex: (index: number) => number,
+  ) {}
 
   /** Play stage after stage until the game returns to the menu. */
   async playStages(): Promise<void> {
@@ -121,7 +124,7 @@ export class StagePlay {
 
     if (stage === 'not-started') {
       session.startFirstStreet();
-      this.game.lobby.offerStreet(session.active.streetId);
+      this.game.lobby.offerStreet(session.active.streetIndex);
     } else if (stage === 'cleared') {
       if (earnsTimeBonus && (await this.awardRemainingTimeBonus()) === 'to-menu') {
         return 'to-menu';
@@ -133,12 +136,14 @@ export class StagePlay {
     return 'continue';
   }
 
-  /** The player goes on from a cleared street to the one its `nextId` names, which the menu offers from now on. */
+  /** Resolve the route only on completion. Reject an invalid destination before changing progress. */
   private enterNextStreet(): void {
-    const { nextId } = this.game.street;
+    const { session, streets, lobby } = this.game;
+    const next = this.nextStreetIndex(session.active.streetIndex);
 
-    this.game.session.moveOnTo(nextId);
-    this.game.lobby.offerStreet(nextId);
+    validateInteger(next, 'nextStreetIndex', 0, streets.length - 1);
+    session.moveOnTo(next);
+    lobby.offerStreet(next);
   }
 
   /** Empty the street, reset the attack progress and the spawn stream; returns the stage's street. */

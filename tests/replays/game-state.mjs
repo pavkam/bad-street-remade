@@ -8,7 +8,7 @@ export function frameState({ session, units, camera }) {
   const { active } = session;
 
   return {
-    street: active.streetId,
+    street: active.streetIndex + 1,
     checkpoint: active.checkpoint,
     stage: active.stage,
     clearDelayLeft: active.stage === 'clearing' ? active.clearDelayLeft : null,

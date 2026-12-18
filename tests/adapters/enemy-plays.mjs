@@ -62,17 +62,17 @@ const LET_GO_AT = 50;
 
 export const PLAYS = {
   ...Object.fromEntries(
-    [1, 2, 3, 4, 5].flatMap((streetId) =>
+    [1, 2, 3, 4, 5].flatMap((streetNumber) =>
       ['mafioso-from-right', 'fatty', 'bulldog'].map((preset) => [
-        `player, street ${streetId}: every move against ${preset}`,
+        `player, street ${streetNumber}: every move against ${preset}`,
         () => {
           const rounds = HELD.flatMap((held) =>
             [40, 60, 90].map((distance) => {
               const stage = startCast({
                 cast: [{ preset, x: 200 + distance }],
                 playerX: 200,
-                streetId,
-                random: seeded(streetId),
+                streetIndex: streetNumber - 1,
+                random: seeded(streetNumber),
               });
 
               return play(stage, 70, (frame) => {

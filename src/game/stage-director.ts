@@ -1,6 +1,5 @@
-import { Encounter } from '../streets/engine/encounter.js';
-import { EncounterState } from '../streets/engine/encounter-state.js';
-import type { EncounterHost, Street } from '../streets/engine/index.js';
+import { encounter, encounterState } from '../streets/engine/encounter.js';
+import type { Encounter, EncounterHost, EncounterState, Street } from '../streets/engine/index.js';
 import type { Game } from './index.js';
 
 /**
@@ -9,7 +8,7 @@ import type { Game } from './index.js';
  */
 export class StageDirector {
   private running: Encounter | null = null;
-  private dormantEncounter = new EncounterState();
+  private dormantEncounter = encounterState();
   private endColumn: number | undefined;
   private readonly host: EncounterHost;
 
@@ -30,12 +29,12 @@ export class StageDirector {
   }
 
   get encounter(): EncounterState {
-    return this.running?.encounter ?? this.dormantEncounter;
+    return this.running?.state ?? this.dormantEncounter;
   }
 
   /** Preserve the last visible encounter values until the next encounter starts. */
   reset(): void {
-    this.dormantEncounter = this.encounter.copy();
+    this.dormantEncounter = { ...this.encounter };
     this.running?.cancel();
     this.running = null;
   }
@@ -47,18 +46,18 @@ export class StageDirector {
 
   /** Starts the street and checkpoint the active player is on. */
   startActiveStreet(): void {
-    const { streetId, checkpoint } = this.game.session.active;
+    const { streetIndex, checkpoint } = this.game.session.active;
 
-    if (!this.startEncounter(streetId, checkpoint)) {
+    if (!this.startEncounter(streetIndex, checkpoint)) {
       throw new RangeError(
-        `Unsupported stage ${String(streetId)} checkpoint ${String(checkpoint)}`,
+        `Unsupported stage ${String(streetIndex)} checkpoint ${String(checkpoint)}`,
       );
     }
   }
 
-  startEncounter(streetId: number, checkpoint: number): boolean {
+  startEncounter(streetIndex: number, checkpoint: number): boolean {
     this.reset();
-    const street = this.game.streets.find((candidate) => candidate.id === streetId);
+    const street = this.game.streets[streetIndex];
 
     // A street the game does not list, or a restart point it does not have, is no stage.
     const restart = street?.restartAt(checkpoint);
@@ -69,7 +68,7 @@ export class StageDirector {
       return false;
     }
 
-    this.running = new Encounter(this.host, street, restart.index);
+    this.running = encounter(this.host, street, restart.index);
 
     return true;
   }
@@ -86,11 +85,13 @@ export class StageDirector {
 
   /** Enter the street at the active checkpoint; the column its first visible column is. */
   enterStreet(street: Street): number {
-    const { streetId, checkpoint } = this.game.session.active;
+    const { streetIndex, checkpoint } = this.game.session.active;
     const restart = street.restartAt(checkpoint);
 
     if (!restart) {
-      throw new RangeError(`Street ${String(streetId)} has no restart point ${String(checkpoint)}`);
+      throw new RangeError(
+        `Street ${String(streetIndex)} has no restart point ${String(checkpoint)}`,
+      );
     }
 
     const { opens } = restart;
@@ -109,7 +110,7 @@ export class StageDirector {
     }
 
     if (this.game.camera.worldColumn >= this.endColumn) {
-      this.encounter.holdAtEnd();
+      this.encounter.scrollGate = 'background-held';
     }
   }
 

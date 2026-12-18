@@ -20,7 +20,7 @@ const artworkOf = (kind) => roles[kind];
 
 /** A street whose script is `play`, with one restart point. */
 function street(play) {
-  return { id: 99, checkpoints: [{ play }] };
+  return { checkpoints: [{ play }] };
 }
 
 /**
@@ -63,10 +63,10 @@ const SHIPPED = [
 test('the shipped streets report exactly the listed waits and skips', () => {
   const found = new Map();
 
-  for (const original of SHIPPED_STREETS) {
-    for (const f of checkStreetArtwork(original, artworkOf)) {
-      found.set(JSON.stringify([f.streetId, f.wave, f.spawn, f.kind, f.outcome]), [
-        f.streetId,
+  for (const [index, original] of SHIPPED_STREETS.entries()) {
+    for (const f of checkStreetArtwork(original, artworkOf, undefined, index)) {
+      found.set(JSON.stringify([f.streetIndex + 1, f.wave, f.spawn, f.kind, f.outcome]), [
+        f.streetIndex + 1,
         f.wave,
         f.spawn,
         f.kind,
@@ -111,14 +111,14 @@ test('a third ordinary enemy names the street, the wave and who holds its tiles'
 
   assert.equal(rest.length, 0);
   assert.equal(finding.kind, 'enemy-limit');
-  assert.equal(finding.streetId, 99);
+  assert.equal(finding.streetIndex, 0);
   assert.equal(finding.wave, 'Lead mafioso');
   assert.equal(finding.spawn, 'Fatty');
   assert.equal(finding.outcome, 'waits');
   assert.deepEqual(finding.conflictsWith, ['Lead mafioso (Mafioso)', 'Bulldog (Bulldog)']);
   assert.match(
     finding.message,
-    /street 99 \(restart point 0\), wave "Lead mafioso": Fatty \(Fatty\)/u,
+    /street 1 \(restart point 0\), wave "Lead mafioso": Fatty \(Fatty\)/u,
   );
 });
 
@@ -230,7 +230,7 @@ test('a cast the game does not have is named with its street and label', () => {
 
   assert.throws(
     () => checkStreetArtwork(strangerStreet, artworkOf, spawns),
-    /Street 99 names "Unregistered visitor", a cast the game does not have/,
+    /Street 1 names "Unregistered visitor", a cast the game does not have/,
   );
 });
 
@@ -241,5 +241,5 @@ test('a stretch that never ends is named, not waited for', () => {
     }
   });
 
-  assert.throws(() => checkStreetArtwork(endless, artworkOf), /Street 99, stretch 0: no end after/);
+  assert.throws(() => checkStreetArtwork(endless, artworkOf), /Street 1, stretch 0: no end after/);
 });

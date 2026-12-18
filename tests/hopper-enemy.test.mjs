@@ -9,7 +9,7 @@ import { Impact } from '../dist/units/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Fighter } from '../dist/units/enemies/fighter.js';
 import { Projectile } from '../dist/units/projectiles/projectile.js';
-import { Street } from '../dist/streets/engine/index.js';
+import { street } from '../dist/streets/engine/index.js';
 import { FAMILIES, spritesWithPictures, unitPoses } from '../dist/units/families.js';
 import { rolesOf, sheetsOf } from '../dist/units/cast.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
@@ -402,9 +402,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
   const cast = { entries: { right: HOPPER_SPAWN } };
   const streets = [
     ...TEN_STREETS,
-    new Street({
-      id: 11,
-      nextId: 6,
+    street({
       timeLimitSeconds: 60,
       enemyReach: 60,
       fastMomentum: true,

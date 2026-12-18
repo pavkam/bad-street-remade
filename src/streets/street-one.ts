@@ -9,15 +9,13 @@ import {
   patrolFromRight,
   rushFromRight,
   slowFromRight,
-  Street,
+  street,
 } from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-1.png';
 
 // The opening fills 40 world columns. Each following column brings one more street column into view.
 
-export const firstStreet = new Street({
-  id: 1,
-  nextId: 2,
+export const firstStreet = street({
   timeLimitSeconds: 160,
   // The shortest reach of the ten streets: the first street's enemies engage from 54 units.
   enemyReach: 54,

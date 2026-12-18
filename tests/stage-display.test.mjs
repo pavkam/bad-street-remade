@@ -3,9 +3,8 @@ import test from 'node:test';
 import { startOnStreet } from './adapters/session-probe.mjs';
 import { game as createGame } from '../dist/game/game.js';
 
-// The displayed stage number counts the streets played; the street itself follows each
-// definition's nextId, so the displayed number is not the street's id once the order leaves 1 to 7.
-test('the displayed stage number counts streets while the street id follows progression', () => {
+// After the seventh street the route diverges from the displayed stage number.
+test('the displayed stage number counts streets while the street index follows progression', () => {
   const game = createGame({ randomInteger: () => 0 });
   const walked = [[1, 1]];
 
@@ -13,9 +12,9 @@ test('the displayed stage number counts streets while the street id follows prog
 
   for (let step = 1; step < 14; step++) {
     game.stagePlay.enterNextStreet();
-    const { streetId } = game.session.active;
+    const { streetIndex } = game.session.active;
 
-    walked.push([streetId, game.session.active.stageNumber]);
+    walked.push([streetIndex + 1, game.session.active.stageNumber]);
   }
 
   assert.deepEqual(

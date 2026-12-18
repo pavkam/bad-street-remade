@@ -5,12 +5,10 @@ import { granny } from '../units/enemies/granny.js';
 import { mafioso } from '../units/enemies/mafioso.js';
 import { motorcyclist } from '../units/enemies/motorcyclist.js';
 import { scalper } from '../units/enemies/scalper.js';
-import { fromRight, marginFromRight, repeatedFromRight, Street } from './engine/index.js';
+import { fromRight, marginFromRight, repeatedFromRight, street } from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-10.png';
 
-export const tenthStreet = new Street({
-  id: 10,
-  nextId: 6,
+export const tenthStreet = street({
   timeLimitSeconds: 150,
   enemyReach: 64,
   fastMomentum: true,

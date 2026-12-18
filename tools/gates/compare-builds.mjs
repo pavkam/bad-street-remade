@@ -756,6 +756,7 @@ function scenarios(seeds) {
               build,
               build.startStreet({
                 streets: build.streets,
+                streetIndex: streetId - 1,
                 streetId,
                 checkpoint,
                 random: lcg(seed + 400),
@@ -810,11 +811,11 @@ function spawnScenarios(oldBuild) {
 
     for (const behavior of oldBuild.behaviors) {
       for (const kill of KILL_UPDATES) {
-        for (const [street, [hold, playerX]] of SPAWN_STREETS.flatMap((id) =>
+        for (const [streetNumber, [hold, playerX]] of SPAWN_STREETS.flatMap((id) =>
           SPAWN_INPUTS.map((input) => [id, input]),
         )) {
           list.push({
-            id: spawnId(presetName, behavior, kill, [hold, playerX], street),
+            id: spawnId(presetName, behavior, kill, [hold, playerX], streetNumber),
             run(build, keepRows) {
               // Older builds take the random numbers as the first argument, newer ones as the option of that name.
               const random = Object.assign(() => 0, { randomInteger: () => 0 });
@@ -830,9 +831,11 @@ function spawnScenarios(oldBuild) {
 
               // Builds before the sessions had a folder of their own chose the street through the session.
               if (game.session.selectStartingStage) {
-                game.session.selectStartingStage(street);
+                game.session.selectStartingStage(streetNumber);
+              } else if ('streetIndex' in game.session.active) {
+                game.session.active.streetIndex = streetNumber - 1;
               } else {
-                game.session.active.streetId = street;
+                game.session.active.streetId = streetNumber;
               }
 
               street.player().x = playerX;

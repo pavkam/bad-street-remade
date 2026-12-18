@@ -15,8 +15,8 @@ const manifests = new Map(
 
 // The street names its picture and says where its restart points lie in percent; its
 // layout (tests/assets/street-layouts) states the same places in columns. They must agree.
-for (const street of TEN_STREETS) {
-  test(`street ${street.id} names a picture and restart points its manifest states in columns`, () => {
+for (const [index, street] of TEN_STREETS.entries()) {
+  test(`street ${index + 1} names a picture and restart points its manifest states in columns`, () => {
     // Each street shows a picture of its own, as long as its layout picture.
     const manifest = manifests.get(layoutPictureOf(street.panorama.name));
 

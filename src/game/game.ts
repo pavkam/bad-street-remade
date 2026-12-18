@@ -15,7 +15,7 @@ import {
 } from './index.js';
 import { checkedRandom, validateGame, validateSession } from './validation.js';
 import { keyboard } from './keyboard.js';
-import { ok, randomInteger, validateArray, validateInteger } from '../utils.js';
+import { ok, randomInteger, requiredAt, validateArray, validateInteger } from '../utils.js';
 import { surface } from '../rendering/surface.js';
 import { GameResolution } from '../geometry.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
@@ -24,7 +24,7 @@ import { SCREEN_COLORS } from '../rendering/color.js';
 import { StreetScenery } from '../playfield/street-scenery.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
 import { StageDirector } from './stage-director.js';
-import { type Street, streetById } from '../streets/engine/index.js';
+import type { Street } from '../streets/engine/index.js';
 import { simulationSteps, STEP_MS, STEPS_PER_SECOND } from '../timing.js';
 import { GameParameters } from '../parameters.js';
 import { Cast } from '../units/cast.js';
@@ -43,12 +43,12 @@ import { UnitSprites } from '../playfield/unit-sprites.js';
 import { session as createSession, demoButtons } from './session.js';
 import type { HighScores, Lobby } from '../lobby/index.js';
 import { highScores } from '../lobby/high-scores.js';
-import { SHIPPED_STREETS } from '../streets/shipped-streets.js';
+import { nextShippedStreetIndex, SHIPPED_STREETS } from '../streets/shipped-streets.js';
 import { StagePlay } from './stage-play.js';
 import { lobby } from '../lobby/lobby.js';
 
 /** The demo and new players start here unless the menu selects another street. */
-const FIRST_STREET = 1;
+const FIRST_STREET = 0;
 
 /** Build one game. Isolated components can run without a clock or renderer. */
 export function game(options: GameOptions = {}): Game {
@@ -143,7 +143,7 @@ export function game(options: GameOptions = {}): Game {
   function newDemo(): Session {
     return createSession({
       rules: GameParameters.session,
-      streetId: FIRST_STREET,
+      streetIndex: FIRST_STREET,
       demo,
       onExtraLife,
     });
@@ -279,19 +279,21 @@ export function game(options: GameOptions = {}): Game {
     },
 
     get street(): Street {
-      return streetById(streets, instance.session.active.streetId);
+      return requiredAt(streets, instance.session.active.streetIndex);
     },
 
-    newGame(players: 1 | 2, streetId = FIRST_STREET): Session {
-      validateInteger(streetId, 'streetId', 1);
+    newGame(players: 1 | 2, streetIndex = FIRST_STREET): Session {
+      validateInteger(streetIndex, 'streetIndex', 0, streets.length - 1);
 
-      streetById(streets, streetId);
-
-      return createSession({ rules: GameParameters.session, streetId, players, onExtraLife });
+      return createSession({ rules: GameParameters.session, streetIndex, players, onExtraLife });
     },
 
     startSession(session: Session): void {
       validateSession(session);
+
+      for (const player of session.players) {
+        validateInteger(player.streetIndex, 'player.streetIndex', 0, streets.length - 1);
+      }
 
       instance.session = session;
       purse.reset();
@@ -320,7 +322,7 @@ export function game(options: GameOptions = {}): Game {
       pendingCard = undefined;
       playfield.empty();
       camera.atRest();
-      stage.encounter.resumeScrolling();
+      stage.encounter.scrollGate = 'scrolling';
       scenery.leave();
     },
 
@@ -523,7 +525,12 @@ export function game(options: GameOptions = {}): Game {
   units.supply(unitContext(instance));
   const titles = lobby(instance);
   const stage = new StageDirector(instance);
-  const stagePlay = new StagePlay(instance);
+  const nextStreetIndex =
+    options.nextStreetIndex ??
+    (streets === SHIPPED_STREETS
+      ? nextShippedStreetIndex
+      : (index: number) => (index + 1) % streets.length);
+  const stagePlay = new StagePlay(instance, nextStreetIndex);
   const scores = highScores(instance);
 
   return instance;

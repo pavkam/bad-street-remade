@@ -1,7 +1,7 @@
 // A stage for tests to play: the game's components with a player, a street's encounter or a given cast,
 // and the real per-update order, so a test states what it expects instead of copying setup lines.
 //
-//   const stage = startStreet({ streets, families, streetId: 11 });
+//   const stage = startStreet({ streets, families, streetIndex: 10 });
 //   stage.until(() => stage.present(CHARGER_KIND));      // updates until it is true (null when it never is)
 //
 //   const stage = startCast({ families, cast: [{ preset: CHARGER_PRESET, x: 300 }] });
@@ -93,23 +93,23 @@ class PlayedStage {
   }
 }
 
-function newGame({ streets, families, random, streetId }) {
+function newGame({ streets, families, random, streetIndex }) {
   const game = createGame({ randomInteger: random ?? (() => 0), streets, families });
 
-  game.startSession(game.newGame(1, streetId));
+  game.startSession(game.newGame(1, streetIndex));
   emptyStreet(game);
 
   return game;
 }
 
-/** Enter `streetId` at `checkpoint` with one player; its scenario spawns the cast as the street plays. */
-export function startStreet({ streets, families, streetId, checkpoint = 0, random }) {
-  const game = newGame({ streets, families, random, streetId });
+/** Enter `streetIndex` at `checkpoint` with one player; its scenario spawns the cast as the street plays. */
+export function startStreet({ streets, families, streetIndex, checkpoint = 0, random }) {
+  const game = newGame({ streets, families, random, streetIndex });
 
   const stage = new PlayedStage(game);
 
-  if (!game.stage.startEncounter(streetId, checkpoint)) {
-    throw new RangeError(`Street ${streetId} has no entry ${checkpoint}`);
+  if (!game.stage.startEncounter(streetIndex, checkpoint)) {
+    throw new RangeError(`Street ${streetIndex} has no entry ${checkpoint}`);
   }
 
   stage.streetPlaying = true;
@@ -121,14 +121,14 @@ export function startStreet({ streets, families, streetId, checkpoint = 0, rando
  * A player at `playerX` and the given enemies, with no street: `cast` lists `{ preset, x? }` in the order
  * they come in after him (so the last of them plays first). One with an `x` stands and is seen there.
  */
-export function startCast({ families, cast, playerX = 100, streetId = 1, random }) {
+export function startCast({ families, cast, playerX = 100, streetIndex = 0, random }) {
   if (cast.length > GameParameters.street.mostOthers) {
     throw new RangeError(
       `A street holds the player and ${GameParameters.street.mostOthers} others at once`,
     );
   }
 
-  const game = newGame({ families, random, streetId });
+  const game = newGame({ families, random, streetIndex });
 
   bringIn(game, 'player', { at: playerX });
 

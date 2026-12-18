@@ -12,7 +12,7 @@ import { standardExit } from '../dist/units/enemies/walks.js';
 import { rolesOf } from '../dist/units/cast.js';
 import { step } from '../dist/units/shared/frames.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
-import { Street } from '../dist/streets/engine/index.js';
+import { street } from '../dist/streets/engine/index.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
@@ -72,9 +72,7 @@ const families = [...FAMILIES, CHARGER];
 
 const streets = [
   ...TEN_STREETS,
-  new Street({
-    id: 11,
-    nextId: 6,
+  street({
     timeLimitSeconds: 60,
     enemyReach: 60,
     fastMomentum: true,
@@ -131,7 +129,7 @@ test('the full game plays the charger street with the charger family', async () 
 });
 
 test('the charger street spawns a charger that runs at the player, strikes and the timer sends it off', () => {
-  const stage = startStreet({ streets, families, streetId: 11 });
+  const stage = startStreet({ streets, families, streetIndex: 10 });
 
   const entered = stage.until(() => stage.present(CHARGER_KIND));
   const struck = stage.until(() => stage.player.blow.by !== undefined);

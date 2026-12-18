@@ -137,7 +137,7 @@ for (const [level, direction] of [
 
     const { session } = await played.expectSameInNode();
 
-    expect(session.active.streetId).toBe(level);
+    expect(session.active.streetIndex).toBe(level - 1);
     expect(await page.pageErrors()).toEqual([]);
   });
 }

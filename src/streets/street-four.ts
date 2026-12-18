@@ -14,16 +14,14 @@ import {
   rushFromLeft,
   rushFromRight,
   slowFromRight,
-  Street,
+  street,
 } from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-4.png';
 
 // Each mark is named for the encounter it releases. The opening, the second encounter
 // and the final stretch each have their own run of marks.
 
-export const fourthStreet = new Street({
-  id: 4,
-  nextId: 5,
+export const fourthStreet = street({
   timeLimitSeconds: 150,
   enemyReach: 64,
   attacks: { up: HeldLinkedStrike, forward: ExtendedStrike, back: Sweep },

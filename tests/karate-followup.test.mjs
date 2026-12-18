@@ -56,9 +56,9 @@ test(`Level 6 karate strike during a running jump and subsequent restart`, async
       }
 
       if (frame === tape.frames) {
-        const { streetId, checkpoint, lives } = session.active;
+        const { streetIndex, checkpoint, lives } = session.active;
 
-        assert.deepEqual([streetId, checkpoint, lives], [6, 1, 4], where);
+        assert.deepEqual([streetIndex + 1, checkpoint, lives], [6, 1, 4], where);
       }
     },
   );

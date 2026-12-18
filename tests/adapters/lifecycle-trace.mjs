@@ -3,7 +3,7 @@
 // call (the actor's verbs and the cycle's entry points), so the trace holds while the class that
 // implements them is reorganised; a script is named by the order it was first seen in.
 import { UnitScript } from '../../dist/units/unit-script.js';
-import { Encounter } from '../../dist/streets/engine/encounter.js';
+import { activeEncounter } from './engine-views.mjs';
 import { unitRecord } from './unit-record.mjs';
 import { namesOf } from './street-units.mjs';
 
@@ -44,11 +44,9 @@ export function watchLifecycle(stage) {
   const admit = units.admit;
   const name = namesOf(units);
   // The two engines that run scripts: an actor's action and the street's encounter.
-  const engines = [UnitScript, Encounter].map((engine) => ({
-    engine,
-    tick: engine.prototype.tick,
-    cancel: engine.prototype.cancel,
-  }));
+  const engines = [UnitScript.prototype, activeEncounter(stage.game.stage)]
+    .filter(Boolean)
+    .map((engine) => ({ engine, tick: engine.tick, cancel: engine.cancel }));
   const scriptIds = new Map();
   let events = [];
 
@@ -61,7 +59,7 @@ export function watchLifecycle(stage) {
   };
 
   for (const { engine, tick, cancel } of engines) {
-    engine.prototype.tick = function (...args) {
+    engine.tick = function (...args) {
       const before = this.status;
       const result = tick.apply(this, args);
 
@@ -70,7 +68,7 @@ export function watchLifecycle(stage) {
       return result;
     };
 
-    engine.prototype.cancel = function (...args) {
+    engine.cancel = function (...args) {
       const before = this.status;
       const result = cancel.apply(this, args);
 
@@ -118,8 +116,8 @@ export function watchLifecycle(stage) {
     },
     stop() {
       for (const { engine, tick, cancel } of engines) {
-        engine.prototype.tick = tick;
-        engine.prototype.cancel = cancel;
+        engine.tick = tick;
+        engine.cancel = cancel;
       }
 
       // The watch was the units' own; without it the class's method shows again.

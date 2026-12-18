@@ -265,19 +265,19 @@ const STREET_UPDATES = 900;
 function streets() {
   const results = {};
 
-  for (const [streetId, checkpoint, seed] of [
+  for (const [streetNumber, checkpoint, seed] of [
     [1, 0, 4],
     [4, 0, 5],
     [6, 1, 6],
   ]) {
     const stage = startStreet({
       streets: SHIPPED_STREETS,
-      streetId,
+      streetIndex: streetNumber - 1,
       checkpoint,
       random: lcg(seed + 400),
     });
 
-    results[`street ${streetId} entry ${checkpoint} seed ${seed}`] = record(stage, {
+    results[`street ${streetNumber} entry ${checkpoint} seed ${seed}`] = record(stage, {
       updates: STREET_UPDATES,
       seed,
     });

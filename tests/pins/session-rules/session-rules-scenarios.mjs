@@ -102,13 +102,13 @@ function awardMatrix() {
 function stageClockStart() {
   const rows = [];
 
-  for (const street of SHIPPED_STREETS) {
+  for (const [index, street] of SHIPPED_STREETS.entries()) {
     for (let checkpoint = 0; checkpoint <= 3; checkpoint++) {
       if (street.restartAt(checkpoint) !== undefined) {
         const game = createGame();
 
         game.session.startClock(street.secondsFrom(checkpoint));
-        rows.push([street.id, checkpoint, game.session.secondsRemaining]);
+        rows.push([index + 1, checkpoint, game.session.secondsRemaining]);
       }
     }
   }
@@ -153,7 +153,7 @@ function stageClockTicks() {
 const playerRecord = (player) => [
   player.lives,
   player.earnsTimeBonus,
-  player.streetId,
+  player.streetIndex + 1,
   player.checkpoint,
   player.score,
 ];
@@ -172,14 +172,14 @@ function playerAlternation() {
         session.turn = turn;
         Object.assign(session.active, {
           lives: 4,
-          streetId: 3,
+          streetIndex: 2,
           checkpoint: 1,
           earnsTimeBonus: true,
           score: 1_234,
         });
         Object.assign(session.alternate, {
           lives: alternateLives,
-          streetId: 5,
+          streetIndex: 4,
           earnsTimeBonus: true,
           score: 77_700,
         });
@@ -237,9 +237,9 @@ async function lifecycle() {
                 }
 
                 if (heldAtEnd) {
-                  stage.encounter.holdAtEnd();
+                  stage.encounter.scrollGate = 'background-held';
                 } else {
-                  stage.encounter.resumeScrolling();
+                  stage.encounter.scrollGate = 'scrolling';
                 }
 
                 stage.encounter.finished = true;

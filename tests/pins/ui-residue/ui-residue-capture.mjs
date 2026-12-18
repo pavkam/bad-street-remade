@@ -49,14 +49,14 @@ function streets() {
   const game = createGame({ randomInteger: () => 0 });
   const chain = [];
 
-  game.session.active.streetId = 1;
+  game.session.active.streetIndex = 0;
   game.session.active.stageNumber = 1;
 
   for (let hop = 0; hop < 14; hop++) {
     game.stagePlay.enterNextStreet();
     chain.push([
-      game.session.active.streetId,
-      game.lobby.furthestStreetId,
+      game.session.active.streetIndex + 1,
+      game.lobby.furthestStreetIndex + 1,
       game.session.active.earnsTimeBonus,
       game.session.active.stageNumber,
     ]);
