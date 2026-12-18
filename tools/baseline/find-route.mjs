@@ -16,8 +16,8 @@
 //
 // The game cannot be snapshotted (a unit's script is a suspended generator), so every candidate is played
 // from frame 0. The search plays without composing the picture (twenty times faster), which is only right
-// while no layer changes the game as it draws: --composed plays every candidate with the picture (the build
-// before the slots went needs it), and the route found is always played both ways and must agree. --check
+// while no layer changes the game as it draws: --composed plays every candidate with the picture, should
+// a layer ever do so, and the route found is always played both ways and must agree. --check
 // and --draws always compose. The search is a beam: the tape's recorded keys are kept before --from,
 // and from there on each step holds one of the 18 combinations of buttons that are an order
 // (src/streets/player-orders.ts) for --hold frames. The children of the beam are played, those that lost
@@ -46,14 +46,16 @@
 //   --keys <file>    take the keys before --from from this route file instead of the tape
 //   --until checkpoint=N
 //                    stop when checkpoint N is held, and write the keys so far to --out
-//   --width N        nodes kept at each step (default 8)
+//   --width N        nodes kept at each step (default 16)
 //   --hold N         frames a combination is held (default 4)
 //   --lookahead N    frames played on with the same keys before a child is judged (default 0)
 //   --max-frames N   give up at this frame (default: twice the tape)
 //   --after-frame N  the frame after which a scripted transition stops the waves (finishSpawnSchedule);
 //                    default the tape's own
 //   --lives-lost N   lives the route may lose (default 0; clear-9 claims one)
-//   --diverse        keep half the beam by rank and half by the fighters' stamina left
+//   --by-rank        keep the whole beam by rank; by default half of it is kept by rank and half by the
+//                    fighters' stamina left, so that a fight that costs stamina before it pays is not
+//                    dropped for waiting
 //   --weight a=N     a weight of the ranking (lives, health, column, score, enemy, checkpoint, left,
 //                    clearing); repeatable
 //   --seed N         breaks ties (default 1)
@@ -96,7 +98,8 @@ const DEFAULT_WEIGHTS = {
   health: 60,
   column: 40,
   score: 0.2,
-  enemy: 40,
+  // A fighter's stamina weighs more than the player's: a blow taken to land one is a good trade.
+  enemy: 150,
   checkpoint: 2000,
   left: 200,
   clearing: 5000,
@@ -211,7 +214,7 @@ async function harnessOf(root) {
 }
 
 /** What the search and the reports read of a frame. */
-function factsOf(frame, { session, slots, camera, stage }) {
+function factsOf(frame, { session, units, camera, stage }) {
   const player = session.active;
 
   return {
@@ -225,10 +228,11 @@ function factsOf(frame, { session, slots, camera, stage }) {
     clearLeft: player.stage === 'clearing' ? player.clearDelayLeft : null,
     column: camera.worldColumn,
     finished: stage.encounter.finished,
-    health: slots.player.health,
-    units: slots.items
-      .filter((unit) => unit.role !== undefined)
-      .map((unit) => [
+    health: units.player.health,
+    // Everyone in the street, in the order they came in.
+    units: units
+      .present()
+      .map(({ state: unit }) => [
         unit.role,
         unit.health,
         unit.x,
@@ -428,7 +432,7 @@ async function judge(harness, scenario, search, actions) {
     },
     (frame, game) => {
       const player = game.session.active;
-      const health = game.slots.player.health;
+      const health = game.units.player.health;
       const lost = search.startLives - player.lives;
 
       if (player.streetId !== scenario.level) {
@@ -821,7 +825,8 @@ async function proven(
 function optionsOf(argv) {
   const options = {
     tapes: [],
-    width: 8,
+    width: 16,
+    diverse: true,
     hold: 4,
     lookahead: 0,
     livesLost: 0,
@@ -856,7 +861,7 @@ function optionsOf(argv) {
     '--check': 'check',
     '--draws': 'draws',
     '--write': 'write',
-    '--diverse': 'diverse',
+    '--by-rank': 'byRank',
     '--composed': 'composed',
     '--death': 'death',
     '--apply': 'apply',
@@ -889,6 +894,7 @@ function optionsOf(argv) {
   }
 
   options.root = resolve(options.root);
+  options.diverse = !options.byRank;
 
   return options;
 }
@@ -1160,7 +1166,7 @@ async function findDeath(harness, scenario, options) {
       { edges, frames: maxFrames, recorded, composed: options.composed, tolerant: true },
       (frame, game) => {
         const player = game.session.active;
-        const { health, role } = game.slots.player;
+        const { health, role } = game.units.player;
 
         lives ??= player.lives;
         stamina ??= health;
