@@ -7,10 +7,9 @@
 //   const stage = startCast({ families, cast: [{ preset: CHARGER_PRESET, x: 300 }] });
 //   stage.update(80);                                     // plays 80 updates
 import { game as createGame } from '../../dist/game/game.js';
-import { SLOT_COUNT } from '../../dist/streets/playfield/slots.js';
+import { GameParameters } from '../../dist/parameters.js';
+import { bringIn, emptyStreet, statesOf } from './street-units.mjs';
 
-/** The slot of the first player; enemies follow it, so a cast holds at most SLOT_COUNT - 1 of them. */
-const PLAYER_SLOT = 0;
 const DEFAULT_LIMIT = 600;
 
 class PlayedStage {
@@ -24,18 +23,19 @@ class PlayedStage {
     this.streetPlaying = false;
   }
 
-  /** The five entity slots; slot 0 is the player. */
-  get slots() {
-    return this.game.slots.items;
+  /** The records of everyone in the street, in the order they came in: the player first, then the cast. */
+  get states() {
+    return statesOf(this.game);
   }
 
+  /** The player's record; it stays when he is gone. */
   get player() {
-    return this.slots[PLAYER_SLOT];
+    return this.game.units.player;
   }
 
-  /** The slots whose kind is `kind`. */
+  /** The records in the street whose kind is `kind`. */
   withKind(kind) {
-    return this.slots.filter((entity) => entity.role === kind);
+    return this.states.filter((entity) => entity.role === kind);
   }
 
   present(kind) {
@@ -55,7 +55,7 @@ class PlayedStage {
 
   /** Strike the first `kind` with `impact` (an `Impact` name): what a hit that reached it asks of it. */
   blow(kind, impact) {
-    this.game.units.get(this.slots.indexOf(this.first(kind))).requestImpact(impact);
+    this.game.units.unitOf(this.first(kind)).requestImpact(impact);
   }
 
   /** Time the first `kind` out, as a street's `triggerEnemyTimeouts` does: it plays its timeout response. */
@@ -72,9 +72,9 @@ class PlayedStage {
 
       this.game.units.prepareActions();
       this.game.playfield.advanceAnimations(this.services);
-      this.game.slots.unitsMovedSincePicture = true;
+      this.game.units.unitsMovedSincePicture = true;
       this.game.playfield.motion.update();
-      this.game.slots.showSelectedPoses();
+      this.game.units.showSelectedPoses();
       this.updates++;
     }
   }
@@ -97,7 +97,7 @@ function newGame({ streets, families, random, streetId }) {
   const game = createGame({ randomInteger: random ?? (() => 0), streets, families });
 
   game.startSession(game.newGame(1, streetId));
-  game.playfield.spawner.clearSlots();
+  emptyStreet(game);
 
   return game;
 }
@@ -118,30 +118,23 @@ export function startStreet({ streets, families, streetId, checkpoint = 0, rando
 }
 
 /**
- * A player and the given enemies, with no street: `cast` lists `{ preset, x? }` in slot order from slot 1
- * (the player takes slot 0 at `playerX`).
+ * A player at `playerX` and the given enemies, with no street: `cast` lists `{ preset, x? }` in the order
+ * they come in after him (so the last of them plays first). One with an `x` stands and is seen there.
  */
 export function startCast({ families, cast, playerX = 100, streetId = 1, random }) {
-  if (cast.length >= SLOT_COUNT) {
+  if (cast.length > GameParameters.street.mostOthers) {
     throw new RangeError(
-      `A stage holds ${SLOT_COUNT} slots, the player and ${SLOT_COUNT - 1} enemies`,
+      `A street holds the player and ${GameParameters.street.mostOthers} others at once`,
     );
   }
 
   const game = newGame({ families, random, streetId });
 
-  game.playfield.spawner.spawn(game.slots.at(PLAYER_SLOT), game.cast.spawns['player']);
-  game.slots.items[PLAYER_SLOT].x = playerX;
+  bringIn(game, 'player', { at: playerX });
 
-  cast.forEach(({ preset, x }, index) => {
-    const slot = PLAYER_SLOT + 1 + index;
-
-    game.playfield.spawner.spawn(game.slots.at(slot), game.cast.spawns[preset]);
-
-    if (x !== undefined) {
-      game.slots.items[slot].x = x;
-    }
-  });
+  for (const { preset, x } of cast) {
+    bringIn(game, preset, { at: x });
+  }
 
   return new PlayedStage(game);
 }

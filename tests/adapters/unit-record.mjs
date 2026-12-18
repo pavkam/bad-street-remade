@@ -1,9 +1,10 @@
-// A unit's slot and the slot pool as plain data in the game's own terms, for the pins: every field the
-// game holds, with what refers elsewhere named instead of copied (another unit by its slot, a spawn by
-// its name, a pose by its sheet and name).
+// A unit's record and everyone in the street as plain data in the game's own terms, for the pins: every
+// field the game holds, with what refers elsewhere named instead of copied (another unit by the name the
+// caller gives it, see `namesOf` in street-units.mjs; a spawn by its name, a pose by its sheet and name).
 import { sharedSheets, unitPoses } from '../../dist/units/families.js';
 import { unitSpawns } from './shipped.mjs';
 import { recordedHit } from './shipped-hits.mjs';
+import { namesOf } from './street-units.mjs';
 
 const POSE_NAMES = new Map(
   [
@@ -34,12 +35,15 @@ export function spawnName(spawn) {
 const isHit = (value) =>
   value !== null && typeof value === 'object' && 'impact' in value && 'contactAhead' in value;
 
-const isSlot = (value) =>
-  value !== null && typeof value === 'object' && 'seen' in value && 'index' in value;
+const isUnitState = (value) =>
+  value !== null && typeof value === 'object' && 'seen' in value && 'actionLockTicks' in value;
 
-/** One unit's slot: its fields, a unit it refers to by slot, its spawn and poses by name. */
-export function unitRecord(slot) {
-  const { spawn, shownPose, selectedPose, seen, partner, target, ...rest } = slot;
+/** Without a naming, a record says only whether it refers to itself. */
+const unnamed = (state) => (other) => (other === state ? 'itself' : 'another unit');
+
+/** One unit's record: its fields, a unit it refers to by `name`, its spawn and poses by name. */
+export function unitRecord(state, name = unnamed(state)) {
+  const { spawn, shownPose, selectedPose, seen, partner, target, ...rest } = state;
 
   return JSON.parse(
     JSON.stringify(
@@ -49,12 +53,12 @@ export function unitRecord(slot) {
         shownPose: poseName(shownPose),
         selectedPose: poseName(selectedPose),
         seen: { ...seen, pose: poseName(seen.pose) },
-        partner: partner?.index,
-        target: target?.index,
+        partner: partner === undefined ? undefined : name(partner),
+        target: target === undefined ? undefined : name(target),
       },
       (key, value) =>
-        key !== '' && isSlot(value)
-          ? `slot ${value.index}`
+        key !== '' && isUnitState(value)
+          ? name(value)
           : isHit(value)
             ? recordedHit(value)
             : value === undefined
@@ -64,25 +68,24 @@ export function unitRecord(slot) {
   );
 }
 
-/**
- * The pool fields in the entity and geometry recordings. The HUD recordings track the opponent
- * by slot number and its search delay separately, even now that both live on Slots.
- */
+/** What the units of the street share, in the entity and geometry recordings. */
 export function poolFields({ timeoutPrescaler, unitsMovedSincePicture, playerAnchorAtSnapshot }) {
   return { timeoutPrescaler, unitsMovedSincePicture, playerAnchorAtSnapshot };
 }
 
-/** The slot pool and what all units share, every slot as `unitRecord` gives it. */
-export function poolRecord(slots, shared = {}) {
+/** Everyone in the street, in the order they came in, each as `unitRecord` gives it, and what they share. */
+export function poolRecord(units, shared = {}) {
+  const name = namesOf(units);
+
   return {
-    ...poolFields(slots),
+    ...poolFields(units),
     shared: JSON.parse(JSON.stringify(shared)),
-    items: slots.items.map(unitRecord),
+    units: units.present().map(({ state }) => unitRecord(state, name)),
   };
 }
 
 /** A unit's record as one flat row of scalars, nested parts by dotted key: what compare-builds compares. */
-export function unitRow(slot) {
+export function unitRow(state, name) {
   const row = {};
   const add = (value, path) => {
     if (value !== null && typeof value === 'object') {
@@ -94,7 +97,7 @@ export function unitRow(slot) {
     }
   };
 
-  add(unitRecord(slot), '');
+  add(unitRecord(state, name), '');
 
   return row;
 }
