@@ -42,7 +42,6 @@ export class Lobby {
     this.game.response.clear();
     this.game.beginScreen();
     this.game.response.holdStreetEdge();
-    this.game.hud.resetFlash();
     this.game.audio.playMusic();
 
     return this.menu.run();
