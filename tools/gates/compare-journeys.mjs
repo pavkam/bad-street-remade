@@ -292,7 +292,7 @@ function makeHand(context) {
         if ((context.seen['stage.frame.after'] ?? 0) > frames) {
           frames = context.seen['stage.frame.after'];
           const { session } = hand.parts;
-      const { units } = hand;
+          const { units } = hand;
 
           if (frames % 25 === 0) {
             hand.step('game over');

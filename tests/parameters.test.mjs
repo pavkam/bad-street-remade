@@ -20,6 +20,7 @@ test('the game parameters keep their original values', () => {
       ],
       extraLifePoints: 5000,
     },
+    street: { mostOthers: 4 },
     player: { maxHealth: 10, knockdownStamina: 5, lieDownRounds: 12, deathHoldRounds: 22 },
     blows: {
       low: { stamina: 2, score: 175 },

@@ -304,7 +304,10 @@ export function captureOpponentPanel() {
             state === undefined ? null : [...records].find(([, record]) => record === state)[0];
 
           units.opponent = followed === null ? undefined : records.get(followed);
-          hud.showStamina(undefined, gauge === undefined ? undefined : { state: { health: gauge } });
+          hud.showStamina(
+            undefined,
+            gauge === undefined ? undefined : { state: { health: gauge } },
+          );
           units.opponentCountdown = countdown;
           showOpponent(game);
           rows.push([
