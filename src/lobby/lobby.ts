@@ -5,7 +5,7 @@ import { nowMilliseconds, simulationSteps } from '../timing.js';
 import type { Lobby } from './index.js';
 
 /** Time from the first visible menu picture to the demo, in milliseconds. */
-export const DEMO_IDLE_MS = 8833;
+export const DEMO_IDLE_MS = 9_000;
 
 const OPENING_IMAGE_MS = 3000;
 const DEMO_EXIT_MS = 5556;

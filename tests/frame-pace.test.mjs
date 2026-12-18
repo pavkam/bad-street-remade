@@ -176,7 +176,8 @@ test('changing display FPS during play leaves simulation and audio on the same t
 
 test('the demo uses elapsed time from the first visible menu, even across a slow update', async () => {
   const { game, clock } = pacedGame();
-  const readings = [1350, 10182, 10183];
+  const visibleAt = 1350;
+  const readings = [visibleAt, visibleAt + 8_999, visibleAt + 9_000];
 
   clock.readMilliseconds = () => readings[clock.tick - 1];
   const session = await game.lobby.choose();

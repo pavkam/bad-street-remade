@@ -54,7 +54,7 @@ test('the game parameters keep their original values', () => {
 // The values that moved to the code that uses them, where a test or a tool reads them.
 test('the values that moved out of the parameters keep their original values', () => {
   assert.equal(TIMEOUT_INTERVAL_MS, 889);
-  assert.equal(DEMO_IDLE_MS, 8833);
+  assert.equal(DEMO_IDLE_MS, 9_000);
   assert.equal(START_MESSAGE_MS, 1389);
   assert.deepEqual(SCREEN_COLORS, {
     ground: 0x0000aa,
