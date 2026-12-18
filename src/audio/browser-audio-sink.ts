@@ -13,10 +13,7 @@ const MAX_BUFFER_SAMPLES = 0xffff_ffff;
  * Play each part through its own square-wave oscillator. Impact noise temporarily mutes the mix.
  * Call `activate()` to open the Web Audio context and `close()` to release it.
  */
-export function browserAudioSink(): AudioSink & {
-  activate(): Promise<void>;
-  close(): Promise<void>;
-} {
+export function browserAudioSink(): AudioSink {
   let context: AudioContext | undefined;
   const tones: { oscillator: OscillatorNode; gain: GainNode }[] = [];
   let toneGain: GainNode | undefined;
