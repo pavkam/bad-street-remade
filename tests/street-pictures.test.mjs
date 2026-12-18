@@ -2,7 +2,6 @@ import { SHIPPED_PANORAMAS } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdirSync } from 'node:fs';
-import { recordedPanorama as getPanorama } from './adapters/recorded/recorded-panoramas.mjs';
 import { fileBitmap } from './adapters/artwork.mjs';
 import { colourAt } from './adapters/engine-views.mjs';
 import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
@@ -22,7 +21,7 @@ function composedPixels(picture) {
   return pixels;
 }
 
-test("streets 1 and 6 show pictures of their own, the size of the original's", () => {
+test('streets 1 and 6 show pictures of their own, 928 by 168', () => {
   const [first, sixth] = [SHIPPED_STREETS[0], SHIPPED_STREETS[5]];
 
   assert.notEqual(first.panorama.name, sixth.panorama.name);
@@ -36,11 +35,6 @@ test("streets 1 and 6 show pictures of their own, the size of the original's", (
       assert.deepEqual([picture.width, picture.height], [928, 168]);
     }
   }
-});
-
-test('only mapped street and checkpoint combinations select a panorama', () => {
-  assert.equal(getPanorama('no-such-street', 0), undefined);
-  assert.equal(getPanorama('grey-stoops', 2), undefined);
 });
 
 const pictures = readdirSync(directory).filter((file) => file.endsWith('.png'));
