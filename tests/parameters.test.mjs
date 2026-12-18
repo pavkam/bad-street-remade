@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { impact } from '../dist/sounds/impact.js';
-import { TIMEOUT_INTERVAL_MS } from '../dist/streets/playfield/street-units.js';
+import { TIMEOUT_INTERVAL_MS } from '../dist/units/entry.js';
 import { DEMO_IDLE_MS } from '../dist/lobby/lobby.js';
 import { GameParameters } from '../dist/parameters.js';
 import { SCREEN_COLORS } from '../dist/rendering/color.js';
-import { START_MESSAGE_MS } from '../dist/streets/stage-play.js';
+import { START_MESSAGE_MS } from '../dist/game/stage-play.js';
 
 // The tunables as the game had them before they were gathered in one place.
 test('the game parameters keep their original values', () => {

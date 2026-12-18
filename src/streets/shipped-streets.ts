@@ -8,7 +8,7 @@ import { seventhStreet } from './street-seven.js';
 import { eighthStreet } from './street-eight.js';
 import { ninthStreet } from './street-nine.js';
 import { tenthStreet } from './street-ten.js';
-import type { Street } from './street.js';
+import type { Street } from './engine/index.js';
 
 /**
  * The game's ten streets, by street number.

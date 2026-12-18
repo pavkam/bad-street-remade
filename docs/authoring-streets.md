@@ -6,14 +6,15 @@ A street is **one value in one file**, an instance of `Street` (`new Street({ â€
 
 ## The street
 
-The class [`Street`](../src/streets/street.ts) holds everything about a level: its picture, its parameters and its script. Its methods answer what the engine asks of it (`restartAt`, `columnAt`). The entrances streets share are in [`src/streets/entry.ts`](../src/streets/entry.ts), and the type of the scene a stretch plays on (`EncounterScene`) is in [`street.ts`](../src/streets/street.ts). The enemies come from their own modules (`src/units/enemies/<enemy>.ts`), whose `cast` is what a stretch spawns.
+Import `Street` and the entrance presets from the [street engine](../src/streets/engine/index.ts). Set `attacks` to the actions available to the player. Import the participating enemies from their own modules and pass each enemyâ€™s `cast` to `scene.spawn` where it should enter. Those calls define the cast for the street, so there is no second list to maintain.
+
+Each checkpoint supplies a generator that receives an `EncounterScene`. Use the scene to request entries, wait for a landmark or an enemy to leave, and pause scrolling for a fight. The [encounter](../src/streets/engine/encounter.ts) handles retries and resumes. The game handles input, movement, combat and drawing.
 
 ```ts
 import { mafioso } from '../units/enemies/mafioso.js';
 import { CombinationStrike, ForwardStrike, Sweep } from '../units/player/actions/index.js';
-import { fromRight } from './entry.js';
+import { fromRight, Street } from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-1.png';
-import { Street } from './street.js';
 
 export const firstStreet = new Street({
   id: 1,
@@ -60,7 +61,7 @@ export const firstStreet = new Street({
 - **panorama** is the picture, imported from its file under [`assets/graphics/panoramas`](../assets/graphics/panoramas); its width is the street's length in world columns (`street.columns`).
 - **checkpoints** are the restart points in the order the player earns them. `at` says where one lies along the street, in percent of its length like every mark (left out at the opening, which lies at 0); `timePenaltySeconds` is taken off the time limit when a stage starts there (left out: 0); `gate` says where the end gate holds the picture when it is not the street's end. A stage that starts at checkpoint _n_ plays the stretches from _n_ on; the engine earns the next restart point when a stretch ends (the last stretch earns none), so a stretch holds no call for it.
 
-A position is a percent of the street's length with two decimals; the engine turns it into the nearest column (`Street.columnAt` in [street.ts](../src/streets/street.ts)), so two decimals reach every original column. Declare each one once, as a mark.
+A position is a percent of the street's length with two decimals; the engine turns it into the nearest column (`Street.columnAt` in [the street engine](../src/streets/engine/index.ts)), so two decimals reach every original column. Declare each one once, as a mark.
 
 **Cleared.** A street is cleared when its last stretch has returned, the camera holds at the end gate and no enemy is left. The clear delay then runs, the time bonus is paid and the street `nextId` names is entered. A street with no enemy (the promenade) is cleared by walking right to the gate.
 
@@ -79,7 +80,7 @@ A stretch is a generator over the scene; it yields scheduling signals and perfor
 | `yield defeated(spawned)`                                        | Waits until no enemy of the spawned one's kind is left.                                                                             |
 | `triggerEnemyTimeouts(cast?)`                                    | Makes lingering enemies (all, or one cast) leave; the player and props are exempt.                                                  |
 
-The beats of the scene: `scene.arriveAt(mark, leaving?)` waits for a mark and lets what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling` (from [`src/streets/entry.ts`](../src/streets/entry.ts)). The player enters before the first stretch; the engine does it.
+The beats of the scene: `scene.arriveAt(mark, leaving?)` waits for a mark and lets what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling` (from [`src/streets/engine/index.ts`](../src/streets/engine/index.ts)). The player enters before the first stretch; the engine does it.
 
 A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five units (the player among them) and the street has room for two enemies at once (a motorcyclist takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/gates/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped. Given the game's spawns it also refuses a spawn, wait or repeat that names a cast the game does not have (by street and label, as play would), and a stretch that makes no end in 10,000 calls (a loop that waits for a yes the check never gives). Run it on every new street:
 
@@ -100,7 +101,7 @@ for (const finding of checkStreetArtwork(myStreet, (kind) => roles[kind], spawns
 
 ## The picture
 
-A street draws one of the panoramas in [assets/graphics/panoramas](../assets/graphics/panoramas), which it imports (`import streetPicture from '../../assets/graphics/panoramas/street-1.png'`; the build decodes the file and stops with its name if it is wrong). Each of the shipped ten has its own. A picture of your own is a PNG there, its width the street's length (8 pixels to a column): [assets/README.md](../assets/README.md#add-a-panorama) lists the steps. The street states its restart points in percent. [tests/street-scenery.test.mjs](../tests/street-scenery.test.mjs) checks the shipped ten's places against the original's columns. The camera can scroll one column past the art where the original repeats the scenery (`SCENERY_LOOP_COLUMNS` in `street-scenery.ts`); a new street that scrolls past its art needs that period measured. The originals' measured layouts are in [tests/assets/street-layouts](../tests/assets/street-layouts/README.md).
+A street draws one of the panoramas in [assets/graphics/panoramas](../assets/graphics/panoramas), which it imports (`import streetPicture from '../../assets/graphics/panoramas/street-1.png'`; the build decodes the file and stops with its name if it is wrong). Each of the shipped ten has its own. A picture of your own is a PNG there, its width the street's length (8 pixels to a column): [assets/README.md](../assets/README.md#add-a-panorama) lists the steps. The street states its restart points in percent. [tests/street-scenery.test.mjs](../tests/street-scenery.test.mjs) checks the shipped ten's places against the original's columns. The camera can scroll one column past the art where the original repeats the scenery (`SCENERY_LOOP_COLUMNS` in `src/playfield/street-scenery.ts`); a new street that scrolls past its art needs that period measured. The originals' measured layouts are in [tests/assets/street-layouts](../tests/assets/street-layouts/README.md).
 
 ## Adding it
 

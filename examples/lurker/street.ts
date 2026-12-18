@@ -4,8 +4,7 @@
 import { CombinationStrike, ForwardStrike, Sweep } from 'badstr/units/player/actions/index.js';
 import { mafioso } from 'badstr/units/enemies/mafioso.js';
 import type { DeclaredEnemy } from 'badstr/units/declaration.js';
-import { fromRight, rushFromRight } from 'badstr/streets/entry.js';
-import { Street } from 'badstr/streets/street.js';
+import { fromRight, rushFromRight, Street } from 'badstr/streets/engine/index.js';
 import brickRowhouses from '../../assets/graphics/panoramas/street-2.png';
 
 /** The street for a Lurker family (the pictures it needs are decoded by the caller). */

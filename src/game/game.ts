@@ -1,4 +1,4 @@
-import { Playfield } from '../streets/playfield/playfield.js';
+import { Playfield } from '../playfield/playfield.js';
 import {
   type FlowStep,
   type Game,
@@ -21,30 +21,30 @@ import { GameResolution } from '../geometry.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateImage } from '../rendering/validation.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
-import { StreetScenery } from '../streets/street-scenery.js';
+import { StreetScenery } from '../playfield/street-scenery.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
-import { StageDirector } from '../streets/stage-director.js';
-import { type Street, streetById } from '../streets/street.js';
+import { StageDirector } from './stage-director.js';
+import { type Street, streetById } from '../streets/engine/index.js';
 import { simulationSteps, STEP_MS, STEPS_PER_SECOND } from '../timing.js';
 import { GameParameters } from '../parameters.js';
 import { Cast } from '../units/cast.js';
 import { checkDrawable, checkFamilies } from '../units/family-checks.js';
 import type { UnitContext, UnitPlay } from '../units/index.js';
-import { ButtonOrders } from '../streets/player-orders.js';
+import { ButtonOrders } from './player-orders.js';
 import { SoundPriority } from '../units/sound-priority.js';
 import { PurseBonus } from '../units/enemies/granny.js';
 import { NO_OUTPUT } from '../audio/index.js';
 import { synthesizer } from '../audio/synthesizer.js';
 import { extraLife, impact, streetTheme } from '../sounds/index.js';
-import { Camera } from '../streets/camera.js';
-import { StreetShake } from '../streets/shake.js';
+import { Camera } from '../playfield/camera.js';
+import { StreetShake } from '../playfield/shake.js';
 import { hud } from '../hud/hud.js';
-import { UnitSprites } from '../streets/playfield/unit-sprites.js';
+import { UnitSprites } from '../playfield/unit-sprites.js';
 import { session as createSession, demoButtons } from './session.js';
 import type { HighScores, Lobby } from '../lobby/index.js';
 import { highScores } from '../lobby/high-scores.js';
 import { SHIPPED_STREETS } from '../streets/shipped-streets.js';
-import { StagePlay } from '../streets/stage-play.js';
+import { StagePlay } from './stage-play.js';
 import { lobby } from '../lobby/lobby.js';
 
 /** The demo and new players start here unless the menu selects another street. */
@@ -80,7 +80,7 @@ export function game(options: GameOptions = {}): Game {
   const panel = hud({ font, pictures: artwork?.hud });
   const playfield: Playfield = new Playfield({
     kinds: cast,
-    street: () => instance.street,
+    fastMomentum: () => instance.street.fastMomentum ?? false,
     shake: response,
     redrawLives: () => {
       const { turn, active } = instance.session;
@@ -95,17 +95,6 @@ export function game(options: GameOptions = {}): Game {
 
   audio.enqueue(streetTheme);
 
-  // Encounters must see the current session after every menu choice.
-  const stage = new StageDirector({
-    playfield,
-    streets,
-    spawns: cast.spawns,
-    camera,
-    scenery,
-    get session(): Session {
-      return instance.session;
-    },
-  });
   const screen = surface(GameResolution);
   const sprites = new UnitSprites(
     units,
@@ -265,7 +254,6 @@ export function game(options: GameOptions = {}): Game {
     scenery,
     screen,
     hud: panel,
-    stage,
     purse,
     session: newDemo(),
     newDemo,
@@ -276,6 +264,9 @@ export function game(options: GameOptions = {}): Game {
     },
     get highScores(): HighScores {
       return scores;
+    },
+    get stage(): StageDirector {
+      return stage;
     },
     get stagePlay(): StagePlay {
       return stagePlay;
@@ -531,6 +522,7 @@ export function game(options: GameOptions = {}): Game {
 
   units.supply(unitContext(instance));
   const titles = lobby(instance);
+  const stage = new StageDirector(instance);
   const stagePlay = new StagePlay(instance);
   const scores = highScores(instance);
 
@@ -560,7 +552,7 @@ function unitContext(game: Game): UnitContext {
       },
       readButtons: () => game.session.readButtons() ?? game.keyboard.heldButtons(),
     },
-    () => game.street,
+    () => game.street.attacks,
   );
 
   return {

@@ -1,7 +1,7 @@
 /** What the units know of the game: every interface it hands them. A test hands them its own. */
 
 import type { FighterBlows } from './enemies/index.js';
-import type { UnitSpawn } from '../streets/entry.js';
+import type { UnitSpawn } from './entry.js';
 import type { Track } from '../audio/index.js';
 import type { Facing } from './facing.js';
 import type { UnitKind } from './kinds.js';

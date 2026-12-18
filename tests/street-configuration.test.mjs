@@ -3,7 +3,7 @@ import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { scoreOf } from './adapters/session-probe.mjs';
-import { Street, streetById } from '../dist/streets/street.js';
+import { Street, streetById } from '../dist/streets/engine/index.js';
 
 test('street lookup returns the authored definitions with their reach and momentum', () => {
   const game = createGame();

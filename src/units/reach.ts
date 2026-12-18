@@ -1,4 +1,4 @@
-import { HIT_SEAM_X } from '../streets/landmarks.js';
+import { HIT_SEAM_X } from './landmarks.js';
 import { Facing } from './facing.js';
 import { geometryOf } from './geometry.js';
 import type { Seen } from './state.js';

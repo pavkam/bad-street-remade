@@ -9,9 +9,9 @@ import {
   patrolFromRight,
   rushFromRight,
   slowFromRight,
-} from './entry.js';
+  Street,
+} from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-1.png';
-import { Street } from './street.js';
 
 // The opening fills 40 world columns. Each following column brings one more street column into view.
 

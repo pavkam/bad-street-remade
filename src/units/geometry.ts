@@ -1,6 +1,6 @@
 import { SIZE_MEASURES, type Standing, UnitSize } from './unit-size.js';
 import { Facing } from './facing.js';
-import { FLOOR_ROW } from '../streets/landmarks.js';
+import { FLOOR_ROW } from './landmarks.js';
 import { RULE_GRID_UNITS, worldCoordinate, wrapPage } from './world.js';
 
 import type { Pose, PoseGeometry } from './shared/pose-sheet.js';

@@ -1,11 +1,11 @@
-import { hasActed, heldWidth, type UnitState } from '../../units/state.js';
+import { hasActed, heldWidth, type UnitState } from '../units/state.js';
 import type { StreetUnits } from './street-units.js';
-import { isSize, UnitSize } from '../../units/unit-size.js';
-import { Facing } from '../../units/facing.js';
-import type { Pose } from '../../units/shared/pose-sheet.js';
-import { worldCoordinate, wrapPage } from '../../units/world.js';
-import type { Area, Image, Surface } from '../../rendering/index.js';
-import type { Camera } from '../camera.js';
+import { isSize, UnitSize } from '../units/unit-size.js';
+import { Facing } from '../units/facing.js';
+import type { Pose } from '../units/shared/pose-sheet.js';
+import { worldCoordinate, wrapPage } from '../units/world.js';
+import type { Area, Image, Surface } from '../rendering/index.js';
+import type { Camera } from './camera.js';
 
 /** How far above the row it stands on a prop's anchor lies. */
 const PROP_ANCHOR_ABOVE_ROW = 42;

@@ -2,7 +2,7 @@ import type { Attributes } from './enemies/index.js';
 import type { UnitSize } from './unit-size.js';
 import { sheetsOf, type UnitSheets } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
-import type { UnitSpawn } from '../streets/entry.js';
+import type { UnitSpawn } from './entry.js';
 import type { Image } from '../rendering/index.js';
 import type { UnitKind } from './kinds.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';

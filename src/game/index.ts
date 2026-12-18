@@ -3,19 +3,19 @@ import type { AudioSink } from '../audio/index.js';
 import type { synthesizer } from '../audio/synthesizer.js';
 import type { Font, Image, Renderer, Surface } from '../rendering/index.js';
 import type { HighScores, Lobby } from '../lobby/index.js';
-import type { Street } from '../streets/street.js';
+import type { Street } from '../streets/engine/index.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
-import type { Playfield } from '../streets/playfield/playfield.js';
-import type { StreetScenery } from '../streets/street-scenery.js';
-import type { StageDirector } from '../streets/stage-director.js';
+import type { Playfield } from '../playfield/playfield.js';
+import type { StreetScenery } from '../playfield/street-scenery.js';
+import type { StageDirector } from './stage-director.js';
 import type { Cast } from '../units/cast.js';
-import type { StreetUnits } from '../streets/playfield/street-units.js';
-import type { Camera } from '../streets/camera.js';
-import type { StreetShake } from '../streets/shake.js';
+import type { StreetUnits } from '../playfield/street-units.js';
+import type { Camera } from '../playfield/camera.js';
+import type { StreetShake } from '../playfield/shake.js';
 import type { PurseBonus } from '../units/enemies/granny.js';
 import type { Hud } from '../hud/index.js';
-import type { StagePlay } from '../streets/stage-play.js';
+import type { StagePlay } from './stage-play.js';
 
 /** Leave a stage, skip a wait or finish entering a high score. */
 export const LEAVE_KEY = '1';

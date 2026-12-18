@@ -1,20 +1,7 @@
-import type { Camera } from './camera.js';
-import { Encounter, type EncounterContext } from './encounter.js';
-import { EncounterState } from './encounter-state.js';
-import type { Playfield } from './playfield/playfield.js';
-import type { StreetUnits } from './playfield/street-units.js';
-import type { Street } from './street.js';
-import type { StreetScenery } from './street-scenery.js';
-
-/** The director and its encounters share the live session, playfield and camera. */
-type StageDirectorContext = EncounterContext & {
-  readonly playfield: Pick<Playfield, 'move' | 'scrollLeft'> & {
-    readonly units: Pick<StreetUnits, 'advanceTimeouts'>;
-  };
-  readonly streets: readonly Street[];
-  readonly camera: Pick<Camera, 'advance' | 'worldColumn'>;
-  readonly scenery: Pick<StreetScenery, 'enter'>;
-};
+import { Encounter } from '../streets/engine/encounter.js';
+import { EncounterState } from '../streets/engine/encounter-state.js';
+import type { EncounterHost, Street } from '../streets/engine/index.js';
+import type { Game } from './index.js';
 
 /**
  * Runs the stage the active player is on: assembles the street's encounter and exposes its state, enters
@@ -24,8 +11,23 @@ export class StageDirector {
   private running: Encounter | null = null;
   private dormantEncounter = new EncounterState();
   private endColumn: number | undefined;
+  private readonly host: EncounterHost;
 
-  constructor(private readonly game: StageDirectorContext) {}
+  constructor(private readonly game: Game) {
+    const { camera, playfield, units, cast } = game;
+
+    this.host = {
+      spawns: cast.spawns,
+      enter: (spawn, behavior) => playfield.enter(spawn, behavior),
+      hasAnyOf: (spawn) => units.hasAnyOf(spawn),
+      triggerEnemyTimeouts: (spawn) => units.triggerEnemyTimeouts(spawn),
+      hasPassedColumn: (column) => camera.hasPassedColumn(column),
+      reachCheckpoint(index) {
+        // The menu can start a new session and a lost life can change the active player.
+        game.session.active.checkpoint = index;
+      },
+    };
+  }
 
   get encounter(): EncounterState {
     return this.running?.encounter ?? this.dormantEncounter;
@@ -67,13 +69,13 @@ export class StageDirector {
       return false;
     }
 
-    this.running = new Encounter(this.game, street, restart.index);
+    this.running = new Encounter(this.host, street, restart.index);
 
     return true;
   }
 
   advanceEncounters(): void {
-    this.game.playfield.units.advanceTimeouts();
+    this.game.units.advanceTimeouts();
 
     if (!this.running) {
       throw new Error('No encounter has been started');
@@ -122,7 +124,11 @@ export class StageDirector {
 
   /** The camera follows as far as the encounter lets it; what it scrolls by carries the units left. */
   advanceCamera(): void {
-    const distance = this.game.camera.advance(this.encounter.scrollGate);
+    if (this.encounter.scrollGate !== 'scrolling') {
+      return;
+    }
+
+    const distance = this.game.camera.advance();
 
     if (distance > 0) {
       this.game.playfield.scrollLeft(distance);

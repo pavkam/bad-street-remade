@@ -4,7 +4,7 @@ import { UnitKind } from '../../dist/units/kinds.js';
 import { SpawnBehavior } from '../../dist/units/action.js';
 import { spawnName } from './unit-record.mjs';
 import { game as createGame } from '../../dist/game/game.js';
-import { MAX_ROOM_HOLDERS } from '../../dist/streets/playfield/street-units.js';
+import { MAX_ROOM_HOLDERS } from '../../dist/playfield/street-units.js';
 import { emptyStreet, othersOf, statesOf } from './street-units.mjs';
 
 export function scheduleFixture(variant, checkpoint, scenario) {

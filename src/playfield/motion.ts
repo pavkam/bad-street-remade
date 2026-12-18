@@ -1,7 +1,7 @@
-import { isSize, UnitSize } from '../../units/unit-size.js';
-import { BoundaryMode, Facing, headingOf, MotionFrames } from '../../units/facing.js';
+import { isSize, UnitSize } from '../units/unit-size.js';
+import { BoundaryMode, Facing, headingOf, MotionFrames } from '../units/facing.js';
 
-import type { StreetShake } from '../shake.js';
+import type { StreetShake } from './shake.js';
 import {
   fromFractions,
   pendingStepDistance,
@@ -9,10 +9,10 @@ import {
   WORLD_WIDTH,
   worldCoordinate,
   wrapPage,
-} from '../../units/world.js';
+} from '../units/world.js';
 
-import type { Geometry } from '../../units/geometry.js';
-import { heldStanding, type UnitState } from '../../units/state.js';
+import type { Geometry } from '../units/geometry.js';
+import { heldStanding, type UnitState } from '../units/state.js';
 import type { StreetUnits } from './street-units.js';
 import {
   OFFSCREEN_SPLIT_X,
@@ -23,7 +23,7 @@ import {
   REENTRY_FROM_LEFT_X,
   REENTRY_FROM_RIGHT_X,
   STREET_LEFT_EDGE,
-} from '../landmarks.js';
+} from '../units/landmarks.js';
 
 // Original motion data measures fractions in 1/256 of a scene coordinate.
 const HALF_WORLD_WIDTH = WORLD_WIDTH / 2;

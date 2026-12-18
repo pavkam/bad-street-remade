@@ -1,10 +1,10 @@
 import { SIZE_MEASURES } from '../../dist/units/unit-size.js';
-import { StreetRoom } from '../../dist/streets/playfield/room.js';
-import { castEntry } from '../../dist/streets/entry.js';
-import { MAX_ROOM_HOLDERS } from '../../dist/streets/playfield/street-units.js';
+import { StreetRoom } from '../../dist/playfield/room.js';
+import { castEntry } from '../../dist/units/entry.js';
+import { MAX_ROOM_HOLDERS } from '../../dist/playfield/street-units.js';
 import { GameParameters } from '../../dist/parameters.js';
 import { UnitKind } from '../../dist/units/kinds.js';
-import { StreetSignal } from '../../dist/streets/street-signal.js';
+import { StreetSignal } from '../../dist/streets/engine/index.js';
 
 /**
  * An author's tool (see docs/authoring-streets.md): a development-time check of a street's

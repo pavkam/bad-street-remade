@@ -1,53 +1,37 @@
-import type { Session } from '../game/index.js';
-import { SpawnBehavior } from '../units/action.js';
-import type { Cast } from '../units/cast.js';
-import { UnitKind } from '../units/kinds.js';
-import { isSize, UnitSize } from '../units/unit-size.js';
-import { requiredNamed } from '../utils.js';
-import type { Camera } from './camera.js';
+import { SpawnBehavior } from '../../units/action.js';
+import { castEntry, type EnemyCast, type EntrySide, type UnitSpawn } from '../../units/entry.js';
+import { UnitKind } from '../../units/kinds.js';
+import { requiredNamed } from '../../utils.js';
 import { EncounterState } from './encounter-state.js';
-import { castEntry, type EnemyCast, type EntrySide, type UnitSpawn } from './entry.js';
-import type {
-  EncounterScene,
-  EnemyFilter,
-  Spawned,
-  SpawnOptions,
-  StreetSequence,
+import {
+  type EncounterHost,
+  type EncounterScene,
+  type EnemyFilter,
+  type Spawned,
+  type SpawnOptions,
+  type Street,
+  type StreetSequence,
+  StreetSignal,
 } from './index.js';
-import type { Playfield } from './playfield/playfield.js';
-import type { StreetUnits } from './playfield/street-units.js';
-import type { Street } from './street.js';
-import { StreetSignal } from './street-signal.js';
 
 type EncounterStatus = 'ready' | 'running' | 'waiting' | 'yielded' | 'finished' | 'cancelled';
 
-/** What an encounter reads of the game: the camera, the playfield it sends its units into, the player and the spawns. */
-export interface EncounterContext {
-  readonly camera: Pick<Camera, 'hasPassedColumn'>;
-  readonly playfield: Pick<Playfield, 'enter'> & {
-    readonly units: Pick<StreetUnits, 'hasAnyOf' | 'enemies'>;
-  };
-  readonly session: Pick<Session, 'active'>;
-  readonly spawns: Cast['spawns'];
-}
-
 /**
- * Owns encounter execution and is the host of the street's script: it runs the generator the street's
- * stretches make, a step at a time. Unit allocation, drawing and audio remain in the engine.
- * It is cancelled only between updates, by the stage director.
+ * Runs checkpoint scripts in order. The host answers requests for entries, progress and enemies.
+ * The stage director can cancel a suspended script between updates.
  */
 export class Encounter implements EncounterScene {
   readonly encounter: EncounterState;
   private sequence: StreetSequence<boolean> | undefined;
   /** The blocked step, tried again before the script goes on. */
   private pendingWork: (() => StreetSignal) | undefined;
-  /** What a wave reply (`respond`) answers to the next step of the script. */
+  /** A wave repeat keeps its reply until the next generator step. */
   private reply: boolean | undefined;
   private statusValue: EncounterStatus = 'ready';
 
   /** Plays `street` from its restart point number `firstCheckpoint`. */
   constructor(
-    protected readonly game: EncounterContext,
+    private readonly host: EncounterHost,
     readonly street: Street,
     private readonly firstCheckpoint: number,
   ) {
@@ -71,7 +55,7 @@ export class Encounter implements EncounterScene {
       // The number is counted from the stretch the stage opened on, which is not the player's own
       // number when that named a restart point the street does not list (see `restartAt`).
       if (index < stretches.length - 1) {
-        this.game.session.active.checkpoint = this.firstCheckpoint + index + 1;
+        this.host.reachCheckpoint(this.firstCheckpoint + index + 1);
       }
     }
   }
@@ -82,11 +66,6 @@ export class Encounter implements EncounterScene {
     }
 
     this.encounter.finished = this.tick();
-  }
-
-  /** Answers the next step of the script, which a wave repeat reads (`yield` returns it). */
-  private respond(value: boolean): void {
-    this.reply = value;
   }
 
   /** Attempt immediately; only a blocked operation is retained for the following update. */
@@ -170,7 +149,7 @@ export class Encounter implements EncounterScene {
   private spawnOf(cast: EnemyCast, label: string, from?: EntrySide): UnitSpawn {
     const spawn = castEntry(cast, from);
 
-    if (!Object.values(this.game.spawns).includes(spawn)) {
+    if (!Object.values(this.host.spawns).includes(spawn)) {
       throw new RangeError(
         `Street ${String(this.street.id)} names "${label}", a cast the game does not have`,
       );
@@ -179,27 +158,19 @@ export class Encounter implements EncounterScene {
     return spawn;
   }
 
-  /** A street's timeout request excludes the player and the transient body variant. */
+  /** Resolve the requested entry before the playfield chooses the units to send away. */
   triggerEnemyTimeouts(cast?: EnemyCast, which: EnemyFilter = {}): void {
     const requested = cast && this.spawnOf(cast, 'a timeout', which.from);
 
-    for (const { state } of this.game.playfield.units.enemies()) {
-      if (isSize(state.standing, UnitSize.Prop)) {
-        continue;
-      }
-
-      if (requested === undefined || state.spawn === requested) {
-        state.timeout.passed = true;
-      }
-    }
+    this.host.triggerEnemyTimeouts(requested);
   }
 
   private spawnPlayer(): StreetSignal {
-    const player = requiredNamed(this.game.spawns, UnitKind.Player);
+    const player = requiredNamed(this.host.spawns, UnitKind.Player);
 
     // The first player spawn consumes this update even when allocation accepts without creating.
     return this.retry(() =>
-      this.game.playfield.enter(player) === 'retry' ? StreetSignal.Wait : StreetSignal.Pause,
+      this.host.enter(player) === 'retry' ? StreetSignal.Wait : StreetSignal.Pause,
     );
   }
 
@@ -240,7 +211,7 @@ export class Encounter implements EncounterScene {
     const command = options.behavior ?? SpawnBehavior.Default;
 
     return this.retry(() => {
-      const result = this.game.playfield.enter(spawn, command);
+      const result = this.host.enter(spawn, command);
 
       if (result === 'spawned' && spawn.role === UnitKind.Player) {
         return StreetSignal.Pause;
@@ -263,13 +234,11 @@ export class Encounter implements EncounterScene {
 
   /** Waits until the camera has passed a place: a mark's id, or a percent of the street. */
   waitPast(place: string | number): StreetSignal {
-    return this.absoluteProgressWait(this.street.columnAt(this.street.percentOf(place)));
-  }
+    const column = this.street.columnAt(this.street.percentOf(place));
 
-  private absoluteProgressWait(column: number): StreetSignal {
     // This is the world-column counter, including the 40-column background prefill.
     return this.retry(() =>
-      this.game.camera.hasPassedColumn(column) ? StreetSignal.Continue : StreetSignal.Wait,
+      this.host.hasPassedColumn(column) ? StreetSignal.Continue : StreetSignal.Wait,
     );
   }
 
@@ -277,7 +246,7 @@ export class Encounter implements EncounterScene {
     const spawn = this.spawnOf(cast, label, which.from);
 
     return this.retry(() => {
-      const waiting = this.game.playfield.units.hasAnyOf(spawn);
+      const waiting = this.host.hasAnyOf(spawn);
 
       this.encounter.unavailableSpawn = waiting ? 'skip' : 'retry';
 
@@ -286,26 +255,20 @@ export class Encounter implements EncounterScene {
   }
 
   repeatThrough(place: string | number): StreetSignal {
-    return this.repeatUntilProgress(this.street.columnAt(this.street.percentOf(place)));
-  }
+    const column = this.street.columnAt(this.street.percentOf(place));
 
-  private repeatUntilProgress(column: number): StreetSignal {
-    const repeat = !this.game.camera.hasPassedColumn(column);
-
-    return this.repeatWave(repeat);
+    return this.repeatWave(!this.host.hasPassedColumn(column));
   }
 
   repeatWhileEnemiesRemain(cast: EnemyCast, label: string, which: EnemyFilter = {}): StreetSignal {
     const spawn = this.spawnOf(cast, label, which.from);
 
-    const repeat = this.game.playfield.units.hasAnyOf(spawn);
-
-    return this.repeatWave(repeat);
+    return this.repeatWave(this.host.hasAnyOf(spawn));
   }
 
   private repeatWave(repeat: boolean): StreetSignal {
     this.encounter.unavailableSpawn = repeat ? 'skip' : 'retry';
-    this.respond(repeat);
+    this.reply = repeat;
 
     // Keep the branch result until the next update without running the next wave early.
     return repeat ? StreetSignal.Pause : StreetSignal.Continue;

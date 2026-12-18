@@ -1,23 +1,22 @@
-import type { Cast } from '../../units/cast.js';
-import type { Street } from '../street.js';
-import type { StreetShake } from '../shake.js';
+import type { Cast } from '../units/cast.js';
+import type { StreetShake } from './shake.js';
 import { StreetUnits } from './street-units.js';
-import type { SpawnResult, UnitServices } from '../../units/index.js';
+import type { SpawnResult, UnitServices } from '../units/index.js';
 import { UnitSpawner } from './spawner.js';
-import { Geometry } from '../../units/geometry.js';
+import { Geometry } from '../units/geometry.js';
 import { UnitMotion } from './motion.js';
-import type { UnitSpawn } from '../entry.js';
-import type { SpawnBehavior } from '../../units/action.js';
-import { advanceAnimation } from '../../units/action-cycle.js';
-import { GameParameters } from '../../parameters.js';
-import { PlayerUnit } from '../../units/player/player.js';
+import type { UnitSpawn } from '../units/entry.js';
+import type { SpawnBehavior } from '../units/action.js';
+import { advanceAnimation } from '../units/action-cycle.js';
+import { GameParameters } from '../parameters.js';
+import { PlayerUnit } from '../units/player/player.js';
 
 /** What the playfield is made from. */
 export interface PlayfieldOptions {
   /** The class and the description of every kind that can stand in the street. */
   readonly kinds: Pick<Cast, 'unitClasses' | 'roles' | 'sheets'>;
-  /** The street being played. */
-  readonly street: () => Pick<Street, 'fastMomentum'>;
+  /** Read the current stage's jump rule when the player moves. */
+  readonly fastMomentum: () => boolean;
   readonly shake: StreetShake;
   /** The lives the panel shows changed. */
   readonly redrawLives: () => void;
@@ -79,7 +78,7 @@ export class Playfield {
 
     if (player instanceof PlayerUnit && player.state.role !== undefined) {
       player.loseJumpMomentum(
-        this.options.street().fastMomentum ? momentumDecay.fast : momentumDecay.normal,
+        this.options.fastMomentum() ? momentumDecay.fast : momentumDecay.normal,
       );
     }
   }

@@ -20,7 +20,7 @@
 // a drawing method ever do so, and the route found is always played both ways and must agree. --check
 // and --draws always compose. The search is a beam: the tape's recorded keys are kept before --from,
 // and from there on each step holds one of the 18 combinations of buttons that are an order
-// (src/streets/player-orders.ts) for --hold frames. The children of the beam are played, those that lost
+// (src/game/player-orders.ts) for --hold frames. The children of the beam are played, those that lost
 // a life are dropped, equal states are kept once, and the best --width go on, ranked by lives, stamina,
 // the way along the street, score and the fighters' stamina. The first child to reach the street that
 // follows is the route. It is then played once more as the suite plays it (pictures composed, strict

@@ -3,7 +3,7 @@ import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
-import { PREFILL_COLUMNS } from '../dist/streets/camera.js';
+import { PREFILL_COLUMNS } from '../dist/playfield/camera.js';
 import artwork from '../dist/compiled-artwork.js';
 import { STAND_IN_DISPLAY, standInNumbers } from './adapters/stand-in-artwork.mjs';
 import { replayClock } from './replays/clock.mjs';

@@ -10,9 +10,9 @@ import {
   repeatedFromRight,
   rushFromLeft,
   slowFromRight,
-} from './entry.js';
+  Street,
+} from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-6.png';
-import { Street } from './street.js';
 
 export const sixthStreet = new Street({
   id: 6,

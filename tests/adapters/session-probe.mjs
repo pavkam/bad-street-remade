@@ -1,7 +1,7 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
 import { STEP_MS } from '../../dist/timing.js';
-import { StagePlay } from '../../dist/streets/stage-play.js';
-import { opposing } from '../../dist/streets/player-orders.js';
+import { StagePlay } from '../../dist/game/stage-play.js';
+import { opposing } from '../../dist/game/player-orders.js';
 import { buttonsOf, holdButtons, maskOf } from './buttons.mjs';
 import { packedFromPoints } from './bcd-score.mjs';
 import { menuChoices, watchCards } from './recording-surface.mjs';

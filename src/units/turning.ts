@@ -1,4 +1,4 @@
-import { isLeftOf } from '../streets/landmarks.js';
+import { isLeftOf } from './landmarks.js';
 import { Facing, facingOf, headingOf, oppositeFacing, UnitDirection } from './facing.js';
 import { partnerOf, type UnitState } from './state.js';
 import { RULE_GRID_UNITS, worldCoordinate } from './world.js';

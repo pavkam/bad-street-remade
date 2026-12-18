@@ -4,7 +4,7 @@ import { poseSheet } from '../shared/pose-sheet.js';
 import { Projectile, STRAIGHT_THROW } from './projectile.js';
 import type { ActionSelection } from '../action.js';
 import { unit } from '../declaration.js';
-import { ENTER_AT_OWNER } from '../../streets/entry.js';
+import { ENTER_AT_OWNER } from '../entry.js';
 
 const invisibleSheet = poseSheet(
   'invisible-projectile',

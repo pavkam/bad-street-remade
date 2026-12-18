@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import * as playfield from '../dist/streets/landmarks.js';
+import * as playfield from '../dist/units/landmarks.js';
 import { WORLD_WIDTH, worldCoordinate } from '../dist/units/world.js';
 
 // The landmarks were 25 bare numbers in eight files. These are the recorded values; each relation

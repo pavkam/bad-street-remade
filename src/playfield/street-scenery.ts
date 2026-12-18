@@ -1,7 +1,8 @@
 import { SCREEN_COLORS } from '../rendering/color.js';
 import { HUD_HEIGHT } from '../hud/index.js';
 import type { Area, Image, Surface } from '../rendering/index.js';
-import { type Camera, STREET_COLUMN_UNITS, STREET_HEIGHT } from './camera.js';
+import type { Camera } from './camera.js';
+import { StreetColumnUnits, StreetHeight } from '../geometry.js';
 
 /**
  * The camera can scroll one column past the artwork: Encounter 5 played from the opening earns its
@@ -61,11 +62,11 @@ export class StreetScenery {
 
     const { panorama, firstColumn } = entry;
     const draw = (left: number, top: number): void => {
-      surface.draw(left, top, panorama, { height: STREET_HEIGHT });
+      surface.draw(left, top, panorama, { height: StreetHeight });
     };
 
     // What lies past the end of the street, and what a shake uncovers above it.
-    const repeatAt = SCENERY_LOOP_COLUMNS * STREET_COLUMN_UNITS;
+    const repeatAt = SCENERY_LOOP_COLUMNS * StreetColumnUnits;
 
     if (view.left + view.width > repeatAt) {
       draw(repeatAt, view.top);
@@ -78,7 +79,7 @@ export class StreetScenery {
     draw(0, 0);
 
     // The previous picture slides out below the fixed HUD as the first column moves left.
-    const remaining = firstColumn * STREET_COLUMN_UNITS - view.left;
+    const remaining = firstColumn * StreetColumnUnits - view.left;
 
     if (remaining > 0) {
       if (outgoing) {

@@ -4,9 +4,15 @@ import { granny } from '../units/enemies/granny.js';
 import { karateGuy } from '../units/enemies/karate-guy.js';
 import { mafioso } from '../units/enemies/mafioso.js';
 import { scalper } from '../units/enemies/scalper.js';
-import { fromLeft, fromRight, marginFromRight, patrolling, repeatedFromRight } from './entry.js';
+import {
+  fromLeft,
+  fromRight,
+  marginFromRight,
+  patrolling,
+  repeatedFromRight,
+  Street,
+} from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-8.png';
-import { Street } from './street.js';
 
 export const eighthStreet = new Street({
   id: 8,

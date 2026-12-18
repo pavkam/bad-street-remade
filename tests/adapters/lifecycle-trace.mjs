@@ -3,7 +3,7 @@
 // call (the actor's verbs and the cycle's entry points), so the trace holds while the class that
 // implements them is reorganised; a script is named by the order it was first seen in.
 import { UnitScript } from '../../dist/units/unit-script.js';
-import { Encounter } from '../../dist/streets/encounter.js';
+import { Encounter } from '../../dist/streets/engine/encounter.js';
 import { unitRecord } from './unit-record.mjs';
 import { namesOf } from './street-units.mjs';
 

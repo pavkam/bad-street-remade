@@ -10,9 +10,9 @@ import {
   patrolFromRight,
   patrolling,
   rushFromRight,
-} from './entry.js';
+  Street,
+} from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-2.png';
-import { Street } from './street.js';
 
 export const secondStreet = new Street({
   id: 2,

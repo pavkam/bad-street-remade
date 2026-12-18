@@ -5,7 +5,7 @@ import { hurtExtentOf, reachesAcross, reachesInHeight } from '../../../dist/unit
 import { game as createGame } from '../../../dist/game/game.js';
 import { Facing, UnitDirection } from '../../../dist/units/facing.js';
 import { SIZE_MEASURES, standingOf } from '../../../dist/units/unit-size.js';
-import { FLOOR_ROW } from '../../../dist/streets/landmarks.js';
+import { FLOOR_ROW } from '../../../dist/units/landmarks.js';
 import { SHIPPED_HITS } from '../../adapters/shipped-hits.mjs';
 import { poolFields, poseName, SHIPPED_POSES, unitRecord } from '../../adapters/unit-record.mjs';
 import { emptyStreet, standIn } from '../../adapters/street-units.mjs';
