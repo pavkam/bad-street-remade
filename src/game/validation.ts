@@ -1,6 +1,5 @@
 import { validateFont } from '../rendering/validation.js';
-import type { GameOptions } from './index.js';
-import type { Session } from '../session/index.js';
+import type { GameOptions, Session } from './index.js';
 import {
   ok,
   type RandomInteger,

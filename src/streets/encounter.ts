@@ -1,4 +1,4 @@
-import type { Session } from '../session/index.js';
+import type { Session } from '../game/index.js';
 import { SpawnBehavior } from '../units/action.js';
 import type { Cast } from '../units/cast.js';
 import { UnitKind } from '../units/kinds.js';

@@ -2,8 +2,7 @@ import { turnOfOrdinal } from './adapters/session-probe.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameParameters } from '../dist/parameters.js';
-import { session as createSession } from '../dist/session/index.js';
-import { player, SCORE_PLACES } from '../dist/session/player.js';
+import { session as createSession } from '../dist/game/session.js';
 import { addPacked, packedFromPoints, timeBonusPacked } from './adapters/bcd-score.mjs';
 
 // The score is a plain number. The packed-decimal form adds it as three packed decimal bytes with a decimal
@@ -21,7 +20,8 @@ export const departures = [
 ];
 
 const SCORES = 1_000_000;
-const scorer = player({ lives: 5, streetId: 1, stageNumber: 1 });
+const options = { players: 1, rules: GameParameters.session, streetId: 1, onExtraLife() {} };
+const scorer = createSession(options).active;
 
 /** The score after an award of points, by the player's own rule. */
 function addPoints(points, award) {
@@ -65,12 +65,7 @@ test('every award below 10,000 adds as the packed-decimal form for scores spread
   }
 });
 
-const session = createSession({
-  players: 1,
-  rules: GameParameters.session,
-  streetId: 1,
-  onExtraLife() {},
-});
+const session = createSession(options);
 
 const { award } = session;
 
@@ -168,8 +163,8 @@ test('the approved departures are the packed-decimal values for player two and w
   }
 });
 
-test('a score has six decimal places, wraps past 999,999 and is none when zero', () => {
-  assert.equal(SCORE_PLACES, 6);
+test('a six-digit score wraps past 999,999', () => {
+  assert.equal(addPoints(999_998, 1), 999_999);
   assert.equal(addPoints(999_999, 1), 0);
 });
 

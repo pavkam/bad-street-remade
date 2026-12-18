@@ -8,6 +8,7 @@ import {
   LEAVE_KEY,
   MUSIC_KEY,
   type ScreenLine,
+  type Session,
   SOUND_KEY,
   TEXT_HEIGHT,
   type TimingProvider,
@@ -38,8 +39,7 @@ import { Camera } from '../streets/camera.js';
 import { StreetShake } from '../streets/shake.js';
 import { hud } from '../hud/hud.js';
 import { UnitSprites } from '../streets/playfield/unit-sprites.js';
-import { session as createSession, type Session } from '../session/index.js';
-import { demoButtons } from '../session/demo-player.js';
+import { session as createSession, demoButtons } from './session.js';
 import type { HighScores, Lobby } from '../lobby/index.js';
 import { highScores } from '../lobby/high-scores.js';
 import { SHIPPED_STREETS } from '../streets/shipped-streets.js';

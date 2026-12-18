@@ -1,5 +1,4 @@
-import type { FlowStep } from '../game/index.js';
-import type { Session } from '../session/index.js';
+import type { FlowStep, Session } from '../game/index.js';
 
 /** The opening, title menu and transitions out of the demo. */
 export interface Lobby {

@@ -2,7 +2,7 @@
  * The core game mechanics that several parts share: lives and health, what a blow costs and
  * scores, the jump's momentum and the game's speed. The units read theirs as their `rules` (`UnitRules` in units/index.ts). Every other
  * tunable value stands as a named constant in the file that uses it (the HUD's flash times in
- * hud/hud.ts, the clear delay in session/player.ts, the demo's gestures in session/demo-player.ts), and what decides an enemy's choices stands with the enemy in its own file.
+ * hud/hud.ts, the clear delay and demo gestures in game/session.ts), and what decides an enemy's choices stands with the enemy in its own file.
  *
  * Times are in frames, unless a name says seconds: every unit takes one step in a frame, and every counter
  * goes down by one in it. Distances are world units (the world is 512 wide; a scene column is two), and
@@ -10,7 +10,7 @@
  * original game's; tests/parameters.test.mjs pins them, and the ones that moved out.
  */
 const parameters = {
-  /** What a session is played by (`SessionRules` in session/index.ts). */
+  /** What a session is played by (`SessionRules` in game/index.ts). */
   session: {
     /** A new game gives each player this many lives. */
     startingLives: 5,
@@ -79,7 +79,7 @@ const parameters = {
   },
 
   clock: {
-    /** The speed of the game. A second on the stage clock is a frame shorter (`FRAMES_PER_CLOCK_SECOND` in session/index.ts). */
+    /** The speed of the game. A second on the stage clock is a frame shorter (`FRAMES_PER_CLOCK_SECOND` in game/session.ts). */
     framesPerSecond: 18,
     /** Late frames are caught up, but this far behind (a paused tab) the game goes on from where it is. */
     maxFramesBehind: 9,
