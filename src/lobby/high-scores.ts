@@ -1,7 +1,6 @@
-import type { FlowStep, Game } from '../game/index.js';
+import { type FlowStep, type Game, LEAVE_KEY } from '../game/index.js';
 import { ok, requiredAt, validateInteger, validateObject } from '../utils.js';
 import { type HighScores, type ScreenLine, TEXT_HEIGHT } from './index.js';
-import { textField } from './text-field.js';
 
 /** Name entry ends after this many consecutive polls without a key. */
 export const NAME_ENTRY_IDLE_POLLS = 7968;
@@ -60,14 +59,14 @@ export function highScores(game: Game): HighScores {
 
   async function takeName(rank: number): Promise<boolean> {
     const { score } = requiredAt(rows, rank);
-    const field = textField(NAME_LENGTH);
+    let initials = '';
     let idlePolls = 0;
     let endedByFire = false;
 
     entry = Object.freeze({
       rank,
       get letters() {
-        return field.text.length;
+        return initials.length;
       },
       get idlePolls() {
         return idlePolls;
@@ -77,7 +76,9 @@ export function highScores(game: Game): HighScores {
     async function blink(): Promise<void> {
       await game.renderFrame();
       underscore = !underscore;
-      drawTable({ rank, text: field.shown(underscore) });
+      const cursor = underscore && initials.length < NAME_LENGTH ? '_' : '';
+
+      drawTable({ rank, text: (initials + cursor).padEnd(NAME_LENGTH) });
     }
 
     async function waitForRelease(): Promise<void> {
@@ -108,15 +109,24 @@ export function highScores(game: Game): HighScores {
           continue;
         }
 
+        ok(typeof key === 'string', 'Expected a name entry key');
         idlePolls = 0;
-        const result = field.press(key);
 
-        if (result === 'finished') {
+        if (key === '\r' || key === LEAVE_KEY) {
           break;
         }
 
-        if (result === 'edited') {
-          rows[rank] = Object.freeze({ score, name: field.shown() });
+        const erase = key === '\b' && initials.length > 0;
+
+        if (erase || /^[0-9A-Z]$/.test(key)) {
+          if (erase) {
+            initials = initials.slice(0, -1);
+          } else if (initials.length < NAME_LENGTH) {
+            initials += key;
+          }
+
+          // A valid key blanks the cursor even when the name is already full.
+          rows[rank] = Object.freeze({ score, name: initials.padEnd(NAME_LENGTH) });
           drawTable();
         }
 
@@ -127,7 +137,7 @@ export function highScores(game: Game): HighScores {
     }
 
     if (!game.isStopped()) {
-      rows[rank] = Object.freeze({ score, name: (field.text || '?').padEnd(NAME_LENGTH) });
+      rows[rank] = Object.freeze({ score, name: (initials || '?').padEnd(NAME_LENGTH) });
       drawTable();
     }
 
