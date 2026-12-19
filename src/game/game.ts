@@ -193,7 +193,7 @@ export function game(options: GameOptions = {}): Game {
       return;
     }
 
-    instance.session.passClockFrame();
+    instance.session.advanceClock(STEP_MS);
     instance.serviceSoundTimer();
 
     if (picture) {

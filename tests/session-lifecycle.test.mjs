@@ -131,7 +131,7 @@ for (const cause of ['countdown', 'death', 'key']) {
         assert.equal(session.isDemo, true);
 
         if (cause === 'countdown') {
-          session.pollsLeft = 1;
+          session.demoMillisecondsLeft = 1;
         }
 
         if (cause === 'death') {

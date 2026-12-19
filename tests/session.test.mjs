@@ -74,7 +74,7 @@ test('a new demo resets the time limit and resumes the unfinished gesture', () =
   const { newDemo } = game({ randomInteger: () => (draws++ === 0 ? 0 : 3) });
   const first = newDemo();
 
-  assert.equal(first.timeIsUp(), false);
+  assert.equal(first.advanceDemo(3000), false);
   assert.deepEqual(first.readButtons(), new Set(['right']));
   const second = newDemo();
 
@@ -85,11 +85,36 @@ test('a new demo resets the time limit and resumes the unfinished gesture', () =
   assert.equal(draws, 1);
   assert.deepEqual(second.readButtons(), new Set(['left']));
 
-  for (let poll = 1; poll < 160; poll++) {
-    assert.equal(second.timeIsUp(), false);
-  }
-
-  assert.equal(second.timeIsUp(), true);
-  assert.equal(second.timeIsUp(), false);
+  assert.equal(second.advanceDemo(5000), false);
+  assert.equal(second.advanceDemo(3888), false);
+  assert.equal(second.advanceDemo(1), true);
+  assert.equal(second.advanceDemo(1), false);
   assert.equal(draws, 2);
+});
+
+test('stage and clear timers keep fractional elapsed time and advance only at their rule boundaries', () => {
+  const current = session(options);
+  const { active } = current;
+
+  current.startClock(3);
+  assert.equal(current.updateClock(), false);
+  assert.equal(current.secondsRemaining, 2);
+  current.advanceClock(700.5);
+  current.advanceClock(242.5);
+  assert.equal(current.updateClock(), false);
+  assert.equal(current.secondsRemaining, 2);
+  current.advanceClock(1);
+  assert.equal(current.updateClock(), false);
+  assert.equal(current.secondsRemaining, 1);
+
+  active.startClearing();
+  assert.equal(active.advanceClearing(1000), false);
+  assert.equal(active.advanceClearing(389), false);
+  assert.equal(active.advanceClearing(1), true);
+
+  for (const advance of [current.advanceClock, current.advanceDemo, active.advanceClearing]) {
+    assert.throws(() => advance(-1), RangeError);
+    assert.throws(() => advance(NaN), RangeError);
+    assert.throws(() => advance('1'), TypeError);
+  }
 });

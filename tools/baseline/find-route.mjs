@@ -20,7 +20,7 @@
 // a drawing method ever do so, and the route found is always played both ways and must agree. --check
 // and --draws always compose. The search is a beam: the tape's recorded keys are kept before --from,
 // and from there on each step holds one of the 18 combinations of buttons that are an order
-// (src/game/player-orders.ts) for --hold frames. The children of the beam are played, those that lost
+// (src/units/player/orders.ts) for --hold frames. The children of the beam are played, those that lost
 // a life are dropped, equal states are kept once, and the best --width go on, ranked by lives, stamina,
 // the way along the street, score and the fighters' stamina. The first child to reach the street that
 // follows is the route. It is then played once more as the suite plays it (pictures composed, strict
@@ -212,7 +212,7 @@ async function harnessOf(root) {
 }
 
 /** What the search and the reports read of a frame. */
-function factsOf(frame, { session, playfield }) {
+function factsOf(frame, { session, playfield }, byteOfCompletion) {
   const { units, camera } = playfield;
   const player = session.active;
 
@@ -224,7 +224,7 @@ function factsOf(frame, { session, playfield }) {
     lives: player.lives,
     score: player.score,
     stage: player.stage,
-    clearLeft: player.stage === 'clearing' ? player.clearDelayLeft : null,
+    clearLeft: player.stage === 'clearing' ? byteOfCompletion(player) : null,
     column: camera.worldColumn,
     finished: playfield.encounter.state.finished,
     health: units.player.health,
@@ -337,7 +337,7 @@ export async function sameWithoutPictures(root, id) {
         composed,
       },
       (frame, game) => {
-        seen.push(factsOf(frame, game));
+        seen.push(factsOf(frame, game, harness.byteOfCompletion));
 
         return undefined;
       },
@@ -436,7 +436,7 @@ async function judge(harness, scenario, search, actions) {
 
       if (player.streetIndex + 1 !== scenario.level) {
         arrival = frame;
-        at ??= factsOf(frame, game);
+        at ??= factsOf(frame, game, harness.byteOfCompletion);
 
         return STOP;
       }
@@ -452,7 +452,7 @@ async function judge(harness, scenario, search, actions) {
       }
 
       if (frame === end) {
-        at = factsOf(frame, game);
+        at = factsOf(frame, game, harness.byteOfCompletion);
         ahead = health;
 
         return search.lookahead > 0 ? undefined : STOP;
@@ -721,7 +721,7 @@ async function observe(
     scenario,
     { edges, frames, afterFrame, recorded, strict, composed, tolerant },
     (frame, game, where) => {
-      const facts = factsOf(frame, game);
+      const facts = factsOf(frame, game, harness.byteOfCompletion);
 
       eachFrame?.(frame, game, where);
 

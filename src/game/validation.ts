@@ -98,7 +98,7 @@ export function validateSession(session: Session): void {
 
   validateMethods(session.active, 'session.active', 'unitProgress');
   validateMethods(session.alternate, 'session.alternate', 'unitProgress');
-  validateMethods(session, 'session', 'readButtons', 'passClockFrame', 'award', 'passTurn');
+  validateMethods(session, 'session', 'readButtons', 'advanceClock', 'award', 'passTurn');
 }
 
 /** Check an injected draw at the point of use so validation never consumes an extra draw. */

@@ -40,7 +40,10 @@ test('a newly built game has the session state that the deleted reset left', () 
   );
   assert.equal(ordinalOfTurn(session.turn), fresh.ordinal);
   assert.equal(session.secondsRemaining, fresh.stageSecondsRemaining);
-  assert.equal(session.framesToNextSecond, Math.ceil(fresh.updatesToNextStageSecond / 3));
+  assert.equal(
+    Math.round(session.millisecondsToNextSecond / STEP_MS),
+    Math.ceil(fresh.updatesToNextStageSecond / 3),
+  );
   assert.deepEqual(
     session.players.map((record) => record.unitProgress(purseProgress)),
     fresh.purse,
@@ -69,7 +72,7 @@ test('the menu starts with no idle frames and the first streets, and a demo with
   assert.equal((host.clock.tick - 1) * STEP_MS, 9_000);
   assert.equal(renderer.presented, 1);
   assert.equal(demo.isDemo, true);
-  assert.equal(demo.pollsLeft, 160);
+  assert.equal(demo.demoMillisecondsLeft, 8889);
 });
 
 test('the one field the reset changed from its built value is the live stage number', () => {

@@ -91,7 +91,7 @@ for (const [checkpoint, advance] of [
             assert.ok(enemies === 2, 'both scripted mafiosi entered the street');
 
             if (advance) {
-              Object.assign(session.active, { stage: 'clearing', clearDelayLeft: 0 });
+              Object.assign(session.active, { stage: 'clearing', clearMillisecondsLeft: 0 });
             } else {
               units.player.health = 0;
             }

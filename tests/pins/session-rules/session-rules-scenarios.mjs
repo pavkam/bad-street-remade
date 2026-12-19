@@ -2,6 +2,7 @@
 // players and what a stage's end does to the session, in the game's terms. The sound is the cue's recorded
 // number while the sound is worked on elsewhere.
 import { createHash } from 'node:crypto';
+import { STEP_MS } from '../../../dist/timing.js';
 import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 import { game as createGame } from '../../../dist/game/game.js';
 import { SHIPPED_STREETS } from '../../../dist/streets/shipped-streets.js';
@@ -141,7 +142,11 @@ function stageClockTicks() {
           }
 
           if (frame % 25 === 0) {
-            trace.push([session.secondsRemaining, session.framesToNextSecond, player.health]);
+            trace.push([
+              session.secondsRemaining,
+              Math.round(session.millisecondsToNextSecond / STEP_MS),
+              player.health,
+            ]);
           }
         }
 
@@ -231,7 +236,10 @@ async function lifecycle() {
                 session.turn = 'first';
                 session.active.lives = lives;
                 session.alternate.lives = alternateLives;
-                Object.assign(session.active, completion);
+                Object.assign(session.active, {
+                  stage: completion.stage,
+                  clearMillisecondsLeft: completion.clearDelayLeft * STEP_MS,
+                });
                 session.active.checkpoint = 2;
 
                 // The player is in the street or he is not.
@@ -262,7 +270,11 @@ async function lifecycle() {
                   outcome,
                   calls.join(),
                   session.turn ?? null,
-                  [session.active.stage, session.active.clearDelayLeft, session.active.checkpoint],
+                  [
+                    session.active.stage,
+                    Math.round(session.active.clearMillisecondsLeft / STEP_MS),
+                    session.active.checkpoint,
+                  ],
                   [session.active.lives, session.alternate.lives],
                   game.playfield.camera.streetEdgeHeld,
                 ]);

@@ -1,3 +1,4 @@
+import { STEP_MS } from '../dist/timing.js';
 import { ScriptedClock } from '../dist/testing/scripted-clock.js';
 import { withSingleSpeaker } from './adapters/recorded/recorded-sound.mjs';
 import { font } from './adapters/node-font.mjs';
@@ -83,7 +84,7 @@ async function observe(scenario) {
 
   if (scenario.attract) {
     useMode(game, 0);
-    game.session.pollsLeft = scenario.attract;
+    game.session.demoMillisecondsLeft = scenario.attract * STEP_MS;
   }
 
   const session = game.session;
@@ -124,8 +125,8 @@ async function observe(scenario) {
     elapsed: clock.tick - startTick,
     tones,
     sound: sound.digest('base64'),
-    // Only the demo counts its polls.
-    attract: session.pollsLeft ?? 0,
+    // The original recording expressed the demo countdown in turns.
+    attract: Math.round(session.demoMillisecondsLeft / STEP_MS),
   };
 }
 

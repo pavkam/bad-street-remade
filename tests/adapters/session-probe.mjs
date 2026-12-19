@@ -220,7 +220,7 @@ export function useMode(game, count) {
 
   session.turn = previous.turn;
   session.secondsRemaining = previous.secondsRemaining;
-  session.framesToNextSecond = previous.framesToNextSecond;
+  session.millisecondsToNextSecond = previous.millisecondsToNextSecond;
   game.session = session;
 }
 
