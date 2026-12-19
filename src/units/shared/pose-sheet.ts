@@ -1,5 +1,6 @@
 import { artUnits, PAGE_WIDTH, type PoseGeometry } from '../../geometry.js';
 import type { Image } from '../../rendering/index.js';
+import { validateArray, validateBoolean, validateInteger } from '../../utils.js';
 import spriteSizes from './compiled-sprite-sizes.js';
 
 /** A sprite bitmap's width and its number of rows, as the picture files hold them. */
@@ -12,6 +13,12 @@ interface BitmapSize {
 export interface Pose extends PoseGeometry {
   /** The bitmap under `assets/graphics/sprites`, named after the pose; none for a pose that draws nothing. */
   readonly image: string | undefined;
+  /** A drawing sequence within this pose. All frames share its anchor, hurt box and timing. */
+  readonly animation?: {
+    readonly images: readonly string[];
+    readonly durationMs?: number;
+    readonly loop?: boolean;
+  };
   /**
    * How much larger than the shipped pictures the bitmap is drawn: 1 is their resolution (one
    * bitmap pixel for two world units each way), 2 twice as large. Only the renderer reads it; the
@@ -146,6 +153,12 @@ export interface PoseDraft {
    * its own geometry.
    */
   readonly picture?: string | null;
+  /** Extra PNG stems in the same folder, played in order over this pose's hold. */
+  readonly frames?: readonly string[];
+  /** Time for one pass, e.g. when several steps share a punch through contact and recovery. */
+  readonly durationMs?: number;
+  /** Repeat the drawings while this pose remains visible, as for a spinning ball. */
+  readonly loop?: boolean;
 }
 
 // Each pose name is also its bitmap: `player/combo-first-punch` holds the player's ComboFirstPunch.
@@ -170,9 +183,12 @@ export function poseSheet<const Name extends string>(
   const names = Object.keys(poses) as Name[];
   const records = Object.fromEntries(
     names.map((name) => {
-      const image = pictureOf(folder, name, poses[name], poses);
+      const draft = poses[name];
+      const image = pictureOf(folder, name, draft, poses);
+      const geometry = geometryOf(image, draft);
+      const animation = animationOf(image, draft, sizeOf);
 
-      return [name, { image, artScale, ...geometryOf(image, poses[name]) }];
+      return [name, { image, artScale, ...geometry, ...(animation && { animation }) }];
     }),
   ) as Record<Name, Pose>;
 
@@ -183,6 +199,70 @@ export function poseSheet<const Name extends string>(
     poses: records,
     reactions: reactionPosesOf(folder, records, reactions, options.fighter),
   };
+}
+
+/** All pictures drawn by a pose, in playback order. A blank pose has none. */
+export function posePictures(pose: Pose): readonly string[] {
+  return pose.animation?.images ?? (pose.image === undefined ? [] : [pose.image]);
+}
+
+function animationOf(
+  image: string | undefined,
+  draft: PoseGeometry | PoseDraft,
+  sizeOf: (image: string) => BitmapSize | undefined,
+): Pose['animation'] {
+  if ('drawn' in draft) {
+    return undefined;
+  }
+
+  const { frames, durationMs, loop } = draft;
+
+  if (durationMs !== undefined) {
+    validateInteger(durationMs, 'durationMs', 1);
+  }
+
+  if (loop !== undefined) {
+    validateBoolean(loop, 'loop');
+  }
+
+  if (frames === undefined) {
+    if (durationMs !== undefined || loop !== undefined) {
+      throw new RangeError('Animation timing needs animation frames');
+    }
+
+    return undefined;
+  }
+
+  validateArray(frames, 'frames');
+
+  if (image === undefined || !frames.length) {
+    throw new RangeError('An animation needs a visible pose and at least one extra frame');
+  }
+
+  const folder = image.slice(0, image.lastIndexOf('/'));
+  const base = sizeOf(image);
+  const images = [image];
+
+  for (const frame of frames) {
+    if (typeof frame !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(frame)) {
+      throw new TypeError('An animation frame must name a PNG in the pose folder');
+    }
+
+    const file = `${folder}/${frame}`;
+    const size = sizeOf(file);
+
+    if (!size) {
+      throw new RangeError(`No bitmap for animation frame ${file}`);
+    }
+
+    if (size.width !== base?.width || size.rows !== base.rows) {
+      throw new RangeError(`Animation frame ${file} must have the same size as ${image}`);
+    }
+
+    images.push(file);
+  }
+
+  return { images, ...(durationMs !== undefined && { durationMs }), ...(loop && { loop }) };
 }
 
 function checkArtScale(folder: string, artScale: number): void {

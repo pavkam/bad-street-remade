@@ -102,8 +102,8 @@ export interface StreetScenery {
   enter(picture: Image, firstColumn: number): void;
   /** Return to a plain background. */
   leave(): void;
-  /** Draw the background, any outgoing picture, then the units in arrival order with the player last. */
-  draw(screen: Surface, outgoing?: Image, progress?: number): void;
+  /** Interpolate between two street snapshots at the supplied animation time in milliseconds. */
+  draw(screen: Surface, outgoing?: Image, progress?: number, timeMs?: number): void;
 }
 
 /** Units remain addressable by their state after leaving, until the next stage. */

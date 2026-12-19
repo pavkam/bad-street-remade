@@ -4,7 +4,8 @@ import test from 'node:test';
 import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 import { sharedSheets, unitPoses } from '../dist/units/families.js';
 
-// Why only width and height are read from the bitmaps: every sprite bitmap is cropped to its
+// Only the base drawing supplies geometry. Extra drawings can have transparent margins for movement.
+// The base PNG of every shipped sprite is cropped to its
 // opaque pixels, so its opaque bounding box is the whole bitmap and tells nothing about where the
 // body (hurt box), the origin (anchor, bearing) or the ground line (bottomInset) is. Measured over
 // all poses: hurt.near/far/floor/ceiling, anchor and bearing match no function of the picture (see
@@ -34,7 +35,7 @@ function opaqueBox(file) {
   return { box, width, rows };
 }
 
-test('every non-blank pose bitmap is cropped to its opaque pixels', () => {
+test('every visible pose crops its base picture to the opaque pixels', () => {
   for (const [kind, sheet] of [...Object.entries(unitPoses), ...Object.entries(sharedSheets)]) {
     for (const [name, pose] of Object.entries(sheet.poses)) {
       if (pose.image === undefined) {

@@ -1,7 +1,7 @@
 import { PLAYER_KIND } from './index.js';
 import type { Image } from '../rendering/index.js';
 import { SIZE_MEASURES } from './unit-size.js';
-import type { Pose } from './shared/pose-sheet.js';
+import { type Pose, posePictures } from './shared/pose-sheet.js';
 import { type FamilyKind, spriteFiles, type UnitFamily, unitPoses } from './families.js';
 
 /** The parts a fighter's shared reactions and walks show, which its sheet declares as reaction roles. */
@@ -105,8 +105,8 @@ function checkPictures(
   const brought = Object.values(kinds).filter(({ poses }) => !shippedSheets.has(poses));
 
   for (const { poses } of brought) {
-    for (const { image } of Object.values<{ image: string | undefined }>(poses?.poses ?? {})) {
-      if (image !== undefined) {
+    for (const pose of Object.values<Pose>(poses?.poses ?? {})) {
+      for (const image of posePictures(pose)) {
         named.set(image, poses?.folder ?? '');
       }
     }

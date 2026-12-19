@@ -78,19 +78,40 @@ function returnStrokeX(x: number, facing: Facing): number {
 export const thug = enemy({
   name: 'thug',
   poses: {
-    WalkLongStride: { hurt: { near: 12, far: 26, ...Band.standing } },
-    WalkFeetTogether: { bearing: 2 },
-    WalkFrontFootRaised: { bearing: 2 },
-    KnifeThrustBentArm: { hurt: { near: 8, far: 22, floor: 24, ceiling: 72 } },
-    RecoilKneeRaised: { anchor: 48, hurt: { near: 20, far: 38, floor: 24, ceiling: 74 } },
-    KnockdownFaceDown: { anchor: 48, hurt: { near: 8, far: 38, floor: 4, ceiling: 26 } },
-    KnockbackSeated: { anchor: 36, hurt: { near: 10, far: 24, floor: 24, ceiling: 74 } },
-    KnifeHeldUpright: { hurt: { near: 10, far: 24, floor: 24, ceiling: 74 } },
-    SlamHeadOnly: { hurt: { near: 6, far: 20, floor: 4, ceiling: 32 } },
-    FlinchKnifeAtHip: {},
-    KnifeThrustStraightArm: {},
-    KnifeSwingWindup: {},
-    KnifeSwingFollowThrough: { bearing: 4 },
+    WalkLongStride: { frames: ['walk-heel-lift'], hurt: { near: 12, far: 26, ...Band.standing } },
+    WalkFeetTogether: { frames: ['walk-foot-passing'], bearing: 2 },
+    WalkFrontFootRaised: { frames: ['walk-heel-down'], bearing: 2 },
+    KnifeThrustBentArm: {
+      frames: ['knife-thrust-draw-back'],
+      hurt: { near: 8, far: 22, floor: 24, ceiling: 72 },
+    },
+    RecoilKneeRaised: {
+      frames: ['recoil-head-back'],
+      anchor: 48,
+      hurt: { near: 20, far: 38, floor: 24, ceiling: 74 },
+    },
+    KnockdownFaceDown: {
+      frames: ['knockdown-settle'],
+      anchor: 48,
+      hurt: { near: 8, far: 38, floor: 4, ceiling: 26 },
+    },
+    KnockbackSeated: {
+      frames: ['knockback-feet-together'],
+      anchor: 36,
+      hurt: { near: 10, far: 24, floor: 24, ceiling: 74 },
+    },
+    KnifeHeldUpright: {
+      frames: ['knife-guard-shift'],
+      hurt: { near: 10, far: 24, floor: 24, ceiling: 74 },
+    },
+    SlamHeadOnly: {
+      frames: ['slam-head-lowered'],
+      hurt: { near: 6, far: 20, floor: 4, ceiling: 32 },
+    },
+    FlinchKnifeAtHip: { frames: ['flinch-head-back'] },
+    KnifeThrustStraightArm: { frames: ['knife-thrust-retract'] },
+    KnifeSwingWindup: { frames: ['knife-swing-overhead'] },
+    KnifeSwingFollowThrough: { frames: ['knife-swing-retract'], bearing: 4 },
   },
   reactions: {
     stance: 'WalkLongStride',

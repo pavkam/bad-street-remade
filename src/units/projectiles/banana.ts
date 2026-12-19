@@ -15,6 +15,9 @@ export const banana = companion({
   attributes: { size: UnitSize.Prop },
   poses: {
     ThrownBanana: {
+      frames: ['thrown-banana-turn'],
+      durationMs: 160,
+      loop: true,
       picture: 'gorilla/thrown-banana',
       anchor: 24,
       hurt: UNTOUCHABLE,

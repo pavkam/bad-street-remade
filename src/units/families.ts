@@ -4,7 +4,7 @@ import type { UnitSize } from './unit-size.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { UnitSpawn } from './entry.js';
 import type { Image } from '../rendering/index.js';
-import type { Pose, PoseSheet } from './shared/pose-sheet.js';
+import { type Pose, posePictures, type PoseSheet } from './shared/pose-sheet.js';
 import type { UnitFactory } from './unit.js';
 import { dribbler } from './enemies/dribbler.js';
 import { bulldog } from './enemies/bulldog.js';
@@ -102,13 +102,13 @@ export const unitPoses: Readonly<Record<string, PoseSheet<string>>> = Object.fro
 /** Pose sheets that belong to no kind: any unit may show their poses. */
 export const sharedSheets = { fightCloud: fightCloudSheet } as const;
 
-/** The picture of every shipped pose: the kinds' in their order, then the shared sheets'. */
+/** All shipped pose pictures and animation frames, including shared effects. */
 export const spriteFiles: readonly string[] = [
   ...Object.values(unitPoses),
   ...Object.values(sharedSheets),
 ]
   .flatMap((sheet) => Object.values<Pose>(sheet.poses))
-  .flatMap(({ image }) => (image === undefined ? [] : [image]));
+  .flatMap(posePictures);
 
 /**
  * The sprite pictures a game draws: the shipped ones and the bitmaps each family brings. A picture

@@ -1,3 +1,5 @@
+import { STEP_MS } from '../timing.js';
+import type { Pose } from '../units/shared/pose-sheet.js';
 import type { Unit } from '../units/unit.js';
 import type { Camera, StreetScenery, StreetUnits } from './index.js';
 import type { Area, Image, Surface } from '../rendering/index.js';
@@ -12,7 +14,13 @@ import {
 import { validateImage } from '../rendering/validation.js';
 import { validateInteger, validateMethods, validateNumber, validateObject } from '../utils.js';
 
-type Sprite = NonNullable<ReturnType<Unit['sprite']>>;
+type Sprite = NonNullable<ReturnType<Unit['sprite']>> & {
+  sequence?: {
+    animation: NonNullable<Pose['animation']>;
+    startMs: number;
+    durationMs: number;
+  };
+};
 
 /** Draw the scrolling panorama and the sprites that share its camera shake. */
 export function streetScenery(options: {
@@ -63,9 +71,14 @@ export function streetScenery(options: {
       next = undefined;
       entry = undefined;
     },
-    draw(screen, outgoing, progress = 1) {
+    draw(screen, outgoing, progress = 1, timeMs = 0) {
       validateMethods(screen, 'screen', 'view');
       validateNumber(progress, 'progress');
+      validateNumber(timeMs, 'timeMs');
+
+      if (timeMs < 0) {
+        throw new RangeError('timeMs must be non-negative');
+      }
 
       if (progress < 0 || progress > 1) {
         throw new RangeError('progress must be between zero and one');
@@ -75,17 +88,19 @@ export function streetScenery(options: {
         validateImage(outgoing);
       }
 
-      next ??= snapshot();
+      next ??= snapshot(timeMs);
       const { view, sprites } = next;
       const surface = screen.view({ ...WorldView, top: WorldView.top + view.top });
 
       if (progress < 1 && previous) {
         const left = previous.view.left + (view.left - previous.view.left) * progress;
 
+        const at = previous.timeMs + (next.timeMs - previous.timeMs) * progress;
+
         background(screen, { ...view, left }, outgoing);
 
         for (const [unit, from] of previous.sprites) {
-          sprite(surface, between(from, sprites.get(unit), progress));
+          sprite(surface, between(from, sprites.get(unit), progress), at);
         }
 
         return;
@@ -94,7 +109,7 @@ export function streetScenery(options: {
       background(screen, view, outgoing);
 
       for (const placement of sprites.values()) {
-        sprite(surface, placement);
+        sprite(surface, placement, next.timeMs);
       }
 
       if (progress === 1) {
@@ -104,16 +119,42 @@ export function streetScenery(options: {
     },
   };
 
-  function snapshot(): { view: Area; sprites: ReadonlyMap<Unit, Sprite> } {
+  function snapshot(timeMs: number): {
+    view: Area;
+    sprites: ReadonlyMap<Unit, Sprite>;
+    timeMs: number;
+  } {
     const sprites = new Map<Unit, Sprite>();
     let foreground: Unit | undefined;
 
     function capture(unit: Unit): void {
       const placement = unit.sprite();
 
-      if (placement) {
-        sprites.set(unit, placement);
+      if (!placement) {
+        return;
       }
+
+      const animation = unit.state.shownPose?.animation;
+
+      if (!animation) {
+        sprites.set(unit, placement);
+
+        return;
+      }
+
+      // Sample the original hold once. A hit can interrupt it, but a repaint cannot restart it.
+      const last = previous?.sprites.get(unit)?.sequence;
+      const sequence =
+        last?.animation === animation
+          ? last
+          : {
+              animation,
+              startMs: timeMs,
+              durationMs:
+                animation.durationMs ?? Math.max(1, unit.state.shownFrame.framesLeft) * STEP_MS,
+            };
+
+      sprites.set(unit, { ...placement, sequence });
     }
 
     for (const unit of units.present()) {
@@ -128,7 +169,7 @@ export function streetScenery(options: {
       capture(foreground);
     }
 
-    return { view: camera.view, sprites };
+    return { view: camera.view, sprites, timeMs };
   }
 
   function background(screen: Surface, view: Area, outgoing?: Image): void {
@@ -173,11 +214,12 @@ export function streetScenery(options: {
     }
   }
 
-  function sprite(surface: Surface, placement: Sprite): void {
-    const picture = pictures.get(placement.image);
+  function sprite(surface: Surface, placement: Sprite, timeMs: number): void {
+    const name = pictureAt(placement, timeMs);
+    const picture = pictures.get(name);
 
     if (picture === undefined) {
-      throw new RangeError(`No picture for sprite ${placement.image}`);
+      throw new RangeError(`No picture for sprite ${name}`);
     }
 
     surface.draw(placement.left, placement.top, picture, {
@@ -186,6 +228,25 @@ export function streetScenery(options: {
       mirrored: placement.mirrored,
     });
   }
+}
+
+/** A one-shot holds its last drawing. Only an explicit loop repeats. */
+function pictureAt({ image, sequence }: Sprite, timeMs: number): string {
+  if (!sequence) {
+    return image;
+  }
+
+  const {
+    animation: { images, loop },
+    startMs,
+    durationMs,
+  } = sequence;
+  // Subtracting timestamps can put an exact frame boundary just below the deadline.
+  const elapsed = Math.max(0, timeMs - startMs + Number.EPSILON * timeMs);
+  const position = loop ? elapsed % durationMs : elapsed;
+  const frame = Math.floor((position * images.length) / durationMs);
+
+  return images[Math.min(frame, images.length - 1)] ?? image;
 }
 
 /** Keep the displayed pose up to its deadline. Never slide across a wrap, a turn or a departure. */

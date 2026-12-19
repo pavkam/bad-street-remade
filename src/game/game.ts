@@ -431,8 +431,9 @@ export function game(options: GameOptions = {}): Game {
     },
 
     drawFrame(target: Surface = drawingSurface(), outgoing?: Image, progress = 1): Surface {
-      panel.draw(target);
       instance.playfield.draw(target, outgoing, progress);
+      // A jumping actor can reach the last rows of the stamina bar.
+      panel.draw(target);
 
       return target;
     },

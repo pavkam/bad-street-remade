@@ -70,26 +70,58 @@ export function purseProgress(): { progress: number; lastSeen: number } {
 export const granny = enemy({
   name: 'granny',
   poses: {
-    WalkLongStride: { hurt: { near: 16, far: 36, floor: 10, ceiling: 64 }, bearing: 8 },
-    WalkFeetTogether: { hurt: { near: 18, far: 36, floor: 10, ceiling: 64 }, bearing: 12 },
+    WalkLongStride: {
+      frames: ['walk-heel-lift'],
+      hurt: { near: 16, far: 36, floor: 10, ceiling: 64 },
+      bearing: 8,
+    },
+    WalkFeetTogether: {
+      frames: ['walk-foot-passing'],
+      hurt: { near: 18, far: 36, floor: 10, ceiling: 64 },
+      bearing: 12,
+    },
     WalkReturnStride: {
+      frames: ['walk-heel-lift'],
       anchor: 48,
       hurt: { near: 16, far: 36, floor: 10, ceiling: 64 },
       bearing: 8,
       picture: 'WalkLongStride',
     },
     WalkReturnFeetTogether: {
+      frames: ['walk-foot-passing'],
       anchor: 48,
       hurt: { near: 18, far: 36, floor: 10, ceiling: 64 },
       bearing: 12,
       picture: 'WalkFeetTogether',
     },
-    RecoilHunched: { anchor: 40, hurt: { near: 14, far: 38, floor: 10, ceiling: 64 }, bearing: 8 },
-    KnockdownFaceDown: { hurt: { near: 26, far: 40, floor: 10, ceiling: 40 } },
-    KnockbackSeated: { hurt: { near: 26, far: 40, floor: 10, ceiling: 50 } },
-    PurseSwingForward: { hurt: { near: 34, far: 48, floor: 10, ceiling: 64 }, bearing: 8 },
-    SlamHeadOnly: { hurt: { near: 0, far: 0, floor: 0, ceiling: 0 }, bearing: 14 },
-    PurseSwingBack: { hurt: { near: 34, far: 48, floor: 10, ceiling: 64 } },
+    RecoilHunched: {
+      frames: ['recoil-knee-up'],
+      anchor: 40,
+      hurt: { near: 14, far: 38, floor: 10, ceiling: 64 },
+      bearing: 8,
+    },
+    KnockdownFaceDown: {
+      frames: ['knockdown-settle'],
+      hurt: { near: 26, far: 40, floor: 10, ceiling: 40 },
+    },
+    KnockbackSeated: {
+      frames: ['knockback-legs-forward'],
+      hurt: { near: 26, far: 40, floor: 10, ceiling: 50 },
+    },
+    PurseSwingForward: {
+      frames: ['purse-swing-release'],
+      hurt: { near: 34, far: 48, floor: 10, ceiling: 64 },
+      bearing: 8,
+    },
+    SlamHeadOnly: {
+      frames: ['slam-head-lowered'],
+      hurt: { near: 0, far: 0, floor: 0, ceiling: 0 },
+      bearing: 14,
+    },
+    PurseSwingBack: {
+      frames: ['purse-swing-high'],
+      hurt: { near: 34, far: 48, floor: 10, ceiling: 64 },
+    },
     Hidden: {
       anchor: 48,
       hurt: { near: 34, far: 48, floor: 0, ceiling: 0 },

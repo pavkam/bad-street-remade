@@ -52,10 +52,16 @@ export const biker = enemy({
   name: 'biker',
   attributes: { size: UnitSize.BothPlaces, health: 10 },
   poses: {
-    RideLeaningForward: { hurt: { near: 70, far: 80, floor: 40, ceiling: 110 } },
-    RideLowOverHandlebars: { hurt: { near: 70, far: 80, floor: 40, ceiling: 110 } },
-    CrashArmsRaised: { hurt: UNTOUCHABLE },
-    CrashLeaningBack: { hurt: UNTOUCHABLE },
+    RideLeaningForward: {
+      frames: ['ride-suspension-dip'],
+      hurt: { near: 70, far: 80, floor: 40, ceiling: 110 },
+    },
+    RideLowOverHandlebars: {
+      frames: ['ride-low-suspension-dip'],
+      hurt: { near: 70, far: 80, floor: 40, ceiling: 110 },
+    },
+    CrashArmsRaised: { frames: ['crash-hands-apart'], hurt: UNTOUCHABLE },
+    CrashLeaningBack: { frames: ['crash-front-wheel-lift'], hurt: UNTOUCHABLE },
     Hidden: {
       anchor: 96,
       hurt: UNTOUCHABLE,

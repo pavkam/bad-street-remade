@@ -5,6 +5,7 @@ import { SpawnBehavior } from '../units/action.js';
 import type { Street } from '../streets/engine/index.js';
 import type { Image } from '../rendering/index.js';
 import { PLACES } from '../geometry.js';
+import { STEP_MS } from '../timing.js';
 import { GameParameters } from '../parameters.js';
 import { validateImage } from '../rendering/validation.js';
 import {
@@ -114,7 +115,11 @@ export function playfield(
     restart.index,
   );
 
+  // Only an actual turn ages the artwork. Opening scrolls, hit pauses and repaints stay still.
+  let animationMs = 0;
+
   function animate(): void {
+    animationMs += STEP_MS;
     units.advanceAnimations();
     units.showSelectedPoses();
     units.unitsMovedSincePicture = true;
@@ -277,7 +282,7 @@ export function playfield(
       }
     },
     draw(target, outgoing, progress) {
-      scenery.draw(target, outgoing, progress);
+      scenery.draw(target, outgoing, progress, animationMs);
     },
     hide() {
       script.state.scrollGate = 'scrolling';

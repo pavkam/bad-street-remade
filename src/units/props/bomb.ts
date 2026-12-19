@@ -22,6 +22,7 @@ export const bomb = companion({
   attributes: { size: UnitSize.Prop },
   poses: {
     BombFuseLong: {
+      frames: ['bomb-fuse-long-flare'],
       picture: 'shorty/bomb-fuse-long',
       anchor: 24,
       hurt: { near: 14, far: 28, floor: 28, ceiling: 78 },
@@ -29,6 +30,7 @@ export const bomb = companion({
       height: 22,
     },
     BombFuseShort: {
+      frames: ['bomb-fuse-short-flare'],
       picture: 'shorty/bomb-fuse-short',
       anchor: 24,
       hurt: { near: 10, far: 24, floor: 28, ceiling: 78 },
@@ -36,6 +38,7 @@ export const bomb = companion({
       height: 22,
     },
     BombExplosion: {
+      frames: ['bomb-explosion-sparks'],
       picture: 'shorty/bomb-explosion',
       anchor: 24,
       hurt: { near: 10, far: 24, floor: 28, ceiling: 78 },

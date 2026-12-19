@@ -82,7 +82,7 @@ export const stomper = enemy({
 ## Make your own enemy
 
 1. Copy `examples/stomper` and rename the folder, the files and the `name`. The folder of pictures has the enemy's name.
-2. Put one indexed PNG per pose in `pictures/<name>/`. Name the file for `WalkLongStride` `walk-long-stride.png`. Import `badstr:pictures:./pictures/<name>` in the unit file. The build resolves the path relative to that file and includes the images in both Node and browser builds.
+2. Put the base PNG and any extra animation frames for each pose in `pictures/<name>/`. Name the file for `WalkLongStride` `walk-long-stride.png`. Import `badstr:pictures:./pictures/<name>` in the unit file. The build resolves the path relative to that file and includes the images in both Node and browser builds.
 3. Copy [`tests/stomper-enemy.test.mjs`](../tests/stomper-enemy.test.mjs), which puts the enemy on a street and plays it, then run `npm run build` and `node --test tests/<name>-enemy.test.mjs`.
 
 A name you did not declare (`poses.Stnad` or `hits.stmop`) does not compile. A missing picture, a name already taken, an invalid timeout and the like stop the game when it is built, with a message that says what to change.
@@ -145,6 +145,23 @@ Pounce: { anchor: 20, hurt: { near: 8, far: 30, floor: 24, ceiling: 80 } }
 - `picture` can name another pose on this sheet (`'Hurt'`) or a file in the owner’s folder (`'gorilla/thrown-banana'`). Set it to `null` for a blank frame and supply `anchor` and `hurt`.
 
 The width and height come from the picture. Name each frame after the visible action. For example, `JumpKickLegExtended` and `SpinKickLegExtended` describe two different poses with an outstretched foot.
+
+### Animate a pose
+
+Keep the same pose while only the drawing changes. The [player](../src/units/player.ts) uses four walking poses, each with a second drawing halfway through its 167 ms hold. All eight drawings keep the original stride length. Give the pose its own PNG first, then list the other file names in order without their folder or extension.
+
+```ts
+WalkLongStride: { frames: ['walk-heel-lift'] },
+FightingStance: {
+  frames: ['guard-breath', 'guard-fists-up', 'guard-breath'],
+  durationMs: 960,
+  loop: true,
+},
+```
+
+Every drawing must fit the base PNG’s canvas. Keep the planted foot in place with transparent padding. A single pass divides the hold equally and keeps the last drawing. Set `durationMs` for a pass that spans multiple steps of the same pose, such as a punch through contact and recovery. Set `loop: true` to repeat it while the pose remains visible. The guard above shows each drawing for 240 ms, including the base. Each actor starts its own loop. Changing pose interrupts it immediately.
+
+Use a separate move step when the feet should move in the world, a blow should land or the hurt box should change. Extra drawings only change pixels.
 
 ## Moves
 

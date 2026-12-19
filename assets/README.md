@@ -4,16 +4,16 @@ Every picture of the game lives here; its sounds are modules in [`src/sounds/`](
 
 ## Where each kind of file is
 
-| What                            | Where                                                                       | Name and size                                                                                                                          |
-| ------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| A sprite (one pose)             | `graphics/sprites/<actor>/<pose>.png`                                       | The pose's name in kebab-case (`WalkLongStride` is `walk-long-stride.png`), cropped to its opaque pixels; one pixel is two world units |
-| The HUD background              | `graphics/hud/background.png`                                               | Opaque artwork stretched to the top 16% of the screen, currently 320 × 32                                                              |
-| HUD faces                       | `graphics/hud/brawler-*.png`, `graphics/hud/bulldog-*.png`                  | 28 × 32 each. Each mascot has a resting pose, an idle action and a dazed reaction.                                                     |
-| HUD teeth and gums              | `graphics/hud/stamina-*.png`                                                | 8 × 8 per tooth or gap. The 4 × 8 mouth corner is mirrored at the left.                                                                |
-| HUD props                       | `graphics/hud/life.png`, `graphics/hud/pow.png`, `graphics/hud/sausage.png` | Spare shorts and impact stars are 8 × 8. The sausage is 28 × 8.                                                                        |
-| The screen font                 | [`fonts/press-start-2p-latin.woff2`](fonts/press-start-2p-latin.woff2)      | Press Start 2P at 8 px, with a one-pixel italic slant                                                                                  |
-| Opening and lobby illustrations | `graphics/title.png`, `graphics/splash.png`, `graphics/scores.png`          | Opaque 8:5 images, currently 320 × 200 each                                                                                            |
-| A street's scenery              | `graphics/panoramas/<name>.png` (+ `<name>-<entry>.png`)                    | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)                                                |
+| What                            | Where                                                                       | Name and size                                                                                         |
+| ------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| A sprite drawing                | `graphics/sprites/<actor>/<drawing>.png`                                    | The base drawing uses the pose name in kebab-case. Extra drawings use the same dimensions and anchor. |
+| The HUD background              | `graphics/hud/background.png`                                               | Opaque artwork stretched to the top 16% of the screen, currently 320 × 32                             |
+| HUD faces                       | `graphics/hud/brawler-*.png`, `graphics/hud/bulldog-*.png`                  | 28 × 32 each. Each mascot has a resting pose, an idle action and a dazed reaction.                    |
+| HUD teeth and gums              | `graphics/hud/stamina-*.png`                                                | 8 × 8 per tooth or gap. The 4 × 8 mouth corner is mirrored at the left.                               |
+| HUD props                       | `graphics/hud/life.png`, `graphics/hud/pow.png`, `graphics/hud/sausage.png` | Spare shorts and impact stars are 8 × 8. The sausage is 28 × 8.                                       |
+| The screen font                 | [`fonts/press-start-2p-latin.woff2`](fonts/press-start-2p-latin.woff2)      | Press Start 2P at 8 px, with a one-pixel italic slant                                                 |
+| Opening and lobby illustrations | `graphics/title.png`, `graphics/splash.png`, `graphics/scores.png`          | Opaque 8:5 images, currently 320 × 200 each                                                           |
+| A street's scenery              | `graphics/panoramas/<name>.png` (+ `<name>-<entry>.png`)                    | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)               |
 
 Every picture is an 8-bit indexed PNG with its own palette of up to 256 colors: a pixel is the color its file gives its number, and the file's transparent number (in a sprite) draws nothing. A pixel whose number the palette does not have stops the build with the file. A `.bmp` is refused. Panoramas are opaque.
 
@@ -36,6 +36,8 @@ Start from a copy of [`examples/stomper`](../examples/stomper). Give the enemy a
 3. Import the whole folder when one unit uses all the pictures, as [Stomper](../examples/stomper/stomper.ts) does. For a shared folder, import each PNG in the unit that uses it, as [Lurker](../examples/lurker/lurker.ts) and its [pebble](../examples/lurker/pebble.ts) do.
 
 For shipped actors use `graphics/sprites/<actor>/`. Keep thrown objects, drops and speech bubbles with the actor that uses them. For example, Granny’s folder holds `thrown-purse.png`, `bubble-brute.png` and `bubble-exclamation.png`. The Bulldog’s folder holds `bubble-nice-dog.png`. The [companion declares its pose](../docs/authoring-enemies.md#poses) with the full path, such as `picture: 'granny/thrown-purse'`. Shared fight animations live in `fight-cloud/`.
+
+[Animate a pose](../docs/authoring-enemies.md#animate-a-pose) by listing its extra drawings in `frames`. Shipped sprites use one pixel per world unit at `artScale: 2`. Keep the base drawing tightly cropped. Leave transparent room for movement in the additional PNGs, especially around a retracting fist or rising heel. Check the sequence facing both ways against a light street and a dark one.
 
 ## Add a sound
 

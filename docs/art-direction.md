@@ -24,6 +24,12 @@ Use the original DOS title and the game's own sprites as the visual reference. T
 
 Check the art at the game's native size and at the displayed aspect ratio. Can you tell what happened from the silhouette? Can you still read the score in the middle of the commotion? If the answer to either is no, simplify the picture.
 
+## The street cast
+
+Keep the same pools of light across a move. The player’s hair and boots share a lemon highlight and an amber shadow. Coral muscles meet burgundy shadow under the arm and jaw. Keep his teeth and shorts readable when he folds up for a kick. The Thug’s white quiff, Granny’s spotted dress and the Bruiser’s blue checks should stay recognizable even in a heap.
+
+Watch the planted foot, then follow the hand or weapon through the swing. Let the fist come back inside the same canvas. Keep the basketball seams turning in flight, give the purse a tilt and let the fuse flare. Speech bubbles stay still while the player reads them.
+
 ## The scoreboard has teeth
 
 ![The brawler blinks, the bulldog pants and a star pops where each hit knocks a tooth loose. The faces swap ends on the second turn.](hud.gif)

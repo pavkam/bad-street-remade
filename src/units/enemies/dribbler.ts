@@ -23,20 +23,51 @@ export const dribbler = enemy({
   // A linked strike does not hold him.
   attributes: { size: UnitSize.Tall, health: 6, unanswered: [Impact.Linked] },
   poses: {
-    DribbleBallByKnee: { hurt: { near: 12, far: 22, floor: 20, ceiling: 124 }, bearing: 2 },
-    DribbleBallAtWaist: { hurt: { near: 8, far: 20, floor: 20, ceiling: 124 } },
-    DribbleBallByShin: { hurt: { near: 8, far: 24, floor: 20, ceiling: 124 } },
-    DribbleBallOnGround: { hurt: { near: 10, far: 22, floor: 20, ceiling: 124 } },
-    RecoilLeaningBack: { anchor: 48, hurt: { near: 12, far: 30, floor: 20, ceiling: 124 } },
-    KnockdownOnBack: { hurt: { near: 6, far: 46, floor: 6, ceiling: 22 } },
+    DribbleBallByKnee: {
+      frames: ['dribble-ball-rising'],
+      hurt: { near: 12, far: 22, floor: 20, ceiling: 124 },
+      bearing: 2,
+    },
+    DribbleBallAtWaist: {
+      frames: ['dribble-ball-falling'],
+      hurt: { near: 8, far: 20, floor: 20, ceiling: 124 },
+    },
+    DribbleBallByShin: {
+      frames: ['dribble-ball-near-ground'],
+      hurt: { near: 8, far: 24, floor: 20, ceiling: 124 },
+    },
+    DribbleBallOnGround: {
+      frames: ['dribble-ball-rebound'],
+      hurt: { near: 10, far: 22, floor: 20, ceiling: 124 },
+    },
+    RecoilLeaningBack: {
+      frames: ['recoil-off-balance'],
+      anchor: 48,
+      hurt: { near: 12, far: 30, floor: 20, ceiling: 124 },
+    },
+    KnockdownOnBack: {
+      frames: ['knockdown-legs-raised'],
+      hurt: { near: 6, far: 46, floor: 6, ceiling: 22 },
+    },
     KnockbackLeaningBack: {
+      frames: ['recoil-off-balance'],
       anchor: 40,
       hurt: { near: 12, far: 30, floor: 20, ceiling: 124 },
       picture: 'RecoilLeaningBack',
     },
-    ThrowBallWindup: { hurt: { near: 18, far: 38, floor: 20, ceiling: 124 } },
-    SlamHeadOnly: { hurt: { near: 8, far: 20, floor: 20, ceiling: 60 }, bearing: 4 },
-    ThrowBallFollowThrough: { hurt: { near: 6, far: 22, floor: 20, ceiling: 110 } },
+    ThrowBallWindup: {
+      frames: ['throw-ball-overhead'],
+      hurt: { near: 18, far: 38, floor: 20, ceiling: 124 },
+    },
+    SlamHeadOnly: {
+      frames: ['slam-head-lowered'],
+      hurt: { near: 8, far: 20, floor: 20, ceiling: 60 },
+      bearing: 4,
+    },
+    ThrowBallFollowThrough: {
+      frames: ['throw-ball-arm-low'],
+      hurt: { near: 6, far: 22, floor: 20, ceiling: 110 },
+    },
   },
   reactions: {
     stance: 'DribbleBallByKnee',

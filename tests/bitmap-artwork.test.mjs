@@ -7,6 +7,7 @@ import artwork from '../dist/compiled-artwork.js';
 import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
 import { bitmapFile, fileBitmap, loadRuntimeArtwork } from './adapters/artwork.mjs';
+import { posePictures } from '../dist/units/shared/pose-sheet.js';
 import { sharedSheets, unitPoses } from '../dist/units/families.js';
 import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 import { bringIn } from './adapters/street-units.mjs';
@@ -25,15 +26,11 @@ test('sprite folders belong to a street actor, the player or a shared animation'
   }
 });
 
-test('every pose that draws something has a picture of its own file', () => {
+test('every visible pose and animation frame has a nonempty picture', () => {
   const { sprites } = loadRuntimeArtwork();
   const sheets = [...Object.values(unitPoses), ...Object.values(sharedSheets)];
   // A pose that draws nothing names no picture.
-  const files = new Set(
-    sheets.flatMap(({ poses }) =>
-      Object.values(poses).flatMap(({ image }) => (image === undefined ? [] : [image])),
-    ),
-  );
+  const files = new Set(sheets.flatMap(({ poses }) => Object.values(poses).flatMap(posePictures)));
 
   for (const file of files) {
     const { width, height, pixels } = sprites.get(file);

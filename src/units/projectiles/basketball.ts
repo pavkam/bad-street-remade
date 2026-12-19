@@ -15,6 +15,9 @@ export const basketball = companion({
   attributes: { size: UnitSize.Prop },
   poses: {
     ThrownBasketball: {
+      frames: ['thrown-basketball-quarter-turn', 'thrown-basketball-half-turn'],
+      durationMs: 210,
+      loop: true,
       picture: 'dribbler/thrown-basketball',
       anchor: 24,
       hurt: UNTOUCHABLE,

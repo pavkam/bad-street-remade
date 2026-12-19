@@ -27,6 +27,7 @@ export const flyingHeart = companion({
   attributes: { size: UnitSize.Prop },
   poses: {
     HeartWingsUp: {
+      frames: ['heart-wings-falling'],
       picture: 'shorty/heart-wings-up',
       anchor: 24,
       hurt: { near: 18, far: 32, floor: 28, ceiling: 80 },
@@ -34,6 +35,7 @@ export const flyingHeart = companion({
       height: 14,
     },
     HeartWingsDown: {
+      frames: ['heart-wings-rising'],
       picture: 'shorty/heart-wings-down',
       anchor: 24,
       hurt: { near: 18, far: 34, floor: 28, ceiling: 78 },
