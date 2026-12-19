@@ -1,4 +1,4 @@
-import { combinationStrike, forwardStrike, sweep } from '../units/player/actions/index.js';
+import { combinationStrike, forwardStrike, sweep } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
 import { mafioso } from '../units/enemies/mafioso.js';

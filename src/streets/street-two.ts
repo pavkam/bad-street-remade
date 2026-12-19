@@ -1,4 +1,4 @@
-import { liftStrike, repeatedStrike, sweep } from '../units/player/actions/index.js';
+import { liftStrike, repeatedStrike, sweep } from '../units/player.js';
 import { gorilla } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';
 import { mafioso } from '../units/enemies/mafioso.js';

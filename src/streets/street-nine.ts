@@ -1,4 +1,4 @@
-import { extendedStrike, heldLinkedStrike } from '../units/player/actions/index.js';
+import { extendedStrike, heldLinkedStrike } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { fatty } from '../units/enemies/fatty.js';
 import { gorilla } from '../units/enemies/gorilla.js';

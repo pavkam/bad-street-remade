@@ -1,0 +1,1128 @@
+import { PLAYER_START_X, StreetColumnUnits } from '../geometry.js';
+import { GameParameters } from '../parameters.js';
+import {
+  forwardStrike as forwardStrikeSound,
+  heldStrike,
+  heldStrikeFinale,
+  jump,
+  knockback,
+  knockdown,
+  landing,
+  liftStrike as liftStrikeSound,
+  lowHit,
+  punch,
+  spinningHit as spinningHitSound,
+} from '../sounds/index.js';
+import { simulationSteps } from '../timing.js';
+import { ok, validateMethods, validateObject } from '../utils.js';
+import {
+  type ActionPolicy,
+  type ActionSelection,
+  NO_ORDER,
+  type OrderIdentity,
+  sameIdentity,
+  SpawnBehavior,
+} from './action.js';
+import { type Character, character } from './character.js';
+import { unit } from './declaration.js';
+import { enterFacingRightAt } from './entry.js';
+import { Facing, UnitDirection } from './facing.js';
+import { spritePlacement } from './geometry.js';
+import { hit } from './hit.js';
+import { HoldState } from './hold.js';
+import { Impact } from './impact.js';
+import type { UnitContext } from './index.js';
+import { UnitKind } from './kinds.js';
+import { hop, step, type UnitFrame } from './shared/frames.js';
+import { type Pose, poseSheet } from './shared/pose-sheet.js';
+import { UnitSignal } from './signal.js';
+import { SoundPriority } from './sound-priority.js';
+import { Interruption, type UnitState } from './state.js';
+import type { UnitSequence } from './unit-script.js';
+import { UnitSize } from './unit-size.js';
+
+/** The buttons a person or the demo player can hold. */
+export type Button = 'up' | 'down' | 'left' | 'right' | 'attack';
+
+/**
+ * The player's attacks on a street: what the attack button does with a direction held. Forward is the way
+ * he faces. Down throws on every street, and a direction a street leaves out has no attack: he stands.
+ */
+export interface StreetAttacks {
+  /** Attack with up held. */
+  readonly up: PlayerAction;
+  /** Attack in the direction the player faces. */
+  readonly forward: PlayerAction;
+  /** Attack behind the player. Omit to stand still on this input. */
+  readonly back?: PlayerAction;
+  /** Attack with up and forward held together. */
+  readonly upForward?: PlayerAction;
+}
+
+/**
+ * What the player is asked to do: the action, which way he turns to do it (`facingOnRefresh`; none, he
+ * stays as he is) and what makes it the same order as another. He never learns which buttons asked for it.
+ */
+export interface PlayerOrder extends ActionPolicy {
+  readonly action: PlayerAction;
+  readonly identity: OrderIdentity;
+}
+
+/** Who gives the player his orders: the game, by the buttons held and the street being played. */
+export interface PlayerOrders {
+  /**
+   * The order for a player who faces this way, asked each time he is ready for one or wonders whether
+   * the last still stands; undefined when there is nothing new, and he goes on with his last.
+   */
+  current(facing: Facing): PlayerOrder | undefined;
+}
+
+/** Each order starts a fresh generator on the player's existing unit. */
+export type PlayerAction = (player: PlayerUnit) => UnitSequence;
+
+/** The Player's poses. */
+const sheet = poseSheet(
+  'player',
+  {
+    WalkWide: { anchor: 44, hurt: { near: 8, far: 26, floor: 28, ceiling: 80 } },
+    WalkUpright: { anchor: 44, hurt: { near: 16, far: 28, floor: 28, ceiling: 80 }, bearing: 8 },
+    WalkFrontFoot: { anchor: 44, hurt: { near: 16, far: 28, floor: 28, ceiling: 80 }, bearing: 2 },
+    WalkBent: { anchor: 44, hurt: { near: 14, far: 28, floor: 28, ceiling: 80 }, bearing: 8 },
+    Ready: { anchor: 52, hurt: { near: 18, far: 32, floor: 28, ceiling: 80 }, bearing: 4 },
+    ShortPunch: { anchor: 52, hurt: { near: 18, far: 34, floor: 28, ceiling: 78 } },
+    Crouch: { anchor: 48, hurt: { near: 6, far: 42, floor: 6, ceiling: 36 } },
+    JumpTucked: {
+      anchor: 48,
+      hurt: { near: 14, far: 32, floor: 76, ceiling: 116 },
+      bottomInset: 52,
+    },
+    FlyingKick: { hurt: { near: 8, far: 26, floor: 74, ceiling: 122 }, bottomInset: 56 },
+    StrikeExtended: { anchor: 52, hurt: { near: 20, far: 34, floor: 28, ceiling: 78 } },
+    StrikeRecoil: { anchor: 72, hurt: { near: 6, far: 22, floor: 28, ceiling: 72 } },
+    StrikeRaised: { hurt: { near: 14, far: 28, floor: 28, ceiling: 78 } },
+    GrabOverhead: { hurt: { near: 10, far: 24, floor: 28, ceiling: 78 } },
+    LiftOverhead: { hurt: { near: 10, far: 24, floor: 28, ceiling: 78 } },
+    JumpRaised: {
+      anchor: 32,
+      hurt: { near: 6, far: 20, floor: 32, ceiling: 78 },
+      bottomInset: 10,
+      picture: 'JumpTucked',
+    },
+    LeapBent: { anchor: 40, hurt: { near: 10, far: 24, floor: 32, ceiling: 70 } },
+    KneeRaised: { anchor: 44, hurt: { near: 6, far: 20, floor: 32, ceiling: 76 } },
+    BentForward: { anchor: 52, hurt: { near: 14, far: 26, floor: 28, ceiling: 64 } },
+    SweepGuard: { hurt: { near: 8, far: 32, floor: 28, ceiling: 72 } },
+    FallingBack: { hurt: { near: 8, far: 24, floor: 28, ceiling: 70 } },
+    FallingSeated: { anchor: 44, hurt: { near: 12, far: 28, floor: 28, ceiling: 68 } },
+    Grounded: { anchor: 52, hurt: { near: 10, far: 36, floor: 6, ceiling: 22 } },
+    GuardBent: { anchor: 72, hurt: { near: 38, far: 56, floor: 28, ceiling: 72 }, bearing: 26 },
+    Squat: { anchor: 40, hurt: { near: 6, far: 22, floor: 30, ceiling: 70 } },
+    ThrowReach: { anchor: 48, hurt: { near: 10, far: 32, floor: 24, ceiling: 58 } },
+    ThrowExtend: { anchor: 48, hurt: { near: 10, far: 32, floor: 24, ceiling: 58 } },
+    Rising: { anchor: 64, hurt: { near: 26, far: 46, floor: 28, ceiling: 78 }, bearing: 6 },
+    KneeDrive: { anchor: 52, hurt: { near: 20, far: 32, floor: 28, ceiling: 76 } },
+    OverheadReach: { anchor: 72, hurt: { near: 28, far: 40, floor: 28, ceiling: 76 } },
+    AirPunch: { anchor: 48, hurt: { near: 10, far: 24, floor: 32, ceiling: 76 } },
+    SideKick: { hurt: { near: 14, far: 30, floor: 32, ceiling: 74 } },
+    AlternatePunch: { anchor: 56, hurt: { near: 18, far: 30, floor: 32, ceiling: 46 }, bearing: 4 },
+    SweepTurn: { anchor: 32, hurt: { near: 6, far: 20, floor: 30, ceiling: 74 } },
+  },
+  {},
+  { common: { anchor: 36 } },
+);
+
+const { poses } = sheet;
+
+/** Contact geometry of the player's attacks, measured from the displayed pose. */
+const hits = {
+  combinationStrike: hit(Impact.Stagger, { height: 56, near: 48, far: 88, contactAhead: 44 }),
+  extendedStrike: hit(Impact.Forward, { height: 56, near: 46, far: 86, contactAhead: 44 }),
+  forwardStrike: hit(Impact.Linked, { height: 62, near: 50, far: 90, contactAhead: 52 }),
+  forwardThrow: hit(Impact.Knockback, { height: 26, near: 30, far: 80, contactAhead: 44 }),
+  heldLinkedStrike: hit(Impact.Transform, { height: 62, near: 50, far: 90, contactAhead: 50 }),
+  jumpKick: hit(Impact.Light, { height: 70, near: 30, far: 100 }),
+  liftStrike: hit(Impact.Combination, {
+    height: 62,
+    near: 50,
+    far: 90,
+    contactAhead: 31,
+  }),
+  raisedStrike: hit(Impact.Lift, { height: 62, near: 50, far: 90, contactAhead: 50 }),
+  repeatedStrike: hit(Impact.HeldStrike, { height: 62, near: 50, far: 90, contactAhead: 48 }),
+  risingStrike: hit(Impact.Low, { height: 54, near: 32, far: 60, contactAhead: 34 }),
+  sweep: hit(Impact.Upper, { height: 48, near: 46, far: 86, contactAhead: 44 }),
+  turningStrike: hit(Impact.Airborne, { height: 62, near: 50, far: 90, contactAhead: 52 }),
+};
+
+/** The player: the one unit a game starts where it puts it. */
+export const player = unit({
+  name: UnitKind.Player,
+  attributes: { size: UnitSize.Player, health: GameParameters.player.maxHealth },
+  poses: sheet,
+  hits,
+  enters: {
+    start: { entry: enterFacingRightAt(PLAYER_START_X) },
+  },
+  unit: () => playerUnit,
+});
+
+/** How he starts, and stands while nobody asks for anything. */
+const STAND: PlayerOrder = { action: idle, identity: NO_ORDER };
+
+/** The player follows orders and keeps its own momentum and pose history. */
+export interface PlayerUnit extends Character {
+  jumpMomentum: number;
+  commandUnchanged(): boolean;
+}
+
+/** Build the player with independent momentum and orders. */
+export function playerUnit(game: UnitContext, state: UnitState): PlayerUnit {
+  let displayedPose: Pose | undefined;
+  let floorOffset = 0;
+  const actor = Object.assign(character(game, state), {
+    sprite(): ReturnType<typeof spritePlacement> {
+      // The floor adjustment is latched when the pose first appears, even across a jump.
+      if (displayedPose !== state.shownPose) {
+        displayedPose = state.shownPose;
+        floorOffset = state.onFloorRow ? StreetColumnUnits : 0;
+      }
+
+      return spritePlacement(state, floorOffset);
+    },
+    jumpMomentum: 0,
+
+    /** Lets the momentum decay by one update's worth (never below 0). */
+    afterAnimation(): void {
+      const { momentumDecay } = game.rules.jump;
+      const decay = game.play.fastMomentum ? momentumDecay.fast : momentumDecay.normal;
+
+      actor.jumpMomentum = Math.max(0, actor.jumpMomentum - decay);
+    },
+
+    initialBehavior(mode: SpawnBehavior): ActionSelection {
+      switch (mode) {
+        case SpawnBehavior.Default:
+          return actor.obey(STAND);
+        default:
+          return actor.unknownStart(mode);
+      }
+    },
+
+    /** The order now; with none to give, the last one goes on. */
+    readSelection(): ActionSelection {
+      const order = actor.game.orders.current(actor.state.facing);
+
+      return order === undefined
+        ? (actor.control.lastSelection ?? actor.defaultSelection)
+        : actor.obey(order);
+    },
+
+    /** Whether the player is still asked for the action that is running. */
+    commandUnchanged(): boolean {
+      return sameIdentity(actor.readSelection().identity, actor.control.lastSelection?.identity);
+    },
+
+    answerToImpact(impact: Impact): ActionSelection | undefined {
+      switch (impact) {
+        case Impact.Knockdown:
+          return actor.struckBy(slidingKnockdown, 'impact:Knockdown');
+        case Impact.Linked:
+          return actor.struckBy(heavyKnockdown, 'impact:Linked');
+        case Impact.Lift:
+          return actor.struckBy(spinningHit, 'impact:Lift');
+        case Impact.Combination:
+          return actor.struckBy(knockedDown, 'impact:Combination');
+        // The blows only he deals: nothing that fights him strikes with one.
+        case Impact.Airborne:
+        case Impact.Light:
+        case Impact.Stagger:
+        case Impact.Knockback:
+        case Impact.Forward:
+        case Impact.Upper:
+        case Impact.HeldStrike:
+        case Impact.Low:
+        case Impact.Transform:
+          return undefined;
+      }
+    },
+
+    answerToSignal(signal: UnitSignal): ActionSelection | undefined {
+      switch (signal) {
+        case UnitSignal.Jump:
+          return actor.select(actor.bound(crouch), 'signal:Jump', {
+            facingOnRefresh: Facing.Right,
+          });
+        case UnitSignal.Blast:
+          return actor.select(actor.bound(heavyKnockdown), 'signal:Blast', {
+            facingOnRefresh: Facing.Right,
+          });
+        case UnitSignal.ThrowRelease:
+          return undefined;
+      }
+    },
+
+    *whenDead(): UnitSequence {
+      yield* death(actor);
+    },
+
+    *whenTimedOut(): UnitSequence {
+      yield* slidingKnockdown(actor);
+    },
+
+    obey({ action, identity, ...policy }: PlayerOrder): ActionSelection {
+      return actor.select(actor.bound(action), identity, policy);
+    },
+
+    /** A reaction to a blow: the player is turned left when it ends. */
+    struckBy(reaction: PlayerAction, identity: string): ActionSelection {
+      return actor.select(actor.bound(reaction), identity, { facingOnRefresh: Facing.Left });
+    },
+
+    bound(action: PlayerAction): () => UnitSequence {
+      return () => action(actor);
+    },
+  });
+
+  return actor;
+}
+
+// Orders
+
+type Buttons = ReadonlySet<Button>;
+
+/** The order the buttons are named in, so that a set has one name. */
+const BUTTON_ORDER: readonly Button[] = ['up', 'down', 'left', 'right', 'attack'];
+
+/**
+ * Turns the buttons held into what the player is asked to do: the attack button picks one of the
+ * attacks of the street being played, and the directions alone move him, on every street the same way.
+ */
+export function buttonOrders(
+  controls: {
+    readButtons(): Buttons;
+    readonly heldByPlayer: boolean;
+  },
+  attacks: StreetAttacks,
+): PlayerOrders {
+  validateMethods(controls, 'controls', 'readButtons');
+  validateObject(attacks, 'attacks');
+
+  return { current };
+
+  function current(facing: Facing): PlayerOrder | undefined {
+    const buttons = controls.readButtons();
+
+    if (!controls.heldByPlayer) {
+      return orderOf(buttons);
+    }
+
+    if (opposing(buttons)) {
+      return undefined;
+    }
+
+    return orderOf(buttons.has('attack') && facing !== Facing.Right ? mirrored(buttons) : buttons);
+  }
+
+  function orderOf(buttons: Buttons): PlayerOrder {
+    const name = nameOf(buttons);
+    // The karate guy's blast follows any order but to crouch.
+    const allowsLinkedFollowup = !(buttons.size === 1 && buttons.has('down'));
+
+    if (buttons.has('attack')) {
+      return {
+        action: attackOf(buttons, attacks),
+        identity: { kind: 'order', name, turned: nameOf(mirrored(buttons)) },
+        allowsLinkedFollowup,
+      };
+    }
+
+    const facing = facingOf(buttons);
+
+    return {
+      action: movementOf(buttons),
+      identity: { kind: 'order', name, turned: name },
+      allowsLinkedFollowup,
+      ...(facing === undefined ? {} : { facingOnRefresh: facing }),
+    };
+  }
+}
+
+/** Whether up and down, or left and right, are held together; the player then keeps its last move. */
+export function opposing(buttons: Buttons): boolean {
+  return (
+    (buttons.has('up') && buttons.has('down')) || (buttons.has('left') && buttons.has('right'))
+  );
+}
+
+/** The buttons with left for right and right for left. */
+function mirrored(buttons: Buttons): Buttons {
+  const opposite: Partial<Record<Button, Button>> = { left: 'right', right: 'left' };
+
+  return new Set([...buttons].map((button) => opposite[button] ?? button));
+}
+
+function nameOf(buttons: Buttons): string {
+  return buttons.size === 0
+    ? NO_ORDER.name
+    : BUTTON_ORDER.filter((button) => buttons.has(button)).join('+');
+}
+
+/** The way the held directions turn the player, if any; an attack turns nobody. */
+function facingOf(buttons: Buttons): Facing | undefined {
+  if (buttons.has('left')) {
+    return Facing.Left;
+  }
+
+  return buttons.has('right') ? Facing.Right : undefined;
+}
+
+/** What the attack button does with the held directions on a street; right is the way he faces. */
+function attackOf(buttons: Buttons, attacks: StreetAttacks): PlayerAction {
+  if (opposing(buttons)) {
+    return land;
+  }
+
+  if (buttons.has('down')) {
+    return forwardThrow;
+  }
+
+  const up = buttons.has('up');
+
+  if (buttons.has('left')) {
+    return (up ? undefined : attacks.back) ?? idle;
+  }
+
+  if (buttons.has('right')) {
+    return (up ? attacks.upForward : attacks.forward) ?? idle;
+  }
+
+  return up ? attacks.up : idle;
+}
+
+/** What the held directions alone do. A person never gets to the two falls: see `buttonOrders`. */
+function movementOf(buttons: Buttons): PlayerAction {
+  const sideways = buttons.has('left') || buttons.has('right');
+
+  if (buttons.has('left') && buttons.has('right')) {
+    return heavyKnockdown;
+  }
+
+  if (buttons.has('up') && buttons.has('down')) {
+    return buttons.has('left') ? slidingKnockdown : death;
+  }
+
+  if (buttons.has('down')) {
+    return crouch;
+  }
+
+  if (buttons.has('up')) {
+    return sideways ? runningJump : standingJump;
+  }
+
+  return sideways ? walk : idle;
+}
+
+// Movement
+
+/** He stands ready and looks at once for what to do next. */
+export function* idle(player: PlayerUnit): UnitSequence {
+  yield player.presentFrame(step(poses.Ready));
+  yield player.refresh();
+}
+
+/** He crouches for as long as he is asked to. */
+export function* crouch(player: PlayerUnit): UnitSequence {
+  do {
+    yield player.presentFrame(step(poses.Crouch, { stop: true }));
+  } while (player.commandUnchanged());
+
+  yield player.refresh();
+}
+
+/** He lands and takes the next order: what an order that makes no sense comes to. */
+export function* land(player: PlayerUnit): UnitSequence {
+  yield* player.restoreAssetAndRefresh();
+}
+
+/** One walk cycle; the order is read again before each pose. */
+const STRIDE = [
+  step(poses.WalkWide, { milliseconds: 167, unitsPerSecond: 54 }),
+  step(poses.WalkUpright, { milliseconds: 167 }),
+  step(poses.WalkFrontFoot, { milliseconds: 167 }),
+  step(poses.WalkBent, { milliseconds: 167 }),
+] as const;
+
+/** He walks the way he faces for as long as he is asked to. */
+export function* walk(player: PlayerUnit): UnitSequence {
+  player.face('forward');
+  yield player.presentFrame(step(poses.Ready));
+
+  for (;;) {
+    for (const frame of STRIDE) {
+      if (!player.commandUnchanged()) {
+        yield player.refresh();
+
+        return;
+      }
+
+      yield player.presentFrame(frame);
+    }
+  }
+}
+
+/** The climbs of the three jumps, each as the height gained on every update (27, 42 and 21 in all). */
+/* eslint-disable @typescript-eslint/no-magic-numbers -- heights, one per frame */
+const LOW_TUCKED_CLIMB = [1, 15, 8, 2, 1];
+const HIGH_RAISED_CLIMB = [24, 10, 6, 2];
+const LOW_RAISED_CLIMB = [16, 4, 1];
+/* eslint-enable @typescript-eslint/no-magic-numbers */
+
+/** The three jumps that the momentum chooses from. */
+interface JumpArcs {
+  readonly lowTuck: readonly UnitFrame[];
+  readonly highRaised: readonly UnitFrame[];
+  readonly lowRaised: readonly UnitFrame[];
+}
+
+/** A jump up and down again; its first update may set the sideways speed. */
+function jumpArc(
+  pose: (typeof poses)['JumpTucked'],
+  climb: readonly number[],
+  unitsPerSecond?: number,
+): readonly UnitFrame[] {
+  return hop(climb).map((shift, index) =>
+    step(pose, { shift, ...(index === 0 && unitsPerSecond !== undefined && { unitsPerSecond }) }),
+  );
+}
+
+/** The three jumps, optionally starting with a running speed in world units per second. */
+function jumpArcs({ tucked, raised }: { tucked?: number; raised?: number } = {}): JumpArcs {
+  return {
+    lowTuck: jumpArc(poses.JumpTucked, LOW_TUCKED_CLIMB, tucked),
+    highRaised: jumpArc(poses.JumpRaised, HIGH_RAISED_CLIMB, raised),
+    lowRaised: jumpArc(poses.JumpRaised, LOW_RAISED_CLIMB, raised),
+  };
+}
+
+const standing = jumpArcs();
+const running = jumpArcs({ tucked: 108, raised: 54 });
+
+/** A standing jump keeps the current speed and alerts nearby enemies. */
+export function* standingJump(player: PlayerUnit): UnitSequence {
+  player.sound(jump, SoundPriority.jump, 'the player jumps');
+  player.broadcast(UnitSignal.Jump);
+  yield* fly(player, standing);
+}
+
+/** A running jump sets its own horizontal speed. */
+export function* runningJump(player: PlayerUnit): UnitSequence {
+  player.sound(jump, SoundPriority.jump, 'the player jumps');
+  yield* fly(player, running);
+}
+
+function* fly(player: PlayerUnit, arcs: JumpArcs): UnitSequence {
+  yield* player.presentFrames(selectJumpArc(player, arcs));
+  player.sound(landing, SoundPriority.footfall, 'the player lands');
+  yield player.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
+  yield player.refresh();
+}
+
+/** Builds up the jump momentum, up to its cap, then picks the jump from it. */
+export function selectJumpArc<Arc>(
+  player: Pick<PlayerUnit, 'jumpMomentum' | 'game'>,
+  jumps: Readonly<Record<keyof JumpArcs, Arc>>,
+): Arc {
+  const { momentumStep, momentumCap, longJumpMomentum } = player.game.rules.jump;
+
+  player.jumpMomentum = Math.min(player.jumpMomentum + momentumStep, momentumCap);
+
+  if (player.jumpMomentum < longJumpMomentum) {
+    return jumps.lowTuck;
+  }
+
+  return player.jumpMomentum < momentumCap ? jumps.highRaised : jumps.lowRaised;
+}
+
+// Attacks
+
+/** What the player can find out about the fighter he has hold of. */
+type TargetTrait = 'tooHeavyToLift' | 'answersHoldWithBubble';
+
+/** How most attacks end: he stands ready on the ground until the order changes, then hands back control. */
+function* settle(player: PlayerUnit): UnitSequence {
+  do {
+    letGo(player);
+    yield player.presentFrame(step(poses.Ready, { ground: true, stop: true }));
+  } while (player.commandUnchanged());
+
+  yield player.refresh();
+}
+
+/** Whoever he holds is free. */
+function letGo(player: PlayerUnit): void {
+  player.state.holdState = HoldState.Released;
+}
+
+/** Whether he is still asked for the attack he is playing, whichever way he has turned in it. */
+function stillAsked(player: PlayerUnit): boolean {
+  const { control, state } = player;
+  const asked = control.lastSelection?.identity;
+  const now = player.readSelection().identity;
+
+  return sameIdentity(
+    now,
+    asked?.kind === 'order' && headingOpposesFacing(state.direction, state.facing)
+      ? { ...asked, name: asked.turned }
+      : asked,
+  );
+}
+
+/** Whether the fighter he attacks is of such a kind; one whose place has been freed in the meantime is not. */
+function targetIs(player: PlayerUnit, trait: TargetTrait): boolean {
+  const { game, state } = player;
+
+  if (state.target === undefined) {
+    throw new RangeError('The player has no target');
+  }
+
+  if (state.target.role === undefined) {
+    return false;
+  }
+
+  const target = game.play.unitOf(state.target);
+
+  ok(target, 'A live target must belong to this street');
+
+  return target.definition.attributes[trait];
+}
+
+/**
+ * Whether the player's heading and facing disagree, which swaps the left and right of an attack he goes
+ * on with: a heading to the left disagrees with facing right, a heading to the right with facing left.
+ */
+export function headingOpposesFacing(direction: number, facing: Facing): boolean {
+  return direction === UnitDirection.Left ? facing === Facing.Right : facing === Facing.Left;
+}
+
+/** How far most attacks lunge at the target, in world units. */
+const LUNGE_SHIFT = 4;
+/** How far he leans back from a target that he has hold of. */
+const RECOIL_SHIFT = 20;
+
+/** A victim too heavy to lift: the strain costs the player health and he collapses. */
+function* collapseUnderWeight(player: PlayerUnit): UnitSequence {
+  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
+  player.loseStamina(1);
+  player.sound(knockback, SoundPriority.blow, 'the victim is too heavy to lift');
+  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
+  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
+  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
+  yield player.presentFrame(step(poses.FallingSeated));
+  yield player.refresh();
+}
+
+/** Two short punches, of which the first can hit. */
+export function* combinationStrike(player: PlayerUnit): UnitSequence {
+  player.sound(punch, SoundPriority.blow, 'the player punches');
+  yield player.presentFrame(step(poses.ShortPunch));
+  player.strike(hits.combinationStrike);
+  yield player.presentFrame(step(poses.ShortPunch, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.Ready, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.AlternatePunch, { milliseconds: 167 }));
+  yield player.presentFrame(step(poses.Ready));
+  yield* settle(player);
+}
+
+/** How far he draws back before the long punch. */
+const REACH_SHIFT = 10;
+
+/** Draws back for one long punch. */
+export function* extendedStrike(player: PlayerUnit): UnitSequence {
+  player.nudge(-REACH_SHIFT);
+  player.broadcast(UnitSignal.ThrowRelease);
+  yield player.presentFrame(step(poses.OverheadReach, { milliseconds: 111 }));
+  player.nudge(REACH_SHIFT);
+  yield player.presentFrame(step(poses.AirPunch, { milliseconds: 111 }));
+
+  if (player.strike(hits.extendedStrike)) {
+    player.sound(lowHit, SoundPriority.heavyHit, 'the long punch lands');
+    yield player.presentFrame(step(poses.AirPunch, { milliseconds: 111 }));
+  }
+
+  yield* settle(player);
+}
+
+/** Takes hold of the target, leans back and butts it. */
+export function* forwardStrike(player: PlayerUnit): UnitSequence {
+  player.broadcast(UnitSignal.ThrowRelease);
+  player.nudge(LUNGE_SHIFT);
+  yield player.presentFrame(step(poses.StrikeExtended, { milliseconds: 111 }));
+
+  if (player.strike(hits.forwardStrike)) {
+    yield player.presentFrame(step(poses.StrikeExtended, { milliseconds: 222 }));
+    player.nudge(-RECOIL_SHIFT);
+    yield player.presentFrame(step(poses.StrikeRecoil, { milliseconds: 167 }));
+    player.sound(forwardStrikeSound, SoundPriority.blow, 'the strike forward lands');
+    player.nudge(RECOIL_SHIFT);
+    yield player.presentFrame(step(poses.BentForward, { milliseconds: 167 }));
+    player.nudge(-LUNGE_SHIFT);
+    yield player.presentFrame(step(poses.StrikeRecoil, { milliseconds: 167 }));
+  } else {
+    player.nudge(-LUNGE_SHIFT);
+  }
+
+  yield* settle(player);
+}
+
+/** Reaches out and grabs: a miss whiffs, a catch holds and may draw the dog's compliment. */
+export function* forwardThrow(player: PlayerUnit): UnitSequence {
+  player.broadcast(UnitSignal.ThrowRelease);
+  yield player.presentFrame(step(poses.ThrowReach));
+
+  if (!player.strike(hits.forwardThrow)) {
+    yield player.presentFrame(step(poses.ThrowExtend, { milliseconds: 167 }));
+    yield player.presentFrame(step(poses.ThrowReach, { milliseconds: 167 }));
+    yield player.refresh();
+
+    return;
+  }
+
+  if (targetIs(player, 'answersHoldWithBubble')) {
+    player.launch({
+      kind: UnitKind.SpeechBubble,
+      behavior: SpawnBehavior.NiceDogBubble,
+      xOffset: 24,
+      yOffset: -1,
+      inheritFacing: false,
+    });
+  }
+
+  yield player.presentFrame(step(poses.ThrowExtend, { milliseconds: 167 }));
+
+  do {
+    yield player.presentFrame(step(poses.ThrowReach, { milliseconds: 167 }));
+  } while (player.commandUnchanged());
+
+  letGo(player);
+  yield player.refresh();
+}
+
+/** How far he steps under the target to lift it, forward to throw it, and back afterwards. */
+const LIFT_SHIFT = 10;
+const THROW_SHIFT = 20;
+const AFTER_THROW_SHIFT = -14;
+
+/** Grabs the target, lifts it overhead and throws it; under one too heavy to lift he collapses. */
+export function* heldLinkedStrike(player: PlayerUnit): UnitSequence {
+  player.setInterruption(Interruption.ByNothing);
+  player.nudge(LUNGE_SHIFT);
+  yield player.presentFrame(step(poses.StrikeExtended, { stop: true }));
+
+  if (player.strike(hits.heldLinkedStrike)) {
+    yield player.presentFrame(step(poses.StrikeExtended, { milliseconds: 111 }));
+    player.nudge(-RECOIL_SHIFT);
+    yield player.presentFrame(step(poses.StrikeRecoil, { milliseconds: 111 }));
+    player.sound(heldStrike, SoundPriority.heldStrike, 'the player takes hold');
+    player.nudge(LIFT_SHIFT);
+    player.setInterruption(Interruption.ByAnything);
+
+    if (targetIs(player, 'tooHeavyToLift')) {
+      yield* collapseUnderWeight(player);
+
+      return;
+    }
+
+    yield* holdAndThrow(player);
+  }
+
+  yield* settle(player);
+}
+
+/** The target is heaved up and held for as long as the order stands, then thrown. */
+function* holdAndThrow(player: PlayerUnit): UnitSequence {
+  yield player.presentFrame(step(poses.GrabOverhead, { milliseconds: 167 }));
+  yield player.presentFrame(step(poses.LiftOverhead, { milliseconds: 167 }));
+
+  for (;;) {
+    player.sound(heldStrike, SoundPriority.heldStrike, 'the player holds someone up');
+    yield player.presentFrame(step(poses.GrabOverhead, { milliseconds: 111 }));
+
+    if (!stillAsked(player)) {
+      break;
+    }
+
+    yield player.presentFrame(step(poses.LiftOverhead, { milliseconds: 111 }));
+
+    if (!stillAsked(player)) {
+      break;
+    }
+  }
+
+  player.sound(heldStrikeFinale, SoundPriority.finish, 'the player throws whom he held');
+  letGo(player);
+  player.nudge(THROW_SHIFT);
+  yield player.presentFrame(step(poses.StrikeExtended, { milliseconds: 111 }));
+  player.nudge(AFTER_THROW_SHIFT);
+}
+
+/** The flight of the kick; each of its frames can hit. */
+const KICK_FLIGHT = [
+  step(poses.FlyingKick, { shift: -9 }),
+  step(poses.FlyingKick),
+  step(poses.FlyingKick),
+  step(poses.FlyingKick, { shift: -3 }),
+] as const;
+
+/** Leaps and kicks in flight. */
+export function* jumpKick(player: PlayerUnit): UnitSequence {
+  const { kickDrop } = player.game.rules.jump;
+
+  player.sound(jump, SoundPriority.jump, 'the player jumps into a kick');
+  player.broadcast(UnitSignal.ThrowRelease);
+  yield player.presentFrame(step(poses.JumpRaised, { shift: 24, unitsPerSecond: 54 }));
+  yield player.presentFrame(step(poses.JumpRaised, { shift: 10 }));
+  yield player.presentFrame(step(poses.JumpRaised, { shift: 6 }));
+  yield player.presentFrame(step(poses.JumpRaised, { shift: 4 }));
+
+  // He flies lower while the kick can hit. The launch has lifted him far enough off the ground that
+  // the drop never takes him past the end of the page.
+  player.state.y += kickDrop;
+
+  for (const frame of KICK_FLIGHT) {
+    yield player.presentFrame(frame);
+    player.strike(hits.jumpKick);
+  }
+
+  player.state.y -= kickDrop;
+  yield player.presentFrame(step(poses.JumpRaised, { shift: 8 }));
+  yield player.presentFrame(step(poses.JumpRaised, { shift: -6 }));
+  yield player.presentFrame(step(poses.JumpRaised, { shift: -10 }));
+  yield player.presentFrame(step(poses.JumpRaised, { shift: -24 }));
+  yield player.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
+  yield* settle(player);
+}
+
+/** Holds the target and drives the knee into it for as long as the order stands. */
+export function* liftStrike(player: PlayerUnit): UnitSequence {
+  player.nudge(LUNGE_SHIFT);
+  yield player.presentFrame(step(poses.StrikeExtended));
+
+  if (!player.strike(hits.liftStrike)) {
+    player.nudge(-LUNGE_SHIFT);
+    yield* settle(player);
+
+    return;
+  }
+
+  do {
+    player.sound(liftStrikeSound, SoundPriority.lift, 'the player lifts someone');
+    yield player.presentFrame(step(poses.StrikeExtended, { milliseconds: 111 }));
+    yield player.presentFrame(step(poses.KneeDrive, { milliseconds: 111 }));
+  } while (player.commandUnchanged());
+
+  letGo(player);
+  player.nudge(-LUNGE_SHIFT);
+  yield player.presentFrame(step(poses.Ready));
+  yield player.refresh();
+}
+
+/** How far forward he drops the target. */
+const RAISED_DROP_SHIFT = 6;
+
+/** A straight strike that lifts the target; one too heavy to lift makes him collapse. */
+export function* raisedStrike(player: PlayerUnit): UnitSequence {
+  yield player.presentFrame(step(poses.StrikeExtended));
+
+  if (player.strike(hits.raisedStrike)) {
+    yield* player.playSteps([
+      { frame: step(poses.StrikeExtended, { milliseconds: 111 }) },
+      { frame: step(poses.StrikeRecoil, { milliseconds: 111 }), shiftBefore: 4 },
+      { frame: step(poses.LiftOverhead, { milliseconds: 222 }), shiftBefore: 8 },
+      { frame: step(poses.JumpRaised, { milliseconds: 111 }), shiftBefore: 2 },
+    ]);
+
+    if (targetIs(player, 'tooHeavyToLift')) {
+      yield* collapseUnderWeight(player);
+
+      return;
+    }
+
+    player.nudge(RAISED_DROP_SHIFT);
+    yield player.presentFrame(step(poses.Squat));
+  }
+
+  yield* settle(player);
+}
+
+/** How far the target is swung. */
+const SWING_SHIFT = 18;
+
+/** Strikes once, then swings the target to and fro for as long as the order stands. */
+export function* repeatedStrike(player: PlayerUnit): UnitSequence {
+  player.face('forward');
+  yield player.presentFrame(step(poses.StrikeExtended));
+
+  if (!player.strike(hits.repeatedStrike)) {
+    yield* settle(player);
+
+    return;
+  }
+
+  yield* swing(player, { windUp: 222, swing: 222, recover: 222 });
+
+  for (;;) {
+    player.face('forward');
+    yield player.presentFrame(step(poses.StrikeRecoil, { milliseconds: 111 }));
+
+    if (!stillAsked(player)) {
+      break;
+    }
+
+    yield* swing(player, { windUp: 56, swing: 167, recover: 111 });
+
+    if (!stillAsked(player)) {
+      break;
+    }
+
+    yield player.presentFrame(step(poses.StrikeRecoil));
+  }
+
+  letGo(player);
+  yield player.presentFrame(step(poses.StrikeRecoil, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.Ready, { milliseconds: 111 }));
+  yield player.refresh();
+}
+
+/** One swing, each part held for the given milliseconds: wind up, swing, recover facing back. */
+function* swing(
+  player: PlayerUnit,
+  duration: {
+    readonly windUp: number;
+    readonly swing: number;
+    readonly recover: number;
+  },
+): UnitSequence {
+  yield player.presentFrame(step(poses.StrikeRecoil, { milliseconds: duration.windUp }));
+  player.nudge(SWING_SHIFT);
+  yield player.presentFrame(step(poses.StrikeRaised, { milliseconds: duration.swing }));
+  player.face('backward');
+  player.nudge(-SWING_SHIFT);
+  yield player.presentFrame(step(poses.StrikeRecoil, { milliseconds: duration.recover }));
+}
+
+/** The height the rising strike gains on each update, 19 in all. */
+// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- heights, one per frame
+const RISING_CLIMB = [16, 2, 1];
+/** How far it carries him forward in its first two updates, and in each of the rest. */
+const LAUNCH_SHIFT = 6;
+const CLIMB_SHIFT = 5;
+const RISING_STEPS = hop(RISING_CLIMB).map((height, update) => ({
+  frame: step(poses.Rising, { shift: height }),
+  shiftBefore: update < 2 ? LAUNCH_SHIFT : CLIMB_SHIFT,
+}));
+
+/** Jumps straight up and hits low on every step, then lands. */
+export function* risingStrike(player: PlayerUnit): UnitSequence {
+  yield player.presentFrame(step(poses.Ready, { milliseconds: 111, stop: true }));
+  yield* player.playSteps(RISING_STEPS, hits.risingStrike);
+  yield* settle(player);
+}
+
+/** How far the sweep crouches back before it slides forward again. */
+const SWEEP_SHIFT = 42;
+
+/** Crouches back, slides forward into a low kick, then recovers. */
+export function* sweep(player: PlayerUnit): UnitSequence {
+  player.broadcast(UnitSignal.ThrowRelease);
+  yield player.presentFrame(step(poses.SweepGuard, { milliseconds: 111 }));
+  player.setInterruption(Interruption.ByNothing);
+  player.nudge(-SWEEP_SHIFT);
+  yield player.presentFrame(step(poses.GuardBent, { milliseconds: 111 }));
+  player.nudge(SWEEP_SHIFT);
+  player.setInterruption(Interruption.ByAnything);
+  yield player.presentFrame(step(poses.SweepTurn, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.SideKick));
+
+  if (player.strike(hits.sweep)) {
+    player.sound(knockback, SoundPriority.blow, 'the side kick lands');
+  }
+
+  yield player.presentFrame(step(poses.SideKick, { milliseconds: 167 }));
+
+  do {
+    yield player.presentFrame(step(poses.Ready));
+  } while (player.commandUnchanged());
+
+  yield* settle(player);
+}
+
+/** Catches the target, leans back and turns through it with the knee. */
+export function* turningStrike(player: PlayerUnit): UnitSequence {
+  player.nudge(LUNGE_SHIFT);
+  yield player.presentFrame(step(poses.StrikeExtended, { milliseconds: 111 }));
+
+  if (player.strike(hits.turningStrike)) {
+    yield* player.playSteps([
+      { frame: step(poses.StrikeExtended, { milliseconds: 167 }) },
+      { frame: step(poses.StrikeRecoil, { milliseconds: 167 }), shiftBefore: -20 },
+      { frame: step(poses.KneeRaised, { milliseconds: 167 }), shiftBefore: 14 },
+      { frame: step(poses.Ready, { milliseconds: 167 }), shiftBefore: 12 },
+    ]);
+  } else {
+    player.nudge(-LUNGE_SHIFT);
+  }
+
+  yield* settle(player);
+}
+
+// Reactions
+
+const DEATH_POSE_MS = 111;
+
+/** Keep refreshing the grounded pose at its own cadence until the hold ends. */
+function* stayDown(player: PlayerUnit, duration: number, milliseconds: number): UnitSequence {
+  const cycles = player.countedPasses(
+    Math.ceil(simulationSteps(duration) / simulationSteps(milliseconds)),
+  );
+
+  do {
+    yield player.presentFrame(step(poses.Grounded, { milliseconds }));
+  } while (cycles.another());
+}
+
+/** He lies on the ground for a while, then the life is over. */
+function* lieDead(player: PlayerUnit): UnitSequence {
+  yield* stayDown(player, player.game.rules.player.deathHoldMilliseconds, DEATH_POSE_MS);
+  yield player.remove();
+}
+
+/** He falls back, is hurt by whatever struck, and stands ready until the order changes. */
+function* fallFromBlow(player: PlayerUnit): UnitSequence {
+  yield player.presentFrame(step(poses.FallingBack, { ground: true }));
+  player.sound(spinningHitSound, SoundPriority.heavyHit, 'a blow spins the player round');
+  player.loseStamina(damageOfBlow(player));
+  yield player.presentFrame(step(poses.FallingBack, { milliseconds: 111 }));
+
+  do {
+    yield player.presentFrame(step(poses.Ready));
+  } while (player.commandUnchanged());
+
+  yield player.refresh();
+}
+
+/** What the blow that struck him costs, in health. */
+function damageOfBlow(player: PlayerUnit): number {
+  const struckBy = player.state.blow.by;
+
+  // Unit.receiveHit records the blow before the pending reaction runs.
+  if (struckBy === undefined) {
+    throw new RangeError('The player has not been struck by a hit');
+  }
+
+  return struckBy.damage;
+}
+
+/** He falls and stays down. */
+function* death(player: PlayerUnit): UnitSequence {
+  player.endHeldStrikeSound();
+  player.setInterruption(Interruption.ByNothing);
+  yield player.presentFrame(step(poses.FallingBack, { milliseconds: 111, ground: true }));
+  yield player.presentFrame(step(poses.FallingSeated, { milliseconds: 111 }));
+  player.sound(knockdown, SoundPriority.finish, 'the player goes down');
+  yield* lieDead(player);
+}
+
+/** A blow knocks him down without spinning him. */
+function* knockedDown(player: PlayerUnit): UnitSequence {
+  player.endHeldStrikeSound();
+  player.setInterruption(Interruption.ByNothing);
+  player.alignPartnerAnchor(poses.FallingBack);
+  yield* fallFromBlow(player);
+}
+
+const KNOCKDOWN_POSE_MS = 222;
+
+/** The fall of a heavy blow: the height gained (negative is a drop) in each update of the arc. */
+/* eslint-disable @typescript-eslint/no-magic-numbers -- heights, one per frame */
+const BACK_RISE = [16, 8, 5] as const;
+const SEATED_ARC = [3, 1, 0, -1, -3, -5, -8, -16] as const;
+/* eslint-enable @typescript-eslint/no-magic-numbers */
+
+/** A heavy blow throws the player along an arc; the fall is fatal without stamina. */
+function* heavyKnockdown(player: PlayerUnit): UnitSequence {
+  player.setInterruption(Interruption.ByNothing);
+  player.face('attacker-direction');
+  player.loseStamina(player.game.rules.player.knockdownStamina);
+  yield player.presentFrame(step(poses.FallingBack, { ground: true, unitsPerSecond: 81 }));
+  yield* player.presentFrames(BACK_RISE.map((shift) => step(poses.FallingBack, { shift })));
+  yield* player.presentFrames(
+    SEATED_ARC.map((shift, index) =>
+      step(poses.FallingSeated, {
+        shift,
+        ...(index === SEATED_ARC.length - 1 ? { stop: true } : {}),
+      }),
+    ),
+  );
+
+  if (player.isStaminaDepleted()) {
+    player.sound(knockdown, SoundPriority.finish, 'the player goes down');
+    yield* lieDead(player);
+
+    return;
+  }
+
+  yield* stayDown(player, player.game.rules.player.lieDownMilliseconds, KNOCKDOWN_POSE_MS);
+  yield player.refresh();
+}
+
+/** He slides to a stop on the ground; with no stamina left the fall is fatal. */
+function* slidingKnockdown(player: PlayerUnit): UnitSequence {
+  player.setInterruption(Interruption.ByNothing);
+  player.face('attacker');
+  yield player.presentFrame(step(poses.Grounded, { ground: true, unitsPerSecond: 216 }));
+  yield player.presentFrame(step(poses.Grounded, { unitsPerSecond: 162 }));
+  yield player.presentFrame(step(poses.Grounded, { unitsPerSecond: 108 }));
+  yield player.presentFrame(step(poses.Grounded, { unitsPerSecond: 54 }));
+  yield player.presentFrame(step(poses.Grounded, { stop: true }));
+  player.loseStamina(player.game.rules.player.knockdownStamina);
+
+  if (player.isStaminaDepleted()) {
+    player.sound(knockdown, SoundPriority.finish, 'the player goes down');
+    yield* lieDead(player);
+
+    return;
+  }
+
+  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
+  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
+  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
+  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
+  yield player.presentFrame(step(poses.FallingSeated, { milliseconds: 111 }));
+  yield player.refresh();
+}
+
+/** He is spun round three times by a blow, slower and slower, then falls. */
+function* spinningHit(player: PlayerUnit): UnitSequence {
+  player.endHeldStrikeSound();
+  player.setInterruption(Interruption.ByNothing);
+  player.face('backward');
+  player.alignPartnerAnchor(poses.Ready);
+  yield player.presentFrame(step(poses.Ready, { ground: true }));
+  yield player.presentFrame(step(poses.StrikeRaised));
+  yield* spinRound(player, { front: 56, back: 56 });
+  yield* spinRound(player, { front: 56, back: 111 });
+  yield* spinRound(player, { front: 111, back: 167 });
+  yield* fallFromBlow(player);
+}
+
+/** One turn of the spin, each side shown for the given milliseconds. */
+function* spinRound(
+  player: PlayerUnit,
+  duration: { readonly front: number; readonly back: number },
+): UnitSequence {
+  player.face('forward');
+  yield player.presentFrame(step(poses.Ready, { milliseconds: duration.front }));
+  player.face('backward');
+  yield player.presentFrame(step(poses.Ready, { milliseconds: duration.back }));
+  yield player.presentFrame(step(poses.StrikeRaised, { milliseconds: duration.back }));
+}

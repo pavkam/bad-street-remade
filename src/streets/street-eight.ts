@@ -1,4 +1,4 @@
-import { risingStrike, turningStrike } from '../units/player/actions/index.js';
+import { risingStrike, turningStrike } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
 import { karateGuy } from '../units/enemies/karate-guy.js';

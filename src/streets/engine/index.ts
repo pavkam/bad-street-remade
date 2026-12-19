@@ -9,9 +9,9 @@ import { panoramaColumns } from '../../geometry.js';
 import type { Image } from '../../rendering/index.js';
 import { SpawnBehavior } from '../../units/action.js';
 import type { EnemyCast, EntrySide } from '../../units/entry.js';
-import type { StreetAttacks } from '../../units/player/index.js';
+import type { StreetAttacks } from '../../units/player.js';
 
-export type { StreetAttacks } from '../../units/player/index.js';
+export type { StreetAttacks } from '../../units/player.js';
 
 /**
  * A restart point of a street and the stretch of it that follows: what happens from here until the

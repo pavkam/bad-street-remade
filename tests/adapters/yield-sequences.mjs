@@ -2,7 +2,7 @@ import { Facing } from '../../dist/units/facing.js';
 import { UnitSize } from '../../dist/units/unit-size.js';
 import { UnitBeat } from '../../dist/units/unit-script.js';
 import { Impact } from '../../dist/units/impact.js';
-import { heldLinkedStrike } from '../../dist/units/player/actions/index.js';
+import { heldLinkedStrike } from '../../dist/units/player.js';
 import { traceBehavior, traceDigest } from './yield-trace.mjs';
 import {
   finishComboReaction,
@@ -308,16 +308,22 @@ const SCENARIOS = {
       // The player holds the command through three looks, then lets go and throws.
       const readSelection = actor.readSelection.bind(actor);
 
-      // Only the held command's look (Attack.stillAsked) is scripted; the refresh reads the real controls.
-      actor.readSelection = () =>
-        /player\/actions\/attack\.js/.test(callerOf(new Error()))
-          ? {
-              identity:
-                ++holds < 4
-                  ? actor.control.lastSelection?.identity
-                  : { kind: 'intent', name: 'let go' },
-            }
-          : readSelection();
+      // Three holds and a release, then return to the real controls for the refresh.
+      actor.readSelection = () => {
+        if (holds < 3) {
+          holds++;
+
+          return { identity: actor.control.lastSelection?.identity };
+        }
+
+        if (holds === 3) {
+          holds++;
+
+          return { identity: { kind: 'intent', name: 'let go' } };
+        }
+
+        return readSelection();
+      };
     },
   },
   'player: held linked strike strains against a fatty': {
@@ -334,13 +340,6 @@ const SCENARIOS = {
 // Scenarios only the detailed trace has: the effect's recovery and the facing snapshot, which no
 // behavior above reaches. The motorcyclist recovers through beginFixedRecovery; a change of facing
 // after the snapshot saves the action and takes a new snapshot.
-/** The first frame of the stack that is not this file or the trace adapter's proxy. */
-const callerOf = (error) =>
-  error.stack
-    ?.split('\n')
-    .slice(2)
-    .find((line) => !/yield-trace|yield-sequences/.test(line)) ?? '';
-
 const DETAILED_EXTRA = {
   // The restore of the transformed artwork is read afterwards: the actor really takes the transform
   // variant, saves the artwork it had, really takes the fight cloud one, and is restored to 'previous'.

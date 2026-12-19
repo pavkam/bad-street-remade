@@ -1,5 +1,5 @@
 import { colorOf } from '../dist/rendering/color.js';
-import { combinationStrike, forwardStrike, sweep } from '../dist/units/player/actions/index.js';
+import { combinationStrike, forwardStrike, sweep } from '../dist/units/player.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';

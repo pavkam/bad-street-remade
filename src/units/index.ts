@@ -7,7 +7,7 @@ import type { UnitSignal } from './signal.js';
 import type { UnitKind } from './kinds.js';
 import type { Track } from '../audio/index.js';
 import type { RandomInteger } from '../utils.js';
-import type { PlayerOrders } from './player/index.js';
+import type { PlayerOrders } from './player.js';
 import type { SpawnBehavior } from './action.js';
 import type { SizeRequest } from './unit-size.js';
 import type { UnitState } from './state.js';

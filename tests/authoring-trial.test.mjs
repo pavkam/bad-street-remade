@@ -1,4 +1,4 @@
-import { combinationStrike, forwardStrike, sweep } from '../dist/units/player/actions/index.js';
+import { combinationStrike, forwardStrike, sweep } from '../dist/units/player.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import { ENTER_FROM_RIGHT } from '../dist/units/entry.js';
 import { FAMILIES, unitPoses } from '../dist/units/families.js';

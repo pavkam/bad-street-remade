@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import * as actions from '../dist/units/player/actions/index.js';
+import * as actions from '../dist/units/player.js';
+import { unitKinds } from './adapters/shipped.mjs';
 import { Facing } from '../dist/units/facing.js';
 import { Interruption } from '../dist/units/state.js';
 import { startCast } from './adapters/play-stage.mjs';
@@ -49,10 +50,13 @@ test('the player strikes the newest eligible unit and the opponent gauge follows
     const target = protectedSecond ? first : second;
     const other = protectedSecond ? second : first;
 
-    assert.equal(game.playfield.units.unitOf(player).strike(actions.forwardStrike.hit), true);
+    assert.equal(
+      game.playfield.units.unitOf(player).strike(unitKinds.player.hits.forwardStrike),
+      true,
+    );
     assert.equal(player.target, target);
     assert.equal(game.playfield.units.opponent, target);
-    assert.equal(target.blow.by, actions.forwardStrike.hit);
+    assert.equal(target.blow.by, unitKinds.player.hits.forwardStrike);
     assert.equal(other.blow.by, undefined);
   }
 });
@@ -71,10 +75,10 @@ test('a unit can choose another enemy as its target without changing the opponen
   assert.equal(attacker.canStrike(target), false);
 
   attacker.canStrike = (other) => other === target;
-  assert.equal(attacker.strike(actions.forwardStrike.hit), true);
+  assert.equal(attacker.strike(unitKinds.player.hits.forwardStrike), true);
   assert.equal(first.target, second);
   assert.equal(second.partner, first);
-  assert.equal(second.blow.by, actions.forwardStrike.hit);
+  assert.equal(second.blow.by, unitKinds.player.hits.forwardStrike);
   assert.equal(player.blow.by, undefined);
   assert.equal(game.playfield.units.opponent, opponent);
 });

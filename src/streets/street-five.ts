@@ -1,4 +1,4 @@
-import { jumpKick, raisedStrike, sweep } from '../units/player/actions/index.js';
+import { jumpKick, raisedStrike, sweep } from '../units/player.js';
 import { basketBaller } from '../units/enemies/basket-baller.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { fatty } from '../units/enemies/fatty.js';

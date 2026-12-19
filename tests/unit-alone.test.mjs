@@ -6,7 +6,7 @@ import { Impact } from '../dist/units/impact.js';
 import { advanceAnimation } from '../dist/units/action-cycle.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Facing } from '../dist/units/facing.js';
-import { playerUnit } from '../dist/units/player/player.js';
+import { playerUnit } from '../dist/units/player.js';
 import { enemyUnit } from '../dist/units/enemies/enemy.js';
 import { standingOf } from '../dist/units/unit-size.js';
 import { Interruption } from '../dist/units/state.js';

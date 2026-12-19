@@ -16,7 +16,7 @@ import { granny } from './enemies/granny.js';
 import { karateGuy } from './enemies/karate-guy.js';
 import { mafioso } from './enemies/mafioso.js';
 import { motorcyclist } from './enemies/motorcyclist.js';
-import { player } from './player/player.js';
+import { player } from './player.js';
 import { invisibleProjectile } from './projectiles/invisible-projectile.js';
 import { scalper } from './enemies/scalper.js';
 

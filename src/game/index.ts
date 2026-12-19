@@ -1,4 +1,4 @@
-import type { Button } from '../units/player/index.js';
+import type { Button } from '../units/player.js';
 // Shared types and keys for the game loop, sessions and input.
 import type { AudioSink } from '../audio/index.js';
 import type { synthesizer } from '../audio/synthesizer.js';
@@ -28,7 +28,7 @@ export interface ScreenLine {
   readonly color?: number;
 }
 
-export type { Button } from '../units/player/index.js';
+export type { Button } from '../units/player.js';
 
 /** Physical keys feed held buttons and an independent queue of typed presses. */
 export interface Keyboard {
