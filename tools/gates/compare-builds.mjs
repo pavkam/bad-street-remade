@@ -149,6 +149,7 @@ function valuesByName(members, omitted = []) {
  * which is handed the record and how the street names another unit.
  */
 let rowForm = (entity) => entity;
+let recordedCounters;
 
 /** Fields the new build no longer has (see --dropped-field): left out of every row, both builds'. */
 let droppedFields = new Set();
@@ -327,7 +328,7 @@ async function load(directory) {
   const here = (path) => import(pathToFileURL(`${root}/${path}`).href);
 
   await noteHeightPhases(root);
-  const { unitRow } = await here('tests/adapters/unit-record.mjs');
+  const { unitRow, recordedCounters } = await here('tests/adapters/unit-record.mjs');
   const [spawnPresets, action, streets, stage, components, motion, buttons] = await Promise.all([
     // An older build keeps its presets in a file of their own.
     here('dist/entities/spawn-presets.js').catch(() => unitModule(root, 'kinds.js')),
@@ -379,6 +380,7 @@ async function load(directory) {
     startMotion: motionStarter(motion),
     heldButtons: heldButtonsOf(buttons),
     unitRow,
+    recordedCounters,
   };
 }
 
@@ -562,7 +564,7 @@ function sharedCounters(game) {
   // An older build's pool of entity records; a build that holds its units as a list has none.
   const pool = game.slots ?? game.entities ?? {};
   // A build keeps them as plain values of the cast, or (an older one) by kind, or as pool fields.
-  const shared = game.cast?.shared;
+  const shared = recordedCounters ? recordedCounters(game.cast.shared) : game.cast?.shared;
   const kinds = game.cast?.sharedByKind;
 
   return [
@@ -1020,6 +1022,7 @@ provePlayerMoves(newBuild, 'new');
 function runOn(build, scenario, keepRows) {
   unitFactors = build === newBuild ? newUnits : new Map();
   rowForm = build.unitRow;
+  recordedCounters = build.recordedCounters;
 
   return scenario.run(build, keepRows);
 }

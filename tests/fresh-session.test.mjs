@@ -1,3 +1,4 @@
+import { purseProgress } from '../dist/units/enemies/granny.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -31,7 +32,7 @@ function player(record) {
 }
 
 test('a newly built game has the session state that the deleted reset left', () => {
-  const { session, purse } = createGame();
+  const { session } = createGame();
 
   assert.deepEqual(
     session.players.map((record) => player(record)),
@@ -40,7 +41,10 @@ test('a newly built game has the session state that the deleted reset left', () 
   assert.equal(ordinalOfTurn(session.turn), fresh.ordinal);
   assert.equal(session.secondsRemaining, fresh.stageSecondsRemaining);
   assert.equal(session.framesToNextSecond, Math.ceil(fresh.updatesToNextStageSecond / 3));
-  assert.deepEqual([{ ...purse.of(1) }, { ...purse.of(2) }], fresh.purse);
+  assert.deepEqual(
+    session.players.map((record) => record.unitProgress(purseProgress)),
+    fresh.purse,
+  );
   // No game yet: the number of players was 0, which is the demo's mode.
   assert.equal(fresh.playerCount, 0);
   assert.equal(session.isDemo, true);

@@ -93,15 +93,22 @@ const DESCENT = [
   step(poses.PurseRaised, { shift: -5 }),
 ] as const;
 
+/** The last patrol sets the chance for every granny in the game. */
+export function grannyState(): { throwChancePercent: number } {
+  return { throwChancePercent: 0 };
+}
+
 /** Patrols with her purse. The more the player has hit grannies, the likelier she turns and throws it. */
 const grannyUnit = fighter((base) => {
+  const shared = base.game.shared(grannyState);
+  const purse = base.game.forPlayer(purseProgress);
   const starts: Starts = {
     [SpawnBehavior.Default]: () => actor.patrol(),
   };
   const actor = Object.assign(base, {
     /** Every blow she takes brings her purse nearer. */
     whenStruck(): void {
-      actor.game.purse.grow();
+      purse.progress = Math.min(purse.progress + INTERACTION_COUNTS, MAXIMUM_PROGRESS);
     },
     starts,
 
@@ -119,7 +126,7 @@ const grannyUnit = fighter((base) => {
       do {
         yield* actor.rewardCheck();
 
-        if (actor.chance(actor.game.shared.throwChancePercent)) {
+        if (actor.chance(shared.throwChancePercent)) {
           if (!actor.isBeyondEntryLimit()) {
             yield* actor.turn();
             yield* actor.projectileAttack();
@@ -245,7 +252,7 @@ const grannyUnit = fighter((base) => {
      * every granny rolls against it (tests/granny-shared-chance.test.mjs).
      */
     setPurseChanceForAllGrannies(): void {
-      actor.game.shared.throwChancePercent = purseThrowChancePercent(actor.game.purse.chanceSteps);
+      shared.throwChancePercent = purseThrowChancePercent(purse.progress >>> CHANCE_STEP_SHIFT);
     },
 
     /**
@@ -253,12 +260,16 @@ const grannyUnit = fighter((base) => {
      * is spent. Remembers it and says whether it grew since the last look.
      */
     recordBonusProgress(): boolean {
-      return actor.game.purse.noteGrowth();
+      const previous = purse.lastSeen;
+
+      purse.lastSeen = purse.progress;
+
+      return previous < purse.progress;
     },
 
     /** Throwing the purse spends two counts of the bonus counter, down to zero. */
     spendBonusProgress(): void {
-      actor.game.purse.spend();
+      purse.progress = Math.max(0, purse.progress - PURSE_COST);
     },
   });
 
@@ -279,6 +290,7 @@ const PURSE_THROW_CHANCE_PERCENT = [
 ] as const;
 /* eslint-enable @typescript-eslint/no-magic-numbers */
 
+/** Percentage chance of throwing at this level of the player’s bonus. */
 export function purseThrowChancePercent(bonusStep: number): number {
   return requiredAt(PURSE_THROW_CHANCE_PERCENT, bonusStep);
 }
@@ -292,92 +304,9 @@ const PURSE_COST = 2;
 /** The chance of throwing a purse grows one step for this many counts (a shift by two). */
 const CHANCE_STEP_SHIFT = 2;
 
-/** One player's progress towards a granny's purse. */
-interface PurseCount {
-  /** How much the player has interacted with grannies, less what thrown purses spent. */
-  progress: number;
-  /** What the progress was when the granny last looked, to tell whether it has grown since. */
-  lastSeen: number;
-}
-
-/** The player whose purse counters are used: the first or the second. */
-type PurseOwner = 'first' | 'second';
-
-/**
- * How close each player is to a granny throwing a purse. The two counters belong to
- * the player, so each player has their own and they change hands with the turn; they are
- * the grannies' state, so they live here. Whoever's turn it is, is the player the units see.
- */
-export interface PurseBonus {
-  of(player: PurseOwner | undefined): PurseCount;
-  readonly current: PurseCount;
-  reset(): void;
-  grow(): void;
-  spend(): void;
-  readonly chanceSteps: number;
-  noteGrowth(): boolean;
-}
-
-/** Start an independent pair of purse counters for the current session. */
-export function purseBonus(turn: () => PurseOwner | undefined): PurseBonus {
-  if (typeof turn !== 'function') {
-    throw new TypeError('turn must be a function');
-  }
-
-  const counts: [PurseCount, PurseCount] = [
-    { progress: 0, lastSeen: 0 },
-    { progress: 0, lastSeen: 0 },
-  ];
-  const bonus: PurseBonus = {
-    /** The counts of one player; before a game starts (the demo) they are the first player's. */
-    of(player: PurseOwner | undefined): PurseCount {
-      return counts[player === 'second' ? 1 : 0];
-    },
-
-    /** The counts of the player whose turn it is. */
-    get current(): PurseCount {
-      return bonus.of(turn());
-    },
-
-    /** A new session starts every player from nothing. */
-    reset(): void {
-      for (const count of counts) {
-        count.progress = 0;
-        count.lastSeen = 0;
-      }
-    },
-
-    /** An interaction with a granny: the counter grows, capped at the maximum. */
-    grow(): void {
-      const count = bonus.current;
-
-      count.progress = Math.min(count.progress + INTERACTION_COUNTS, MAXIMUM_PROGRESS);
-    },
-
-    /** Throwing the purse spends counts, down to zero. */
-    spend(): void {
-      const count = bonus.current;
-
-      count.progress = Math.max(0, count.progress - PURSE_COST);
-    },
-
-    /** The chance of throwing the purse grows with the counter, one step per four counts. */
-    get chanceSteps(): number {
-      return bonus.current.progress >>> CHANCE_STEP_SHIFT;
-    },
-
-    /** Remembers the progress and says whether it grew since the last look. */
-    noteGrowth(): boolean {
-      const count = bonus.current;
-      const previous = count.lastSeen;
-
-      count.lastSeen = count.progress;
-
-      return previous < count.progress;
-    },
-  };
-
-  return bonus;
+/** Each player builds up a separate bonus across all encounters with grannies. */
+export function purseProgress(): { progress: number; lastSeen: number } {
+  return { progress: 0, lastSeen: 0 };
 }
 
 /** The granny: she walks at the player and swings her purse, which she also throws. */

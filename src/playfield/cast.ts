@@ -1,18 +1,17 @@
 import { DEFAULT_ATTRIBUTES } from '../units/enemies/index.js';
-import { Facing } from '../units/facing.js';
-import type { SharedValues, UnitDefinition } from '../units/index.js';
+import type { UnitContext, UnitDefinition } from '../units/index.js';
 import type { UnitSpawn } from '../units/entry.js';
 import type { UnitFamily } from '../units/families.js';
 import type { UnitKind } from '../units/kinds.js';
 import { fightCloudSheet } from '../units/shared/fight-cloud.js';
 import type { Pose } from '../units/shared/pose-sheet.js';
-import { validateArray, validateObject } from '../utils.js';
+import { sharedValues, validateArray, validateObject } from '../utils.js';
 
 /** One game's unit definitions, entrances and mutable values shared across arrivals. */
 export interface Cast {
   readonly kinds: Readonly<Record<UnitKind, UnitDefinition>>;
   readonly spawns: Readonly<Record<string, UnitSpawn>>;
-  readonly shared: SharedValues;
+  readonly shared: UnitContext['shared'];
 }
 
 /** Resolve each kind's artwork once, including pictures borrowed from another family. */
@@ -76,12 +75,7 @@ export function cast(families: readonly UnitFamily[]): Cast {
   return {
     kinds,
     spawns: Object.fromEntries(families.flatMap(({ spawns }) => Object.entries(spawns))),
-    shared: {
-      armsKeepSwinging: false,
-      throwChancePercent: 0,
-      facingSnapshot: Facing.Right,
-      recovery: { x: 0, ticksRemaining: 0 },
-    },
+    shared: sharedValues(),
   };
 }
 

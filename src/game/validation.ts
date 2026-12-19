@@ -96,8 +96,8 @@ export function validateSession(session: Session): void {
     throw new TypeError('Session needs two distinct player records');
   }
 
-  validateObject(session.active, 'session.active');
-  validateObject(session.alternate, 'session.alternate');
+  validateMethods(session.active, 'session.active', 'unitProgress');
+  validateMethods(session.alternate, 'session.alternate', 'unitProgress');
   validateMethods(session, 'session', 'readButtons', 'passClockFrame', 'award', 'passTurn');
 }
 

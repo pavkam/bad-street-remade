@@ -1,3 +1,4 @@
+import { riderState } from '../dist/units/enemies/motorcyclist.js';
 import { mixer } from '../dist/audio/mixer.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -70,7 +71,7 @@ test('recovery owns a position and positive countdown rather than split bytes', 
   actor.x = 400;
 
   effect.beginRecovery();
-  assert.deepEqual(game.cast.shared.recovery, { x: 400, ticksRemaining: 31 });
+  assert.deepEqual(game.cast.shared(riderState).recovery, { x: 400, ticksRemaining: 31 });
   actor.x = 10;
   assert.deepEqual(effect.advanceRecovery(), { ticksRemaining: 30, finished: false });
   assert.equal(actor.x, 400);
