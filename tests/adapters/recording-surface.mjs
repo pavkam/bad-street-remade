@@ -40,9 +40,9 @@ const cards = new WeakMap();
 export function watchCards(game) {
   const { showCard } = game;
 
-  game.showCard = (lines) => {
+  game.showCard = (lines, paint) => {
     cards.set(game, lines);
-    showCard(lines);
+    showCard(lines, paint);
   };
 
   return game;

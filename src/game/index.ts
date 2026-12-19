@@ -26,6 +26,9 @@ export interface ScreenLine {
   readonly text: string;
   readonly align?: 'centre' | 'right';
   readonly color?: number;
+  /** Scale lettering in screen percentages. A regular cell spans 2.5% by 4%. */
+  readonly width?: number;
+  readonly height?: number;
 }
 
 export type { Button } from '../units/player.js';
@@ -48,8 +51,12 @@ export interface Keyboard {
 
 /** Pictures for the opening, status panel, streets and units. */
 export interface GameArtwork {
+  /** Brick wall illustration for the opening and stage changes. */
   splash: Image;
+  /** Launch art shared by the credits and the menu. */
   title: Image;
+  /** Backdrop for the standings and initials entry. */
+  scores: Image;
   /** Every pose's picture, by the pose's image name (`player/walk-wide`). */
   sprites: ReadonlyMap<string, Image>;
   /** Optional replacements for HUD artwork, keyed by filename without its extension. */
@@ -264,12 +271,12 @@ export interface Game {
   stop(): void;
   /** Compose the street without advancing the simulation or presenting it. */
   drawFrame(target?: Surface, outgoing?: Image, progress?: number): Surface;
-  /** Replace the menu, score table or stage message on the next tick. */
-  showCard(lines: readonly ScreenLine[]): void;
+  /** Queue a card for the next tick. The optional painter runs before the text and owns the whole background. */
+  showCard(lines: readonly ScreenLine[], paint?: (screen: Surface) => void): void;
   /** Wait one frame without advancing the street. Only changed cards need drawing. */
   waitFrame(): Promise<void>;
-  /** Present once, then hold for up to this many milliseconds or until a key. No stage updates. */
-  showImage(image: Image, milliseconds: number): Promise<void>;
+  /** Present an illustration with optional lettering once. Hold until the timeout or a key without stepping the stage. */
+  showImage(image: Image, milliseconds: number, lines?: readonly ScreenLine[]): Promise<void>;
   /** Wait for the given milliseconds (one update if omitted), returning early on a leave key or stop. */
   wait(milliseconds?: number): Promise<FlowStep>;
   /** Run the opening, menu and stages until stopped. */

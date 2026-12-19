@@ -12,6 +12,7 @@ export type Side = 'first' | 'second';
 
 /** Display updates from the game. A player update leaves omitted fields unchanged. */
 export interface Hud {
+  /** Paint the current pose. Repeated draws never advance the animation. */
   draw(surface: Surface): void;
   reset(): void;
   showTurn(player: Side, twoPlayers: boolean): void;
@@ -20,8 +21,8 @@ export interface Hud {
     values: { score?: number; lives?: number | undefined; stage?: number },
   ): void;
   showLeader(leader: { name: string; score: number }): void;
-  /** Supply one running update per play frame. A paused clock stays lit. */
+  /** One running update advances the clock warning, blinking, panting and hit reactions. Pausing settles both faces. */
   showTime(seconds: number, mode?: 'running' | 'paused'): void;
-  /** Snapshot both bars now. Omit the opponent to hide its row. */
+  /** Snapshot both bars. A drop for the same fighter knocks out a tooth. Omit the opponent to hide its row. */
   showStamina(health: number | undefined, opponent?: Unit): void;
 }

@@ -40,13 +40,15 @@ await bundlePage({ entry, outfile, pictureFolders });
 
 // The page beside the bundle (`dist/lurker-page.html` for `dist/lurker-page.js`): index.html with its
 // script replaced by one that starts the entry's `start()`, which `npm start` serves from dist/.
-const page = (await readFile(inRoot('index.html'), 'utf8')).replace(
-  /<script type="module">[\s\S]*?<\/script>/,
-  `<script type="module">
+const page = (await readFile(inRoot('index.html'), 'utf8'))
+  .replaceAll("url('./dist/", "url('./")
+  .replace(
+    /<script type="module">[\s\S]*?<\/script>/,
+    `<script type="module">
     import { start } from './${basename(outfile)}';
 
     start().initialize();
   </script>`,
-);
+  );
 
 await writeFile(inRoot(outfile.replace(/\.js$/, '.html')), page);

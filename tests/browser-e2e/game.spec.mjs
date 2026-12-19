@@ -8,7 +8,7 @@ const SECOND = 1000;
 async function openMenu(page) {
   const played = await PlayedPage.open(page);
 
-  expect(await played.see('publisher splash')).toMatchObject({ width: 640, height: 200 });
+  expect(await played.see('brick wall splash')).toMatchObject({ width: 320, height: 200 });
   await page.clock.runFor(3.25 * SECOND);
   await played.see('title');
   await page.clock.runFor(3.25 * SECOND);
@@ -16,6 +16,28 @@ async function openMenu(page) {
 
   return played;
 }
+
+test('the score table waits for Back and keeps the selected menu options', async ({ page }) => {
+  const played = await openMenu(page);
+
+  await played.press('Digit1');
+  await page.clock.runFor(250);
+  await played.press('Digit2');
+  await page.clock.runFor(250);
+  const menu = await played.see('two players on the next stage');
+
+  await played.press('Digit4');
+  await page.clock.runFor(250);
+  expect(await played.see('high scores')).not.toEqual(menu);
+  const shown = await shownFrames(page);
+
+  await page.clock.runFor(10 * SECOND);
+  expect(await shownFrames(page)).toBe(shown);
+  await played.press('Digit1');
+  await page.clock.runFor(250);
+  expect(await played.see('back to menu')).toEqual(menu);
+  await played.expectSameInNode();
+});
 
 test('the demo starts after nine seconds on the menu', async ({ page }) => {
   await openMenu(page);

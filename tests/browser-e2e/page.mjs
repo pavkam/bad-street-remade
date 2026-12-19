@@ -1,7 +1,7 @@
 import { expect } from 'playwright/test';
 import { PNG } from 'pngjs';
 import { seededRandom } from './seeded-random.mjs';
-import { playInNode } from './node-game.mjs';
+import { frameOf, playInNode } from './node-game.mjs';
 
 export async function openGame(page, url = process.env.BADSTR_URL) {
   // Seed only this browser context, before the shipped module or its audio code runs.
@@ -74,7 +74,7 @@ export function shownFrames(page) {
   return page.evaluate(() => globalThis.shownFrames);
 }
 
-// Sample the center of every game pixel from Chromium's composited screenshot, including the HUD.
+/** Compare the whole composited frame with Node and sample the logical grid for HUD assertions. */
 export async function screenshotPixels(canvas, path, size = [960, 720]) {
   const width = 320;
   const height = 200;
@@ -94,7 +94,10 @@ export async function screenshotPixels(canvas, path, size = [960, 720]) {
     }
   }
 
-  return pixels;
+  return {
+    frame: frameOf({ width: image.width, height: image.height, pixels: image.data }),
+    pixels,
+  };
 }
 
 export async function readFrame(canvas) {

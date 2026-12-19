@@ -3,6 +3,8 @@ import { STEP_MS } from '../timing.js';
 import { knockdown } from '../sounds/index.js';
 import { CLOCK_DIGITS, STAGE_DIGITS } from '../hud/index.js';
 import { formatCounter, ok, validateInteger } from '../utils.js';
+import { HUD_HEIGHT } from '../geometry.js';
+import { SCREEN_COLORS } from '../rendering/color.js';
 import { image } from '../rendering/index.js';
 
 /** The "STAGE n" message stays up this long. */
@@ -11,25 +13,68 @@ export const START_MESSAGE_MS = 1389;
 const COMPLETE_BANNER_MS = 2778;
 
 /** The banner of a finished stage. */
-export const stageComplete: readonly ScreenLine[] = [{ x: 30, top: 40, text: 'STAGE COMPLETE' }];
+export const stageComplete: readonly ScreenLine[] = [
+  {
+    x: 50,
+    top: 77,
+    color: SCREEN_COLORS.ink,
+    text: 'STAGE COMPLETE',
+    align: 'centre',
+    width: 70,
+    height: 8,
+  },
+];
 
 /** The time bonus line: the bonus per second and the seconds left (the clock's digits as text). */
 export function timeBonus(seconds: number): ScreenLine[] {
   const clock = formatCounter(seconds, CLOCK_DIGITS);
 
-  return [{ x: 22.5, top: 48, text: `TIME BONUS 10 × ${clock}` }];
+  return [
+    {
+      x: 50,
+      top: 87,
+      align: 'centre',
+      color: SCREEN_COLORS.ink,
+      text: `TIME BONUS 10 × ${clock}`,
+    },
+  ];
 }
 
 /** The banner that opens a stage; its number has two places, a zero in the first is blank. */
 export function stageStart(stage: number): ScreenLine[] {
-  return [{ x: 37.5, top: 40, text: `STAGE ${formatCounter(stage, STAGE_DIGITS)}` }];
+  return [
+    {
+      x: 50,
+      top: 80,
+      color: SCREEN_COLORS.ink,
+      align: 'centre',
+      width: 40,
+      height: 8,
+      text: `STAGE ${formatCounter(stage, STAGE_DIGITS)}`,
+    },
+  ];
+}
+
+type StageScreen = Pick<Game, 'hud' | 'assets' | 'showCard' | 'session'>;
+
+function stageCard(game: StageScreen, lines: readonly ScreenLine[], width: number): void {
+  game.showCard(lines, (screen) => {
+    screen.draw(0, HUD_HEIGHT, game.assets.splash, { width: 100, height: 100 - HUD_HEIGHT });
+    game.hud.draw(screen);
+
+    // Match the black-on-white street sign above the title.
+    const left = (100 - width) / 2;
+
+    screen.fill(SCREEN_COLORS.ink, { left: left - 1, top: 72, width: width + 2, height: 24 });
+    screen.fill(SCREEN_COLORS.highlight, { left, top: 73.5, width, height: 21 });
+  });
 }
 
 /**
  * The stage card: the stage number in the player's panel and, in a game that is played, the start
  * message. False in the demo, which shows no message.
  */
-export function showStageCard(state: Pick<Game, 'hud' | 'showCard' | 'session'>): boolean {
+export function showStageCard(state: StageScreen): boolean {
   const { hud, session } = state;
 
   if (session.isDemo) {
@@ -38,7 +83,9 @@ export function showStageCard(state: Pick<Game, 'hud' | 'showCard' | 'session'>)
 
   ok(session.turn, 'A stage card needs an active player');
   hud.showPlayer(session.turn, { stage: session.active.stageNumber });
-  state.showCard(stageStart(session.active.stageNumber));
+  const startWidth = 50;
+
+  stageCard(state, stageStart(session.active.stageNumber), startWidth);
 
   return true;
 }
@@ -304,10 +351,14 @@ export class StagePlay {
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
     const { session, hud } = this.game;
 
-    this.game.showCard(
+    const completionWidth = 80;
+
+    stageCard(
+      this.game,
       session.secondsRemaining === 0
         ? stageComplete
         : [...stageComplete, ...timeBonus(session.secondsRemaining)],
+      completionWidth,
     );
 
     // The bar is drawn when the lives change. In play it already shows them; a test that sets the

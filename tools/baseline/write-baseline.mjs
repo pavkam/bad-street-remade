@@ -256,6 +256,7 @@ const PINS = [
     'sessionRuleScenarios',
   ],
   ['ui-residue', '../../tests/pins/ui-residue/ui-residue-capture.mjs', 'captureUiResidue'],
+  ['hud-frames', '../../tests/pins/hud-panel/hud-frames.mjs', 'captureHudFrames'],
   ['*', '../../tests/pins/hud-panel/hud-panel-capture.mjs', 'captureHudFixtures'],
   [
     'present-frames',

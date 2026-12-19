@@ -84,7 +84,7 @@ export function game(options: GameOptions = {}): Game {
   let soundTick: number | undefined;
   let nextTurn = 1;
   let stopRequested = false;
-  let pendingCard: readonly ScreenLine[] | undefined;
+  let pendingCard: (() => Surface) | undefined;
 
   function onExtraLife(): void {
     // A second life earned while its cue plays must not restart it.
@@ -146,18 +146,21 @@ export function game(options: GameOptions = {}): Game {
     nextTurn++;
   }
 
-  function drawCard(lines: readonly ScreenLine[]): Surface {
+  function drawCard(lines: readonly ScreenLine[], paint?: (target: Surface) => void): Surface {
     const target = drawingSurface();
 
-    target.fill(SCREEN_COLORS.ground);
-    panel.draw(target);
+    if (paint) {
+      paint(target);
+    } else {
+      target.fill(SCREEN_COLORS.ground);
+      panel.draw(target);
+    }
 
     for (const { x, top, text, ...style } of lines) {
       target.draw(x, top, font, text, {
-        ...style,
         width: text.length * TextCell.width,
         height: TextCell.height,
-        background: SCREEN_COLORS.ground,
+        ...style,
       });
     }
 
@@ -434,9 +437,14 @@ export function game(options: GameOptions = {}): Game {
       return target;
     },
 
-    showCard(lines): void {
+    showCard(lines, paint): void {
       validateArray(lines, 'lines');
-      pendingCard = lines;
+
+      if (paint !== undefined && typeof paint !== 'function') {
+        throw new TypeError('paint must be a function');
+      }
+
+      pendingCard = () => drawCard(lines, paint);
     },
 
     async waitFrame(): Promise<void> {
@@ -448,14 +456,18 @@ export function game(options: GameOptions = {}): Game {
         return finishFrame();
       }
 
-      const card = drawCard(pendingCard);
+      const card = pendingCard();
 
       pendingCard = undefined;
 
       return finishFrame(card);
     },
 
-    async showImage(image: Image, milliseconds: number): Promise<void> {
+    async showImage(
+      image: Image,
+      milliseconds: number,
+      lines?: readonly ScreenLine[],
+    ): Promise<void> {
       validateInteger(milliseconds, 'milliseconds', 1);
 
       if (instance.isStopped()) {
@@ -464,7 +476,12 @@ export function game(options: GameOptions = {}): Game {
 
       validateImage(image);
 
-      render(image);
+      if (lines) {
+        validateArray(lines, 'lines');
+        render(drawCard(lines, (target) => target.draw(0, 0, image, { width: 100, height: 100 })));
+      } else {
+        render(image);
+      }
 
       // A queued key can shorten the hold after its first input poll.
       const deadline = now() + milliseconds;
@@ -507,13 +524,14 @@ export function game(options: GameOptions = {}): Game {
         return;
       }
 
-      const { splash, title } = instance.assets;
+      const { splash, title, scores } = instance.assets;
 
       ok(clock, 'Running a game requires a clock');
       ok(renderer, 'Running a game requires a renderer');
 
       ok(splash, 'The opening needs a splash picture');
       ok(title, 'The opening needs a title picture');
+      ok(scores, 'The high scores need a backdrop');
       await instance.lobby.open();
 
       while (!instance.isStopped()) {

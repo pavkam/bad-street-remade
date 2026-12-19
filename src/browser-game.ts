@@ -12,8 +12,6 @@ import { requiredElement, validateNumber, validateObject } from './utils.js';
 import shippedArtwork from './compiled-artwork.js';
 import fontUrl from './compiled-font.js';
 
-const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';
-
 /** The browser page supplies timing, drawing and sound for each run. */
 export interface BrowserGame extends TimingProvider {
   readonly renderer: Renderer;
@@ -133,7 +131,7 @@ export function browserGame(
 
       phase = 'ready';
       button.disabled = false;
-      status.textContent = HELP_TEXT;
+      status.textContent = '';
     },
     async start() {
       if (phase !== 'ready' || !display) {
@@ -166,7 +164,7 @@ export function browserGame(
         timer = setInterval(() => current.serviceSoundTimer(), AUDIO_INTERVAL_MS);
         canvas.focus();
         button.hidden = true;
-        status.textContent = HELP_TEXT;
+        status.textContent = '';
         onStart?.(current);
         await current.run();
       } catch (error) {

@@ -60,6 +60,9 @@ test('the values that moved out of the parameters keep their original values', (
     ground: 0x0000aa,
     text: 0xffff55,
     highlight: 0xffffff,
+    cyan: 0x55ffff,
+    coral: 0xff5555,
+    ink: 0x000000,
     Transparent: 0,
   });
   assert.deepEqual(impact, {

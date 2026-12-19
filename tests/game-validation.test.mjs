@@ -65,6 +65,12 @@ test('the game checks each supplied service independently', async () => {
   const artwork = { sprites: new Map() };
 
   await assert.rejects(game({ artwork, clock, renderer }).run(), /splash picture/);
+  const pictures = { ...STAND_IN_DISPLAY.artwork, scores: undefined };
+
+  await assert.rejects(
+    game({ artwork: pictures, clock, renderer }).run(),
+    /high scores need a backdrop/,
+  );
   assert.equal(renderer.presented, 0);
 
   const current = game({ clock, speaker });

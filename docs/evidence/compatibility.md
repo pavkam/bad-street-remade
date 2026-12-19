@@ -32,6 +32,14 @@ Where the game shows or scores something other than the original on purpose, it 
 date of the approval; every other difference is a bug. A departure has its own test table, and the rest
 of what it touches stays pinned.
 
+- **Animated scoreboard** (requested 2026-12-19). The [HUD](../art-direction.md#the-scoreboard-has-teeth)
+  shows stamina as teeth and lives as spare shorts. Idle poses, impacts and the fuse move on play
+  updates. This breaks up some runs of identical pictures that the screen fixtures call holds.
+  For example, in the menu's `table-fire` case the dog closes its mouth and the spark goes out on
+  render 513. The street stays identical through render 514. Against `4dc95eb6`, all 45,310
+  presentations in 84 scripted journeys matched outside the HUD (`compare-journeys.mjs` with
+  `--random 0 --except 0,0,320,32`).
+
 - **Gorilla arms and karate hands** (2026-12-19). The [extended poses](removed-actor-routines.md#gorilla-arms-and-karate-hands)
   draw at the fighter's position and depth. An overlapping fighter can cover the hand.
   An interrupted swing can still land without an arm remaining on screen. Compared with
@@ -117,13 +125,12 @@ of what it touches stays pinned.
   The 23 sound digests in `tests/fixtures/ui-residue.json` were recorded without the middle parts.
   The comparison adapter still omits them for those digests. The recordings remain unchanged.
 
-- **Two lines of text stand in the middle of the screen** (approved by Alex on 2026-12-18). "ALL RIGHTS
-  RESERVED" on the menu and "THE TOP TEN" over the high-score table are centred. The original placed text
-  by cell, 40 to a line, where a line with an odd number of letters cannot stand in the middle: the first
-  began at column 11, half a cell right of it, the second at column 14, half a cell left. Each moves by that
-  half cell, 4 pixels of the original's 320: the first to the left, the second to the right. Nothing else of
-  the two screens moves. `tests/screen-layout.test.mjs` holds
-  where every line stands.
+- **Remade presentation** (requested 2026-12-19). The new launch page, illustrated opening, lobby,
+  high scores, stage cards and HUD supersede the earlier centring change for the menu and score title.
+  Credits for the original game appear on the title card. Pressing 4 in the lobby opens the standings
+  until 1 returns to the menu. The regular demo and ranking sequences keep their existing controls.
+  `tests/screen-layout.test.mjs` checks the labels. The browser suite compares full frames with Node
+  and checks that browsing preserves the player's choices.
 
 - **The street tracks units directly** (ruled by Alex on 2026-12-18: "the slots were done
   in the DOS game because thats how you did things those days - static array. [...] a street should have

@@ -15,6 +15,25 @@ const FIRST_UNLISTED_INDEX = 7;
 const STAGE_KEY = '1';
 const PLAYERS_KEY = '2';
 const START_KEY = '3';
+const SCORES_KEY = '4';
+
+const { cyan, text: gold, highlight: white, ink } = SCREEN_COLORS;
+const CREDITS: readonly ScreenLine[] = [
+  { x: 23, top: 64, align: 'centre', text: 'ORIGINAL GAME', color: gold },
+  { x: 23, top: 69, align: 'centre', text: '©1987 BEAM SOFTWARE', width: 43, color: white },
+  { x: 23, top: 75, align: 'centre', text: 'PROGRAM', color: cyan },
+  { x: 23, top: 80, align: 'centre', text: 'ANDREW DAVIE', color: white },
+  { x: 23, top: 85, align: 'centre', text: 'DAVID PENTECOST', color: white },
+  { x: 23, top: 90.5, align: 'centre', text: 'ART', color: cyan },
+  { x: 23, top: 95, align: 'centre', text: 'RUSSEL COMTE', color: white },
+];
+const MENU_ROWS = [
+  { key: STAGE_KEY, top: 65 },
+  { key: PLAYERS_KEY, top: 74 },
+  { key: START_KEY, top: 83 },
+  { key: SCORES_KEY, top: 92 },
+] as const;
+const KEY_PADDING = 1.5;
 
 /** The title menu, including the choices currently offered to the player. */
 export function menu(choices: { street: number; players: 1 | 2 }): ScreenLine[] {
@@ -25,22 +44,21 @@ export function menu(choices: { street: number; players: 1 | 2 }): ScreenLine[] 
   validateInteger(street, 'street', 1);
   validateInteger(players, 'players', 1, 2);
 
-  return [
-    { x: 25, top: 20, text: 'BAD STREET BRAWLER', color: SCREEN_COLORS.highlight },
-    { x: 32.5, top: 40, text: STAGE_KEY },
-    { x: 42.5, top: 40, text: `STAGE ${String(street)}` },
-    { x: 32.5, top: 48, text: PLAYERS_KEY },
-    { x: 42.5, top: 48, text: players === 1 ? '1 PLAYER' : '2 PLAYERS' },
-    { x: 32.5, top: 56, text: START_KEY },
-    { x: 42.5, top: 56, text: 'START' },
-    { x: 37.5, top: 76, text: 'PROGRAM', align: 'right' },
-    { x: 42.5, top: 76, text: 'ANDREW DAVIE' },
-    { x: 42.5, top: 80, text: 'DAVID PENTECOST' },
-    { x: 37.5, top: 84, text: 'ART', align: 'right' },
-    { x: 42.5, top: 84, text: 'RUSSEL COMTE' },
-    { x: 12.5, top: 92, text: 'COPYRIGHT © 1987 BEAM SOFTWARE' },
-    { x: 50, top: 96, text: 'ALL RIGHTS RESERVED', align: 'centre' },
-  ];
+  const labels = {
+    [STAGE_KEY]: `STAGE ${String(street)}`,
+    [PLAYERS_KEY]: players === 1 ? '1 PLAYER' : '2 PLAYERS',
+    [START_KEY]: 'START',
+    [SCORES_KEY]: 'HIGH SCORES',
+  };
+
+  return MENU_ROWS.flatMap(({ key, top }) => {
+    const text = labels[key];
+
+    return [
+      { x: 6.25, top, text: key, color: ink },
+      { x: 12.5, top, text, color: key === START_KEY ? gold : white },
+    ];
+  });
 }
 
 /** Keep the menu's choices across sessions, including an interruption by the demo. */
@@ -73,7 +91,7 @@ export function lobby(game: Game): Lobby {
 
       game.startSoundTimer();
       game.audio.playMusic();
-      await game.showImage(assets.title, OPENING_IMAGE_MS);
+      await game.showImage(assets.title, OPENING_IMAGE_MS, CREDITS);
 
       if (game.isStopped()) {
         return;
@@ -97,7 +115,15 @@ export function lobby(game: Game): Lobby {
       }
 
       while (!game.isStopped()) {
-        game.showCard(menu({ street: streetIndex + 1, players }));
+        game.showCard(menu({ street: streetIndex + 1, players }), (screen) => {
+          screen.draw(0, 0, game.assets.title, { width: 100, height: 100 });
+
+          for (const { key, top } of MENU_ROWS) {
+            const color = key === START_KEY ? gold : white;
+
+            screen.fill(color, { left: 5, top: top - KEY_PADDING, width: 5, height: 7 });
+          }
+        });
 
         while (game.pollKey() !== undefined) {
           // A key held over from the previous screen cannot select a new option.
@@ -119,6 +145,11 @@ export function lobby(game: Game): Lobby {
 
           if (fire || key === START_KEY) {
             return game.newGame(players, streetIndex);
+          }
+
+          if (key === SCORES_KEY) {
+            await game.highScores.browse();
+            break;
           }
 
           if (key === STAGE_KEY) {
