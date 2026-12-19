@@ -29,18 +29,18 @@ export const thud = track([
   },
 ]);
 
-const stomperHit = hit(Impact.Combination, { height: 40, near: 10, far: 60, damage: 1 });
-
 export const stomper = enemy({
   name: 'stomper',
-  hits: { stomp: stomperHit },
+  hits: {
+    stomp: hit(Impact.Combination, { height: 40, near: 10, far: STOMP_REACH, damage: 1 }),
+  },
   // The pictures are stomper/stand, walk, stomp, hurt and down; a pose states only what its picture cannot tell.
   poses: { Stand: {}, Walk: {}, Stomp: {}, Hurt: {}, Down: {} },
   fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' },
   attributes: { health: 2, timeoutMilliseconds: 26667 },
   enters: { right: {} },
 
-  unit: ({ poses }) => {
+  unit: ({ poses, hits }) => {
     const stride = [
       step(poses.Stand, { milliseconds: 167, ground: true, speed: 3 }),
       step(poses.Walk, { milliseconds: 167 }),
@@ -63,7 +63,7 @@ export const stomper = enemy({
           yield actor.presentFrame(step(poses.Stand, { milliseconds: 333, stop: true }));
           // With the priority of a jump: it does not cut across one, nor one across it.
           actor.sound(thud, SoundPriority.jump, 'the stomper stamps');
-          actor.strike(stomperHit);
+          actor.strike(hits.stomp);
           yield actor.presentFrame(step(poses.Stomp, { milliseconds: 444 }));
           yield actor.refresh();
         },
@@ -81,7 +81,7 @@ To make your own:
 2. Draw a PNG for each pose in `pictures/<name>/`: the pose `WalkWide` is `walk-wide.png`. It is indexed with the game's palette, 255 is transparent, and it is cropped so that the figure touches all four edges ([assets/README.md](../assets/README.md)).
 3. Copy [`tests/stomper-enemy.test.mjs`](../tests/stomper-enemy.test.mjs), which puts the enemy on a street and plays it, then run `npm run build` and `node --test tests/<name>-enemy.test.mjs`.
 
-A name you did not declare (`poses.Stnad`) does not compile. A missing picture, a name already taken, an invalid timeout and the like stop the game when it is built, with a message that says what to change.
+A name you did not declare (`poses.Stnad` or `hits.stmop`) does not compile. A missing picture, a name already taken, an invalid timeout and the like stop the game when it is built, with a message that says what to change.
 
 The rest of this guide is for looking things up. The larger example is the Lurker ([`lurker.ts`](../examples/lurker/lurker.ts)): it throws pebbles, leaps, answers its first blow in its own way and has a page of its own.
 
@@ -150,7 +150,7 @@ A move is a generator. It shows one step after the other, and what it does betwe
 *stomp(): UnitSequence {
   yield actor.presentFrame(step(poses.Stand, { milliseconds: 333, stop: true }));
   actor.sound(thud, SoundPriority.jump, 'the stomper stamps');
-  actor.strike(stomperHit);
+  actor.strike(hits.stomp);
   yield actor.presentFrame(step(poses.Stomp, { milliseconds: 444 }));
   yield actor.refresh();
 }
@@ -186,15 +186,9 @@ Every action begins open to anything. `setInterruption` changes that from then o
 
 ## Hits
 
-Define each [hit](../src/units/hit.ts) beside the unit declaration and list it in `hits`. Call `actor.strike(hit)` from the move. It returns `true` when a unit takes the hit.
+Declare each [hit](../src/units/hit.ts) in `hits` beside the poses. The `unit` callback gets both maps, so a move can call `actor.strike(hits.stomp)`. The call returns `true` when a target takes the hit.
 
-Call `actor.strike(hit)` from the move. The [playfield](../src/playfield/combat.ts) visits potential targets newest first and the player last. It skips the attacker, checks `canStrike(target)` and `acceptsHit(hit)`, then measures reach from the last displayed poses. The first matching target receives the hit through `receiveHit(attacker, hit)`. Override `answerToImpact` to choose a different reaction while keeping the usual interruption, alignment and hold rules.
-
-```ts
-const stomperHit = hit(Impact.Combination, { height: 40, near: 10, far: 60, damage: 1 });
-```
-
-A unit with several hits can use `hits: { bite, kick }`.
+The [playfield](../src/playfield/combat.ts) visits potential targets newest first and the player last. It skips the attacker, checks `canStrike(target)` and `acceptsHit(hit)`, then measures reach from the last displayed poses. The first matching target receives the hit through `receiveHit(attacker, hit)`. Override `answerToImpact` to choose a different reaction while keeping the usual interruption, alignment and hold rules.
 
 - `near` and `far`: how far ahead it reaches, measured from the attacker's origin. A negative `near` starts behind it.
 - `height`: how high above the ground it strikes, or a range `{ top: 80, bottom: 20 }`. It lands when it overlaps the `hurt` of the pose the target shows.

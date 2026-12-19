@@ -20,18 +20,18 @@ export const thud = track([
   },
 ]);
 
-const stomperHit = hit(Impact.Combination, { height: 40, near: 10, far: 60, damage: 1 });
-
 export const stomper = enemy({
   name: 'stomper',
-  hits: { stomp: stomperHit },
+  hits: {
+    stomp: hit(Impact.Combination, { height: 40, near: 10, far: STOMP_REACH, damage: 1 }),
+  },
   // The pictures are stomper/stand, walk, stomp, hurt and down; a pose states only what its picture cannot tell.
   poses: { Stand: {}, Walk: {}, Stomp: {}, Hurt: {}, Down: {} },
   fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' },
   attributes: { health: 2, timeoutMilliseconds: 26667 },
   enters: { right: {} },
 
-  unit: ({ poses }) => {
+  unit: ({ poses, hits }) => {
     const stride = [
       step(poses.Stand, { milliseconds: 167, ground: true, speed: 3 }),
       step(poses.Walk, { milliseconds: 167 }),
@@ -54,7 +54,7 @@ export const stomper = enemy({
           yield actor.presentFrame(step(poses.Stand, { milliseconds: 333, stop: true }));
           // With the priority of a jump: it does not cut across one, nor one across it.
           actor.sound(thud, SoundPriority.jump, 'the stomper stamps');
-          actor.strike(stomperHit);
+          actor.strike(hits.stomp);
           yield actor.presentFrame(step(poses.Stomp, { milliseconds: 444 }));
           yield actor.refresh();
         },

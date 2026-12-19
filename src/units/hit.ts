@@ -1,3 +1,4 @@
+import { validateInteger, validateObject } from '../utils.js';
 import type { Seen } from './state.js';
 import type { UnitDirection } from './facing.js';
 import type { Impact } from './impact.js';
@@ -71,24 +72,42 @@ interface HitReach {
 }
 
 /**
- * A hit of a move: what it does to whom it strikes, and where it strikes. The action or the unit that
- * strikes states it (`static readonly hit`, `static readonly hits`) and hands it to `strike`.
+ * Define an attack in a unit's `hits` or alongside the move that delivers it with `strike`.
  *
  * Positions move on the rule grid (`RULE_GRID_UNITS`, two units), so a horizontal boundary between
  * two grid lines would act like the next grid line to the right: a reach that is not on the grid is
  * refused, write even distances. Heights are not on the grid.
  */
-export function hit(
-  impact: Impact,
-  { height, near, far, damage = 0, contactAhead }: HitReach,
-): Hit {
+export function hit(impact: Impact, reach: HitReach): Hit {
+  if (typeof impact !== 'string' || impact.trim().length === 0) {
+    throw new TypeError('impact must be a nonempty string');
+  }
+
+  validateObject(reach, 'reach');
+
+  const { height, near, far, damage = 0, contactAhead } = reach;
+
+  if (typeof height !== 'number') {
+    validateObject(height, 'height');
+  }
+
   const { top, bottom } = typeof height === 'number' ? { top: height, bottom: height } : height;
+
+  validateInteger(top, 'top', Number.MIN_SAFE_INTEGER);
+  validateInteger(bottom, 'bottom', Number.MIN_SAFE_INTEGER);
+  validateInteger(damage, 'damage');
+
+  if (contactAhead !== undefined) {
+    validateInteger(contactAhead, 'contactAhead', Number.MIN_SAFE_INTEGER);
+  }
 
   if (top < bottom) {
     throw new RangeError('The top of the height range of a hit lies below its bottom');
   }
 
   for (const [edge, units] of Object.entries({ near, far })) {
+    validateInteger(units, edge, Number.MIN_SAFE_INTEGER);
+
     if (units % RULE_GRID_UNITS !== 0) {
       throw new RangeError(
         `The ${edge} of the reach of a hit is ${String(units)}, but positions move on a grid of ${String(RULE_GRID_UNITS)} units: write an even distance`,
