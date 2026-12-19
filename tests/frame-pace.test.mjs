@@ -190,7 +190,7 @@ test('a late opening picture does not extend its hold', async () => {
   assert.equal(clock.tick, 100);
 });
 
-test('extra refreshes move the picture without moving the simulation, input or sound', async () => {
+test('extra refreshes move the picture without moving the simulation, input or sound', async (t) => {
   async function run(refreshes) {
     const pictures = [];
     const completed = [];
@@ -229,6 +229,9 @@ test('extra refreshes move the picture without moving the simulation, input or s
       await field.step();
     }
 
+    const player = field.units.unitOf(field.units.player);
+    const sample = t.mock.method(player, 'sprite');
+
     current.keyboard.press('ArrowRight', 'ArrowRight');
 
     for (let turn = 0; turn < 24; turn++) {
@@ -239,6 +242,7 @@ test('extra refreshes move the picture without moving the simulation, input or s
       pictures,
       outcome: {
         completed,
+        spriteSamples: sample.mock.callCount(),
         boundaries,
         time: host.clock.readMilliseconds(),
         player: field.units.player.x,
@@ -251,6 +255,7 @@ test('extra refreshes move the picture without moving the simulation, input or s
   const original = await run([]);
   const smooth = await run([0.25, 0.5, 0.75]);
 
+  assert.ok(original.outcome.spriteSamples > 0);
   assert.deepEqual(smooth.outcome, original.outcome);
   assert.equal(smooth.pictures.length, original.pictures.length * 4);
   assert.ok(new Set(smooth.pictures).size > new Set(original.pictures).size);
