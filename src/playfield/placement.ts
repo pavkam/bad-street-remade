@@ -105,7 +105,17 @@ export function placeUnit(
   validateRequest(request, replacing);
 
   const { topRow, whenDenied } = SIZE_MEASURES[request.size];
-  const holders = [...units.inPlay()].map(({ state }) => state);
+  const active = [...units.inPlay()];
+
+  if (request.size === UnitSize.Prop) {
+    const owner = active.find((unit) => unit.weapon);
+
+    if (owner) {
+      return { standing: undefined, blockers: [owner.state], whenDenied };
+    }
+  }
+
+  const holders = active.map(({ state }) => state);
 
   if (topRow !== 'none') {
     const bubble = holders.find(({ standing }) => isSize(standing, UnitSize.Bubble));

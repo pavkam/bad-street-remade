@@ -1025,3 +1025,28 @@ Removed: `Slots` with `items`, `at`, `allSlots`, `highestFree`, `lowestFreeWithR
 Writer trace at `231eafa2`: `lowestFreeWithRoom` was called only by `Playfield.enter`; `highestFree` only by `Character.launch`; `UnitSpawner.spawn` only by those two; `startUnit` and `resetMotionAndFrames` only by `spawn`; `clearSlots` only by `Playfield.clear`; `allSlots` only by `clearSlots`, `Playfield.empty` and the count of room holders; `UnitRoster.release` only by `startUnit`; `Slot.index` was read by the scalper (whether its partner was the player), the karate guy and `Unit.partnerCommandMatches` (the unit of a partner's record), the unit layer and the roster. What each did is now `StreetUnits.hasPlaceFor`, `roomHolders`, `admit`, `unitOf`, `leave`, `empty` and `clear`, and `UnitSpawner.enter`, `launch` and `spawn`. No action, script or callback selected a record by its number.
 
 This removal changes play, on purpose; [compatibility](compatibility.md) lists what differs and how it was measured. Restore with `git show 231eafa2:src/streets/playfield/slots.ts`, `roster.ts`, `spawner.ts`, `playfield.ts` and `unit-layer.ts` beside it, and `git show 231eafa2:src/units/state.ts`.
+
+## The mafioso's knife
+
+At `5d09c3f7` the only writer of `UnitKind.MafiosoBlade` in play was
+`Mafioso.launchBlade`. The overhead swing selected the default double cut, the two
+thrusts selected the upper or lower cut, and the crossing slash selected the crossing
+cut. No street, drop, player action or other enemy requested that spawn. Only the
+blade registered the three extra starts. The old death branch repeated the crossing
+cut, but the blade accepted no blows, lost no stamina and was exempt from timeouts.
+
+The [mafioso](../../src/units/enemies/mafioso.ts) now owns those four sequences.
+`swing` replaces `beginLinkedImpact`, `doubleLinkedImpact`, `upperLinkedImpact`,
+`lowerLinkedImpact`, `crossingLinkedImpact`, `upperCut` and `lowerCut`. The fighter
+checks for prop space at wind-up. Each committed stroke is checked before the fighter's
+next action. Changing commands cancels the rest. The return cut still reaches from
+the other side after the third stroke. The contact point scrolls with the street.
+
+The two body pictures now include the blade. An intervening fighter can cover it,
+and a recoil pose no longer leaves a detached blade behind. Comparing the 84 scripted
+journeys against `5d09c3f7` found 29 changed presentations out of 60,328.
+The [knife tests](../../tests/mafioso.test.mjs) exercise the four moves from both
+sides, their damage and timing, blocked throws and interruption. The old projectile
+and its pictures can be recovered
+from `5d09c3f7` under `src/units/projectiles/mafioso-blade.ts` and
+`assets/graphics/sprites/mafioso-blade/`.

@@ -1,11 +1,11 @@
 import { project, spritePlacement } from './geometry.js';
 import type { UnitContext, UnitDefinition, UnitServices, UnitUpdate } from './index.js';
-import type { Hit } from './hit.js';
+import type { Hit, StrikeOrigin } from './hit.js';
 import { validateObject } from '../utils.js';
 import { groundRowOf, isSize, type SizeRequest, UnitSize } from './unit-size.js';
 import { inExitBand, toFractions, wrapPage, wrapStep } from '../geometry.js';
 import { heldStanding, heldWidth, Interruption, partnerOf, type UnitState } from './state.js';
-import { Facing, MotionFrames, turn, type Turn, UnitDirection } from './facing.js';
+import { Facing, headingOf, MotionFrames, turn, type Turn, UnitDirection } from './facing.js';
 import {
   type ActionIdentity,
   type ActionPolicy,
@@ -49,6 +49,8 @@ export interface Unit {
   readonly reactions: Reactions;
   /** Place the current picture using this unit's dimensions and pose history. */
   sprite(): ReturnType<typeof spritePlacement>;
+  /** A held weapon scrolls with the street. Returning false ends the attack and frees the prop space. */
+  weapon?: { x: number; advance(): boolean } | undefined;
   starts: Starts;
   begin?: () => UnitSequence;
   /** Finish an active animation tick, after applying the selected action. */
@@ -82,8 +84,8 @@ export interface Unit {
   appearAt(options: { x: number; y: number; facing: Facing }): void;
   nudge(delta: number): void;
   face(toward: Turn): void;
-  strike(hit: Hit): boolean;
-  receiveHit(attacker: Unit, hit: Hit): void;
+  strike(hit: Hit, origin?: StrikeOrigin): boolean;
+  receiveHit(attacker: Unit, hit: Hit, origin?: StrikeOrigin): void;
   takePartner: (other: UnitState) => void;
   becomePartnerOf(other: Unit): void;
   broadcast(signal: UnitSignal): void;
@@ -424,18 +426,18 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     },
 
     /** Strike the first eligible target in reach. Let it react before changing partners. */
-    strike(hit: Hit): boolean {
-      return game.play.strike(actor, hit);
+    strike(hit: Hit, origin?: StrikeOrigin): boolean {
+      return game.play.strike(actor, hit, origin);
     },
 
     /** Choose a reaction before the new hit and partner replace the previous ones. */
-    receiveHit(attacker: Unit, hit: Hit): void {
+    receiveHit(attacker: Unit, hit: Hit, origin?: StrikeOrigin): void {
       actor.whenStruck();
       const { blow } = actor.state;
 
-      blow.direction = attacker.state.direction;
+      blow.direction = origin ? headingOf(origin.facing) : attacker.state.direction;
       blow.anchorShift = hit.contactAhead;
-      blow.strikerAnchorX = wrapPage(attacker.state.x);
+      blow.strikerAnchorX = wrapPage(origin?.x ?? attacker.state.x);
       actor.requestImpact(hit.impact);
       blow.by = hit;
     },
@@ -555,7 +557,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
 
     /**
      * Says, from this point of the action on, what may interrupt it. An action says it itself: it
-     * begins broken by anything, and a script that is not (a blow's reaction, a thrown blade) says so
+     * begins broken by anything, and a script that is not (a blow's reaction, a thrown object) says so
      * in its first line; one whose answer changes in the middle says it again there.
      */
     setInterruption(interruption: Interruption): void {

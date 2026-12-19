@@ -1,7 +1,7 @@
 /** What the units know of the game: every interface it hands them. A test hands them its own. */
 
 import type { Attributes, FighterBlows } from './enemies/index.js';
-import type { Hit } from './hit.js';
+import type { Hit, StrikeOrigin } from './hit.js';
 import type { UnitSignal } from './signal.js';
 import type { UnitKind } from './kinds.js';
 import type { Track } from '../audio/index.js';
@@ -72,7 +72,7 @@ export interface UnitPlay {
   /** Adds points to the player's score; whether that earned a life. */
   award(points: number): boolean;
   /** Ask the playfield to resolve a hit against the other actors. */
-  strike(attacker: Unit, hit: Hit): boolean;
+  strike(attacker: Unit, hit: Hit, origin?: StrikeOrigin): boolean;
   /** Send a signal in play order. */
   broadcast(sender: Unit, signal: UnitSignal): void;
   /** Attempt a throw or effect beside the actor. */
@@ -92,6 +92,8 @@ export interface UnitPlay {
   readonly player: UnitState;
   /** The unit a state belongs to; one that has left is still its state's. */
   unitOf(state: UnitState): Unit | undefined;
+  /** A held weapon needs the same space as a thrown object. */
+  canUseWeapon(): boolean;
   /** The unit leaves the street. */
   leave(state: UnitState): void;
 }

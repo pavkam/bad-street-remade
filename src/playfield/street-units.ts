@@ -125,9 +125,25 @@ export function streetUnits(
     hasPlaceFor(role) {
       definitionFor(role);
 
-      return role === UnitKind.Player
-        ? player.role === undefined
-        : units.countEnemies() < GameParameters.street.mostOthers;
+      if (role === UnitKind.Player) {
+        return player.role === undefined;
+      }
+
+      const enemies = [...units.enemies()];
+      const held = enemies.some((unit) => unit.weapon);
+
+      return enemies.length + Number(held) < GameParameters.street.mostOthers;
+    },
+
+    canUseWeapon() {
+      const enemies = [...units.enemies()];
+
+      return (
+        enemies.length < GameParameters.street.mostOthers &&
+        !enemies.some(
+          (unit) => unit.weapon !== undefined || isSize(unit.state.standing, UnitSize.Prop),
+        )
+      );
     },
 
     countPlaced() {
@@ -167,6 +183,13 @@ export function streetUnits(
 
     advanceAnimations(services) {
       validateMethods(services, 'services', 'redrawLives');
+
+      // Resolve an already started swing before its owner can be interrupted this update.
+      for (const unit of units.enemies()) {
+        if (unit.weapon && !unit.weapon.advance()) {
+          unit.weapon = undefined;
+        }
+      }
 
       for (const unit of units.inPlay()) {
         advanceAnimation(unit, services);

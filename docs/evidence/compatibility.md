@@ -32,6 +32,13 @@ Where the game shows or scores something other than the original on purpose, it 
 date of the approval; every other difference is a bug. A departure has its own test table, and the rest
 of what it touches stays pinned.
 
+- **Mafioso knife** (2026-12-19). The [knife](removed-actor-routines.md#the-mafiosos-knife)
+  belongs to the fighter. The knife shares his drawing order and disappears when he recoils.
+  The former blade row disappears from 223 intervals across 35 tapes. To check the migration,
+  replay `f4c02509` with that row omitted only from the observations and compare it with the
+  merged game. Keep every other actor, clock tick, random draw and sound request in the comparison.
+  The cast, pose, lifecycle and stand-in picture fixtures describe the merged fighter directly.
+
 - **Menu inactivity** (approved 2026-12-18). The demo starts after nine seconds on an unchanged
   menu. This adds three simulation steps to the previous wait at 18 Hz. The demo itself keeps its
   original duration.

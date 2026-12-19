@@ -1,18 +1,28 @@
 import type { BlowPrice } from './index.js';
-import { mafiosoBlade } from '../projectiles/mafioso-blade.js';
+import {
+  gridPosition,
+  offscreenSide,
+  pendingStepDistance,
+  REENTRY_FROM_LEFT_X,
+  REENTRY_FROM_RIGHT_X,
+  RULE_GRID_UNITS,
+  UnitWidth,
+  worldCoordinate,
+  wrapPage,
+} from '../../geometry.js';
 import { UnitKind } from '../kinds.js';
-import { Facing } from '../facing.js';
+import { Facing, headingOf, oppositeFacing } from '../facing.js';
 import { Interruption } from '../state.js';
 import { mafiosoMiddleStrike, mafiosoOuterStrike } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
-import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
+import { type ActionSelection, sameIdentity, SpawnBehavior, type Starts } from '../action.js';
 import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
 import { standardWalk } from './walks.js';
 import { sheet as playerSheet } from '../player/poses.js';
 import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
-import { hit } from '../hit.js';
+import { hit, type Hit } from '../hit.js';
 import { Band } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { type Pose, poseSheet } from '../shared/pose-sheet.js';
@@ -71,11 +81,30 @@ const SLASHES = 4;
 const SLOW_SLASHES = 5;
 const RETREAT_WALKS = 3;
 
-/** Walks at the player with a knife, in one of six ways, and strikes with the sequence of cuts that goes with it. */
+/** Cuts reach from the blade. The high swing reaches from the fighter. */
 const hits = {
-  /** The swing over his head and the slashes; what his blade does is the blade's. */
+  upperCut: hit(Impact.Combination, { height: 40, near: -20, far: 30, damage: 1 }),
+  lowerCut: hit(Impact.Combination, { height: 32, near: -20, far: 30, damage: 2 }),
   outerStrike: hit(Impact.Combination, { height: 86, near: 30, far: 60, damage: 1 }),
 };
+/** The crossing slash moves the knife back past the fighter before the final hit. */
+const CROSSING_SHIFT = -80;
+const crossing = [hits.upperCut, hits.lowerCut, hits.lowerCut, hits.upperCut];
+
+/** Crossing the offscreen split moves the strike to the reentry point. The hit still
+ * uses the facing of the turn, before the edge correction of the former prop. */
+function returnStrokeX(x: number, facing: Facing): number {
+  const next = worldCoordinate(x + pendingStepDistance(CROSSING_SHIFT * headingOf(facing)));
+  const from = offscreenSide(x);
+  const to = offscreenSide(next);
+
+  if (!from || !to || from === to) {
+    return next;
+  }
+
+  return to === 'right' ? REENTRY_FROM_RIGHT_X : REENTRY_FROM_LEFT_X;
+}
+
 const mafiosoUnit = fighter((base) => {
   const starts: Starts = {
     [SpawnBehavior.Default]: () => actor.approach(),
@@ -336,18 +365,56 @@ const mafiosoUnit = fighter((base) => {
       yield actor.resume();
     },
 
-    /** Throws the blade of a strike out ahead of him; it cuts by itself (MafiosoBlade). */
-    launchBlade(cut: SpawnBehavior): boolean {
-      return actor.launch({
-        kind: UnitKind.MafiosoBlade,
-        behavior: cut,
-        xOffset: 48,
-        yOffset: -1,
-        inheritFacing: true,
-      });
+    /**
+     * The knife occupies the single prop space from wind-up through the final cut. A hold
+     * keeps the picture without another hit. The crossing cut lands before the turn, so
+     * the last stroke alone uses the other side of the fighter.
+     */
+    swing(cuts: readonly (Hit | null)[]): boolean {
+      const { state, game, control } = actor;
+
+      if (!game.play.canUseWeapon()) {
+        return false;
+      }
+
+      const command = control.lastSelection?.identity;
+      const { facing } = state;
+      const offset = facing === Facing.Right ? UnitWidth.onePlace : -UnitWidth.prop;
+      let index = 0;
+      const blade = {
+        x: worldCoordinate(state.x + offset),
+        get projectedX(): number {
+          return gridPosition(blade.x, RULE_GRID_UNITS);
+        },
+        anchor: UnitWidth.prop,
+        groundRow: wrapPage(state.y + 1),
+        facing,
+        advance(): boolean {
+          const cut = cuts[index++];
+
+          if (cut === undefined || !sameIdentity(command, control.lastSelection?.identity)) {
+            return false;
+          }
+
+          if (cut) {
+            actor.strike(cut, blade);
+          }
+
+          if (cuts === crossing && index === crossing.length - 1) {
+            blade.x = returnStrokeX(blade.x, facing);
+            blade.facing = oppositeFacing(facing);
+          }
+
+          return true;
+        },
+      };
+
+      actor.weapon = blade;
+
+      return true;
     },
 
-    /** The blade is thrown once the swing is under way. */
+    /** Start high and finish with two cuts, each held for a second frame. */
     *overheadSwing(): UnitSequence {
       actor.sound(mafiosoOuterStrike, SoundPriority.mafiosoStrike, 'the mafioso swings');
       actor.setInterruption(Interruption.ByHitsOnly);
@@ -355,7 +422,7 @@ const mafiosoUnit = fighter((base) => {
       actor.strike(hits.outerStrike);
       yield actor.presentFrame(step(poses.BladeRaised));
 
-      if (actor.launchBlade(SpawnBehavior.Default)) {
+      if (actor.swing([hits.upperCut, null, hits.lowerCut, null])) {
         yield actor.presentFrame(step(poses.BladeRaised));
         yield actor.presentFrame(step(poses.KnifeRetracted, { milliseconds: 111 }));
         yield actor.presentFrame(step(poses.StrikeRecover, { milliseconds: 111 }));
@@ -365,19 +432,19 @@ const mafiosoUnit = fighter((base) => {
     },
 
     *upperThrust(): UnitSequence {
-      yield* actor.thrust(SpawnBehavior.UpperImpact, poses.KnifeRetracted);
+      yield* actor.thrust(hits.upperCut, poses.KnifeRetracted);
     },
 
     *lowerThrust(): UnitSequence {
-      yield* actor.thrust(SpawnBehavior.LowerImpact, poses.StrikeRecover);
+      yield* actor.thrust(hits.lowerCut, poses.StrikeRecover);
     },
 
-    *thrust(cut: SpawnBehavior, closing: Pose): UnitSequence {
+    *thrust(cut: Hit, closing: Pose): UnitSequence {
       actor.sound(mafiosoMiddleStrike, SoundPriority.mafiosoStrike, 'the mafioso thrusts');
       actor.setInterruption(Interruption.ByHitsOnly);
       yield actor.presentFrame(step(poses.KnifeForward, { stop: true }));
 
-      if (actor.launchBlade(cut)) {
+      if (actor.swing([cut, null])) {
         yield actor.presentFrame(step(poses.KnifeForward));
         yield actor.presentFrame(step(closing, { milliseconds: 111 }));
       }
@@ -394,7 +461,7 @@ const mafiosoUnit = fighter((base) => {
       actor.face('partner');
       yield actor.presentFrame(step(poses.BladeOverhead, { stop: true }));
 
-      if (actor.launchBlade(SpawnBehavior.CrossingImpact)) {
+      if (actor.swing(crossing)) {
         actor.strike(slash);
         yield actor.presentFrame(step(poses.BladeRaised));
         yield actor.presentFrame(step(poses.KnifeRetracted));
@@ -423,7 +490,7 @@ const mafiosoUnit = fighter((base) => {
   return actor;
 });
 
-/** The mafioso: it walks at the player and strikes with a knife, whose blade is a kind of its own. */
+/** The mafioso carries his knife in the same picture as his body. */
 export const mafioso = enemy({
   name: UnitKind.Mafioso,
   poses: sheet,
@@ -432,7 +499,6 @@ export const mafioso = enemy({
     right: { health: 3, timeoutMilliseconds: 35556 },
     left: { health: 4, timeoutMilliseconds: 26667 },
   },
-  companions: [mafiosoBlade],
   hits,
   unit: () => mafiosoUnit,
 });

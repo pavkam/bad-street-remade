@@ -46,7 +46,7 @@ export function character(game: UnitContext, state: UnitState): Character {
       }
     },
 
-    /** Puts a linked thing into play beside it: a blade, a purse, a ball. False when it could not. */
+    /** Puts a linked thing into play beside it: a purse, a ball. False when it could not. */
     launch(move: Launch): boolean {
       return game.play.launch(actor, move);
     },

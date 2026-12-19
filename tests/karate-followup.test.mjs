@@ -72,7 +72,6 @@ test(`Level 6 karate strike during a running jump and subsequent restart`, async
 test('only the corresponding starting action of each linked enemy or effect blocks the strike', () => {
   for (const [preset, blocks, allows] of [
     ['mafioso-from-right', SpawnBehavior.FastApproach, SpawnBehavior.MarginApproach],
-    ['mafioso-blade', SpawnBehavior.LowerImpact, SpawnBehavior.CrossingImpact],
     ['speech-bubble', SpawnBehavior.ExclamationBubble, SpawnBehavior.NiceDogBubble],
   ]) {
     const game = createGame();

@@ -12,9 +12,6 @@ import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.
 import { UnitKind } from '../dist/units/kinds.js';
 import { statesOf } from './adapters/street-units.mjs';
 
-/** The kinds the count of the street's cast leaves out: the player, and the mafioso every street has. */
-const NOT_CAST = [UnitKind.Player, UnitKind.Mafioso];
-
 // A street authored as one value. It borrows the sixth street's panorama and cast, follows the
 // tenth street and hands on to the sixth.
 function* playSyntheticStreet(scene) {
@@ -87,11 +84,11 @@ for (const [checkpoint, advance] of [
           frame++;
           enemies = Math.max(
             enemies,
-            statesOf(game).filter((state) => !NOT_CAST.includes(state.role)).length,
+            statesOf(game).filter((state) => state.role === UnitKind.Mafioso).length,
           );
 
           if (frame === 60) {
-            assert.ok(enemies > 0, 'the synthetic street spawned its cast');
+            assert.ok(enemies === 2, 'both scripted mafiosi entered the street');
 
             if (advance) {
               Object.assign(session.active, { stage: 'clearing', clearDelayLeft: 0 });
