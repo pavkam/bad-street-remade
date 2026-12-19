@@ -1,11 +1,11 @@
-import { karateHands } from '../projectiles/karate-hands.js';
+import { startSwing } from './swing.js';
 import { UnitKind } from '../kinds.js';
 import { Interruption, partnerOf } from '../state.js';
 import { Impact } from '../impact.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
-import { hit } from '../hit.js';
+import { hit, type Hit } from '../hit.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { type Pose, poseSheet } from '../shared/pose-sheet.js';
@@ -25,7 +25,8 @@ const sheet = poseSheet(
     Standing: { hurt: body(Span.broad, Band.standing), bearing: 2 },
     Grounded: {},
     ThrowCrouch: { hurt: body(Span.broad, Band.standing), bottomInset: 16 },
-    Block: { hurt: body(Span.broad, Band.standing) },
+    DiagonalBlast: { hurt: body(Span.broad, Band.standing) },
+    HorizontalBlast: { hurt: body(Span.broad, Band.standing), bearing: 8 },
     Strike: { hurt: body(Span.broad, Band.standing), bearing: 8 },
   },
   {
@@ -45,11 +46,14 @@ const { poses } = sheet;
 /** How often, in percent, he keeps rolling at the player instead of firing his hands. */
 const ROLL_INSTEAD_PERCENT = 5;
 
-/** Rolls at the player, then stands up and fires two pairs of blasts from his hands. */
 const hits = {
+  diagonal: hit(Impact.Combination, { height: 32, near: 0, far: 32, damage: 2 }),
+  horizontal: hit(Impact.Combination, { height: 32, near: 0, far: 32, damage: 1 }),
   /** Bumped by his rolling walk. */
   roll: hit(Impact.Lift, { height: 30, near: 10, far: 40, damage: 2 }),
 };
+
+/** Rolls at the player, then stands up and fires two pairs of blasts from his hands. */
 const karateGuyUnit = fighter((base) => {
   const starts: Starts = {
     [SpawnBehavior.Default]: () => actor.approach(),
@@ -79,11 +83,11 @@ const karateGuyUnit = fighter((base) => {
       yield actor.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
       yield actor.presentFrame(step(poses.ThrowCrouch, { stop: true }));
       yield actor.presentFrame(step(poses.Standing, { milliseconds: 111 }));
-      yield* actor.firstProjectile();
-      yield* actor.secondProjectile();
+      yield* actor.diagonalBlast();
+      yield* actor.horizontalBlast();
       yield actor.presentFrame(step(poses.Standing, { milliseconds: 222 }));
-      yield* actor.firstProjectile();
-      yield* actor.secondProjectile();
+      yield* actor.diagonalBlast();
+      yield* actor.horizontalBlast();
       yield actor.presentFrame(step(poses.Standing, { milliseconds: 111 }));
       yield actor.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
       yield* actor.walk();
@@ -108,10 +112,10 @@ const karateGuyUnit = fighter((base) => {
         actor.face('forward');
         yield actor.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
         yield actor.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111, stop: true }));
-        yield* actor.firstProjectile();
-        yield* actor.secondProjectile();
-        yield* actor.firstProjectile();
-        yield* actor.secondProjectile();
+        yield* actor.diagonalBlast();
+        yield* actor.horizontalBlast();
+        yield* actor.diagonalBlast();
+        yield* actor.horizontalBlast();
         yield actor.presentFrame(step(poses.Standing, { milliseconds: 111 }));
         yield actor.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
         actor.face('reverse');
@@ -139,27 +143,19 @@ const karateGuyUnit = fighter((base) => {
       actor.strike(bump);
     },
 
-    *firstProjectile(): UnitSequence {
-      yield* actor.fireBlast(SpawnBehavior.Default, poses.Block);
+    *diagonalBlast(): UnitSequence {
+      yield* actor.fireBlast(hits.diagonal, poses.DiagonalBlast);
     },
 
-    *secondProjectile(): UnitSequence {
-      yield* actor.fireBlast(SpawnBehavior.SecondaryImpact, poses.Strike);
+    *horizontalBlast(): UnitSequence {
+      yield* actor.fireBlast(hits.horizontal, poses.HorizontalBlast);
     },
 
-    /** A blast that cannot spawn leaves the fighter rolling at the player until a reaction takes over. */
-    *fireBlast(behavior: SpawnBehavior, followThrough: Pose): UnitSequence {
+    /** If the shared weapon space is taken, keep rolling until a reaction takes over. */
+    *fireBlast(blast: Hit, extended: Pose): UnitSequence {
       yield actor.presentFrame(step(poses.Standing));
 
-      const launched = actor.launch({
-        kind: UnitKind.KarateHands,
-        behavior,
-        xOffset: 48,
-        yOffset: 41,
-        inheritFacing: true,
-      });
-
-      if (!launched) {
+      if (!startSwing(actor, [null, blast, blast], { releaseOnLastStroke: true })) {
         actor.react('always', () => actor.isPlayerWithinMarginalReach(), {
           create: () => actor.nearAttack(),
         });
@@ -170,7 +166,7 @@ const karateGuyUnit = fighter((base) => {
       }
 
       yield actor.presentFrame(step(poses.Standing));
-      yield actor.presentFrame(step(followThrough, { milliseconds: 111 }));
+      yield actor.presentFrame(step(extended, { milliseconds: 111 }));
     },
 
     *whenTimedOut(): UnitSequence {
@@ -213,7 +209,6 @@ export const karateGuy = enemy({
   },
   poses: sheet,
   enters: { right: {} },
-  companions: [karateHands],
   hits,
   unit: () => karateGuyUnit,
 });

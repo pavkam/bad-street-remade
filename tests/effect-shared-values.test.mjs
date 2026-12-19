@@ -13,8 +13,8 @@ test('no second motorcyclist can be alive beside one: he takes both places', () 
 });
 
 test('no second thrown piece can be alive beside one: the room for a piece holds one', () => {
-  for (const first of ['basketball', 'gorilla-attack']) {
-    for (const second of ['basketball', 'gorilla-attack']) {
+  for (const first of ['basketball', 'banana']) {
+    for (const second of ['basketball', 'banana']) {
       const { game } = actorFixture(first);
 
       assert.equal(

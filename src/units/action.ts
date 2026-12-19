@@ -8,8 +8,6 @@ export const SpawnBehavior = {
   MarginApproach: 'margin-approach',
   SlowApproach: 'slow-approach',
   RepeatedApproach: 'repeated-approach',
-  SecondaryImpact: 'secondary-impact',
-  LinkedAttack: 'linked-attack',
   NiceDogBubble: 'nice-dog-bubble',
   ExclamationBubble: 'exclamation-bubble',
   Collectable: 'collectable',

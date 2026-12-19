@@ -78,9 +78,8 @@ const CROWDS = [
   ['KarateGuy', 'Fatty'],
 ];
 const EFFECTS = [
-  'GorillaAttack',
+  'Banana',
   'GrannyPurse',
-  'KarateHands',
   'Basketball',
   'SpeechBubble',
   'FlyingHeart',
@@ -100,7 +99,7 @@ const KILL_UPDATES = [-1, 0, 1, 4, 12, 40];
  * the update it creates it, so a death before their first update never interrupts them; placed without
  * that lock, the old build would answer it (and stop: they have no stance pose). They start locked here too.
  */
-const LAUNCHED_LOCKED = new Set(['GorillaAttack', 'KarateHands', 'Basketball', 'SpeechBubble']);
+const LAUNCHED_LOCKED = new Set(['Banana', 'Basketball', 'SpeechBubble']);
 /** `Interruption.ByNothing`, called `ActionMode.Locked` in older builds. */
 const LOCKED = 2;
 const SPAWN_INPUTS = [
@@ -734,7 +733,7 @@ function scenarios(seeds) {
       });
     }
 
-    for (const name of EFFECTS) {
+    for (const name of sharedEffects) {
       list.push({
         id: `effect ${name} seed ${seed}`,
         run: (build, keepRows) =>
@@ -810,12 +809,9 @@ function spawnScenarios(oldBuild) {
   const presets = Object.entries(oldBuild.presets).filter(([name]) => Number.isNaN(Number(name)));
 
   for (const [presetName] of presets) {
-    // The sweep's units come in beside the player. A held knife has no standalone
-    // entry in the merged build. The mafioso scenarios still exercise the swings.
-    if (
-      presetName === 'Player' ||
-      (presetName === 'MafiosoBlade' && !newBuild.presets[presetName])
-    ) {
+    // Only shared spawns can be placed beside the player in both builds.
+    // The fighter scenarios cover attacks that used to spawn separate units.
+    if (presetName === 'Player' || !(presetName in newBuild.presets)) {
       continue;
     }
 
@@ -986,6 +982,16 @@ droppedFields = new Set(
   options.flatMap((option, at) => (option === '--dropped-field' ? [String(options[at + 1])] : [])),
 );
 const [oldBuild, newBuild] = await Promise.all([load(oldDirectory), load(newDirectory)]);
+const sharedEffects = EFFECTS.filter(
+  (name) => name in oldBuild.presets && name in newBuild.presets,
+);
+
+// Report every standalone scenario lost or added across a change to the roster.
+for (const name of new Set([...Object.keys(oldBuild.presets), ...Object.keys(newBuild.presets)])) {
+  if (name in oldBuild.presets !== name in newBuild.presets) {
+    console.error(`Skipping the standalone spawn of ${name}, present in only one build`);
+  }
+}
 
 /**
  * Hold right for a few updates in a stage with nobody to fight, and stop unless the player moves. A

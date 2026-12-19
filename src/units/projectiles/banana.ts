@@ -12,9 +12,7 @@ import { companion } from '../declaration.js';
 import { hit } from '../hit.js';
 import type { UnitSequence } from '../unit-script.js';
 
-const attackSheet = poseSheet('gorilla-attack', {
-  ArmLevel: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 6 },
-  ArmRaised: { anchor: 24, hurt: UNTOUCHABLE },
+const sheet = poseSheet('banana', {
   Banana: {
     anchor: 24,
     hurt: UNTOUCHABLE,
@@ -24,40 +22,15 @@ const attackSheet = poseSheet('gorilla-attack', {
   },
 });
 
-/** What the gorilla launches: one swing of the arms, or a banana. */
-const hits = {
-  banana: hit(Impact.Combination, { height: 32, near: 0, far: 24, damage: 2 }),
-  arms: hit(Impact.Combination, { height: 30, near: 0, far: 34, damage: 3 }),
-};
-const gorillaAttackUnit: UnitFactory = (game, state) => {
+const hits = { banana: hit(Impact.Combination, { height: 32, near: 0, far: 24, damage: 2 }) };
+const bananaUnit: UnitFactory = (game, state) => {
   const base = projectile(game, state);
-
-  const starts: Starts = {
-    [SpawnBehavior.Default]: () => actor.spinBanana(),
-    [SpawnBehavior.LinkedAttack]: () => actor.swingGorillaArms(),
-  };
+  const starts: Starts = { [SpawnBehavior.Default]: () => actor.spinBanana() };
   const actor = Object.assign(base, {
     starts,
-
-    *swingGorillaArms(): UnitSequence {
-      const { ArmLevel, ArmRaised } = attackSheet.poses;
-
-      actor.setInterruption(Interruption.ByNothing);
-      actor.react('always', () => !actor.shouldKeepSwinging(), {
-        create: () => actor.vanish(),
-      });
-      yield actor.presentFrame(step(ArmLevel, { stop: true }));
-      actor.strike(hits.arms);
-      yield actor.presentFrame(step(ArmLevel, { milliseconds: 111 }));
-      yield actor.presentFrame(step(ArmRaised));
-      actor.strike(hits.arms);
-      yield actor.presentFrame(step(ArmRaised, { milliseconds: 111 }));
-      yield actor.remove();
-    },
-
     /** It turns over in every frame, up and down at random, until it hits or leaves the play area. */
     *spinBanana(): UnitSequence {
-      const spin = step(attackSheet.poses.Banana, { speed: 15 });
+      const spin = step(sheet.poses.Banana, { speed: 15 });
       const { banana } = hits;
 
       actor.setInterruption(Interruption.ByNothing);
@@ -89,20 +62,16 @@ const gorillaAttackUnit: UnitFactory = (game, state) => {
         return;
       }
     },
-
-    shouldKeepSwinging(): boolean {
-      return actor.game.shared.armsKeepSwinging || actor.partnerCommandMatches();
-    },
   });
 
   return actor;
 };
 
-/** The swing of the gorilla’s arms, and the banana he throws. */
-export const gorillaAttack = companion({
-  name: UnitKind.GorillaAttack,
+/** The banana travels independently after the gorilla throws it. */
+export const banana = companion({
+  name: UnitKind.Banana,
   attributes: { size: UnitSize.Prop },
-  poses: attackSheet,
+  poses: sheet,
   hits,
-  unit: () => gorillaAttackUnit,
+  unit: () => bananaUnit,
 });

@@ -29,11 +29,11 @@ export interface UnitDefinition {
 
 /**
  * What units of one kind share, one value for all of them: a second unit starting one changes what the first still reads. Two grannies roll against
- * the one chance; one gorilla's throw keeps every arm in the air swinging. The values keep what the last unit left in them, so a
+ * the one chance; one gorilla starting a swing lets another finish his blows. The values keep what the last unit left in them, so a
  * gorilla's flag or a granny's chance outlives the stage that set it.
  */
 export interface SharedValues {
-  /** Every gorilla and every flying arm: while a gorilla is throwing, every arm in the air keeps swinging. */
+  /** While set, a committed swing continues even if its gorilla is hit. */
   armsKeepSwinging: boolean;
   /** Every granny: the chance in percent that she throws her purse each time she looks; none until one sets it. */
   throwChancePercent: number;

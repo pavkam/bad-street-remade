@@ -82,9 +82,8 @@ const HOLDS = [[], ['ArrowLeft'], ['ArrowRight']].flatMap((sideways) =>
 );
 /** What stands in the street without being a fighter: its "stamina" is not one to bring down. */
 const THINGS = new Set([
-  'gorilla-attack',
+  'banana',
   'granny-purse',
-  'karate-hands',
   'basketball',
   'speech-bubble',
   'invisible-scalper',

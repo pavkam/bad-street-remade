@@ -25,7 +25,7 @@ const FLYING_PIECE_DROPS: readonly number[] = Object.values({
 const MOTION_AFTER_STEP_MS = 1111;
 
 /**
- * What an enemy throws or swings: it cannot be hit, strikes by itself and then goes. One that flies
+ * What an enemy throws: it cannot be hit, strikes by itself and then goes. One that flies
  * straight ahead (the purse, the invisible projectile, whatever a family brings) plays
  * `flyFromStart`: a step an update until its hit lands or it leaves the screen. One that drops at
  * random as it flies (the ball, the banana) uses the rows below.

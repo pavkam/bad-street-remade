@@ -1,4 +1,6 @@
-import { gorillaAttack } from '../projectiles/gorilla-attack.js';
+import { banana } from '../projectiles/banana.js';
+import { hit } from '../hit.js';
+import { startSwing } from './swing.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { ENTER_FROM_RIGHT_X } from '../../geometry.js';
@@ -30,6 +32,7 @@ const sheet = poseSheet(
     LeapExtended: {},
     Grounded: {},
     ArmDrawn: {},
+    SwingLevel: {},
     ArmExtended: { bearing: 2 },
     Landing: {
       anchor: 48,
@@ -51,6 +54,9 @@ const sheet = poseSheet(
 );
 
 const { poses } = sheet;
+const hits = { arms: hit(Impact.Combination, { height: 30, near: 0, far: 34, damage: 3 }) };
+/** A pause before each strike and a hold after it. */
+const swing = [null, hits.arms, null, null, hits.arms, null];
 
 /** He swings his arms at a player within this many world units. */
 const ARMS_RANGE = 66;
@@ -93,7 +99,7 @@ const gorillaUnit = fighter((base) => {
 
     *nearAttack(): UnitSequence {
       yield actor.presentFrame(step(poses.KnuckleStand, { milliseconds: 111 }));
-      yield* actor.projectileAttack();
+      yield* actor.swingArms();
       actor.face('reverse');
 
       do {
@@ -141,7 +147,7 @@ const gorillaUnit = fighter((base) => {
       for (;;) {
         if (actor.isPlayerWithinMarginalReach()) {
           yield actor.presentFrame(step(poses.KnuckleStand));
-          yield* actor.projectileAttack();
+          yield* actor.swingArms();
           actor.face('reverse');
         }
 
@@ -155,24 +161,16 @@ const gorillaUnit = fighter((base) => {
       yield actor.refresh();
     },
 
-    /** The arms are a unit of their own, launched for each swing. */
-    *projectileAttack(): UnitSequence {
+    /** The knuckle stand winds up each pair of blows, one level and one raised. */
+    *swingArms(): UnitSequence {
       actor.setInterruption(Interruption.ByHitsOnly);
       actor.face('partner');
       actor.keepArmsSwinging();
       yield actor.presentFrame(step(poses.KnuckleStand, { stop: true }));
 
-      while (
-        actor.launch({
-          kind: UnitKind.GorillaAttack,
-          behavior: SpawnBehavior.LinkedAttack,
-          xOffset: 48,
-          yOffset: 41,
-          inheritFacing: true,
-        })
-      ) {
+      while (startSwing(actor, swing, { continues: () => actor.game.shared.armsKeepSwinging })) {
         yield actor.presentFrame(step(poses.KnuckleStand));
-        yield actor.presentFrame(step(poses.ArmDrawn, { milliseconds: 167 }));
+        yield actor.presentFrame(step(poses.SwingLevel, { milliseconds: 167 }));
         yield actor.presentFrame(step(poses.ArmExtended, { milliseconds: 167 }));
 
         if (!actor.carriedCountLeft(ARM_SWINGS)) {
@@ -192,7 +190,7 @@ const gorillaUnit = fighter((base) => {
         actor.setInterruption(Interruption.ByNothing);
         yield* actor.rise();
         actor.launch({
-          kind: UnitKind.GorillaAttack,
+          kind: UnitKind.Banana,
           behavior: SpawnBehavior.Default,
           xOffset: 24,
           yOffset: 49,
@@ -274,6 +272,7 @@ export const gorilla = enemy({
   enters: {
     right: { entry: enterFacingLeftAt(ENTER_FROM_RIGHT_X - ENTRY_NEARER_UNITS) },
   },
-  companions: [gorillaAttack],
+  companions: [banana],
+  hits,
   unit: () => gorillaUnit,
 });

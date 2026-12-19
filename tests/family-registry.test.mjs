@@ -25,7 +25,7 @@ test('a family whose fighters answer with the shared reactions needs their poses
   const kind = 'extra';
   // The mafioso's actor, on a sheet that declares no stance or walk poses.
   const bare = {
-    kinds: { [kind]: { ...kindEntry, sheet: UnitKind.GorillaAttack } },
+    kinds: { [kind]: { ...kindEntry, sheet: UnitKind.Banana } },
     spawns: { extra: spawn(kind) },
   };
 

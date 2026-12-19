@@ -1058,3 +1058,34 @@ sides, their damage and timing, blocked throws and interruption. The old project
 and its pictures can be recovered
 from `5d09c3f7` under `src/units/projectiles/mafioso-blade.ts` and
 `assets/graphics/sprites/mafioso-blade/`.
+
+## Gorilla arms and karate hands
+
+At `cce7a09c`, a search of `src` for `GorillaAttack`, `KarateHands`, `LinkedAttack`
+and `SecondaryImpact` found these writers and selectors.
+
+- Only the gorilla's `projectileAttack` launched the linked arm swing.
+  `swingGorillaArms` and `shouldKeepSwinging` ran on that extra unit. The other
+  launch, in `jumpAttack`, used the default start for `spinBanana`. The
+  [banana](../../src/units/projectiles/banana.ts) keeps that start and flies independently.
+- Only the karate fighter's `fireBlast` launched the hands. `firstProjectile` selected
+  `firstLinkedImpact` and `secondProjectile` selected `secondLinkedImpact`.
+  Both ran `blast` at a fixed point. No street or other enemy started either move.
+  The purse sheet also named both hand images. Its only move flies straight with
+  `thrownFirst`, which selects `Purse`. No move selected either alias.
+
+The [gorilla](../../src/units/enemies/gorilla.ts) and [karate fighter](../../src/units/enemies/karate-guy.ts)
+now own their hits. The [swing](../../src/units/enemies/swing.ts) reserves the
+same space as a thrown object, scrolls with the street and resolves each stroke
+before the fighter acts. A gorilla can still finish a committed swing after a
+stagger. The recoil pose shows no detached arm. The [attack tests](../../tests/attached-attacks.test.mjs)
+check both facings, damage, timing, interruption, blocked attacks and the banana.
+
+To compare the 46 tapes, use the same keys, random draws and clock in both builds.
+In the old observations, count the default gorilla projectile as a banana, omit
+the other arm and hand records and name each visible extension on its owner.
+The old arm drawing overlaps the gorilla's recoil for ten frames of the victory
+tape. The new fighter shows his recoil pose on those frames. No other state
+fields differed. The old projectile routines and artwork remain at `cce7a09c`
+under `src/units/projectiles/` and `assets/graphics/sprites/` in `gorilla-attack`
+and `karate-hands`.

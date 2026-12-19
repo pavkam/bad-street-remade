@@ -11,19 +11,6 @@ const purseSheet = poseSheet(
   'granny-purse',
   {
     Purse: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 16 },
-    // These two pictures are reached by the karate hands' pose numbers.
-    BlastDiagonal: {
-      anchor: 24,
-      hurt: UNTOUCHABLE,
-      bottomInset: 14,
-      picture: 'karate-hands/diagonal',
-    },
-    BlastHorizontal: {
-      anchor: 24,
-      hurt: UNTOUCHABLE,
-      bottomInset: 4,
-      picture: 'karate-hands/horizontal',
-    },
   },
   { thrownFirst: 'Purse' },
 );

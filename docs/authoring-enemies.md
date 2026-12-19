@@ -242,7 +242,9 @@ actor.launch({
 
 Only one prop is on the street at a time, of any kind. While one is there, `launch` returns `false` and nothing is thrown.
 
-For a held weapon, check `game.play.canUseWeapon()` before setting `unit.weapon`. Its `x` scrolls with the street. The weapon’s `advance()` resolves the next stroke before the fighter acts and returns false to release the shared space. The [mafioso](../src/units/enemies/mafioso.ts) shows the knife in his own poses.
+For an attack that stays with the fighter, draw the extended arm or weapon in the fighter’s pose. Keep its anchor and hurt box on the body. [`startSwing`](../src/units/enemies/swing.ts) reserves the shared space and returns `false` if it is taken. Give it a sequence of hits, one entry per update. A `null` holds the space without striking. The first entry runs before the fighter acts on the next update. The contact point scrolls with the street.
+
+The [karate fighter](../src/units/enemies/karate-guy.ts) releases the space on the last hit. The [gorilla](../src/units/enemies/gorilla.ts) can finish a swing through a stagger. The [mafioso](../src/units/enemies/mafioso.ts) turns before the final cut of his crossing slash.
 
 ## Sizes
 
