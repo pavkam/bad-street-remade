@@ -17,6 +17,13 @@ import { motorcyclist } from './enemies/motorcyclist.js';
 import { player } from './player.js';
 import { invisibleProjectile } from './projectiles/invisible-projectile.js';
 import { scalper } from './enemies/scalper.js';
+import { invisibleScalper } from './enemies/invisible-scalper.js';
+import { banana } from './projectiles/banana.js';
+import { basketball } from './projectiles/basketball.js';
+import { grannyPurse } from './projectiles/granny-purse.js';
+import { bomb } from './props/bomb.js';
+import { flyingHeart } from './props/flying-heart.js';
+import { speechBubble } from './props/speech-bubble.js';
 
 /** One kind of unit: the factory that builds it and the size its pictures need in the street. */
 export type FamilyKind = {
@@ -49,6 +56,8 @@ export type FamilyKind = {
  * name). An authored street supplies its own units. The game can also supply shared families.
  */
 export interface UnitFamily {
+  /** Other definitions needed by these units, including shared effects. */
+  readonly companions?: readonly UnitFamily[];
   readonly kinds: Readonly<Record<string, FamilyKind>>;
   readonly spawns: Readonly<Record<string, UnitSpawn>>;
   /**
@@ -58,19 +67,29 @@ export interface UnitFamily {
   readonly pictures?: Readonly<Record<string, Image>>;
 }
 
-/** The game's families, in the order of their kinds. */
+/**
+ * Stable order for the shipped artwork and entrance tables. The geometry probes
+ * select poses by index in this list. A street's own units never need an entry here.
+ */
 export const FAMILIES: readonly UnitFamily[] = [
   player,
   mafioso,
   basketBaller,
+  basketball,
   granny,
+  grannyPurse,
   gorilla,
+  banana,
   bulldog,
   karateGuy,
   fatty,
   motorcyclist,
   scalper,
+  invisibleScalper,
+  speechBubble,
+  flyingHeart,
   invisibleProjectile,
+  bomb,
 ];
 
 // The artwork build reads only the sheets supplied by each kind.

@@ -40,6 +40,7 @@ export function validateGame(options: GameOptions): void {
     for (const street of streets) {
       validateObject(street, 'street');
       validateMethods(street, 'street', 'restartAt', 'secondsFrom', 'columnAt', 'percentOf');
+      validateArray(street.units, 'street.units');
     }
   }
 

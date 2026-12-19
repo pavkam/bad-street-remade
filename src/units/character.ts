@@ -11,15 +11,12 @@ import { isDepleted, partnerOf } from './state.js';
 import { wrapPage, wrapStep } from '../geometry.js';
 import type { UnitSequence } from './unit-script.js';
 
-type Launch = Parameters<UnitContext['play']['launch']>[1];
-
 /**
  * A unit that lives: the player and every enemy. It has stamina to lose, it can be held and thrown,
- * and it throws things. A projectile and a prop do none of that.
+ * and it can attack. Projectiles and props use the common unit instead.
  */
 export interface Character extends Unit {
   playSteps(steps: readonly ShiftedFrame[], hit?: Hit): UnitSequence;
-  launch(move: Launch): boolean;
   alignPartnerAnchor(pose: Pick<Pose, 'anchor'>): void;
   endHeldStrikeSound(): void;
   loseStamina(damage: number): void;
@@ -44,11 +41,6 @@ export function character(game: UnitContext, state: UnitState): Character {
           actor.strike(hit);
         }
       }
-    },
-
-    /** Puts a linked thing into play beside it: a purse, a ball. False when it could not. */
-    launch(move: Launch): boolean {
-      return game.play.launch(actor, move);
     },
 
     /** Line up the held or pushed unit with its partner using the move's contact anchor. */

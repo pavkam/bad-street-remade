@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { unitSpawns } from './adapters/shipped.mjs';
 import { FAMILIES } from '../dist/units/families.js';
-import { TUMBLE } from '../dist/examples/lurker/lurker.js';
+import { TUMBLE } from '../dist/examples/lurker/pebble.js';
 import { lurker, LURKER_PRESET, PEBBLE_KIND } from './adapters/lurker-family.mjs';
 
 const PEBBLE_PRESET = PEBBLE_KIND;

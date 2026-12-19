@@ -12,6 +12,8 @@ import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
 test('each kind creates independent plain objects with one shared definition', () => {
   const game = createGame();
 
+  assert.deepEqual(Object.keys(game.cast.kinds).sort(), Object.values(UnitKind).sort());
+
   for (const kind of Object.values(UnitKind)) {
     const first = standIn(game, undefined, kind);
     const second = standIn(game, undefined, kind);

@@ -4,6 +4,7 @@ import { Impact } from '../dist/units/impact.js';
 import { FAMILIES } from '../dist/units/families.js';
 import { game as createGame } from '../dist/game/game.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
+import { pebble } from '../dist/examples/lurker/pebble.js';
 import { lurkerStreet } from '../dist/examples/lurker/street.js';
 import { lurker, LURKER_KIND, LURKER_PRESET, PEBBLE_KIND } from './adapters/lurker-family.mjs';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
@@ -21,9 +22,9 @@ test('a street brings its units, artwork and companions once, even when reused i
 
   for (const game of [first, second]) {
     assert.equal(game.cast.spawns[LURKER_KIND], lurker.entries.right);
-    assert.equal(game.cast.spawns[PEBBLE_KIND], lurker.spawns[PEBBLE_KIND]);
+    assert.equal(game.cast.spawns[PEBBLE_KIND], pebble.spawns[PEBBLE_KIND]);
     assert.equal(game.cast.pictures.get('lurker/pounce'), lurker.pictures['lurker/pounce']);
-    assert.equal(game.cast.pictures.get('pebble/flying'), lurker.pictures['pebble/flying']);
+    assert.equal(game.cast.pictures.get('pebble/flying'), pebble.pictures['pebble/flying']);
   }
 
   assert.equal(unrelated.cast.kinds[LURKER_KIND], undefined);

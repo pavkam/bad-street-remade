@@ -29,17 +29,7 @@ export function cast(
   validateArray(shared, 'shared');
   validateArray(streets, 'streets');
 
-  const families = [...shared];
-
-  for (const street of streets) {
-    validateArray(street.units, 'street.units');
-
-    for (const unit of street.units) {
-      if (!families.includes(unit)) {
-        families.push(unit);
-      }
-    }
-  }
+  const families = familiesOf([...shared, ...streets.flatMap((street) => street.units)]);
 
   checkFamilies(families);
 
@@ -110,3 +100,24 @@ export function cast(
 }
 
 const sharedPoses: ReadonlySet<Pose> = new Set(Object.values(fightCloudSheet.poses));
+
+/** Collect all reachable units once. Two owners can reference the same companion. */
+function familiesOf(units: readonly UnitFamily[]): readonly UnitFamily[] {
+  validateArray(units, 'units');
+
+  const families = new Set(units);
+
+  // Iterating the set also visits companions added by a companion.
+  for (const family of families) {
+    validateObject(family, 'family');
+    const { companions = [] } = family;
+
+    validateArray(companions, 'companions');
+
+    for (const companion of companions) {
+      families.add(companion);
+    }
+  }
+
+  return [...families];
+}

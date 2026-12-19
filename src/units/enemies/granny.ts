@@ -113,7 +113,7 @@ export const granny = enemy({
     right: { health: 4, timeoutMilliseconds: 13333 },
     left: { health: 3, timeoutMilliseconds: 17778 },
   },
-  companions: [grannyPurse],
+  companions: [grannyPurse, speechBubble],
   /** Patrols with her purse. The more the player has hit grannies, the likelier she turns and throws it. */
   unit: ({ poses }) => {
     /** She shakes the purse, holding each of its two poses for the given milliseconds. */

@@ -1,3 +1,5 @@
+import type { Unit } from '../unit.js';
+import { speechBubble } from '../props/speech-bubble.js';
 import type { BlowPrice } from './index.js';
 import { bulldogAttack } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
@@ -29,7 +31,8 @@ const LEAP = [9, 7, 5, 1, 0, -1, -5, -7] as const;
 /** The bulldog trots in from the left edge, bites, and gives up after a while. */
 export const bulldog = enemy({
   name: 'bulldog',
-  attributes: { health: 5, timeoutMilliseconds: 26667, answersHoldWithBubble: true },
+  companions: [speechBubble],
+  attributes: { health: 5, timeoutMilliseconds: 26667 },
   poses: {
     SitWide: { ...BODY, bearing: 4 },
     SitUpright: { ...BODY, bearing: 6 },
@@ -65,6 +68,17 @@ export const bulldog = enemy({
       };
       const actor = Object.assign(base, {
         starts,
+
+        /** The balloon follows the holder's position and faces right. */
+        whenGrabbed(holder: Unit): void {
+          holder.launch({
+            kind: speechBubble.name,
+            behavior: SpawnBehavior.NiceDogBubble,
+            xOffset: 24,
+            yOffset: -1,
+            inheritFacing: false,
+          });
+        },
 
         /** He cannot be lifted, and a knockback sends him away for good. */
         answerToImpact: responses(base.answerToImpact, {

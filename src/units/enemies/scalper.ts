@@ -1,6 +1,5 @@
 import type { UnitFactory } from '../unit.js';
 import { enemyUnit } from './enemy.js';
-import { UnitSize } from '../unit-size.js';
 import { CenterBand, ENTER_FROM_RIGHT_X } from '../../geometry.js';
 import { Facing } from '../facing.js';
 import { Interruption, type UnitState } from '../state.js';
@@ -8,9 +7,8 @@ import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../
 import { Impact } from '../impact.js';
 import { bomb } from '../props/bomb.js';
 import { flyingHeart } from '../props/flying-heart.js';
-import { companion, enemy } from '../declaration.js';
-import { ENTER_FROM_LEFT, enterFacingLeftAt } from '../entry.js';
-import { Band, body, Span } from '../shared/bodies.js';
+import { enemy } from '../declaration.js';
+import { enterFacingLeftAt } from '../entry.js';
 import { step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
 
@@ -31,7 +29,7 @@ const RUNS = 3;
  * Walks about until he meets the player, opens his coat and drops a bomb or a heart, then runs off.
  * The invisible one does the same without a picture, so a step names a part of the sheet, not a pose.
  */
-const scalperUnit: UnitFactory = (game, state) => {
+export const scalperUnit: UnitFactory = (game, state) => {
   const base = enemyUnit(game, state);
 
   const starts: Starts = {
@@ -253,43 +251,6 @@ export const scalper = enemy({
   enters: {
     right: { entry: enterFacingLeftAt(ENTER_FROM_RIGHT_X - ENTRY_NEARER_UNITS) },
   },
-  companions: [
-    bomb,
-    flyingHeart,
-    companion({
-      name: 'invisible-scalper',
-      attributes: { size: UnitSize.Ordinary },
-      poses: {
-        WalkUpright: {
-          anchor: 48,
-          hurt: body(Span.broad, Band.standing),
-          picture: null,
-        },
-        WalkWide: {
-          anchor: 48,
-          hurt: body(Span.broad, Band.standing),
-          picture: null,
-        },
-        WalkForward: {
-          anchor: 48,
-          hurt: body(Span.broad, Band.standing),
-          picture: null,
-        },
-        OpenCoat: {
-          anchor: 48,
-          hurt: body(Span.broad, Band.standing),
-          picture: null,
-        },
-      },
-      reactions: {
-        stance: 'WalkUpright',
-        walkSecond: 'WalkWide',
-        walkThird: 'WalkForward',
-        openCoat: 'OpenCoat',
-      },
-      entry: ENTER_FROM_LEFT,
-      unit: () => scalperUnit,
-    }),
-  ],
+  companions: [bomb, flyingHeart],
   unit: () => scalperUnit,
 });

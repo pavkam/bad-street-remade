@@ -9,7 +9,7 @@ This is [`examples/stomper/stomper.ts`](../examples/stomper/stomper.ts). It walk
 ```ts
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
-import pictures from 'badstr:pictures:./pictures';
+import pictures from 'badstr:pictures:./pictures/stomper';
 import { fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
 import { hit } from 'badstr/units/hit.js';
@@ -82,7 +82,7 @@ export const stomper = enemy({
 ## Make your own enemy
 
 1. Copy `examples/stomper` and rename the folder, the files and the `name`. The folder of pictures has the enemy's name.
-2. Put one indexed PNG per pose in `pictures/<name>/`. Name the file for `WalkWide` `walk-wide.png`. Import `badstr:pictures:./pictures` in the unit file. The build resolves the path relative to that file and includes the images in both Node and browser builds.
+2. Put one indexed PNG per pose in `pictures/<name>/`. Name the file for `WalkWide` `walk-wide.png`. Import `badstr:pictures:./pictures/<name>` in the unit file. The build resolves the path relative to that file and includes the images in both Node and browser builds.
 3. Copy [`tests/stomper-enemy.test.mjs`](../tests/stomper-enemy.test.mjs), which puts the enemy on a street and plays it, then run `npm run build` and `node --test tests/<name>-enemy.test.mjs`.
 
 A name you did not declare (`poses.Stnad` or `hits.stmop`) does not compile. A missing picture, a name already taken, an invalid timeout and the like stop the game when it is built, with a message that says what to change.
@@ -111,7 +111,7 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 | `enters`         | `right` and `left`, the edges it can come in from: `{}`, or the `health` and `timeoutMilliseconds` it has there when the two edges differ.          |
 | `attributes`     | What differs from an ordinary enemy: its `health`, its `size`, how long it stays, what does not move it. See [Attributes](#attributes).             |
 | `companions`     | What it makes while it fights: a purse, a thrown pebble. See [Throwing something](#throwing-something).                                             |
-| `pictures`       | A folder imported by the unit. It contains the poses of the unit and its companions.                                                                |
+| `pictures`       | A folder imported by the unit. It contains the poses of this unit. Each companion brings its own folder.                                            |
 | `pictureOptions` | `common`: the `anchor` and `hurt` of every pose that states none. `artScale`: the resolution of the pictures (the renderer accepts 1 and 2).        |
 | `hits`           | Named [hits](#hits) used by this kind.                                                                                                              |
 | `unit`           | A function that gets `{ poses, hits }` and returns a factory for each arrival.                                                                      |
@@ -122,14 +122,13 @@ In your [street](authoring-streets.md), set `units: [stomper]`. Inside a checkpo
 
 What an enemy is like, apart from its pictures and its moves, is one value of the type `Attributes` ([`enemies/index.ts`](../src/units/enemies/index.ts)). State only what differs from `DEFAULT_ATTRIBUTES`:
 
-| Attribute               | Default        | What it says                                                                     |
-| ----------------------- | -------------- | -------------------------------------------------------------------------------- |
-| `size`                  | `Ordinary`     | How much of the street it needs. See [Sizes](#sizes).                            |
-| `health`                | 3              | The blows it can take, as the reactions count them.                              |
-| `timeoutMilliseconds`   | none: it stays | Milliseconds before the street sends it away.                                    |
-| `tooHeavyToLift`        | `false`        | The player strains against it and collapses, and it shakes off a transformation. |
-| `answersHoldWithBubble` | `false`        | Holding it makes a speech bubble appear.                                         |
-| `unanswered`            | none           | The blows that do not move it: `unanswered: [Impact.Lift]`.                      |
+| Attribute             | Default        | What it says                                                                     |
+| --------------------- | -------------- | -------------------------------------------------------------------------------- |
+| `size`                | `Ordinary`     | How much of the street it needs. See [Sizes](#sizes).                            |
+| `health`              | 3              | The blows it can take, as the reactions count them.                              |
+| `timeoutMilliseconds` | none: it stays | Milliseconds before the street sends it away.                                    |
+| `tooHeavyToLift`      | `false`        | The player strains against it and collapses, and it shakes off a transformation. |
+| `unanswered`          | none           | The blows that do not move it: `unanswered: [Impact.Lift]`.                      |
 
 A sound of its own is a value beside it (`thud` above), which a move passes to `actor.sound`: [The sounds of the game](../src/sounds/README.md) says how one is written. The shipped ones are imported from [`index.ts`](../src/sounds/index.ts) there.
 
@@ -250,7 +249,7 @@ An enemy answers these by itself, and loses its health inside the reaction. To a
 
 ## Throwing something
 
-List each thrown object as a `companion` with `size: UnitSize.Prop`. Its factory calls [`projectile(game, state)`](../src/units/projectiles/projectile.ts) and adds a starting move. Use `flyUntilHit` for straight flight or write a loop like the [basketball](../src/units/projectiles/basketball.ts). Have the enemy launch the object from its move.
+Define a projectile in its own file, as in [`pebble.ts`](../examples/lurker/pebble.ts). Give the `companion` a name, its own pictures, `size: UnitSize.Prop` and a move. Import that definition into the throwing unit and include it in `companions: [pebble]`. Several actors can share the same companion. Its factory calls [`projectile(game, state)`](../src/units/projectiles/projectile.ts) and adds a starting move. Use `flyUntilHit` for straight flight or write a loop like the [basketball](../src/units/projectiles/basketball.ts). Have the enemy launch the object from its move.
 
 ```ts
 actor.launch({
@@ -294,9 +293,9 @@ The function itself identifies the counter. Passing a new inline function on eve
 
 `fighter()` gives you a base object with the usual reactions to blows. Add your own hooks and moves with `Object.assign` and return the same object so shared moves can call the hooks you supply. The scalper and motorcyclist use `enemyUnit()` directly because they handle blows differently.
 
-- **Hooks:** `initialBehavior`, `answerToImpact`, `answerToSignal`, `answerToDeath`, `answerToTimeout`, `whenDead`, `whenTimedOut`, `hearsSignal`, `canStrike`, `acceptsHit`, `whenStruck`.
+- **Hooks:** `initialBehavior`, `answerToImpact`, `answerToSignal`, `answerToDeath`, `answerToTimeout`, `whenDead`, `whenTimedOut`, `hearsSignal`, `canStrike`, `acceptsHit`, `whenStruck`, `whenGrabbed`.
 
-`initialBehavior` reads `starts`; override it only when a start depends on more than its name. The four answers choose an action: `answerToSignal` when another unit sends a signal (a blast), the others as their names say. `whenDead` and `whenTimedOut` are the moves `answerToDeath` and `answerToTimeout` play. `whenStruck` runs as a hit lands, before the reaction to it (the granny's purse comes nearer).
+`initialBehavior` reads `starts`; override it only when a start depends on more than its name. The four answers choose an action: `answerToSignal` when another unit sends a signal (a blast), the others as their names say. `whenDead` and `whenTimedOut` are the moves `answerToDeath` and `answerToTimeout` play. `whenGrabbed(holder)` runs after a successful grab. The bulldog uses it to show a speech bubble above the holder. `whenStruck` runs as a hit lands, before the reaction to it (the granny's purse comes nearer).
 
 A verb returns nothing, or a flag, unless it says that it yields a signal.
 

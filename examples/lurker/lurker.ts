@@ -3,28 +3,17 @@
 // pounces when close, shrugs off a first blow and falls to a second, and burrows away when its time
 // is up. Its pictures are copies of shipped ones under new names (examples/lurker/pictures). The
 // street it appears in is street.ts; page.ts plays both in a page of their own.
-import pictures from 'badstr:pictures:./pictures';
+import pictures from 'badstr:pictures:./pictures/lurker';
 import { type ActionSelection, SpawnBehavior, type Starts } from 'badstr/units/action.js';
 import { hit } from 'badstr/units/hit.js';
 import { Impact } from 'badstr/units/impact.js';
-import { UnitSize } from 'badstr/units/unit-size.js';
+import { pebble, TUMBLE } from './pebble.js';
 import { fighter } from 'badstr/units/enemies/fighter.js';
-import { companion, enemy } from 'badstr/units/declaration.js';
-import { projectile } from 'badstr/units/projectiles/projectile.js';
+import { enemy } from 'badstr/units/declaration.js';
 import { step } from 'badstr/units/shared/frames.js';
 import { SoundPriority } from 'badstr/units/sound-priority.js';
 import { play, track } from 'badstr/audio/index.js';
 import type { UnitSequence } from 'badstr/units/unit-script.js';
-
-declare module 'badstr/units/action.js' {
-  /** The pebble's way of entering that only this enemy knows. */
-  interface FamilyBehaviors {
-    tumble: true;
-  }
-}
-
-/** A way of entering that only this enemy knows: the pebble tumbles on the way. */
-export const TUMBLE = 'tumble' as const;
 
 /** The pounce: a low growl that rises. */
 export const pounceSound = track([
@@ -47,39 +36,6 @@ const lurkerTuning = {
 } as const;
 
 const BODY = { near: 8, far: 30, floor: 24, ceiling: 80 };
-const PEBBLE_BODY = { near: 0, far: 20, floor: 0, ceiling: 36 };
-
-/** The pebble the Lurker throws: it flies at the player, or tumbles on the way. */
-const pebble = companion({
-  name: 'pebble',
-  hits: { pebble: hit(Impact.Combination, { height: 20, near: 0, far: 20, damage: 1 }) },
-  attributes: { size: UnitSize.Prop, health: 1 },
-  poses: { Flying: { anchor: 10, hurt: PEBBLE_BODY }, Tumbling: { anchor: 10, hurt: PEBBLE_BODY } },
-  unit: ({ poses, hits }) => {
-    const moves = {
-      pebble: {
-        flight: step(poses.Flying, { unitsPerSecond: 180 }),
-        hit: hits.pebble,
-      },
-      tumblingPebble: {
-        flight: step(poses.Tumbling, { unitsPerSecond: 180 }),
-        hit: hits.pebble,
-      },
-    };
-
-    return (game, state) => {
-      const base = projectile(game, state);
-
-      const starts: Starts = {
-        [SpawnBehavior.Default]: () => actor.flyUntilHit(moves.pebble),
-        [TUMBLE]: () => actor.flyUntilHit(moves.tumblingPebble),
-      };
-      const actor = Object.assign(base, { starts });
-
-      return actor;
-    };
-  },
-});
 
 /** The lurker brings its own pictures, attacks and moves into any street. */
 export const lurker = enemy({

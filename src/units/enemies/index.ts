@@ -32,8 +32,6 @@ export interface Attributes {
   readonly timeoutMilliseconds: number | undefined;
   /** The player cannot lift it: he strains against it and collapses, and it shakes off a transformation. */
   readonly tooHeavyToLift: boolean;
-  /** Holding it makes the player's hold answer with a speech bubble. */
-  readonly answersHoldWithBubble: boolean;
   /** The blows that do not move it: they land, and it goes on as if they had not. */
   readonly unanswered: readonly Impact[];
 }
@@ -44,6 +42,5 @@ export const DEFAULT_ATTRIBUTES: Attributes = {
   health: 3,
   timeoutMilliseconds: undefined,
   tooHeavyToLift: false,
-  answersHoldWithBubble: false,
   unanswered: [],
 };
