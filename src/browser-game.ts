@@ -194,22 +194,58 @@ export function browserGame(
     readMilliseconds() {
       return performance.now() - startedAt;
     },
-    async waitUntil(deadline) {
+    async waitUntil(deadline, refresh) {
       validateNumber(deadline, 'deadline');
 
       if (deadline < 0) {
         throw new RangeError('deadline must be non-negative');
       }
 
-      let now = page.readMilliseconds();
-
-      // Timers can wake early. Recheck the same deadline to avoid cumulative drift.
-      while (now < deadline) {
-        await page.waitMilliseconds(Math.max(1, deadline - now));
-        now = page.readMilliseconds();
+      if (refresh !== undefined && typeof refresh !== 'function') {
+        throw new TypeError('refresh must be a function');
       }
 
-      return now;
+      let request: number | undefined;
+      let failure: { error: unknown } | undefined;
+
+      function paint(): void {
+        const time = page.readMilliseconds();
+
+        if (!refresh || signal.aborted || time >= deadline) {
+          return;
+        }
+
+        try {
+          refresh(time);
+          request = requestAnimationFrame(paint);
+        } catch (error) {
+          failure = { error };
+        }
+      }
+
+      let now = page.readMilliseconds();
+
+      if (refresh && now < deadline) {
+        request = requestAnimationFrame(paint);
+      }
+
+      try {
+        // A hidden tab may get no refreshes. The timer still owns the deadline.
+        while (now < deadline) {
+          await page.waitMilliseconds(Math.max(1, deadline - now));
+          now = page.readMilliseconds();
+        }
+
+        if (failure) {
+          throw failure.error;
+        }
+
+        return now;
+      } finally {
+        if (request !== undefined) {
+          cancelAnimationFrame(request);
+        }
+      }
     },
     waitMilliseconds(milliseconds) {
       validateNumber(milliseconds, 'milliseconds');

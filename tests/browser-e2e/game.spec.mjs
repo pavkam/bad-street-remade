@@ -78,6 +78,7 @@ test('the first street: menu, walk, attack, score, quit and restart', async ({ p
 
   const { session } = await played.expectSameInNode();
 
+  expect(Object.keys(played.refreshTimes).length).toBeGreaterThan(0);
   expect(session.active.score, 'the strike scores').toBeGreaterThan(0);
 
   // Without the arrow key, and without Enter, the same moments look different.
@@ -86,7 +87,7 @@ test('the first street: menu, walk, attack, score, quit and restart', async ({ p
   const without = async (code) => {
     const keys = played.keys.filter((key) => key.code !== code);
 
-    return (await playInNode(keys, count, attack)).pictures;
+    return (await playInNode(keys, count, attack, played.refreshTimes)).pictures;
   };
 
   expect((await without('ArrowRight'))[walkingCount - 1]).not.toEqual(walking);

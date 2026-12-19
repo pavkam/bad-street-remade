@@ -1,9 +1,7 @@
 import { expect, test } from 'playwright/test';
 import { frameOf } from './node-game.mjs';
-import { PlayedPage, screenshotPixels } from './page.mjs';
-
-const width = 320;
-const height = 200;
+import { PNG } from 'pngjs';
+import { PlayedPage } from './page.mjs';
 
 test.use({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 1 });
 
@@ -17,9 +15,14 @@ test('the street scrolls on the composited page as it does in the game', async (
   await expect.poll(async () => (await canvas.boundingBox()).height).toBe(720);
 
   const see = (name) =>
-    played.see(name, async () =>
-      frameOf({ width, height, pixels: await screenshotPixels(canvas) }),
-    );
+    played.see(name, async () => {
+      // Subpixel camera movement is visible between world grid lines. Compare every device pixel.
+      const { width, height, data } = PNG.sync.read(await canvas.screenshot());
+
+      expect([width, height]).toEqual([960, 720]);
+
+      return frameOf({ width, height, pixels: data });
+    });
 
   await page.clock.runFor(6500);
   await played.press('Digit3');

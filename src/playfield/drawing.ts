@@ -10,7 +10,9 @@ import {
   WorldView,
 } from '../geometry.js';
 import { validateImage } from '../rendering/validation.js';
-import { validateInteger, validateMethods, validateObject } from '../utils.js';
+import { validateInteger, validateMethods, validateNumber, validateObject } from '../utils.js';
+
+type Sprite = NonNullable<ReturnType<Unit['sprite']>>;
 
 /** Draw the scrolling panorama and the sprites that share its camera shake. */
 export function streetScenery(options: {
@@ -33,6 +35,9 @@ export function streetScenery(options: {
   }
 
   let entry: StreetScenery['entry'];
+  // Only completed pictures become origins. Extra refreshes never move the next sample.
+  let previousLeft: number | undefined;
+  const previous = new Map<Unit, Sprite>();
 
   return {
     get entry() {
@@ -49,34 +54,76 @@ export function streetScenery(options: {
         validateImage(panorama);
       }
 
+      previous.clear();
+      previousLeft = undefined;
       entry = { panorama, firstColumn };
     },
     leave() {
+      previous.clear();
+      previousLeft = undefined;
       entry = undefined;
     },
-    draw(screen, outgoing) {
+    draw(screen, outgoing, progress = 1) {
       validateMethods(screen, 'screen', 'view');
+      validateNumber(progress, 'progress');
+
+      if (progress < 0 || progress > 1) {
+        throw new RangeError('progress must be between zero and one');
+      }
 
       if (outgoing !== undefined) {
         validateImage(outgoing);
       }
 
       const { view } = camera;
+      const surface = screen.view({ ...WorldView, top: WorldView.top + view.top });
+
+      if (progress < 1 && previousLeft !== undefined) {
+        const left = previousLeft + (view.left - previousLeft) * progress;
+
+        background(screen, { ...view, left }, outgoing);
+
+        for (const [unit, from] of previous) {
+          sprite(
+            surface,
+            between(from, unit.state.role === undefined ? undefined : unit.sprite(), progress),
+          );
+        }
+
+        return;
+      }
 
       background(screen, view, outgoing);
-      const surface = screen.view({ ...WorldView, top: WorldView.top + view.top });
+
+      if (progress === 1) {
+        previousLeft = view.left;
+        previous.clear();
+      }
+
+      function drawUnit(unit: Unit): void {
+        const placement = unit.sprite();
+
+        if (placement) {
+          sprite(surface, placement);
+
+          if (progress === 1) {
+            previous.set(unit, placement);
+          }
+        }
+      }
+
       let foreground: Unit | undefined;
 
       for (const unit of units.present()) {
         if (unit.state === units.player) {
           foreground = unit;
         } else {
-          sprite(surface, unit);
+          drawUnit(unit);
         }
       }
 
       if (foreground) {
-        sprite(surface, foreground);
+        drawUnit(foreground);
       }
     },
   };
@@ -123,13 +170,7 @@ export function streetScenery(options: {
     }
   }
 
-  function sprite(surface: Surface, unit: Unit): void {
-    const placement = unit.sprite();
-
-    if (!placement) {
-      return;
-    }
-
+  function sprite(surface: Surface, placement: Sprite): void {
     const picture = pictures.get(placement.image);
 
     if (picture === undefined) {
@@ -142,4 +183,20 @@ export function streetScenery(options: {
       mirrored: placement.mirrored,
     });
   }
+}
+
+/** Keep the displayed pose up to its deadline. Never slide across a wrap, a turn or a departure. */
+function between(from: Sprite, to: Sprite | undefined, progress: number): Sprite {
+  if (from.mirrored !== to?.mirrored) {
+    return from;
+  }
+
+  const dx = to.left - from.left;
+  const dy = to.top - from.top;
+
+  if (Math.abs(dx) > WorldView.width / 2 || Math.abs(dy) > WorldView.height / 2) {
+    return from;
+  }
+
+  return { ...from, left: from.left + dx * progress, top: from.top + dy * progress };
 }

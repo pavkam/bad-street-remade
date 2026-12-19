@@ -281,6 +281,7 @@ test('browser timing rejects invalid deadlines and non-finite waits', async (t) 
 
   await assert.rejects(browser.waitUntil(-1), RangeError);
   await assert.rejects(browser.waitUntil(Infinity), RangeError);
+  await assert.rejects(browser.waitUntil(0, false), TypeError);
   assert.throws(() => browser.waitMilliseconds(NaN), RangeError);
   assert.throws(() => browser.waitMilliseconds('1'), TypeError);
 });
