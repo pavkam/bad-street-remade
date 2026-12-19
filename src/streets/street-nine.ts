@@ -10,11 +10,18 @@ import {
   fromLeft,
   fromRight,
   marginFromRight,
+  panorama,
   patrolling,
   repeatedFromRight,
   street,
 } from './engine/index.js';
-import streetPicture from '../../assets/graphics/panoramas/street-9.png';
+import funhouse from '../../assets/graphics/panoramas/funhouse.png';
+import ticketBooth from '../../assets/graphics/panoramas/ticket-booth.png';
+import ferrisWheel from '../../assets/graphics/panoramas/ferris-wheel.png';
+import carousel from '../../assets/graphics/panoramas/carousel.png';
+import prizeBooth from '../../assets/graphics/panoramas/prize-booth.png';
+import mirrors from '../../assets/graphics/panoramas/mirrors.png';
+import toRamen from '../../assets/graphics/panoramas/to-ramen.png';
 
 export const ninthStreet = street({
   units: [gorilla, blackBelt, granny, thug, shorty, bruiser, bulldog],
@@ -22,7 +29,16 @@ export const ninthStreet = street({
   enemyReach: 64,
   fastMomentum: true,
   attacks: { up: overheadThrow, forward: twoHandedPunch },
-  panorama: streetPicture,
+  panorama: panorama(
+    'street-9',
+    funhouse,
+    ticketBooth,
+    ferrisWheel,
+    carousel,
+    prizeBooth,
+    mirrors,
+    toRamen,
+  ),
   marks: [
     { id: 'black-belt-and-granny', percent: 23.31 },
     { id: 'patrolling-black-belt', percent: 27.54 },

@@ -8,11 +8,16 @@ import {
   fromLeft,
   fromRight,
   marginFromRight,
+  panorama,
   patrolling,
   slowFromRight,
   street,
 } from './engine/index.js';
-import streetPicture from '../../assets/graphics/panoramas/street-7.png';
+import junkCars from '../../assets/graphics/panoramas/junk-cars.png';
+import breakerYard from '../../assets/graphics/panoramas/breaker-yard.png';
+import potMagnet from '../../assets/graphics/panoramas/pot-magnet.png';
+import tyreShop from '../../assets/graphics/panoramas/tyre-shop.png';
+import toFair from '../../assets/graphics/panoramas/to-fair.png';
 
 export const seventhStreet = street({
   units: [granny, thug, gorilla, shorty, bruiser],
@@ -20,7 +25,7 @@ export const seventhStreet = street({
   enemyReach: 64,
   fastMomentum: true,
   attacks: { up: swingOpponent, forward: kneeDrive },
-  panorama: streetPicture,
+  panorama: panorama('street-7', junkCars, breakerYard, potMagnet, tyreShop, toFair),
   marks: [
     { id: 'opening-thug-wave', percent: 40.54 },
     { id: 'gorilla-fight', percent: 68.92 },

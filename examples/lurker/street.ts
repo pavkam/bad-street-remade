@@ -1,11 +1,11 @@
-// A street of its own, written from docs/authoring-streets.md: the brick rowhouses' picture and
+// A street of its own, written from docs/authoring-streets.md: the zoo picture and
 // restart points, a ninety-second limit, and the Lurker (lurker.ts) as its cast. Where it stands in
 // the order is the caller's: a test puts it eleventh, the page first.
 import { headbutt, punchCombo, spinKick } from 'badstr/units/player.js';
 import { thug } from 'badstr/units/enemies/thug.js';
 import { lurker } from './lurker.js';
 import { fromRight, rushFromRight, street } from 'badstr/streets/engine/index.js';
-import brickRowhouses from '../../assets/graphics/panoramas/street-2.png';
+import { secondStreet } from 'badstr/streets/street-two.js';
 
 /** A street with two entrances, a guard fight and a shared escort. */
 export const lurkerStreet = street({
@@ -13,7 +13,7 @@ export const lurkerStreet = street({
   timeLimitSeconds: 90,
   enemyReach: 60,
   attacks: { up: punchCombo, forward: headbutt, back: spinKick },
-  panorama: brickRowhouses,
+  panorama: secondStreet.panorama,
   marks: [
     { id: 'first', percent: 20 },
     { id: 'second', percent: 45 },

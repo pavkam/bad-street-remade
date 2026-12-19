@@ -1,3 +1,4 @@
+import { SCREEN_COLORS } from './color.js';
 import { validateImage } from './validation.js';
 
 /** A width and a height. */
@@ -22,6 +23,54 @@ export function image(data: Omit<Image, 'rgbaBytes'>): Image {
   validateImage(result);
 
   return result;
+}
+
+/**
+ * Join opaque images horizontally at native size. Each image brings its own colors.
+ * Copy whole scanlines so a long strip needs just one allocation and no resampling.
+ */
+export function opaqueStrip(name: string, sections: readonly Image[]): Image {
+  if (typeof name !== 'string' || !name.trim()) {
+    throw new TypeError('name must identify the strip');
+  }
+
+  const first = sections[0];
+
+  if (!first) {
+    throw new RangeError('A strip needs at least one section');
+  }
+
+  let width = 0;
+  const { height } = first;
+
+  for (const section of sections) {
+    validateImage(section);
+
+    if (section.height !== height) {
+      throw new RangeError('Sections must share a height');
+    }
+
+    if (section.pixels.includes(SCREEN_COLORS.Transparent)) {
+      throw new RangeError('Sections must be opaque');
+    }
+
+    width += section.width;
+  }
+
+  const pixels = new Uint32Array(width * height);
+  let left = 0;
+
+  for (const section of sections) {
+    for (let row = 0; row < height; row++) {
+      const start = row * section.width;
+
+      pixels.set(section.pixels.subarray(start, start + section.width), row * width + left);
+    }
+
+    left += section.width;
+  }
+
+  return image({ name, width, height, pixels });
 }
 
 /** A part of something: where its upper left corner is and how large it is. */

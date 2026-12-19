@@ -7,6 +7,7 @@ import { shorty } from '../units/enemies/shorty.js';
 import {
   fromLeft,
   fromRight,
+  panorama,
   patrolFromRight,
   rushFromLeft,
   rushFromRight,
@@ -14,14 +15,18 @@ import {
   slowFromRight,
   street,
 } from './engine/index.js';
-import streetPicture from '../../assets/graphics/panoramas/street-3.png';
+import laundromat from '../../assets/graphics/panoramas/laundromat.png';
+import lostSocks from '../../assets/graphics/panoramas/lost-socks.png';
+import duckMural from '../../assets/graphics/panoramas/duck-mural.png';
+import spinDryers from '../../assets/graphics/panoramas/spin-dryers.png';
+import toDocks from '../../assets/graphics/panoramas/to-docks.png';
 
 export const thirdStreet = street({
   units: [thug, shorty, granny, bulldog, blackBelt],
   timeLimitSeconds: 150,
   enemyReach: 60,
   attacks: { up: risingLowBlow, forward: turningKnee, back: spinKick },
-  panorama: streetPicture,
+  panorama: panorama('street-3', laundromat, lostSocks, duckMural, spinDryers, toDocks),
   marks: [
     { id: 'shorty-pair', percent: 28.74 },
     { id: 'granny-patrol', percent: 34.48 },

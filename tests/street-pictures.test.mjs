@@ -1,69 +1,238 @@
-import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
-import test from 'node:test';
 import { readdirSync } from 'node:fs';
+import test from 'node:test';
 import { fileBitmap } from './adapters/artwork.mjs';
-import { colorAt } from './adapters/engine-views.mjs';
-import { SCREEN_COLORS } from '../dist/rendering/color.js';
-import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
+import { colorOf, SCREEN_COLORS } from '../dist/rendering/color.js';
+import { camera } from '../dist/playfield/camera.js';
+import { streetScenery } from '../dist/playfield/drawing.js';
+import { surface } from '../dist/rendering/surface.js';
+import { image } from '../dist/rendering/index.js';
+import { game } from '../dist/game/game.js';
+import { testHost } from '../dist/testing/test-host.js';
+import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
+import { promenadeStreet } from '../dist/examples/promenade/street.js';
+import { panorama, street } from '../dist/streets/engine/index.js';
+import { nextShippedStreetIndex, SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
+import { StreetColumnUnits, StreetHeight } from '../dist/geometry.js';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
+const pictures = new Map(
+  readdirSync(directory)
+    .filter((file) => file.endsWith('.png'))
+    .map((file) => [file.slice(0, -4), fileBitmap(new URL(file, directory).pathname)]),
+);
 
-/** Every color of a street picture, left to right and top to bottom, however it is stored. */
-function composedPixels(picture) {
-  const pixels = new Uint32Array(picture.width * picture.height);
+// The route determines which sign the player passes, including both approaches to the cinema.
+const destinations = [
+  'pizza',
+  'zoo',
+  'wash',
+  'docks',
+  'court',
+  'ritz',
+  'scrap',
+  'ramen',
+  'fair',
+  'gym',
+];
+const blocks = [
+  ['pizza-shop', 'fire-escape', 'clothesline', 'brownstones'],
+  ['park-bench', 'zoo-gate', 'bent-bars', 'snack-cart'],
+  ['laundromat', 'lost-socks', 'duck-mural', 'spin-dryers'],
+  ['anchor-inn', 'fish-market', 'tugboat', 'ice-house', 'dock-crane'],
+  ['sneaker-wall', 'el-stairs', 'basketball-court', 'moto-garage'],
+  ['cinema', 'moon-alley', 'projection-booth'],
+  ['junk-cars', 'breaker-yard', 'pot-magnet', 'tyre-shop'],
+  ['noodle-bar', 'lanterns', 'mask-shop', 'dojo'],
+  ['funhouse', 'ticket-booth', 'ferris-wheel', 'carousel', 'prize-booth', 'mirrors'],
+  ['sunset-bridge', 'loading-bay', 'glove-truck', 'crown-shutters', 'boxing-gym'],
+];
 
-  for (let y = 0; y < picture.height; y++) {
-    for (let x = 0; x < picture.width; x++) {
-      pixels[y * picture.width + x] = colorAt(picture, x, y);
+test('the street follows its blocks in order and points to the next district at every gate', () => {
+  const used = new Set();
+
+  for (const [index, street] of SHIPPED_STREETS.entries()) {
+    const next = destinations[nextShippedStreetIndex(index)];
+    const sections = [...blocks[index], `to-${next}`];
+
+    if (next === 'ritz') {
+      sections.push('film-posters');
     }
+
+    const { width, height, pixels } = street.panorama;
+    let left = 0;
+
+    for (const name of sections) {
+      used.add(name);
+      const section = pictures.get(name);
+
+      assert.ok(section, name);
+
+      for (let y = 0; y < height; y++) {
+        const at = y * width + left;
+
+        assert.deepEqual(
+          pixels.subarray(at, at + section.width),
+          section.pixels.subarray(y * section.width, (y + 1) * section.width),
+          name,
+        );
+      }
+
+      if (name.startsWith('to-')) {
+        for (const checkpoint of street.checkpoints) {
+          const gate = street.columnAt(checkpoint.gate ?? 100) * StreetColumnUnits;
+
+          assert.ok(left + section.width <= gate && left >= gate - 320, name);
+        }
+      }
+
+      left += section.width;
+    }
+
+    assert.equal(left, width);
   }
 
-  return pixels;
-}
+  assert.deepEqual(used, new Set(pictures.keys()));
+});
 
-test('streets 1 and 6 show pictures of their own, 928 by 168', () => {
-  const [first, sixth] = [SHIPPED_STREETS[0], SHIPPED_STREETS[5]];
+test('each section ends and begins with the same two joining strips, including the sidewalk', () => {
+  const first = pictures.get('pizza-shop');
 
-  assert.notEqual(first.panorama.name, sixth.panorama.name);
+  for (const [name, part] of pictures) {
+    assert.equal(part.height, StreetHeight, name);
+    assert.equal(part.width % StreetColumnUnits, 0, name);
+    assert.ok(!part.pixels.includes(SCREEN_COLORS.Transparent), name);
 
-  for (const street of [first, sixth]) {
-    assert.deepEqual([street.panorama.width, street.panorama.height], [928, 168]);
+    for (let row = 0; row < part.height; row++) {
+      for (const edge of [0, 1, -1, -2]) {
+        const sample = (pic) => pic.pixels[(edge < 0 ? row + 1 : row) * pic.width + edge];
 
-    for (const checkpoint of street.checkpoints) {
-      const picture = checkpoint.panorama ?? street.panorama;
-
-      assert.deepEqual([picture.width, picture.height], [928, 168]);
+        assert.equal(sample(part), sample(first), name);
+      }
     }
   }
 });
 
-const pictures = readdirSync(directory).filter((file) => file.endsWith('.png'));
-
-for (const filename of pictures) {
-  test(`the street picture ${filename} is opaque and drawn as its file holds it`, () => {
-    const picture = SHIPPED_PICTURES.get(filename.replace(/\.png$/, ''));
-    const file = fileBitmap(new URL(filename, directory).pathname);
-
-    assert.deepEqual([picture.width, picture.height], [file.width, file.height]);
-    assert.ok(
-      !file.pixels.includes(SCREEN_COLORS.Transparent),
-      'the street must cover the previous frame',
-    );
-    assert.deepEqual(composedPixels(picture), file.pixels);
-  });
+function block(width, color, height = StreetHeight) {
+  return image({ width, height, pixels: new Uint32Array(width * height).fill(color) });
 }
 
-test("every panorama picture is a street's or one of its checkpoints'", () => {
-  const named = new Set();
+test('repeating and rearranging scenery preserves every row and does not change the originals', () => {
+  const red = block(8, colorOf(0xff0000));
+  const blue = block(16, colorOf(0x0000ff));
+  const strip = panorama('loop', blue, red, blue);
 
-  for (const street of SHIPPED_STREETS) {
-    named.add(`${street.panorama.name}.png`);
+  assert.equal(strip.name, 'loop');
+  assert.equal(strip.width, 40);
 
-    for (const checkpoint of street.checkpoints) {
-      named.add(`${(checkpoint.panorama ?? street.panorama).name}.png`);
+  for (let y = 0; y < strip.height; y++) {
+    assert.deepEqual(
+      [...strip.pixels.subarray(y * 40, y * 40 + 40)],
+      [...blue.pixels.slice(0, 16), ...red.pixels.slice(0, 8), ...blue.pixels.slice(0, 16)],
+    );
+  }
+
+  assert.equal(panorama('large', block(32, colorOf(1), 336)).width, 32);
+});
+
+test('bad seams fail while defining the street', () => {
+  const solid = block(8, colorOf(0));
+
+  assert.throws(() => panorama(''), TypeError);
+  assert.throws(() => panorama('empty'), /section/);
+  assert.throws(() => panorama('hole', solid, block(8, 0)), /opaque/);
+  assert.throws(() => panorama('height', solid, block(16, colorOf(0), 336)), /height/);
+  assert.throws(() => panorama('fraction', block(7, colorOf(0))), /columns/);
+  assert.throws(() => panorama('broken', solid, { ...solid, width: 16 }), /dimensions/);
+});
+
+test('the camera crosses joins, interpolates and restarts beyond the original street lengths', () => {
+  const [first, second] = SHIPPED_STREETS;
+  const long = panorama('extended', first.panorama, second.panorama, first.panorama);
+  const position = camera();
+  const scenery = streetScenery({
+    camera: position,
+    units: { player: {}, present: () => [] },
+    pictures: new Map(),
+  });
+  const screen = surface({ width: 320, height: 200 });
+
+  function check(left) {
+    for (let row = 0; row < StreetHeight; row++) {
+      const target = (row + 32) * 320;
+      const source = row * long.width + left;
+
+      assert.deepEqual(
+        screen.pixels.subarray(target, target + 320),
+        long.pixels.subarray(source, source + 320),
+      );
     }
   }
 
-  assert.deepEqual(pictures.sort(), [...named].sort());
+  scenery.enter(long, 0);
+
+  for (const column of [
+    first.columns,
+    230,
+    256,
+    first.columns + second.columns,
+    long.width / 8 - 1,
+  ]) {
+    position.worldColumn = column;
+    scenery.draw(screen);
+    const start = (column - 40) * 8;
+
+    check(start);
+    position.worldColumn++;
+    scenery.draw(screen, undefined, 0.5);
+    check(start + 4);
+    scenery.draw(screen);
+    check(start + 8);
+  }
+
+  const checkpoint = first.columns + second.columns;
+
+  scenery.enter(long, checkpoint);
+  position.beginPrefill(checkpoint);
+
+  while (position.isEntering()) {
+    position.advance();
+  }
+
+  scenery.draw(screen);
+  check(checkpoint * 8);
+});
+
+test('walking an extended promenade reaches the same gate from the start and the restart', async () => {
+  const [first, second] = SHIPPED_STREETS;
+  const extended = street({
+    ...promenadeStreet(),
+    panorama: panorama('extended', first.panorama, second.panorama, first.panorama),
+    timeLimitSeconds: 240,
+  });
+
+  for (const [checkpoint, start] of extended.checkpoints.entries()) {
+    const trial = game({ ...testHost(), ...STAND_IN_DISPLAY, streets: [extended] });
+
+    trial.startSession(trial.newGame(1));
+    trial.session.active.checkpoint = checkpoint;
+    const field = trial.loadStreet();
+
+    field.open();
+
+    while (field.entering) {
+      await field.step();
+    }
+
+    assert.equal(field.entry.firstColumn, extended.columnAt(start.at ?? 0));
+    trial.keyboard.press('ArrowRight');
+
+    for (let turn = 0; turn < 1800 && !field.cleared; turn++) {
+      await field.playTurn(async () => 'continue');
+    }
+
+    assert.ok(field.cleared);
+    assert.equal(field.camera.worldColumn, first.columns * 2 + second.columns);
+    field.dispose();
+  }
 });

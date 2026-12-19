@@ -1,9 +1,9 @@
-// A street written from docs/authoring-streets.md alone, to see whether the guide is enough: the grey
-// stoops' picture and restart points, a minute on the clock and no enemy, so a player who only walks
+// A street written from docs/authoring-streets.md alone, to see whether the guide is enough: the pizza
+// shop picture and restart points, a minute on the clock and no enemy, so a player who only walks
 // right reaches the end gate. Where it stands in the order is the caller's.
 import { headbutt, punchCombo, spinKick } from 'badstr/units/player.js';
 import type { DeclaredUnit } from 'badstr/units/declaration.js';
-import greyStoops from '../../assets/graphics/panoramas/street-1.png';
+import { firstStreet } from 'badstr/streets/street-one.js';
 import { street, type Street } from 'badstr/streets/engine/index.js';
 
 /** An optional enemy enters at the start of the promenade. */
@@ -13,7 +13,7 @@ export function promenadeStreet(enemy?: DeclaredUnit): Street {
     timeLimitSeconds: 60,
     enemyReach: 60,
     attacks: { up: punchCombo, forward: headbutt, back: spinKick },
-    panorama: greyStoops,
+    panorama: firstStreet.panorama,
     marks: [{ id: 'halfway', percent: 50 }],
     checkpoints: [
       {

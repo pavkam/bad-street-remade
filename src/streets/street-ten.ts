@@ -5,8 +5,14 @@ import { granny } from '../units/enemies/granny.js';
 import { thug } from '../units/enemies/thug.js';
 import { biker } from '../units/enemies/biker.js';
 import { shorty } from '../units/enemies/shorty.js';
-import { fromRight, marginFromRight, repeatedFromRight, street } from './engine/index.js';
-import streetPicture from '../../assets/graphics/panoramas/street-10.png';
+import { fromRight, marginFromRight, panorama, repeatedFromRight, street } from './engine/index.js';
+import sunsetBridge from '../../assets/graphics/panoramas/sunset-bridge.png';
+import loadingBay from '../../assets/graphics/panoramas/loading-bay.png';
+import gloveTruck from '../../assets/graphics/panoramas/glove-truck.png';
+import crownShutters from '../../assets/graphics/panoramas/crown-shutters.png';
+import boxingGym from '../../assets/graphics/panoramas/boxing-gym.png';
+import toRitz from '../../assets/graphics/panoramas/to-ritz.png';
+import filmPosters from '../../assets/graphics/panoramas/film-posters.png';
 
 export const tenthStreet = street({
   units: [thug, granny, dribbler, biker, shorty, bruiser],
@@ -14,7 +20,16 @@ export const tenthStreet = street({
   enemyReach: 64,
   fastMomentum: true,
   attacks: { up: jumpKick, forward: bodySlam, upForward: jumpKick },
-  panorama: streetPicture,
+  panorama: panorama(
+    'street-10',
+    sunsetBridge,
+    loadingBay,
+    gloveTruck,
+    crownShutters,
+    boxingGym,
+    toRitz,
+    filmPosters,
+  ),
   marks: [
     { id: 'dribbler-wave', percent: 21.46 },
     { id: 'biker-fight', percent: 40.34 },

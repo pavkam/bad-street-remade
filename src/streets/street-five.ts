@@ -6,15 +6,35 @@ import { granny } from '../units/enemies/granny.js';
 import { thug } from '../units/enemies/thug.js';
 import { biker } from '../units/enemies/biker.js';
 import { shorty } from '../units/enemies/shorty.js';
-import { fromLeft, fromRight, repeatedFromRight, slowFromRight, street } from './engine/index.js';
-import streetPicture from '../../assets/graphics/panoramas/street-5.png';
+import {
+  fromLeft,
+  fromRight,
+  panorama,
+  repeatedFromRight,
+  slowFromRight,
+  street,
+} from './engine/index.js';
+import sneakerWall from '../../assets/graphics/panoramas/sneaker-wall.png';
+import elStairs from '../../assets/graphics/panoramas/el-stairs.png';
+import basketballCourt from '../../assets/graphics/panoramas/basketball-court.png';
+import motoGarage from '../../assets/graphics/panoramas/moto-garage.png';
+import toRitz from '../../assets/graphics/panoramas/to-ritz.png';
+import filmPosters from '../../assets/graphics/panoramas/film-posters.png';
 
 export const fifthStreet = street({
   units: [bruiser, thug, shorty, granny, bulldog, dribbler, biker],
   timeLimitSeconds: 150,
   enemyReach: 64,
   attacks: { up: jumpKick, forward: bodySlam, back: spinKick, upForward: jumpKick },
-  panorama: streetPicture,
+  panorama: panorama(
+    'street-5',
+    sneakerWall,
+    elStairs,
+    basketballCourt,
+    motoGarage,
+    toRitz,
+    filmPosters,
+  ),
   marks: [
     { id: 'slow-thug-wave', percent: 23.61 },
     { id: 'thug-checkpoint-fight', percent: 40.34 },
