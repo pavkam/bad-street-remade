@@ -24,6 +24,14 @@ Use the original DOS title and the game's own sprites as the visual reference. T
 
 Check the art at the game's native size and at the displayed aspect ratio. Can you tell what happened from the silhouette? Can you still read the score in the middle of the commotion? If the answer to either is no, simplify the picture.
 
+## Ten bad neighborhoods
+
+![The brawler picks a fight outside the pizza shop, the zoo, the laundromat and seven more street landmarks.](streets.webp)
+
+This loop shows two seconds from each [street](../assets/graphics/panoramas/README.md). Each clip starts a fresh game in Chromium so you can compare the openings in street number order.
+
+Streets 1 and 6 share a layout. On the first, the pizza shop has enough empty boxes to build another floor. On the sixth, the cinema lights shine in the puddles and the rats have popcorn. Give each block a landmark you can recognize at a glance. Leave the scraps along the curb so you can still see a low kick coming.
+
 ## The street cast
 
 Keep the same pools of light across a move. The player’s hair and boots share a lemon highlight and an amber shadow. Coral muscles meet burgundy shadow under the arm and jaw. Keep his teeth and shorts readable when he folds up for a kick. The Thug’s white quiff, Granny’s spotted dress and the Bruiser’s blue checks should stay recognizable even in a heap.

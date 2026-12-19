@@ -1,58 +1,70 @@
-import artwork from '../dist/compiled-artwork.js';
 import { image } from '../dist/rendering/index.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { colorOf } from '../dist/rendering/color.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { assignPlayerState } from './adapters/session-probe.mjs';
-import { entryState } from './replays/scenarios.mjs';
+import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
+import { TEN_STREETS } from './adapters/ten-streets.mjs';
+import { tapeInputOf } from './replays/controller.mjs';
 
-// Colors no shipped picture uses: the street's first pixel column, and the rest of it.
+// Mark the first visible pixel column of each restart with a color outside the stand-in palette.
 const EDGE = colorOf(0x1234c9);
 const STREET = colorOf(0x1234c8);
 const COLUMN = 8;
 const PREFILL_FRAMES = 40;
 const PLAYFIELD_TOP = 32;
 
-for (const level of [1, 6]) {
-  for (const checkpoint of [0, 1]) {
+for (const [streetIndex, street] of TEN_STREETS.entries()) {
+  const level = streetIndex + 1;
+  const { width, height } = street.panorama;
+
+  for (const [checkpoint, start] of street.checkpoints.entries()) {
     test(`street ${level}/${checkpoint} comes in from the right, a column a frame, below the panel and behind the actors`, async () => {
+      const { menuKeys, firstEntry } = await tapeInputOf({ level, checkpoint });
+      const firstColumn = street.columnAt(start.at ?? 0);
+      const pixels = new Uint32Array(width * height).fill(STREET);
+
+      for (let y = 0; y < height; y++) {
+        pixels[y * width + firstColumn * COLUMN] = EDGE;
+      }
+
+      const panoramas = new Map([[`street-${level}`, image({ width, height, pixels })]]);
       let frames = 0;
-      const panoramas = new Map();
 
       await runSession(
         (boundary, game) => {
           const { screen, playfield } = game;
 
           if (boundary === 'menu.ready') {
-            game.keyboard.press('Digit3', '3');
-          } else if (boundary === 'stage.setup') {
-            assignPlayerState(game.session.active, entryState({ level, checkpoint }));
-            // A fresh street can start by advancing from its predecessor.
-            const street = game.streets[level - 1];
-            const { opens } = street.restartAt(checkpoint);
-            const { width, height, name } = opens.panorama ?? street.panorama;
-            const firstColumn = checkpoint * PREFILL_FRAMES;
-            const pixels = Uint32Array.from({ length: width * height }, (_, index) =>
-              index % width === firstColumn * COLUMN ? EDGE : STREET,
-            );
+            const code = menuKeys.shift();
 
-            panoramas.set(name, image({ width, height, pixels }));
+            game.keyboard.press(code, code.replace('Digit', ''));
+          } else if (boundary === 'stage.setup') {
+            assignPlayerState(game.session.active, firstEntry);
           } else if (boundary === 'frame.after' && playfield.entry) {
-            assert.equal(playfield.entry.firstColumn, checkpoint * PREFILL_FRAMES);
+            assert.equal(playfield.entry.firstColumn, firstColumn);
             frames++;
 
             const edge = screen.width - frames * COLUMN;
+
+            assert.equal(
+              screen.pixels[PLAYFIELD_TOP * screen.width + edge],
+              EDGE,
+              `frame ${frames}`,
+            );
+
             let covered = 0;
 
-            for (const [index, color] of screen.pixels.entries()) {
+            for (let index = 0; index < screen.pixels.length; index++) {
+              const color = screen.pixels[index];
               const x = index % screen.width;
               const onStreet = index >= PLAYFIELD_TOP * screen.width && x >= edge;
 
               if (onStreet && color !== (x === edge ? EDGE : STREET)) {
                 covered++;
-              } else if (!onStreet) {
-                assert.ok(color !== STREET && color !== EDGE, `frame ${frames}: street at ${x}`);
+              } else if (!onStreet && (color === STREET || color === EDGE)) {
+                assert.fail(`frame ${frames}: street at ${x}`);
               }
             }
 
@@ -66,7 +78,7 @@ for (const level of [1, 6]) {
 
           return boundary === 'stage.enter';
         },
-        { artwork: { ...artwork, panoramas } },
+        { artwork: { ...STAND_IN_DISPLAY.artwork, panoramas } },
       );
 
       assert.equal(frames, PREFILL_FRAMES);

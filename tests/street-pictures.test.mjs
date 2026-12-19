@@ -4,6 +4,7 @@ import test from 'node:test';
 import { readdirSync } from 'node:fs';
 import { fileBitmap } from './adapters/artwork.mjs';
 import { colorAt } from './adapters/engine-views.mjs';
+import { SCREEN_COLORS } from '../dist/rendering/color.js';
 import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
@@ -40,11 +41,15 @@ test('streets 1 and 6 show pictures of their own, 928 by 168', () => {
 const pictures = readdirSync(directory).filter((file) => file.endsWith('.png'));
 
 for (const filename of pictures) {
-  test(`the street picture ${filename} is drawn as its file holds it`, () => {
+  test(`the street picture ${filename} is opaque and drawn as its file holds it`, () => {
     const picture = SHIPPED_PICTURES.get(filename.replace(/\.png$/, ''));
     const file = fileBitmap(new URL(filename, directory).pathname);
 
     assert.deepEqual([picture.width, picture.height], [file.width, file.height]);
+    assert.ok(
+      !file.pixels.includes(SCREEN_COLORS.Transparent),
+      'the street must cover the previous frame',
+    );
     assert.deepEqual(composedPixels(picture), file.pixels);
   });
 }
