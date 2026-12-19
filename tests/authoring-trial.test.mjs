@@ -1,4 +1,4 @@
-import { CombinationStrike, ForwardStrike, Sweep } from '../dist/units/player/actions/index.js';
+import { combinationStrike, forwardStrike, sweep } from '../dist/units/player/actions/index.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import { ENTER_FROM_RIGHT } from '../dist/units/entry.js';
 import { FAMILIES, unitPoses } from '../dist/units/families.js';
@@ -76,7 +76,7 @@ const streets = [
     timeLimitSeconds: 60,
     enemyReach: 60,
     fastMomentum: true,
-    attacks: { up: CombinationStrike, forward: ForwardStrike, back: Sweep },
+    attacks: { up: combinationStrike, forward: forwardStrike, back: sweep },
     panorama: SHIPPED_PICTURES.get('street-1'),
     checkpoints: [
       {

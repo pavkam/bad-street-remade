@@ -4,6 +4,7 @@
 // transparent (yield* delegation shows only as the yields), so a split into named sub-generators keeps
 // the trace.
 import { createHash } from 'node:crypto';
+import * as actions from '../../dist/units/player/actions/index.js';
 import { game as createGame } from '../../dist/game/game.js';
 import { Interruption } from '../../dist/units/state.js';
 import { useMode } from './session-probe.mjs';
@@ -12,6 +13,10 @@ import { isUnitState, poolRecord, poseName, spawnName, unitRecord } from './unit
 import { bringIn, emptyStreet, namesOf } from './street-units.mjs';
 
 const MAX_YIELDS = 400;
+// Recorded orders name their old action constructors.
+const actionNames = new Map(
+  Object.entries(actions).map(([name, play]) => [play, name[0].toUpperCase() + name.slice(1)]),
+);
 
 /**
  * The steps of the per-update action cycle and the plumbing between choosing a behavior and running it:
@@ -45,7 +50,7 @@ function plain(game, services) {
     }
 
     if (typeof value === 'function') {
-      return `function ${value.name}`;
+      return `function ${actionNames.get(value) ?? value.name}`;
     }
 
     if (value === null || typeof value !== 'object') {

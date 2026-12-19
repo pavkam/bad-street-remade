@@ -10,7 +10,7 @@ import type { Image } from '../../rendering/index.js';
 import { SpawnBehavior } from '../../units/action.js';
 import type { EnemyCast, EntrySide, UnitSpawn } from '../../units/entry.js';
 import type { SpawnResult } from '../../units/index.js';
-import type { ActionClass } from '../../units/player/actions/index.js';
+import type { PlayerAction } from '../../units/player/actions/index.js';
 
 /** Whether the street scrolls, waits for a fight or is held at its end. */
 export type ScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';
@@ -21,13 +21,13 @@ export type ScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';
  */
 export interface StreetAttacks {
   /** Attack with up held. */
-  readonly up: ActionClass;
+  readonly up: PlayerAction;
   /** Attack in the direction the player faces. */
-  readonly forward: ActionClass;
+  readonly forward: PlayerAction;
   /** Attack behind the player. Omit to stand still on this input. */
-  readonly back?: ActionClass;
+  readonly back?: PlayerAction;
   /** Attack with up and forward held together. */
-  readonly upForward?: ActionClass;
+  readonly upForward?: PlayerAction;
 }
 
 /**

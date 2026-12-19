@@ -3,7 +3,7 @@ import { SoundPriority } from '../../sound-priority.js';
 import { sheet } from '../poses.js';
 import { hop, motionOptions, step, type UnitFrame, type UnitMotion } from '../../shared/frames.js';
 import type { PlayerUnit } from '../player.js';
-import { Action } from './action.js';
+import { UnitSignal } from '../../signal.js';
 import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
@@ -34,7 +34,7 @@ function jumpArc(
 }
 
 /** The three jumps, each taking off with `launch`. */
-export function jumpArcs({ tucked, raised }: { tucked: UnitMotion; raised: UnitMotion }): JumpArcs {
+function jumpArcs({ tucked, raised }: { tucked: UnitMotion; raised: UnitMotion }): JumpArcs {
   return {
     lowTuck: jumpArc(poses.JumpTucked, LOW_TUCKED_CLIMB, tucked),
     highRaised: jumpArc(poses.JumpRaised, HIGH_RAISED_CLIMB, raised),
@@ -42,24 +42,27 @@ export function jumpArcs({ tucked, raised }: { tucked: UnitMotion; raised: UnitM
   };
 }
 
-/** A jump: the momentum he has built picks how he flies. */
-export abstract class Jump extends Action {
-  protected abstract readonly arcs: JumpArcs;
+const standing = jumpArcs({ tucked: 'preserve', raised: 'preserve' });
+const running = jumpArcs({ tucked: { speed: 6 }, raised: { speed: 3 } });
 
-  override *perform(): UnitSequence {
-    this.takeOff();
-    yield* this.player.presentFrames(selectJumpArc(this.player, this.arcs));
+/** A standing jump keeps the current speed and alerts nearby enemies. */
+export function* standingJump(player: PlayerUnit): UnitSequence {
+  player.sound(jump, SoundPriority.jump, 'the player jumps');
+  player.broadcast(UnitSignal.Jump);
+  yield* fly(player, standing);
+}
 
-    // The landing sounds just before its pose.
-    this.player.sound(landing, SoundPriority.footfall, 'the player lands');
-    yield this.show(poses.WalkUpright, { milliseconds: 111 });
-    yield this.player.refresh();
-  }
+/** A running jump sets its own horizontal speed. */
+export function* runningJump(player: PlayerUnit): UnitSequence {
+  player.sound(jump, SoundPriority.jump, 'the player jumps');
+  yield* fly(player, running);
+}
 
-  /** What goes with leaving the ground. */
-  protected takeOff(): void {
-    this.player.sound(jump, SoundPriority.jump, 'the player jumps');
-  }
+function* fly(player: PlayerUnit, arcs: JumpArcs): UnitSequence {
+  yield* player.presentFrames(selectJumpArc(player, arcs));
+  player.sound(landing, SoundPriority.footfall, 'the player lands');
+  yield player.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
+  yield player.refresh();
 }
 
 /** Builds up the jump momentum, up to its cap, then picks the jump from it. */

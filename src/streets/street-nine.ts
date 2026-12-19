@@ -1,4 +1,4 @@
-import { ExtendedStrike, HeldLinkedStrike } from '../units/player/actions/index.js';
+import { extendedStrike, heldLinkedStrike } from '../units/player/actions/index.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { fatty } from '../units/enemies/fatty.js';
 import { gorilla } from '../units/enemies/gorilla.js';
@@ -20,7 +20,7 @@ export const ninthStreet = street({
   timeLimitSeconds: 150,
   enemyReach: 64,
   fastMomentum: true,
-  attacks: { up: HeldLinkedStrike, forward: ExtendedStrike },
+  attacks: { up: heldLinkedStrike, forward: extendedStrike },
   panorama: streetPicture,
   marks: [
     { id: 'karate-and-granny', percent: 23.31 },

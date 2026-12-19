@@ -1,4 +1,4 @@
-import { RisingStrike, Sweep, TurningStrike } from '../units/player/actions/index.js';
+import { risingStrike, sweep, turningStrike } from '../units/player/actions/index.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
 import { karateGuy } from '../units/enemies/karate-guy.js';
@@ -19,7 +19,7 @@ import streetPicture from '../../assets/graphics/panoramas/street-3.png';
 export const thirdStreet = street({
   timeLimitSeconds: 150,
   enemyReach: 60,
-  attacks: { up: RisingStrike, forward: TurningStrike, back: Sweep },
+  attacks: { up: risingStrike, forward: turningStrike, back: sweep },
   panorama: streetPicture,
   marks: [
     { id: 'scalper-pair', percent: 28.74 },

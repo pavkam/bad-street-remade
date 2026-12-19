@@ -1,8 +1,9 @@
+import type { PlayerUnit } from '../player.js';
+import { settle } from './attack.js';
 import { hit } from '../../hit.js';
 import { Impact } from '../../impact.js';
 import { hop, step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';
-import { Attack } from './attack.js';
 import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
@@ -19,12 +20,10 @@ const RISING_STEPS = hop(RISING_CLIMB).map((height, update) => ({
 }));
 
 /** Jumps straight up and hits low on every step, then lands. */
-export class RisingStrike extends Attack {
-  static readonly hit = hit(Impact.Low, { height: 54, near: 32, far: 60, contactAhead: 34 });
-
-  override *perform(): UnitSequence {
-    yield this.show(poses.Ready, { milliseconds: 111, stop: true });
-    yield* this.player.playSteps(RISING_STEPS, RisingStrike.hit);
-    yield* this.settle();
-  }
+export function* risingStrike(player: PlayerUnit): UnitSequence {
+  yield player.presentFrame(step(poses.Ready, { milliseconds: 111, stop: true }));
+  yield* player.playSteps(RISING_STEPS, risingStrike.hit);
+  yield* settle(player);
 }
+
+risingStrike.hit = hit(Impact.Low, { height: 54, near: 32, far: 60, contactAhead: 34 });

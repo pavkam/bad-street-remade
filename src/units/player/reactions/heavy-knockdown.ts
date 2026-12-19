@@ -1,9 +1,10 @@
+import type { PlayerUnit } from '../player.js';
+import { lieDead, stayDown } from './reaction.js';
 import { knockdown } from '../../../sounds/index.js';
 import { SoundPriority } from '../../sound-priority.js';
 import { Interruption } from '../../state.js';
 import { step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';
-import { Reaction } from './reaction.js';
 import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
@@ -16,30 +17,28 @@ const SEATED_ARC = [3, 1, 0, -1, -3, -5, -8, -16] as const;
 /* eslint-enable @typescript-eslint/no-magic-numbers */
 
 /** A heavy blow throws the player along an arc; the fall is fatal without stamina. */
-export class HeavyKnockdown extends Reaction {
-  override *perform(): UnitSequence {
-    this.player.setInterruption(Interruption.ByNothing);
-    this.player.face('attacker-direction');
-    this.player.loseStamina(this.player.game.rules.player.knockdownStamina);
-    yield this.show(poses.FallingBack, { ground: true, speed: 4.5 });
-    yield* this.player.presentFrames(BACK_RISE.map((shift) => step(poses.FallingBack, { shift })));
-    yield* this.player.presentFrames(
-      SEATED_ARC.map((shift, index) =>
-        step(poses.FallingSeated, {
-          shift,
-          ...(index === SEATED_ARC.length - 1 ? { stop: true } : {}),
-        }),
-      ),
-    );
+export function* heavyKnockdown(player: PlayerUnit): UnitSequence {
+  player.setInterruption(Interruption.ByNothing);
+  player.face('attacker-direction');
+  player.loseStamina(player.game.rules.player.knockdownStamina);
+  yield player.presentFrame(step(poses.FallingBack, { ground: true, speed: 4.5 }));
+  yield* player.presentFrames(BACK_RISE.map((shift) => step(poses.FallingBack, { shift })));
+  yield* player.presentFrames(
+    SEATED_ARC.map((shift, index) =>
+      step(poses.FallingSeated, {
+        shift,
+        ...(index === SEATED_ARC.length - 1 ? { stop: true } : {}),
+      }),
+    ),
+  );
 
-    if (this.player.isStaminaDepleted()) {
-      this.player.sound(knockdown, SoundPriority.finish, 'the player goes down');
-      yield* this.lieDead();
+  if (player.isStaminaDepleted()) {
+    player.sound(knockdown, SoundPriority.finish, 'the player goes down');
+    yield* lieDead(player);
 
-      return;
-    }
-
-    yield* this.stayDown(this.player.game.rules.player.lieDownMilliseconds, KNOCKDOWN_POSE_MS);
-    yield this.player.refresh();
+    return;
   }
+
+  yield* stayDown(player, player.game.rules.player.lieDownMilliseconds, KNOCKDOWN_POSE_MS);
+  yield player.refresh();
 }

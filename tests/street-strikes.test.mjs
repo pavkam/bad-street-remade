@@ -9,12 +9,12 @@ import { TEN_STREETS } from './adapters/ten-streets.mjs';
 // The player's attacks by street, as the player once held them in a table by street number: streets
 // 1 to 5 bring one pair each and let the player sweep; streets 6 to 10 repeat the pairs without it.
 const PAIRS = [
-  { up: actions.CombinationStrike, forward: actions.ForwardStrike },
-  { up: actions.RepeatedStrike, forward: actions.LiftStrike },
-  { up: actions.RisingStrike, forward: actions.TurningStrike },
-  { up: actions.HeldLinkedStrike, forward: actions.ExtendedStrike },
+  { up: actions.combinationStrike, forward: actions.forwardStrike },
+  { up: actions.repeatedStrike, forward: actions.liftStrike },
+  { up: actions.risingStrike, forward: actions.turningStrike },
+  { up: actions.heldLinkedStrike, forward: actions.extendedStrike },
   // The kick also answers attack with up and forward, which no other pair does.
-  { up: actions.JumpKick, forward: actions.RaisedStrike, upForward: actions.JumpKick },
+  { up: actions.jumpKick, forward: actions.raisedStrike, upForward: actions.jumpKick },
 ];
 
 test('each shipped street names the attacks the player had on it', () => {
@@ -23,7 +23,7 @@ test('each shipped street names the attacks the player had on it', () => {
   for (const [index, street] of TEN_STREETS.entries()) {
     assert.deepEqual(street.attacks, {
       ...PAIRS[index % 5],
-      ...(index < 5 ? { back: actions.Sweep } : {}),
+      ...(index < 5 ? { back: actions.sweep } : {}),
     });
   }
 });
@@ -49,10 +49,10 @@ test('the player strikes the newest eligible unit and the opponent gauge follows
     const target = protectedSecond ? first : second;
     const other = protectedSecond ? second : first;
 
-    assert.equal(game.units.unitOf(player).strike(actions.ForwardStrike.hit), true);
+    assert.equal(game.units.unitOf(player).strike(actions.forwardStrike.hit), true);
     assert.equal(player.target, target);
     assert.equal(game.units.opponent, target);
-    assert.equal(target.blow.by, actions.ForwardStrike.hit);
+    assert.equal(target.blow.by, actions.forwardStrike.hit);
     assert.equal(other.blow.by, undefined);
   }
 });
@@ -71,10 +71,10 @@ test('a unit can choose another enemy as its target without changing the opponen
   assert.equal(attacker.canStrike(target), false);
 
   attacker.canStrike = (other) => other === target;
-  assert.equal(attacker.strike(actions.ForwardStrike.hit), true);
+  assert.equal(attacker.strike(actions.forwardStrike.hit), true);
   assert.equal(first.target, second);
   assert.equal(second.partner, first);
-  assert.equal(second.blow.by, actions.ForwardStrike.hit);
+  assert.equal(second.blow.by, actions.forwardStrike.hit);
   assert.equal(player.blow.by, undefined);
   assert.equal(game.units.opponent, opponent);
 });
