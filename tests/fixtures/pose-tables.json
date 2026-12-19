@@ -1649,40 +1649,6 @@
             "bottomInset": 16,
             "height": 18
           }
-        },
-        "BlastDiagonal": {
-          "image": "karate-hands/diagonal",
-          "artScale": 2,
-          "anchor": 24,
-          "hurt": {
-            "near": 256,
-            "far": 256,
-            "floor": 254,
-            "ceiling": 254
-          },
-          "drawn": {
-            "bearing": 0,
-            "width": 18,
-            "bottomInset": 14,
-            "height": 24
-          }
-        },
-        "BlastHorizontal": {
-          "image": "karate-hands/horizontal",
-          "artScale": 2,
-          "anchor": 24,
-          "hurt": {
-            "near": 256,
-            "far": 256,
-            "floor": 254,
-            "ceiling": 254
-          },
-          "drawn": {
-            "bearing": 0,
-            "width": 24,
-            "bottomInset": 4,
-            "height": 28
-          }
         }
       },
       "reactions": {
@@ -1827,6 +1793,23 @@
             "height": 82
           }
         },
+        "SwingLevel": {
+          "image": "gorilla/swing-level",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 72,
+            "bottomInset": 0,
+            "height": 82
+          }
+        },
         "ArmExtended": {
           "image": "gorilla/arm-extended",
           "artScale": 2,
@@ -1839,7 +1822,7 @@
           },
           "drawn": {
             "bearing": 2,
-            "width": 46,
+            "width": 68,
             "bottomInset": 0,
             "height": 82
           }
@@ -1984,45 +1967,11 @@
         }
       }
     },
-    "gorilla-attack": {
-      "folder": "gorilla-attack",
+    "banana": {
+      "folder": "banana",
       "poses": {
-        "ArmLevel": {
-          "image": "gorilla-attack/arm-level",
-          "artScale": 2,
-          "anchor": 24,
-          "hurt": {
-            "near": 256,
-            "far": 256,
-            "floor": 254,
-            "ceiling": 254
-          },
-          "drawn": {
-            "bearing": 0,
-            "width": 24,
-            "bottomInset": 6,
-            "height": 18
-          }
-        },
-        "ArmRaised": {
-          "image": "gorilla-attack/arm-raised",
-          "artScale": 2,
-          "anchor": 24,
-          "hurt": {
-            "near": 256,
-            "far": 256,
-            "floor": 254,
-            "ceiling": 254
-          },
-          "drawn": {
-            "bearing": 0,
-            "width": 22,
-            "bottomInset": 0,
-            "height": 20
-          }
-        },
         "Banana": {
-          "image": "gorilla-attack/banana",
+          "image": "banana/banana",
           "artScale": 2,
           "anchor": 24,
           "hurt": {
@@ -2473,8 +2422,8 @@
             "height": 62
           }
         },
-        "Block": {
-          "image": "karate-guy/block",
+        "DiagonalBlast": {
+          "image": "karate-guy/diagonal-blast",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -2485,9 +2434,26 @@
           },
           "drawn": {
             "bearing": 0,
-            "width": 48,
+            "width": 66,
             "bottomInset": 0,
             "height": 84
+          }
+        },
+        "HorizontalBlast": {
+          "image": "karate-guy/horizontal-blast",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 8,
+            "width": 64,
+            "bottomInset": 0,
+            "height": 80
           }
         },
         "Strike": {
@@ -2629,46 +2595,6 @@
           }
         }
       }
-    },
-    "karate-hands": {
-      "folder": "karate-hands",
-      "poses": {
-        "Diagonal": {
-          "image": "karate-hands/diagonal",
-          "artScale": 2,
-          "anchor": 24,
-          "hurt": {
-            "near": 256,
-            "far": 256,
-            "floor": 254,
-            "ceiling": 254
-          },
-          "drawn": {
-            "bearing": 0,
-            "width": 18,
-            "bottomInset": 14,
-            "height": 24
-          }
-        },
-        "Horizontal": {
-          "image": "karate-hands/horizontal",
-          "artScale": 2,
-          "anchor": 24,
-          "hurt": {
-            "near": 256,
-            "far": 256,
-            "floor": 254,
-            "ceiling": 254
-          },
-          "drawn": {
-            "bearing": 0,
-            "width": 24,
-            "bottomInset": 4,
-            "height": 28
-          }
-        }
-      },
-      "reactions": {}
     },
     "fatty": {
       "folder": "fatty",

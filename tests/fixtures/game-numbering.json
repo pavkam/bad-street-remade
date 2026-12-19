@@ -7,9 +7,8 @@
     "Gorilla": "gorilla",
     "Bulldog": "bulldog",
     "KarateGuy": "karate-guy",
-    "GorillaAttack": "gorilla-attack",
+    "Banana": "banana",
     "GrannyPurse": "granny-purse",
-    "KarateHands": "karate-hands",
     "Basketball": "basketball",
     "Fatty": "fatty",
     "SpeechBubble": "speech-bubble",
@@ -98,8 +97,8 @@
       },
       "timeoutFrames": 1440
     },
-    "gorilla-attack": {
-      "role": "gorilla-attack",
+    "banana": {
+      "role": "banana",
       "health": 3,
       "entry": {
         "x": 0,
@@ -123,14 +122,6 @@
         "facing": 1
       },
       "timeoutFrames": 1280
-    },
-    "karate-hands": {
-      "role": "karate-hands",
-      "health": 3,
-      "entry": {
-        "x": 0,
-        "facing": 0
-      }
     },
     "fatty": {
       "role": "fatty",
@@ -278,9 +269,9 @@
         "timeoutFrames": 1440
       }
     },
-    "gorilla-attack": {
+    "banana": {
       "size": "prop",
-      "sheet": "gorilla-attack",
+      "sheet": "banana",
       "attributes": {
         "size": "prop",
         "health": 3,
@@ -311,17 +302,6 @@
         "answersHoldWithBubble": false,
         "unanswered": ["lift", "stagger", "knockback"],
         "timeoutFrames": 1280
-      }
-    },
-    "karate-hands": {
-      "size": "prop",
-      "sheet": "karate-hands",
-      "attributes": {
-        "size": "prop",
-        "health": 3,
-        "tooHeavyToLift": false,
-        "answersHoldWithBubble": false,
-        "unanswered": []
       }
     },
     "fatty": {
