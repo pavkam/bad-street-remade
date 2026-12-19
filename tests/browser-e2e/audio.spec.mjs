@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import { afterDeparture, strikeOnThePage } from '../pins/sound-departures/sound-departures.mjs';
 import { openGame } from './page.mjs';
 
+// Let Chromium drive the native Web Audio graph without requiring a working speaker device.
+test.use({ launchOptions: { args: ['--disable-audio-output'] } });
+
 const reference = JSON.parse(readFileSync(new URL('./audio-controls.json', import.meta.url)));
 
 // Observe the actual native nodes. Keep their connections, methods and audio clock running.
