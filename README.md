@@ -27,6 +27,12 @@ Choose **Credits** while the game loads, before Play or after quitting. The orig
 | **Art** · Russel Comte                             | **New illustrations** · Made with OpenAI ImageGen and adapted for the game |
 | **Publisher** · Mindscape                          | **Font** · [Press Start 2P](assets/README.md#screen-text) by CodeMan38     |
 
+## Punch Lab
+
+Run `npm run lab` to open a separate [one-screen test street](examples/punch-lab/README.md). Spawn an opponent, pick an entrance and change your attacks while you play. The rubber chicken is off duty.
+
+For longer streets, browse the [scenery catalogue](assets/graphics/panoramas/README.md) and [join sections in a street definition](docs/authoring-streets.md#the-picture).
+
 ## Check it
 
 Run `npm run verify` before every commit. The browser suite needs Chromium once: `npx playwright install chromium --only-shell`.

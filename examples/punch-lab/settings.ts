@@ -1,0 +1,67 @@
+import { biker } from 'badstr/units/enemies/biker.js';
+import { blackBelt } from 'badstr/units/enemies/black-belt.js';
+import { bruiser } from 'badstr/units/enemies/bruiser.js';
+import { bulldog } from 'badstr/units/enemies/bulldog.js';
+import { dribbler } from 'badstr/units/enemies/dribbler.js';
+import { gorilla } from 'badstr/units/enemies/gorilla.js';
+import { granny } from 'badstr/units/enemies/granny.js';
+import { invisibleShorty } from 'badstr/units/enemies/invisible-shorty.js';
+import { shorty } from 'badstr/units/enemies/shorty.js';
+import { thug } from 'badstr/units/enemies/thug.js';
+import {
+  bodySlam,
+  headbutt,
+  jumpKick,
+  kneeDrive,
+  overheadThrow,
+  type PlayerAction,
+  punchCombo,
+  risingLowBlow,
+  spinKick,
+  swingOpponent,
+  turningKnee,
+  twoHandedPunch,
+} from 'badstr/units/player.js';
+import type { DeclaredUnit } from 'badstr/units/declaration.js';
+
+/** Add a new enemy here. Its own declaration supplies entry sides, companions and poses. */
+export const opponents: Record<string, DeclaredUnit> = {
+  Thug: thug,
+  Granny: granny,
+  Bulldog: bulldog,
+  Gorilla: gorilla,
+  'Black Belt': blackBelt,
+  Shorty: shorty,
+  Bruiser: bruiser,
+  Dribbler: dribbler,
+  Biker: biker,
+  'Invisible Shorty': invisibleShorty,
+};
+
+/** Add a generator here to make it available on any attack direction in the lab. */
+export const moves = {
+  'Punch combo': punchCombo,
+  Headbutt: headbutt,
+  'Spin kick': spinKick,
+  'Jump kick': jumpKick,
+  'Body slam': bodySlam,
+  'Knee drive': kneeDrive,
+  'Overhead throw': overheadThrow,
+  'Rising low blow': risingLowBlow,
+  'Swing opponent': swingOpponent,
+  'Turning knee': turningKnee,
+  'Two-handed punch': twoHandedPunch,
+} satisfies Record<string, PlayerAction>;
+
+/** The initial bindings and street rules for each visit to the lab. */
+export const settings = {
+  timeLimitSeconds: 999,
+  enemyReach: 54,
+  fastMomentum: false,
+  attacks: {
+    up: 'Punch combo',
+    forward: 'Headbutt',
+    back: 'Spin kick',
+    upForward: 'Jump kick',
+  },
+} as const;

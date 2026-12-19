@@ -169,6 +169,7 @@ test('the browser factory validates its controls and startup options before atta
   assert.throws(() => browserGame({ elements: { ...elements, status: null } }), /status/);
   assert.throws(() => browserGame({ elements, streets: [] }), RangeError);
   assert.throws(() => browserGame({ elements, onStart: 1 }), /onStart/);
+  assert.throws(() => browserGame({ elements, play: true }), /play/);
   assert.equal(added.mock.callCount(), 0);
 });
 

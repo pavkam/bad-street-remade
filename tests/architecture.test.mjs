@@ -45,6 +45,7 @@ test('production functions and browser dependencies contain no CPU execution sca
   );
 
   assert.ok(inputs.includes('src/game/game.ts'));
+  assert.ok(inputs.every((source) => !source.includes('punch-lab/')));
   assert.ok(inputs.every((source) => !source.startsWith('src/testing/')));
   assert.ok(inputs.includes('src/rendering/surface.ts'));
   assert.ok(inputs.some((source) => source.endsWith('assets/graphics/panoramas/pizza-shop.png')));

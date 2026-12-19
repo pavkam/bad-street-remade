@@ -128,6 +128,8 @@ const longStreet = panorama('double-rent', pizzaShop, apartments, apartments, to
 
 Set `panorama: longStreet` in the street. Revisit the time limit, encounter marks, checkpoints and gates after changing the length. Their percentages now refer to the entire new picture. Keep the exit sign in sight at every gate and point it toward the next district in [playing order](../src/streets/shipped-streets.ts). The stage transition still happens between streets.
 
+For a single fixed view, pass one screen-sized image directly, as in [Punch Lab](../examples/punch-lab/README.md).
+
 [Adding a panorama](../assets/README.md#add-a-panorama) covers the build steps. [Shared geometry](../src/geometry.ts) scales the panorama to the visible street height before converting its width to columns. At the shipped height of 168 pixels, each column spans eight pixels. An image at twice the width and height covers the same street.
 
 Keep restart points in percent. [Street scenery tests](../tests/street-scenery.test.mjs) compare the ten streets with their [recorded column layouts](../tests/assets/street-layouts/README.md). The camera can scroll one column past the art. `PanoramaRepeatX` in shared geometry preserves the measured repeat period.

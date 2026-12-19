@@ -30,6 +30,8 @@ export function browserGame(
     elements?: { canvas: HTMLCanvasElement; start: HTMLButtonElement; status: HTMLElement };
     /** Observe each new game just before the opening picture. */
     onStart?: (game: Game) => void;
+    /** A custom page can run a single session. By default run the full game and lobby. */
+    play?: (game: Game) => Promise<void>;
   } = {},
 ): BrowserGame {
   validateObject(options, 'options');
@@ -39,6 +41,7 @@ export function browserGame(
     nextStreetIndex,
     families,
     onStart,
+    play,
     elements = {
       canvas: requiredElement('#game', HTMLCanvasElement),
       start: requiredElement('#start', HTMLButtonElement),
@@ -51,6 +54,10 @@ export function browserGame(
 
   if (onStart !== undefined && typeof onStart !== 'function') {
     throw new TypeError('onStart must be a function');
+  }
+
+  if (play !== undefined && typeof play !== 'function') {
+    throw new TypeError('play must be a function');
   }
 
   const { canvas, start: button, status } = elements;
@@ -166,7 +173,7 @@ export function browserGame(
         button.hidden = true;
         status.textContent = '';
         onStart?.(current);
-        await current.run();
+        await (play ? play(current) : current.run());
       } catch (error) {
         if (!signal.aborted) {
           console.error(error);

@@ -10,6 +10,8 @@
   "scripts": {
     "start": "npm run build && node tools/build/serve.mjs",
     "build": "node tools/build/build.mjs",
+    "build:lab": "npm run build && node tools/build/build-lab.mjs",
+    "lab": "npm run build:lab && node tools/build/serve.mjs --lab",
     "check": "tsc -p tsconfig.json --noEmit && tsc -p examples/tsconfig.json",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix --max-warnings 0",
