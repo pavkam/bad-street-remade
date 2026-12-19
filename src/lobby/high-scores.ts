@@ -12,8 +12,8 @@ const UNRANKED_SCORE_MS = 3889;
 const NAME_LENGTH = 3;
 const FIRST_ROW = 24;
 const ROW_HEIGHT = 6.5;
-const NAME_COLUMN = 20;
-const SCORE_COLUMN = 50;
+const NAME_COLUMN = 17.5;
+const SCORE_COLUMN = 43.75;
 const { text: gold, highlight: white, cyan, coral, ink } = SCREEN_COLORS;
 const PODIUM = [gold, white, coral];
 const STARTING_SCORES = {
@@ -31,8 +31,8 @@ const STARTING_SCORES = {
 
 /** The title and column headings above the ten ranked rows. */
 const HEADINGS: readonly ScreenLine[] = [
-  { x: 27.5, top: 5, text: 'HIGH SCORES', align: 'centre', width: 45, height: 7, color: gold },
-  { x: 5, top: 16, text: 'RANK', color: cyan },
+  { x: 23.75, top: 5, text: 'HIGH SCORES', align: 'centre', width: 41.25, height: 7, color: gold },
+  { x: 3.75, top: 16, text: 'RANK', color: cyan },
   { x: NAME_COLUMN, top: 16, text: 'NAME', color: cyan },
   { x: SCORE_COLUMN, top: 16, text: 'SCORE', align: 'right', color: cyan },
 ];
@@ -56,7 +56,7 @@ export function highScores(game: Game): HighScores {
       const color = rank === newRank ? ink : (PODIUM[rank] ?? white);
 
       lines.push(
-        { x: 12.5, top, text: String(rank + 1).padStart(2, '0'), align: 'right', color },
+        { x: 11.25, top, text: String(rank + 1).padStart(2, '0'), align: 'right', color },
         {
           x: NAME_COLUMN,
           top,
@@ -69,7 +69,7 @@ export function highScores(game: Game): HighScores {
 
     if (browsing || newRank >= 0) {
       lines.push({
-        x: 27.5,
+        x: 23.75,
         top: 92,
         align: 'centre',
         color: gold,
@@ -79,13 +79,13 @@ export function highScores(game: Game): HighScores {
 
     game.showCard(lines, (screen) => {
       screen.draw(0, 0, game.assets.scores, { width: 100, height: 100 });
-      screen.fill(cyan, { left: 5, top: 21, width: 45, height: 0.5 });
+      screen.fill(cyan, { left: 3.75, top: 21, width: 40, height: 0.5 });
 
       if (newRank >= 0) {
         screen.fill(cyan, {
-          left: 4,
+          left: 2.75,
           top: FIRST_ROW + newRank * ROW_HEIGHT - 1,
-          width: 47,
+          width: 42,
           height: 6,
         });
       }

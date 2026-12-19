@@ -11,23 +11,23 @@ import { stageComplete, stageStart, timeBonus } from '../dist/game/stage-play.js
 // says: [x, top, align, text].
 const LINES = {
   menu: [
-    [8.75, 58, 'left', '1'],
-    [15, 58, 'left', 'STAGE 1'],
-    [8.75, 68, 'left', '2'],
-    [15, 68, 'left', '1 PLAYER'],
-    [8.75, 78, 'left', '3'],
-    [15, 78, 'left', 'START'],
-    [8.75, 88, 'left', '4'],
-    [15, 88, 'left', 'HIGH SCORES'],
+    [6.25, 65, 'left', '1'],
+    [12.5, 65, 'left', 'STAGE 1'],
+    [6.25, 74, 'left', '2'],
+    [12.5, 74, 'left', '1 PLAYER'],
+    [6.25, 83, 'left', '3'],
+    [12.5, 83, 'left', 'START'],
+    [6.25, 92, 'left', '4'],
+    [12.5, 92, 'left', 'HIGH SCORES'],
   ],
-  stageComplete: [[50, 62, 'centre', 'STAGE COMPLETE']],
-  timeBonus: [[50, 74, 'centre', 'TIME BONUS 10 ×  10']],
-  stageStart: [[50, 66, 'centre', 'STAGE  1']],
+  stageComplete: [[50, 77, 'centre', 'STAGE COMPLETE']],
+  timeBonus: [[50, 87, 'centre', 'TIME BONUS 10 ×  10']],
+  stageStart: [[50, 80, 'centre', 'STAGE  1']],
   highScores: [
-    [27.5, 5, 'centre', 'HIGH SCORES'],
-    [5, 16, 'left', 'RANK'],
-    [20, 16, 'left', 'NAME'],
-    [50, 16, 'right', 'SCORE'],
+    [23.75, 5, 'centre', 'HIGH SCORES'],
+    [3.75, 16, 'left', 'RANK'],
+    [17.5, 16, 'left', 'NAME'],
+    [43.75, 16, 'right', 'SCORE'],
   ],
 };
 
