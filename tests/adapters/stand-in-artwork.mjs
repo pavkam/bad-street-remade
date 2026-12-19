@@ -1,3 +1,4 @@
+import { recordedPicture } from './recorded/names.mjs';
 import { image } from '../../dist/rendering/index.js';
 import { hudPictures } from './artwork.mjs';
 import { layoutPictures, withDuskNames } from './street-layouts.mjs';
@@ -171,7 +172,7 @@ const artwork = {
     [...shippedArtwork.sprites].map(([name, picture]) => [
       name,
       doubled(
-        standIn(`sprite/${name}`, halved(picture), (color) =>
+        standIn(`sprite/${recordedPicture(name)}`, halved(picture), (color) =>
           color % 4 === 0 ? TRANSPARENT : color,
         ),
       ),

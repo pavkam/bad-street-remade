@@ -76,8 +76,8 @@ export interface PoseSheet<Name extends string> {
 }
 
 /**
- * The parts a pose can play in the reactions every fighter shares (mafioso, basket baller, granny,
- * gorilla, bulldog, karate guy, fatty). The shared moves name a part; each sheet declares which of
+ * The parts a pose can play in the reactions every fighter shares (thug, dribbler, granny,
+ * gorilla, bulldog, black belt, bruiser). The shared moves name a part; each sheet declares which of
  * its poses plays it (`poseSheet`'s third argument, listed per sheet in tests/reaction-slots.test.mjs).
  */
 export type ReactionRole =
@@ -85,7 +85,7 @@ export type ReactionRole =
   | 'stance'
   | 'walkSecond'
   | 'walkThird'
-  /** Only the sheets that walk off with four poses (granny, basket baller) draw this one. */
+  /** Only the sheets that walk off with four poses (granny, dribbler) draw this one. */
   | 'walkFourth'
   /** Leaning back from a blow, ready to be knocked further. */
   | 'recoil'
@@ -99,16 +99,16 @@ export type ReactionRole =
   | 'flinch'
   /**
    * The drawing the recovery waits behind, and the one it appears in. The recovery plays the
-   * motorcyclist's own pose numbers on whichever sheet recovers (the speech bubble's included);
+   * biker's own pose numbers on whichever sheet recovers (the speech bubble's included);
    * `UnitDefinition.pose` names the pose each sheet reached.
    */
   | 'recoveryHidden'
   | 'recoveryRide'
-  /** The scalper's coat held open to offer a drop (the invisible scalper's is a blank). */
+  /** Shorty's coat held open to offer a drop (invisible Shorty's is a blank). */
   | 'openCoat'
   /** The drawing of a thing that flies straight (STRAIGHT_THROW). */
   | 'thrownFirst'
-  /** The crouched drawing of the falling recovery (the motorcyclist's own, a bubble's number reaches its own pose). */
+  /** The crouched drawing of the falling recovery (the biker's own, a bubble's number reaches its own pose). */
   | 'recoveryCrouched';
 
 /**
@@ -142,7 +142,7 @@ export interface PoseDraft {
   /**
    * The picture this pose draws when it is not its own file: the name of another pose of the
    * sheet that looks the same (both draw that pose's bitmap), the file of another family's picture
-   * (`karate-guy/diagonal-blast`), or `null` for a frame that draws nothing. Each pose keeps
+   * (`black-belt/diagonal-blast`), or `null` for a frame that draws nothing. Each pose keeps
    * its own geometry.
    */
   readonly picture?: string | null;
@@ -255,7 +255,7 @@ function pictureOf(
     return undefined;
   }
 
-  // A picture of another family, named by its file (`karate-guy/diagonal-blast`).
+  // A picture of another family, named by its file (`black-belt/diagonal-blast`).
   if (picture.includes('/')) {
     return picture;
   }

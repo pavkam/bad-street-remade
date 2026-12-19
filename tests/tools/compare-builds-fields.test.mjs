@@ -13,7 +13,7 @@ function liveUnit() {
 
   emptyStreet(game);
 
-  return bringIn(game, 'scalper').state;
+  return bringIn(game, 'shorty').state;
 }
 
 const CASES = [

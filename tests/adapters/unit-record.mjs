@@ -1,6 +1,7 @@
+import { recordedName, recordedPose } from './recorded/names.mjs';
 import { gorillaState } from '../../dist/units/enemies/gorilla.js';
 import { grannyState } from '../../dist/units/enemies/granny.js';
-import { riderState } from '../../dist/units/enemies/motorcyclist.js';
+import { riderState } from '../../dist/units/enemies/biker.js';
 // A unit's record and everyone in the street as plain data in the game's own terms, for the pins: every
 // field the game holds, with what refers elsewhere named instead of copied (another unit by the name the
 // caller gives it, see `namesOf` in street-units.mjs; a spawn by its name, a pose by its sheet and name).
@@ -14,13 +15,18 @@ const POSE_NAMES = new Map(
     ...Object.entries(unitPoses).map(([kind, sheet]) => [kind, sheet.poses]),
     ...Object.entries(sharedSheets).map(([name, sheet]) => [name, sheet.poses]),
   ].flatMap(([sheet, poses]) =>
-    Object.entries(poses).map(([name, pose]) => [pose, `${sheet}.${name}`]),
+    Object.entries(poses).map(([name, pose]) => [
+      pose,
+      `${recordedName(sheet)}.${recordedPose(sheet, name)}`,
+    ]),
   ),
 );
 
 /** Every pose of the shipped sheets, in sheet order. */
 export const SHIPPED_POSES = [...POSE_NAMES.keys()];
-const SPAWN_NAMES = new Map(Object.entries(unitSpawns).map(([name, spawn]) => [spawn, name]));
+const SPAWN_NAMES = new Map(
+  Object.entries(unitSpawns).map(([name, spawn]) => [spawn, recordedName(name)]),
+);
 
 /** A pose by its sheet and name; one the shipped sheets do not hold, by its picture. */
 export function poseName(pose) {
@@ -53,6 +59,7 @@ export function unitRecord(state, name = unnamed(state)) {
     JSON.stringify(
       {
         ...rest,
+        role: recordedName(state.role),
         spawn: spawnName(name.originOf?.(state)),
         shownPose: poseName(shownPose),
         selectedPose: poseName(selectedPose),

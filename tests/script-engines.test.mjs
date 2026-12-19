@@ -33,7 +33,7 @@ function encounterOf(play, camera) {
 
 test('the encounter runs a wave and awards its checkpoint through the host alone', () => {
   const player = { role: UnitKind.Player };
-  const guard = { role: UnitKind.Mafioso };
+  const guard = { role: UnitKind.Thug };
   const cast = { entries: { right: guard } };
   const events = [];
   let present = true;

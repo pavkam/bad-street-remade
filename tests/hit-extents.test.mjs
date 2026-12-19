@@ -1,3 +1,4 @@
+import { recordedName } from './adapters/recorded/names.mjs';
 import assert from 'node:assert/strict';
 import { SHIPPED_HITS } from './adapters/shipped-hits.mjs';
 import { createHash } from 'node:crypto';
@@ -26,7 +27,7 @@ function outcomes(bodies) {
           const target = { pose: body, groundRow: targetGround };
 
           results.push([
-            name,
+            recordedName(name),
             attackerGround,
             targetGround,
             reachesInHeight(attacker, target, reach),
@@ -41,7 +42,7 @@ function outcomes(bodies) {
 
 test('vertical hit reach near the top and bottom of the picture, as it is today', () => {
   const player = unitPoses[UnitKind.Player].poses;
-  const bodies = [player.Ready, player.StrikeRecoil, unitPoses[UnitKind.Mafioso].poses.WalkWide];
+  const bodies = [player.Ready, player.StrikeRecoil, unitPoses[UnitKind.Thug].poses.WalkWide];
   const results = outcomes(bodies);
   const hash = createHash('sha256').update(JSON.stringify(results)).digest('hex');
 

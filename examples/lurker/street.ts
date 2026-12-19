@@ -2,14 +2,14 @@
 // restart points, a ninety-second limit, and the Lurker (lurker.ts) as its cast. Where it stands in
 // the order is the caller's: a test puts it eleventh, the page first.
 import { combinationStrike, forwardStrike, sweep } from 'badstr/units/player.js';
-import { mafioso } from 'badstr/units/enemies/mafioso.js';
+import { thug } from 'badstr/units/enemies/thug.js';
 import { lurker } from './lurker.js';
 import { fromRight, rushFromRight, street } from 'badstr/streets/engine/index.js';
 import brickRowhouses from '../../assets/graphics/panoramas/street-2.png';
 
 /** A street with two entrances, a guard fight and a shared escort. */
 export const lurkerStreet = street({
-  units: [lurker, mafioso],
+  units: [lurker, thug],
   timeLimitSeconds: 90,
   enemyReach: 60,
   attacks: { up: combinationStrike, forward: forwardStrike, back: sweep },
@@ -26,7 +26,7 @@ export const lurkerStreet = street({
         yield* scene.spawn(lurker, 'Lone lurker', fromRight);
         yield* scene.arriveAt('first');
         yield* scene.spawn(lurker, 'First lurker', fromRight);
-        yield* scene.spawn(mafioso, 'Escort', rushFromRight);
+        yield* scene.spawn(thug, 'Escort', rushFromRight);
         yield* scene.arriveAt('second');
         yield* scene.spawn(lurker, 'Second pair lurker', fromRight);
         yield* scene.arriveAt('restart-fight');
@@ -42,7 +42,7 @@ export const lurkerStreet = street({
       timePenaltySeconds: 30,
       *play(scene) {
         yield* scene.spawn(lurker, 'Late lurker', fromRight);
-        yield* scene.spawn(mafioso, 'Late mafioso', rushFromRight);
+        yield* scene.spawn(thug, 'Late thug', rushFromRight);
         yield* scene.arriveAt('last');
         yield* scene.spawn(lurker, 'Last lurker', fromRight);
       },

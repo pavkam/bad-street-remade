@@ -1,3 +1,4 @@
+import { recordedName, recordedRequest } from '../adapters/recorded/names.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { soundsOf } from '../adapters/audio-cue.mjs';
@@ -278,15 +279,15 @@ const CUES_IN_CLASS = {
     grannyTurn: { turnCue: 'granny-turn' },
     grannyProjectileAttack: { throwCue: 'granny-projectile' },
   },
-  mafioso: {
-    mafiosoFirstStrike: { strikeCue: 'mafioso-outer-strike' },
-    mafiosoSecondStrike: { strikeCue: 'mafioso-middle-strike' },
-    mafiosoThirdStrike: { strikeCue: 'mafioso-middle-strike' },
-    mafiosoFourthStrike: { strikeCue: 'mafioso-outer-strike' },
+  thug: {
+    thugFirstStrike: { strikeCue: 'thug-outer-strike' },
+    thugSecondStrike: { strikeCue: 'thug-middle-strike' },
+    thugThirdStrike: { strikeCue: 'thug-middle-strike' },
+    thugFourthStrike: { strikeCue: 'thug-outer-strike' },
   },
-  motorcyclist: {
-    motorcyclistImpact: { impactCue: 'knockback' },
-    finishMotorcyclistImpact: { finishCue: 'fuse-impact' },
+  biker: {
+    bikerImpact: { impactCue: 'knockback' },
+    finishBikerImpact: { finishCue: 'fuse-impact' },
   },
   player: {
     sweep: { hitCue: 'knockback' },
@@ -324,7 +325,9 @@ export async function requestsAndPriorities() {
   // The moves the game no longer has come first, as their family's did in the original's order.
   const removed = await removedMoves();
 
-  for (const family of Object.keys(CUES_IN_CLASS).sort()) {
+  for (const family of Object.keys(CUES_IN_CLASS).sort((a, b) =>
+    recordedName(a).localeCompare(recordedName(b)),
+  )) {
     for (const [action, cues] of [
       ...(removed[family] ?? []),
       ...Object.entries(CUES_IN_CLASS[family]),
@@ -335,7 +338,7 @@ export async function requestsAndPriorities() {
 
       for (const selector of new Set(selectors)) {
         // The purse and the invisible projectile ask for silence.
-        usesOf(selector)?.push(`${family}.${action}`);
+        usesOf(selector)?.push(recordedRequest(family, action));
       }
     }
   }

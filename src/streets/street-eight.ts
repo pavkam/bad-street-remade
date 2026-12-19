@@ -1,9 +1,9 @@
 import { risingStrike, turningStrike } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
-import { karateGuy } from '../units/enemies/karate-guy.js';
-import { mafioso } from '../units/enemies/mafioso.js';
-import { scalper } from '../units/enemies/scalper.js';
+import { blackBelt } from '../units/enemies/black-belt.js';
+import { thug } from '../units/enemies/thug.js';
+import { shorty } from '../units/enemies/shorty.js';
 import {
   fromLeft,
   fromRight,
@@ -15,7 +15,7 @@ import {
 import streetPicture from '../../assets/graphics/panoramas/street-8.png';
 
 export const eighthStreet = street({
-  units: [karateGuy, mafioso, bulldog, granny, scalper],
+  units: [blackBelt, thug, bulldog, granny, shorty],
   timeLimitSeconds: 140,
   enemyReach: 64,
   fastMomentum: true,
@@ -23,32 +23,32 @@ export const eighthStreet = street({
   panorama: streetPicture,
   marks: [
     { id: 'bulldog-ambush', percent: 31.61 },
-    { id: 'granny-and-repeated-mafiosi', percent: 37.36 },
-    { id: 'karate-fight', percent: 45.98 },
-    { id: 'repeated-mafioso', percent: 68.97 },
-    { id: 'karate-pair-fight', percent: 80.46 },
-    { id: 'karate-trio', percent: 94.83 },
+    { id: 'granny-and-repeated-thugs', percent: 37.36 },
+    { id: 'black-belt-fight', percent: 45.98 },
+    { id: 'repeated-thug', percent: 68.97 },
+    { id: 'black-belt-pair-fight', percent: 80.46 },
+    { id: 'black-belt-trio', percent: 94.83 },
   ],
   checkpoints: [
     {
       *play(scene) {
-        yield* scene.spawn(karateGuy, 'Opening karate guy');
-        yield* scene.spawn(mafioso, 'Margin mafioso', marginFromRight);
+        yield* scene.spawn(blackBelt, 'Opening black belt');
+        yield* scene.spawn(thug, 'Margin thug', marginFromRight);
         yield scene.waitPast('bulldog-ambush');
-        scene.triggerEnemyTimeouts(mafioso, fromRight);
+        scene.triggerEnemyTimeouts(thug, fromRight);
         yield* scene.spawn(bulldog, 'Bulldog ambush');
-        yield* scene.arriveAt('granny-and-repeated-mafiosi');
+        yield* scene.arriveAt('granny-and-repeated-thugs');
         yield* scene.spawn(granny, 'Granny', fromLeft);
         do {
-          yield* scene.spawn(mafioso, 'Repeated mafioso wave', repeatedFromRight);
-        } while (yield scene.repeatThrough('karate-fight'));
+          yield* scene.spawn(thug, 'Repeated thug wave', repeatedFromRight);
+        } while (yield scene.repeatThrough('black-belt-fight'));
 
-        yield* scene.focus('Checkpoint karate guy', function* (focus) {
-          yield* focus.spawn(karateGuy, 'Checkpoint karate guy', patrolling);
-          // Grannies keep arriving for as long as the karate guy is alive.
+        yield* scene.focus('Checkpoint black belt', function* (focus) {
+          yield* focus.spawn(blackBelt, 'Checkpoint black belt', patrolling);
+          // Grannies keep arriving for as long as the black belt is alive.
           do {
             yield* focus.spawn(granny, 'Granny reinforcement', fromRight);
-          } while (yield focus.repeatWhileEnemiesRemain(karateGuy, 'Karate guy reinforcements'));
+          } while (yield focus.repeatWhileEnemiesRemain(blackBelt, 'Black Belt reinforcements'));
 
           focus.triggerEnemyTimeouts();
         });
@@ -59,20 +59,20 @@ export const eighthStreet = street({
       timePenaltySeconds: 30,
       *play(scene) {
         do {
-          yield* scene.spawn(karateGuy, 'Karate guy wave');
-        } while (yield scene.repeatThrough('repeated-mafioso'));
+          yield* scene.spawn(blackBelt, 'Black Belt wave');
+        } while (yield scene.repeatThrough('repeated-thug'));
 
         scene.triggerEnemyTimeouts();
-        yield* scene.spawn(mafioso, 'Repeated mafioso', repeatedFromRight);
+        yield* scene.spawn(thug, 'Repeated thug', repeatedFromRight);
         do {
-          yield* scene.spawn(karateGuy, 'Second karate guy wave');
-        } while (yield scene.repeatThrough('karate-pair-fight'));
+          yield* scene.spawn(blackBelt, 'Second black belt wave');
+        } while (yield scene.repeatThrough('black-belt-pair-fight'));
 
         scene.triggerEnemyTimeouts();
-        yield* scene.focus('Patrolling karate guard', function* (focus) {
-          yield* focus.spawn(karateGuy, 'Patrolling karate guard', patrolling);
-          yield* focus.spawn(karateGuy, 'Second karate guard');
-          yield focus.waitForEnemies(karateGuy, 'Clear the karate guys');
+        yield* scene.focus('Patrolling Black Belt guard', function* (focus) {
+          yield* focus.spawn(blackBelt, 'Patrolling Black Belt guard', patrolling);
+          yield* focus.spawn(blackBelt, 'Second Black Belt guard');
+          yield focus.waitForEnemies(blackBelt, 'Clear the black belts');
         });
       },
     },
@@ -80,15 +80,15 @@ export const eighthStreet = street({
       at: 57.47,
       timePenaltySeconds: 40,
       *play(scene) {
-        yield* scene.spawn(scalper, 'Final scalper');
+        yield* scene.spawn(shorty, 'Final shorty');
         do {
-          yield* scene.spawn(mafioso, 'Repeated mafioso wave', repeatedFromRight);
-        } while (yield scene.repeatThrough('karate-trio'));
+          yield* scene.spawn(thug, 'Repeated thug wave', repeatedFromRight);
+        } while (yield scene.repeatThrough('black-belt-trio'));
 
         scene.triggerEnemyTimeouts();
-        yield* scene.spawn(karateGuy, 'First patrolling karate guy', patrolling);
-        yield* scene.spawn(karateGuy, 'Second patrolling karate guy', patrolling);
-        yield* scene.spawn(karateGuy, 'Third patrolling karate guy', patrolling);
+        yield* scene.spawn(blackBelt, 'First patrolling black belt', patrolling);
+        yield* scene.spawn(blackBelt, 'Second patrolling black belt', patrolling);
+        yield* scene.spawn(blackBelt, 'Third patrolling black belt', patrolling);
       },
     },
   ],

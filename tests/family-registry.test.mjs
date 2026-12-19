@@ -12,9 +12,9 @@ import { UnitSize } from '../dist/units/unit-size.js';
 
 const spawn = (kind) => ({ role: kind, health: 1, entry: ENTER_FROM_RIGHT });
 const kindEntry = {
-  unit: unitKinds[UnitKind.Mafioso].unit,
+  unit: unitKinds[UnitKind.Thug].unit,
   size: UnitSize.Ordinary,
-  sheet: UnitKind.Mafioso,
+  sheet: UnitKind.Thug,
 };
 
 test('the shipped families pass the registry check', () => {
@@ -23,7 +23,7 @@ test('the shipped families pass the registry check', () => {
 
 test('a family whose fighters answer with the shared reactions needs their poses in its sheet', () => {
   const kind = 'extra';
-  // The mafioso's actor, on a sheet that declares no stance or walk poses.
+  // The thug's actor, on a sheet that declares no stance or walk poses.
   const bare = {
     kinds: { [kind]: { ...kindEntry, sheet: UnitKind.Banana } },
     spawns: { extra: spawn(kind) },

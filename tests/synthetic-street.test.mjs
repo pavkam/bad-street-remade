@@ -7,7 +7,7 @@ import { street } from '../dist/streets/engine/index.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { game as createGame } from '../dist/game/game.js';
 import { granny } from '../dist/units/enemies/granny.js';
-import { mafioso } from '../dist/units/enemies/mafioso.js';
+import { thug } from '../dist/units/enemies/thug.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { UnitKind } from './adapters/recorded/kinds.mjs';
 import { statesOf } from './adapters/street-units.mjs';
@@ -15,11 +15,11 @@ import { statesOf } from './adapters/street-units.mjs';
 // A street authored as one value. It borrows the sixth street's panorama and cast, follows the
 // tenth street and hands on to the sixth.
 function* playSyntheticStreet(scene) {
-  yield* scene.spawn(mafioso, 'Margin mafioso', {
+  yield* scene.spawn(thug, 'Margin thug', {
     from: 'right',
     behavior: SpawnBehavior.MarginApproach,
   });
-  yield* scene.spawn(mafioso, 'Rushing mafioso', {
+  yield* scene.spawn(thug, 'Rushing thug', {
     from: 'left',
     behavior: SpawnBehavior.FastApproach,
   });
@@ -84,11 +84,11 @@ for (const [checkpoint, advance] of [
           frame++;
           enemies = Math.max(
             enemies,
-            statesOf(game).filter((state) => state.role === UnitKind.Mafioso).length,
+            statesOf(game).filter((state) => state.role === UnitKind.Thug).length,
           );
 
           if (frame === 60) {
-            assert.ok(enemies === 2, 'both scripted mafiosi entered the street');
+            assert.ok(enemies === 2, 'both scripted thugs entered the street');
 
             if (advance) {
               Object.assign(session.active, { stage: 'clearing', clearMillisecondsLeft: 0 });

@@ -7,7 +7,7 @@ import { OVERHEAD_HEIGHT, PLACES, standingRow, UnitWidth } from '../geometry.js'
  *
  * - an ordinary walker takes one place;
  * - a tall one takes one place and also fills the top row above it;
- * - a size that takes both places (the motorcyclist) takes the whole top row too, so nothing else fits beside it;
+ * - a size that takes both places (the biker) takes the whole top row too, so nothing else fits beside it;
  * - a speech bubble takes no place but needs the top row of both, so it fits only beside ordinary
  *   walkers, and gives way to anything that needs the top row;
  * - a transformed unit's wide picture takes no place either and needs the top row of both, but

@@ -6,7 +6,7 @@
 
 Each stretch ends when its [encounter finishes](encounters.md). Sometimes that's the moment a guard leaves. Sometimes the camera starts moving again and another enemy must enter before the checkpoint counts. The saved position is a chosen restart point, so you may see part of the street again.
 
-On [Street Four](index.md#street-four), the karate guard releases the camera. The encounter still has to bring in the [scalper](../units/enemies.md#ticket-scalper). If the entrance has to wait, losing a life in that gap sends you back to the previous restart point.
+On [Street Four](index.md#street-four), the Black Belt guard releases the camera. The encounter still has to bring in [Shorty](../units/enemies.md#shorty). If the entrance has to wait, losing a life in that gap sends you back to the previous restart point.
 
 ## Restarting
 

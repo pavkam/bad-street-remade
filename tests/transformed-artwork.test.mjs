@@ -18,8 +18,8 @@ const ARTWORKS_AFTER_EACH_UPDATE = [
 /** A standing as its size and, when it has one, its place. */
 const artworkOf = ({ size, place }) => (place === undefined ? size : `${size} ${String(place)}`);
 
-function mafioso() {
-  const { unit: actor, player } = actorFixture('mafioso-from-right');
+function thug() {
+  const { unit: actor, player } = actorFixture('thug-from-right');
   const attacker = player.state;
 
   return { actor, attacker, artwork: () => artworkOf(actor.state.standing) };
@@ -45,7 +45,7 @@ function run(reaction, updates, artwork) {
 }
 
 test('a transformation narrows, goes into the fight cloud, and is restored to the artwork before it', () => {
-  const { actor, attacker, artwork } = mafioso();
+  const { actor, attacker, artwork } = thug();
   const began = artwork();
 
   assert.deepEqual(run(transformedHitReaction(actor), 14, artwork), ARTWORKS_AFTER_EACH_UPDATE);
@@ -54,7 +54,7 @@ test('a transformation narrows, goes into the fight cloud, and is restored to th
 });
 
 test('leaving while transformed restores the same artwork', () => {
-  const { actor, attacker, artwork } = mafioso();
+  const { actor, attacker, artwork } = thug();
   const began = artwork();
 
   run(transformedHitReaction(actor), 6, artwork);
@@ -71,7 +71,7 @@ test('leaving while transformed restores the same artwork', () => {
 });
 
 test('a second transformation during the first restores the artwork the first left it with', () => {
-  const { actor, attacker, artwork } = mafioso();
+  const { actor, attacker, artwork } = thug();
 
   run(transformedHitReaction(actor), 14, artwork);
   const second = run(transformedHitReaction(actor), 14, artwork);

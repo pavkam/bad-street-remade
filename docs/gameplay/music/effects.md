@@ -13,7 +13,7 @@ Read this table from the weakest requests to the strongest. Effects on the same 
 | Punch, forward strike or knockback | A short punch, a successful headbutt, a sweep, a shove or the strain of lifting a heavy opponent                 |
 | Footfall or turn                   | A jump landing, a gorilla landing or Granny turning                                                              |
 | Knee drive                         | Repeated blows while holding a fighter                                                                           |
-| Knife swing or thrust              | The changing cuts of the [mafioso](../units/enemies.md#mafioso)                                                  |
+| Knife swing or thrust              | The changing cuts of the [thug](../units/enemies.md#thug)                                                        |
 | Jump                               | Taking off for a [jump or jumping kick](../units/player.md)                                                      |
 | Award or purse                     | Catching a heart, earning a life or Granny launching her purse                                                   |
 | Bark                               | The bulldog stopping to bark                                                                                     |

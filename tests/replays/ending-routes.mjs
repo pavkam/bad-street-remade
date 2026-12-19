@@ -240,8 +240,8 @@ const routes = [
       afterFrame: 180,
       worldColumn: 174,
       actors: [
-        ['karate-guy', 2],
-        ['karate-guy', 0],
+        ['black-belt', 2],
+        ['black-belt', 0],
       ],
     },
     keys: {
@@ -272,7 +272,7 @@ const routes = [
       worldColumn: 210,
       actors: [
         ['bulldog', 2],
-        ['scalper', 10],
+        ['shorty', 10],
         ['speech-bubble', 3],
       ],
     },

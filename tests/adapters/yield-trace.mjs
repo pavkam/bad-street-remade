@@ -1,3 +1,4 @@
+import { recordedName } from './recorded/names.mjs';
 // Runs one behavior generator of a unit by hand and records everything that makes its timing and
 // effects, in the game's own terms: each yielded signal with the unit's state after it, and every call
 // the generator makes to the unit's own methods (name, arguments, result), in order. Sub-generators are
@@ -55,7 +56,7 @@ function plain(game) {
     }
 
     if (value === null || typeof value !== 'object') {
-      return value;
+      return recordedName(value);
     }
 
     if (value === game) {
@@ -348,7 +349,7 @@ export function traceBehavior({
       state.facing,
       state.direction,
       JSON.stringify(actor.control.lastSelection?.identity, terms()) ?? 'undefined',
-      state.role,
+      recordedName(state.role),
       player.health,
       draws,
       log.splice(0),

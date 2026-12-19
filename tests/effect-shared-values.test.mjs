@@ -1,15 +1,15 @@
 // What two actors of one kind read from one another (each value is held once). The
-// motorcyclist rides in from where he last was and against the facing he last saved, and a thrown
+// biker rides in from where he last was and against the facing he last saved, and a thrown
 // piece keeps its vertical phase; neither can be alive beside another of its kind, so no second
 // actor changes what the first reads.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
-test('no second motorcyclist can be alive beside one: he takes both places', () => {
-  const { game } = actorFixture('motorcyclist');
+test('no second biker can be alive beside one: he takes both places', () => {
+  const { game } = actorFixture('biker');
 
-  assert.equal(game.playfield.spawn(game.cast.spawns['motorcyclist']), 'retry');
+  assert.equal(game.playfield.spawn(game.cast.spawns['biker']), 'retry');
 });
 
 test('no second thrown piece can be alive beside one: the room for a piece holds one', () => {

@@ -1,7 +1,7 @@
 import { glideTo, hold, play, track } from '../audio/index.js';
 
-/** The mafioso's outer strike. */
-export const mafiosoOuterStrike = track([
+/** The thug's outer strike. */
+export const thugOuterStrike = track([
   () => [],
   function* () {
     const vibrato = { depth: 255, periodMs: 111, begins: 'rising', pull: 52 } as const;

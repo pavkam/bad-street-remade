@@ -385,13 +385,13 @@ Restore with `git show <parent of the commit adding this entry>:src/game/entitie
 
 ## The shared pass counter (`Actor.repeat`, now `carriedCountLeft`, #670, #930 item 15)
 
-Removed from the ordinary stretches, kept where it is carried. A stretch that starts fresh, that nothing continues and that nothing sets aside and takes up again counts with its own `PassCount` (`this.countedPasses(passes)`, at least two passes, fewer throws): the bomb's fuse, the bulldog's barks, the fatty's bumps, the basketball player's throw (`throwUpdates`), the dead actor's rests (`timedRemoval`), the lift's `slamDown`, and the player's death hold and knockdowns (`deathHold`, `lieDown`).
+Removed from the ordinary stretches, kept where it is carried. A stretch that starts fresh, that nothing continues and that nothing sets aside and takes up again counts with its own `PassCount` (`this.countedPasses(passes)`, at least two passes, fewer throws): the bomb's fuse, the bulldog's barks, the bruiser's bumps, the basketball player's throw (`throwUpdates`), the dead actor's rests (`timedRemoval`), the lift's `slamDown`, and the player's death hold and knockdowns (`deathHold`, `lieDown`).
 
-Writer trace, our code (`rg carriedCountLeft src`): the one count per actor is written by the first call of a stretch (null becomes passes minus 2) and by `begin()`, which clears it on every new selection; a reaction that replaces the action does not clear it. Each converted stretch is the only place its action calls it between two `begin()`s, and none is reached with the count live: the trace over all 88 recordings (23,016 starts, `trace-all`) saw every start of these stretches with the count empty, and no one of them left half way and taken up again. The reading agrees per start path: the fatty's bumps run at `ByHitsOnly`, the basketball player's throw ends in `refresh()` and its `ThrowRelease` signal starts a new selection (the count is dropped either way, nothing resumes it), the lift's slam, the dead actor and the player's death and knockdowns lock (`ByNothing`), so no signal sets them aside; the bomb and the bulldog's barks can be replaced but nothing resumes them (the only resuming actions are the mafioso's `briefInterruption`, the bulldog's and the effect actors' own recoveries, none of which sets these stretches aside). The original (tag `dos-verification-v1`) has one counter byte for every actor; the count loops of these routines test it after their second pass, which `PassCount` keeps.
+Writer trace, our code (`rg carriedCountLeft src`): the one count per actor is written by the first call of a stretch (null becomes passes minus 2) and by `begin()`, which clears it on every new selection; a reaction that replaces the action does not clear it. Each converted stretch is the only place its action calls it between two `begin()`s, and none is reached with the count live: the trace over all 88 recordings (23,016 starts, `trace-all`) saw every start of these stretches with the count empty, and no one of them left half way and taken up again. The reading agrees per start path: the bruiser's bumps run at `ByHitsOnly`, the basketball player's throw ends in `refresh()` and its `ThrowRelease` signal starts a new selection (the count is dropped either way, nothing resumes it), the lift's slam, the dead actor and the player's death and knockdowns lock (`ByNothing`), so no signal sets them aside; the bomb and the bulldog's barks can be replaced but nothing resumes them (the only resuming actions are the thug's `briefInterruption`, the bulldog's and the effect actors' own recoveries, none of which sets these stretches aside). The original (tag `dos-verification-v1`) has one counter byte for every actor; the count loops of these routines test it after their second pass, which `PassCount` keeps.
 
-Kept, under the name that says it is carried: the granny (patrol laps used up by the shakes, hovers and turns inside its reward check), the gorilla (the throws' count left to the retreat walks), the scalper (the player encounter, started by a reaction, finishes the patrol's walks), the flying heart and the held combination's reaction (set aside by a reaction and replaced), and the lift's `|| isStaminaDepleted()` loop. An instrumented run of the random comparison (7,690 scenarios) found those counts started at one call site and continued at another.
+Kept, under the name that says it is carried: the granny (patrol laps used up by the shakes, hovers and turns inside its reward check), the gorilla (the throws' count left to the retreat walks), Shorty (the player encounter, started by a reaction, finishes the patrol's walks), the flying heart and the held combination's reaction (set aside by a reaction and replaced), and the lift's `|| isStaminaDepleted()` loop. An instrumented run of the random comparison (7,690 scenarios) found those counts started at one call site and continued at another.
 
-Kept for another reason, the mafioso's five counted stretches (the fourth-strike loops of the margin, slow and repeated attacks and the retreat walks of the fast and slow attacks) and its patrol laps: the player's jump inside a retreat. Every mafioso strike ends at `ByAnything`, so the player's `Jump` signal selects `briefInterruption` (`ByNothing`, the stretch set aside); that selection's `begin()` clears the count, and `briefInterruption` ends with `resume()`, so the resumed retreat counts from its start again: more passes than it had left (measured: pass 2, 3 and 4 of a three-pass stretch with the count empty in between, five times in the pins). A count local to the stretch carries on where it was, which turns two pins red when only the fast attack's retreat is converted: `actor lifecycle: street 4 entry 0 seed 5` (updates 280 to 319) and the digest of `two-player alternation and held attacks` in `tests/unit-play.test.mjs`. No recorded tape jumps at a mafioso inside these stretches, so the trace over the tapes found none taken up again; the pins play it and no tape does. This is the reason the counter exists; the other four stretches have the same exposure by reading and stay with it although no pin shows it.
+Kept for another reason, the thug's five counted stretches (the fourth-strike loops of the margin, slow and repeated attacks and the retreat walks of the fast and slow attacks) and its patrol laps: the player's jump inside a retreat. Every thug strike ends at `ByAnything`, so the player's `Jump` signal selects `briefInterruption` (`ByNothing`, the stretch set aside); that selection's `begin()` clears the count, and `briefInterruption` ends with `resume()`, so the resumed retreat counts from its start again: more passes than it had left (measured: pass 2, 3 and 4 of a three-pass stretch with the count empty in between, five times in the pins). A count local to the stretch carries on where it was, which turns two pins red when only the fast attack's retreat is converted: `actor lifecycle: street 4 entry 0 seed 5` (updates 280 to 319) and the digest of `two-player alternation and held attacks` in `tests/unit-play.test.mjs`. No recorded tape jumps at a thug inside these stretches, so the trace over the tapes found none taken up again; the pins play it and no tape does. This is the reason the counter exists; the other four stretches have the same exposure by reading and stay with it although no pin shows it.
 
 Restore the old form with `git show <parent of the commit adding each converted stretch>:<file>` (the commits are named "... count their own passes").
 
@@ -403,13 +403,13 @@ Removed: `SOUND_NO_RESTART_FLAG = 128` and the `selection % 128` it needed. Writ
 
 Removed: `ThrownObjectActor` (one class under the bomb, the heart, the purse and the invisible projectile) and with it `deathResponse` (health at or below zero starts `bombFuse`), the start modes a kind can never receive and the default `signalResponse` and `timeoutResponse` of the four. Each kind keeps what it can reach: `BombActor` (fuse, and the bounce when the player's grab hits it), `FlyingHeartActor` (the pickup), `GrannyPurseActor` and `InvisibleProjectileActor` (`flyUntilHit`, `ProjectileActor`). The spawn mode is no longer passed on: a bomb starts fusing, a heart starts hovering, a purse flies, so there is no switch on a mode any more. (The engine still asks every actor once for its start with \`Default\`, to keep as the resume selection, \`Actor.initializeBehavior\`; only \`resume()\` reads it, and no script of these four calls \`resume()\`, so the answer is never used.)
 
-Our code, writer trace (`rg` over `src`): the four are launched only by the scalper's drop (`scalper/moves.ts`: `Bomb` with `SpawnBehavior.Bomb`, `FlyingHeart` with `Collectable`) and the granny's throw (`granny/moves.ts`: purse, `Default`); no street, cast or reward names `InvisibleProjectile`. Health of a prop is written only by the spawn (3, `props/spawn.ts`); `loseStamina` is called by the player, `combat/`, the mafioso and the bulldog, never by a prop or by a hit on one (`bonusBounce` does not call it), so `deathResponse` never runs. `broadcast` skips every `ArtworkVariant.Prop` actor, so no prop receives a signal (the bomb only sends `Blast`); the presets carry no `timeoutSeconds` and the stage timer skips props (`streets/encounter.ts`), so no prop times out. Only the bomb can be struck: it is interruptible while it fuses and accepts `Impact.Knockback` (the player's forward-throw grab); the heart, the purse and the projectile lock their action when they start and a locked actor is never a target.
+Our code, writer trace (`rg` over `src`): the four are launched only by Shorty's drop (`shorty/moves.ts`: `Bomb` with `SpawnBehavior.Bomb`, `FlyingHeart` with `Collectable`) and the granny's throw (`granny/moves.ts`: purse, `Default`); no street, cast or reward names `InvisibleProjectile`. Health of a prop is written only by the spawn (3, `props/spawn.ts`); `loseStamina` is called by the player, `combat/`, the thug and the bulldog, never by a prop or by a hit on one (`bonusBounce` does not call it), so `deathResponse` never runs. `broadcast` skips every `ArtworkVariant.Prop` actor, so no prop receives a signal (the bomb only sends `Blast`); the presets carry no `timeoutSeconds` and the stage timer skips props (`streets/encounter.ts`), so no prop times out. Only the bomb can be struck: it is interruptible while it fuses and accepts `Impact.Knockback` (the player's forward-throw grab); the heart, the purse and the projectile lock their action when they start and a locked actor is never a target.
 
 Original (tag `dos-verification-v1`), writer trace of the entity health byte `75FD` (decompiled instructions, `decompiled/program.json`): the reset fill at `0000:0561` (before any entity exists), the descriptor initialisation at `2846` (roles 9, 16, 17 and 19 start at 3), the player-only drain at `096F` and refill at `50D1` (`BX` is the player slot `7577`) and the script opcode 66 `subtract_health` at `4EB0` for the entity being updated. The four roles share one action set (9 in `ENTITY_DESCRIPTORS`). Walking every root of set 9 in the tag's decoded script list (`ACTION_INSTRUCTIONS`, 1,398 instructions; fall-through, jumps, branches, counted and random branches, single-return calls, both callback replacement scripts; all columns of the set's command table taken as roots) reaches 120 instructions and no `subtractHealth`; the 19 in the game are reachable only from sets 0, 1, 2, 5, 6, 7, 8, 12 and 14. No original callback or table entry lowers the health of one of these entities.
 
 Known limit: the old command banks could be read past their end into the neighbouring bank (tag `docs/actors.md`: not a supported behaviour); set 8, the neighbour below set 9, does reach `subtractHealth`. Our code never models that read (an `Impact` with no entry in an actor's table is refused before it is selected), so this removal changes nothing about it, and it was not executed on the original.
 
-Pins: nothing is copied. `tests/props-play.test.mjs` plays the four objects as the game does, update by update (positions, picture, mode, the player's position and health, score, sound): the scalper's bomb blasting with the player near and far and facing either way, the player's forward throw grabbing it at three moments of the fuse and bouncing it away for 500 points until it leaves the screen, the scalper's heart picked up and left alone, the granny's purse hitting and missing. It was recorded on the shared class (948b6ea, named in `tests/fixtures/props-play.json`) in its own commit before the split, and the split passes it unchanged. The original's own `bomb` tape (Level 7, checkpoint 1) shows the bomb's drop and blast; no tape shows the grab, the heart or the purse. The recorded scenarios that can happen run on the real classes against the unchanged values: the purse's and the invisible projectile's flights (`effect GrannyPurse/InvisibleProjectile` in the lifecycle fixture), the heart's pickup scripts (the four `collectable` yield sequences, whose recorded selection label `spawn:default` is read from the heart's single start through `recordedIdentity` in `tests/adapters/yield-trace.mjs`) and every fight with a scalper (bomb and heart as the game launches them). Six lifecycle scenarios, `effect Bomb` and `effect FlyingHeart` for seeds 3, 8 and 21, were recorded with a start the game cannot give (the default flight, for a bomb and a heart); they stay in `tests/fixtures/actor-lifecycle.json` untouched and `tests/unit-lifecycle.test.mjs` names them in `NOT_PLAYED` with the reason, and fails if the list names a scenario that is not in the fixture. The props family digest and the audio-cue catalog read the three new moves modules as the one recorded table through `thrownObjectMoves` in `tests/adapters/legacy-names.mjs`.
+Pins: nothing is copied. `tests/props-play.test.mjs` plays the four objects as the game does, update by update (positions, picture, mode, the player's position and health, score, sound): Shorty's bomb blasting with the player near and far and facing either way, the player's forward throw grabbing it at three moments of the fuse and bouncing it away for 500 points until it leaves the screen, Shorty's heart picked up and left alone, the granny's purse hitting and missing. It was recorded on the shared class (948b6ea, named in `tests/fixtures/props-play.json`) in its own commit before the split, and the split passes it unchanged. The original's own `bomb` tape (Level 7, checkpoint 1) shows the bomb's drop and blast; no tape shows the grab, the heart or the purse. The recorded scenarios that can happen run on the real classes against the unchanged values: the purse's and the invisible projectile's flights (`effect GrannyPurse/InvisibleProjectile` in the lifecycle fixture), the heart's pickup scripts (the four `collectable` yield sequences, whose recorded selection label `spawn:default` is read from the heart's single start through `recordedIdentity` in `tests/adapters/yield-trace.mjs`) and every fight with Shorty (bomb and heart as the game launches them). Six lifecycle scenarios, `effect Bomb` and `effect FlyingHeart` for seeds 3, 8 and 21, were recorded with a start the game cannot give (the default flight, for a bomb and a heart); they stay in `tests/fixtures/actor-lifecycle.json` untouched and `tests/unit-lifecycle.test.mjs` names them in `NOT_PLAYED` with the reason, and fails if the list names a scenario that is not in the fixture. The props family digest and the audio-cue catalog read the three new moves modules as the one recorded table through `thrownObjectMoves` in `tests/adapters/legacy-names.mjs`.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/actors/props/thrown-object-actor.ts` (and `thrown-object-moves.ts`).
 
@@ -520,7 +520,7 @@ Writers traced, not observed:
    `AssetVariantId` (`Narrow` is `TallLeft`, `Wide` is `UpperBand`), and `'previous'` (the variant held
    before, which is whichever the actor was granted: a tall actor may hold `TallRight`, and a request to return
    to it denies as `TallRight` then `TallLeft`).
-3. **That last case is real.** A basket baller or a gorilla that took `TallRight` and asks for `'previous'`
+3. **That last case is real.** A dribbler or a gorilla that took `TallRight` and asks for `'previous'`
    makes the request `TallRight`. Its reader is the swap, not `spawn`: `replaceAsset`
    returns `available`, never `retryLater`. So the flag is dead for swaps and for spawns.
    The pin (`tests/fixtures/asset-allocation.json`) records the flag for a `TallRight` request; its capture
@@ -562,14 +562,14 @@ poses they reached, lived on in `tests/adapters/recorded/held-guard.mjs` for the
 
 Restore with `git show <parent of the commit adding this entry>:src/game/actors/combat/locomotion.ts` (and the files above).
 
-## The invisible scalper's last five poses (`BlankE` to `BlankI`) (#861)
+## Invisible Shorty's last five poses (`BlankE` to `BlankI`) (#861)
 
-Removed from `src/game/actors/scalper/poses.ts`: five blank poses of the `invisible-scalper` sheet (one for the body box of the others, four with a box of their own). The sheet's first four poses stay as `WalkUpright`, `WalkWide`, `WalkForward` and `OpenCoat`.
+Removed from `src/game/actors/scalper/poses.ts`: five blank poses of the `invisible-shorty` sheet (one for the body box of the others, four with a box of their own). The sheet's first four poses stay as `WalkUpright`, `WalkWide`, `WalkForward` and `OpenCoat`.
 
 Readers traced:
 
-1. **TypeScript.** At the parent commit `rg "Blank[E-I]" src tests tools` found the sheet, the recorded pose order and `recorded-hurt.mjs` (tests), and `BlankH` in `pose-ref.ts`: the pose Fatty showed ducking from the player's guard. That reader went with the guard impact (see "The `Impact.Guard` impact and the held guard"). No move names the others: the scalper's moves show the sheet through the roles `stance`, `walkSecond`, `walkThird` and `openCoat`, which are the first four poses.
-2. **Original, at tag `dos-verification-v1`.** The invisible scalper is an empty subclass of the scalper base (`src/game/actors/invisible-scalper.ts`) with no table of its own; `analysis/artwork.json` lists nine blank frames for it, which is how the sheet got nine poses. The scalper's script reads the frames of its own sheet by the four roles; a fifth to ninth frame could be reached only by a part that plays the player's pose numbers on this sheet, and the only such part found is the guard duck of Fatty (above). Same limits as the other entries: the extractions the tag retained, not a fresh decode of `game/badstr.exe`.
+1. **TypeScript.** At the parent commit `rg "Blank[E-I]" src tests tools` found the sheet, the recorded pose order and `recorded-hurt.mjs` (tests), and `BlankH` in `pose-ref.ts`: the pose Bruiser showed ducking from the player's guard. That reader went with the guard impact (see "The `Impact.Guard` impact and the held guard"). No move names the others: Shorty's moves show the sheet through the roles `stance`, `walkSecond`, `walkThird` and `openCoat`, which are the first four poses.
+2. **Original, at tag `dos-verification-v1`.** Invisible Shorty is an empty subclass of Shorty base (`src/game/actors/invisible-scalper.ts`) with no table of its own; `analysis/artwork.json` lists nine blank frames for it, which is how the sheet got nine poses. Shorty's script reads the frames of its own sheet by the four roles; a fifth to ninth frame could be reached only by a part that plays the player's pose numbers on this sheet, and the only such part found is the guard duck of Bruiser (above). Same limits as the other entries: the extractions the tag retained, not a fresh decode of `game/badstr.exe`.
 
 The recordings number the poses in one table laid end to end, so removing five poses would move every later number. `tests/adapters/recorded/pose-stand-ins.mjs` keeps them (`REMOVED_POSES`, with the geometry the game had) in their place in the recorded order; the pose tables and numbers the pins digest are unchanged.
 
@@ -600,23 +600,23 @@ Writers traced:
    - Actions 2 and 3 occur in none of the 17 command banks, 17 fallbacks or 11 stage rows (enumerated by script): dead.
      The death restart passes _command_ 3, which goes through the bank like any other.
    - Action 9 occurs nowhere either. Actions 13 and 20 occur in banks 9 to 16, the sets of GrannyPurse, FlyingHeart,
-     InvisibleProjectile and Bomb (9), KarateHands (10), Basketball (11), Fatty (12), SpeechBubble (13), Motorcyclist (14),
-     InvisibleScalper (15) and Scalper (16). The commands that select them are 104 and 111 (set 9), 72, 79, 96 (10), 70, 77, 94
+     InvisibleProjectile and Bomb (9), KarateHands (10), Basketball (11), Bruiser (12), SpeechBubble (13), Biker (14),
+     InvisibleShorty (15) and Shorty (16). The commands that select them are 104 and 111 (set 9), 72, 79, 96 (10), 70, 77, 94
      (11), 69, 76, 93 (12), 41, 48, 65 (13), 38, 45, 62 (14) and 10, 17, 34 (15 and 16).
    - Commands an entity can be sent: the descriptor base commands (255, 40, 15, 90, 30, 80, 3, 20, 8: none of them above),
      the timeout and death commands (3, 7, 131, 135), the opcode-73 broadcasts (10, 11, 25: from the player's jump, the
      bomb's blast and the throw release) and the Impact numbers of the interaction table (7, 12 to 24). Only two meet a cell:
-     the jump broadcast 10 and the Stagger impact 17, both at InvisibleScalper and Scalper (cells 10 and 17 of sets 15, 16).
+     the jump broadcast 10 and the Stagger impact 17, both at InvisibleShorty and Shorty (cells 10 and 17 of sets 15, 16).
    - Neither is accepted. `updateEntityRequestedActions` accepts a broadcast (an interrupt request) only while the receiver's
-     action mode is Interruptible, and `candidateAcceptsInteractionAction` refuses a Locked candidate; both scalpers set the
+     action mode is Interruptible, and `candidateAcceptsInteractionAction` refuses a Locked candidate; both variants of Shorty set the
      Locked mode as the first act of their script (`patrol`), and nothing in their moves sets it back. The TypeScript
-     scalper has no response to either, which is the same refusal (`unsupportedResponse`, `acceptsRequest: false`).
-   - The first update, settled. (1) Nothing but the stage script creates a scalper or an invisible scalper (the street
+     shorty has no response to either, which is the same refusal (`unsupportedResponse`, `acceptsRequest: false`).
+   - The first update, settled. (1) Nothing but the stage script creates Shorty or invisible Shorty (the street
      scripts' `scene.spawn`; no routine launches either preset: `launch` is used only for the bomb and the heart). The
      stage script runs in `advanceEncounters`, before the entity pass of the same update (`runStageFrames` at the tag,
      `stage-play.ts` here), never during the pass. (2) A record made that way starts Interruptible
      (`initializeEntityActionState`, `assets-reference.ts`; `entities/assets.ts` here), not Locked: only the linked
-     spawn of opcode 75 sets Locked (`action-reference.ts`), and no scalper is made by it. So the window is real in the
+     spawn of opcode 75 sets Locked (`action-reference.ts`), and no shorty is made by it. So the window is real in the
      record, but (3) it is closed by order: the pass `advanceEntityActionFrames` visits every record in use, including the
      new one (its frame duration is 0 and its lock ticks are below 2), and its script's first act is the Locked mode; the
      broadcast of a jump in that pass only sets `pendingCommand`, which `prepareActions` reads after the whole pass. A
@@ -624,7 +624,7 @@ Writers traced:
      other record steps before it), so a candidate that was created this update has stepped and is Locked. Both programs
      have the same order, so no difference arises: the original and ours both ignore the jump and the hit.
    - What this rests on: the stage script and the entity pass order above (read from both sources, not observed in a
-     run), and the scalper's first step setting Locked, which the all-actor comparison at the tag exercised.
+     run), and Shorty's first step setting Locked, which the all-actor comparison at the tag exercised.
 
 Evidence kept: `tests/audio-cues/catalog.json` lists "player.shortPunch" and "player.alternatePunch" among the requesters of
 cue 15. The catalog and the player-family pin are generated from the move tables, so
@@ -653,7 +653,7 @@ exist; the pose is selected from the actor's pose names. Writers: 28ac (initiali
 `rendering/scene/frame.ts` (the player's origin correction): both read the player's record only.
 
 Evidence: the counting copy over the 141 replay tests found non-zero values for enemies thousands of times (gorilla 2988,
-bulldog 1614, speech-bubble 578, granny 464, mafioso 468, karate-guy 328, motorcyclist 120, fatty 42, basket-baller 40), and none
+bulldog 1614, speech-bubble 578, granny 464, thug 468, black-belt 328, biker 120, bruiser 42, dribbler 40), and none
 of them was read. The recorded `heightOffset` of every actor in `tests/replays/visible.mjs` (and the `animationFrame` of
 `recordedEntity`) is `recordedHeightFrame` of `tests/adapters/recorded/recorded-height.mjs`: importing it wraps each call of
 `updateFloorStanding` and clears at the same places as the original (a new actor, a swapped artwork, a pool reset). Run
@@ -668,10 +668,10 @@ Restore with `git show <the commit before this one>:src/game/entities/geometry.t
 
 Removed in 2206f89c (work/interruption): the `acceptsRequest: false` flag of a selection. `impactResponse` and `signalResponse` now return nothing for what an actor does not react to (`Actor.reactsToImpact` asks), and a request without a selection stays pending and is ignored exactly as before; the original has the same shape (a command-bank cell without a command is no response). Restore with `git show 2206f89c^:src/game/actors/actor.ts`.
 
-## The scalper's encounter count is a yes or no (`linkCount` became `hadEncounter`)
+## Shorty's encounter count is a yes or no (`linkCount` became `hadEncounter`)
 
-The original keeps a scalper's encounters in the byte of the link, so the count wraps at 256. Two scenarios of
-`tests/scalper-link.test.mjs` (recorded from our own code in 0b106ef, not from the original) counted 255 and 256 times
+The original keeps Shorty's encounters in the byte of the link, so the count wraps at 256. Two scenarios of
+`tests/shorty-link.test.mjs` (recorded from our own code in 0b106ef, not from the original) counted 255 and 256 times
 by calling `playerEncounterTriggered` in a row, and are retired with the count: nothing in play can count that far.
 
 Trace. The only writer that raises the count is `playerEncounterTriggered`, and the only caller of that test is
@@ -681,7 +681,7 @@ in the same call (`Reactions.fire`). The reaction's response, `playerEncounter`,
 `advanceAnimation` (`beforeFrame` replaces, `advance` ticks it to its first pause), and its first statement is
 `forgetEncounter()` unless a timeout event is pending (`hasTimeoutEvent`); a pending timeout makes the test return true before it
 counts (`playerEncounterTriggered` returns at its first line), and `timedOut` is set only by the stage's timer step and by the
-street script, both before the actors' pass of the update. A scalper has no `'interruptible'` reaction that could replace the
+street script, both before the actors' pass of the update. Shorty has no `'interruptible'` reaction that could replace the
 response in between, the one `'always'` slot holds either the encounter watch or the screen-edge exit, and an immediate request
 or the lock of a launch (`actionLockTicks`) skip `beforeFrame` altogether, so the test is not asked then. Every path that
 starts the reaction therefore clears the count at once; the count is a slot number (at most 4) plus one when it is cleared, and
@@ -729,7 +729,7 @@ keeps the heading of a stopped actor on the test side.
 
 The wrap: the displacement of a frame was taken modulo half the world (256 units). Scan of every frame with a motion in the move
 tables (the script that walked every export of `dist/game` for frames with a hold and a motion was run once; it is in commit ea40459, `git show ea40459:tools/proofs/motion-scan.mjs`, and was removed after: nothing in `npm test` ran it and its result is here): 47 frames; the largest
-speed times hold is 45 (the transformed hit's first spin, speed 45, hold 1), then 27, 24 (the fatty's charge, 6 times 4), 24, 21,
+speed times hold is 45 (the transformed hit's first spin, speed 45, hold 1), then 27, 24 (the bruiser's charge, 6 times 4), 24, 21,
 21, 18. `presentFrame` takes only table frames, and `frameDuration` is only ever set from a frame's hold (`actor.ts`), so the
 modulo never changed a displacement. Restore by `git show <the commit before>:src/game/entities/motion.ts`.
 
@@ -774,9 +774,9 @@ Tests: `tests/entity-pool.test.mjs` says what the reset guaranteed: a new game h
 
 Removed in 2e28cc09: `Entity.untransformedArtwork`, `replaceAsset('untransformed')` and `COMBAT_MOVES.restoreTransformedAsset.restoreVariant`; `transformedHitReaction` hands the artwork it held (`heldBefore`) to `enterFightCloud`, `leaveTransformedHit` and `restoreTransformedAsset`. The original wrote that cell only in the transformation's move and read it only in its restore. The recorded form omits it (`recorded-entity.mjs`, REMOVED_FIELDS); two keys of the pins were deleted and the hash chains of `geometry.json` and `yield-sequences-detailed.json` re-recorded from d367fb7 before the change.
 
-## The scalper's encounter count belongs to the scalper, not the record; the floor-line flag stays (#1037)
+## Shorty's encounter count belongs to Shorty, not the record; the floor-line flag stays (#1037)
 
-Moved in a8a80d92: `Entity.hadEncounter` is `ScalperBaseActor.hadEncounter` (writers `linkedTo` and `playerEncounterTriggered`, reader `forgetEncounter`; the actor lives as long as its occupant). `onFloorRow` stays on the record: computed at its readers it differs in the freed player slot, which keeps its last standing (10 sightings in the replays, all slot 0).
+Moved in a8a80d92: `Entity.hadEncounter` is `ShortyBaseActor.hadEncounter` (writers `linkedTo` and `playerEncounterTriggered`, reader `forgetEncounter`; the actor lives as long as its occupant). `onFloorRow` stays on the record: computed at its readers it differs in the freed player slot, which keeps its last standing (10 sightings in the replays, all slot 0).
 
 ## The players' session reset: a game is built in its first state (#1038)
 
@@ -794,7 +794,7 @@ Removed: `EntityPool.playerEntitySlot` (the original's cell `g_0000_7577`); `Ent
 
 Writers of the cell in the original (`decompiled/catalogue.json` of the tag): two. `0000:2812` (in `resetEntityPool`, `0000:27d0`) writes 0; `0000:2876` (in the descriptor initialiser `0000:2819`) writes the spawned slot, only for the player's role. Its readers (14 sites) compare a slot with it or fetch the player's record. TypeScript: the one spawn of the player's role is `SpawnPreset.Player`, started by `Encounter.spawnPlayer` as the first act of a stage, after the stage's `resetEntityPool` has freed every slot, into the first free slot of the pool, which is the first (the search takes the lowest slot free: `findSpawnEntity`, once `checkSpawnCapacityAndFindSlot`). A hook on `spawn` over the session, name-entry, title, attract, streets and lifecycle tests saw 56 player spawns: every one into slot 0, with the pool empty before it.
 
-Between the player's death and the restart another actor can stand in the first slot: level 10's final encounter (street-ten) spawns its motorcyclist there after the player has died (input-only tapes "level 10, checkpoint 0: lost life after the checkpoint", recorded on DOS). The original's cell stayed 0 then too (its writers run only on a player spawn and on the pool clear), so `entities.player` names the same record then as the cell did. The readers of `entities.player` in that moment read health, position, direction or facing; the only one that needs a kind is the stage loop's death test (`stage-play.ts`), which tests the role first. The spawn refuses the player in any other slot (a `RangeError`); it does not refuse other actors in the first.
+Between the player's death and the restart another actor can stand in the first slot: level 10's final encounter (street-ten) spawns its biker there after the player has died (input-only tapes "level 10, checkpoint 0: lost life after the checkpoint", recorded on DOS). The original's cell stayed 0 then too (its writers run only on a player spawn and on the pool clear), so `entities.player` names the same record then as the cell did. The readers of `entities.player` in that moment read health, position, direction or facing; the only one that needs a kind is the stage loop's death test (`stage-play.ts`), which tests the role first. The spawn refuses the player in any other slot (a `RangeError`); it does not refuse other actors in the first.
 
 What did feed another slot: the `entity-residue` and `geometry` captures (a random player slot 0 to 4), the `asset-allocation` spawn sweep (the player's preset into the third slot) and one unit test (`native-programs`, slot 1). All are our own recordings, not DOS ones. They now put the player first (the random draw stays, so every other fed value is as recorded), and the digests that saw another slot were re-recorded from the code before this change in their own commits: `entity-residue.json` rules `timeouts` and `counts` and `geometry.json` chains (e3119cd3, from d54814e1), `asset-allocation.json` `counts.spawn` and `hashes.spawn` with the player's preset left out of the sweep (from e3119cd3). The recorded form still presents `playerEntitySlot` (0) and `currentEntitySlot` (0) so the pools' recordings need no change. Restore with `git show <the commit before>:src/game/entities/pool.ts` and the files that read the cell (`git grep -n playerEntitySlot <the commit before>`).
 
@@ -820,7 +820,7 @@ Removed: `SpawnResult.entity` (the slot asked for) and the pair `initialized` / 
 
 Removed: `src/game/entities/artwork-rules.ts` (whole file): `ArtworkVariant` and its ten footprints (halves left and right, parts upper and lower), the twin of a variant, `artworkCells`, `artworkRegionsOverlap`, `MAX_SHARED_ASSET_OWNERS` (now `MAX_ROOM_HOLDERS`), and the entity fields `artwork` / `previousArtwork` (now `standing` / `previousStanding`). In their place `src/game/entities/street-room.ts` has the sizes, the two places and `StreetRoom`, which answers whether there is room for a size and where. The renderer's owner cells for the glyph-255 edge mask are not removed here.
 
-Trace: `tests/street-room-rule.test.mjs` enumerates every set of holders a play can reach (3,686 over the five slots) against every request and holds the rule in sizes and places to the answer the footprints gave: 0 differences (the swaps too). No TypeScript writer and no original callback or table entry selected a variant that the sizes do not name, apart from the two the earlier entry above removed (the lower band and the three columns), which `tests/adapters/recorded/recorded-variants.mjs` still builds as test-only sizes so the pins that sweep the ten recorded numbers keep running through the game's room. A refused spawn is dropped for an ordinary or tall size and waits for the others; the recordings show 36 dropped spawns, every one while the motorcyclist held the street (28 ordinary, 8 tall).
+Trace: `tests/street-room-rule.test.mjs` enumerates every set of holders a play can reach (3,686 over the five slots) against every request and holds the rule in sizes and places to the answer the footprints gave: 0 differences (the swaps too). No TypeScript writer and no original callback or table entry selected a variant that the sizes do not name, apart from the two the earlier entry above removed (the lower band and the three columns), which `tests/adapters/recorded/recorded-variants.mjs` still builds as test-only sizes so the pins that sweep the ten recorded numbers keep running through the game's room. A refused spawn is dropped for an ordinary or tall size and waits for the others; the recordings show 36 dropped spawns, every one while the biker held the street (28 ordinary, 8 tall).
 
 Pins: the recorded numbers 0 to 9 and 255 of the fixtures are mapped to and from sizes and places by the adapters (`recorded-variants.mjs`, `recorded-entity.mjs`, `legacy-names.mjs`, the yield and lifecycle traces for `replaceAsset`, now `changeSize`); no fixture was touched. Restore with `git show <the commit before>:src/game/entities/artwork-rules.ts`. Commit: the one that carries this entry.
 
@@ -895,13 +895,13 @@ Moved: `SceneRenderer`, `SceneFrames`, `composePicture` and `paintHud` (`renderi
 
 ## The speech bubble's death
 
-Removed: `SpeechBubbleActor.whenDead`, which rode in like the motorcyclist (`EffectActor.beginFixedRecovery`). The ride-in (`beginFixedRecovery`, `restartFacingRecovery`, `fallingRecovery` and their helpers) is now the motorcyclist's alone, in `src/units/enemies/motorcyclist.ts`, and `EffectActor` is gone. The bubble's poses stay as they are.
+Removed: `SpeechBubbleActor.whenDead`, which rode in like the biker (`EffectActor.beginFixedRecovery`). The ride-in (`beginFixedRecovery`, `restartFacingRecovery`, `fallingRecovery` and their helpers) is now the biker's alone, in `src/units/enemies/biker.ts`, and `EffectActor` is gone. The bubble's poses stay as they are.
 
-Our code, writer trace (`rg "loseStamina|\.health" src`): a health is written by the spawn (3 for a bubble), by the clock's drain and the heart (the player's slot only) and by `loseStamina`, which an actor calls on itself: the player's moves, the fighters' reactions (`payBlow`) and the motorcyclist. The bubble answers no impact and no signal and calls none of them, so its health stays 3 and `deathResponse` never runs. It also says that nothing interrupts it in its first step.
+Our code, writer trace (`rg "loseStamina|\.health" src`): a health is written by the spawn (3 for a bubble), by the clock's drain and the heart (the player's slot only) and by `loseStamina`, which an actor calls on itself: the player's moves, the fighters' reactions (`payBlow`) and the biker. The bubble answers no impact and no signal and calls none of them, so its health stays 3 and `deathResponse` never runs. It also says that nothing interrupts it in its first step.
 
 Original (tag `dos-verification-v1`): the trace of the health byte `75FD` under "The thrown objects' shared death, signal and timeout" above covers every writer. The 19 `subtractHealth` instructions are reachable only from sets 0, 1, 2, 5, 6, 7, 8, 12 and 14; the bubble's set is 13.
 
-With it went the only case of two actors that share where they ride in and the facing they saved: the motorcyclist takes both places, so no second one is ever alive beside him (`tests/effect-shared-values.test.mjs`). No fixture was edited.
+With it went the only case of two actors that share where they ride in and the facing they saved: the biker takes both places, so no second one is ever alive beside him (`tests/effect-shared-values.test.mjs`). No fixture was edited.
 
 Restore with `git show 2808b8ae^:src/units/props/speech-bubble.ts` and `git show 2808b8ae^:src/units/effect.ts`.
 
@@ -909,11 +909,11 @@ Restore with `git show 2808b8ae^:src/units/props/speech-bubble.ts` and `git show
 
 Removed: the cases `Light`, `Stagger`, `Knockback`, `Forward`, `Upper`, `HeldStrike`, `Low` and `Transform` of `PlayerActor.impactResponse`. Each made the player do, as a "reaction", the move his own buttons choose (`inputSelection(attack + …)`). He now answers them as he answers `Airborne`: not at all.
 
-Our code, writer trace (`rg "hit\(Impact" src`): what can strike the player states `Combination` (the blades, the banana, the arms, the basketball, the hands, the bite, the mafioso's outer strike, a thrown object), `Lift` (the karate roll), `Linked` (the fatty's belly), `Knockdown` (the motorcyclist) and `Airborne` (the heart's pickup). The eight are stated only by the player's own hits, and `Reach.findStruck` never finds the striker himself. `requestImpact` has one caller, the strike (`src/combat/engine.ts`).
+Our code, writer trace (`rg "hit\(Impact" src`): what can strike the player states `Combination` (the blades, the banana, the arms, the basketball, the hands, the bite, the thug's outer strike, a thrown object), `Lift` (the karate roll), `Linked` (the bruiser's belly), `Knockdown` (the biker) and `Airborne` (the heart's pickup). The eight are stated only by the player's own hits, and `Reach.findStruck` never finds the striker himself. `requestImpact` has one caller, the strike (`src/combat/engine.ts`).
 
 Original (tag `dos-verification-v1`): the table gives the eight commands (16 to 22 and 24) to hits 5 to 11 and 13 only, and an entity strikes with a hit only through script opcode 76 `link_selected_entity`. Walking the decoded scripts (`tools/verification/actors/action-programs.ts`, 1,417 steps: fall-through, branch and call targets, callback replacements) from every column of each set's own command table (`actor-profiles.json`), and the player's from the stage attacks too, the hits reached are: set 0, the player's, 1 to 11, 13 and 23; the other sets 14 to 24, 26 and 27; the three continuations 28. No other set reaches one of the eight. The commands an entity gives itself in the table are its own set's, so a command 16 to 24 on the player can come only from his own buttons.
 
-Known limit, as for the thrown objects: a column past the end of a set's own table reads its neighbours. The byte 255 columns into the basket-baller's set names script 18, which does strike with hit 11; nothing in the game gives him that command.
+Known limit, as for the thrown objects: a column past the end of a set's own table reads its neighbours. The byte 255 columns into the dribbler's set names script 18, which does strike with hit 11; nothing in the game gives him that command.
 
 Reachable by a new enemy, and a change for one: a hit of its own that deals one of the eight used to make the player throw that punch or kick. The worked example did (`examples/stomper` dealt `Low`); it deals `Combination` now, which hurts and floors him. `tools/gates/compare-builds.mjs` injects impacts at random and no longer gives the player these eight. No fixture was edited.
 
@@ -938,7 +938,7 @@ Removed from `src/units/player/player.ts` when the table of hits went and each h
 Writers traced:
 
 1. **TypeScript.** At the parent commit `rg "InteractionId.Knockdown" src` finds its definition only; no action under `src/units/player/actions/` and no other unit names it. Its last requesters were the two punches removed with the entry "Player moves kept only for research" above, whose trace shows that no input, table or script of the original selects them.
-2. **`Impact.Knockdown` stays:** the motorcyclist's ride delivers it.
+2. **`Impact.Knockdown` stays:** the biker's ride delivers it.
 
 The definition lives on in `tests/adapters/shipped-hits.mjs` (`UNPLAYED_KNOCKDOWN`), so the recorded numbering and the geometry pin keep their entries.
 
@@ -951,7 +951,7 @@ Removed from `src/sounds/` (Alex, 2026-12-18): the second of the three voices th
 Reader trace (ours, at 930c3a68):
 
 1. **The speaker.** `Mixer.next` read the channels of index 0 and 2 only; nothing else passes a pitch to the `SoundOutput`. The original's mixer did the same (`tests/audio-cues/README.md`: "Voice 1 still sequences, but only 0 and 2 feed the PC speaker mixer").
-2. **The length of a sound.** A sound ends when all its voices have ended, so an inner voice longer than the others would have kept it playing. In no sound was it the longest (in steps, first/inner/last: knockdown 89/86/112, lift strike 39/25/25, mafioso's outer strike 0/20/24, granny's projectile 58/56; the theme never ends).
+2. **The length of a sound.** A sound ends when all its voices have ended, so an inner voice longer than the others would have kept it playing. In no sound was it the longest (in steps, first/inner/last: knockdown 89/86/112, lift strike 39/25/25, thug's outer strike 0/20/24, granny's projectile 58/56; the theme never ends).
 3. **Nothing else.** No game rule reads a voice: the game knows which sound plays, its priority and its reason.
 
 Proof that nothing heard changed: 4,000 seeded scripts of plays, stops, switches and ticks (7,900,000 ticks) ask the speaker for the same on 930c3a68 and on the commit that carries this entry, and `tests/replays/baseline.json` is unchanged.
@@ -1022,20 +1022,20 @@ At `231eafa2`, the street kept its units in five fixed records (`Slots.items`, `
 
 Removed: `Slots` with `items`, `at`, `allSlots`, `highestFree`, `lowestFreeWithRoom`, `free` and the constants `SLOT_COUNT` and `PLAYER_SLOT`; `startingSlots`; `Slot.index`; `UnitRoster` with `get`, `create`, `release`, `of` and `clear`; `UnitSpawner.clearSlots`, `startUnit`, `resetMotionAndFrames` and the place argument of `spawn`; `UnitPlaces`, `UnitsInPlaces` and `RoomKeeper.spawn` of the units' context; in the unit layer the draw order by record number, the first-pose origin correction of a launched unit and the clearing of an empty record's pose.
 
-Writer trace at `231eafa2`: `lowestFreeWithRoom` was called only by `Playfield.enter`; `highestFree` only by `Character.launch`; `UnitSpawner.spawn` only by those two; `startUnit` and `resetMotionAndFrames` only by `spawn`; `clearSlots` only by `Playfield.clear`; `allSlots` only by `clearSlots`, `Playfield.empty` and the count of room holders; `UnitRoster.release` only by `startUnit`; `Slot.index` was read by the scalper (whether its partner was the player), the karate guy and `Unit.partnerCommandMatches` (the unit of a partner's record), the unit layer and the roster. What each did is now `StreetUnits.hasPlaceFor`, `roomHolders`, `admit`, `unitOf`, `leave`, `empty` and `clear`, and `UnitSpawner.enter`, `launch` and `spawn`. No action, script or callback selected a record by its number.
+Writer trace at `231eafa2`: `lowestFreeWithRoom` was called only by `Playfield.enter`; `highestFree` only by `Character.launch`; `UnitSpawner.spawn` only by those two; `startUnit` and `resetMotionAndFrames` only by `spawn`; `clearSlots` only by `Playfield.clear`; `allSlots` only by `clearSlots`, `Playfield.empty` and the count of room holders; `UnitRoster.release` only by `startUnit`; `Slot.index` was read by Shorty (whether its partner was the player), the black belt and `Unit.partnerCommandMatches` (the unit of a partner's record), the unit layer and the roster. What each did is now `StreetUnits.hasPlaceFor`, `roomHolders`, `admit`, `unitOf`, `leave`, `empty` and `clear`, and `UnitSpawner.enter`, `launch` and `spawn`. No action, script or callback selected a record by its number.
 
 This removal changes play, on purpose; [compatibility](compatibility.md) lists what differs and how it was measured. Restore with `git show 231eafa2:src/streets/playfield/slots.ts`, `roster.ts`, `spawner.ts`, `playfield.ts` and `unit-layer.ts` beside it, and `git show 231eafa2:src/units/state.ts`.
 
-## The mafioso's knife
+## The thug's knife
 
-At `5d09c3f7` the only writer of `UnitKind.MafiosoBlade` in play was
-`Mafioso.launchBlade`. The overhead swing selected the default double cut, the two
+At `5d09c3f7` the only writer of `UnitKind.ThugBlade` in play was
+`Thug.launchBlade`. The overhead swing selected the default double cut, the two
 thrusts selected the upper or lower cut, and the crossing slash selected the crossing
 cut. No street, drop, player action or other enemy requested that spawn. Only the
 blade registered the three extra starts. The old death branch repeated the crossing
 cut, but the blade accepted no blows, lost no stamina and was exempt from timeouts.
 
-The [mafioso](../../src/units/enemies/mafioso.ts) now owns those four sequences.
+The [thug](../../src/units/enemies/thug.ts) now owns those four sequences.
 `swing` replaces `beginLinkedImpact`, `doubleLinkedImpact`, `upperLinkedImpact`,
 `lowerLinkedImpact`, `crossingLinkedImpact`, `upperCut` and `lowerCut`. The fighter
 checks for prop space at wind-up. Each committed stroke is checked before the fighter's
@@ -1053,11 +1053,11 @@ setup, all 84 journeys finished against `f4c02509`. Of 45,310 presentations, 25
 differed. Ten were in the gauge setup, where repositioning the fighter now moves
 the attached knife with him. The comparison still reports these differences.
 
-The [knife tests](../../tests/mafioso.test.mjs) exercise the four moves from both
+The [knife tests](../../tests/thug.test.mjs) exercise the four moves from both
 sides, their damage and timing, blocked throws and interruption. The old projectile
 and its pictures can be recovered
-from `5d09c3f7` under `src/units/projectiles/mafioso-blade.ts` and
-`assets/graphics/sprites/mafioso-blade/`.
+from `5d09c3f7` under `src/units/projectiles/thug-blade.ts` and
+`assets/graphics/sprites/thug-blade/`.
 
 ## Gorilla arms and karate hands
 
@@ -1074,7 +1074,7 @@ and `SecondaryImpact` found these writers and selectors.
   The purse sheet also named both hand images. Its only move flies straight with
   `thrownFirst`, which selects `Purse`. No move selected either alias.
 
-The [gorilla](../../src/units/enemies/gorilla.ts) and [karate fighter](../../src/units/enemies/karate-guy.ts)
+The [gorilla](../../src/units/enemies/gorilla.ts) and [karate fighter](../../src/units/enemies/black-belt.ts)
 now own their hits. The [swing](../../src/units/enemies/swing.ts) reserves the
 same space as a thrown object, scrolls with the street and resolves each stroke
 before the fighter acts. A gorilla can still finish a committed swing after a
@@ -1096,7 +1096,7 @@ The starting point is `c4e27bd0`. These changes replace TypeScript interfaces. A
 
 - In `c35da5e8`, `present` was the only caller of `streetPictureDue`. Its accumulator skipped pictures based on `framesPerSecond`. The browser now refreshes between completed turns (`432dd44b`), sampling sprites once per turn (`f1361f67`). No street or unit selected the old drawing policy.
 - `finishFrame` alone called `waitUntilFrameIsDue`. The other callers of `readTick` and `waitTick` scheduled impact noise, stills and sound. They use millisecond deadlines or the mixer interval in `c35da5e8`. The browser and the scripted clock supplied the old tick methods. Only the scripted clock and recording speaker retain tick labels for test data. Search for `readTick`, `waitForNextTick` and `waitTick` under `src` to check this boundary.
-- `purseBonus` was constructed by the game and reset when a session began. The game forwarded it through the playfield. Only the granny called `grow`, `spend`, `noteGrowth` and `chanceSteps`. The first two wrote the capped counter, the third remembered the last observed count and the fourth selected a probability. In `edf0b5cf` these operations live in the same moves and read the current player's `purseProgress`. Fresh player records replace `reset`, `current` and `of`. The granny, gorilla and motorcyclist now supply their own per-game state initializers.
+- `purseBonus` was constructed by the game and reset when a session began. The game forwarded it through the playfield. Only the granny called `grow`, `spend`, `noteGrowth` and `chanceSteps`. The first two wrote the capped counter, the third remembered the last observed count and the fourth selected a probability. In `edf0b5cf` these operations live in the same moves and read the current player's `purseProgress`. Fresh player records replace `reset`, `current` and `of`. The granny, gorilla and biker now supply their own per-game state initializers.
 - The only callers of `motionOptions` were the player's jump and the bomb's bounce. In `1c359df2` their first pose carries `unitsPerSecond` directly. Later poses inherit that motion. The trace adapter translates the new pose fields back to the recorded hold and speed. It also checks the two contact distances formerly read from player poses (`d23cfae8`).
 - The callers of `passClockFrame`, `stepClearing` and `timeIsUp` were respectively `finishFrame`, stage completion and the lobby demo exit check. In `abf5e2c6` each advances its timer by elapsed game milliseconds at the same point in play. Demo gestures still consume choices on command reads.
 
@@ -1111,7 +1111,7 @@ The starting point is `85e54c56`. All selectable actions, impacts, starts and re
 - `3ed9503b` removes `.cast` and `.family(pictures)` from the declaration API. The only consumers were the shipped roster, street scripts, example pages and tests. A declaration now provides its entrances and resolved pictures directly. The playfield looks up the very entrance objects used by the street. `5d66249b` moves the names used in recordings to a test adapter. Runtime references use the declarations themselves.
 - `d8e0d38d` removes `UnitServices` and `UnitUpdate`. Only `award` asked the per-turn services to redraw lives. The game now updates the panel on the same successful session award. The animation cycle, resume and refresh read the live script’s removal flag, which was the sole source of the copied result. No action selects a callback through that object.
 - `c66cfd22` replaces the signal eligibility getter with a per-sender decision. Only the playfield’s broadcast loop queried it. All shipped hits still stop at the first contact.
-- `8191a893` moves the special grab response into the bulldog. The bulldog alone set `answersHoldWithBubble` and the player's forward throw alone read it. The throw now calls the held unit at the same point after contact. The recording adapter observes which unit asks the holder for that bubble. The other readers of `targetIs` still check the live target’s weight. The invisible scalper keeps the same patrol factory and blank poses. Each projectile and prop has a separate declaration. The playfield collects shared companions once.
+- `8191a893` moves the special grab response into the bulldog. The bulldog alone set `answersHoldWithBubble` and the player's forward throw alone read it. The throw now calls the held unit at the same point after contact. The recording adapter observes which unit asks the holder for that bubble. The other readers of `targetIs` still check the live target’s weight. Invisible Shorty keeps the same patrol factory and blank poses. Each projectile and prop has a separate declaration. The playfield collects shared companions once.
 - `0c8eef41` checks the module and definition for each shipped kind and plays a custom street with only a shared player. The comparison tool can read both the old service arguments and the new game inputs.
 
 The original pose and entrance order matters to the geometry and placement scenarios. The shipped list keeps that order independently of when a script requests a companion. The recorded fixtures and gameplay tapes are unchanged.

@@ -21,7 +21,7 @@ const PICKUP_SCORE = 1000;
 /** The height above the street row below which a heart that nobody took rises again. */
 const PICKUP_TURN_HEIGHT = 157;
 
-/** The heart the scalper drops. */
+/** The heart Shorty drops. */
 export const flyingHeart = companion({
   name: 'flying-heart',
   attributes: { size: UnitSize.Prop },
@@ -46,7 +46,7 @@ export const flyingHeart = companion({
     },
   },
   /**
-   * The heart the scalper offers: it hovers and bobs until the player touches it, which restores the
+   * The heart Shorty offers: it hovers and bobs until the player touches it, which restores the
    * player's health and scores. It is locked from the start, so nothing can hit it, signal it or kill it.
    */
   hits: {
@@ -58,7 +58,7 @@ export const flyingHeart = companion({
     (game, state) => {
       const base = baseUnit(game, state);
       const actor = Object.assign(base, {
-        /** A heart is only ever launched to be collected (the scalper's `SpawnBehavior.Collectable`). */
+        /** A heart is only ever launched to be collected (Shorty's `SpawnBehavior.Collectable`). */
         initialBehavior(): ActionSelection {
           return actor.select(() => actor.collectableApproach(), 'spawn:Collectable');
         },

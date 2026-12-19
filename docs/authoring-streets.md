@@ -9,13 +9,13 @@ Start with [the first street](../src/streets/street-one.ts) or the [Lurker examp
 The example below fits in a file under `src/streets/`. The guard fight holds the camera. Defeating the guard releases it and earns the next checkpoint. Restarting there skips the opening and deducts 30 seconds.
 
 ```ts
-import { mafioso } from '../units/enemies/mafioso.js';
+import { thug } from '../units/enemies/thug.js';
 import { combinationStrike, forwardStrike, sweep } from '../units/player.js';
 import { fromRight, street } from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-1.png';
 
 export const guardStreet = street({
-  units: [mafioso],
+  units: [thug],
   timeLimitSeconds: 160,
   enemyReach: 54,
   attacks: { up: combinationStrike, forward: forwardStrike, back: sweep },
@@ -28,12 +28,12 @@ export const guardStreet = street({
   checkpoints: [
     {
       *play(scene) {
-        yield* scene.spawn(mafioso, 'First opponent', fromRight);
+        yield* scene.spawn(thug, 'First opponent', fromRight);
         yield* scene.arriveAt('reinforcements');
-        yield* scene.spawn(mafioso, 'Reinforcement', fromRight);
+        yield* scene.spawn(thug, 'Reinforcement', fromRight);
         yield* scene.arriveAt('checkpoint-fight');
-        yield* scene.focus('Checkpoint mafioso', function* (focus) {
-          const guard = yield* focus.spawn(mafioso, 'Checkpoint mafioso', fromRight);
+        yield* scene.focus('Checkpoint thug', function* (focus) {
+          const guard = yield* focus.spawn(thug, 'Checkpoint thug', fromRight);
 
           yield focus.defeated(guard);
         });
@@ -44,7 +44,7 @@ export const guardStreet = street({
       timePenaltySeconds: 30,
       *play(scene) {
         yield* scene.arriveAt('returning-patrol');
-        yield* scene.spawn(mafioso, 'Returning patrol', fromRight);
+        yield* scene.spawn(thug, 'Returning patrol', fromRight);
       },
     },
   ],
@@ -78,7 +78,7 @@ Each checkpoint runs a generator. Use `yield*` to run a sequence, `yield` to wai
 
 Use `yield* scene.arriveAt(mark, leaving?)` to wait for a mark and let what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling` (from [`src/streets/engine/index.ts`](../src/streets/engine/index.ts)). The player enters before the first stretch; the engine does it.
 
-A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five units (the player among them) and the street has room for two enemies at once (a motorcyclist takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/gates/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped. Given the game's spawns it also refuses a spawn, wait or repeat that names a cast the game does not have (by street and label, as play would), and a stretch that makes no end in 10,000 calls (a loop that waits for a yes the check never gives). Run it on every new street:
+A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five units (the player among them) and the street has room for two enemies at once (a biker takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/gates/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped. Given the game's spawns it also refuses a spawn, wait or repeat that names a cast the game does not have (by street and label, as play would), and a stretch that makes no end in 10,000 calls (a loop that waits for a yes the check never gives). Run it on every new street:
 
 ```js
 import { checkStreetArtwork } from './tools/gates/artwork-check.mjs';

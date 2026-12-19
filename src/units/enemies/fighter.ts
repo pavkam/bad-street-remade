@@ -31,7 +31,7 @@ const REACH_MARGIN_UNITS = 16;
 
 /**
  * An enemy that fights: it walks up to the street's reach of the player, strikes, and answers every
- * blow of the player with a reaction of `reactions/`, at a price. The scalper and the motorcyclist are enemies that do not (they extend `Enemy`).
+ * blow of the player with a reaction of `reactions/`, at a price. Shorty and the biker are enemies that do not (they extend `Enemy`).
  */
 export interface Fighter extends Enemy {
   reaction(behavior: BehaviorFactory, identity: string, policy?: ActionPolicy): ActionSelection;

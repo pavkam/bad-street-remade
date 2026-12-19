@@ -39,7 +39,7 @@ export const NO_ORDER: OrderIdentity = { kind: 'order', name: 'none', turned: 'n
 export type ActionIdentity = OrderIdentity | { readonly kind: 'intent'; readonly name: string };
 export interface ActionPolicy {
   readonly facingOnRefresh?: Facing;
-  /** The karate follow-up is allowed unless the linked action specifically blocks it. */
+  /** The Black Belt follow-up is allowed unless the linked action specifically blocks it. */
   readonly allowsLinkedFollowup?: boolean;
 }
 export interface ActionSelection extends ActionPolicy {

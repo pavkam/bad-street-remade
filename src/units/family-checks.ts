@@ -12,7 +12,7 @@ const FIGHTER_ROLES = ['stance', 'walkSecond', 'walkThird', 'recoil', 'grounded'
  * the parts of the sheet it wears: a sheet missing one is refused when the game is built, not
  * when the first blow lands.
  *
- * `head` and `flinch` are not asked. The fatty's and the gorilla's sheets have none, so a kind that
+ * `head` and `flinch` are not asked. The bruiser's and the gorilla's sheets have none, so a kind that
  * lacks them still fails by name when the reaction that shows them runs.
  */
 function checkFighterRoles(

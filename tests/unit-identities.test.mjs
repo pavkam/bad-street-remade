@@ -46,8 +46,8 @@ test('each kind creates independent plain objects with one shared definition', (
   }
 
   assert.equal(
-    game.cast.kinds[UnitKind.Scalper].unit,
-    game.cast.kinds[UnitKind.InvisibleScalper].unit,
+    game.cast.kinds[UnitKind.Shorty].unit,
+    game.cast.kinds[UnitKind.InvisibleShorty].unit,
   );
 });
 

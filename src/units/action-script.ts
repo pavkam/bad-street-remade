@@ -173,12 +173,12 @@ export function actionScript(): ActionScript {
      * reaction that replaces the action in the middle of a count does not, so the next stretch carries
      * on with what is left. The shipped moves depend on it: the
      * granny's patrol laps are used up by the shakes, hovers and turns inside its reward check; the
-     * gorilla's throws leave their count to its retreat walks; the scalper's player encounter, which a
+     * gorilla's throws leave their count to its retreat walks; Shorty's player encounter, which a
      * reaction starts, finishes the walks its patrol had begun.
      *
      * A stretch that an interruption can set aside and take up again also needs it, because the
      * interrupting selection starts the count again and the resumed stretch then counts from its start
-     * (more passes than it had left): the mafioso's strikes and retreat walks, which the player's jump
+     * (more passes than it had left): the thug's strikes and retreat walks, which the player's jump
      * sets aside (`briefInterruption`, which resumes). A count local to the stretch would carry on where
      * it was. The trace over the tapes found none of these stretches taken up again, so it missed
      * it; the pins that play it do (unit lifecycle street 4 entry 0 seed 5 and the two-player

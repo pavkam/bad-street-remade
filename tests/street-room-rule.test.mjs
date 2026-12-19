@@ -107,7 +107,7 @@ const REACHABLE_SETS = 710;
 const sameHolders = (named, expected) =>
   named.length === expected.length && named.every((holder, at) => holder === expected[at]);
 
-/** Whether a denied spawn waits for room (a motorcyclist, a prop, a bubble) or is dropped (an ordinary or tall enemy). */
+/** Whether a denied spawn waits for room (a biker, a prop, a bubble) or is dropped (an ordinary or tall enemy). */
 const DROPPED_WHEN_DENIED = ['ordinary', 'tall'];
 
 /** A speech bubble takes no other size: it would give way to its own request. */

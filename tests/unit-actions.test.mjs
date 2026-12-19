@@ -9,14 +9,14 @@ import { isRunning } from './adapters/engine-views.mjs';
 import { bringIn, emptyStreet } from './adapters/street-units.mjs';
 
 test('a unit owns isolated action state: the next of its kind starts with none, and a new stage stops it', () => {
-  const { game, unit: actor, player } = actorFixture('mafioso-from-right');
+  const { game, unit: actor, player } = actorFixture('thug-from-right');
 
   assert.notEqual(actor.control, player.control);
   assert.equal(Object.hasOwn(actor.state, 'control'), false);
   actor.requestSignal(UnitSignal.Jump);
   assert.equal(player.control.pending, null);
   game.playfield.units.leave(actor.state);
-  const replacement = bringIn(game, 'mafioso-from-right');
+  const replacement = bringIn(game, 'thug-from-right');
 
   assert.notEqual(replacement, actor);
   assert.notEqual(replacement.control, actor.control);
@@ -27,7 +27,7 @@ test('a unit owns isolated action state: the next of its kind starts with none, 
 });
 
 test('projectile follow-ups use the linked target recovery policy for physical input and impacts', () => {
-  const { game, unit: actor, player } = actorFixture('karate-guy');
+  const { game, unit: actor, player } = actorFixture('black-belt');
 
   actor.takePartner(player.state);
 
@@ -71,7 +71,7 @@ test('a unit can replace, ignore or inherit an individual response', () => {
 });
 
 test('a unit tests alternatives in priority order and consumes only the first matching decision', () => {
-  const { unit } = actorFixture('mafioso-from-right');
+  const { unit } = actorFixture('thug-from-right');
   const log = [];
   let ready = false;
   const choice = (move, matches) => ({
@@ -98,7 +98,7 @@ test('a unit tests alternatives in priority order and consumes only the first ma
 });
 
 test('a replacement decision is atomic and cancelling it leaves the other phase active', () => {
-  const { unit } = actorFixture('mafioso-from-right');
+  const { unit } = actorFixture('thug-from-right');
   const stay = { when: () => true, play: () => unit.vanish() };
   const flee = { when: () => true, play: () => unit.vanish() };
 
@@ -117,7 +117,7 @@ test('a replacement decision is atomic and cancelling it leaves the other phase 
 });
 
 test('an actor awards points and the game refreshes lives only for an earned life', (t) => {
-  const { unit, game } = actorFixture('mafioso-from-right');
+  const { unit, game } = actorFixture('thug-from-right');
   const panel = t.mock.method(game.hud, 'showPlayer');
 
   game.session.active.lives = 4;

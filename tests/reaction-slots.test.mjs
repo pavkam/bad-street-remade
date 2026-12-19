@@ -9,7 +9,7 @@ import { UnitKind } from './adapters/recorded/kinds.mjs';
 // in the reaction; this table records which drawing each sheet puts there. Reordering a sheet fails
 // here instead of silently changing every hit reaction.
 const reactionPoses = {
-  [UnitKind.Mafioso]: {
+  [UnitKind.Thug]: {
     stance: 'WalkWide',
     walkSecond: 'WalkUpright',
     walkThird: 'WalkStep',
@@ -19,7 +19,7 @@ const reactionPoses = {
     head: 'Head',
     flinch: 'KnifeLow',
   },
-  [UnitKind.BasketBaller]: {
+  [UnitKind.Dribbler]: {
     stance: 'DribbleAtHip',
     walkSecond: 'DribbleRaised',
     walkThird: 'DribbleMid',
@@ -60,7 +60,7 @@ const reactionPoses = {
     head: 'FaceFront',
     flinch: 'Hidden',
   },
-  [UnitKind.KarateGuy]: {
+  [UnitKind.BlackBelt]: {
     stance: 'RollSide',
     walkSecond: 'RollTucked',
     walkThird: 'RollFront',
@@ -69,7 +69,7 @@ const reactionPoses = {
     reel: 'ThrowCrouch',
     head: 'Strike',
   },
-  [UnitKind.Fatty]: {
+  [UnitKind.Bruiser]: {
     stance: 'WalkWide',
     walkSecond: 'WalkUpright',
     walkThird: 'WalkForward',
@@ -97,5 +97,5 @@ test('each reacting sheet declares the named pose for every reaction role it has
 });
 
 test('a sheet without a reaction role refuses it', () => {
-  assert.throws(() => unitKinds[UnitKind.Mafioso].pose('walkFourth'), /no walkFourth pose/);
+  assert.throws(() => unitKinds[UnitKind.Thug].pose('walkFourth'), /no walkFourth pose/);
 });

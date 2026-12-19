@@ -165,7 +165,7 @@ export interface UnitState {
   shownPose: Pose | undefined;
   /**
    * The unit this one is partnered with: its attacker, thrower or last broadcaster, or the player. Set
-   * only through `Unit.takePartner`, which a scalper overrides to keep its encounter count.
+   * only through `Unit.takePartner`, which Shorty overrides to keep its encounter count.
    */
   partner: UnitState | undefined;
   /** Where the attack that holds the partner stands (`HoldState`). */
@@ -200,7 +200,7 @@ export interface UnitState {
   shownFrame: ShownFrame;
   /**
    * The standing held before the last change of size; changeSize('previous') returns to it. It is
-   * a field because actions that start after the borrowing one is gone read it, and after the fatty's
+   * a field because actions that start after the borrowing one is gone read it, and after the bruiser's
    * restore it names the held variant again.
    */
   previousStanding: Standing | undefined;

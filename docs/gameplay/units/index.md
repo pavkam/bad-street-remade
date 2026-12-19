@@ -15,18 +15,18 @@ A unit is something that acts on the street. Your fighter, a flying purse and a 
 
 The newest arrival acts first and the player acts last. A [strike](combat.md#choosing-a-target) checks potential targets in that same order. The picture draws older arrivals first, then newer arrivals, then the player on top. The drawing order can hide part of an opponent who's still able to hit you.
 
-Suppose a mafioso approaches, then Granny joins him.
+Suppose a thug approaches, then Granny joins him.
 
 ```mermaid
 sequenceDiagram
-    participant M as Mafioso
+    participant M as Thug
     participant G as Granny
     participant P as Player
     Note over M,P: Both enemies are present
     G->>G: Act first as the newer arrival
     M->>M: Continue the earlier approach
     P->>P: Act last
-    Note over M,P: Draw the mafioso, then Granny, then the player
+    Note over M,P: Draw the thug, then Granny, then the player
 ```
 
 Each move is a sequence of poses. A pose can last, slide, turn, lift a fighter or briefly leave them invisible. A reaction can replace a move or interrupt it and let it resume where it stopped. [Scrolling](../streets/scrolling.md) shifts everyone together while their individual moves continue.

@@ -21,11 +21,11 @@ export const speechBubble = companion({
     Exclamation: { anchor: 48, hurt: UNTOUCHABLE },
     NiceDog: { anchor: 48, hurt: UNTOUCHABLE },
     Brute: { anchor: 48, hurt: UNTOUCHABLE },
-    // This picture is reached by the motorcyclist's pose number.
+    // This picture is reached by the biker's pose number.
     RiderCrouched: {
       anchor: 96,
       hurt: { near: 70, far: 80, floor: 40, ceiling: 110 },
-      picture: 'motorcyclist/ride-crouched',
+      picture: 'biker/ride-crouched',
     },
   },
   reactions: {

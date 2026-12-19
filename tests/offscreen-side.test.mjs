@@ -11,7 +11,7 @@ const LEFT_HALF_OFFSCREEN = 300;
 const RIGHT_HALF_OFFSCREEN = 450;
 
 function opponent() {
-  const { game, unit } = actorFixture('mafioso-from-right');
+  const { game, unit } = actorFixture('thug-from-right');
 
   return { game, actor: unit.state };
 }

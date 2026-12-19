@@ -11,12 +11,12 @@ import { HoldState } from '../dist/units/hold.js';
 import { Interruption } from '../dist/units/state.js';
 
 /**
- * A mafioso struck by `impact`, linked to the player, with its reaction installed; calls are recorded.
+ * A thug struck by `impact`, linked to the player, with its reaction installed; calls are recorded.
  * The reaction starts as the game starts it: the selection the actor answers the impact with sets what
  * may interrupt it, then its behavior begins (see startSelection), so the lock comes from the selection.
  */
 function victimIn(impact) {
-  const { unit: actor, player: playerUnit } = actorFixture('mafioso-from-right');
+  const { unit: actor, player: playerUnit } = actorFixture('thug-from-right');
   const player = playerUnit.state;
   const calls = [];
 
@@ -36,7 +36,7 @@ function victimIn(impact) {
 
   const selection = actor.answerToImpact(impact);
 
-  assert.ok(selection, 'the mafioso reacts to the impact');
+  assert.ok(selection, 'the thug reacts to the impact');
   actor.setInterruption(selection.interruption);
   actor.beginBehavior(selection.behavior);
 

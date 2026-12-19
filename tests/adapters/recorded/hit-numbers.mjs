@@ -35,7 +35,7 @@ export const RECORDED_HITS = [
   'unreferenced',
   'pickup',
   'belly',
-  'riding-motorcyclist',
+  'riding-biker',
 ];
 
 /** The two hits no move requests. */

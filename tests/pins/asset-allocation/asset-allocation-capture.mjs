@@ -1,3 +1,4 @@
+import { recordedName } from '../../adapters/recorded/names.mjs';
 // Serves asset-allocation.json: every decision of the street's room for unit pictures (sizes and the
 // places they stand in), in the game's terms, swept over every mix of units a street holds.
 import { placeUnit } from '../../../dist/playfield/placement.js';
@@ -106,7 +107,7 @@ function unitSnapshot(game, { role, standing, previousStanding, x, y, health, pa
   const name = namesOf(game.playfield.units);
 
   return [
-    role,
+    recordedName(role),
     nameOf(standing),
     nameOf(previousStanding),
     x,
@@ -119,7 +120,7 @@ function unitSnapshot(game, { role, standing, previousStanding, x, y, health, pa
 const residentsOf = (game) =>
   game.playfield.units
     .present()
-    .map(({ state }) => `${state.role}:${nameOf(state.standing)}`)
+    .map(({ state }) => `${recordedName(state.role)}:${nameOf(state.standing)}`)
     .join(' ');
 
 export function captureAssetAllocation() {
@@ -182,7 +183,7 @@ export function captureAssetAllocation() {
 
       spawn.push(
         [
-          name,
+          recordedName(name),
           result,
           result === 'spawned' && !residents.includes(newcomer)
             ? unitSnapshot(fresh, newcomer.state)
@@ -202,7 +203,7 @@ export function captureAssetAllocation() {
     for (const holding of holdings) {
       if (holding === 'none') {
         // In the street, holding nothing of its room.
-        standIn(game, undefined, UnitKind.Mafioso);
+        standIn(game, undefined, UnitKind.Thug);
       } else {
         standIn(game, holding);
       }
@@ -211,7 +212,7 @@ export function captureAssetAllocation() {
     capacity.push(
       [
         game.playfield.units.countPlaced(),
-        game.playfield.units.hasPlaceFor(UnitKind.Mafioso),
+        game.playfield.units.hasPlaceFor(UnitKind.Thug),
         game.playfield.units.hasPlaceFor(UnitKind.Player),
       ].join(','),
     );

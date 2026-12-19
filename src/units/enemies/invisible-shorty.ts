@@ -2,11 +2,11 @@ import { enemy } from '../declaration.js';
 import { bomb } from '../props/bomb.js';
 import { flyingHeart } from '../props/flying-heart.js';
 import { Band, body, Span } from '../shared/bodies.js';
-import { scalperUnit } from './scalper.js';
+import { shortyUnit } from './shorty.js';
 
-/** The left entrance uses the same patrol and drops as the scalper, with blank poses. */
-export const invisibleScalper = enemy({
-  name: 'invisible-scalper',
+/** The left entrance uses the same patrol and drops as Shorty, with blank poses. */
+export const invisibleShorty = enemy({
+  name: 'invisible-shorty',
   enters: { left: {} },
   companions: [bomb, flyingHeart],
   poses: {
@@ -37,5 +37,5 @@ export const invisibleScalper = enemy({
     walkThird: 'WalkForward',
     openCoat: 'OpenCoat',
   },
-  unit: () => scalperUnit,
+  unit: () => shortyUnit,
 });

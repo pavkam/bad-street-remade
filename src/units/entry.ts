@@ -61,7 +61,7 @@ export type EntrySide = Side;
 
 /**
  * How an enemy family can enter a street: one spawn per edge it uses. A family that enters from
- * one edge only lists that one; a family with two (the mafioso and the granny, whose original
+ * one edge only lists that one; a family with two (the thug and the granny, whose original
  * entries differ in health and timeout as well as in side) lists both.
  */
 export interface EnemyCast {

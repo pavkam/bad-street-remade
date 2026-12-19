@@ -79,7 +79,7 @@ test('a unit that leaves keeps its state without a role, the next one is another
 });
 
 test('the ride-in starts a native sequence and session reset disposes it', () => {
-  const { game, unit: actor } = fixture(SpawnBehavior.Default, 'motorcyclist');
+  const { game, unit: actor } = fixture(SpawnBehavior.Default, 'biker');
 
   game.playfield.units.advanceAnimations();
   assert.ok(isRunning(actor));
@@ -95,11 +95,11 @@ test('the ride-in starts a native sequence and session reset disposes it', () =>
   assert.equal(game.playfield.units.unitOf(actor.state), undefined);
 });
 
-test('a timed-out motorcyclist frees both places for the next rider', () => {
-  const { game, unit } = fixture(SpawnBehavior.Default, 'motorcyclist');
+test('a timed-out biker frees both places for the next rider', () => {
+  const { game, unit } = fixture(SpawnBehavior.Default, 'biker');
 
   beginAction(unit, unit.answerToTimeout());
   assert.equal(unit.removed, true);
   assert.deepEqual(game.playfield.units.present(), []);
-  assert.notEqual(bringIn(game, 'motorcyclist'), unit);
+  assert.notEqual(bringIn(game, 'biker'), unit);
 });

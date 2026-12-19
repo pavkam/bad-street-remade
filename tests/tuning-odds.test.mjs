@@ -16,7 +16,7 @@ test('chance(percent) is the draw being at least 200 - 2 * percent, one draw eac
       });
 
       bringIn(game, 'player');
-      const actor = bringIn(game, 'mafioso-from-right');
+      const actor = bringIn(game, 'thug-from-right');
 
       assert.equal(actor.chance(percent), draw >= 200 - percent * 2, `${percent} at ${draw}`);
       assert.deepEqual(requested.slice(-1), [200]);

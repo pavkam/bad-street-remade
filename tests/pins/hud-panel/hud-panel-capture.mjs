@@ -170,7 +170,7 @@ export function captureHudPanel() {
 
   // Three in the street: the player and two fighters to follow.
   bringIn(game, 'player');
-  const opponents = [bringIn(game, 'basket-baller'), bringIn(game, 'mafioso-from-right')].map(
+  const opponents = [bringIn(game, 'dribbler'), bringIn(game, 'thug-from-right')].map(
     ({ state }) => state,
   );
   const { player } = units;

@@ -1,9 +1,9 @@
 import { risingStrike, sweep, turningStrike } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
-import { karateGuy } from '../units/enemies/karate-guy.js';
-import { mafioso } from '../units/enemies/mafioso.js';
-import { scalper } from '../units/enemies/scalper.js';
+import { blackBelt } from '../units/enemies/black-belt.js';
+import { thug } from '../units/enemies/thug.js';
+import { shorty } from '../units/enemies/shorty.js';
 import {
   fromLeft,
   fromRight,
@@ -17,42 +17,42 @@ import {
 import streetPicture from '../../assets/graphics/panoramas/street-3.png';
 
 export const thirdStreet = street({
-  units: [mafioso, scalper, granny, bulldog, karateGuy],
+  units: [thug, shorty, granny, bulldog, blackBelt],
   timeLimitSeconds: 150,
   enemyReach: 60,
   attacks: { up: risingStrike, forward: turningStrike, back: sweep },
   panorama: streetPicture,
   marks: [
-    { id: 'scalper-pair', percent: 28.74 },
+    { id: 'shorty-pair', percent: 28.74 },
     { id: 'granny-patrol', percent: 34.48 },
     { id: 'returning-granny', percent: 40.23 },
     { id: 'checkpoint-guards', percent: 45.98 },
     { id: 'bulldog-patrol', percent: 57.47 },
-    { id: 'rushing-mafioso', percent: 63.22 },
+    { id: 'rushing-thug', percent: 63.22 },
     { id: 'granny-pair', percent: 68.97 },
-    { id: 'scalper-and-bulldog', percent: 74.71 },
-    { id: 'karate-fight', percent: 80.46 },
-    { id: 'final-karate-guy', percent: 91.95 },
+    { id: 'shorty-and-bulldog', percent: 74.71 },
+    { id: 'black-belt-fight', percent: 80.46 },
+    { id: 'final-black-belt', percent: 91.95 },
   ],
   checkpoints: [
     {
       *play(scene) {
-        yield* scene.spawn(mafioso, 'First rushing mafioso', rushFromRight);
-        yield* scene.spawn(mafioso, 'Second rushing mafioso', rushFromLeft);
-        yield* scene.arriveAt('scalper-pair');
-        yield* scene.spawn(scalper, 'Scalper');
-        yield* scene.spawn(mafioso, 'Scalper escort', rushFromRight);
+        yield* scene.spawn(thug, 'First rushing thug', rushFromRight);
+        yield* scene.spawn(thug, 'Second rushing thug', rushFromLeft);
+        yield* scene.arriveAt('shorty-pair');
+        yield* scene.spawn(shorty, 'Shorty');
+        yield* scene.spawn(thug, 'Shorty escort', rushFromRight);
         yield* scene.arriveAt('granny-patrol');
-        yield* scene.spawn(mafioso, 'Patrol', patrolFromRight);
+        yield* scene.spawn(thug, 'Patrol', patrolFromRight);
         yield* scene.spawn(granny, 'Granny with patrol', fromRight);
         yield* scene.arriveAt('returning-granny');
         yield* scene.spawn(granny, 'Returning granny', fromLeft);
-        yield* scene.spawn(mafioso, 'Granny escort', fromRight);
+        yield* scene.spawn(thug, 'Granny escort', fromRight);
         yield* scene.arriveAt('checkpoint-guards');
         yield* scene.focus('First checkpoint guard', function* (focus) {
-          yield* focus.spawn(mafioso, 'First checkpoint guard', rushFromRight);
-          yield* focus.spawn(mafioso, 'Second checkpoint guard', rushFromLeft);
-          yield focus.waitForEnemies(mafioso, 'Clear the left facing mafioso', fromRight);
+          yield* focus.spawn(thug, 'First checkpoint guard', rushFromRight);
+          yield* focus.spawn(thug, 'Second checkpoint guard', rushFromLeft);
+          yield focus.waitForEnemies(thug, 'Clear the left facing thug', fromRight);
         });
       },
     },
@@ -60,22 +60,22 @@ export const thirdStreet = street({
       at: 22.99,
       timePenaltySeconds: 30,
       *play(scene) {
-        yield* scene.spawn(mafioso, 'Checkpoint rush', rushFromRight);
+        yield* scene.spawn(thug, 'Checkpoint rush', rushFromRight);
         yield* scene.spawn(bulldog, 'Bulldog');
         yield* scene.arriveAt('bulldog-patrol');
-        yield* scene.spawn(mafioso, 'Patrol', patrolFromRight);
+        yield* scene.spawn(thug, 'Patrol', patrolFromRight);
         yield* scene.spawn(bulldog, 'Patrol bulldog');
-        yield* scene.arriveAt('rushing-mafioso', bulldog);
-        yield* scene.spawn(mafioso, 'Rushing mafioso', slowFromRight);
+        yield* scene.arriveAt('rushing-thug', bulldog);
+        yield* scene.spawn(thug, 'Rushing thug', slowFromRight);
         yield* scene.arriveAt('granny-pair');
         yield* scene.spawn(granny, 'Granny', fromRight);
-        yield* scene.spawn(mafioso, 'Granny escort', patrolFromRight);
-        yield* scene.arriveAt('scalper-and-bulldog');
-        yield* scene.spawn(scalper, 'Scalper');
-        yield* scene.spawn(bulldog, 'Bulldog with scalper');
-        yield* scene.arriveAt('karate-fight', bulldog);
-        yield* scene.focus('Karate checkpoint guard', function* (focus) {
-          const guard = yield* focus.spawn(karateGuy, 'Karate checkpoint guard');
+        yield* scene.spawn(thug, 'Granny escort', patrolFromRight);
+        yield* scene.arriveAt('shorty-and-bulldog');
+        yield* scene.spawn(shorty, 'Shorty');
+        yield* scene.spawn(bulldog, 'Bulldog with shorty');
+        yield* scene.arriveAt('black-belt-fight', bulldog);
+        yield* scene.focus('Black Belt checkpoint guard', function* (focus) {
+          const guard = yield* focus.spawn(blackBelt, 'Black Belt checkpoint guard');
 
           yield focus.defeated(guard);
         });
@@ -86,16 +86,16 @@ export const thirdStreet = street({
       timePenaltySeconds: 40,
       *play(scene) {
         scene.triggerEnemyTimeouts();
-        yield* scene.spawn(mafioso, 'First mafioso', fromRight);
-        yield* scene.spawn(mafioso, 'Slow approach', slowFromLeft);
+        yield* scene.spawn(thug, 'First thug', fromRight);
+        yield* scene.spawn(thug, 'Slow approach', slowFromLeft);
         yield* scene.spawn(granny, 'Granny', fromLeft);
         do {
-          yield* scene.spawn(mafioso, 'Mafioso wave', rushFromRight);
-        } while (yield scene.repeatThrough('final-karate-guy'));
+          yield* scene.spawn(thug, 'Thug wave', rushFromRight);
+        } while (yield scene.repeatThrough('final-black-belt'));
 
         scene.triggerEnemyTimeouts();
         yield* scene.spawn(granny, 'Returning granny', fromLeft);
-        yield* scene.spawn(karateGuy, 'Final karate guy');
+        yield* scene.spawn(blackBelt, 'Final black belt');
       },
     },
   ],

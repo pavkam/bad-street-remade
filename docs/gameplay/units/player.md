@@ -6,13 +6,13 @@ Use the arrows to move and **Enter** or **Numpad 5** for Attack. Hold a directio
 
 ## Moving
 
-| Without Attack  | What happens                                                     |
-| --------------- | ---------------------------------------------------------------- |
-| No direction    | Stand ready.                                                     |
-| Left or Right   | Walk that way. The fighter checks the controls between steps.    |
-| Down            | Crouch. A sideways direction with Down also crouches.            |
-| Up              | Jump in place. This can startle a [mafioso](enemies.md#mafioso). |
-| Up and sideways | Jump in the chosen direction with a running start.               |
+| Without Attack  | What happens                                                  |
+| --------------- | ------------------------------------------------------------- |
+| No direction    | Stand ready.                                                  |
+| Left or Right   | Walk that way. The fighter checks the controls between steps. |
+| Down            | Crouch. A sideways direction with Down also crouches.         |
+| Up              | Jump in place. This can startle a [thug](enemies.md#thug).    |
+| Up and sideways | Jump in the chosen direction with a running start.            |
 
 Standing and running jumps build momentum. It fades as you move or wait. Closely spaced jumps can change a tucked jump into a higher jump, then a lower raised jump at peak momentum. Momentum fades faster from [Street Six](../streets/index.md#street-six) onward. Starting a street or restarting from a [checkpoint](../streets/checkpoints.md) clears it.
 
@@ -38,4 +38,4 @@ The same pairs of attacks return later in the [route](../streets/index.md). Use 
 
 Most strikes finish in a ready stance. Change the command to strike again. A sustained move checks whether you're still asking for it during the action. Swinging, kneeing and lifting can continue while you hold the command. A turn during a [hold](combat.md#holds-and-releases) can change which way the fighter faces.
 
-Watch the opponent as well as your fighter. A [heavy opponent](enemies.md#fatty) can make a lift backfire. A [karate guy](enemies.md#karate-guy) can check whether you've already crouched before deciding to follow up.
+Watch the opponent as well as your fighter. A [heavy opponent](enemies.md#bruiser) can make a lift backfire. A [black belt](enemies.md#black-belt) can check whether you've already crouched before deciding to follow up.

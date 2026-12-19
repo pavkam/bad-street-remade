@@ -32,9 +32,9 @@ export function captureActorFacing() {
   game.session.active.streetIndex = 0;
   emptyStreet(game);
   bringIn(game, 'player');
-  const actor = bringIn(game, 'mafioso-from-right');
+  const actor = bringIn(game, 'thug-from-right');
   const { state } = actor;
-  const { state: linked } = bringIn(game, 'mafioso-from-right');
+  const { state: linked } = bringIn(game, 'thug-from-right');
 
   actor.takePartner(linked);
   const result = {};

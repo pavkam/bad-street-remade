@@ -18,12 +18,12 @@ import { UnitKind } from './adapters/recorded/kinds.mjs';
 // registered through the definitions and the family list a game is constructed with.
 const BRAWLER_KIND = 'brawler';
 const BRAWLER_PRESET = 'brawler';
-const MAFIOSO = cast(FAMILIES).kinds[UnitKind.Mafioso];
-const poses = unitPoses[UnitKind.Mafioso].poses;
+const THUG = cast(FAMILIES).kinds[UnitKind.Thug];
+const poses = unitPoses[UnitKind.Thug].poses;
 const LUNGE = step(poses.WalkUpright, { milliseconds: 111 });
 const RECOVER = step(poses.WalkStep, { milliseconds: 111 });
 
-/** Walks left on the mafioso's poses until the player is in reach, then strikes once and stops. */
+/** Walks left on the thug's poses until the player is in reach, then strikes once and stops. */
 const brawlerHit = hit(Impact.Combination, { height: 40, near: 24, far: 50, damage: 1 });
 const brawlerUnit = fighter((base) => {
   const starts = { [SpawnBehavior.Default]: () => actor.approach() };
@@ -53,13 +53,13 @@ const brawlerUnit = fighter((base) => {
   return actor;
 });
 
-// Same sprites, artwork lanes and geometry as the mafioso.
+// Same sprites, artwork lanes and geometry as the thug.
 const BRAWLER = {
   kinds: {
     [BRAWLER_KIND]: {
       unit: brawlerUnit,
-      size: MAFIOSO.attributes.size,
-      sheet: UnitKind.Mafioso,
+      size: THUG.attributes.size,
+      sheet: UnitKind.Thug,
     },
   },
   spawns: {
@@ -84,7 +84,7 @@ test('a brawler authored from poses, moves, a hit and one factory walks, strikes
   const brawler = stage.first(BRAWLER_KIND);
 
   assert.equal(game.playfield.units.unitOf(brawler).definition.unit, brawlerUnit);
-  assert.equal(brawler.standing.size, MAFIOSO.attributes.size);
+  assert.equal(brawler.standing.size, THUG.attributes.size);
 
   const startX = brawler.x;
   let walked = startX;
@@ -106,15 +106,15 @@ test('a brawler authored from poses, moves, a hit and one factory walks, strikes
   assert.equal(stage.present(BRAWLER_KIND), false);
 });
 
-test('the brawler is drawn from the mafioso sprite set', () => {
+test('the brawler is drawn from the thug sprite set', () => {
   const stage = scenario();
 
   stage.update();
   const brawler = stage.first(BRAWLER_KIND);
   const { appearance: wornSheet } = cast([...FAMILIES, BRAWLER]).kinds[BRAWLER_KIND];
 
-  assert.equal(wornSheet, UnitKind.Mafioso);
-  assert.ok(Object.values(unitPoses[UnitKind.Mafioso].poses).includes(brawler.shownPose));
+  assert.equal(wornSheet, UnitKind.Thug);
+  assert.ok(Object.values(unitPoses[UnitKind.Thug].poses).includes(brawler.shownPose));
 });
 
 test('registering the brawler leaves the shipped families untouched', () => {

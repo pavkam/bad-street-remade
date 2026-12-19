@@ -13,9 +13,9 @@ import type { UnitSequence } from '../unit-script.js';
 /** How often, in percent, he keeps rolling at the player instead of firing his hands. */
 const ROLL_INSTEAD_PERCENT = 5;
 
-/** The karate guy rolls in from the right edge. */
-export const karateGuy = enemy({
-  name: 'karate-guy',
+/** The black belt rolls in from the right edge. */
+export const blackBelt = enemy({
+  name: 'black-belt',
   // He is not lifted, staggered or knocked back.
   attributes: {
     health: 4,

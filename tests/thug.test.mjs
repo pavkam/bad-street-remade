@@ -8,7 +8,7 @@ import { UnitKind } from './adapters/recorded/kinds.mjs';
 function fight(move, side = 'right') {
   const stage = startCast({
     playerX: side === 'right' ? 100 : 204,
-    cast: [{ preset: `mafioso-from-${side}`, x: 152 }],
+    cast: [{ preset: `thug-from-${side}`, x: 152 }],
   });
   const fighter = stage.game.playfield.units.present()[1];
 
@@ -42,7 +42,7 @@ for (const [move, loss, cuts] of [
   ],
 ]) {
   for (const side of ['left', 'right']) {
-    test(`mafioso ${move} from the ${side} strikes from his own sprite`, () => {
+    test(`thug ${move} from the ${side} strikes from his own sprite`, () => {
       const { stage, fighter } = fight(move, side);
       const initialHealth = stage.player.health;
       const attempts = [];

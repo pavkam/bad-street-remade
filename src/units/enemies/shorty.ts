@@ -29,7 +29,7 @@ const RUNS = 3;
  * Walks about until he meets the player, opens his coat and drops a bomb or a heart, then runs off.
  * The invisible one does the same without a picture, so a step names a part of the sheet, not a pose.
  */
-export const scalperUnit: UnitFactory = (game, state) => {
+export const shortyUnit: UnitFactory = (game, state) => {
   const base = enemyUnit(game, state);
 
   const starts: Starts = {
@@ -158,8 +158,8 @@ export const scalperUnit: UnitFactory = (game, state) => {
     },
 
     /**
-     * RULE (pinned by tests/scalper-link.test.mjs): the link and a scalper's encounter count
-     * share one value, so linking a scalper to anyone but the player leaves
+     * RULE (pinned by tests/shorty-link.test.mjs): the link and Shorty's encounter count
+     * share one value, so linking Shorty to anyone but the player leaves
      * it as having had an encounter (a bomb's blast, for one), and linking it to the player
      * clears it. Every writer of a link goes through here. (The count itself is a yes or no here: play
      * cannot count to 256.)
@@ -228,9 +228,9 @@ export const scalperUnit: UnitFactory = (game, state) => {
 /** He enters this far nearer the street than the usual entry from the right. */
 const ENTRY_NEARER_UNITS = 40;
 
-/** The ticket scalper, and the one nobody sees, who drops a bomb or a heart all the same. */
-export const scalper = enemy({
-  name: 'scalper',
+/** Shorty opens his coat to drop a bomb or a heart. */
+export const shorty = enemy({
+  name: 'shorty',
   attributes: { health: 10, timeoutMilliseconds: 7111 },
   // The hurt box of a pose numbered 128 or more is the box of the player's pose 128 lower: the
   // original doubles the number in one byte before indexing the table, and the game really hits
@@ -252,5 +252,5 @@ export const scalper = enemy({
     right: { entry: enterFacingLeftAt(ENTER_FROM_RIGHT_X - ENTRY_NEARER_UNITS) },
   },
   companions: [bomb, flyingHeart],
-  unit: () => scalperUnit,
+  unit: () => shortyUnit,
 });

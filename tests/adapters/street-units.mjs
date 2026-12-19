@@ -8,11 +8,11 @@ import { newUnitState } from '../../dist/units/state.js';
 
 /** A kind that has each size, for a unit that only has to hold a standing. */
 const KIND_OF_SIZE = {
-  ordinary: UnitKind.Mafioso,
-  tall: UnitKind.BasketBaller,
+  ordinary: UnitKind.Thug,
+  tall: UnitKind.Dribbler,
   wide: UnitKind.Gorilla,
   bubble: UnitKind.SpeechBubble,
-  'both-places': UnitKind.Motorcyclist,
+  'both-places': UnitKind.Biker,
   prop: UnitKind.Bomb,
   player: UnitKind.Player,
 };

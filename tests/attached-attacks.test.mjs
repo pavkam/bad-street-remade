@@ -33,8 +33,8 @@ function attack(kind, move, facing = Facing.Left) {
 // without changing the position of the body or admitting a third unit.
 for (const [kind, move, windUp, extended, updates, damage] of [
   ['gorilla', 'swingArms', 'knuckle-stand', 'swing-level', [3, 6], 3],
-  ['karate-guy', 'diagonalBlast', 'standing', 'diagonal-blast', [3, 4], 2],
-  ['karate-guy', 'horizontalBlast', 'standing', 'horizontal-blast', [3, 4], 1],
+  ['black-belt', 'diagonalBlast', 'standing', 'diagonal-blast', [3, 4], 2],
+  ['black-belt', 'horizontalBlast', 'standing', 'horizontal-blast', [3, 4], 1],
 ]) {
   for (const [side, facing, contact] of [
     ['left', Facing.Left, 128],
@@ -74,7 +74,7 @@ for (const [kind, move, windUp, extended, updates, damage] of [
 
 for (const [kind, move] of [
   ['gorilla', 'swingArms'],
-  ['karate-guy', 'diagonalBlast'],
+  ['black-belt', 'diagonalBlast'],
 ]) {
   test(`a basketball in flight stops ${move} from starting`, () => {
     const { stage, actor, attempts } = attack(kind, move);

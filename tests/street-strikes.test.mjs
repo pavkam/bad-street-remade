@@ -33,7 +33,7 @@ test('each shipped street names the attacks the player had on it', () => {
 test('the player strikes the newest eligible unit and the opponent gauge follows it', () => {
   for (const protectedSecond of [false, true]) {
     const { game, states } = startCast({
-      cast: [{ preset: 'mafioso-from-right' }, { preset: 'mafioso-from-right' }],
+      cast: [{ preset: 'thug-from-right' }, { preset: 'thug-from-right' }],
     });
     const [player, first, second] = states;
 
@@ -63,7 +63,7 @@ test('the player strikes the newest eligible unit and the opponent gauge follows
 
 test('a unit can choose another enemy as its target without changing the opponent gauge', () => {
   const { game, states } = startCast({
-    cast: [{ preset: 'mafioso-from-right' }, { preset: 'mafioso-from-right' }],
+    cast: [{ preset: 'thug-from-right' }, { preset: 'thug-from-right' }],
   });
   const [player, first, second] = states;
   const attacker = game.playfield.units.unitOf(first);
@@ -84,7 +84,7 @@ test('a unit can choose another enemy as its target without changing the opponen
 });
 
 test('the grabbed unit decides whether the holder shows a speech bubble at contact', () => {
-  for (const preset of ['bulldog', 'mafioso-from-right']) {
+  for (const preset of ['bulldog', 'thug-from-right']) {
     const {
       game,
       states: [player, victim],

@@ -24,6 +24,7 @@
 // (lifts, knockbacks, transformations, links), with the player moved beside it half the time. Then
 // every spawn preset with every behavior, killed at several updates. Exit code 1 when anything
 // differs, with the first differing update and fields of the first differing scenarios.
+import { currentName } from '../../tests/adapters/recorded/names.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -51,31 +52,31 @@ const HOLDS = [
   BUTTONS.down | BUTTONS.right,
 ];
 const FIGHTERS = [
-  'MafiosoFromRight',
-  'MafiosoFromLeft',
-  'BasketBaller',
+  'ThugFromRight',
+  'ThugFromLeft',
+  'Dribbler',
   'GrannyFromRight',
   'GrannyFromLeft',
   'Gorilla',
   'Bulldog',
-  'KarateGuy',
-  'Fatty',
-  'Scalper',
-  'InvisibleScalper',
-  'Motorcyclist',
+  'BlackBelt',
+  'Bruiser',
+  'Shorty',
+  'InvisibleShorty',
+  'Biker',
 ];
 const CROWDS = [
-  ['Bulldog', 'MafiosoFromRight'],
-  ['Gorilla', 'KarateGuy'],
-  ['BasketBaller', 'Fatty'],
-  ['GrannyFromRight', 'KarateGuy'],
+  ['Bulldog', 'ThugFromRight'],
+  ['Gorilla', 'BlackBelt'],
+  ['Dribbler', 'Bruiser'],
+  ['GrannyFromRight', 'BlackBelt'],
   ['GrannyFromLeft', 'GrannyFromRight'],
   ['Bulldog', 'Gorilla'],
-  // A motorcyclist takes both places: behind a walker it never comes in, so the crowds leave it out.
-  ['Bulldog', 'Scalper'],
-  ['Gorilla', 'Scalper'],
-  ['MafiosoFromLeft', 'MafiosoFromRight'],
-  ['KarateGuy', 'Fatty'],
+  // A biker takes both places: behind a walker it never comes in, so the crowds leave it out.
+  ['Bulldog', 'Shorty'],
+  ['Gorilla', 'Shorty'],
+  ['ThugFromLeft', 'ThugFromRight'],
+  ['BlackBelt', 'Bruiser'],
 ];
 const EFFECTS = [
   'Banana',
@@ -790,13 +791,13 @@ function spawnOrName(game, spawner, name) {
     : name;
 }
 
-/** A build's spawns by a PascalCase name (player, mafioso-from-right: Player, MafiosoFromRight). */
+/** A build's spawns by a PascalCase name (player, thug-from-right: Player, ThugFromRight). */
 function presetsOf(createGame) {
   const game = createGame({ randomInteger: () => 0 });
 
   return Object.fromEntries(
     Object.keys(game.cast.spawns).map((name) => [
-      name.replace(/(^|-)(\w)/g, (_, dash, letter) => letter.toUpperCase()),
+      currentName(name).replace(/(^|-)(\w)/g, (_, dash, letter) => letter.toUpperCase()),
       name,
     ]),
   );
@@ -1037,7 +1038,7 @@ const everything = [
 /**
  * Scenarios of starts the game never makes, left out of the comparison, each class by name. The old
  * ThrownObjectActor served the bomb, the heart, the granny's purse and the invisible projectile alike;
- * each is now its own class that accepts only the one start the game gives it (the scalper's drop, the
+ * each is now its own class that accepts only the one start the game gives it (Shorty's drop, the
  * granny's throw), and a death response the game never reaches was removed. Provenance, the writer
  * traces and the pin of the real plays (tests/props-play.test.mjs): the entry "The thrown objects'
  * shared death, signal and timeout" in docs/evidence/removed-actor-routines.md.
@@ -1059,7 +1060,7 @@ const FORCED_DEATH_UPDATES = {
 function notPlayedNames(spawnsIncluded) {
   const names = [];
 
-  // A bomb or a heart started by the stage as Default: only the scalper's drop starts them.
+  // A bomb or a heart started by the stage as Default: only Shorty's drop starts them.
   for (const name of ['Bomb', 'FlyingHeart']) {
     for (let seed = 1; seed <= seeds; seed++) {
       names.push(`effect ${name} seed ${seed}`);

@@ -22,15 +22,15 @@ import { statesOf } from './adapters/street-units.mjs';
 // docs/authoring-streets.md, registered through the game's options only and played by the game.
 const CHARGER_KIND = 'charger';
 const CHARGER_PRESET = 'charger';
-const MAFIOSO = cast(FAMILIES).kinds[UnitKind.Mafioso];
-const poses = unitPoses[UnitKind.Mafioso].poses;
+const THUG = cast(FAMILIES).kinds[UnitKind.Thug];
+const poses = unitPoses[UnitKind.Thug].poses;
 const RUN = [
   step(poses.WalkWide, { milliseconds: 56, ground: true, unitsPerSecond: 126 }),
   step(poses.WalkUpright, { milliseconds: 56 }),
   step(poses.WalkStep, { milliseconds: 56 }),
 ];
 
-/** Runs at the player on the mafioso's poses and strikes once when close; the timer sends it off. */
+/** Runs at the player on the thug's poses and strikes once when close; the timer sends it off. */
 const chargerHit = hit(Impact.Combination, { height: 40, near: -20, far: 80, damage: 1 });
 const chargerUnit = fighter((base) => {
   const starts = { [SpawnBehavior.Default]: () => actor.charge() };
@@ -68,7 +68,7 @@ const CHARGER_SPAWN = {
 };
 const CHARGER = {
   kinds: {
-    [CHARGER_KIND]: { unit: chargerUnit, size: MAFIOSO.attributes.size, sheet: UnitKind.Mafioso },
+    [CHARGER_KIND]: { unit: chargerUnit, size: THUG.attributes.size, sheet: UnitKind.Thug },
   },
   spawns: { [CHARGER_PRESET]: CHARGER_SPAWN },
 };
@@ -146,7 +146,7 @@ test('the charger street spawns a charger that runs at the player, strikes and t
   assert.notEqual(left, null, 'it left the street');
 });
 
-test('a charger is hit like any combatant, and a timeout sends it off the way a mafioso goes', () => {
+test('a charger is hit like any combatant, and a timeout sends it off the way a thug goes', () => {
   const stage = startCast({ families, cast: [{ preset: CHARGER_PRESET, x: 300 }] });
   const charger = stage.first(CHARGER_KIND);
   const healths = new Set();

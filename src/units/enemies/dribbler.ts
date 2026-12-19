@@ -17,9 +17,9 @@ const THROW_AT_ONCE_PERCENT = 90;
 /** Milliseconds he stands with the arm out after the throw. */
 const THROW_MS = 389;
 
-/** The basket baller comes in from the right edge, dribbling. */
-export const basketBaller = enemy({
-  name: 'basket-baller',
+/** The dribbler comes in from the right edge, dribbling. */
+export const dribbler = enemy({
+  name: 'dribbler',
   // A linked strike does not hold him.
   attributes: { size: UnitSize.Tall, health: 6, unanswered: [Impact.Linked] },
   poses: {

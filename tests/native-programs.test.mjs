@@ -13,9 +13,9 @@ test('a street that holds four others is full: nobody else comes in until one le
   const ball = game.cast.spawns['basketball'];
 
   bringIn(game, 'player');
-  const owner = bringIn(game, 'mafioso-from-right');
+  const owner = bringIn(game, 'thug-from-right');
 
-  bringIn(game, 'mafioso-from-left');
+  bringIn(game, 'thug-from-left');
   bringIn(game, 'speech-bubble');
   const bomb = bringIn(game, 'bomb').state;
 
@@ -48,8 +48,8 @@ test('every sixteenth pass expires opponents and exempts the player, one that ha
   const game = createGame();
   const { units } = game.playfield;
   const player = bringIn(game, 'player').state;
-  const first = bringIn(game, 'mafioso-from-right').state;
-  const untimed = bringIn(game, 'mafioso-from-left').state;
+  const first = bringIn(game, 'thug-from-right').state;
+  const untimed = bringIn(game, 'thug-from-left').state;
   const gone = bringIn(game, 'bomb').state;
 
   units.leave(gone);

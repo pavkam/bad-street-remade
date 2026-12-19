@@ -1,8 +1,8 @@
 import { combinationStrike, forwardStrike } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
-import { karateGuy } from '../units/enemies/karate-guy.js';
-import { mafioso } from '../units/enemies/mafioso.js';
+import { blackBelt } from '../units/enemies/black-belt.js';
+import { thug } from '../units/enemies/thug.js';
 import {
   fromLeft,
   fromRight,
@@ -15,30 +15,30 @@ import {
 import streetPicture from '../../assets/graphics/panoramas/street-6.png';
 
 export const sixthStreet = street({
-  units: [mafioso, granny, bulldog, karateGuy],
+  units: [thug, granny, bulldog, blackBelt],
   timeLimitSeconds: 120,
   enemyReach: 64,
   fastMomentum: true,
   attacks: { up: combinationStrike, forward: forwardStrike },
   panorama: streetPicture,
   marks: [
-    { id: 'granny-and-slow-mafiosi', percent: 47.41 },
-    { id: 'repeated-mafioso', percent: 68.97 },
-    { id: 'margin-mafioso-wave', percent: 77.59 },
-    { id: 'karate-guy-wave', percent: 98.28 },
+    { id: 'granny-and-slow-thugs', percent: 47.41 },
+    { id: 'repeated-thug', percent: 68.97 },
+    { id: 'margin-thug-wave', percent: 77.59 },
+    { id: 'black-belt-wave', percent: 98.28 },
   ],
   checkpoints: [
     {
       *play(scene) {
-        yield* scene.spawn(mafioso, 'Margin mafioso', marginFromRight);
-        yield* scene.spawn(mafioso, 'Rushing mafioso', rushFromLeft);
-        yield* scene.arriveAt('granny-and-slow-mafiosi');
+        yield* scene.spawn(thug, 'Margin thug', marginFromRight);
+        yield* scene.spawn(thug, 'Rushing thug', rushFromLeft);
+        yield* scene.arriveAt('granny-and-slow-thugs');
         yield* scene.spawn(granny, 'Granny', fromLeft);
         do {
-          yield* scene.spawn(mafioso, 'Slow mafioso wave', slowFromRight);
-        } while (yield scene.repeatThrough('repeated-mafioso'));
+          yield* scene.spawn(thug, 'Slow thug wave', slowFromRight);
+        } while (yield scene.repeatThrough('repeated-thug'));
 
-        yield* scene.spawn(mafioso, 'Repeated mafioso', repeatedFromRight);
+        yield* scene.spawn(thug, 'Repeated thug', repeatedFromRight);
         // This street has no fight that pauses scrolling; the checkpoint simply follows the wave.
       },
     },
@@ -48,16 +48,16 @@ export const sixthStreet = street({
       *play(scene) {
         yield* scene.spawn(bulldog, 'Checkpoint bulldog');
         yield* scene.spawn(granny, 'Checkpoint granny', fromRight);
-        yield scene.waitPast('margin-mafioso-wave');
+        yield scene.waitPast('margin-thug-wave');
         do {
-          yield* scene.spawn(mafioso, 'Margin mafioso wave', marginFromRight);
-        } while (yield scene.repeatThrough('karate-guy-wave'));
+          yield* scene.spawn(thug, 'Margin thug wave', marginFromRight);
+        } while (yield scene.repeatThrough('black-belt-wave'));
 
-        yield* scene.spawn(karateGuy, 'Karate guy');
-        // Mafiosi keep arriving for as long as the karate guy is alive.
+        yield* scene.spawn(blackBelt, 'Black Belt');
+        // Thugs keep arriving for as long as the black belt is alive.
         do {
-          yield* scene.spawn(mafioso, 'Mafioso beside the karate guy', repeatedFromRight);
-        } while (yield scene.repeatWhileEnemiesRemain(karateGuy, 'Karate guy reinforcements'));
+          yield* scene.spawn(thug, 'Thug beside the black belt', repeatedFromRight);
+        } while (yield scene.repeatWhileEnemiesRemain(blackBelt, 'Black Belt reinforcements'));
 
         scene.triggerEnemyTimeouts();
       },

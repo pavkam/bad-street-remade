@@ -8,8 +8,8 @@ import { UnitBeat } from '../dist/units/unit-script.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { Interruption } from '../dist/units/state.js';
 
-function mafioso() {
-  const { unit } = actorFixture('mafioso-from-right');
+function thug() {
+  const { unit } = actorFixture('thug-from-right');
 
   return { actor: unit };
 }
@@ -27,7 +27,7 @@ const waiting = (onCancel) => ({
 });
 
 test('resume sets the last selection before the running action is cancelled', () => {
-  const { actor } = mafioso();
+  const { actor } = thug();
   let seen;
 
   actor.beginBehavior(waiting(() => {}));
@@ -41,7 +41,7 @@ test('resume sets the last selection before the running action is cancelled', ()
 });
 
 test('an action that is replaced is cancelled before the new one clears removed', () => {
-  const { actor } = mafioso();
+  const { actor } = thug();
   let removedWhenCancelled;
 
   actor.beginBehavior(
@@ -57,7 +57,7 @@ test('an action that is replaced is cancelled before the new one clears removed'
 });
 
 test('a set-aside action survives the action that replaces it and is cancelled with the actor', () => {
-  const { actor } = mafioso();
+  const { actor } = thug();
   const cancelled = [];
 
   actor.beginBehavior(waiting(() => cancelled.push('first')));
@@ -71,7 +71,7 @@ test('a set-aside action survives the action that replaces it and is cancelled w
 });
 
 test('an action that refreshes in the update it began reads the selection it began, not the default', () => {
-  const { actor } = mafioso();
+  const { actor } = thug();
   const read = [];
   const begun = actor.select(
     function* refreshOnce() {

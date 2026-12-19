@@ -47,9 +47,9 @@ export function riderState(): {
   return { facingSnapshot: Facing.Right, recovery: { x: 0, ticksRemaining: 0 } };
 }
 
-/** The motorcyclist rides in from the left edge and through the street. */
-export const motorcyclist = enemy({
-  name: 'motorcyclist',
+/** The biker rides in from the left edge and through the street. */
+export const biker = enemy({
+  name: 'biker',
   attributes: { size: UnitSize.BothPlaces, health: 10 },
   poses: {
     RideForward: { hurt: { near: 70, far: 80, floor: 40, ceiling: 110 } },
@@ -71,7 +71,7 @@ export const motorcyclist = enemy({
   enters: { left: {} },
   /** Rides through the street; a light blow throws him off, and he is gone at the edge of the screen. */
   hits: {
-    /** Struck by the motorcyclist as he rides through. */
+    /** Struck by the biker as he rides through. */
     ride: hit(Impact.Knockdown, { height: 32, near: 60, far: 116, contactAhead: 40 }),
   },
   unit:
@@ -99,8 +99,8 @@ export const motorcyclist = enemy({
         /** He is flung away, slower with every frame. */
         *impact(): UnitSequence {
           actor.setInterruption(Interruption.ByNothing);
-          actor.sound(knockback, SoundPriority.blow, 'the motorcyclist is flung away');
-          actor.leaveAtScreenEdge(() => actor.finishMotorcyclistImpact());
+          actor.sound(knockback, SoundPriority.blow, 'the biker is flung away');
+          actor.leaveAtScreenEdge(() => actor.finishBikerImpact());
           yield actor.presentFrame(step(poses.ImpactRaised, { unitsPerSecond: 432 }));
           yield actor.presentFrame(step(poses.ImpactRaised, { unitsPerSecond: 378 }));
           yield actor.presentFrame(step(poses.ImpactRaised, { unitsPerSecond: 324 }));
@@ -111,7 +111,7 @@ export const motorcyclist = enemy({
           }
         },
 
-        *finishMotorcyclistImpact(): UnitSequence {
+        *finishBikerImpact(): UnitSequence {
           actor.loseStamina(10);
           actor.sound(fuseImpact, SoundPriority.blast, 'the motorcycle crashes');
           yield actor.presentFrame(step(poses.ImpactRecoil, { milliseconds: 222, stop: true }));
@@ -123,7 +123,7 @@ export const motorcyclist = enemy({
           actor.snapshotFacing();
           actor.saveFixedAction(() => actor.fallingRecovery());
           actor.beginRecovery();
-          actor.sound(recovery, SoundPriority.blast, 'the motorcyclist recovers');
+          actor.sound(recovery, SoundPriority.blast, 'the biker recovers');
           actor.restartRecoveryCountdown();
 
           do {
@@ -145,7 +145,7 @@ export const motorcyclist = enemy({
             yield actor.presentFrame(step('recoveryHidden', { stop: true }));
           } while (actor.advanceRecovery().finished);
 
-          actor.sound(recovery, SoundPriority.blast, 'the motorcyclist appears again');
+          actor.sound(recovery, SoundPriority.blast, 'the biker appears again');
           actor.restartRecoveryCountdown();
 
           do {

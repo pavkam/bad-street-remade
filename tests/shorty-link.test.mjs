@@ -11,12 +11,12 @@ import { UnitKind } from './adapters/recorded/kinds.mjs';
 import { Facing } from '../dist/units/facing.js';
 import { bringIn, emptyStreet, firstOf } from './adapters/street-units.mjs';
 
-// The scalper counts its encounters with the player in the value that says whom it is linked to (the
-// original held both in one byte). Any link written into a scalper therefore also changes its count: a
+// Shorty counts its encounters with the player in the value that says whom it is linked to (the
+// original held both in one byte). Any link written into Shorty therefore also changes its count: a
 // link to anyone but the player reads as "has had an encounter", a link to the player clears it. Who
 // the other is and when it came in make no difference. These scenarios drive each writer of
 // the link (a blast broadcast, a jump broadcast, a strike, a spawn, a fresh initialization) and the
-// counter itself, and observe only what the scalper does with it (forgetEncounter's answer) and
+// counter itself, and observe only what Shorty does with it (forgetEncounter's answer) and
 // which actor it faces. They were recorded on the code that kept the one byte, and hold unchanged
 // for the code that keeps a link and a count apart.
 
@@ -46,7 +46,7 @@ function standInReach(target, striker, hit) {
 /** No blow reaches further ahead than this, in world units. */
 const FARTHEST_STRIKE = 256;
 
-/** A player, a scalper and a bomb, which comes in after the scalper or (`bombFirst`) before it. */
+/** A player, Shorty and a bomb, which comes in after Shorty or (`bombFirst`) before it. */
 function world({ bombFirst = false, near = false } = {}) {
   const game = createGame({ randomInteger: () => 0 });
 
@@ -56,158 +56,154 @@ function world({ bombFirst = false, near = false } = {}) {
   emptyStreet(game);
   const player = bringIn(game, 'player');
   const early = bombFirst ? bringIn(game, 'bomb') : undefined;
-  const scalper = bringIn(game, 'scalper');
+  const shorty = bringIn(game, 'shorty');
   const bomb = early ?? bringIn(game, 'bomb');
 
   // Facing is compared after both positions are measured from page column 195, so the player, the
-  // scalper and the bomb sit on one side of it: the scalper faces left to the player, right to the bomb.
+  // shorty and the bomb sit on one side of it: Shorty faces left to the player, right to the bomb.
   player.state.seen.projectedX = near ? 280 : 200;
-  scalper.state.seen.projectedX = 300;
+  shorty.state.seen.projectedX = 300;
   bomb.state.seen.projectedX = 380;
 
-  for (const unit of [player, scalper, bomb]) {
+  for (const unit of [player, shorty, bomb]) {
     unit.beforeFrame();
   }
 
-  return { game, scalper, player, bomb };
+  return { game, shorty, player, bomb };
 }
 
-/** The way the scalper turns when it faces its partner: left of it, or right. */
-function facingLinked(scalper) {
-  scalper.face('partner');
+/** The way Shorty turns when it faces its partner: left of it, or right. */
+function facingLinked(shorty) {
+  shorty.face('partner');
 
-  return scalper.state.facing === Facing.Left ? 'left' : 'right';
+  return shorty.state.facing === Facing.Left ? 'left' : 'right';
 }
 
-const count = (scalper, times) =>
-  Array.from({ length: times }, () => scalper.playerEncounterTriggered());
+const count = (shorty, times) =>
+  Array.from({ length: times }, () => shorty.playerEncounterTriggered());
 
 const SCENARIOS = {
-  'a new scalper has had no encounter': ({ scalper }) => [scalper.forgetEncounter()],
+  'a new shorty has had no encounter': ({ shorty }) => [shorty.forgetEncounter()],
 
-  'a near player is counted once and the count is cleared when read': ({ scalper }) => [
-    ...count(scalper, 1),
-    scalper.forgetEncounter(),
-    scalper.forgetEncounter(),
+  'a near player is counted once and the count is cleared when read': ({ shorty }) => [
+    ...count(shorty, 1),
+    shorty.forgetEncounter(),
+    shorty.forgetEncounter(),
   ],
 
-  'a blast broadcast from a bomb links the scalper to the bomb and counts as an encounter': ({
-    scalper,
+  'a blast broadcast from a bomb links Shorty to the bomb and counts as an encounter': ({
+    shorty,
     bomb,
   }) => {
-    const before = facingLinked(scalper);
+    const before = facingLinked(shorty);
 
     bomb.broadcast(UnitSignal.Blast);
 
     return [
       before,
-      facingLinked(scalper),
-      scalper.forgetEncounter(),
-      facingLinked(scalper),
-      scalper.forgetEncounter(),
+      facingLinked(shorty),
+      shorty.forgetEncounter(),
+      facingLinked(shorty),
+      shorty.forgetEncounter(),
     ];
   },
 
-  'a blast from a bomb that came in before the scalper counts the same': ({ scalper, bomb }) => {
+  'a blast from a bomb that came in before Shorty counts the same': ({ shorty, bomb }) => {
     bomb.broadcast(UnitSignal.Blast);
 
-    return [scalper.forgetEncounter(), scalper.forgetEncounter()];
+    return [shorty.forgetEncounter(), shorty.forgetEncounter()];
   },
 
-  'a jump broadcast from the player clears a count': ({ scalper, player }) => {
-    const counted = count(scalper, 1);
+  'a jump broadcast from the player clears a count': ({ shorty, player }) => {
+    const counted = count(shorty, 1);
 
     player.broadcast(UnitSignal.Jump);
 
-    return [...counted, scalper.forgetEncounter()];
+    return [...counted, shorty.forgetEncounter()];
   },
 
-  'a count after a blast broadcast is still an encounter': ({ scalper, bomb }) => {
+  'a count after a blast broadcast is still an encounter': ({ shorty, bomb }) => {
     bomb.broadcast(UnitSignal.Blast);
 
-    return [...count(scalper, 1), scalper.forgetEncounter(), scalper.forgetEncounter()];
+    return [...count(shorty, 1), shorty.forgetEncounter(), shorty.forgetEncounter()];
   },
 
   'a later broadcast from the player clears the count the blast left': ({
-    scalper,
+    shorty,
     bomb,
     player,
   }) => {
     bomb.broadcast(UnitSignal.Blast);
     player.broadcast(UnitSignal.ThrowRelease);
 
-    return [scalper.forgetEncounter()];
+    return [shorty.forgetEncounter()];
   },
 
-  'a strike from the player links the scalper to the player and clears a count': ({
-    scalper,
+  'a strike from the player links Shorty to the player and clears a count': ({
+    shorty,
     player,
   }) => {
-    const counted = count(scalper, 1);
+    const counted = count(shorty, 1);
 
     // The strike's reach is not under test, only what a strike writes into the struck actor: the
-    // scalper stands where the player's blow lands.
-    standInReach(scalper, player, UNPLAYED_KNOCKDOWN);
+    // shorty stands where the player's blow lands.
+    standInReach(shorty, player, UNPLAYED_KNOCKDOWN);
     const struck = player.strike(UNPLAYED_KNOCKDOWN);
 
-    return [...counted, struck, scalper.forgetEncounter()];
+    return [...counted, struck, shorty.forgetEncounter()];
   },
 
-  'a scalper spawned by a bomb is linked to it and starts with an encounter': ({
+  'Shorty spawned by a bomb is linked to it and starts with an encounter': ({
     bomb,
     game,
-    scalper,
+    shorty,
   }) => {
-    scalper.remove();
+    shorty.remove();
     // A bomb throws nothing in the game: the link is what is under test, so it borrows the verb.
     character(bomb.game, bomb.state).launch({
-      kind: 'scalper',
+      kind: 'shorty',
       behavior: SpawnBehavior.Default,
       xOffset: 0,
       yOffset: 0,
       inheritFacing: false,
     });
-    const created = firstOf(game, UnitKind.Scalper);
+    const created = firstOf(game, UnitKind.Shorty);
 
     return [created.forgetEncounter(), created.forgetEncounter()];
   },
 
-  'initializing a scalper links it to the player and drops any count': ({ game, scalper }) => {
-    const counted = count(scalper, 1);
+  'initializing Shorty links it to the player and drops any count': ({ game, shorty }) => {
+    const counted = count(shorty, 1);
 
-    scalper.remove();
+    shorty.remove();
 
-    return [...counted, bringIn(game, 'scalper').forgetEncounter()];
+    return [...counted, bringIn(game, 'shorty').forgetEncounter()];
   },
 };
 
 // Recorded on the code that kept link and count in one byte.
 const RECORDED = {
-  'a new scalper has had no encounter': [false],
+  'a new shorty has had no encounter': [false],
   'a near player is counted once and the count is cleared when read': [true, true, false],
-  'a blast broadcast from a bomb links the scalper to the bomb and counts as an encounter': [
+  'a blast broadcast from a bomb links Shorty to the bomb and counts as an encounter': [
     'left',
     'right',
     true,
     'left',
     false,
   ],
-  'a blast from a bomb that came in before the scalper counts the same': [true, false],
+  'a blast from a bomb that came in before Shorty counts the same': [true, false],
   'a jump broadcast from the player clears a count': [true, false],
   'a count after a blast broadcast is still an encounter': [true, true, false],
   'a later broadcast from the player clears the count the blast left': [false],
-  'a strike from the player links the scalper to the player and clears a count': [
-    true,
-    true,
-    false,
-  ],
-  'a scalper spawned by a bomb is linked to it and starts with an encounter': [true, false],
-  'initializing a scalper links it to the player and drops any count': [true, false],
+  'a strike from the player links Shorty to the player and clears a count': [true, true, false],
+  'Shorty spawned by a bomb is linked to it and starts with an encounter': [true, false],
+  'initializing Shorty links it to the player and drops any count': [true, false],
 };
 
 for (const [name, run] of Object.entries(SCENARIOS)) {
-  test(`scalper link: ${name}`, () => {
-    const options = name.includes('before the scalper') ? { bombFirst: true } : { near: true };
+  test(`shorty link: ${name}`, () => {
+    const options = name.includes('before Shorty') ? { bombFirst: true } : { near: true };
 
     assert.deepEqual(run(world(options)), RECORDED[name], name);
   });

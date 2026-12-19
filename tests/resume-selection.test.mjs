@@ -6,8 +6,8 @@ import { beginAction } from '../dist/units/action-cycle.js';
 import { UnitBeat } from '../dist/units/unit-script.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
-function mafioso() {
-  const { unit } = actorFixture('mafioso-from-right');
+function thug() {
+  const { unit } = actorFixture('thug-from-right');
 
   return { actor: unit };
 }
@@ -21,7 +21,7 @@ const waitsForever = {
 };
 
 test('an action set aside by a reaction resumes with the default selection as the last one', () => {
-  const { actor } = mafioso();
+  const { actor } = thug();
 
   actor.beginBehavior(waitsForever);
   actor.advance();
@@ -32,7 +32,7 @@ test('an action set aside by a reaction resumes with the default selection as th
 });
 
 test('an action set aside by a request resumes with the requesting selection as the last one', () => {
-  const { actor } = mafioso();
+  const { actor } = thug();
   const interrupter = actor.select(function* () {
     yield actor.resume();
   }, 'interrupter');
@@ -48,7 +48,7 @@ test('an action set aside by a request resumes with the requesting selection as 
 // request did leaves that request's selection as what the resume restores. An actor that gets every
 // broadcast but has no response to it still has its next start (death, timeout) taken as the request's.
 test("a reaction setting an action aside after a request did resumes with that request's selection", () => {
-  const { actor } = mafioso();
+  const { actor } = thug();
   const interrupter = actor.select(function* () {
     actor.setAsideAction();
     yield actor.resume();

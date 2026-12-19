@@ -11,7 +11,7 @@ import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { bringIn } from './adapters/street-units.mjs';
 
 function struckByBomb() {
-  const { game, unit: victim } = actorFixture('mafioso-from-right');
+  const { game, unit: victim } = actorFixture('thug-from-right');
   const bomb = bringIn(game, 'bomb').state;
 
   bomb.seen.facing = Facing.Left;

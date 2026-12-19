@@ -6,18 +6,18 @@ import type { UnitSpawn } from './entry.js';
 import type { Image } from '../rendering/index.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
 import type { UnitFactory } from './unit.js';
-import { basketBaller } from './enemies/basket-baller.js';
+import { dribbler } from './enemies/dribbler.js';
 import { bulldog } from './enemies/bulldog.js';
-import { fatty } from './enemies/fatty.js';
+import { bruiser } from './enemies/bruiser.js';
 import { gorilla } from './enemies/gorilla.js';
 import { granny } from './enemies/granny.js';
-import { karateGuy } from './enemies/karate-guy.js';
-import { mafioso } from './enemies/mafioso.js';
-import { motorcyclist } from './enemies/motorcyclist.js';
+import { blackBelt } from './enemies/black-belt.js';
+import { thug } from './enemies/thug.js';
+import { biker } from './enemies/biker.js';
 import { player } from './player.js';
 import { invisibleProjectile } from './projectiles/invisible-projectile.js';
-import { scalper } from './enemies/scalper.js';
-import { invisibleScalper } from './enemies/invisible-scalper.js';
+import { shorty } from './enemies/shorty.js';
+import { invisibleShorty } from './enemies/invisible-shorty.js';
 import { banana } from './projectiles/banana.js';
 import { basketball } from './projectiles/basketball.js';
 import { grannyPurse } from './projectiles/granny-purse.js';
@@ -36,7 +36,7 @@ export type FamilyKind = {
   | {
       /**
        * The kind whose pose sheet this kind shows (itself when absent): a new enemy that wears the
-       * mafioso's pictures names `'mafioso'` and gets its poses and reaction poses.
+       * thug's pictures names `'thug'` and gets its poses and reaction poses.
        */
       readonly sheet?: string;
       readonly poses?: never;
@@ -73,19 +73,19 @@ export interface UnitFamily {
  */
 export const FAMILIES: readonly UnitFamily[] = [
   player,
-  mafioso,
-  basketBaller,
+  thug,
+  dribbler,
   basketball,
   granny,
   grannyPurse,
   gorilla,
   banana,
   bulldog,
-  karateGuy,
-  fatty,
-  motorcyclist,
-  scalper,
-  invisibleScalper,
+  blackBelt,
+  bruiser,
+  biker,
+  shorty,
+  invisibleShorty,
   speechBubble,
   flyingHeart,
   invisibleProjectile,

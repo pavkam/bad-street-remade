@@ -12,8 +12,8 @@ import type { UnitSequence } from '../unit-script.js';
 const BUMPS = 3;
 
 /** Walk in from the right, charge, bump with the belly and back away. */
-export const fatty = enemy({
-  name: 'fatty',
+export const bruiser = enemy({
+  name: 'bruiser',
   attributes: { health: 5, tooHeavyToLift: true },
   enters: { right: {} },
   poses: {

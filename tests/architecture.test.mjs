@@ -78,15 +78,15 @@ test('production functions and browser dependencies contain no CPU execution sca
   assert.ok(inputs.includes('src/units/player.ts'));
 
   for (const name of [
-    'mafioso',
-    'basket-baller',
+    'thug',
+    'dribbler',
     'granny',
     'gorilla',
     'bulldog',
-    'karate-guy',
-    'fatty',
+    'black-belt',
+    'bruiser',
     'speech-bubble',
-    'motorcyclist',
+    'biker',
   ]) {
     const squash = (text) => text.replace(/[^a-z]/g, '');
 

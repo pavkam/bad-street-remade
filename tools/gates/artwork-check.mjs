@@ -10,7 +10,7 @@ import { StreetSignal } from '../../dist/streets/engine/index.js';
  * encounter against the three limits an author cannot see in the script, in the order the engine
  * tests them when it spawns: at most two actors may use the room of the street at once (every enemy and
  * the speech bubble do), the street holds the player and four others, and the room itself (the
- * motorcyclist takes both places, so it fits only beside nobody). The game plays no
+ * biker takes both places, so it fits only beside nobody). The game plays no
  * part in it and its behaviour is unchanged: when a limit is hit the engine retries the spawn on
  * the next update, or skips it in a repeating wave, and this check says which spawns that happens
  * to.

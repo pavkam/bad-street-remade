@@ -47,7 +47,7 @@ of what it touches stays pinned.
   The new roster and pose names changed 252 state intervals on 21 tapes. The inputs,
   random draws, clocks and sound requests stayed the same.
 
-- **Mafioso knife** (2026-12-19). The [knife](removed-actor-routines.md#the-mafiosos-knife)
+- **Thug knife** (2026-12-19). The [knife](removed-actor-routines.md#the-thugs-knife)
   belongs to the fighter. The knife shares his drawing order and disappears when he recoils.
   The former blade row disappears from 223 intervals across 35 tapes. To check the migration,
   replay `f4c02509` with that row omitted only from the observations and compare it with the
@@ -170,7 +170,7 @@ of what it touches stays pinned.
   checks still require every draw at its recorded frame and bound. Every street has an input-only
   clear. Street 9 still loses one life after earning both checkpoints, then enters street 8 with four lives.
 
-- **The motorcyclist leaves on timeout.** During the street 10 search, the checkpoint transition
+- **The biker leaves on timeout.** During the street 10 search, the checkpoint transition
   could call time on a rider. The shared landing action requested a stance the rider lacks.
   Giving him a stationary pose left both places occupied indefinitely. He now leaves when the
   timeout action starts, freeing room for the next wave. The test in `tests/actors.test.mjs`

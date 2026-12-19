@@ -14,17 +14,17 @@ export const invisibleProjectile = unit({
       hurt: { near: 6, far: 42, floor: 6, ceiling: 36 },
       picture: null,
     },
-    // These two pictures are reached by the scalper's pose numbers.
-    ScalperUpright: {
+    // These two pictures are reached by Shorty's pose numbers.
+    ShortyUpright: {
       anchor: 48,
       hurt: { near: 14, far: 32, floor: 76, ceiling: 116 },
       bearing: 4,
-      picture: 'scalper/walk-upright',
+      picture: 'shorty/walk-upright',
     },
-    ScalperWide: {
+    ShortyWide: {
       anchor: 48,
       hurt: { near: 8, far: 26, floor: 74, ceiling: 122 },
-      picture: 'scalper/walk-wide',
+      picture: 'shorty/walk-wide',
     },
   },
   reactions: { thrownFirst: 'Hidden' },

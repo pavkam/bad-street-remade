@@ -38,7 +38,7 @@ const pictures2x = await readPictureFolder(
 // The second worked enemy of docs/authoring-enemies.md: it throws a projectile of its own kind,
 // jumps on an arc of its own and brings its own pictures and pose sheets from its own folder
 // (tests/assets/hopper, plain test art), with nothing of the engine edited. The first, the brawler of
-// synthetic-enemy.test.mjs, strikes in reach and wears the mafioso's sheet.
+// synthetic-enemy.test.mjs, strikes in reach and wears the thug's sheet.
 const ids = {
   kinds: { hopper: 'hopper', spark: 'spark' },
   presets: { hopper: 'hopper', spark: 'spark' },

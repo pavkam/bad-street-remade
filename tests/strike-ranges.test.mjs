@@ -7,9 +7,9 @@ import { hit } from '../dist/units/hit.js';
 import { reachesAcross, reachesInHeight } from '../dist/playfield/combat.js';
 import { approachLands, spanOf, strikeWindow } from './adapters/strike-probe.mjs';
 
-const STAND = unitPoses[UnitKind.Mafioso].poses.WalkUpright;
+const STAND = unitPoses[UnitKind.Thug].poses.WalkUpright;
 
-/** Where a hit of this reach lands on the mafioso's standing pose. */
+/** Where a hit of this reach lands on the thug's standing pose. */
 function windowOf(reach) {
   return strikeWindow(hit(Impact.Combination, { ...reach, damage: 1 }), {
     attackerPose: STAND,

@@ -6,19 +6,19 @@ Weapons, flying attacks and pickups compete for the same place. While a blade is
 
 ## Attacks that stay with the fighter
 
-The [mafioso's blade](enemies.md#mafioso) stays in his hand and reaches ahead of the swing. It takes the shared weapon space until the cut ends. A crossing slash can cut on the way out and back. The [karate guy's blasts](enemies.md#karate-guy) strike in place and can hit again. Both attacks disappear when their owner changes moves. The [gorilla](enemies.md#gorilla) needs the same space to swing. Even if you knock him back, a swing he has already started can still hit you where it began.
+The [thug's blade](enemies.md#thug) stays in his hand and reaches ahead of the swing. It takes the shared weapon space until the cut ends. A crossing slash can cut on the way out and back. The [black belt's blasts](enemies.md#black-belt) strike in place and can hit again. Both attacks disappear when their owner changes moves. The [gorilla](enemies.md#gorilla) needs the same space to swing. Even if you knock him back, a swing he has already started can still hit you where it began.
 
 ## Things that fly free
 
-[Granny's purse](enemies.md#granny) flies straight. The [basket baller's shot](enemies.md#basket-baller) and the gorilla's banana can rise and fall unpredictably. Once launched they travel on their own until they hit or leave the play area. A weapon can outlast the enemy who launched it and delay a [street clear](../streets/checkpoints.md#clearing-a-street).
+[Granny's purse](enemies.md#granny) flies straight. The [dribbler's shot](enemies.md#dribbler) and the gorilla's banana can rise and fall unpredictably. Once launched they travel on their own until they hit or leave the play area. A weapon can outlast the enemy who launched it and delay a [street clear](../streets/checkpoints.md#clearing-a-street).
 
 ## Heart or bomb
 
-The [ticket scalper](enemies.md#ticket-scalper) can try a bomb first. Once a bomb is out, there's no room for a heart. If he skips the bomb, he can offer a heart instead. If another object already occupies the shared place, he drops nothing.
+[Shorty](enemies.md#shorty) can try a bomb first. Once a bomb is out, there's no room for a heart. If he skips the bomb, he can offer a heart instead. If another object already occupies the shared place, he drops nothing.
 
 ```mermaid
 flowchart TD
-    Coat[Scalper opens his coat] --> Space{Room for a drop?}
+    Coat[Shorty opens his coat] --> Space{Room for a drop?}
     Space -->|No| None[Leave empty-handed]
     Space -->|Yes| Choice{Try the bomb?}
     Choice -->|Yes| Fuse[Bomb sputters]

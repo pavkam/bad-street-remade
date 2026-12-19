@@ -8,7 +8,7 @@ export const SoundPriority = {
   /** A turn or a landing. */
   footfall: 1,
   lift: 2,
-  mafiosoStrike: 3,
+  thugStrike: 3,
   jump: 4,
   /** A life or a heart, and what the granny throws. */
   award: 5,

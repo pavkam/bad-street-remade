@@ -265,7 +265,7 @@ Only one prop is on the street at a time, of any kind. While one is there, `laun
 
 For an attack that stays with the fighter, draw the extended arm or weapon in the fighter’s pose. Keep its anchor and hurt box on the body. [`startSwing`](../src/units/enemies/swing.ts) reserves the shared space and returns `false` if it is taken. Give it a sequence of hits, one entry per update. A `null` holds the space without striking. The first entry runs before the fighter acts on the next update. The contact point scrolls with the street.
 
-The [karate fighter](../src/units/enemies/karate-guy.ts) releases the space on the last hit. The [gorilla](../src/units/enemies/gorilla.ts) can finish a swing through a stagger. The [mafioso](../src/units/enemies/mafioso.ts) turns before the final cut of his crossing slash.
+The [Black Belt](../src/units/enemies/black-belt.ts) releases the space on the last hit. The [gorilla](../src/units/enemies/gorilla.ts) can finish a swing through a stagger. The [thug](../src/units/enemies/thug.ts) turns before the final cut of his crossing slash.
 
 ## Sizes
 
@@ -274,9 +274,9 @@ Four things can be on the street beside the player, and at most two of them are 
 | Size             | Width it is laid out for | Fits                                                                                         | Who may share the street                            |
 | ---------------- | ------------------------ | -------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | `Ordinary`       | 48                       | An ordinary figure, up to 48 wide and, as the shipped enemies are, 84 tall (the Lurker too). | Two of them, or one with a tall one.                |
-| `Tall`           | 48                       | A narrow figure that stands the height of the field (the basket baller).                     | The same, two at most.                              |
+| `Tall`           | 48                       | A narrow figure that stands the height of the field (the dribbler).                          | The same, two at most.                              |
 | `Bubble`, `Wide` | 96                       | A wide, low-hanging picture across the top (the speech bubble).                              | Beside walkers; a bubble gives way to a tall enemy. |
-| `BothPlaces`     | 96                       | A figure of the whole field (the motorcyclist).                                              | Nothing else.                                       |
+| `BothPlaces`     | 96                       | A figure of the whole field (the biker).                                                     | Nothing else.                                       |
 | `Player`         | 72                       | The player's own pictures.                                                                   | One holder.                                         |
 | `Prop`           | 24                       | A thrown or held thing up to about 24 wide (the pebble is 16).                               | One prop at a time, of any kind.                    |
 
@@ -291,7 +291,7 @@ Keep an individual unit’s state in the factory closure. If several units need 
 
 The function itself identifies the counter. Passing a new inline function on every call would make independent counters.
 
-`fighter()` gives you a base object with the usual reactions to blows. Add your own hooks and moves with `Object.assign` and return the same object so shared moves can call the hooks you supply. The scalper and motorcyclist use `enemyUnit()` directly because they handle blows differently.
+`fighter()` gives you a base object with the usual reactions to blows. Add your own hooks and moves with `Object.assign` and return the same object so shared moves can call the hooks you supply. Shorty and biker use `enemyUnit()` directly because they handle blows differently.
 
 - **Hooks:** `initialBehavior`, `answerToImpact`, `answerToSignal`, `answerToDeath`, `answerToTimeout`, `whenDead`, `whenTimedOut`, `hearsSignal`, `canStrike`, `acceptsHit`, `whenStruck`, `whenGrabbed`.
 
@@ -322,7 +322,7 @@ _Act on others and on the world_
 - `endHeldStrikeSound()`: stop the sound of a held strike, which plays on until the hold is over.
 - `changeSize(request)`: borrow another size (`{ size }`, with the place to try first as `prefer`), or give it back with `'previous'`; returns `false` when the street has no room for it.
 - `alignPartnerAnchor(pose)`: line this unit up with the partner that holds or pushes it.
-- `takePartner(other)`: record that this unit is linked to `other` (its attacker, thrower or last broadcaster, or the player). Every write of a link goes through it; the scalper overrides it to keep its encounter count, which the original holds in the same byte.
+- `takePartner(other)`: record that this unit is linked to `other` (its attacker, thrower or last broadcaster, or the player). Every write of a link goes through it; Shorty overrides it to keep its encounter count, which the original holds in the same byte.
 - `becomePartnerOf(other)`: make this unit the partner of the one it struck or threw, which then knows the action that did it; `strike` and `launch` do it for you.
 - `setPlayerAttackerHeading()`: make the player react as if hit from this unit's side.
 
@@ -337,7 +337,7 @@ _Decide and react_
   The draw has 200 values, so odds come in half percents (`chance(44.5)`); a chance of 0 or less never happens and 100 or more always does. It is one request for a draw whatever the odds.
 - `partnerCommandMatches()`: whether the partner is still doing the action this one was partnered with.
 - `countedPasses(passes)`: the passes of a stretch that repeats a count of times, local to that place of the action, so it survives a suspension and a resume: `const barks = actor.countedPasses(move.barks); do { ... } while (barks.another());`. A counted stretch runs at least two passes (the original's loop tests after its second pass), so fewer than two is an error.
-- `carriedCountLeft(passes)`: not for a new enemy. It is the one counter per unit that the moves of the granny, the gorilla and the scalper hand on from one stretch to the next.
+- `carriedCountLeft(passes)`: not for a new enemy. It is the one counter per unit that the moves of the granny, the gorilla and Shorty hand on from one stretch to the next.
 
 _End the action_
 

@@ -1,3 +1,4 @@
+import { recordedName, recordedPicture } from './recorded/names.mjs';
 import { nameOfSound } from './recorded/cue-numbers.mjs';
 import { withRecordedSound } from './recorded/recorded-sound.mjs';
 import { createHash } from 'node:crypto';
@@ -10,8 +11,8 @@ import { holdButtons, maskOf } from './buttons.mjs';
 import { bringIn } from './street-units.mjs';
 
 // What the lifecycles and the recordings do not reach of an enemy, played frame by frame: the rider thrown off
-// his motorcycle, the scalper's rounds, pauses, encounters and drops, the
-// mafioso's ways of entering, the bubbles, a straight throw a bomb the player grabs, and the
+// his motorcycle, Shorty's rounds, pauses, encounters and drops, the
+// thug's ways of entering, the bubbles, a straight throw a bomb the player grabs, and the
 // player's own moves on each street, against a light, a heavy and a gentle opponent.
 
 /** Random numbers that repeat from run to run. */
@@ -37,14 +38,14 @@ function play(stage, frames, beforeFrame = () => undefined) {
     rows.push([
       stage.game.session.active.score,
       // The recorded rows name it.
-      nameOfSound(stage.game.audio.playing) ?? 'silence',
+      recordedName(nameOfSound(stage.game.audio.playing)) ?? 'silence',
       ...stage.states.map((unit) => [
-        unit.role,
+        recordedName(unit.role),
         unit.x,
         unit.y,
         unit.facing,
         unit.health,
-        unit.shownPose?.image,
+        recordedPicture(unit.shownPose?.image),
         unit.motion.speed,
       ]),
     ]);
@@ -63,7 +64,7 @@ const LET_GO_AT = 50;
 export const PLAYS = {
   ...Object.fromEntries(
     [1, 2, 3, 4, 5].flatMap((streetNumber) =>
-      ['mafioso-from-right', 'fatty', 'bulldog'].map((preset) => [
+      ['thug-from-right', 'bruiser', 'bulldog'].map((preset) => [
         `player, street ${streetNumber}: every move against ${preset}`,
         () => {
           const rounds = HELD.flatMap((held) =>
@@ -98,7 +99,7 @@ export const PLAYS = {
     ].map(([health, impact]) => [
       `player: struck by ${impact} with ${health} stamina left`,
       () => {
-        const stage = startCast({ cast: [{ preset: 'mafioso-from-right', x: 200 }] });
+        const stage = startCast({ cast: [{ preset: 'thug-from-right', x: 200 }] });
 
         stage.update(5);
         stage.player.health = health;
@@ -109,22 +110,22 @@ export const PLAYS = {
       },
     ]),
   ),
-  'motorcyclist: thrown off by a light blow': () => {
-    const stage = startCast({ cast: [{ preset: 'motorcyclist', x: 300 }] });
+  'biker: thrown off by a light blow': () => {
+    const stage = startCast({ cast: [{ preset: 'biker', x: 300 }] });
 
     stage.update(40);
-    stage.blow(UnitKind.Motorcyclist, Impact.Light);
+    stage.blow(UnitKind.Biker, Impact.Light);
 
     return play(stage, 40);
   },
   ...Object.fromEntries(
-    ['scalper', 'invisible-scalper'].flatMap((preset) =>
+    ['shorty', 'invisible-shorty'].flatMap((preset) =>
       [20, 100, 156, 160, 250, 400].map((playerX) => [
         `${preset}: the player at ${playerX}`,
         () => {
           const stage = startCast({ cast: [{ preset }], playerX, random: seeded(playerX) });
 
-          // The player walks to and fro, so the scalper meets him near, far and in the middle.
+          // The player walks to and fro, so Shorty meets him near, far and in the middle.
           return play(stage, 1200, (frame) => {
             stage.player.x = (playerX + 2 * Math.abs((frame % 240) - 120)) % 512;
 
@@ -139,7 +140,7 @@ export const PLAYS = {
   ...Object.fromEntries(
     ['Patrol', 'MarginApproach', 'SlowApproach', 'RepeatedApproach'].flatMap((behavior) =>
       [60, 200].map((playerX) => [
-        `mafioso, ${behavior}: the player at ${playerX}`,
+        `thug, ${behavior}: the player at ${playerX}`,
         () => {
           const stage = startCast({ cast: [], playerX, random: seeded(playerX) });
           const { units } = stage.game.playfield;
@@ -150,15 +151,15 @@ export const PLAYS = {
             stage.player.x = (playerX + 2 * Math.abs((frame % 240) - 120)) % 512;
             stage.player.health = 10;
 
-            if (!stage.present(UnitKind.Mafioso)) {
-              playfield.spawn(spawns['mafioso-from-right'], SpawnBehavior[behavior]);
+            if (!stage.present(UnitKind.Thug)) {
+              playfield.spawn(spawns['thug-from-right'], SpawnBehavior[behavior]);
             }
 
             if (frame % 97 === 96) {
-              const [mafioso] = stage.withKind(UnitKind.Mafioso);
+              const [thug] = stage.withKind(UnitKind.Thug);
 
-              if (mafioso !== undefined) {
-                units.unitOf(mafioso).requestSignal(UnitSignal.Jump);
+              if (thug !== undefined) {
+                units.unitOf(thug).requestSignal(UnitSignal.Jump);
               }
             }
           });

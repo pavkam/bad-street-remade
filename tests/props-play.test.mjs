@@ -5,7 +5,7 @@ import { captureProps } from './pins/props-play/props-play-capture.mjs';
 
 // The baseline (tools/baseline/write-baseline.mjs) of the bomb, the heart and the purse as the game plays
 // them, update by update (positions, picture, mode, the player's position and health, score, sound): the
-// scalper's real launch, the player's real forward throw, the granny's real throw.
+// shorty's real launch, the player's real forward throw, the granny's real throw.
 const recorded = JSON.parse(
   readFileSync(new URL('./fixtures/props-play.json', import.meta.url), 'utf8'),
 );

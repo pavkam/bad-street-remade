@@ -9,7 +9,7 @@ import { companion } from '../declaration.js';
 import { hit } from '../hit.js';
 import type { UnitSequence } from '../unit-script.js';
 
-/** The ball the basket baller throws. */
+/** The ball the dribbler throws. */
 export const basketball = companion({
   name: 'basketball',
   attributes: { size: UnitSize.Prop },

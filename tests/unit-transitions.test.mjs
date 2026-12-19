@@ -6,7 +6,7 @@ import { UnitSignal } from '../dist/units/signal.js';
 import { GameParameters } from '../dist/parameters.js';
 import { bringIn, standIn, statesOf } from './adapters/street-units.mjs';
 
-for (const preset of ['invisible-scalper', 'scalper']) {
+for (const preset of ['invisible-shorty', 'shorty']) {
   for (const random of [20, 180]) {
     for (const blocked of ['none', 'asset', 'street', 'timeout']) {
       test(`carrier ${preset}, random ${random}, blocked ${blocked}: bomb/life drops remain mutually exclusive`, () => {
@@ -47,8 +47,8 @@ for (const preset of ['invisible-scalper', 'scalper']) {
   }
 }
 
-test('a jump signal interrupts the active Mafioso routine on the next update', () => {
-  const { game, unit: actor } = actorFixture('mafioso-from-right');
+test('a jump signal interrupts the active Thug routine on the next update', () => {
+  const { game, unit: actor } = actorFixture('thug-from-right');
 
   for (let tick = 0; tick < 5; tick++) {
     if (tick === 4) {

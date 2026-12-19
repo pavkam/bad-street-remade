@@ -18,7 +18,7 @@ function ownerOf(state) {
 
   bringIn(game, 'player');
   // A fighter: the one kind of unit that is held. It is partnered with the player from the moment it comes in.
-  const owner = bringIn(game, 'mafioso-from-right');
+  const owner = bringIn(game, 'thug-from-right');
 
   game.playfield.units.player.holdState = state;
 

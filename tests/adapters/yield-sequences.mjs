@@ -43,66 +43,66 @@ import {
 // each digest holds.
 const SCENARIOS = {
   'transformed hit: curls, spins and gets up': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
   },
   'transformed hit: spins until stamina is gone': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { changeSize: [true, true], isStaminaDepleted: [true, true, false] },
   },
   'transformed hit: no curled variant free': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { changeSize: [true, false, true] },
   },
   'transformed hit: no transform variant free': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { changeSize: [false] },
   },
   'transformed hit: cannot restore, leaves': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { changeSize: [true, true, false] },
   },
-  'transformed hit: a fatty struggles free': {
-    preset: 'fatty',
+  'transformed hit: a bruiser struggles free': {
+    preset: 'bruiser',
     start: (actor) => actor.answerToImpact(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { changeSize: [true, true] },
   },
-  'transformed hit: a fatty lands without restoring': {
-    preset: 'fatty',
+  'transformed hit: a bruiser lands without restoring': {
+    preset: 'bruiser',
     start: (actor) => actor.answerToImpact(Impact.Transform),
     script: (actor) => transformedHitReaction(actor),
     scripted: { changeSize: [true, false] },
   },
   'lift: slammed': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
     scripted: { changeSize: [true, true], partnerCommandMatches: [true, true, true] },
   },
-  'lift: a fatty struggles free': {
-    preset: 'fatty',
+  'lift: a bruiser struggles free': {
+    preset: 'bruiser',
     start: (actor) => actor.answerToImpact(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
     scripted: { changeSize: [true, true] },
   },
-  'lift: a fatty cannot restore': {
-    preset: 'fatty',
+  'lift: a bruiser cannot restore': {
+    preset: 'bruiser',
     start: (actor) => actor.answerToImpact(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
     scripted: { changeSize: [true, false] },
   },
   'lift: no held variant free': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Lift),
     script: (actor) => heldLiftReaction(actor),
     scripted: { changeSize: [false] },
@@ -182,77 +182,77 @@ const SCENARIOS = {
     },
   },
   'lift: the held lift ends when the grab is released': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     script: (actor) => finishLiftReaction(actor),
   },
   'lift: the lift asset is restored': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     script: (actor) => restoreLiftAsset(actor),
   },
   'combo: held until the link is ready, then pulled and pushed': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Combination),
     script: (actor) => heldComboReaction(actor),
     scripted: { anotherPass: [true, false, true, true, false], isStaminaDepleted: [true, false] },
   },
   'combo: finishes interruptible': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     script: (actor) => finishComboReaction(actor),
   },
   'held strike: sways and lunges while stamina lasts': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.HeldStrike),
     script: (actor) => heldStrikeReaction(actor),
     scripted: { isStaminaDepleted: [true, false, false] },
   },
   'held strike: finishes with a skid': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.HeldStrike),
     script: (actor) => finishHeldStrikeReaction(actor),
   },
   'knockback: linked knockback slides while the link is active': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Knockback),
     script: (actor) => linkedKnockback(actor),
     scripted: { partnerActionActive: [true, true, false] },
   },
   'hit: low': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Low),
     script: (actor) => lowHitReaction(actor),
   },
   'hit: upper': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Upper),
     script: (actor) => upperHitReaction(actor),
   },
   'hit: forward': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Forward),
     script: (actor) => forwardHitReaction(actor),
   },
   'hit: stopped': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Stagger),
     script: (actor) => stoppedHitReaction(actor),
   },
   'hit: small': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Light),
     script: (actor) => smallHitReaction(actor),
   },
   'hit: airborne': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Airborne),
     script: (actor) => airborneHitReaction(actor),
   },
   'hit: linked': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToImpact(Impact.Linked),
     script: (actor) => linkedHitReaction(actor),
   },
   'hit: grounded and refreshed': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     script: (actor) => groundAndRefresh(actor),
   },
   'knockback: bulldog times out': {
@@ -262,7 +262,7 @@ const SCENARIOS = {
     scripted: { partnerActionActive: [true, false] },
   },
   'walk: the standard walk': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     script: (actor) => standardWalk(actor),
   },
   'walk: the four-frame walk': {
@@ -270,12 +270,12 @@ const SCENARIOS = {
     script: (actor) => fourFrameWalk(actor),
   },
   'exit: the standard exit walks until clear of the screen': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     script: (actor) => standardExit(actor),
     scripted: { isInExitBand: [false, false, true] },
   },
   'exit: the standard exit when already clear': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     script: (actor) => standardExit(actor),
     scripted: { isInExitBand: [true] },
   },
@@ -285,19 +285,19 @@ const SCENARIOS = {
     scripted: { isInExitBand: [false, true] },
   },
   'removal: a dead actor lies still, then is removed': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     start: (actor) => actor.answerToDeath(),
     script: (actor) => timedRemoval(actor),
     scripted: { anotherPass: [true, true, false] },
   },
   'player: held linked strike misses': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     who: 'player',
     script: (actor) => heldLinkedStrike(actor),
     scripted: { strike: [false] },
   },
   'player: held linked strike lifts and throws': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     who: 'player',
     script: (actor) => heldLinkedStrike(actor),
     scripted: { strike: [true] },
@@ -326,8 +326,8 @@ const SCENARIOS = {
       };
     },
   },
-  'player: held linked strike strains against a fatty': {
-    preset: 'fatty',
+  'player: held linked strike strains against a bruiser': {
+    preset: 'bruiser',
     who: 'player',
     script: (actor) => heldLinkedStrike(actor),
     scripted: { strike: [true] },
@@ -338,14 +338,14 @@ const SCENARIOS = {
 };
 
 // Scenarios only the detailed trace has: the effect's recovery and the facing snapshot, which no
-// behavior above reaches. The motorcyclist recovers through beginFixedRecovery; a change of facing
+// behavior above reaches. The biker recovers through beginFixedRecovery; a change of facing
 // after the snapshot saves the action and takes a new snapshot.
 const DETAILED_EXTRA = {
   // The restore of the transformed artwork is read afterwards: the actor really takes the transform
   // variant, saves the artwork it had, really takes the fight cloud one, and is restored to 'previous'.
   // Without the restore it would go back to the transform variant instead of the artwork it began with.
   'transformed hit: restored after a real curl, the original artwork returns': {
-    preset: 'mafioso-from-right',
+    preset: 'thug-from-right',
     script: (actor) =>
       (function* () {
         actor.changeSize({ size: UnitSize.Tall });
@@ -358,7 +358,7 @@ const DETAILED_EXTRA = {
   // A suspended action resumes with the actor's resume selection as its last selection: the command
   // the actor reads afterwards (commandUnchanged) and the identity at each yield come from it.
   'resume: a suspended action resumes and the resume selection becomes the last one': {
-    preset: 'motorcyclist',
+    preset: 'biker',
     script: (actor) =>
       (function* () {
         const selection = actor.control.defaultSelection;
@@ -393,7 +393,7 @@ const DETAILED_EXTRA = {
       })(),
   },
   'recovery: a fixed recovery begins, waits twice and appears': {
-    preset: 'motorcyclist',
+    preset: 'biker',
     method: 'beginFixedRecovery',
     scripted: {
       advanceRecovery: [
@@ -403,7 +403,7 @@ const DETAILED_EXTRA = {
     },
   },
   'recovery: a change of facing saves the action and takes a new snapshot': {
-    preset: 'motorcyclist',
+    preset: 'biker',
     script: (actor) =>
       (function* () {
         actor.snapshotFacing();

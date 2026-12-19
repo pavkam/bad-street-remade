@@ -131,18 +131,18 @@ function record(stage, { updates, seed, interventions = [] }) {
 }
 
 const FIGHTERS = [
-  'mafioso-from-right',
-  'mafioso-from-left',
-  'basket-baller',
+  'thug-from-right',
+  'thug-from-left',
+  'dribbler',
   'granny-from-right',
   'granny-from-left',
   'gorilla',
   'bulldog',
-  'karate-guy',
-  'fatty',
-  'scalper',
-  'invisible-scalper',
-  'motorcyclist',
+  'black-belt',
+  'bruiser',
+  'shorty',
+  'invisible-shorty',
+  'biker',
 ];
 const FIGHT_UPDATES = 480;
 const SEEDS = [3, 8, 21];
@@ -167,16 +167,16 @@ function fights() {
 
 // Casts the street has room for: two that take a place each, or one of them with a wide body.
 const CROWDS = {
-  'bulldog, mafioso': ['bulldog', 'mafioso-from-right'],
-  'gorilla, karate guy': ['gorilla', 'karate-guy'],
-  'basket baller, fatty': ['basket-baller', 'fatty'],
-  'fatty, gorilla': ['fatty', 'gorilla'],
-  'granny, karate guy': ['granny-from-right', 'karate-guy'],
+  'bulldog, thug': ['bulldog', 'thug-from-right'],
+  'gorilla, black belt': ['gorilla', 'black-belt'],
+  'dribbler, bruiser': ['dribbler', 'bruiser'],
+  'bruiser, gorilla': ['bruiser', 'gorilla'],
+  'granny, black belt': ['granny-from-right', 'black-belt'],
   grannies: ['granny-from-left', 'granny-from-right'],
   'bulldog, gorilla': ['bulldog', 'gorilla'],
-  'bulldog, scalper': ['bulldog', 'scalper'],
-  'gorilla, scalper': ['gorilla', 'scalper'],
-  'granny, scalper': ['granny-from-left', 'scalper'],
+  'bulldog, shorty': ['bulldog', 'shorty'],
+  'gorilla, shorty': ['gorilla', 'shorty'],
+  'granny, shorty': ['granny-from-left', 'shorty'],
 };
 
 function crowds() {
@@ -206,10 +206,10 @@ const LATE_DEATH_AT = 90;
 function endings() {
   const results = {};
   const casts = [
-    { names: ['bulldog', 'mafioso-from-right'] },
-    { names: ['gorilla', 'karate-guy'] },
-    { names: ['basket-baller', 'granny-from-left'] },
-    { names: ['karate-guy', 'scalper'], deaths: [DEATH_AT[0], LATE_DEATH_AT] },
+    { names: ['bulldog', 'thug-from-right'] },
+    { names: ['gorilla', 'black-belt'] },
+    { names: ['dribbler', 'granny-from-left'] },
+    { names: ['black-belt', 'shorty'], deaths: [DEATH_AT[0], LATE_DEATH_AT] },
   ];
 
   casts.forEach(({ names, deaths = DEATH_AT }, index) => {
@@ -286,8 +286,8 @@ function streets() {
   return results;
 }
 
-// A bomb only ever starts to fuse and a heart to be collected (the scalper's drop): placed alone with the
-// default start they would play something the game never does, so the fights with a scalper cover them.
+// A bomb only ever starts to fuse and a heart to be collected (Shorty's drop): placed alone with the
+// default start they would play something the game never does, so the fights with Shorty cover them.
 const THROWN_AND_EFFECTS = [
   'banana',
   'granny-purse',

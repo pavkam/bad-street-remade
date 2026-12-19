@@ -110,13 +110,13 @@ export const INNER_VOICES = {
     composer.vibrato({ depth: 252, halfCycleSteps: 2 });
     yield composer.C8(24);
   },
-  *'mafioso-middle-strike'(composer) {
+  *'thug-middle-strike'(composer) {
     composer.slide(21);
     yield composer.G5(3);
     yield composer.hold(12);
     yield composer.hold(2);
   },
-  *'mafioso-outer-strike'(composer) {
+  *'thug-outer-strike'(composer) {
     composer.slide(52);
     composer.vibrato({ depth: 255, halfCycleSteps: 2, begins: 'rising' });
     yield composer.ASharp5(2, { tied: true });

@@ -1,7 +1,8 @@
+import { recordedPicture } from '../../adapters/recorded/names.mjs';
 import { purseProgress as purse } from '../../../dist/units/enemies/granny.js';
 import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 // Serves props-play.json: the bomb, the heart and the granny's purse as the game plays them, update by
-// update: the scalper's real drop, the player's real forward throw (down and attack) and the granny's real
+// update: Shorty's real drop, the player's real forward throw (down and attack) and the granny's real
 // throw, each with the positions, pose, sounds, score and health it shows. First taken on 948b6ea, before
 // the thrown objects were split into one class each. The sound is still the cue's recorded number.
 import { holdButtons } from '../../adapters/buttons.mjs';
@@ -18,7 +19,7 @@ const HIGH = (limit) => limit - 1;
 function poseName(entity) {
   return entity.selectedPose === undefined || entity.selectedPose === null
     ? '-'
-    : entity.selectedPose.image.split('/').pop();
+    : recordedPicture(entity.selectedPose.image).split('/').pop();
 }
 
 /** One update's row: the thrown object (if any), the player, the score and the sound being played. */
@@ -70,7 +71,7 @@ function play({ preset, x, playerX, roll, updates, holds = [], health, purseProg
   return rows;
 }
 
-const SCALPER = { preset: 'scalper', x: 150 };
+const SHORTY = { preset: 'shorty', x: 150 };
 const GRANNY = { preset: 'granny-from-right', x: 300, playerX: 100 };
 const FORWARD_THROW = BUTTONS.down | BUTTONS.attack;
 
@@ -79,8 +80,8 @@ const HOLD_LEFT = [[0, 3, BUTTONS.left]];
 
 /**
  * The scenarios, by name; every one is played through the game's own launch and the game's own hit:
- * the scalper's bomb with the player near and far and facing either way, the player's forward throw at
- * three moments of the fuse, the scalper's heart picked up and left alone, the granny's purse hitting
+ * Shorty's bomb with the player near and far and facing either way, the player's forward throw at
+ * three moments of the fuse, Shorty's heart picked up and left alone, the granny's purse hitting
  * and missing.
  */
 export const SCENARIOS = {};
@@ -91,7 +92,7 @@ for (const playerX of [20, 100, 200, 300]) {
     ['left', HOLD_LEFT],
   ]) {
     SCENARIOS[`bomb blasts with the player at ${String(playerX)} facing ${facing}`] = {
-      ...SCALPER,
+      ...SHORTY,
       playerX,
       roll: LOW,
       updates: 90,
@@ -102,7 +103,7 @@ for (const playerX of [20, 100, 200, 300]) {
 
 for (const at of GRAB_AT) {
   SCENARIOS[`bomb grabbed by the forward throw at update ${String(at)}`] = {
-    ...SCALPER,
+    ...SHORTY,
     playerX: 100,
     roll: LOW,
     updates: 130,
@@ -110,9 +111,9 @@ for (const at of GRAB_AT) {
   };
 }
 
-SCENARIOS['heart picked up'] = { ...SCALPER, playerX: 100, roll: HIGH, updates: 80, health: 5 };
+SCENARIOS['heart picked up'] = { ...SHORTY, playerX: 100, roll: HIGH, updates: 80, health: 5 };
 SCENARIOS['heart nobody picks up'] = {
-  ...SCALPER,
+  ...SHORTY,
   playerX: 260,
   roll: HIGH,
   updates: 170,

@@ -43,12 +43,12 @@ test(`Level 6 karate strike during a running jump and subsequent restart`, async
       } = game;
 
       if (frame === 645) {
-        const attacker = statesOf(game).find(({ role }) => role === UnitKind.KarateGuy);
+        const attacker = statesOf(game).find(({ role }) => role === UnitKind.BlackBelt);
 
-        assert.ok(attacker, `${where}: the karate guy is in the street`);
+        assert.ok(attacker, `${where}: the black belt is in the street`);
         assert.equal(
           attacker.shownPose.image,
-          'karate-guy/throw-crouch',
+          'black-belt/throw-crouch',
           `${where}: karate follow-up pose`,
         );
       }
@@ -71,7 +71,7 @@ test(`Level 6 karate strike during a running jump and subsequent restart`, async
 
 test('only the corresponding starting action of each linked enemy or effect blocks the strike', () => {
   for (const [preset, blocks, allows] of [
-    ['mafioso-from-right', SpawnBehavior.FastApproach, SpawnBehavior.MarginApproach],
+    ['thug-from-right', SpawnBehavior.FastApproach, SpawnBehavior.MarginApproach],
     ['speech-bubble', SpawnBehavior.ExclamationBubble, SpawnBehavior.NiceDogBubble],
   ]) {
     const game = createGame();

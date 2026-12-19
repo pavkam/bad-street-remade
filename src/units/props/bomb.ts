@@ -16,7 +16,7 @@ const SPUTTERS = 27;
 /** The points for a bomb that the player grabs and throws away. */
 const GRAB_SCORE = 500;
 
-/** The bomb the scalper drops. */
+/** The bomb Shorty drops. */
 export const bomb = companion({
   name: 'bomb',
   attributes: { size: UnitSize.Prop },
@@ -41,7 +41,7 @@ export const bomb = companion({
     },
   },
   /**
-   * The scalper's bomb. It fuses and explodes where it lands, and when the player's grab reaches it
+   * Shorty's bomb. It fuses and explodes where it lands, and when the player's grab reaches it
    * while it fuses it bounces away for points. Nothing lowers its health,
    * so it has no death or timeout of its own, and a bomb never receives a signal (it only sends one).
    */
@@ -58,7 +58,7 @@ export const bomb = companion({
     return (game, state) => {
       const base = baseUnit(game, state);
       const actor = Object.assign(base, {
-        /** A bomb is only ever launched to fuse (the scalper's `SpawnBehavior.Bomb`), so it has one start. */
+        /** A bomb is only ever launched to fuse (Shorty's `SpawnBehavior.Bomb`), so it has one start. */
         initialBehavior(): ActionSelection {
           return actor.select(() => actor.bombFuse(), 'spawn:Bomb');
         },

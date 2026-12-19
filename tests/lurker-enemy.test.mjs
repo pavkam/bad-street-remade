@@ -41,7 +41,7 @@ test('the Lurker street needs only a player from the game', () => {
 
   assert.deepEqual(Object.keys(match.game.cast.kinds).sort(), [
     'lurker',
-    'mafioso',
+    'thug',
     'pebble',
     'player',
   ]);

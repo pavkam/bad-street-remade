@@ -1,3 +1,4 @@
+import { recordedKeys, recordedName } from '../../adapters/recorded/names.mjs';
 // What the game is assembled from, by name: its kinds, the spawns, the role of each kind and the hits.
 // Serves game-numbering.json. The poses are in pose-tables.json.
 import { game } from '../../../dist/game/game.js';
@@ -12,7 +13,7 @@ import { recordedHit, SHIPPED_HITS } from '../../adapters/shipped-hits.mjs';
 // The recording names each authored timeout by its duration in simulation steps.
 function recordedTimeout(_key, value) {
   if (value?.timeoutMilliseconds === undefined) {
-    return value;
+    return recordedName(value);
   }
 
   const { timeoutMilliseconds, ...fields } = value;
@@ -20,7 +21,7 @@ function recordedTimeout(_key, value) {
   return { ...fields, timeoutFrames: simulationSteps(timeoutMilliseconds) };
 }
 
-const plain = (value) => JSON.parse(JSON.stringify(value, recordedTimeout));
+const plain = (value) => JSON.parse(JSON.stringify(recordedKeys(value), recordedTimeout));
 
 // This fixture predates the grab hook. Measure its effect on each live kind.
 function recordedRoles() {

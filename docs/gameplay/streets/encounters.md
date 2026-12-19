@@ -12,7 +12,7 @@ Moving waves keep offering reinforcements while the camera approaches a landmark
 
 Guard fights stop the scroll until a particular condition is met. A guard may keep receiving help for as long as that kind of enemy remains. Some waits distinguish enemies by the side they entered from. If a replacement uses the same entrance, it can keep the wait going. Once the condition is met, the street can start moving with other enemies still present.
 
-On [Street Three](index.md#street-three) mafiosi rush in from opposite sides. The fight waits for the ones who entered from the right. On [Street Eight](index.md#street-eight), grannies can keep arriving while the karate guard remains. Defeating another granny leaves the guard in place and the wave free to repeat.
+On [Street Three](index.md#street-three) thugs rush in from opposite sides. The fight waits for the ones who entered from the right. On [Street Eight](index.md#street-eight), grannies can keep arriving while the Black Belt guard remains. Defeating another granny leaves the guard in place and the wave free to repeat.
 
 ## Room on the street
 

@@ -86,7 +86,7 @@ const THINGS = new Set([
   'granny-purse',
   'basketball',
   'speech-bubble',
-  'invisible-scalper',
+  'invisible-shorty',
   'flying-heart',
   'invisible-projectile',
   'bomb',

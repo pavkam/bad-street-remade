@@ -44,8 +44,8 @@ sequenceDiagram
     F->>F: Travel toward the edge
 ```
 
-A heavy target can [break free](enemies.md#fatty) before the struggle. An interruption can also cut the [hold sound](../music/effects.md#a-hold-and-throw) short. If a fighter runs out of stamina during a protected reaction, the fall can wait for that reaction to finish.
+A heavy target can [break free](enemies.md#bruiser) before the struggle. An interruption can also cut the [hold sound](../music/effects.md#a-hold-and-throw) short. If a fighter runs out of stamina during a protected reaction, the fall can wait for that reaction to finish.
 
 ## Reactions without contact
 
-Some actions alert everyone who can respond. A [standing jump](player.md#moving) can make a mafioso flinch, then resume what he was doing. A low grab, sweep, jumping kick, long punch or headbutt can send a basket baller or Fatty into retreat before the blow even connects. A [bomb blast](objects.md#heart-or-bomb) can knock the player down without a direct hit from the bomb.
+Some actions alert everyone who can respond. A [standing jump](player.md#moving) can make a thug flinch, then resume what he was doing. A low grab, sweep, jumping kick, long punch or headbutt can send a dribbler or Bruiser into retreat before the blow even connects. A [bomb blast](objects.md#heart-or-bomb) can knock the player down without a direct hit from the bomb.

@@ -1,7 +1,7 @@
 import { glideTo, hold, play, track } from '../audio/index.js';
 
-/** The mafioso's middle strike. */
-export const mafiosoMiddleStrike = track([
+/** The thug's middle strike. */
+export const thugMiddleStrike = track([
   () => [],
   function* () {
     yield play('G5', 83);

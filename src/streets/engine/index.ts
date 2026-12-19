@@ -60,7 +60,7 @@ export interface StreetSpec<Mark extends string = string> {
   /** The picture it draws (a file under assets/graphics/panoramas, imported); its width is the street's length. */
   readonly panorama: Image;
   /**
-   * The places its script names (`arriveAt('karate-fight')`), each declared once: the ids a script may
+   * The places its script names (`arriveAt('black-belt-fight')`), each declared once: the ids a script may
    * use are these, so a mistyped one does not compile.
    */
   readonly marks?: readonly StreetMark<Mark>[];
@@ -147,7 +147,7 @@ export enum StreetSignal {
 
 /*
  * How enemies come onto the street, the same on every street. They name the side an enemy enters
- * from and how it then moves; an enemy without a side (a scalper, a bulldog) takes only the move.
+ * from and how it then moves; an enemy without a side (Shorty, a bulldog) takes only the move.
  */
 /** Use the right entrance and the enemy's default action. */
 export const fromRight = { from: 'right' } as const;

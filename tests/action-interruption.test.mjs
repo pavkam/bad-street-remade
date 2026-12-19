@@ -8,8 +8,8 @@ import { UnitBeat } from '../dist/units/unit-script.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { Interruption } from '../dist/units/state.js';
 
-function mafioso() {
-  const { unit } = actorFixture('mafioso-from-right');
+function thug() {
+  const { unit } = actorFixture('thug-from-right');
 
   return { actor: unit };
 }
@@ -36,7 +36,7 @@ const interrupter = (actor, during, after) => ({
 });
 
 function setAsideThenInterrupt(during, after) {
-  const { actor } = mafioso();
+  const { actor } = thug();
 
   actor.beginBehavior(hitsOnly(actor));
   actor.advance();

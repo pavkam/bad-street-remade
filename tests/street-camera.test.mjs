@@ -85,8 +85,8 @@ test('partial camera steps preserve columns and actor positions through a pause 
   game.playfield.units.leave(gone);
   const states = [
     bringIn(game, 'player').state,
-    bringIn(game, 'mafioso-from-right').state,
-    bringIn(game, 'mafioso-from-left').state,
+    bringIn(game, 'thug-from-right').state,
+    bringIn(game, 'thug-from-left').state,
     gone,
   ];
 

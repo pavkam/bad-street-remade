@@ -326,7 +326,7 @@ export function buttonOrders(
 
   function orderOf(buttons: Buttons): PlayerOrder {
     const name = nameOf(buttons);
-    // The karate guy's blast follows any order but to crouch.
+    // The black belt's blast follows any order but to crouch.
     const allowsLinkedFollowup = !(buttons.size === 1 && buttons.has('down'));
 
     if (buttons.has('attack')) {

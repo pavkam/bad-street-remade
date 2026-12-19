@@ -8,7 +8,7 @@ import {
 } from '../../geometry.js';
 import { Facing, headingOf } from '../facing.js';
 import { Interruption } from '../state.js';
-import { mafiosoMiddleStrike, mafiosoOuterStrike } from '../../sounds/index.js';
+import { thugMiddleStrike, thugOuterStrike } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
 import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { UnitSignal } from '../signal.js';
@@ -74,9 +74,9 @@ function returnStrokeX(x: number, facing: Facing): number {
   return to === 'right' ? REENTRY_FROM_RIGHT_X : REENTRY_FROM_LEFT_X;
 }
 
-/** The mafioso carries his knife in the same picture as his body. */
-export const mafioso = enemy({
-  name: 'mafioso',
+/** The thug carries his knife in the same picture as his body. */
+export const thug = enemy({
+  name: 'thug',
   poses: {
     WalkWide: { hurt: { near: 12, far: 26, ...Band.standing } },
     WalkUpright: { bearing: 2 },
@@ -376,7 +376,7 @@ export const mafioso = enemy({
 
         /** Start high and finish with two cuts, each held for a second frame. */
         *overheadSwing(): UnitSequence {
-          actor.sound(mafiosoOuterStrike, SoundPriority.mafiosoStrike, 'the mafioso swings');
+          actor.sound(thugOuterStrike, SoundPriority.thugStrike, 'the thug swings');
           actor.setInterruption(Interruption.ByHitsOnly);
           yield actor.presentFrame(step(poses.BladeOverhead, { milliseconds: 111, stop: true }));
           actor.strike(hits.outerStrike);
@@ -400,7 +400,7 @@ export const mafioso = enemy({
         },
 
         *thrust(cut: Hit, closing: Pose): UnitSequence {
-          actor.sound(mafiosoMiddleStrike, SoundPriority.mafiosoStrike, 'the mafioso thrusts');
+          actor.sound(thugMiddleStrike, SoundPriority.thugStrike, 'the thug thrusts');
           actor.setInterruption(Interruption.ByHitsOnly);
           yield actor.presentFrame(step(poses.KnifeForward, { stop: true }));
 
@@ -416,7 +416,7 @@ export const mafioso = enemy({
         *crossSlash(): UnitSequence {
           const slash = hits.outerStrike;
 
-          actor.sound(mafiosoOuterStrike, SoundPriority.mafiosoStrike, 'the mafioso slashes');
+          actor.sound(thugOuterStrike, SoundPriority.thugStrike, 'the thug slashes');
           actor.setInterruption(Interruption.ByHitsOnly);
           actor.face('partner');
           yield actor.presentFrame(step(poses.BladeOverhead, { stop: true }));

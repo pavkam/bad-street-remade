@@ -1,4 +1,4 @@
-import { riderState } from '../dist/units/enemies/motorcyclist.js';
+import { riderState } from '../dist/units/enemies/biker.js';
 import { mixer } from '../dist/audio/mixer.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -65,7 +65,7 @@ test('a released tone refreshes on a coarse step and again as its pitch settles'
 test('recovery owns a position and positive countdown rather than split bytes', () => {
   const game = createGame();
 
-  const effect = bringIn(game, 'motorcyclist');
+  const effect = bringIn(game, 'biker');
   const actor = effect.state;
 
   actor.x = 400;

@@ -34,8 +34,8 @@ test('a detached playfield method acts on its own street', () => {
 
 test('each pass skips departures and defers arrivals, even when the player arrived last', () => {
   const current = game();
-  const first = bringIn(current, 'mafioso-from-left');
-  const second = bringIn(current, 'mafioso-from-right');
+  const first = bringIn(current, 'thug-from-left');
+  const second = bringIn(current, 'thug-from-right');
   const player = bringIn(current, 'player');
   const pass = current.playfield.units.inPlay();
 
@@ -51,7 +51,7 @@ test('malformed arrivals and size requests leave the current occupants alone', (
   const current = game();
   const bubble = bringIn(current, 'speech-bubble');
   const { spawn } = current.playfield;
-  const walker = current.cast.spawns['mafioso-from-left'];
+  const walker = current.cast.spawns['thug-from-left'];
 
   assert.throws(() => spawn(null), TypeError);
   assert.throws(() => spawn({ ...walker, role: 'toString' }), RangeError);
@@ -254,7 +254,7 @@ test('a restart cancels the suspended script and carries only the shared timing 
   assert.equal('spawn' in player, false);
   assert.equal(first.units.origins.get(player), current.cast.spawns.player);
   first.camera.requestShakeAtStreetEdge();
-  first.units.opponent = bringIn(current, 'mafioso-from-right').state;
+  first.units.opponent = bringIn(current, 'thug-from-right').state;
   first.units.opponentCountdown = 7;
 
   const second = current.loadStreet();
