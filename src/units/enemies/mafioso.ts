@@ -11,7 +11,7 @@ import { Facing, headingOf } from '../facing.js';
 import { Interruption } from '../state.js';
 import { mafiosoMiddleStrike, mafiosoOuterStrike } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
-import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
+import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
 import { standardWalk } from './walks.js';
@@ -125,30 +125,20 @@ const mafiosoUnit = fighter((base) => {
       policy: { facingOnRefresh: Facing.Right },
     },
   };
-  const originalAnswerToSignal = base.answerToSignal;
-  const originalAnswerToImpact = base.answerToImpact;
   const actor = Object.assign(base, {
     starts,
 
-    answerToImpact(impact: Impact): ActionSelection | undefined {
-      switch (impact) {
-        case Impact.Stagger:
-          return actor.reaction(() => actor.staggerReaction(), 'impact:Stagger');
-        default:
-          return originalAnswerToImpact(impact);
-      }
-    },
+    answerToImpact: responses(base.answerToImpact, {
+      [Impact.Stagger]: (): ActionSelection =>
+        actor.reaction(() => actor.staggerReaction(), 'impact:Stagger'),
+    }),
 
-    answerToSignal(signal: UnitSignal): ActionSelection | undefined {
-      switch (signal) {
-        case UnitSignal.Jump:
-          return actor.select(() => actor.briefInterruption(), 'signal:Jump', {
-            facingOnRefresh: Facing.Right,
-          });
-        default:
-          return originalAnswerToSignal(signal);
-      }
-    },
+    answerToSignal: responses(base.answerToSignal, {
+      [UnitSignal.Jump]: (): ActionSelection =>
+        actor.select(() => actor.briefInterruption(), 'signal:Jump', {
+          facingOnRefresh: Facing.Right,
+        }),
+    }),
 
     *staggerReaction(): UnitSequence {
       actor.react('always', () => !actor.partnerCommandMatches(), {

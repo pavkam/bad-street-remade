@@ -1,3 +1,4 @@
+import { validateObject } from '../utils.js';
 import type { Facing } from './facing.js';
 import type { BehaviorFactory } from './unit-script.js';
 
@@ -45,6 +46,29 @@ export interface ActionSelection extends ActionPolicy {
   readonly allowsLinkedFollowup: boolean;
   readonly behavior: UnitBehavior;
   readonly identity: ActionIdentity;
+}
+
+/**
+ * Override individual responses to signals or impacts. An absent key keeps the inherited
+ * response. A handler that returns undefined explicitly ignores that event.
+ */
+export function responses<Event extends string>(
+  inherited: (event: Event) => ActionSelection | undefined,
+  handlers: Partial<Record<NoInfer<Event>, () => ActionSelection | undefined>>,
+): (event: Event) => ActionSelection | undefined {
+  if (typeof inherited !== 'function') {
+    throw new TypeError('inherited must be a function');
+  }
+
+  validateObject(handlers, 'handlers');
+
+  for (const [name, handler] of Object.entries(handlers)) {
+    if (typeof handler !== 'function') {
+      throw new TypeError(`handlers.${name} must be a function`);
+    }
+  }
+
+  return (event) => (Object.hasOwn(handlers, event) ? handlers[event]?.() : inherited(event));
 }
 
 /** How a unit enters: the script it plays, alone or with the policy it starts under. */

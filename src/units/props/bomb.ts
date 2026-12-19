@@ -1,4 +1,4 @@
-import type { ActionSelection } from '../action.js';
+import { type ActionSelection, responses } from '../action.js';
 import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
 import { UnitSize } from '../unit-size.js';
@@ -57,21 +57,16 @@ const BOUNCE = hop([16, 9, 4, 2, 1], 111).map((shift, index) =>
  */
 const bombUnit: UnitFactory = (game, state) => {
   const base = baseUnit(game, state);
-  const originalAnswerToImpact = base.answerToImpact;
   const actor = Object.assign(base, {
     /** A bomb is only ever launched to fuse (the scalper's `SpawnBehavior.Bomb`), so it has one start. */
     initialBehavior(): ActionSelection {
       return actor.select(() => actor.bombFuse(), 'spawn:Bomb');
     },
 
-    answerToImpact(impact: Impact): ActionSelection | undefined {
-      switch (impact) {
-        case Impact.Knockback:
-          return actor.select(() => actor.bonusBounce(), 'impact:Knockback');
-        default:
-          return originalAnswerToImpact(impact);
-      }
-    },
+    answerToImpact: responses(base.answerToImpact, {
+      [Impact.Knockback]: (): ActionSelection =>
+        actor.select(() => actor.bonusBounce(), 'impact:Knockback'),
+    }),
 
     *bombFuse(): UnitSequence {
       actor.setInterruption(Interruption.ByAnything);

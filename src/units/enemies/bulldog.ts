@@ -2,7 +2,7 @@ import type { BlowPrice } from './index.js';
 import { UnitKind } from '../kinds.js';
 import { bulldogAttack } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
-import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
+import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
@@ -61,21 +61,15 @@ const bulldogUnit = fighter((base) => {
   const starts: Starts = {
     [SpawnBehavior.Default]: () => actor.approach(),
   };
-  const originalAnswerToImpact = base.answerToImpact;
   const actor = Object.assign(base, {
     starts,
 
     /** He cannot be lifted, and a knockback sends him away for good. */
-    answerToImpact(impact: Impact): ActionSelection | undefined {
-      switch (impact) {
-        case Impact.Lift:
-          return undefined;
-        case Impact.Knockback:
-          return actor.reaction(() => actor.timeoutKnockback(), 'impact:Knockback');
-        default:
-          return originalAnswerToImpact(impact);
-      }
-    },
+    answerToImpact: responses(base.answerToImpact, {
+      [Impact.Lift]: () => undefined,
+      [Impact.Knockback]: (): ActionSelection =>
+        actor.reaction(() => actor.timeoutKnockback(), 'impact:Knockback'),
+    }),
 
     *timeoutKnockback(): UnitSequence {
       actor.timeOut();
