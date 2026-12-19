@@ -37,7 +37,7 @@ export function fileBitmap(path) {
   });
 }
 
-/** One life and a partly depleted bar exercise every picture the HUD imports. */
+// Exercise idle poses and a hit on both sides to discover the HUD's imported pictures.
 export function hudPictures() {
   const panel = hud({
     font: {
@@ -46,13 +46,30 @@ export function hudPictures() {
       },
     },
   });
+  const pictures = new Map();
+  const opponent = { state: { health: 5 } };
 
+  function capture() {
+    for (const { picture } of drawnBy(panel)) {
+      if (picture) {
+        pictures.set(picture.name, picture);
+      }
+    }
+  }
+
+  panel.reset();
   panel.showPlayer('first', { lives: 1 });
-  panel.showStamina(5, { state: { health: 5 } });
+  panel.showLeader({ name: 'ABC', score: 100 });
+  panel.showStamina(5, opponent);
 
-  return new Map(
-    drawnBy(panel)
-      .filter(({ picture }) => picture)
-      .map(({ picture }) => [picture.name, picture]),
-  );
+  for (let frame = 0; frame < 60; frame++) {
+    panel.showTime(100, 'running');
+    capture();
+  }
+
+  opponent.state.health--;
+  panel.showStamina(4, opponent);
+  capture();
+
+  return pictures;
 }

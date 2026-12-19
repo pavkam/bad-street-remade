@@ -1,11 +1,19 @@
 import { simulationSteps } from '../timing.js';
 import background from '../../assets/graphics/hud/background.png';
 import life from '../../assets/graphics/hud/life.png';
-import livesEnd from '../../assets/graphics/hud/lives-end.png';
+import grin from '../../assets/graphics/hud/brawler-grin.png';
+import blink from '../../assets/graphics/hud/brawler-blink.png';
+import ouch from '../../assets/graphics/hud/brawler-ouch.png';
+import growl from '../../assets/graphics/hud/bulldog-grin.png';
+import pant from '../../assets/graphics/hud/bulldog-pant.png';
+import yelp from '../../assets/graphics/hud/bulldog-ouch.png';
+import sausage from '../../assets/graphics/hud/sausage.png';
+import pow from '../../assets/graphics/hud/pow.png';
 import staminaFilled from '../../assets/graphics/hud/stamina-filled.png';
 import staminaDepleted from '../../assets/graphics/hud/stamina-depleted.png';
 import staminaEnemy from '../../assets/graphics/hud/stamina-enemy.png';
 import staminaEnd from '../../assets/graphics/hud/stamina-end.png';
+import type { Unit } from '../units/unit.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateFont } from '../rendering/validation.js';
@@ -18,10 +26,24 @@ const FLASH_MS = 167;
 
 const INITIALS = 3;
 const SCORE_DIGITS = 6;
-// The lives end beneath the last score digit and can fill the left margin, too.
-const LIFE_SLOTS = SCORE_DIGITS + 1;
+// The clothesline fits seven pairs of spare shorts.
+const LIFE_SLOTS = 7;
 const STAMINA_SEGMENTS = 10;
-const TURN_LABELS = { first: '1UP  ST', second: '2UP  ST' };
+const TURN_LABELS = { first: '1P ST', second: '2P ST' };
+const BLINK_INTERVAL_MS = 2400;
+const BLINK_MS = 112;
+const PANT_MS = 335;
+const RECOIL_MS = 445;
+const BLINK_PERIOD = simulationSteps(BLINK_INTERVAL_MS);
+const BLINK_DURATION = simulationSteps(BLINK_MS);
+const PANT_DURATION = simulationSteps(PANT_MS);
+const HIT_DURATION = simulationSteps(RECOIL_MS);
+const FLASH_DURATION = simulationSteps(FLASH_MS);
+
+interface Jaw {
+  health: number | undefined;
+  recoil: number;
+}
 
 interface PlayerPanel {
   header?: 'turn' | 'leader' | undefined;
@@ -57,11 +79,13 @@ export function hud(look: {
   let labelsVisible = false;
   let leaderInitials = 'TOP';
   let stageNumber: { player: Side; number: number } | undefined;
-  let playerHealth: number | undefined;
-  let opponentHealth: number | undefined;
+  const player: Jaw = { health: undefined, recoil: 0 };
+  const enemy: Jaw = { health: undefined, recoil: 0 };
+  let lastOpponent: Unit | undefined;
+  let active: Side = 'first';
+  let animationFrame = 0;
   let clock = ' '.repeat(CLOCK_DIGITS);
-  let clockDark = false;
-  let warningCountdown = 0;
+  let warningFrame = 0;
 
   return {
     reset() {
@@ -69,11 +93,11 @@ export function hud(look: {
       panels.first = {};
       panels.second = {};
       stageNumber = undefined;
-      playerHealth = undefined;
-      opponentHealth = undefined;
+      player.health = undefined;
+      enemy.health = undefined;
+      active = 'first';
+      rest();
       clock = ' '.repeat(CLOCK_DIGITS);
-      clockDark = false;
-      warningCountdown = 0;
     },
     showTime(seconds, mode = 'paused') {
       validateInteger(seconds, 'seconds');
@@ -84,19 +108,16 @@ export function hud(look: {
 
       clock = formatCounter(seconds, CLOCK_DIGITS);
 
-      if (mode === 'paused' || seconds >= LOW_TIME_SECONDS) {
-        clockDark = false;
-        warningCountdown = 0;
+      if (mode === 'paused') {
+        rest();
 
         return;
       }
 
-      if (warningCountdown === 0) {
-        warningCountdown = simulationSteps(FLASH_MS);
-        clockDark = !clockDark;
-      }
-
-      warningCountdown--;
+      animationFrame++;
+      player.recoil = Math.max(0, player.recoil - 1);
+      enemy.recoil = Math.max(0, enemy.recoil - 1);
+      warningFrame = seconds < LOW_TIME_SECONDS ? (warningFrame % (2 * FLASH_DURATION)) + 1 : 0;
     },
     showTurn(player, twoPlayers) {
       validatePlayer(player);
@@ -106,6 +127,8 @@ export function hud(look: {
         panels[player === 'first' ? 'second' : 'first'].header = undefined;
       }
 
+      active = player;
+      rest();
       panels[player].header = 'turn';
     },
     showPlayer(player, values) {
@@ -172,11 +195,21 @@ export function hud(look: {
       }
 
       // Keep the values shown at this update even if a fighter leaves before the draw.
-      playerHealth = health;
-      opponentHealth = opponent?.state.health;
+      updateJaw(player, health, animationFrame > 0);
+      // A new opponent can start with fewer teeth. That is not a hit.
+      updateJaw(enemy, opponent?.state.health, animationFrame > 0 && opponent === lastOpponent);
+      lastOpponent = opponent;
     },
     draw,
   };
+
+  function rest(): void {
+    warningFrame = 0;
+    animationFrame = 0;
+    player.recoil = 0;
+    enemy.recoil = 0;
+    lastOpponent = undefined;
+  }
 
   function artwork(source: Image): Image {
     return source.name === undefined ? source : (pictures?.get(source.name) ?? source);
@@ -186,8 +219,11 @@ export function hud(look: {
     const { text, highlight, cyan, coral } = SCREEN_COLORS;
     // Three rows with a gutter between them. One icon is the size of one text cell.
     const { height, width: column } = TextCell;
+    const clockDark = warningFrame > 0 && warningFrame <= FLASH_DURATION;
     const headerLine = 1;
-    const playerWidth = 27.5;
+    const firstLeft = 10;
+    const secondLeft = 73.75;
+    const headerWidth = TURN_LABELS.first.length * column;
     const labelEnd = 45;
     const barStart = labelEnd + column;
     const scoreLine = 6;
@@ -212,60 +248,85 @@ export function hud(look: {
 
     function drawPlayer(side: Side, left: number): void {
       const { header, lives, score } = panels[side];
-      const scoreLeft = left + column;
-      const scoreRight = scoreLeft + SCORE_DIGITS * column;
 
       if (header === 'turn') {
-        label(TURN_LABELS[side], scoreLeft, headerLine, side === 'first' ? cyan : coral);
+        label(TURN_LABELS[side], left, headerLine, side === 'first' ? cyan : coral);
       } else if (header === 'leader') {
         ok(side === 'second');
         const initials = leaderInitials.slice(0, INITIALS);
 
-        label(`HI  ${initials}`, scoreLeft, headerLine, text);
+        label(`HI  ${initials}`, left, headerLine, text);
+
+        if (!lives) {
+          const sausageLeft = 80;
+
+          surface.draw(sausageLeft, livesLine, artwork(sausage), { width: 8.75, height });
+        }
       }
 
       if (stageNumber?.player === side) {
         label(
           formatCounter(stageNumber.number, STAGE_DIGITS),
-          scoreRight + column,
+          left + headerWidth,
           headerLine,
           highlight,
         );
       }
 
       if (score !== undefined) {
-        label(formatCounter(score, SCORE_DIGITS), scoreLeft, scoreLine, highlight);
+        label(formatCounter(score, SCORE_DIGITS), left, scoreLine, highlight);
       }
 
       if (lives !== undefined && lives > 0) {
         ok(Number.isInteger(lives) && lives <= LIFE_SLOTS);
 
-        for (let remaining = lives; remaining > 0; remaining--) {
-          piece(life, scoreRight - remaining * column, livesLine);
+        for (let i = 0; i < lives; i++) {
+          piece(life, left + i * column, livesLine);
         }
-
-        piece(livesEnd, scoreRight, livesLine);
       }
     }
 
-    function drawStamina(top: number, health: number | undefined, segment: Image): void {
+    function drawStamina(top: number, { health, recoil }: Jaw, segment: Image): void {
       if (health === undefined) {
         return;
       }
 
-      // A finishing hit can leave health below zero. Only the ten visible segments count.
       for (let i = 0; i < STAMINA_SEGMENTS; i++) {
         piece(i < health ? segment : staminaDepleted, barStart + i * column, top);
       }
 
-      piece(staminaEnd, barStart + STAMINA_SEGMENTS * column, top);
+      const lip = artwork(staminaEnd);
+
+      surface.draw(barStart - column / 2, top, lip, { width: column / 2, height, mirrored: true });
+      surface.draw(barStart + STAMINA_SEGMENTS * column, top, lip, { width: column / 2, height });
+
+      if (recoil > HIT_DURATION - FLASH_DURATION) {
+        piece(pow, barStart + health * column, top);
+      }
     }
 
     surface.draw(0, 0, artwork(background), { width: 100, height: HUD_HEIGHT });
-    drawPlayer('first', 0);
-    drawPlayer('second', 100 - playerWidth);
+    drawPlayer('first', firstLeft);
+    drawPlayer('second', secondLeft);
 
     if (labelsVisible) {
+      const mirrored = active === 'second';
+      const width = 8.75;
+      const right = 100 - width;
+      const blinking = animationFrame % BLINK_PERIOD >= BLINK_PERIOD - BLINK_DURATION;
+      const panting = Math.floor(animationFrame / PANT_DURATION) % 2 === 1;
+      const hero = player.recoil ? ouch : blinking ? blink : grin;
+      const dog = enemy.recoil ? yelp : panting ? pant : growl;
+
+      surface.draw(mirrored ? right : 0, 0, artwork(hero), { width, height: HUD_HEIGHT, mirrored });
+      surface.draw(mirrored ? 0 : right, 0, artwork(dog), { width, height: HUD_HEIGHT, mirrored });
+
+      if (warningFrame ? clockDark : panting) {
+        const fuseTip = 67.5;
+
+        piece(pow, fuseTip, headerLine);
+      }
+
       caption('TIME', headerLine, text);
       caption('PLAYER', scoreLine, cyan);
     }
@@ -274,11 +335,24 @@ export function hud(look: {
       label(clock, barStart, headerLine, highlight);
     }
 
-    if (opponentHealth !== undefined) {
+    if (enemy.health !== undefined) {
       caption('ENEMY', livesLine, coral);
     }
 
-    drawStamina(scoreLine, playerHealth, staminaFilled);
-    drawStamina(livesLine, opponentHealth, staminaEnemy);
+    drawStamina(scoreLine, player, staminaFilled);
+    drawStamina(livesLine, enemy, staminaEnemy);
   }
+}
+
+/** Only a lost visible tooth starts a reaction. A hidden or replenished bar clears it. */
+function updateJaw(jaw: Jaw, value: number | undefined, sameFighter: boolean): void {
+  const next = value === undefined ? undefined : Math.min(STAMINA_SEGMENTS, Math.max(0, value));
+
+  if (!sameFighter || jaw.health === undefined || next === undefined || next > jaw.health) {
+    jaw.recoil = 0;
+  } else if (next < jaw.health) {
+    jaw.recoil = HIT_DURATION;
+  }
+
+  jaw.health = next;
 }

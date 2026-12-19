@@ -32,6 +32,14 @@ Where the game shows or scores something other than the original on purpose, it 
 date of the approval; every other difference is a bug. A departure has its own test table, and the rest
 of what it touches stays pinned.
 
+- **Animated scoreboard** (requested 2026-12-19). The [HUD](../art-direction.md#the-scoreboard-has-teeth)
+  shows stamina as teeth and lives as spare shorts. Idle poses, impacts and the fuse move on play
+  updates. This breaks up some runs of identical pictures that the screen fixtures call holds.
+  For example, in the menu's `table-fire` case the dog closes its mouth and the spark goes out on
+  render 513. The street stays identical through render 514. Against `4dc95eb6`, all 45,310
+  presentations in 84 scripted journeys matched outside the HUD (`compare-journeys.mjs` with
+  `--random 0 --except 0,0,320,32`).
+
 - **Gorilla arms and karate hands** (2026-12-19). The [extended poses](removed-actor-routines.md#gorilla-arms-and-karate-hands)
   draw at the fighter's position and depth. An overlapping fighter can cover the hand.
   An interrupted swing can still land without an arm remaining on screen. Compared with

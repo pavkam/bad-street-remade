@@ -35,17 +35,17 @@ function shownBy(hud, hiddenSeconds, clearedSide) {
       : null;
   const clock = textAt(47.5, 1);
   const digits = clock ?? String(hiddenSeconds).padStart(3);
-  const leader = textAt(75, 1);
-  const firstStage = textAt(20, 1);
-  const secondStage = textAt(92.5, 1);
+  const leader = textAt(73.75, 1);
+  const firstStage = textAt(22.5, 1);
+  const secondStage = textAt(86.25, 1);
   const stage = firstStage ?? secondStage;
 
   function player(side, left) {
-    const score = textAt(left + 2.5, 6);
-    const lives = pieces('life', 11).filter((icon) => icon.left >= left && icon.left < left + 27.5);
+    const score = textAt(left, 6);
+    const lives = pieces('life', 11).filter((icon) => icon.left >= left && icon.left < left + 17.5);
 
     return {
-      turnLabel: textAt(left + 2.5, 1) === (side === 'first' ? '1UP  ST' : '2UP  ST'),
+      turnLabel: textAt(left, 1) === (side === 'first' ? '1P ST' : '2P ST'),
       score: score === undefined ? undefined : Number(score),
       lives: lives.length || (side === clearedSide ? 0 : undefined),
     };
@@ -62,8 +62,8 @@ function shownBy(hud, hiddenSeconds, clearedSide) {
         : { player: firstStage === undefined ? 'second' : 'first', number: Number(stage) },
     playerGauge: gauge(6),
     opponentGauge: gauge(11),
-    first: player('first', 0),
-    second: player('second', 72.5),
+    first: player('first', 10),
+    second: player('second', 73.75),
     leaderName: leader?.startsWith('HI  ') ? leader.slice(4).trimEnd() : null,
   };
 }
