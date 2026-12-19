@@ -36,6 +36,8 @@ export type UnitFactory = ((game: UnitContext, state: UnitState) => Unit) & {
 };
 const LEAST_PASSES = 2;
 
+type Launch = Parameters<UnitContext['play']['launch']>[1];
+
 interface PassCount {
   another(): boolean;
 }
@@ -82,6 +84,10 @@ export interface Unit {
   /** Each opponent chooses which incoming contacts it accepts. */
   acceptsHit(hit: Hit, attacker: Unit): boolean;
   whenStruck(): void;
+  /** A grab succeeded. The holder is still at the point of contact. */
+  whenGrabbed(holder: Unit): void;
+  /** Request a projectile or effect from the playfield. */
+  launch(move: Launch): boolean;
   presentFrame(frame: UnitFrame): UnitBeat;
   presentFrames(frames: readonly UnitFrame[]): UnitSequence;
   appearAt(options: { x: number; y: number; facing: Facing }): void;
@@ -336,6 +342,10 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
       // Most units only react.
     },
 
+    whenGrabbed(): void {
+      // Most units need only their reaction to the impact.
+    },
+
     // ---- The verbs its moves use -------------------------------------------------------------------
 
     presentFrame(frame: UnitFrame): UnitBeat {
@@ -411,6 +421,11 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     /** Turns the unit: each way of turning says which side it chooses (see `Turn`). */
     face(toward: Turn): void {
       turn(actor.state, toward);
+    },
+
+    /** Puts a linked thing into play beside it: a purse, a ball. False when it could not. */
+    launch(move: Launch): boolean {
+      return game.play.launch(actor, move);
     },
 
     /** Ask the playfield to deliver this move to eligible targets in reach. */

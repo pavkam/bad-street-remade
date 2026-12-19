@@ -7,11 +7,16 @@ import { headingOf } from '../facing.js';
 import { Interruption, partnerOf } from '../state.js';
 import type { ActionSelection } from '../action.js';
 import { baseUnit, type Unit } from '../unit.js';
-import type { ProjectileMove } from './index.js';
-import { hit } from '../hit.js';
+import { type Hit, hit } from '../hit.js';
 import { Impact } from '../impact.js';
-import { step } from '../shared/frames.js';
+import { step, type UnitFrame } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
+
+/** What a straight projectile does: its picture and speed each update, and what it hits. */
+interface ProjectileMove {
+  readonly flight: UnitFrame;
+  readonly hit: Hit;
+}
 
 /** The rows a flying piece falls in one step; each step takes one of them at random, by its place here. */
 const FLYING_PIECE_DROPS: readonly number[] = Object.values({

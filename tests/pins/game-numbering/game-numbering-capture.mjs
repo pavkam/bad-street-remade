@@ -1,5 +1,8 @@
 // What the game is assembled from, by name: its kinds, the spawns, the role of each kind and the hits.
 // Serves game-numbering.json. The poses are in pose-tables.json.
+import { game } from '../../../dist/game/game.js';
+import { SpawnBehavior } from '../../../dist/units/action.js';
+import { standIn } from '../../adapters/street-units.mjs';
 import { simulationSteps } from '../../../dist/timing.js';
 import { FAMILIES } from '../../../dist/units/families.js';
 import { UnitKind } from '../../adapters/recorded/kinds.mjs';
@@ -19,11 +22,33 @@ function recordedTimeout(_key, value) {
 
 const plain = (value) => JSON.parse(JSON.stringify(value, recordedTimeout));
 
+// This fixture predates the grab hook. Measure its effect on each live kind.
+function recordedRoles() {
+  const match = game();
+  const roles = rolesOf(FAMILIES);
+
+  for (const [kind, role] of Object.entries(roles)) {
+    const unit = standIn(match, undefined, kind);
+    let answered = false;
+
+    unit.whenGrabbed({
+      launch({ kind, behavior }) {
+        answered = kind === UnitKind.SpeechBubble && behavior === SpawnBehavior.NiceDogBubble;
+
+        return true;
+      },
+    });
+    role.attributes = { ...role.attributes, answersHoldWithBubble: answered };
+  }
+
+  return roles;
+}
+
 export function captureGameNumbering() {
   return {
     kinds: plain(UnitKind),
     spawns: plain(unitSpawns),
-    roles: plain(rolesOf(FAMILIES)),
+    roles: plain(recordedRoles()),
     hits: plain(
       Object.fromEntries(
         Object.entries(SHIPPED_HITS).map(([name, hit]) => [name, recordedHit(hit)]),

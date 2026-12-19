@@ -82,3 +82,35 @@ test('a unit can choose another enemy as its target without changing the opponen
   assert.equal(player.blow.by, undefined);
   assert.equal(game.playfield.units.opponent, opponent);
 });
+
+test('the grabbed unit decides whether the holder shows a speech bubble at contact', () => {
+  for (const preset of ['bulldog', 'mafioso-from-right']) {
+    const {
+      game,
+      states: [player, victim],
+    } = startCast({ cast: [{ preset }] });
+    const holder = game.playfield.units.unitOf(player);
+
+    Object.assign(player.seen, { projectedX: 100, facing: Facing.Right, groundRow: 160 });
+    Object.assign(victim.seen, { projectedX: 146, facing: Facing.Right, groundRow: 160 });
+    const grab = actions.forwardThrow(holder);
+
+    grab.next();
+    assert.equal(game.playfield.units.present().length, 2);
+    grab.next();
+    assert.equal(player.target, victim);
+    const bubble = game.playfield.units
+      .present()
+      .find((actor) => actor.state.role === 'speech-bubble');
+
+    if (preset === 'bulldog') {
+      assert.ok(bubble);
+      assert.equal(bubble.state.partner, player);
+      assert.equal(bubble.state.facing, Facing.Right);
+    } else {
+      assert.equal(bubble, undefined);
+    }
+
+    grab.return();
+  }
+});

@@ -26,7 +26,7 @@ import {
 } from './action.js';
 import { type Character, character } from './character.js';
 import { unit } from './declaration.js';
-import { speechBubble } from './props/speech-bubble.js';
+import type { Unit } from './unit.js';
 import { enterFacingRightAt } from './entry.js';
 import { Facing, UnitDirection } from './facing.js';
 import { spritePlacement } from './geometry.js';
@@ -158,7 +158,6 @@ const hits = {
 /** The player: the one unit a game starts where it puts it. */
 export const player = unit({
   name: PLAYER_KIND,
-  companions: [speechBubble],
   attributes: { size: UnitSize.Player, health: GameParameters.player.maxHealth },
   poses: sheet,
   hits,
@@ -547,9 +546,6 @@ export function selectJumpArc<Arc>(
 
 // Attacks
 
-/** What the player can find out about the fighter he has hold of. */
-type TargetTrait = 'tooHeavyToLift' | 'answersHoldWithBubble';
-
 /** How most attacks end: he stands ready on the ground until the order changes, then hands back control. */
 function* settle(player: PlayerUnit): UnitSequence {
   do {
@@ -579,8 +575,8 @@ function stillAsked(player: PlayerUnit): boolean {
   );
 }
 
-/** Whether the fighter he attacks is of such a kind; one whose place has been freed in the meantime is not. */
-function targetIs(player: PlayerUnit, trait: TargetTrait): boolean {
+/** Resolve a held target again after each pause. It may have left during the move. */
+function heldTarget(player: PlayerUnit): Unit | undefined {
   const { game, state } = player;
 
   if (state.target === undefined) {
@@ -588,14 +584,14 @@ function targetIs(player: PlayerUnit, trait: TargetTrait): boolean {
   }
 
   if (state.target.role === undefined) {
-    return false;
+    return undefined;
   }
 
   const target = game.play.unitOf(state.target);
 
   ok(target, 'A live target must belong to this street');
 
-  return target.definition.attributes[trait];
+  return target;
 }
 
 /**
@@ -676,7 +672,7 @@ export function* forwardStrike(player: PlayerUnit): UnitSequence {
   yield* settle(player);
 }
 
-/** Reaches out and grabs: a miss whiffs, a catch holds and may draw the dog's compliment. */
+/** A miss leaves the player reaching forward. A successful grab lets the target respond. */
 export function* forwardThrow(player: PlayerUnit): UnitSequence {
   player.broadcast(UnitSignal.ThrowRelease);
   yield player.presentFrame(step(poses.ThrowReach));
@@ -689,15 +685,7 @@ export function* forwardThrow(player: PlayerUnit): UnitSequence {
     return;
   }
 
-  if (targetIs(player, 'answersHoldWithBubble')) {
-    player.launch({
-      kind: speechBubble.name,
-      behavior: SpawnBehavior.NiceDogBubble,
-      xOffset: 24,
-      yOffset: -1,
-      inheritFacing: false,
-    });
-  }
+  heldTarget(player)?.whenGrabbed(player);
 
   yield player.presentFrame(step(poses.ThrowExtend, { milliseconds: 167 }));
 
@@ -728,7 +716,7 @@ export function* heldLinkedStrike(player: PlayerUnit): UnitSequence {
     player.nudge(LIFT_SHIFT);
     player.setInterruption(Interruption.ByAnything);
 
-    if (targetIs(player, 'tooHeavyToLift')) {
+    if (heldTarget(player)?.definition.attributes.tooHeavyToLift) {
       yield* collapseUnderWeight(player);
 
       return;
@@ -843,7 +831,7 @@ export function* raisedStrike(player: PlayerUnit): UnitSequence {
       { frame: step(poses.JumpRaised, { milliseconds: 111 }), shiftBefore: 2 },
     ]);
 
-    if (targetIs(player, 'tooHeavyToLift')) {
+    if (heldTarget(player)?.definition.attributes.tooHeavyToLift) {
       yield* collapseUnderWeight(player);
 
       return;

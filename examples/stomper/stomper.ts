@@ -1,6 +1,6 @@
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
-import pictures from 'badstr:pictures:./pictures';
+import pictures from 'badstr:pictures:./pictures/stomper';
 import { fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
 import { hit } from 'badstr/units/hit.js';

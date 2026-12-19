@@ -40,6 +40,8 @@ interface KindDeclaration<Poses extends string, Hits extends string> {
    * and the name of its spawn.
    */
   readonly name: string;
+  /** A unit's own picture folder. Shipped units use the game artwork. */
+  readonly pictures?: Readonly<Record<string, Image>>;
   /** What differs from `DEFAULT_ATTRIBUTES`: its size, its health, what moves it. */
   readonly attributes?: Partial<Attributes>;
   /** Its poses, by name (each states only what its picture cannot tell), or a sheet built elsewhere. */
@@ -65,19 +67,10 @@ interface UnitDeclaration<
   From extends EntrySide | 'start',
   Hits extends string,
 > extends KindDeclaration<Poses, Hits> {
-  /** Own artwork, including the pictures of the companions. Shipped kinds use the game artwork. */
-  readonly pictures?: Readonly<Record<string, Image>>;
   /** The edges of the street it comes in from; `start` is the place a game puts it (the player). */
   readonly enters: Readonly<Partial<Record<From, Entrance>>>;
   /** The kinds it makes while it fights: the purse it throws, the bubble it shows. */
-  readonly companions?: readonly Companion[];
-}
-
-/** A kind that an enemy makes: it appears at its owner. */
-export interface Companion {
-  readonly name: string;
-  readonly spawn: UnitSpawn;
-  build(pictures?: Readonly<Record<string, Image>>): FamilyKind;
+  readonly companions?: readonly DeclaredUnit[];
 }
 
 /** One definition serves as both a street entrance and the complete family it brings into play. */
@@ -178,16 +171,13 @@ export function companion<const Poses extends string, const Hits extends string 
     /** Where it appears, where that is not its owner's place. */
     readonly entry?: EntryPosition;
   },
-): Companion {
-  validateDeclaration(declaration);
+): DeclaredUnit {
+  validateObject(declaration, 'declaration');
 
-  const { name, attributes, entry = ENTER_AT_OWNER } = declaration;
-
-  return {
-    name,
-    spawn: spawnOf(name, entry, {}, attributes),
-    build: (pictures) => kindOf(declaration, pictures),
-  };
+  return unit({
+    ...declaration,
+    enters: { start: { entry: declaration.entry ?? ENTER_AT_OWNER } },
+  });
 }
 
 /** The enemy of `declaration`: it comes in from an edge of the street. */
@@ -204,10 +194,20 @@ export function unit<const Poses extends string, const Hits extends string = nev
   validateDeclaration(declaration);
   validateObject(declaration.enters, 'enters');
 
-  const { name, pictures, companions = [] } = declaration;
+  const { name, pictures: artwork, companions = [] } = declaration;
 
-  if (pictures !== undefined) {
-    validateObject(pictures, 'pictures');
+  let pictures: Readonly<Record<string, Image>> | undefined;
+
+  if (artwork !== undefined) {
+    validateObject(artwork, 'artwork');
+
+    // A unit can import its own directory or supply paths already qualified by its name.
+    pictures = Object.fromEntries(
+      Object.entries(artwork).map(([file, image]) => [
+        file.includes('/') ? file : `${name}/${file}`,
+        image,
+      ]),
+    );
   }
 
   validateArray(companions, 'companions');
@@ -237,23 +237,22 @@ export function unit<const Poses extends string, const Hits extends string = nev
   }
 
   for (const companion of companions) {
-    validateMethods(companion, 'companion', 'build');
+    validateObject(companion, 'companion');
 
     if (companion.name === name || Object.hasOwn(spawns, companion.name)) {
       throw new RangeError(`Duplicate unit name ${companion.name}`);
     }
 
-    spawns[companion.name] = companion.spawn;
+    validateObject(companion.kinds, 'companion.kinds');
+    validateObject(companion.spawns, 'companion.spawns');
   }
 
   return {
     name,
     entries,
-    kinds: {
-      [name]: kindOf(declaration, pictures),
-      ...Object.fromEntries(companions.map((one) => [one.name, one.build(pictures)])),
-    },
+    kinds: { [name]: kindOf(declaration, pictures) },
     spawns,
+    companions,
     ...(pictures === undefined ? {} : { pictures }),
   };
 }
