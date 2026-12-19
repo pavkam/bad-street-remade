@@ -35,9 +35,9 @@ export function streetScenery(options: {
   }
 
   let entry: StreetScenery['entry'];
-  // Only completed pictures become origins. Extra refreshes never move the next sample.
-  let previousLeft: number | undefined;
-  const previous = new Map<Unit, Sprite>();
+  // A turn samples each live unit exactly once, however often the browser paints it.
+  let previous: ReturnType<typeof snapshot> | undefined;
+  let next: ReturnType<typeof snapshot> | undefined;
 
   return {
     get entry() {
@@ -54,13 +54,13 @@ export function streetScenery(options: {
         validateImage(panorama);
       }
 
-      previous.clear();
-      previousLeft = undefined;
+      previous = undefined;
+      next = undefined;
       entry = { panorama, firstColumn };
     },
     leave() {
-      previous.clear();
-      previousLeft = undefined;
+      previous = undefined;
+      next = undefined;
       entry = undefined;
     },
     draw(screen, outgoing, progress = 1) {
@@ -75,19 +75,17 @@ export function streetScenery(options: {
         validateImage(outgoing);
       }
 
-      const { view } = camera;
+      next ??= snapshot();
+      const { view, sprites } = next;
       const surface = screen.view({ ...WorldView, top: WorldView.top + view.top });
 
-      if (progress < 1 && previousLeft !== undefined) {
-        const left = previousLeft + (view.left - previousLeft) * progress;
+      if (progress < 1 && previous) {
+        const left = previous.view.left + (view.left - previous.view.left) * progress;
 
         background(screen, { ...view, left }, outgoing);
 
-        for (const [unit, from] of previous) {
-          sprite(
-            surface,
-            between(from, unit.state.role === undefined ? undefined : unit.sprite(), progress),
-          );
+        for (const [unit, from] of previous.sprites) {
+          sprite(surface, between(from, sprites.get(unit), progress));
         }
 
         return;
@@ -95,38 +93,43 @@ export function streetScenery(options: {
 
       background(screen, view, outgoing);
 
+      for (const placement of sprites.values()) {
+        sprite(surface, placement);
+      }
+
       if (progress === 1) {
-        previousLeft = view.left;
-        previous.clear();
-      }
-
-      function drawUnit(unit: Unit): void {
-        const placement = unit.sprite();
-
-        if (placement) {
-          sprite(surface, placement);
-
-          if (progress === 1) {
-            previous.set(unit, placement);
-          }
-        }
-      }
-
-      let foreground: Unit | undefined;
-
-      for (const unit of units.present()) {
-        if (unit.state === units.player) {
-          foreground = unit;
-        } else {
-          drawUnit(unit);
-        }
-      }
-
-      if (foreground) {
-        drawUnit(foreground);
+        previous = next;
+        next = undefined;
       }
     },
   };
+
+  function snapshot(): { view: Area; sprites: ReadonlyMap<Unit, Sprite> } {
+    const sprites = new Map<Unit, Sprite>();
+    let foreground: Unit | undefined;
+
+    function capture(unit: Unit): void {
+      const placement = unit.sprite();
+
+      if (placement) {
+        sprites.set(unit, placement);
+      }
+    }
+
+    for (const unit of units.present()) {
+      if (unit.state === units.player) {
+        foreground = unit;
+      } else {
+        capture(unit);
+      }
+    }
+
+    if (foreground) {
+      capture(foreground);
+    }
+
+    return { view: camera.view, sprites };
+  }
 
   function background(screen: Surface, view: Area, outgoing?: Image): void {
     const surface = screen.view(view, StreetFrame);
