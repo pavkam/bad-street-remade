@@ -132,8 +132,9 @@ export const motorcyclist = enemy({
           } while (actor.advanceRecovery().finished);
 
           yield actor.presentFrame(step('recoveryRide'));
-          actor.react('interruptible', () => actor.saveWhenFacingChanges(), {
-            create: () => actor.restartFacingRecovery(),
+          actor.react('interruptible', {
+            when: () => actor.saveWhenFacingChanges(),
+            play: () => actor.restartFacingRecovery(),
           });
           yield actor.resume();
         },
@@ -153,8 +154,9 @@ export const motorcyclist = enemy({
           } while (actor.advanceRecovery().finished);
 
           yield actor.presentFrame(step('recoveryRide'));
-          actor.react('interruptible', () => actor.saveWhenFacingChanges(), {
-            create: () => actor.restartFacingRecovery(),
+          actor.react('interruptible', {
+            when: () => actor.saveWhenFacingChanges(),
+            play: () => actor.restartFacingRecovery(),
           });
           yield actor.resume();
         },

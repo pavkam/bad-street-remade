@@ -41,8 +41,9 @@ export const stomper = enemy({
       const actor = Object.assign(base, {
         *begin(): UnitSequence {
           actor.face('partner');
-          actor.react('interruptible', () => actor.horizontalPlayerDistance() < STOMP_REACH, {
-            create: () => actor.stomp(),
+          actor.react('interruptible', {
+            when: () => actor.horizontalPlayerDistance() < STOMP_REACH,
+            play: () => actor.stomp(),
           });
 
           for (;;) {

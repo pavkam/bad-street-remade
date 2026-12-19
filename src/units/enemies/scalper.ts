@@ -53,8 +53,9 @@ const scalperUnit: UnitFactory = (game, state) => {
     },
 
     watchForPlayer(): void {
-      actor.react('always', () => actor.playerEncounterTriggered(), {
-        create: () => actor.playerEncounter(),
+      actor.react('always', {
+        when: () => actor.playerEncounterTriggered(),
+        play: () => actor.playerEncounter(),
       });
     },
 

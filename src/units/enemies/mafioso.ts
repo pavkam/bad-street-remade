@@ -155,8 +155,9 @@ export const mafioso = enemy({
         }),
 
         *staggerReaction(): UnitSequence {
-          actor.react('always', () => !actor.partnerCommandMatches(), {
-            create: () => actor.refreshInput(),
+          actor.react('always', {
+            when: () => !actor.partnerCommandMatches(),
+            play: () => actor.refreshInput(),
           });
           actor.face('attacker');
           actor.payBlow(STAGGER);
@@ -180,8 +181,9 @@ export const mafioso = enemy({
           actor.face('reverse');
           yield* standardWalk(actor);
           yield* standardWalk(actor);
-          actor.react('interruptible', () => actor.isPlayerWithinStageReach(), {
-            create: () => actor.nearAttack(),
+          actor.react('interruptible', {
+            when: () => actor.isPlayerWithinStageReach(),
+            play: () => actor.nearAttack(),
           });
 
           for (;;) {
@@ -230,8 +232,9 @@ export const mafioso = enemy({
         },
 
         *enterBladeUp(): UnitSequence {
-          actor.react('interruptible', () => actor.isPlayerWithinMarginalReach(), {
-            create: () => actor.marginAttack(),
+          actor.react('interruptible', {
+            when: () => actor.isPlayerWithinMarginalReach(),
+            play: () => actor.marginAttack(),
           });
 
           const beyondEntryLimit = actor.isBeyondEntryLimit();
@@ -271,7 +274,10 @@ export const mafioso = enemy({
 
         /** Walks fast towards the player, facing it before every stride, and strikes with `attack` once in reach. */
         *chase(attack: BehaviorFactory): UnitSequence {
-          actor.react('interruptible', () => actor.isPlayerWithinStageReach(), { create: attack });
+          actor.react('interruptible', {
+            when: () => actor.isPlayerWithinStageReach(),
+            play: attack,
+          });
 
           for (;;) {
             actor.face('partner');
@@ -299,8 +305,9 @@ export const mafioso = enemy({
         },
 
         *slowApproach(): UnitSequence {
-          actor.react('interruptible', () => actor.isPlayerWithinStageReach(), {
-            create: () => actor.slowAttack(),
+          actor.react('interruptible', {
+            when: () => actor.isPlayerWithinStageReach(),
+            play: () => actor.slowAttack(),
           });
 
           for (;;) {

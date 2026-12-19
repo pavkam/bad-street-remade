@@ -11,7 +11,7 @@ const VERBS = '// ---- The verbs';
 const addedVerbs = (path) => sourceMembers(read(path).split(VERBS)[1] ?? '');
 
 function sourceMembers(text) {
-  return [...text.matchAll(/^ {4}\*?([a-zA-Z]+)\(/gm)].map((match) => match[1]);
+  return [...text.matchAll(/^ {4}\*?([a-zA-Z]+)(?:\(|: \w+\.\w+,)/gm)].map((match) => match[1]);
 }
 
 function actorMembers(from, to) {

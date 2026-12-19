@@ -182,15 +182,13 @@ export const lurker = enemy({
 
         *approach(): UnitSequence {
           actor.face('partner');
-          actor.react(
-            'interruptible',
-            () => actor.horizontalPlayerDistance() < lurkerTuning.pounceRange,
-            {
-              create: () => actor.pounce(),
-            },
-          );
-          actor.react('always', () => actor.horizontalPlayerDistance() < lurkerTuning.throwRange, {
-            create: () => actor.pebbleThrow(),
+          actor.react('interruptible', {
+            when: () => actor.horizontalPlayerDistance() < lurkerTuning.pounceRange,
+            play: () => actor.pounce(),
+          });
+          actor.react('always', {
+            when: () => actor.horizontalPlayerDistance() < lurkerTuning.throwRange,
+            play: () => actor.pebbleThrow(),
           });
 
           for (;;) {

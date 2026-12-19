@@ -126,8 +126,9 @@ function makeHopper(pictures, artScale) {
 
       *approach() {
         actor.face('partner');
-        actor.react('interruptible', () => actor.horizontalPlayerDistance() < 120, {
-          create: () => actor.attack(),
+        actor.react('interruptible', {
+          when: () => actor.horizontalPlayerDistance() < 120,
+          play: () => actor.attack(),
         });
 
         for (;;) {

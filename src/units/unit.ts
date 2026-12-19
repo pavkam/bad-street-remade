@@ -27,7 +27,7 @@ import { refreshAction } from './action-cycle.js';
 import { step, type UnitFrame } from './shared/frames.js';
 import { actionScript, type ActionScript } from './action-script.js';
 import { type BehaviorFactory, UnitBeat, type UnitSequence } from './unit-script.js';
-import { type ReactionPhase, type Reactions, reactions } from './reactions.js';
+import { type Reaction, type ReactionPhase, type Reactions, reactions } from './reactions.js';
 import { roamFreely } from './movement.js';
 
 /** A family supplies a factory for each kind it declares. */
@@ -40,7 +40,7 @@ interface PassCount {
   another(): boolean;
 }
 
-/** A live unit keeps its own control, running action, partner and reaction slots. */
+/** A live unit keeps its own control, running action, partner and reaction choices. */
 export interface Unit {
   readonly definition: UnitDefinition;
   readonly game: UnitContext;
@@ -99,12 +99,11 @@ export interface Unit {
     identity: string | ActionIdentity,
     policy?: ActionPolicy,
   ): ActionSelection;
-  react(
-    phase: ReactionPhase,
-    test: () => boolean,
-    respond: UnitBehavior,
-    options?: { readonly setAside?: boolean },
-  ): void;
+  /** Install a one-shot decision. Check choices in order and run the first that matches. */
+  /** Check alternatives in order at the next pose boundary. The first match consumes the list. */
+  react(phase: ReactionPhase, ...choices: [Reaction, ...Reaction[]]): void;
+  /** Stop waiting for the current phase's conditions. */
+  stopReaction(phase: ReactionPhase): void;
   leaveAtScreenEdge(exit?: BehaviorFactory): void;
   roamFreely(): void;
   isInExitBand(): boolean;
@@ -127,6 +126,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
 
   let currentServices: UnitServices | undefined;
   let lastPartnerWidth = 0;
+  const eventRules = reactions();
   const actor: Unit = {
     game,
     state,
@@ -136,7 +136,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
       return spritePlacement(state);
     },
     script: actionScript(),
-    reactions: reactions(),
+    reactions: eventRules,
     starts: {},
     /** Keep the last width when the partner leaves during a linked action. */
     partnerWidth(): number {
@@ -194,27 +194,21 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     beforeFrame(services: UnitServices): void {
       currentServices = services;
       actor.script.replacement = null;
-      const always = actor.reactions.fire('always');
 
-      if (always) {
-        if (always.setAside) {
-          actor.setAsideAction();
+      for (const phase of ['always', 'interruptible'] as const) {
+        if (phase === 'interruptible' && actor.state.actionMode >= Interruption.ByNothing) {
+          break;
         }
 
-        actor.script.replacement = always.respond;
-      }
+        const response = actor.reactions.fire(phase);
 
-      const interruptible =
-        actor.state.actionMode < Interruption.ByNothing
-          ? actor.reactions.fire('interruptible')
-          : null;
+        if (response) {
+          if (response.setAside) {
+            actor.setAsideAction();
+          }
 
-      if (interruptible) {
-        if (interruptible.setAside) {
-          actor.setAsideAction();
+          actor.script.replacement = { create: response.play };
         }
-
-        actor.script.replacement = interruptible.respond;
       }
 
       if (actor.script.replacement) {
@@ -506,19 +500,8 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
       };
     },
 
-    /**
-     * Installs the one reaction of a phase: from the next update on, when `test` holds, `respond`
-     * replaces the action. A test only asks. A reaction that has to keep the action it interrupts, so
-     * that it can be resumed, says so with `setAside`.
-     */
-    react(
-      phase: ReactionPhase,
-      test: () => boolean,
-      respond: UnitBehavior,
-      { setAside = false }: { readonly setAside?: boolean } = {},
-    ): void {
-      actor.reactions.install(phase, test, respond, setAside);
-    },
+    react: eventRules.install,
+    stopReaction: eventRules.remove,
 
     /**
      * The reaction that runs `exit` once the unit is in the band at the edge of the screen; unless told
@@ -527,15 +510,14 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     leaveAtScreenEdge(exit: BehaviorFactory = () => actor.vanish()): void {
       // The write is the rule, not the test: the unit that waits for the edge is not held inside the
       // field, and it is made so on every update because a knockback in between holds it again.
-      actor.react(
-        'always',
-        () => {
+      actor.react('always', {
+        when: () => {
           actor.roamFreely();
 
           return actor.isInExitBand();
         },
-        { create: exit },
-      );
+        play: exit,
+      });
     },
 
     /** Lets the unit go beyond the edges of the field (nothing keeps it inside). */

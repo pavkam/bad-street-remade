@@ -50,8 +50,9 @@ export const stomper = enemy({
       const actor = Object.assign(base, {
         *begin(): UnitSequence {
           actor.face('partner');
-          actor.react('interruptible', () => actor.horizontalPlayerDistance() < STOMP_REACH, {
-            create: () => actor.stomp(),
+          actor.react('interruptible', {
+            when: () => actor.horizontalPlayerDistance() < STOMP_REACH,
+            play: () => actor.stomp(),
           });
 
           for (;;) {
@@ -171,7 +172,15 @@ End a move with `refresh()` to go back to the start, or with `remove()` to leave
 
 ### Reacting
 
-`react(phase, test, { create })` says: when `test` holds, play this instead. A unit has one reaction for each phase, a new one replaces the old, and one that fires is gone until it is installed again. The test is asked between two steps, when the hold of the step shown has run out.
+A move can watch several conditions at once. List them in priority order. The first match starts its move and consumes the list. If none match, the unit tests them again at the next pose boundary. Calling `react` again replaces the list for that phase, so a repeating patrol can update its choices.
+
+```ts
+actor.react(
+  'interruptible',
+  { when: () => actor.isStaminaDepleted(), play: () => actor.retreat() },
+  { when: () => actor.horizontalPlayerDistance() < 60, play: () => actor.stomp() },
+);
+```
 
 - `'interruptible'`: not while the action may be broken in on by nothing. This is the one to use.
 - `'always'`: even then. It ends when a new action begins.
@@ -313,7 +322,8 @@ _Act on others and on the world_
 _Decide and react_
 
 - `select(behavior, label, policy)`: build the action a hook returns. The label names it; give each action its own.
-- `react(phase, test, { create }, { setAside }?)`: install a [reaction](#reacting); the `test` should only ask. `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
+- `stopReaction(phase)` cancels all choices in that phase.
+- `react(phase, { when, play, setAside? }, …)`: install a [reaction](#reacting); keep `when` free of side effects. `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
 - `setInterruption(interruption)`: from this point of the action on, what may interrupt it: anything (`Interruption.ByAnything`, how every action begins), hits only (`ByHitsOnly`) or nothing (`ByNothing`).
 - `leaveAtScreenEdge(exit?)`: the reaction that runs `exit` (if none is given, `vanish()`: the unit is gone) once the unit is in the band at the edge of the screen. It uses `roamFreely()` (nothing keeps the unit inside the field any more) and `isInExitBand()` (whether it stands in that band), which a walk-off of your own uses too. `restoreAssetAndRefresh()` lands, gives back a borrowed size and refreshes: what `whenDead` and `whenTimedOut` do unless an enemy says otherwise.
 - `chance(percent)`: true in that many rolls of a hundred, from the injected random draw (never `Math.random`); odds are written as percent.
@@ -329,7 +339,7 @@ _End the action_
 - `remove()` leaves the street, releases the unit’s place and yields a signal.
 - `setAsideAction()`: keep the current action so a reaction may interrupt it and `resume()` it later (a side effect, so it is a call of its own, never a `react` test).
 
-`Enemy` (`src/units/enemies/enemy.ts`) adds what any enemy asks before it chooses, besides its attributes: `horizontalPlayerDistance()` (how far the player is along the street, in world units). `Fighter` (`src/units/enemies/fighter.ts`) adds what an enemy that fights asks, `tooHeavyToLift()`, `isPlayerWithinStageReach()`, `isPlayerWithinMarginalReach()` and `isBeyondEntryLimit()`, and the answers to blows with what they use: `payBlow(price)` (what a blow costs it in stamina and earns the player in score, one price for both; the shared prices are the game's, in `src/parameters.ts`), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `partnerActionActive()`, `stopReaction(phase)` (takes back the reaction installed for a phase), `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the unit). `Projectile` (`src/units/projectiles/projectile.ts`), the base of what an enemy throws or swings, adds the flights: `flyFromStart`, `flyUntilHit`, and for one that drops at random as it flies `chooseRandomHeightPhase`, `applyRandomHeightOffsetAndResetMotionPhase`, `isAboveHighRowLimit` and `copyPartnerMovementFacing`.
+`Enemy` (`src/units/enemies/enemy.ts`) adds what any enemy asks before it chooses, besides its attributes: `horizontalPlayerDistance()` (how far the player is along the street, in world units). `Fighter` (`src/units/enemies/fighter.ts`) adds what an enemy that fights asks, `tooHeavyToLift()`, `isPlayerWithinStageReach()`, `isPlayerWithinMarginalReach()` and `isBeyondEntryLimit()`, and the answers to blows with what they use: `payBlow(price)` (what a blow costs it in stamina and earns the player in score, one price for both; the shared prices are the game's, in `src/parameters.ts`), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `partnerActionActive()`, `roamAndReturn()` and `keepInsideStreet()` (what the screen edge does to the unit). `Projectile` (`src/units/projectiles/projectile.ts`), the base of what an enemy throws or swings, adds the flights: `flyFromStart`, `flyUntilHit`, and for one that drops at random as it flies `chooseRandomHeightPhase`, `applyRandomHeightOffsetAndResetMotionPhase`, `isAboveHighRowLimit` and `copyPartnerMovementFacing`.
 
 Everything a unit may use of the game is `actor.game` ([`units/index.ts`](../src/units/index.ts)). A unit knows nothing of the keyboard, the status panel or the session: the game turns the buttons held into an order for the player (`actor.game.orders`, made in [`player.ts`](../src/units/player.ts)), the street and the score are `actor.game.play`, and a move delivers a blow with `actor.strike(hit)`.
 

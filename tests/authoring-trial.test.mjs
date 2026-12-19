@@ -39,8 +39,9 @@ const chargerUnit = fighter((base) => {
 
     *charge() {
       actor.face('partner');
-      actor.react('interruptible', () => actor.horizontalPlayerDistance() < 60, {
-        create: () => actor.lunge(),
+      actor.react('interruptible', {
+        when: () => actor.horizontalPlayerDistance() < 60,
+        play: () => actor.lunge(),
       });
 
       for (;;) {

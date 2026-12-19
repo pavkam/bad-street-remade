@@ -86,8 +86,9 @@ export const bulldog = enemy({
         },
 
         *approach(): UnitSequence {
-          actor.react('interruptible', () => actor.isPlayerWithinStageReach(), {
-            create: () => actor.nearAttack(),
+          actor.react('interruptible', {
+            when: () => actor.isPlayerWithinStageReach(),
+            play: () => actor.nearAttack(),
           });
 
           for (;;) {
@@ -127,12 +128,11 @@ export const bulldog = enemy({
 
         /** Each frame of the leap tries to bite; the leap goes on where it was when nothing is in reach. */
         biteInFlight(): void {
-          actor.react(
-            'interruptible',
-            () => true,
-            { create: () => actor.linkedAttack() },
-            { setAside: true },
-          );
+          actor.react('interruptible', {
+            when: () => true,
+            play: () => actor.linkedAttack(),
+            setAside: true,
+          });
         },
 
         *linkedAttack(): UnitSequence {

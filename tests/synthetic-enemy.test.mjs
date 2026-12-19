@@ -32,8 +32,9 @@ const brawlerUnit = fighter((base) => {
 
     *approach() {
       actor.face('partner');
-      actor.react('interruptible', () => actor.horizontalPlayerDistance() < 44, {
-        create: () => actor.lunge(),
+      actor.react('interruptible', {
+        when: () => actor.horizontalPlayerDistance() < 44,
+        play: () => actor.lunge(),
       });
 
       for (;;) {
