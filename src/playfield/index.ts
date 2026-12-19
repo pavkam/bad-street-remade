@@ -48,7 +48,7 @@ export interface Playfield {
   /** Advance the moving picture without playing a turn during the opening scroll. */
   step(outgoing?: Image): Promise<void>;
   /** Draw the current street without changing the simulation. */
-  draw(target: Surface, outgoing?: Image): void;
+  draw(target: Surface, outgoing?: Image, progress?: number): void;
   /** Hide the street while keeping departed units available until the next opening. */
   hide(): void;
   /** End movement and suppress further impact shakes between stages. */
@@ -104,7 +104,7 @@ export interface StreetScenery {
   /** Return to a plain background. */
   leave(): void;
   /** Draw the background, any outgoing picture, then the units in arrival order with the player last. */
-  draw(screen: Surface, outgoing?: Image): void;
+  draw(screen: Surface, outgoing?: Image, progress?: number): void;
 }
 
 /** Units remain addressable by their state after leaving, until the next stage. */

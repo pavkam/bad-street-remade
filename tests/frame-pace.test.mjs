@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { testHost } from '../dist/testing/test-host.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
@@ -186,4 +188,70 @@ test('a late opening picture does not extend its hold', async () => {
 
   await game.showImage(game.assets.title, 3000);
   assert.equal(clock.tick, 100);
+});
+
+test('extra refreshes move the picture without moving the simulation, input or sound', async () => {
+  async function run(refreshes) {
+    const pictures = [];
+    const completed = [];
+    const boundaries = [];
+    const host = testHost({
+      onPicture(image) {
+        pictures.push(createHash('sha256').update(image.rgbaBytes()).digest('hex'));
+      },
+      onBoundary(name) {
+        boundaries.push(name);
+
+        if (name === 'frame.after') {
+          completed.push(pictures.at(-1));
+        }
+      },
+    });
+    const current = createGame({ ...STAND_IN_DISPLAY, ...host });
+    const wait = host.clock.waitUntil.bind(host.clock);
+
+    host.clock.waitUntil = async (deadline, draw) => {
+      for (const fraction of refreshes) {
+        draw?.(deadline - (1 - fraction) * STEP_MS);
+      }
+
+      return wait(deadline);
+    };
+
+    current.startSession(current.newGame(1));
+    current.startSoundTimer();
+    current.audio.playMusic();
+    const field = current.loadStreet();
+
+    field.open();
+
+    while (field.entering) {
+      await field.step();
+    }
+
+    current.keyboard.press('ArrowRight', 'ArrowRight');
+
+    for (let turn = 0; turn < 24; turn++) {
+      await field.playTurn(async () => 'continue');
+    }
+
+    return {
+      pictures,
+      outcome: {
+        completed,
+        boundaries,
+        time: host.clock.readMilliseconds(),
+        player: field.units.player.x,
+        camera: field.camera.worldColumn,
+        sounds: host.speaker.requests,
+      },
+    };
+  }
+
+  const original = await run([]);
+  const smooth = await run([0.25, 0.5, 0.75]);
+
+  assert.deepEqual(smooth.outcome, original.outcome);
+  assert.equal(smooth.pictures.length, original.pictures.length * 4);
+  assert.ok(new Set(smooth.pictures).size > new Set(original.pictures).size);
 });

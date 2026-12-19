@@ -87,8 +87,8 @@ export interface GameOptions {
 export interface TimingProvider {
   /** Elapsed milliseconds, including fractional milliseconds. */
   readMilliseconds(): number;
-  /** Resolve with the time actually reached, which can be later than the absolute deadline. */
-  waitUntil(deadline: number): Promise<number>;
+  /** Refresh while waiting if supported. Resolve with the actual time at or after the deadline. */
+  waitUntil(deadline: number, refresh?: (milliseconds: number) => void): Promise<number>;
   /** Wait for a noise burst, or pass zero to let pending input events run. */
   waitMilliseconds(milliseconds: number): Promise<void>;
 }
@@ -263,7 +263,7 @@ export interface Game {
   /** Silence audio and leave the loop when the current wait ends. */
   stop(): void;
   /** Compose the street without advancing the simulation or presenting it. */
-  drawFrame(target?: Surface, outgoing?: Image): Surface;
+  drawFrame(target?: Surface, outgoing?: Image, progress?: number): Surface;
   /** Replace the menu, score table or stage message on the next tick. */
   showCard(lines: readonly ScreenLine[]): void;
   /** Wait one frame without advancing the street. Only changed cards need drawing. */

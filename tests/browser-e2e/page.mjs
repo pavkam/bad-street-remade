@@ -12,8 +12,16 @@ export async function openGame(page, url = process.env.BADSTR_URL) {
     const { putImageData } = prototype;
 
     globalThis.shownFrames = 0;
+    globalThis.refreshTimes = {};
+    let start;
 
     prototype.putImageData = function (...args) {
+      start ??= performance.now();
+
+      if (globalThis.refreshing) {
+        globalThis.refreshTimes[globalThis.shownFrames] = performance.now() - start;
+      }
+
       globalThis.shownFrames++;
 
       return putImageData.apply(this, args);
@@ -22,6 +30,21 @@ export async function openGame(page, url = process.env.BADSTR_URL) {
   await page.clock.install({ time: new Date('2000-01-01T12:00:00Z') });
   await page.goto(url);
   await page.clock.pauseAt(new Date('2000-01-01T13:00:00Z'));
+  // Observe the actual refresh times of the controlled browser, including partial turns.
+  await page.evaluate(() => {
+    const schedule = globalThis.requestAnimationFrame.bind(globalThis);
+
+    globalThis.requestAnimationFrame = (draw) =>
+      schedule((time) => {
+        globalThis.refreshing = true;
+
+        try {
+          draw(time);
+        } finally {
+          globalThis.refreshing = false;
+        }
+      });
+  });
   const play = page.getByRole('button', { name: 'Play' });
   const canvas = page.locator('#game');
 
@@ -143,7 +166,9 @@ export class PlayedPage {
   /** Everything seen is what the game shows in Node with the same keys. Returns the Node game's end. */
   async expectSameInNode() {
     const last = this.seen.at(-1);
-    const node = await playInNode(this.keys, last.count, last.frame);
+
+    this.refreshTimes = await this.page.evaluate(() => globalThis.refreshTimes);
+    const node = await playInNode(this.keys, last.count, last.frame, this.refreshTimes);
 
     for (const { name, count, frame } of this.seen) {
       expect(frame, `${name}, picture ${count}`).toEqual(node.pictures[count - 1]);

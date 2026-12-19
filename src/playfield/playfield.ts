@@ -279,8 +279,8 @@ export function playfield(
         view.stepUnits = 0;
       }
     },
-    draw(target, outgoing) {
-      scenery.draw(target, outgoing);
+    draw(target, outgoing, progress) {
+      scenery.draw(target, outgoing, progress);
     },
     hide() {
       script.state.scrollGate = 'scrolling';

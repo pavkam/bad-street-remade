@@ -1,3 +1,4 @@
+import { STEP_MS } from '../../dist/timing.js';
 import { font } from '../adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -18,7 +19,7 @@ export function frameOf({ width, height, pixels }) {
  * place between two pictures. Ends after `count` pictures; returns them as the page shows them, and the
  * game as it is then.
  */
-export async function playInNode(keys, count, resolution) {
+export async function playInNode(keys, count, resolution, refreshTimes = {}) {
   const ended = Symbol('the last picture');
   const random = seededRandom();
   const pictures = [];
@@ -53,6 +54,22 @@ export async function playInNode(keys, count, resolution) {
       pictures.push(frameOf(picture));
     },
   });
+
+  const waitUntil = host.clock.waitUntil.bind(host.clock);
+
+  host.clock.waitUntil = async (deadline, refresh) => {
+    while (refresh && pictures.length < count && Object.hasOwn(refreshTimes, pictures.length)) {
+      // A held menu can last longer on the page. Replay each sample at the same
+      // fractional position between its two updates, independent of that hold.
+      const elapsed = refreshTimes[pictures.length];
+      const remaining = Math.ceil(elapsed / STEP_MS) * STEP_MS - elapsed;
+
+      assert.ok(remaining > 0 && remaining <= STEP_MS);
+      refresh(deadline - remaining);
+    }
+
+    return waitUntil(deadline);
+  };
 
   host.renderer.resolution = resolution;
   const game = createGame({ artwork, font, ...host });

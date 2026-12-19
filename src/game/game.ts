@@ -129,20 +129,28 @@ export function game(options: GameOptions = {}): Game {
     return time;
   }
 
-  async function waitUntil(deadline: number): Promise<void> {
-    const time = await instance.clock.waitUntil(deadline);
+  async function waitUntil(deadline: number, refresh?: (time: number) => void): Promise<void> {
+    const time = await instance.clock.waitUntil(deadline, refresh);
 
     ok(Number.isFinite(time) && time >= deadline, 'Clock must advance to the deadline');
     lastTime = Math.max(lastTime, time);
   }
 
   /** Catch up late turns, discarding the backlog after a long pause. */
-  async function waitForTurn(): Promise<void> {
+  async function waitForTurn(draw?: (progress: number) => Image): Promise<void> {
     const time = now();
     const deadline = nextTurn * STEP_MS;
 
     if (time < deadline) {
-      await waitUntil(deadline);
+      await waitUntil(
+        deadline,
+        draw &&
+          ((at) => {
+            if (!stopRequested && at < deadline) {
+              render(draw(Math.max(0, 1 - (deadline - at) / STEP_MS)));
+            }
+          }),
+      );
     } else if (time - deadline >= GameParameters.clock.maxLagMilliseconds) {
       nextTurn = elapsedIntervals(time, STEP_MS);
     }
@@ -180,8 +188,8 @@ export function game(options: GameOptions = {}): Game {
   }
 
   /** Even a held picture consumes a tick, with the same sound and input timing as a moving one. */
-  async function finishFrame(picture?: Image): Promise<void> {
-    await waitForTurn();
+  async function finishFrame(picture?: Image | ((progress: number) => Image)): Promise<void> {
+    await waitForTurn(typeof picture === 'function' ? picture : undefined);
 
     if (stopRequested) {
       return;
@@ -191,7 +199,7 @@ export function game(options: GameOptions = {}): Game {
     instance.serviceSoundTimer();
 
     if (picture) {
-      render(picture);
+      render(typeof picture === 'function' ? picture(1) : picture);
     }
 
     instance.boundary('frame.after');
@@ -214,7 +222,7 @@ export function game(options: GameOptions = {}): Game {
       return false;
     }
 
-    await finishFrame(instance.drawFrame(drawingSurface(), outgoing));
+    await finishFrame((progress) => instance.drawFrame(drawingSurface(), outgoing, progress));
 
     if (instance.isStopped()) {
       return false;
@@ -433,9 +441,9 @@ export function game(options: GameOptions = {}): Game {
       audio.silence();
     },
 
-    drawFrame(target: Surface = drawingSurface(), outgoing?: Image): Surface {
+    drawFrame(target: Surface = drawingSurface(), outgoing?: Image, progress = 1): Surface {
       panel.draw(target);
-      instance.playfield.draw(target, outgoing);
+      instance.playfield.draw(target, outgoing, progress);
 
       return target;
     },

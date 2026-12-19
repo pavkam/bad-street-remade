@@ -101,6 +101,8 @@ test('bad camera and scenery arguments fail before changing the view', () => {
   assert.throws(() => scenery.enter(panorama, -1), RangeError);
   assert.throws(() => scenery.enter({}, 0), TypeError);
   assert.throws(() => scenery.draw({}), TypeError);
+  assert.throws(() => scenery.draw({ view() {} }, undefined, -0.5), RangeError);
+  assert.throws(() => scenery.draw({ view() {} }, undefined, 1.1), RangeError);
   assert.equal(view.worldColumn, 0);
   assert.equal(view.stepUnits, 0);
   assert.equal(scenery.entry, entry);
