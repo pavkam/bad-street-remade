@@ -752,7 +752,7 @@
           },
           "drawn": {
             "bearing": 0,
-            "width": 48,
+            "width": 72,
             "bottomInset": 0,
             "height": 76
           }
@@ -786,7 +786,7 @@
           },
           "drawn": {
             "bearing": 4,
-            "width": 44,
+            "width": 68,
             "bottomInset": 0,
             "height": 76
           }
@@ -930,46 +930,6 @@
           }
         }
       }
-    },
-    "mafioso-blade": {
-      "folder": "mafioso-blade",
-      "poses": {
-        "Horizontal": {
-          "image": "mafioso-blade/horizontal",
-          "artScale": 2,
-          "anchor": 24,
-          "hurt": {
-            "near": 256,
-            "far": 256,
-            "floor": 254,
-            "ceiling": 254
-          },
-          "drawn": {
-            "bearing": 0,
-            "width": 24,
-            "bottomInset": 32,
-            "height": 4
-          }
-        },
-        "Diagonal": {
-          "image": "mafioso-blade/diagonal",
-          "artScale": 2,
-          "anchor": 24,
-          "hurt": {
-            "near": 256,
-            "far": 256,
-            "floor": 254,
-            "ceiling": 254
-          },
-          "drawn": {
-            "bearing": 0,
-            "width": 24,
-            "bottomInset": 2,
-            "height": 10
-          }
-        }
-      },
-      "reactions": {}
     },
     "basket-baller": {
       "folder": "basket-baller",
