@@ -2,6 +2,8 @@
 
 A browser remake of **Bad Street Brawler** (© 1987 Beam Software), programmed by Andrew Davie and David Pentecost with art by Russel Comte. This edition has a new illustrated opening, lobby, high-score table and HUD. All ten streets run with their artwork, music, encounters and controls. A Canvas presents the frames and Web Audio plays the tones and impact sounds. The game is checked against baselines of its own: every recorded tape is replayed and compared, frame by frame, with what the game did when the baseline was written.
 
+**Everything has to be ridiculous.** See the [art direction](docs/art-direction.md) for the slapstick, pixel art and the reason your spare lives are hanging on a clothesline.
+
 ## Play
 
 Use Node.js 22.18 or later in the 22.x series.

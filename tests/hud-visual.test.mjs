@@ -45,11 +45,13 @@ test('the clock flashes every three play frames and stays still between updates'
   panel.showTime(9);
   const lit = draw(panel, screen).pixels.slice();
   const dark = lit.slice();
+  const spark = artwork.hud.get('pow');
 
   for (let y = 0; y < 8; y++) {
     const start = (y + 2) * GameResolution.width + 152;
 
     dark.fill(ground, start, start + 24);
+    dark.set(spark.pixels.subarray(y * 8, y * 8 + 8), start + 64);
   }
 
   assert.ok(
@@ -61,10 +63,21 @@ test('the clock flashes every three play frames and stays still between updates'
     panel.showTime(9, 'running');
     const expected = frame >= 3 && frame < 6 ? lit : dark;
 
-    assert.deepEqual(draw(panel, screen).pixels, expected, `warning frame ${frame}`);
+    const picture = draw(panel, screen);
+
+    // The dog's tongue moves independently at the far right.
+    for (let y = 0; y < 32; y++) {
+      const left = y * picture.width;
+
+      assert.deepEqual(
+        picture.pixels.subarray(left, left + 292),
+        expected.subarray(left, left + 292),
+        `warning frame ${frame}`,
+      );
+    }
   }
 
-  assert.deepEqual(draw(panel, screen).pixels, dark);
+  assert.deepEqual(strip(draw(panel, screen), 152, 2, 24), new Uint32Array(24 * 8).fill(ground));
   panel.showTime(9);
   assert.deepEqual(draw(panel, screen).pixels, lit);
   panel.showTime(120);
@@ -89,8 +102,8 @@ test('both stamina bars show each segment in order and clear the whole enemy lin
       [12, health, 'stamina-filled'],
       [22, 10 - health, 'stamina-enemy'],
     ]) {
-      for (let i = 0; i <= 10; i++) {
-        const name = i === 10 ? 'stamina-end' : i < filled ? segment : 'stamina-depleted';
+      for (let i = 0; i < 10; i++) {
+        const name = i < filled ? segment : 'stamina-depleted';
 
         assert.deepEqual(
           strip(picture, 152 + i * 8, row, 8),
@@ -98,6 +111,13 @@ test('both stamina bars show each segment in order and clear the whole enemy lin
           `row ${row}, health ${filled}, segment ${i}`,
         );
       }
+
+      const lip = artwork.hud.get('stamina-end');
+
+      assert.deepEqual(strip(picture, 232, row, 4), lip.pixels);
+      const mirrored = Uint32Array.from(lip.pixels, (_, i) => lip.pixels[i ^ 3]);
+
+      assert.deepEqual(strip(picture, 148, row, 4), mirrored);
     }
   }
 
@@ -117,7 +137,7 @@ test('both stamina bars show each segment in order and clear the whole enemy lin
   );
 });
 
-test('reset erases both player panels, including the spacer above the street, without touching the street', () => {
+test('reset erases player data and restores the idle faces without touching the street', () => {
   const { panel, screen } = display();
   const { width } = screen;
   const edge = width * 32;
@@ -134,7 +154,6 @@ test('reset erases both player panels, including the spacer above the street, wi
   const { pixels } = draw(panel, screen);
 
   assert.deepEqual(pixels.subarray(0, edge), blank);
-  assert.ok(pixels.subarray(width * 30, edge).every((pixel) => pixel === ground));
   assert.ok(pixels.subarray(edge).every((pixel) => pixel === 0));
 });
 

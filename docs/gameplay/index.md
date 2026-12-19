@@ -8,6 +8,7 @@ Fight your way to the right. Walking brings the next part of the street into vie
 
 | Question                                           | Where to look                                                                                          |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| What do the teeth and underpants mean?             | [Reading the panel](modes.md#reading-the-panel)                                                        |
 | How do I start, move and choose attacks?           | [Play modes](modes.md) and [controls](units/player.md)                                                 |
 | Who acts first, and why did a punch miss?          | [Units](units/index.md) and [how a hit lands](units/combat.md)                                         |
 | What can I do about a rider, a bulldog or a bomb?  | [Enemies](units/enemies.md) and [weapons and pickups](units/objects.md)                                |

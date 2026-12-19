@@ -19,16 +19,16 @@ const PLACES = {
   },
   panels: {
     first: {
-      turn: { x: 2.5, top: 1 },
-      score: { x: 2.5, top: 6 },
-      stage: { x: 20, top: 1 },
-      livesRight: { left: 17.5, top: 11 },
+      turn: { x: 10, top: 1 },
+      score: { x: 10, top: 6 },
+      stage: { x: 22.5, top: 1 },
+      life: { left: 10, top: 11 },
     },
     second: {
-      turn: { x: 75, top: 1 },
-      score: { x: 75, top: 6 },
-      stage: { x: 92.5, top: 1 },
-      livesRight: { left: 90, top: 11 },
+      turn: { x: 73.75, top: 1 },
+      score: { x: 73.75, top: 6 },
+      stage: { x: 86.25, top: 1 },
+      life: { left: 73.75, top: 11 },
     },
   },
 };
@@ -56,11 +56,11 @@ test('the panel draws its words, figures and bars at their places', () => {
     const half = (x) => (name === 'first') === x < 50;
 
     places[name] = {
-      turn: at(name === 'first' ? '1UP  ST' : '2UP  ST'),
+      turn: at(name === 'first' ? '1P ST' : '2P ST'),
       score: at('123456'),
       stage,
-      livesRight: drawn
-        .filter(({ picture, left }) => picture?.name === 'lives-end' && half(left))
+      life: drawn
+        .filter(({ picture, left }) => picture?.name === 'life' && half(left))
         .map(({ left, top }) => ({ left, top }))[0],
     };
 
@@ -138,7 +138,7 @@ test('the stage counter wraps at 100 and keeps leading places blank', () => {
     [101, ' 1'],
   ]) {
     hud.showPlayer('first', { stage });
-    assert.equal(drawnBy(hud).find((row) => row.x === 20 && row.top === 1).text, digits);
+    assert.equal(drawnBy(hud).find((row) => row.x === 22.5 && row.top === 1).text, digits);
     assert.equal(stageStart(stage)[0].text, `STAGE ${digits}`);
   }
 });
@@ -150,7 +150,7 @@ test('both stamina bars clamp health and distinguish an empty bar from a hidden 
   hud.reset();
   assert.equal(bars().length, 0);
   hud.showStamina(10);
-  assert.equal(bars().length, 11);
+  assert.equal(bars().length, 12);
 
   for (const [player, opponent] of [
     [255, -2],
@@ -164,9 +164,9 @@ test('both stamina bars clamp health and distinguish an empty bar from a hidden 
     unit.state.health = 5;
     const pieces = bars();
 
-    assert.equal(pieces.length, 22);
+    assert.equal(pieces.length, 24);
     assert.equal(pieces[0].picture.name, player > 0 ? 'stamina-filled' : 'stamina-depleted');
-    assert.equal(pieces[11].picture.name, opponent > 0 ? 'stamina-enemy' : 'stamina-depleted');
+    assert.equal(pieces[12].picture.name, opponent > 0 ? 'stamina-enemy' : 'stamina-depleted');
     assert.equal(
       pieces.filter(({ picture }) => ['stamina-filled', 'stamina-enemy'].includes(picture.name))
         .length,
@@ -175,7 +175,7 @@ test('both stamina bars clamp health and distinguish an empty bar from a hidden 
   }
 
   hud.showStamina(0);
-  assert.equal(bars().length, 11);
+  assert.equal(bars().length, 12);
   assert.ok(!drawnBy(hud).some(({ text }) => text === 'ENEMY'));
 });
 
@@ -206,4 +206,93 @@ test('drawing never advances the warning or exposes mutable panel data', () => {
   );
   hud.showTime(100);
   assert.ok(drawnBy(hud).some(({ text }) => text === '100'));
+});
+
+test('a lost tooth pops once, the face recovers, and a new opponent starts fresh', () => {
+  const hud = panel({ font });
+  const dog = { state: { health: 9 } };
+  const names = () => drawnBy(hud).map(({ picture }) => picture?.name);
+  const hits = () => drawnBy(hud).filter(({ picture, top }) => picture?.name === 'pow' && top > 1);
+
+  hud.reset();
+  hud.showTime(60, 'running');
+  hud.showStamina(10, dog);
+  dog.state.health = 7;
+  hud.showStamina(9, dog);
+  assert.deepEqual(
+    hits().map(({ left, top }) => [left, top]),
+    [
+      [70, 6],
+      [65, 11],
+    ],
+  );
+  assert.ok(names().includes('brawler-ouch') && names().includes('bulldog-ouch'));
+  const reaction = drawnBy(hud);
+
+  hud.showStamina(9, dog);
+  assert.deepEqual(drawnBy(hud), reaction);
+
+  for (let i = 0; i < 3; i++) {
+    hud.showTime(60, 'running');
+  }
+
+  assert.equal(hits().length, 0);
+  assert.ok(names().includes('brawler-ouch') && names().includes('bulldog-ouch'));
+  hud.showStamina(9, { state: { health: 1 } });
+  assert.ok(!names().includes('bulldog-ouch'));
+  assert.ok(names().includes('brawler-ouch'));
+
+  for (let i = 0; i < 5; i++) {
+    hud.showTime(60, 'running');
+  }
+
+  assert.ok(names().includes('brawler-grin'));
+  hud.showStamina(-1);
+  assert.equal(hits().length, 1);
+  assert.equal(hits()[0].left, 47.5);
+  hud.showStamina(10);
+  assert.equal(hits().length, 0);
+  assert.ok(names().includes('brawler-grin'));
+});
+
+test('the idle faces follow the active side, while pauses and resets settle the panel', () => {
+  const hud = panel({ font });
+  const poses = () =>
+    drawnBy(hud).filter(
+      ({ picture }) => picture?.name.startsWith('brawler-') || picture?.name.startsWith('bulldog-'),
+    );
+
+  hud.reset();
+  hud.showTurn('second', true);
+  const idle = poses();
+
+  assert.deepEqual(
+    idle.map(({ left, mirrored }) => [left, mirrored]),
+    [
+      [91.25, true],
+      [0, true],
+    ],
+  );
+  const seen = new Set();
+
+  for (let frame = 0; frame < 60; frame++) {
+    hud.showTime(50, 'running');
+
+    for (const { picture } of poses()) {
+      seen.add(picture.name);
+    }
+  }
+
+  assert.ok(seen.has('brawler-blink') && seen.has('bulldog-pant'));
+  hud.showStamina(10);
+  hud.showStamina(5);
+  assert.equal(poses()[0].picture.name, 'brawler-ouch');
+  hud.showTime(50);
+  assert.deepEqual(poses(), idle);
+  hud.showTurn('first', true);
+  assert.equal(poses()[0].left, 0);
+  hud.showPlayer('first', { lives: 7 });
+  assert.equal(drawnBy(hud).filter(({ picture }) => picture?.name === 'life').length, 7);
+  hud.reset();
+  assert.ok(!drawnBy(hud).some(({ picture }) => picture?.name === 'life'));
 });

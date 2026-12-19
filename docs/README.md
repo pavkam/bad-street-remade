@@ -2,6 +2,8 @@
 
 Start with the [game rules](gameplay/index.md) to understand how a game plays, from choosing a mode to finishing a street and earning a place on the score table. The guide also covers the music and how effects interrupt it.
 
+[Everything has to be ridiculous](art-direction.md) is the art direction for the whole game, from a fighter's knees to the teeth in the stamina bars.
+
 To change the game, read these guides in order.
 
 1. [architecture.md](architecture.md): a tour of `src/` and a table of where each kind of content lives.

@@ -2,6 +2,10 @@
 
 Reconstruct Bad Street Brawler faithfully in TypeScript. The original DOS game establishes the controls, rules, artwork, music and progression. The game rules come first: they are kept exactly. The picture is not held to the original: the streets are being repainted, and small differences that come from simpler code are welcome. No test may pin what the shipped artwork looks like: tests of the drawing use `tests/adapters/stand-in-artwork.mjs`. Know which pictures a change alters (`tools/gates/compare-builds.mjs`, `tools/gates/compare-journeys.mjs`) and look at them. Use browser and language facilities for input, presentation, audio, randomness, timing and resource ownership.
 
+## Keep it ridiculous
+
+Follow the [art direction](docs/art-direction.md) across the entire game. Keep the original's absurd 8-bit slapstick in the characters, props, screens, sound, HUD and animations. Give each element a visual joke while keeping controls, values and gameplay cues legible.
+
 ## Change one component at a time
 
 A previous wholesale actor, level and Canvas rewrite regressed colors, level openings, death, exclusive drops and audio. Keep a recoverable Git checkpoint for every accepted change. Before replacing a component, record its behavior on the affected game paths. Compare the same inputs, random choices and clock. Check game state transitions and the order and timing of sound requests (`npm run check:rules`), and the displayed frames with the build before when drawing or poses change (`tools/gates/compare-journeys.mjs`). Run the working game or browser replays for browser-facing changes. A passing unit suite alone is insufficient.
