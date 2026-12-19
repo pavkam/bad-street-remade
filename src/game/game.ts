@@ -23,7 +23,8 @@ import { SCREEN_COLORS } from '../rendering/color.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
 import type { Playfield } from '../playfield/index.js';
 import type { Street } from '../streets/engine/index.js';
-import { simulationSteps, STEP_MS, STEPS_PER_SECOND } from '../timing.js';
+import { elapsedIntervals, nowMilliseconds, simulationSteps, STEP_MS } from '../timing.js';
+import { AUDIO_INTERVAL_MS } from '../audio/time.js';
 import { GameParameters } from '../parameters.js';
 import { cast as buildCast } from '../playfield/cast.js';
 import { checkDrawable, checkFamilies } from '../units/family-checks.js';
@@ -91,35 +92,11 @@ export function game(options: GameOptions = {}): Game {
     return screen;
   }
 
-  let lastTick = 0;
+  let lastTime = 0;
   let soundTick: number | undefined;
-  let nextFrameTick = 1;
-  let presentationPhase = 0;
+  let nextTurn = 1;
   let stopRequested = false;
   let pendingCard: readonly ScreenLine[] | undefined;
-
-  // Carry fractional display intervals across updates without accumulating rounding error.
-  function streetPictureDue(): boolean {
-    const { framesPerSecond } = GameParameters.clock;
-
-    validateInteger(framesPerSecond, 'framesPerSecond', 1);
-
-    if (framesPerSecond >= STEPS_PER_SECOND) {
-      presentationPhase = 0;
-
-      return true;
-    }
-
-    const due = presentationPhase <= 0;
-
-    if (due) {
-      presentationPhase += STEPS_PER_SECOND;
-    }
-
-    presentationPhase -= framesPerSecond;
-
-    return due;
-  }
 
   function onExtraLife(): void {
     // A second life earned while its cue plays must not restart it.
@@ -143,35 +120,34 @@ export function game(options: GameOptions = {}): Game {
     renderer.render(image);
   }
 
-  function readTick(): number {
-    const tick = instance.clock.readTick();
+  function now(): number {
+    const time = nowMilliseconds(instance.clock);
 
-    ok(Number.isSafeInteger(tick) && tick >= 0, 'Clock must return a non-negative whole tick');
+    ok(time >= lastTime, 'Clock moved backwards');
+    lastTime = time;
 
-    ok(tick >= lastTick, 'Clock moved backwards');
-    lastTick = tick;
-
-    return tick;
+    return time;
   }
 
-  async function waitTick(previous: number): Promise<void> {
-    const next = await instance.clock.waitForNextTick(previous);
+  async function waitUntil(deadline: number): Promise<void> {
+    const time = await instance.clock.waitUntil(deadline);
 
-    ok(Number.isSafeInteger(next) && next > previous, 'Clock must advance after a wait');
-    lastTick = Math.max(lastTick, next);
+    ok(Number.isFinite(time) && time >= deadline, 'Clock must advance to the deadline');
+    lastTime = Math.max(lastTime, time);
   }
 
-  /** Catch up late frames, but discard the backlog after a long pause. */
-  async function waitUntilFrameIsDue(): Promise<void> {
-    const tick = readTick();
+  /** Catch up late turns, discarding the backlog after a long pause. */
+  async function waitForTurn(): Promise<void> {
+    const time = now();
+    const deadline = nextTurn * STEP_MS;
 
-    if (tick < nextFrameTick) {
-      await waitTick(tick);
-    } else if ((tick - nextFrameTick) * STEP_MS >= GameParameters.clock.maxLagMilliseconds) {
-      nextFrameTick = tick;
+    if (time < deadline) {
+      await waitUntil(deadline);
+    } else if (time - deadline >= GameParameters.clock.maxLagMilliseconds) {
+      nextTurn = elapsedIntervals(time, STEP_MS);
     }
 
-    nextFrameTick++;
+    nextTurn++;
   }
 
   function drawCard(lines: readonly ScreenLine[]): Surface {
@@ -205,7 +181,7 @@ export function game(options: GameOptions = {}): Game {
 
   /** Even a held picture consumes a tick, with the same sound and input timing as a moving one. */
   async function finishFrame(picture?: Image): Promise<void> {
-    await waitUntilFrameIsDue();
+    await waitForTurn();
 
     if (stopRequested) {
       return;
@@ -229,7 +205,7 @@ export function game(options: GameOptions = {}): Game {
       audio.playNoise(impact);
       await instance.clock.waitMilliseconds(impact.milliseconds);
     } else {
-      await waitTick(readTick());
+      await waitUntil((elapsedIntervals(now(), STEP_MS) + 1) * STEP_MS);
     }
   }
 
@@ -238,10 +214,7 @@ export function game(options: GameOptions = {}): Game {
       return false;
     }
 
-    // Composition records pose and facing even when the display skips this tick.
-    const picture = instance.drawFrame(drawingSurface(), outgoing);
-
-    await finishFrame(streetPictureDue() ? picture : undefined);
+    await finishFrame(instance.drawFrame(drawingSurface(), outgoing));
 
     if (instance.isStopped()) {
       return false;
@@ -400,11 +373,11 @@ export function game(options: GameOptions = {}): Game {
     },
 
     startSoundTimer(): void {
-      soundTick = readTick();
+      soundTick = elapsedIntervals(now(), AUDIO_INTERVAL_MS);
     },
 
     serviceSoundTimer(): void {
-      const tick = readTick();
+      const tick = elapsedIntervals(now(), AUDIO_INTERVAL_MS);
 
       if (soundTick === undefined) {
         return;
@@ -489,7 +462,7 @@ export function game(options: GameOptions = {}): Game {
     },
 
     async showImage(image: Image, milliseconds: number): Promise<void> {
-      const steps = simulationSteps(milliseconds);
+      validateInteger(milliseconds, 'milliseconds', 1);
 
       if (instance.isStopped()) {
         return;
@@ -499,16 +472,18 @@ export function game(options: GameOptions = {}): Game {
 
       render(image);
 
-      // A queued key can shorten the hold, but the picture gets at least its first tick.
-      const deadline = readTick() + steps;
+      // A queued key can shorten the hold after its first input poll.
+      const deadline = now() + milliseconds;
 
       do {
-        await waitTick(readTick());
+        const poll = (elapsedIntervals(now(), STEP_MS) + 1) * STEP_MS;
+
+        await waitUntil(Math.min(poll, deadline));
 
         if (instance.isStopped() || instance.pollKey() !== undefined) {
           return;
         }
-      } while (lastTick < deadline);
+      } while (lastTime < deadline);
     },
 
     async wait(milliseconds?: number): Promise<FlowStep> {

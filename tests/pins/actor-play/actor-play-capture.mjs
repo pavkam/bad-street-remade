@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+import { ScriptedClock } from '../../../dist/testing/scripted-clock.js';
 import { font } from '../../adapters/node-font.mjs';
 import { withRecordedSound } from '../../adapters/recorded/recorded-sound.mjs';
 // Serves actor-play.json: how the units behave in whole games, as digests of their records (unitRecord).
@@ -38,28 +38,20 @@ async function play(seed, onBoundary) {
   const completed = Symbol('scenario complete');
   const random = lcg(seed);
   const sounds = [];
-  let tick = 0;
+  const clock = new ScriptedClock();
   const game = createGame({
     artwork,
     font,
     randomInteger: (limit) => random(limit),
-    clock: {
-      async waitMilliseconds(ms) {
-        assert.ok(ms > 0, 'unexpected input wait');
-      },
-      readTick: () => tick,
-      async waitForNextTick() {
-        return ++tick;
-      },
-    },
+    clock,
     speaker: {
-      playTones: (args) => sounds.push(['tone', tick, ...args]),
-      playNoise: ({ milliseconds }) => sounds.push(['noise', tick, milliseconds]),
-      silence: () => sounds.push(['silence', tick]),
+      playTones: (args) => sounds.push(['tone', clock.tick, ...args]),
+      playNoise: ({ milliseconds }) => sounds.push(['noise', clock.tick, milliseconds]),
+      silence: () => sounds.push(['silence', clock.tick]),
     },
     renderer: {
       render() {
-        if (tick > 400000) {
+        if (clock.tick > 400000) {
           throw new Error('scenario exceeded its tick budget');
         }
       },

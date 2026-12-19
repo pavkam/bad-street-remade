@@ -1,4 +1,5 @@
 // The high-score screen on parts alone: the game's loop is the functions of `services`.
+import { STEP_MS } from '../../dist/timing.js';
 import { highScores } from '../../dist/lobby/high-scores.js';
 
 /**
@@ -14,7 +15,11 @@ export async function runHighScoreScreen(components, services, score) {
   // The game as the screen sees it: its parts, with the loop of `services`.
   const screen = highScores(
     overlay(components, {
-      clock: { readTick: () => tick, waitMilliseconds: services.waitMilliseconds },
+      clock: {
+        // This recording samples the cursor and input idle time in whole milliseconds.
+        readMilliseconds: () => Math.round(tick * STEP_MS),
+        waitMilliseconds: services.waitMilliseconds,
+      },
       lobby: { checkDemoExit: async () => 'continue' },
       async waitFrame() {
         await services.waitFrame();

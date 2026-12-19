@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import embedded from '../dist/compiled-artwork.js';
 import { browserGame } from '../dist/browser-game.js';
-import { STEP_MS, STEPS_PER_SECOND } from '../dist/timing.js';
 import { impact } from '../dist/sounds/impact.js';
 import { colorOf } from '../dist/rendering/color.js';
 
@@ -256,9 +255,9 @@ test('the canvas follows both dimensions and the source when pictures have the s
   assert.deepEqual([...frames[2].data.subarray(0, 4)], [0, 255, 0, 255]);
 });
 
-test('browser timing retries an early wake, skips elapsed ticks and yields on zero delay', async (t) => {
+test('browser timing retries an early wake, skips elapsed deadlines and yields on zero delay', async (t) => {
   const { browser } = harness(t);
-  const tick = STEP_MS;
+  const deadline = 43.25;
   const delays = [];
   let now = 0;
 
@@ -269,19 +268,19 @@ test('browser timing retries an early wake, skips elapsed ticks and yields on ze
     resume();
   });
 
-  assert.equal(await browser.waitForNextTick(0), 1);
-  assert.deepEqual(delays, [tick, 1]);
+  assert.equal(await browser.waitUntil(deadline), deadline + 0.5);
+  assert.deepEqual(delays, [deadline, 1]);
   now = 1000;
-  assert.equal(await browser.waitForNextTick(1), STEPS_PER_SECOND);
+  assert.equal(await browser.waitUntil(deadline), 1000);
   await browser.waitMilliseconds(0);
-  assert.deepEqual(delays, [tick, 1, 0]);
+  assert.deepEqual(delays, [deadline, 1, 0]);
 });
 
-test('browser timing rejects invalid ticks and non-finite waits', async (t) => {
+test('browser timing rejects invalid deadlines and non-finite waits', async (t) => {
   const { browser } = harness(t);
 
-  await assert.rejects(browser.waitForNextTick(-1), RangeError);
-  await assert.rejects(browser.waitForNextTick(0.5), RangeError);
+  await assert.rejects(browser.waitUntil(-1), RangeError);
+  await assert.rejects(browser.waitUntil(Infinity), RangeError);
   assert.throws(() => browser.waitMilliseconds(NaN), RangeError);
   assert.throws(() => browser.waitMilliseconds('1'), TypeError);
 });
@@ -292,10 +291,10 @@ function pauseOpening(t, browser) {
 
   t.mock.method(
     browser,
-    'waitForNextTick',
-    (previous) =>
+    'waitUntil',
+    (deadline) =>
       new Promise((resolve) => {
-        resume = () => resolve(previous + 1);
+        resume = () => resolve(deadline);
       }),
   );
 
@@ -320,9 +319,9 @@ test('sessions own input, native audio and timers, then release everything befor
 
     assert.ok(active);
     assert.equal(active.clock, h.browser);
-    assert.equal(active.clock.readTick(), 0);
+    assert.equal(active.clock.readMilliseconds(), 0);
     now += 1000;
-    assert.equal(active.clock.readTick(), STEPS_PER_SECOND);
+    assert.equal(active.clock.readMilliseconds(), 1000);
     started.add(active);
     assert.equal(h.intervals.size, 1);
     const audio = h.contexts.at(-1);
@@ -528,10 +527,10 @@ test('unavailable audio and cleanup errors still leave the game restartable', as
   t.mock.method(globalThis.AudioContext.prototype, 'close', async () => {
     throw Error('Audio already closed');
   });
-  t.mock.method(h.browser, 'waitForNextTick', async (previous) => {
+  t.mock.method(h.browser, 'waitUntil', async (deadline) => {
     h.games.at(-1).stop();
 
-    return previous + 1;
+    return deadline;
   });
 
   await h.browser.initialize(embedded);
