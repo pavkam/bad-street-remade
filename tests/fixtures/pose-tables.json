@@ -18,6 +18,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["player/walk-long-stride", "player/walk-heel-lift"]
           }
         },
         "WalkUpright": {
@@ -35,6 +38,9 @@
             "width": 32,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["player/walk-rear-foot-raised", "player/walk-foot-passing"]
           }
         },
         "WalkFrontFoot": {
@@ -52,6 +58,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["player/walk-heel-first", "player/walk-heel-down"]
           }
         },
         "WalkBent": {
@@ -69,6 +78,9 @@
             "width": 32,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["player/walk-knees-bent", "player/walk-knee-through"]
           }
         },
         "Ready": {
@@ -86,6 +98,16 @@
             "width": 40,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": [
+              "player/fighting-stance",
+              "player/guard-breath",
+              "player/guard-fists-up",
+              "player/guard-breath"
+            ],
+            "durationMs": 960,
+            "loop": true
           }
         },
         "ShortPunch": {
@@ -103,6 +125,10 @@
             "width": 72,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["player/combo-first-punch", "player/combo-first-retract"],
+            "durationMs": 167
           }
         },
         "Crouch": {
@@ -120,6 +146,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["player/duck-low", "player/duck-rising"]
           }
         },
         "JumpTucked": {
@@ -137,6 +166,9 @@
             "width": 48,
             "bottomInset": 52,
             "height": 74
+          },
+          "animation": {
+            "images": ["player/jump-knees-tucked", "player/jump-untuck"]
           }
         },
         "FlyingKick": {
@@ -154,6 +186,10 @@
             "width": 72,
             "bottomInset": 56,
             "height": 70
+          },
+          "animation": {
+            "images": ["player/jump-kick-leg-extended", "player/jump-kick-follow-through"],
+            "durationMs": 222
           }
         },
         "StrikeExtended": {
@@ -171,6 +207,9 @@
             "width": 72,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["player/grab-arms-extended", "player/grab-grip-tightens"]
           }
         },
         "StrikeRecoil": {
@@ -188,6 +227,9 @@
             "width": 58,
             "bottomInset": 0,
             "height": 78
+          },
+          "animation": {
+            "images": ["player/grab-lean-back", "player/grab-head-back"]
           }
         },
         "StrikeRaised": {
@@ -205,6 +247,9 @@
             "width": 38,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["player/turn-back-to-camera", "player/turn-shoulder-leading"]
           }
         },
         "GrabOverhead": {
@@ -222,6 +267,9 @@
             "width": 40,
             "bottomInset": 0,
             "height": 106
+          },
+          "animation": {
+            "images": ["player/overhead-lift-bent-arms", "player/overhead-lift-dip"]
           }
         },
         "LiftOverhead": {
@@ -239,6 +287,9 @@
             "width": 40,
             "bottomInset": 0,
             "height": 106
+          },
+          "animation": {
+            "images": ["player/overhead-lift-straight-arms", "player/overhead-lift-hold"]
           }
         },
         "JumpRaised": {
@@ -256,6 +307,9 @@
             "width": 48,
             "bottomInset": 10,
             "height": 74
+          },
+          "animation": {
+            "images": ["player/jump-knees-tucked", "player/jump-untuck"]
           }
         },
         "LeapBent": {
@@ -273,6 +327,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 80
+          },
+          "animation": {
+            "images": ["player/jump-arms-back", "player/jump-elbows-back"]
           }
         },
         "KneeRaised": {
@@ -290,6 +347,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["player/turning-knee-strike", "player/turning-knee-extend"]
           }
         },
         "BentForward": {
@@ -307,6 +367,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 74
+          },
+          "animation": {
+            "images": ["player/headbutt-impact", "player/headbutt-follow-through"]
           }
         },
         "SweepGuard": {
@@ -324,6 +387,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["player/spin-kick-windup", "player/spin-kick-weight-shift"]
           }
         },
         "FallingBack": {
@@ -341,6 +407,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 78
+          },
+          "animation": {
+            "images": ["player/knockback-leaning", "player/knockback-hands-open"]
           }
         },
         "FallingSeated": {
@@ -358,6 +427,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 76
+          },
+          "animation": {
+            "images": ["player/knockback-stumbling", "player/knockback-foot-forward"]
           }
         },
         "Grounded": {
@@ -375,6 +447,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 26
+          },
+          "animation": {
+            "images": ["player/knockdown-face-down", "player/knockdown-settle"]
           }
         },
         "GuardBent": {
@@ -392,6 +467,9 @@
             "width": 44,
             "bottomInset": 0,
             "height": 78
+          },
+          "animation": {
+            "images": ["player/spin-kick-knee-raised", "player/spin-kick-knee-turn"]
           }
         },
         "Squat": {
@@ -409,6 +487,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 76
+          },
+          "animation": {
+            "images": ["player/slam-crouch", "player/slam-crouch-settle"]
           }
         },
         "ThrowReach": {
@@ -426,6 +507,9 @@
             "width": 62,
             "bottomInset": 0,
             "height": 64
+          },
+          "animation": {
+            "images": ["player/low-grab-hands-open", "player/low-grab-closing"]
           }
         },
         "ThrowExtend": {
@@ -443,6 +527,9 @@
             "width": 66,
             "bottomInset": 0,
             "height": 64
+          },
+          "animation": {
+            "images": ["player/low-grab-hands-closed", "player/low-grab-lift"]
           }
         },
         "Rising": {
@@ -460,6 +547,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["player/rising-low-blow-knee-bent", "player/rising-low-blow-push"]
           }
         },
         "KneeDrive": {
@@ -477,6 +567,9 @@
             "width": 70,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["player/knee-drive-arms-bent", "player/knee-drive-knee-raised"]
           }
         },
         "OverheadReach": {
@@ -494,6 +587,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 108
+          },
+          "animation": {
+            "images": ["player/two-handed-punch-windup", "player/two-handed-punch-swing"]
           }
         },
         "AirPunch": {
@@ -511,6 +607,9 @@
             "width": 68,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["player/two-handed-punch-lunge", "player/two-handed-punch-recover"]
           }
         },
         "SideKick": {
@@ -528,6 +627,10 @@
             "width": 72,
             "bottomInset": 0,
             "height": 78
+          },
+          "animation": {
+            "images": ["player/spin-kick-leg-extended", "player/spin-kick-retract"],
+            "durationMs": 222
           }
         },
         "AlternatePunch": {
@@ -545,6 +648,9 @@
             "width": 66,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["player/combo-second-punch", "player/combo-second-retract"]
           }
         },
         "SweepTurn": {
@@ -562,6 +668,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 72
+          },
+          "animation": {
+            "images": ["player/spin-kick-turn", "player/spin-kick-lean"]
           }
         }
       },
@@ -585,6 +694,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["thug/walk-long-stride", "thug/walk-heel-lift"]
           }
         },
         "WalkUpright": {
@@ -602,6 +714,9 @@
             "width": 32,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["thug/walk-feet-together", "thug/walk-foot-passing"]
           }
         },
         "WalkStep": {
@@ -619,6 +734,9 @@
             "width": 40,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["thug/walk-front-foot-raised", "thug/walk-heel-down"]
           }
         },
         "KnifeForward": {
@@ -636,6 +754,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 76
+          },
+          "animation": {
+            "images": ["thug/knife-thrust-bent-arm", "thug/knife-thrust-draw-back"]
           }
         },
         "KneeRaised": {
@@ -653,6 +774,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 76
+          },
+          "animation": {
+            "images": ["thug/recoil-knee-raised", "thug/recoil-head-back"]
           }
         },
         "Grounded": {
@@ -670,6 +794,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 28
+          },
+          "animation": {
+            "images": ["thug/knockdown-face-down", "thug/knockdown-settle"]
           }
         },
         "FallingSeated": {
@@ -687,6 +814,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 76
+          },
+          "animation": {
+            "images": ["thug/knockback-seated", "thug/knockback-feet-together"]
           }
         },
         "BladeRaised": {
@@ -704,6 +834,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["thug/knife-held-upright", "thug/knife-guard-shift"]
           }
         },
         "Head": {
@@ -721,6 +854,9 @@
             "width": 24,
             "bottomInset": 0,
             "height": 34
+          },
+          "animation": {
+            "images": ["thug/slam-head-only", "thug/slam-head-lowered"]
           }
         },
         "KnifeLow": {
@@ -738,6 +874,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["thug/flinch-knife-at-hip", "thug/flinch-head-back"]
           }
         },
         "KnifeRetracted": {
@@ -755,6 +894,9 @@
             "width": 72,
             "bottomInset": 0,
             "height": 76
+          },
+          "animation": {
+            "images": ["thug/knife-thrust-straight-arm", "thug/knife-thrust-retract"]
           }
         },
         "BladeOverhead": {
@@ -772,6 +914,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["thug/knife-swing-windup", "thug/knife-swing-overhead"]
           }
         },
         "StrikeRecover": {
@@ -789,6 +934,9 @@
             "width": 68,
             "bottomInset": 0,
             "height": 76
+          },
+          "animation": {
+            "images": ["thug/knife-swing-follow-through", "thug/knife-swing-retract"]
           }
         }
       },
@@ -808,6 +956,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["thug/walk-long-stride", "thug/walk-heel-lift"]
           }
         },
         "walkSecond": {
@@ -825,6 +976,9 @@
             "width": 32,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["thug/walk-feet-together", "thug/walk-foot-passing"]
           }
         },
         "walkThird": {
@@ -842,6 +996,9 @@
             "width": 40,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["thug/walk-front-foot-raised", "thug/walk-heel-down"]
           }
         },
         "recoil": {
@@ -859,6 +1016,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 76
+          },
+          "animation": {
+            "images": ["thug/recoil-knee-raised", "thug/recoil-head-back"]
           }
         },
         "grounded": {
@@ -876,6 +1036,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 28
+          },
+          "animation": {
+            "images": ["thug/knockdown-face-down", "thug/knockdown-settle"]
           }
         },
         "reel": {
@@ -893,6 +1056,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 76
+          },
+          "animation": {
+            "images": ["thug/knockback-seated", "thug/knockback-feet-together"]
           }
         },
         "head": {
@@ -910,6 +1076,9 @@
             "width": 24,
             "bottomInset": 0,
             "height": 34
+          },
+          "animation": {
+            "images": ["thug/slam-head-only", "thug/slam-head-lowered"]
           }
         },
         "flinch": {
@@ -927,6 +1096,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["thug/flinch-knife-at-hip", "thug/flinch-head-back"]
           }
         }
       }
@@ -949,6 +1121,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 126
+          },
+          "animation": {
+            "images": ["dribbler/dribble-ball-by-knee", "dribbler/dribble-ball-rising"]
           }
         },
         "DribbleRaised": {
@@ -966,6 +1141,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 126
+          },
+          "animation": {
+            "images": ["dribbler/dribble-ball-at-waist", "dribbler/dribble-ball-falling"]
           }
         },
         "DribbleMid": {
@@ -983,6 +1161,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 126
+          },
+          "animation": {
+            "images": ["dribbler/dribble-ball-by-shin", "dribbler/dribble-ball-near-ground"]
           }
         },
         "DribbleLow": {
@@ -1000,6 +1181,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 126
+          },
+          "animation": {
+            "images": ["dribbler/dribble-ball-on-ground", "dribbler/dribble-ball-rebound"]
           }
         },
         "Upright": {
@@ -1017,6 +1201,9 @@
             "width": 32,
             "bottomInset": 0,
             "height": 126
+          },
+          "animation": {
+            "images": ["dribbler/recoil-leaning-back", "dribbler/recoil-off-balance"]
           }
         },
         "Grounded": {
@@ -1034,6 +1221,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 38
+          },
+          "animation": {
+            "images": ["dribbler/knockdown-on-back", "dribbler/knockdown-legs-raised"]
           }
         },
         "SideOn": {
@@ -1051,6 +1241,9 @@
             "width": 32,
             "bottomInset": 0,
             "height": 126
+          },
+          "animation": {
+            "images": ["dribbler/recoil-leaning-back", "dribbler/recoil-off-balance"]
           }
         },
         "BallRaised": {
@@ -1068,6 +1261,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 126
+          },
+          "animation": {
+            "images": ["dribbler/throw-ball-windup", "dribbler/throw-ball-overhead"]
           }
         },
         "Head": {
@@ -1085,6 +1281,9 @@
             "width": 32,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["dribbler/slam-head-only", "dribbler/slam-head-lowered"]
           }
         },
         "RaisedKnee": {
@@ -1102,6 +1301,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 122
+          },
+          "animation": {
+            "images": ["dribbler/throw-ball-follow-through", "dribbler/throw-ball-arm-low"]
           }
         }
       },
@@ -1121,6 +1323,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 126
+          },
+          "animation": {
+            "images": ["dribbler/dribble-ball-by-knee", "dribbler/dribble-ball-rising"]
           }
         },
         "walkSecond": {
@@ -1138,6 +1343,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 126
+          },
+          "animation": {
+            "images": ["dribbler/dribble-ball-at-waist", "dribbler/dribble-ball-falling"]
           }
         },
         "walkThird": {
@@ -1155,6 +1363,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 126
+          },
+          "animation": {
+            "images": ["dribbler/dribble-ball-by-shin", "dribbler/dribble-ball-near-ground"]
           }
         },
         "walkFourth": {
@@ -1172,6 +1383,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 126
+          },
+          "animation": {
+            "images": ["dribbler/dribble-ball-on-ground", "dribbler/dribble-ball-rebound"]
           }
         },
         "recoil": {
@@ -1189,6 +1403,9 @@
             "width": 32,
             "bottomInset": 0,
             "height": 126
+          },
+          "animation": {
+            "images": ["dribbler/recoil-leaning-back", "dribbler/recoil-off-balance"]
           }
         },
         "grounded": {
@@ -1206,6 +1423,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 38
+          },
+          "animation": {
+            "images": ["dribbler/knockdown-on-back", "dribbler/knockdown-legs-raised"]
           }
         },
         "reel": {
@@ -1223,6 +1443,9 @@
             "width": 32,
             "bottomInset": 0,
             "height": 126
+          },
+          "animation": {
+            "images": ["dribbler/recoil-leaning-back", "dribbler/recoil-off-balance"]
           }
         },
         "head": {
@@ -1240,6 +1463,9 @@
             "width": 32,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["dribbler/slam-head-only", "dribbler/slam-head-lowered"]
           }
         },
         "flinch": {
@@ -1257,6 +1483,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 122
+          },
+          "animation": {
+            "images": ["dribbler/throw-ball-follow-through", "dribbler/throw-ball-arm-low"]
           }
         }
       }
@@ -1279,6 +1508,15 @@
             "width": 16,
             "bottomInset": 0,
             "height": 16
+          },
+          "animation": {
+            "images": [
+              "dribbler/thrown-basketball",
+              "dribbler/thrown-basketball-quarter-turn",
+              "dribbler/thrown-basketball-half-turn"
+            ],
+            "durationMs": 210,
+            "loop": true
           }
         }
       },
@@ -1302,6 +1540,9 @@
             "width": 36,
             "bottomInset": 0,
             "height": 62
+          },
+          "animation": {
+            "images": ["granny/walk-long-stride", "granny/walk-heel-lift"]
           }
         },
         "WalkUpright": {
@@ -1319,6 +1560,9 @@
             "width": 30,
             "bottomInset": 0,
             "height": 62
+          },
+          "animation": {
+            "images": ["granny/walk-feet-together", "granny/walk-foot-passing"]
           }
         },
         "StepForward": {
@@ -1336,6 +1580,9 @@
             "width": 36,
             "bottomInset": 0,
             "height": 62
+          },
+          "animation": {
+            "images": ["granny/walk-long-stride", "granny/walk-heel-lift"]
           }
         },
         "FeetTogether": {
@@ -1353,6 +1600,9 @@
             "width": 30,
             "bottomInset": 0,
             "height": 62
+          },
+          "animation": {
+            "images": ["granny/walk-feet-together", "granny/walk-foot-passing"]
           }
         },
         "LeanForward": {
@@ -1370,6 +1620,9 @@
             "width": 40,
             "bottomInset": 0,
             "height": 62
+          },
+          "animation": {
+            "images": ["granny/recoil-hunched", "granny/recoil-knee-up"]
           }
         },
         "Grounded": {
@@ -1387,6 +1640,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 26
+          },
+          "animation": {
+            "images": ["granny/knockdown-face-down", "granny/knockdown-settle"]
           }
         },
         "Seated": {
@@ -1404,6 +1660,9 @@
             "width": 40,
             "bottomInset": 0,
             "height": 62
+          },
+          "animation": {
+            "images": ["granny/knockback-seated", "granny/knockback-legs-forward"]
           }
         },
         "PurseRaised": {
@@ -1421,6 +1680,9 @@
             "width": 40,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["granny/purse-swing-forward", "granny/purse-swing-release"]
           }
         },
         "Head": {
@@ -1438,6 +1700,9 @@
             "width": 26,
             "bottomInset": 0,
             "height": 20
+          },
+          "animation": {
+            "images": ["granny/slam-head-only", "granny/slam-head-lowered"]
           }
         },
         "PurseDrawn": {
@@ -1455,6 +1720,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["granny/purse-swing-back", "granny/purse-swing-high"]
           }
         },
         "Hidden": {
@@ -1490,6 +1758,9 @@
             "width": 36,
             "bottomInset": 0,
             "height": 62
+          },
+          "animation": {
+            "images": ["granny/walk-long-stride", "granny/walk-heel-lift"]
           }
         },
         "walkSecond": {
@@ -1507,6 +1778,9 @@
             "width": 30,
             "bottomInset": 0,
             "height": 62
+          },
+          "animation": {
+            "images": ["granny/walk-feet-together", "granny/walk-foot-passing"]
           }
         },
         "walkThird": {
@@ -1524,6 +1798,9 @@
             "width": 36,
             "bottomInset": 0,
             "height": 62
+          },
+          "animation": {
+            "images": ["granny/walk-long-stride", "granny/walk-heel-lift"]
           }
         },
         "walkFourth": {
@@ -1541,6 +1818,9 @@
             "width": 30,
             "bottomInset": 0,
             "height": 62
+          },
+          "animation": {
+            "images": ["granny/walk-feet-together", "granny/walk-foot-passing"]
           }
         },
         "recoil": {
@@ -1558,6 +1838,9 @@
             "width": 40,
             "bottomInset": 0,
             "height": 62
+          },
+          "animation": {
+            "images": ["granny/recoil-hunched", "granny/recoil-knee-up"]
           }
         },
         "grounded": {
@@ -1575,6 +1858,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 26
+          },
+          "animation": {
+            "images": ["granny/knockdown-face-down", "granny/knockdown-settle"]
           }
         },
         "reel": {
@@ -1592,6 +1878,9 @@
             "width": 40,
             "bottomInset": 0,
             "height": 62
+          },
+          "animation": {
+            "images": ["granny/knockback-seated", "granny/knockback-legs-forward"]
           }
         },
         "head": {
@@ -1609,6 +1898,9 @@
             "width": 26,
             "bottomInset": 0,
             "height": 20
+          },
+          "animation": {
+            "images": ["granny/slam-head-only", "granny/slam-head-lowered"]
           }
         },
         "flinch": {
@@ -1626,6 +1918,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["granny/purse-swing-back", "granny/purse-swing-high"]
           }
         }
       }
@@ -1648,6 +1943,11 @@
             "width": 24,
             "bottomInset": 16,
             "height": 18
+          },
+          "animation": {
+            "images": ["granny/thrown-purse", "granny/thrown-purse-tilted"],
+            "durationMs": 220,
+            "loop": true
           }
         }
       },
@@ -1667,6 +1967,11 @@
             "width": 24,
             "bottomInset": 16,
             "height": 18
+          },
+          "animation": {
+            "images": ["granny/thrown-purse", "granny/thrown-purse-tilted"],
+            "durationMs": 220,
+            "loop": true
           }
         }
       }
@@ -1689,6 +1994,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 72
+          },
+          "animation": {
+            "images": ["gorilla/walk-knuckles-down", "gorilla/walk-knuckles-lift"]
           }
         },
         "WalkBent": {
@@ -1706,6 +2014,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 68
+          },
+          "animation": {
+            "images": ["gorilla/walk-front-arm-down", "gorilla/walk-front-arm-bent"]
           }
         },
         "WalkTall": {
@@ -1723,6 +2034,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 68
+          },
+          "animation": {
+            "images": ["gorilla/walk-rear-arm-down", "gorilla/walk-rear-arm-bent"]
           }
         },
         "LeapTucked": {
@@ -1740,6 +2054,9 @@
             "width": 48,
             "bottomInset": 42,
             "height": 72
+          },
+          "animation": {
+            "images": ["gorilla/walk-knuckles-down", "gorilla/walk-knuckles-lift"]
           }
         },
         "LeapExtended": {
@@ -1757,6 +2074,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 68
+          },
+          "animation": {
+            "images": ["gorilla/jump-arms-back", "gorilla/jump-legs-tucked"]
           }
         },
         "Grounded": {
@@ -1774,6 +2094,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["gorilla/knockdown-curled", "gorilla/knockdown-settle"]
           }
         },
         "ArmDrawn": {
@@ -1791,6 +2114,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["gorilla/punch-windup", "gorilla/punch-crouch"]
           }
         },
         "SwingLevel": {
@@ -1808,6 +2134,9 @@
             "width": 72,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["gorilla/punch-straight", "gorilla/punch-retract"]
           }
         },
         "ArmExtended": {
@@ -1825,6 +2154,9 @@
             "width": 68,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["gorilla/punch-follow-through", "gorilla/punch-shoulder-turn"]
           }
         },
         "Landing": {
@@ -1842,6 +2174,9 @@
             "width": 48,
             "bottomInset": 42,
             "height": 68
+          },
+          "animation": {
+            "images": ["gorilla/walk-rear-arm-down", "gorilla/walk-rear-arm-bent"]
           }
         }
       },
@@ -1861,6 +2196,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 72
+          },
+          "animation": {
+            "images": ["gorilla/walk-knuckles-down", "gorilla/walk-knuckles-lift"]
           }
         },
         "walkSecond": {
@@ -1878,6 +2216,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 68
+          },
+          "animation": {
+            "images": ["gorilla/walk-front-arm-down", "gorilla/walk-front-arm-bent"]
           }
         },
         "walkThird": {
@@ -1895,6 +2236,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 68
+          },
+          "animation": {
+            "images": ["gorilla/walk-rear-arm-down", "gorilla/walk-rear-arm-bent"]
           }
         },
         "recoil": {
@@ -1912,6 +2256,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 68
+          },
+          "animation": {
+            "images": ["gorilla/jump-arms-back", "gorilla/jump-legs-tucked"]
           }
         },
         "grounded": {
@@ -1929,6 +2276,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["gorilla/knockdown-curled", "gorilla/knockdown-settle"]
           }
         },
         "reel": {
@@ -1946,6 +2296,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["gorilla/punch-windup", "gorilla/punch-crouch"]
           }
         },
         "head": {
@@ -1963,6 +2316,9 @@
             "width": 48,
             "bottomInset": 42,
             "height": 68
+          },
+          "animation": {
+            "images": ["gorilla/walk-rear-arm-down", "gorilla/walk-rear-arm-bent"]
           }
         }
       }
@@ -1985,6 +2341,11 @@
             "width": 18,
             "bottomInset": 20,
             "height": 18
+          },
+          "animation": {
+            "images": ["gorilla/thrown-banana", "gorilla/thrown-banana-turn"],
+            "durationMs": 160,
+            "loop": true
           }
         }
       },
@@ -2008,6 +2369,9 @@
             "width": 44,
             "bottomInset": 0,
             "height": 40
+          },
+          "animation": {
+            "images": ["bulldog/hop-crouched", "bulldog/hop-push-off"]
           }
         },
         "SitUpright": {
@@ -2025,6 +2389,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["bulldog/hop-upright", "bulldog/hop-feet-tucked"]
           }
         },
         "CrouchWide": {
@@ -2042,6 +2409,9 @@
             "width": 44,
             "bottomInset": 0,
             "height": 40
+          },
+          "animation": {
+            "images": ["bulldog/hop-crouched", "bulldog/hop-push-off"]
           }
         },
         "CrouchUpright": {
@@ -2059,6 +2429,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["bulldog/hop-upright", "bulldog/hop-feet-tucked"]
           }
         },
         "Leap": {
@@ -2076,6 +2449,9 @@
             "width": 44,
             "bottomInset": 0,
             "height": 54
+          },
+          "animation": {
+            "images": ["bulldog/leaping-bite", "bulldog/bite-paws-up"]
           }
         },
         "Grounded": {
@@ -2093,6 +2469,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 30
+          },
+          "animation": {
+            "images": ["bulldog/knockdown-on-back", "bulldog/knockdown-paws-up"]
           }
         },
         "Bark": {
@@ -2110,6 +2489,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["bulldog/bark-mouth-open", "bulldog/bark-jaw-raised"]
           }
         },
         "CrouchTurn": {
@@ -2127,6 +2509,9 @@
             "width": 44,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["bulldog/turn-crouched", "bulldog/turn-tail-raised"]
           }
         },
         "FaceFront": {
@@ -2144,6 +2529,9 @@
             "width": 44,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["bulldog/turn-facing-front", "bulldog/turn-head-tipped"]
           }
         },
         "Hidden": {
@@ -2179,6 +2567,9 @@
             "width": 44,
             "bottomInset": 0,
             "height": 40
+          },
+          "animation": {
+            "images": ["bulldog/hop-crouched", "bulldog/hop-push-off"]
           }
         },
         "walkSecond": {
@@ -2196,6 +2587,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["bulldog/hop-upright", "bulldog/hop-feet-tucked"]
           }
         },
         "walkThird": {
@@ -2213,6 +2607,9 @@
             "width": 44,
             "bottomInset": 0,
             "height": 40
+          },
+          "animation": {
+            "images": ["bulldog/hop-crouched", "bulldog/hop-push-off"]
           }
         },
         "recoil": {
@@ -2230,6 +2627,9 @@
             "width": 44,
             "bottomInset": 0,
             "height": 54
+          },
+          "animation": {
+            "images": ["bulldog/leaping-bite", "bulldog/bite-paws-up"]
           }
         },
         "grounded": {
@@ -2247,6 +2647,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 30
+          },
+          "animation": {
+            "images": ["bulldog/knockdown-on-back", "bulldog/knockdown-paws-up"]
           }
         },
         "reel": {
@@ -2264,6 +2667,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["bulldog/bark-mouth-open", "bulldog/bark-jaw-raised"]
           }
         },
         "head": {
@@ -2281,6 +2687,9 @@
             "width": 44,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["bulldog/turn-facing-front", "bulldog/turn-head-tipped"]
           }
         },
         "flinch": {
@@ -2319,6 +2728,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["black-belt/roll-sideways", "black-belt/roll-shoulder-down"]
           }
         },
         "RollTucked": {
@@ -2336,6 +2748,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["black-belt/roll-head-down", "black-belt/roll-legs-together"]
           }
         },
         "RollFront": {
@@ -2353,6 +2768,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["black-belt/roll-feet-forward", "black-belt/roll-soles-turned"]
           }
         },
         "Hidden": {
@@ -2386,6 +2804,16 @@
             "width": 46,
             "bottomInset": 0,
             "height": 80
+          },
+          "animation": {
+            "images": [
+              "black-belt/guard-fists-raised",
+              "black-belt/guard-breath",
+              "black-belt/guard-knees-bent",
+              "black-belt/guard-breath"
+            ],
+            "durationMs": 960,
+            "loop": true
           }
         },
         "Grounded": {
@@ -2403,6 +2831,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 38
+          },
+          "animation": {
+            "images": ["black-belt/knockdown-on-back", "black-belt/knockdown-settle"]
           }
         },
         "ThrowCrouch": {
@@ -2420,6 +2851,9 @@
             "width": 44,
             "bottomInset": 16,
             "height": 62
+          },
+          "animation": {
+            "images": ["black-belt/roll-knees-tucked", "black-belt/roll-knees-high"]
           }
         },
         "DiagonalBlast": {
@@ -2437,6 +2871,9 @@
             "width": 66,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["black-belt/punch-upward", "black-belt/punch-upward-retract"]
           }
         },
         "HorizontalBlast": {
@@ -2454,6 +2891,9 @@
             "width": 64,
             "bottomInset": 0,
             "height": 80
+          },
+          "animation": {
+            "images": ["black-belt/punch-straight", "black-belt/punch-retract"]
           }
         },
         "Strike": {
@@ -2471,6 +2911,9 @@
             "width": 40,
             "bottomInset": 0,
             "height": 80
+          },
+          "animation": {
+            "images": ["black-belt/punch-windup", "black-belt/punch-draw-back"]
           }
         }
       },
@@ -2490,6 +2933,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["black-belt/roll-sideways", "black-belt/roll-shoulder-down"]
           }
         },
         "walkSecond": {
@@ -2507,6 +2953,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["black-belt/roll-head-down", "black-belt/roll-legs-together"]
           }
         },
         "walkThird": {
@@ -2524,6 +2973,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["black-belt/roll-feet-forward", "black-belt/roll-soles-turned"]
           }
         },
         "recoil": {
@@ -2541,6 +2993,16 @@
             "width": 46,
             "bottomInset": 0,
             "height": 80
+          },
+          "animation": {
+            "images": [
+              "black-belt/guard-fists-raised",
+              "black-belt/guard-breath",
+              "black-belt/guard-knees-bent",
+              "black-belt/guard-breath"
+            ],
+            "durationMs": 960,
+            "loop": true
           }
         },
         "grounded": {
@@ -2558,6 +3020,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 38
+          },
+          "animation": {
+            "images": ["black-belt/knockdown-on-back", "black-belt/knockdown-settle"]
           }
         },
         "reel": {
@@ -2575,6 +3040,9 @@
             "width": 44,
             "bottomInset": 16,
             "height": 62
+          },
+          "animation": {
+            "images": ["black-belt/roll-knees-tucked", "black-belt/roll-knees-high"]
           }
         },
         "head": {
@@ -2592,6 +3060,9 @@
             "width": 40,
             "bottomInset": 0,
             "height": 80
+          },
+          "animation": {
+            "images": ["black-belt/punch-windup", "black-belt/punch-draw-back"]
           }
         }
       }
@@ -2614,6 +3085,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["bruiser/walk-long-stride", "bruiser/walk-heel-lift"]
           }
         },
         "WalkUpright": {
@@ -2631,6 +3105,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["bruiser/walk-feet-together", "bruiser/walk-foot-passing"]
           }
         },
         "WalkForward": {
@@ -2648,6 +3125,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["bruiser/walk-front-foot-raised", "bruiser/walk-heel-down"]
           }
         },
         "WalkBent": {
@@ -2665,6 +3145,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["bruiser/walk-knees-bent", "bruiser/walk-knee-through"]
           }
         },
         "StrikeReady": {
@@ -2682,6 +3165,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["bruiser/belly-charge-windup", "bruiser/belly-charge-lean"]
           }
         },
         "Grounded": {
@@ -2699,6 +3185,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 38
+          },
+          "animation": {
+            "images": ["bruiser/knockdown-face-down", "bruiser/knockdown-settle"]
           }
         },
         "BellyStrike": {
@@ -2716,6 +3205,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["bruiser/belly-charge-impact", "bruiser/belly-charge-follow-through"]
           }
         }
       },
@@ -2735,6 +3227,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["bruiser/walk-long-stride", "bruiser/walk-heel-lift"]
           }
         },
         "walkSecond": {
@@ -2752,6 +3247,9 @@
             "width": 42,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["bruiser/walk-feet-together", "bruiser/walk-foot-passing"]
           }
         },
         "walkThird": {
@@ -2769,6 +3267,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["bruiser/walk-front-foot-raised", "bruiser/walk-heel-down"]
           }
         },
         "recoil": {
@@ -2786,6 +3287,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["bruiser/belly-charge-windup", "bruiser/belly-charge-lean"]
           }
         },
         "grounded": {
@@ -2803,6 +3307,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 38
+          },
+          "animation": {
+            "images": ["bruiser/knockdown-face-down", "bruiser/knockdown-settle"]
           }
         },
         "reel": {
@@ -2820,6 +3327,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 84
+          },
+          "animation": {
+            "images": ["bruiser/belly-charge-impact", "bruiser/belly-charge-follow-through"]
           }
         }
       }
@@ -2842,6 +3352,9 @@
             "width": 96,
             "bottomInset": 0,
             "height": 72
+          },
+          "animation": {
+            "images": ["biker/ride-leaning-forward", "biker/ride-suspension-dip"]
           }
         },
         "RideCrouched": {
@@ -2859,6 +3372,9 @@
             "width": 96,
             "bottomInset": 0,
             "height": 72
+          },
+          "animation": {
+            "images": ["biker/ride-low-over-handlebars", "biker/ride-low-suspension-dip"]
           }
         },
         "ImpactRaised": {
@@ -2876,6 +3392,9 @@
             "width": 96,
             "bottomInset": 0,
             "height": 82
+          },
+          "animation": {
+            "images": ["biker/crash-arms-raised", "biker/crash-hands-apart"]
           }
         },
         "ImpactRecoil": {
@@ -2893,6 +3412,9 @@
             "width": 96,
             "bottomInset": 0,
             "height": 78
+          },
+          "animation": {
+            "images": ["biker/crash-leaning-back", "biker/crash-front-wheel-lift"]
           }
         },
         "Hidden": {
@@ -2944,6 +3466,9 @@
             "width": 96,
             "bottomInset": 0,
             "height": 72
+          },
+          "animation": {
+            "images": ["biker/ride-leaning-forward", "biker/ride-suspension-dip"]
           }
         },
         "recoveryCrouched": {
@@ -2961,6 +3486,9 @@
             "width": 96,
             "bottomInset": 0,
             "height": 72
+          },
+          "animation": {
+            "images": ["biker/ride-low-over-handlebars", "biker/ride-low-suspension-dip"]
           }
         }
       }
@@ -2983,6 +3511,9 @@
             "width": 36,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["shorty/walk-feet-together", "shorty/walk-foot-passing"]
           }
         },
         "WalkWide": {
@@ -3000,6 +3531,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["shorty/walk-long-stride", "shorty/walk-heel-lift"]
           }
         },
         "WalkForward": {
@@ -3017,6 +3551,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["shorty/walk-front-foot-raised", "shorty/walk-heel-down"]
           }
         },
         "OpenCoat": {
@@ -3034,6 +3571,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["shorty/open-coat-to-drop", "shorty/open-coat-flare"]
           }
         }
       },
@@ -3053,6 +3593,9 @@
             "width": 36,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["shorty/walk-feet-together", "shorty/walk-foot-passing"]
           }
         },
         "walkSecond": {
@@ -3070,6 +3613,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["shorty/walk-long-stride", "shorty/walk-heel-lift"]
           }
         },
         "walkThird": {
@@ -3087,6 +3633,9 @@
             "width": 46,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["shorty/walk-front-foot-raised", "shorty/walk-heel-down"]
           }
         },
         "openCoat": {
@@ -3104,6 +3653,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["shorty/open-coat-to-drop", "shorty/open-coat-flare"]
           }
         }
       }
@@ -3312,6 +3864,11 @@
             "width": 96,
             "bottomInset": 0,
             "height": 72
+          },
+          "animation": {
+            "images": ["biker/ride-low-over-handlebars", "biker/ride-low-suspension-dip"],
+            "durationMs": 180,
+            "loop": true
           }
         }
       },
@@ -3331,6 +3888,11 @@
             "width": 96,
             "bottomInset": 0,
             "height": 72
+          },
+          "animation": {
+            "images": ["biker/ride-low-over-handlebars", "biker/ride-low-suspension-dip"],
+            "durationMs": 180,
+            "loop": true
           }
         },
         "recoveryRide": {
@@ -3387,6 +3949,9 @@
             "width": 24,
             "bottomInset": 20,
             "height": 14
+          },
+          "animation": {
+            "images": ["shorty/heart-wings-up", "shorty/heart-wings-falling"]
           }
         },
         "Heart": {
@@ -3404,6 +3969,9 @@
             "width": 22,
             "bottomInset": 22,
             "height": 10
+          },
+          "animation": {
+            "images": ["shorty/heart-wings-down", "shorty/heart-wings-rising"]
           }
         },
         "Burst": {
@@ -3459,6 +4027,9 @@
             "width": 36,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["shorty/walk-feet-together", "shorty/walk-foot-passing"]
           }
         },
         "ScalperWide": {
@@ -3476,6 +4047,9 @@
             "width": 48,
             "bottomInset": 0,
             "height": 42
+          },
+          "animation": {
+            "images": ["shorty/walk-long-stride", "shorty/walk-heel-lift"]
           }
         }
       },
@@ -3516,6 +4090,9 @@
             "width": 22,
             "bottomInset": 20,
             "height": 22
+          },
+          "animation": {
+            "images": ["shorty/bomb-fuse-long", "shorty/bomb-fuse-long-flare"]
           }
         },
         "FuseSecond": {
@@ -3533,6 +4110,9 @@
             "width": 22,
             "bottomInset": 20,
             "height": 22
+          },
+          "animation": {
+            "images": ["shorty/bomb-fuse-short", "shorty/bomb-fuse-short-flare"]
           }
         },
         "Explosion": {
@@ -3550,6 +4130,9 @@
             "width": 24,
             "bottomInset": 22,
             "height": 22
+          },
+          "animation": {
+            "images": ["shorty/bomb-explosion", "shorty/bomb-explosion-sparks"]
           }
         }
       },
@@ -3575,6 +4158,9 @@
             "width": 66,
             "bottomInset": 2,
             "height": 38
+          },
+          "animation": {
+            "images": ["fight-cloud/limb-out-left", "fight-cloud/fist-left-of-cloud"]
           }
         },
         "LimbBelow": {
@@ -3592,6 +4178,9 @@
             "width": 64,
             "bottomInset": 2,
             "height": 40
+          },
+          "animation": {
+            "images": ["fight-cloud/limb-out-below", "fight-cloud/heel-below-cloud"]
           }
         },
         "LimbRight": {
@@ -3609,6 +4198,9 @@
             "width": 58,
             "bottomInset": 2,
             "height": 38
+          },
+          "animation": {
+            "images": ["fight-cloud/limb-out-right", "fight-cloud/heel-right-of-cloud"]
           }
         },
         "LimbTop": {
@@ -3626,6 +4218,9 @@
             "width": 66,
             "bottomInset": 2,
             "height": 40
+          },
+          "animation": {
+            "images": ["fight-cloud/limb-out-above", "fight-cloud/fist-above-cloud"]
           }
         }
       },
