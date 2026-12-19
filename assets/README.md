@@ -17,7 +17,7 @@ Every picture is an 8-bit indexed PNG with its own palette of up to 256 colors: 
 
 ## Remade artwork
 
-The new illustrations were generated for this edition and scaled to the original 320 × 200 canvas with an indexed palette per picture. The launch page and lobby share the title illustration. Keep the lower left clear for Play, credits and menu choices. The skyline backs the splash and stage cards. The left half of the trophy picture holds the live standings and initials. The game places controls and text in screen percentages so they scale with the picture.
+The new illustrations were generated for this edition and scaled to the original 320 × 200 canvas with an indexed palette per picture. The launch page and lobby share the title illustration. Keep the lower left clear for Play, credits and menu choices. The splash and stage cards show the brawler crashing through the brick wall. The left side of the picture of Granny and her trophy holds the live standings and initials. The game places controls and text in screen percentages so they scale with the picture.
 
 The HUD has its own opaque panel. Hearts show lives, cyan segments show player stamina and red segments show enemy stamina. The clock flashes independently of the background.
 

@@ -19,19 +19,19 @@ const SCORES_KEY = '4';
 
 const { cyan, text: gold, highlight: white, ink } = SCREEN_COLORS;
 const CREDITS: readonly ScreenLine[] = [
-  { x: 25, top: 57, align: 'centre', text: 'ORIGINAL GAME', color: gold },
-  { x: 25, top: 63, align: 'centre', text: '©1987 BEAM SOFTWARE', color: white },
-  { x: 25, top: 71, align: 'centre', text: 'PROGRAM', color: cyan },
-  { x: 25, top: 76, align: 'centre', text: 'ANDREW DAVIE', color: white },
-  { x: 25, top: 81, align: 'centre', text: 'DAVID PENTECOST', color: white },
-  { x: 25, top: 89, align: 'centre', text: 'ART', color: cyan },
-  { x: 25, top: 94, align: 'centre', text: 'RUSSEL COMTE', color: white },
+  { x: 23, top: 64, align: 'centre', text: 'ORIGINAL GAME', color: gold },
+  { x: 23, top: 69, align: 'centre', text: '©1987 BEAM SOFTWARE', width: 43, color: white },
+  { x: 23, top: 75, align: 'centre', text: 'PROGRAM', color: cyan },
+  { x: 23, top: 80, align: 'centre', text: 'ANDREW DAVIE', color: white },
+  { x: 23, top: 85, align: 'centre', text: 'DAVID PENTECOST', color: white },
+  { x: 23, top: 90.5, align: 'centre', text: 'ART', color: cyan },
+  { x: 23, top: 95, align: 'centre', text: 'RUSSEL COMTE', color: white },
 ];
 const MENU_ROWS = [
-  { key: STAGE_KEY, top: 58 },
-  { key: PLAYERS_KEY, top: 68 },
-  { key: START_KEY, top: 78 },
-  { key: SCORES_KEY, top: 88 },
+  { key: STAGE_KEY, top: 65 },
+  { key: PLAYERS_KEY, top: 74 },
+  { key: START_KEY, top: 83 },
+  { key: SCORES_KEY, top: 92 },
 ] as const;
 const KEY_PADDING = 1.5;
 
@@ -55,8 +55,8 @@ export function menu(choices: { street: number; players: 1 | 2 }): ScreenLine[] 
     const text = labels[key];
 
     return [
-      { x: 8.75, top, text: key, color: ink },
-      { x: 15, top, text, color: key === START_KEY ? gold : white },
+      { x: 6.25, top, text: key, color: ink },
+      { x: 12.5, top, text, color: key === START_KEY ? gold : white },
     ];
   });
 }
@@ -119,9 +119,9 @@ export function lobby(game: Game): Lobby {
           screen.draw(0, 0, game.assets.title, { width: 100, height: 100 });
 
           for (const { key, top } of MENU_ROWS) {
-            const color = key === START_KEY ? gold : cyan;
+            const color = key === START_KEY ? gold : white;
 
-            screen.fill(color, { left: 7.5, top: top - KEY_PADDING, width: 5, height: 7 });
+            screen.fill(color, { left: 5, top: top - KEY_PADDING, width: 5, height: 7 });
           }
         });
 

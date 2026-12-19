@@ -52,7 +52,7 @@ export interface Keyboard {
 
 /** Pictures for the opening, status panel, streets and units. */
 export interface GameArtwork {
-  /** City backdrop for the opening and stage changes. */
+  /** Brick wall illustration for the opening and stage changes. */
   splash: Image;
   /** Launch art shared by the credits and the menu. */
   title: Image;

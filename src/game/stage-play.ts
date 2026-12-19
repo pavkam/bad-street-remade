@@ -2,6 +2,7 @@ import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from './index.js
 import { knockdown } from '../sounds/index.js';
 import { CLOCK_DIGITS, STAGE_DIGITS } from '../hud/index.js';
 import { formatCounter, ok, validateInteger } from '../utils.js';
+import { HUD_HEIGHT } from '../geometry.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import { image } from '../rendering/index.js';
 
@@ -12,7 +13,15 @@ const COMPLETE_BANNER_MS = 2778;
 
 /** The banner of a finished stage. */
 export const stageComplete: readonly ScreenLine[] = [
-  { x: 50, top: 62, text: 'STAGE COMPLETE', align: 'centre', width: 70, height: 8 },
+  {
+    x: 50,
+    top: 77,
+    color: SCREEN_COLORS.ink,
+    text: 'STAGE COMPLETE',
+    align: 'centre',
+    width: 70,
+    height: 8,
+  },
 ];
 
 /** The time bonus line: the bonus per second and the seconds left (the clock's digits as text). */
@@ -22,9 +31,9 @@ export function timeBonus(seconds: number): ScreenLine[] {
   return [
     {
       x: 50,
-      top: 74,
+      top: 87,
       align: 'centre',
-      color: SCREEN_COLORS.highlight,
+      color: SCREEN_COLORS.ink,
       text: `TIME BONUS 10 × ${clock}`,
     },
   ];
@@ -35,7 +44,8 @@ export function stageStart(stage: number): ScreenLine[] {
   return [
     {
       x: 50,
-      top: 66,
+      top: 80,
+      color: SCREEN_COLORS.ink,
       align: 'centre',
       width: 40,
       height: 8,
@@ -46,13 +56,16 @@ export function stageStart(stage: number): ScreenLine[] {
 
 type StageScreen = Pick<Game, 'hud' | 'assets' | 'showCard' | 'session'>;
 
-function stageCard(game: StageScreen, lines: readonly ScreenLine[]): void {
+function stageCard(game: StageScreen, lines: readonly ScreenLine[], width: number): void {
   game.showCard(lines, (screen) => {
-    screen.draw(0, 0, game.assets.splash, { width: 100, height: 100 });
+    screen.draw(0, HUD_HEIGHT, game.assets.splash, { width: 100, height: 100 - HUD_HEIGHT });
     game.hud.draw(screen);
-    screen.fill(SCREEN_COLORS.ink, { left: 0, top: 58, width: 100, height: 24 });
-    screen.fill(SCREEN_COLORS.cyan, { left: 0, top: 58, width: 100, height: 1 });
-    screen.fill(SCREEN_COLORS.coral, { left: 0, top: 81, width: 100, height: 1 });
+
+    // Match the black-on-white street sign above the title.
+    const left = (100 - width) / 2;
+
+    screen.fill(SCREEN_COLORS.ink, { left: left - 1, top: 72, width: width + 2, height: 24 });
+    screen.fill(SCREEN_COLORS.highlight, { left, top: 73.5, width, height: 21 });
   });
 }
 
@@ -69,7 +82,9 @@ export function showStageCard(state: StageScreen): boolean {
 
   ok(session.turn, 'A stage card needs an active player');
   hud.showPlayer(session.turn, { stage: session.active.stageNumber });
-  stageCard(state, stageStart(session.active.stageNumber));
+  const startWidth = 50;
+
+  stageCard(state, stageStart(session.active.stageNumber), startWidth);
 
   return true;
 }
@@ -335,11 +350,14 @@ export class StagePlay {
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
     const { session, hud } = this.game;
 
+    const completionWidth = 80;
+
     stageCard(
       this.game,
       session.secondsRemaining === 0
         ? stageComplete
         : [...stageComplete, ...timeBonus(session.secondsRemaining)],
+      completionWidth,
     );
 
     // The bar is drawn when the lives change. In play it already shows them; a test that sets the

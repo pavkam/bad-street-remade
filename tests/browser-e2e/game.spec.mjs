@@ -8,7 +8,7 @@ const SECOND = 1000;
 async function openMenu(page) {
   const played = await PlayedPage.open(page);
 
-  expect(await played.see('city splash')).toMatchObject({ width: 320, height: 200 });
+  expect(await played.see('brick wall splash')).toMatchObject({ width: 320, height: 200 });
   await page.clock.runFor(3.25 * SECOND);
   await played.see('title');
   await page.clock.runFor(3.25 * SECOND);

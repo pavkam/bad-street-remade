@@ -30,7 +30,7 @@ test('the menu offers a street, players, start and scores, numbered from one', (
   );
   assert.deepEqual(
     options.map(({ top }) => top),
-    [58, 58, 68, 68, 78, 78, 88, 88],
+    [65, 65, 74, 74, 83, 83, 92, 92],
   );
 });
 
