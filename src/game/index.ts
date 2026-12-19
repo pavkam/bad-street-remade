@@ -28,9 +28,6 @@ export interface ScreenLine {
   readonly color?: number;
 }
 
-/** Height of a text row as a percentage of the screen. */
-export const TEXT_HEIGHT = 4;
-
 /** The buttons a person or the demo player can hold. */
 export type Button = 'up' | 'down' | 'left' | 'right' | 'attack';
 

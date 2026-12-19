@@ -1,4 +1,4 @@
-import { validateFont } from '../rendering/validation.js';
+import { validateFont, validateSize } from '../rendering/validation.js';
 import type { GameOptions, Session } from './index.js';
 import {
   ok,
@@ -24,6 +24,10 @@ export function validateGame(options: GameOptions): void {
 
   if (renderer !== undefined) {
     validateMethods(renderer, 'renderer', 'render');
+
+    if (renderer.resolution !== undefined) {
+      validateSize(renderer.resolution);
+    }
   }
 
   if (options.onBoundary !== undefined) {

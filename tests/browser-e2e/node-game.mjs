@@ -18,7 +18,7 @@ export function frameOf({ width, height, pixels }) {
  * place between two pictures. Ends after `count` pictures; returns them as the page shows them, and the
  * game as it is then.
  */
-export async function playInNode(keys, count) {
+export async function playInNode(keys, count, resolution) {
   const ended = Symbol('the last picture');
   const random = seededRandom();
   const pictures = [];
@@ -49,12 +49,12 @@ export async function playInNode(keys, count) {
       }
     },
     onPicture: (picture) => {
-      // A recording outlives the next draw into the same picture.
-      const { width, height } = picture;
-
-      pictures.push({ width, height, pixels: picture.rgbaBytes().slice() });
+      // Keep digests instead of retaining a full device-sized image for every turn.
+      pictures.push(frameOf(picture));
     },
   });
+
+  host.renderer.resolution = resolution;
   const game = createGame({ artwork, font, ...host });
 
   await assert.rejects(game.run(), (error) => error === ended);

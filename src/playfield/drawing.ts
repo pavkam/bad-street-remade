@@ -92,7 +92,10 @@ export function streetScenery(options: {
 
     const { panorama, firstColumn } = entry;
     const draw = (left: number, top: number): void => {
-      surface.draw(left, top, panorama, { height: view.height });
+      surface.draw(left, top, panorama, {
+        width: (panorama.width * view.height) / panorama.height,
+        height: view.height,
+      });
     };
 
     // What lies past the end of the street, and what a shake uncovers above it.

@@ -28,6 +28,11 @@ for (const { name, viewport, ratio } of windows) {
       expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
       // Straight after Play the picture is the monochrome publisher splash, twice as wide.
       expect(await readFrame(canvas)).toMatchObject({ width: 640, height: 200 });
+      await page.clock.runFor(6500);
+      expect(await readFrame(canvas)).toMatchObject({
+        width: Math.round(box.width * ratio),
+        height: Math.round(box.height * ratio),
+      });
     });
   });
 }

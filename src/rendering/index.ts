@@ -75,6 +75,8 @@ export interface Surface extends Image {
 
 /** Show an image synchronously. The game may reuse its pixels as soon as this returns. */
 export interface Renderer {
+  /** Desired pixels for the next composition. Stills already have their own resolution. */
+  readonly resolution?: Size | undefined;
   render(image: Image): void;
 }
 

@@ -100,10 +100,10 @@ The [lobby](../src/lobby/lobby.ts) remembers the selected street and player coun
 An [`Image`](../src/rendering/index.ts) holds a width, a height and packed pixels. The `image({ width, height, pixels })` factory wraps a pixel buffer without copying it. Its `rgbaBytes()` method returns a live view of exactly those bytes. Imported PNGs also carry a `name` for artwork replacements. Sprites, panoramas and the masks returned by `Font.print(text)` are images. A [`Surface`](../src/rendering/surface.ts) extends `Image` with drawing methods. The game reuses one surface across frames. The renderer accepts the surface directly, or a still image for the splash and title. Recorders copy the pixels of any frame they keep.
 
 ```ts
-import { GameResolution } from '../src/geometry.js';
+import { DefaultResolution } from '../src/geometry.js';
 import { surface } from '../src/rendering/surface.js';
 
-const screen = surface(GameResolution);
+const screen = surface(DefaultResolution);
 const sky = screen.view(
   { left: 0, top: 0, width: 320, height: 168 },
   { left: 0, top: 0, width: 100, height: 50 },
@@ -117,7 +117,8 @@ sky.draw(200, 100, font, 'HELLO', { height: 8, align: 'centre', color: 0xffffff 
 - `screen.draw(x, y, sprite)` and `screen.draw(x, y, font, 'HELLO')` require both coordinates. The final options object is optional. Images and text use their native pixel size by default. Set one dimension to preserve proportions or both to stretch. Text defaults to left alignment and `SCREEN_COLORS.text` ink. It leaves existing pixels behind the letters unless you supply a background color.
 - The default drawing coordinates run from 0 to 100 on each axis. `screen.view(area, frame)` maps the supplied area into a frame measured in percentages of the full image. It clips drawing to that frame. All views share the same pixels. The frame defaults to the whole image.
 - The [camera](../src/playfield/camera.ts) supplies the scrolling street's view. A shake shifts the street and the sprites for one frame. Text uses screen percentages and moves with the incoming street.
-- The game draws at `GameResolution` (320 × 200 pixels). The page passes `DisplayAspectRatio` (4∶3) to the renderer for both frames and stills. [`src/geometry.ts`](../src/geometry.ts) defines these values independently of the playfield’s world units. Resizing changes the CSS size alone. [Surface tests](../tests/surface.test.mjs) also check the same scene at twice the resolution.
+- The browser fits `DisplayAspectRatio` (4∶3) to the available space. Its renderer reports the resulting device pixels as `resolution`. Cards and streets use this size on their next draw. A held picture fits the new viewport immediately without a simulation update. Full-screen PNGs keep their own resolution. A renderer without a viewport uses `DefaultResolution` (320 × 200 for recordings).
+- [Geometry](../src/geometry.ts) defines the logical world and text cells. A panorama’s aspect ratio and height in world units determine its width. Neither the device pixel ratio nor the output dimensions change the camera, clip points, text alignment or collisions. [Surface tests](../tests/surface.test.mjs) compare scenes across resolutions.
 
 ## The playfield
 

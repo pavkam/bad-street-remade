@@ -1,7 +1,7 @@
 import { validateBoolean, validateInteger, validateNumber, validateObject } from './utils.js';
 
-/** Pixel dimensions of the output surface. Changing these leaves world distances unchanged. */
-export const GameResolution = { width: 320, height: 200 } as const;
+/** Fallback for renderers without a viewport, including deterministic recordings. */
+export const DefaultResolution = { width: 320, height: 200 } as const;
 
 /** Display proportions shared by game frames and stills. */
 export const DisplayAspectRatio = { width: 4, height: 3 } as const;
@@ -29,6 +29,9 @@ export const WorldView = {
   width: PREFILL_COLUMNS * StreetColumnUnits,
   height: 200,
 } as const;
+
+/** Character cells in screen percentages. A line fits forty columns and the screen fits 25 rows. */
+export const TextCell = { width: 2.5, height: 4 } as const;
 
 /** Percentage of the screen reserved for the status panel and spacer. */
 export const HUD_HEIGHT = 16;

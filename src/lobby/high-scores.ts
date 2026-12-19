@@ -1,10 +1,5 @@
-import {
-  type FlowStep,
-  type Game,
-  LEAVE_KEY,
-  type ScreenLine,
-  TEXT_HEIGHT,
-} from '../game/index.js';
+import { TextCell } from '../geometry.js';
+import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from '../game/index.js';
 import { nowMilliseconds, simulationSteps } from '../timing.js';
 import { ok, requiredAt, validateInteger, validateObject } from '../utils.js';
 import type { HighScores } from './index.js';
@@ -33,7 +28,7 @@ const STARTING_SCORES = {
 /** The title and column headings above the ten ranked rows. */
 const HEADINGS: readonly ScreenLine[] = [
   { x: 50, top: 28, text: 'THE TOP TEN', align: 'centre' },
-  { x: NAME_COLUMN, top: FIRST_ROW - TEXT_HEIGHT, text: 'NAME   SCORE' },
+  { x: NAME_COLUMN, top: FIRST_ROW - TextCell.height, text: 'NAME   SCORE' },
 ];
 
 /** Rank scores, take initials for a new entry and show the table. */
@@ -51,7 +46,7 @@ export function highScores(game: Game): HighScores {
     const lines = [...HEADINGS];
 
     for (const [rank, row] of rows.entries()) {
-      const top = FIRST_ROW + rank * TEXT_HEIGHT;
+      const top = FIRST_ROW + rank * TextCell.height;
 
       lines.push(
         { x: 32.5, top, text: String(rank + 1), align: 'right' },

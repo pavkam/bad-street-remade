@@ -14,8 +14,12 @@ const cases = [
 
 for (const [name, area, ratio, width, height] of cases) {
   test(`viewport: ${name}`, (t) => {
-    const { style } = viewport(t, area, ratio);
+    const { style, renderer } = viewport(t, area, ratio);
 
+    assert.deepEqual(
+      renderer.resolution,
+      width ? { width: width * ratio, height: height * ratio } : undefined,
+    );
     assert.deepEqual(style, { width: `${width}px`, height: `${height}px` });
   });
 }
@@ -51,7 +55,7 @@ function viewport(t, { width, height }, devicePixelRatio, aspect = DisplayAspect
     controller.abort();
     delete globalThis.window;
   });
-  browserRenderer(canvas, aspect, controller.signal);
+  const renderer = browserRenderer(canvas, aspect, controller.signal);
 
-  return { style, stage, window, controller };
+  return { style, stage, window, controller, renderer };
 }

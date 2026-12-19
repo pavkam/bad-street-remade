@@ -1,7 +1,7 @@
 import { expect } from 'playwright/test';
 import { PNG } from 'pngjs';
 import { seededRandom } from './seeded-random.mjs';
-import { frameOf, playInNode } from './node-game.mjs';
+import { playInNode } from './node-game.mjs';
 
 export async function openGame(page, url = process.env.BADSTR_URL) {
   // Seed only this browser context, before the shipped module or its audio code runs.
@@ -142,10 +142,11 @@ export class PlayedPage {
 
   /** Everything seen is what the game shows in Node with the same keys. Returns the Node game's end. */
   async expectSameInNode() {
-    const node = await playInNode(this.keys, this.seen.at(-1).count);
+    const last = this.seen.at(-1);
+    const node = await playInNode(this.keys, last.count, last.frame);
 
     for (const { name, count, frame } of this.seen) {
-      expect(frame, `${name}, picture ${count}`).toEqual(frameOf(node.pictures[count - 1]));
+      expect(frame, `${name}, picture ${count}`).toEqual(node.pictures[count - 1]);
     }
 
     return node.game;
