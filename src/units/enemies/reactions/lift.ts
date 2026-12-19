@@ -29,16 +29,18 @@ function* slamDown(unit: Fighter): UnitSequence {
 
 /** The victim is lifted and slammed; one that is too heavy breaks free instead. */
 export function* heldLiftReaction(unit: Fighter): UnitSequence {
-  unit.react('always', () => !unit.partnerCommandMatches(), {
-    create: () => finishLiftReaction(unit),
+  unit.react('always', {
+    when: () => !unit.partnerCommandMatches(),
+    play: () => finishLiftReaction(unit),
   });
   unit.face('attacker');
   unit.alignPartnerAnchor(Contact.upright);
   yield unit.presentFrame(step('recoil', { ground: true }));
 
   if (unit.changeSize({ size: UnitSize.Tall })) {
-    unit.react('always', () => !unit.partnerCommandMatches(), {
-      create: () => restoreLiftAsset(unit),
+    unit.react('always', {
+      when: () => !unit.partnerCommandMatches(),
+      play: () => restoreLiftAsset(unit),
     });
     yield* unit.playSteps([
       { frame: step('recoil', { milliseconds: 111, shift: 12 }), shiftBefore: -16 },

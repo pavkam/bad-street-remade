@@ -25,7 +25,6 @@ import type { BehaviorFactory, UnitSequence } from '../unit-script.js';
 import { keepInsideStreet, roamAndReturn } from '../movement.js';
 import { beyondEntryLimit } from '../../geometry.js';
 import type { BlowPrice } from './index.js';
-import type { ReactionPhase } from '../reactions.js';
 
 /** World units added to a stage's enemy reach to decide whether the player is within marginal reach. */
 const REACH_MARGIN_UNITS = 16;
@@ -41,7 +40,6 @@ export interface Fighter extends Enemy {
   isPlayerWithinMarginalReach(): boolean;
   isBeyondEntryLimit(): boolean;
   payBlow(options: BlowPrice): void;
-  stopReaction(phase: ReactionPhase): void;
   roamAndReturn(): void;
   keepInsideStreet(): void;
   partnerActionActive(): boolean;
@@ -155,9 +153,6 @@ function baseFighter(game: UnitContext, state: UnitState): Fighter {
     },
 
     /** Takes back the reaction installed for a phase. */
-    stopReaction(phase: ReactionPhase): void {
-      actor.reactions.remove(phase);
-    },
 
     /** It may go beyond the edges of the field, and comes back turned round. */
     roamAndReturn(): void {
@@ -185,8 +180,9 @@ function baseFighter(game: UnitContext, state: UnitState): Fighter {
       readonly finish: BehaviorFactory;
       readonly recover: BehaviorFactory;
     }): void {
-      actor.react('always', () => hold.ends(partnerOf(actor.state).holdState), {
-        create: () =>
+      actor.react('always', {
+        when: () => hold.ends(partnerOf(actor.state).holdState),
+        play: () =>
           hold.movedOn(partnerOf(actor.state).holdState) ? hold.recover() : hold.finish(),
       });
     },

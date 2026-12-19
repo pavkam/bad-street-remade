@@ -82,8 +82,9 @@ const THROWN_BACK_SHIFT = -33;
 
 export function* airborneHitReaction(unit: Fighter): UnitSequence {
   unit.changeSize({ size: UnitSize.Tall });
-  unit.react('always', () => !unit.partnerCommandMatches(), {
-    create: () => unit.restoreAssetAndRefresh(),
+  unit.react('always', {
+    when: () => !unit.partnerCommandMatches(),
+    play: () => unit.restoreAssetAndRefresh(),
   });
   unit.face('attacker');
   unit.alignPartnerAnchor(Contact.upright);
@@ -105,8 +106,9 @@ export function* airborneHitReaction(unit: Fighter): UnitSequence {
 }
 
 export function* linkedHitReaction(unit: Fighter): UnitSequence {
-  unit.react('always', () => !unit.partnerCommandMatches(), {
-    create: () => groundAndRefresh(unit),
+  unit.react('always', {
+    when: () => !unit.partnerCommandMatches(),
+    play: () => groundAndRefresh(unit),
   });
   unit.face('attacker');
   unit.alignPartnerAnchor(Contact.upright);

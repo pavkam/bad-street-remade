@@ -32,7 +32,7 @@ function endHold(actor, attacker, state) {
 
   assert.ok(fired, 'the transformation installed a reaction that ends the hold');
 
-  return fired.respond.create();
+  return fired.play();
 }
 
 /** Runs a reaction for `updates` steps and lists the artwork the actor holds after each. */
@@ -66,7 +66,7 @@ test('leaving while transformed restores the same artwork', () => {
   const leaving = actor.reactions.fire('always');
 
   assert.ok(leaving, 'the spin installed the reaction that sees the exit band');
-  leaving.respond.create().next();
+  leaving.play().next();
   assert.equal(artwork(), began);
 });
 

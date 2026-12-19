@@ -1,79 +1,86 @@
-import type { UnitBehavior } from './action.js';
+import { validateBoolean, validateMethods } from '../utils.js';
+import type { BehaviorFactory } from './unit-script.js';
 
-/**
- * When a reaction is looked at. Both are asked between two steps, when the hold of the step shown has run
- * out: `always` whatever the action allows, until a new action begins; `interruptible` unless nothing may
- * interrupt the action.
- */
+/** Check between poses, either unconditionally or only while the action allows interruptions. */
 export type ReactionPhase = 'always' | 'interruptible';
 
-/** A reaction that fired: what replaces the action, and whether the action it interrupts is kept. */
-interface FiredReaction {
-  readonly respond: UnitBehavior;
-  /** Keep the action it interrupts, to resume it later (setAsideAction), before replacing it. */
-  readonly setAside: boolean;
+/** The first true condition selects the move. A resumable interruption keeps the current action. */
+export interface Reaction {
+  readonly when: () => boolean;
+  readonly play: BehaviorFactory;
+  readonly setAside?: boolean;
 }
 
-interface Reaction {
-  readonly test: () => boolean;
-  readonly respond: UnitBehavior;
-  readonly setAside: boolean;
-}
-
-/**
- * The reactions a unit has installed: one per phase. Between two steps a reaction whose test holds
- * fires once and is removed.
- */
+/** One ordered list of alternatives per phase. Reinstalling replaces that phase's whole decision. */
 export interface Reactions {
-  readonly installed: Readonly<Record<ReactionPhase, Reaction | null>>;
-  install(
-    phase: ReactionPhase,
-    test: () => boolean,
-    respond: UnitBehavior,
-    setAside: boolean,
-  ): void;
-  remove(phase: ReactionPhase): void;
+  readonly install: (phase: ReactionPhase, ...choices: [Reaction, ...Reaction[]]) => void;
+  has(phase: ReactionPhase): boolean;
+  readonly remove: (phase: ReactionPhase) => void;
   removeAll(): void;
-  fire(phase: ReactionPhase): FiredReaction | null;
+  fire(phase: ReactionPhase): Reaction | undefined;
 }
 
-/** Start an independent pair of reaction slots. */
+function validatePhase(phase: unknown): void {
+  if (phase !== 'always' && phase !== 'interruptible') {
+    throw new RangeError('Unknown reaction phase');
+  }
+}
+
+/** Give one unit its own pending responses to changes in the street or its partners. */
 export function reactions(): Reactions {
-  const installed: Record<ReactionPhase, Reaction | null> = { always: null, interruptible: null };
-  const reactions: Reactions = {
-    installed,
+  const pending = new Map<ReactionPhase, readonly Reaction[]>();
 
-    install(
-      phase: ReactionPhase,
-      test: () => boolean,
-      respond: UnitBehavior,
-      setAside: boolean,
-    ): void {
-      installed[phase] = { test, respond, setAside };
-    },
+  return {
+    install(phase, ...choices) {
+      validatePhase(phase);
 
-    remove(phase: ReactionPhase): void {
-      installed[phase] = null;
-    },
-
-    removeAll(): void {
-      installed.always = null;
-      installed.interruptible = null;
-    },
-
-    /** Asks the phase's reaction; when its test holds it is removed and returned. */
-    fire(phase: ReactionPhase): FiredReaction | null {
-      const reaction = installed[phase];
-
-      if (!reaction?.test()) {
-        return null;
+      if (!choices.length) {
+        throw new RangeError('A reaction needs a condition and a move');
       }
 
-      installed[phase] = null;
+      for (const choice of choices) {
+        validateMethods(choice, 'choice', 'when', 'play');
 
-      return reaction;
+        if (choice.setAside !== undefined) {
+          validateBoolean(choice.setAside, 'choice.setAside');
+        }
+      }
+
+      pending.set(phase, choices);
+    },
+    has(phase) {
+      validatePhase(phase);
+
+      return pending.has(phase);
+    },
+    remove(phase) {
+      validatePhase(phase);
+      pending.delete(phase);
+    },
+    removeAll() {
+      pending.clear();
+    },
+    fire(phase) {
+      validatePhase(phase);
+
+      const choices = pending.get(phase);
+
+      for (const choice of choices ?? []) {
+        const ready = choice.when();
+
+        // A condition can change the decision while it is being evaluated.
+        if (pending.get(phase) !== choices) {
+          break;
+        }
+
+        if (ready) {
+          pending.delete(phase);
+
+          return choice;
+        }
+      }
+
+      return undefined;
     },
   };
-
-  return reactions;
 }

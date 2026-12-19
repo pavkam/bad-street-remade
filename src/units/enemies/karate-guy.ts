@@ -67,8 +67,9 @@ export const karateGuy = enemy({
         starts,
 
         *approach(): UnitSequence {
-          actor.react('always', () => actor.isPlayerWithinMarginalReach(), {
-            create: () => actor.nearAttack(),
+          actor.react('always', {
+            when: () => actor.isPlayerWithinMarginalReach(),
+            play: () => actor.nearAttack(),
           });
 
           for (;;) {
@@ -105,8 +106,9 @@ export const karateGuy = enemy({
             yield* actor.walk();
             yield* actor.walk();
             yield* actor.walk();
-            actor.react('always', () => actor.isPlayerWithinMarginalReach(), {
-              create: () => actor.linkedAttack(),
+            actor.react('always', {
+              when: () => actor.isPlayerWithinMarginalReach(),
+              play: () => actor.linkedAttack(),
             });
           }
         },
@@ -162,8 +164,9 @@ export const karateGuy = enemy({
           yield actor.presentFrame(step(poses.Standing));
 
           if (!startSwing(actor, [null, blast, blast], { releaseOnLastStroke: true })) {
-            actor.react('always', () => actor.isPlayerWithinMarginalReach(), {
-              create: () => actor.nearAttack(),
+            actor.react('always', {
+              when: () => actor.isPlayerWithinMarginalReach(),
+              play: () => actor.nearAttack(),
             });
 
             for (;;) {

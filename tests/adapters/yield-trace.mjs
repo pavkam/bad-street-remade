@@ -220,7 +220,24 @@ export function traceBehavior({
     return queue && queue.length > 0 ? queue.shift() : real();
   };
 
-  const record = (name, args, result) => {
+  const record = (name, supplied, result) => {
+    let args = supplied;
+
+    // The original recordings describe a single reaction as a test, a factory and optional policy.
+    if (name === 'react' && args.length === 2) {
+      const [phase, { when, play, setAside }] = args;
+
+      args = [
+        phase,
+        when.name === 'when' ? 'function ' : when,
+        { create: play.name === 'play' ? 'function create' : play },
+      ];
+
+      if (setAside !== undefined) {
+        args.push({ setAside });
+      }
+    }
+
     log.push([
       name,
       JSON.stringify(stepTerms(args), terms()),

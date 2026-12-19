@@ -103,8 +103,9 @@ export const gorilla = enemy({
             actor.setInterruption(Interruption.ByHitsOnly);
             actor.face('partner');
             yield* actor.walk();
-            actor.react('interruptible', () => actor.isPlayerWithinProjectileRange(), {
-              create: () => actor.nearAttack(),
+            actor.react('interruptible', {
+              when: () => actor.isPlayerWithinProjectileRange(),
+              play: () => actor.nearAttack(),
             });
           }
         },
@@ -148,8 +149,9 @@ export const gorilla = enemy({
               continue;
             }
 
-            actor.react('interruptible', () => actor.isBeyondEntryLimit(), {
-              create: () => actor.boundaryTurn(),
+            actor.react('interruptible', {
+              when: () => actor.isBeyondEntryLimit(),
+              play: () => actor.boundaryTurn(),
             });
 
             while (!actor.isPlayerWithinLeapRange()) {

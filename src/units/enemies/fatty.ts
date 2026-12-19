@@ -53,8 +53,9 @@ export const fatty = enemy({
 
         *approach(): UnitSequence {
           actor.face('partner');
-          actor.react('interruptible', () => actor.isPlayerWithinStageReach(), {
-            create: () => actor.bump(),
+          actor.react('interruptible', {
+            when: () => actor.isPlayerWithinStageReach(),
+            play: () => actor.bump(),
           });
 
           for (;;) {

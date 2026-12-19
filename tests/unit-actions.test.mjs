@@ -69,3 +69,49 @@ test('a unit can replace, ignore or inherit an individual response', () => {
   assert.throws(() => responses(null, {}), /inherited/);
   assert.throws(() => responses(answer, { trip: true }), /handlers.trip/);
 });
+
+test('a unit tests alternatives in priority order and consumes only the first matching decision', () => {
+  const { unit, services } = actorFixture('mafioso-from-right');
+  const log = [];
+  let ready = false;
+  const choice = (move, matches) => ({
+    when() {
+      log.push(move);
+
+      return ready && matches;
+    },
+    *play() {
+      log.push(`play ${move}`);
+      yield 1;
+    },
+  });
+
+  unit.react('always', choice('retreat', false), choice('dodge', true), choice('attack', true));
+  unit.beforeFrame(services);
+  assert.deepEqual(log, ['retreat', 'dodge', 'attack']);
+  assert.ok(unit.reactions.has('always'));
+  ready = true;
+  unit.beforeFrame(services);
+  unit.advance(services);
+  assert.deepEqual(log, ['retreat', 'dodge', 'attack', 'retreat', 'dodge', 'play dodge']);
+  assert.equal(unit.reactions.has('always'), false);
+});
+
+test('a replacement decision is atomic and cancelling it leaves the other phase active', () => {
+  const { unit } = actorFixture('mafioso-from-right');
+  const stay = { when: () => true, play: () => unit.vanish() };
+  const flee = { when: () => true, play: () => unit.vanish() };
+
+  unit.react('always', stay);
+  unit.react('interruptible', stay);
+  unit.react('interruptible', flee);
+  assert.throws(() => unit.react('interruptible', stay, { when: () => true }), TypeError);
+  assert.throws(() => unit.react('always', { ...stay, setAside: 1 }), TypeError);
+  assert.throws(() => unit.react('sometimes', stay), RangeError);
+  assert.throws(() => unit.react('always'), RangeError);
+  assert.equal(unit.reactions.fire('interruptible'), flee);
+  unit.react('interruptible', flee);
+  unit.stopReaction('interruptible');
+  assert.equal(unit.reactions.fire('interruptible'), undefined);
+  assert.equal(unit.reactions.fire('always'), stay);
+});

@@ -41,11 +41,11 @@ function victimIn(impact) {
   actor.beginBehavior(selection.behavior);
 
   // Run the move until it has installed its reaction.
-  for (let tick = 0; tick < 12 && actor.reactions.installed.always === null; tick++) {
+  for (let tick = 0; tick < 12 && !actor.reactions.has('always'); tick++) {
     actor.advance(services);
   }
 
-  assert.notEqual(actor.reactions.installed.always, null, 'the move installs its reaction');
+  assert.ok(actor.reactions.has('always'), 'the move installs its reaction');
   assert.equal(actor.state.actionMode, Interruption.ByNothing, 'the selection locks the reaction');
   calls.length = 0;
 
