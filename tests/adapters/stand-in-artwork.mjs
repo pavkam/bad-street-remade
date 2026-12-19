@@ -165,6 +165,7 @@ hud.set(
 const artwork = {
   splash: standIn('splash', shippedArtwork.splash),
   title: standIn('title', shippedArtwork.title),
+  scores: standIn('scores', shippedArtwork.scores),
   // About a quarter of a sprite shows what is behind it.
   sprites: new Map(
     [...shippedArtwork.sprites].map(([name, picture]) => [

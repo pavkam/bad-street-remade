@@ -2,80 +2,273 @@
 <html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Bad Street Brawler</title>
+  <title>Bad Street Brawler Remade</title>
   <style>
+    @font-face {
+      font-family: Arcade;
+      src: url('./dist/arcade.woff2') format('woff2');
+      font-display: swap;
+    }
     :root {
       color-scheme: dark;
       font-family: system-ui, sans-serif;
-      background: #101010;
-      color: #cfcfcf;
+      background: #080818;
+      color: #fff;
     }
     body {
       margin: 0;
       height: 100dvh;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: clamp(12px, 3vmin, 30px);
       padding: 20px;
       box-sizing: border-box;
+      background:
+        radial-gradient(#292956 1px, transparent 1px) center / 5px 5px,
+        #10102a;
     }
-    /* The stage takes the room the page leaves; the script sizes the canvas to fit inside it. */
     main {
-      position: relative;
       flex: 1;
       min-width: 0;
       min-height: 0;
       display: grid;
       place-content: center;
+      container-type: size;
     }
     canvas {
+      grid-area: 1/1;
       display: block;
-      background: #000;
-      image-rendering: pixelated;
+      /* Reserve the game's 4:3 display before the renderer fits it to device pixels. */
+      width: min(100cqw, 400cqh / 3);
+      height: min(75cqw, 100cqh);
       outline: none;
+      box-shadow:
+        0 0 0 3px #000,
+        0 0 0 5px #fff,
+        0 0 0 9px #000;
+      image-rendering: pixelated;
     }
-    button,
-    select {
+    main:has(#start:not([hidden]))::before {
+      content: '';
+      grid-area: 1/1;
+      background: #000 url('./dist/title.png') center / 100% 100% no-repeat;
+      image-rendering: pixelated;
+      z-index: 1;
+    }
+    .launch {
+      grid-area: 1/1;
+      z-index: 2;
+      place-self: end start;
+      width: 46%;
+      height: 37%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10%;
+      text-align: center;
+      font:
+        min(2cqw, 2.67cqh)/1.4 Arcade,
+        monospace;
+      text-transform: uppercase;
+    }
+    .launch:has(#start[hidden]),
+    #start:disabled,
+    #status:empty {
+      display: none;
+    }
+    #status {
+      margin: 0;
+      color: #ffff55;
+    }
+    #status small {
+      display: block;
+      margin-top: 1em;
+      color: white;
+      font-size: 0.8em;
+    }
+    button {
       font: inherit;
-      border: 1px solid #999;
-      background: #202020;
-      color: #fff;
-      padding: 12px 28px;
+      text-transform: uppercase;
       cursor: pointer;
     }
-    button:disabled {
-      opacity: 0.5;
-      cursor: wait;
-    }
     #start {
+      position: relative;
+      width: 74%;
+      height: 35%;
+      border: 0.14em solid black;
+      outline: 0.15em solid white;
+      box-shadow: 0 0.3em 0 0.15em #0000aa;
+      background: #ffff55;
+      color: #000;
+      font-size: 1.5em;
+    }
+    #start::before,
+    #start::after {
+      content: '';
       position: absolute;
-      inset: 50% auto auto 50%;
-      transform: translate(-50%, -50%);
+      width: 0.22em;
+      height: 0.22em;
+      top: calc(50% - 0.11em);
+      background: currentColor;
     }
-    p {
-      margin: 0;
-      text-align: center;
-      font-size: 13px;
+    #start::before {
+      left: 0.35em;
     }
-    h1 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 500;
+    #start::after {
+      right: 0.35em;
+    }
+    #start:hover,
+    #start:focus-visible {
+      outline-color: #ffff55;
+      color: #fff;
+      background: #0000aa;
+    }
+    #start:active {
+      transform: translateY(0.18em);
+    }
+    .credits-button {
+      background: none;
+      color: #55ffff;
+      border: none;
+      padding: 0.4em;
+    }
+    .credits-button:hover,
+    .credits-button:focus-visible {
+      color: #ffff55;
+      text-decoration: underline;
+    }
+    dialog {
+      color: white;
+      background: black;
+      border: 4px solid white;
+      box-shadow: 0 0 0 5px black;
+      padding: 0;
       text-align: center;
+      font:
+        clamp(10px, 1.7vmin, 16px)/1.6 Arcade,
+        monospace;
+      max-width: 90vw;
+    }
+    dialog::backdrop {
+      background: #080818cc;
+    }
+    dialog h1 {
+      margin: 0;
+      padding: 0.7em;
+      color: #ffff55;
+      background: #0000aa;
+      font-size: 1.5em;
+    }
+    .billing {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.6em;
+      padding: 1.6em;
+    }
+    .billing section {
+      flex: 1 0 20em;
+    }
+    .billing h2 {
+      margin: 0;
+      color: #ffff55;
+      font-size: 1em;
+    }
+    .billing p {
+      margin: 0.8em 0 0;
+    }
+    .billing strong {
+      display: block;
+      color: #55ffff;
+      font-weight: normal;
+    }
+    dialog button {
+      margin-bottom: 1.2em;
+      background: #ffff55;
+      color: black;
+      border: none;
+      padding: 0.5em 1.5em;
+    }
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75em 1.8em;
+      font-size: clamp(11px, 1.65vmin, 16px);
+      font-weight: 600;
+    }
+    kbd {
+      display: inline-block;
+      padding: 0.15em 0.5em;
+      margin-right: 0.3em;
+      font:
+        bold 1em ui-monospace,
+        monospace;
+      text-transform: uppercase;
+      color: #ffff55;
+      border: 1px solid #7777cf;
+      border-bottom-width: 3px;
+      border-radius: 0;
+      background: #000073;
+    }
+    @media (max-width: 640px) {
+      body {
+        padding: 10px;
+      }
+    }
+    @media (max-height: 440px) {
+      footer {
+        display: none;
+      }
     }
   </style>
-  <h1>Bad Street Brawler</h1>
   <main>
     <canvas
       id="game"
       width="320"
       height="200"
       tabindex="0"
-      aria-label="Bad Street Brawler game"
-    ></canvas
-    ><button id="start" disabled>Play</button>
+      aria-label="Bad Street Brawler Remade"
+    ></canvas>
+    <div class="launch">
+      <p id="status" role="status">Loading...<small>Ironing the spare shorts</small></p>
+      <button id="start" disabled>Play</button>
+      <button class="credits-button" aria-haspopup="dialog">Credits</button>
+    </div>
   </main>
-  <p id="status">Loading…</p>
+  <dialog aria-labelledby="credits">
+    <h1 id="credits">CREDITS</h1>
+    <div class="billing">
+      <section>
+        <h2>ORIGINAL GAME</h2>
+        © 1987 Beam Software
+        <p><strong>Programming</strong>Andrew Davie<br />David Pentecost</p>
+        <p><strong>Art</strong>Russel Comte</p>
+        <p><strong>Publisher</strong>Mindscape</p>
+      </section>
+      <section>
+        <h2>REMADE</h2>
+        Bad Street Brawler
+        <p><strong>Browser remake</strong>Alexandru Ciobanu<br />with OpenAI Codex</p>
+        <p><strong>Illustration tool</strong>OpenAI ImageGen</p>
+        <p><strong>Press Start 2P font</strong>CodeMan38</p>
+      </section>
+    </div>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <script>
+    document.querySelector('.credits-button').addEventListener('click', () => {
+      document.querySelector('dialog').showModal();
+    });
+  </script>
+  <footer>
+    <span><kbd aria-label="Arrow keys">← ↑ ↓ →</kbd> Move</span>
+    <span><kbd>Enter</kbd> Attack</span>
+    <span><kbd>F1</kbd> Sound</span>
+    <span><kbd>F2</kbd> Music</span>
+    <span><kbd>Ctrl X</kbd> Quit</span>
+  </footer>
   <script type="module">
     import { browserGame } from './dist/browser-bundle.js';
 

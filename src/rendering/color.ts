@@ -6,6 +6,10 @@ export const SCREEN_COLORS = {
   text: 0xffff55,
   /** White, the panel's figures and the menu's title. */
   highlight: 0xffffff,
+  /** Accents for keycaps, panels and score ranks. */
+  cyan: 0x55ffff,
+  coral: 0xff5555,
+  ink: 0x000000,
   /** A packed pixel with zero alpha. Passing RGB zero to colorOf gives opaque black. */
   Transparent: 0,
 } as const;

@@ -1,0 +1,44 @@
+# Everything has to be ridiculous
+
+[Documentation](README.md) · [Artwork files](../assets/README.md) · [Game rules](gameplay/index.md)
+
+Bad Street Brawler Remade is an 8-bit slapstick cartoon. Give every part of it a joke, right down to the last tooth in the HUD. Our hero has the shoulders of a prizefighter, the knees of a stork and a serious problem with a dog attached to his boot.
+
+## Start with the gag
+
+Take a grand gesture and give it an embarrassing consequence. The brawler bursts through a brick wall, strikes a pose and gets a brick on the head. Granny wins a magnificent cup. Someone has to get the bulldog out of it.
+
+Keep the characters in on the joke. Give them long noses, daft expressions, big shoes, dangerous handbags and very specific grievances. A ridiculous thing happening to someone who takes it seriously is funnier than a caption explaining it.
+
+| Part of the game      | What to aim for                                                                                                                                                  |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Title and menus       | Use the street itself. Nail the title to a post, scrawl the lettering, hang the choices beside the commotion. Give the player a clear patch to read.             |
+| Streets and scenery   | A prop should suggest what could go wrong. If you draw a bin, imagine who could get stuck in it. Keep the floor, hazards and silhouettes easy to distinguish.    |
+| Fighters              | Make the wind-up readable in silhouette. Push the recoil past dignified, hold the stupid face long enough to see it and let the character recover.               |
+| HUD and score screens | Make the information part of the joke. The scoreboard can lose teeth. Even the high-score leader has a sausage drying on the line.                               |
+| Sound and motion      | Let a short beat set up the punchline. Leave room to hear the hit and see the result. A joke must never change when a move connects or drown out a gameplay cue. |
+
+## Draw for the small screen
+
+Use the original DOS title and the game's own sprites as the visual reference. Think ink outlines, broad shapes, loud flat colors, hard pixel edges and little patches of checkerboard shading. Save white and yellow for the things that need to leap off the screen. Keep the brick red, the ridiculous pink muscles and the royal blue. Leave out glossy tournament poses, cinematic lighting and neon gradients.
+
+Check the art at the game's native size and at the displayed aspect ratio. Can you tell what happened from the silhouette? Can you still read the score in the middle of the commotion? If the answer to either is no, simplify the picture.
+
+## The scoreboard has teeth
+
+![The brawler blinks, the bulldog pants and a star pops where each hit knocks a tooth loose. The faces swap ends on the second turn.](hud.gif)
+
+This loop uses the game’s HUD with staged hits and a turn change so you can see both reactions.
+
+The [HUD](../src/hud/hud.ts) hangs on a brick wall. The grinning brawler follows the active player. Give him eyebrows thick enough to lift weights and a chin with its own biceps. Keep that jaw in place when he blinks or sees stars. The bulldog is the enemy's mascot, even when the opponent happens to be a gorilla.
+
+- Each pair of yellow underpants on the clothesline is a life. The high-score panel hangs a sausage out of the dog's reach.
+- The player has square teeth. The opponent has fangs. Count the remaining teeth to read stamina. An empty mouth still has gums. When the opponent leaves, the whole mouth disappears.
+- On a hit, take away the lost teeth immediately. Pop a star in the gap, cross the eyes, then let the face recover. A different opponent arriving with fewer teeth gets a fresh mouth.
+- The brawler blinks, the dog pants and the dynamite fuse spits sparks. When time runs low, the spark flashes opposite the digits. The fuse is a warning, with no explosion in the street.
+
+The stage advances these poses once per running clock update. Use [the same millisecond holds](../src/timing.ts) as the street characters. The browser has no separate animation timer for the HUD. Drawing the same moment twice must give the same picture. Keep the stage cards still and keep every stray tooth inside the panel.
+
+## Before shipping a joke
+
+Try the busiest scene, both turns, the last life and a nearly empty clock. Check every digit, then step through a hit one picture at a time. Make sure a new player or opponent inherits no dazed expression. Finally, look at the screen with the sound off. **What's ridiculous about it?** If the only answer is the font, go back to the drawing board.

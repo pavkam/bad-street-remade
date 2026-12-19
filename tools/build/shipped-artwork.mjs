@@ -3,8 +3,6 @@ import { join, sep } from 'node:path';
 import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
 import { pictureOf } from './picture-pack.mjs';
 
-const TITLE_FILE = 'assets/graphics/title.png';
-const SPLASH_FILE = 'assets/graphics/splash.png';
 const SPRITE_FOLDER = 'assets/graphics/sprites';
 
 /**
@@ -43,22 +41,26 @@ export async function shippedArtwork(root, spriteFiles) {
     sprites.set(name, pictureOf(decodeIndexedPng(await read(file), file)));
   }
 
-  const splash = decodeIndexedPng(await read(SPLASH_FILE), SPLASH_FILE);
+  async function card(name) {
+    const file = `assets/graphics/${name}.png`;
+    const picture = decodeIndexedPng(await read(file), file);
 
-  // The originals use different pixel proportions. A higher resolution export keeps the same layout.
-  if (splash.width * 5 !== splash.height * 16) {
-    throw new PictureError(SPLASH_FILE, 'The publisher splash must be in 16:5 proportions');
+    // Illustrations can use any resolution with the same proportions as the logical canvas.
+    if (picture.width * 5 !== picture.height * 8) {
+      throw new PictureError(file, `The ${name} picture must be in 8:5 proportions`);
+    }
+
+    if (picture.transparent !== undefined) {
+      throw new PictureError(file, 'A full-screen picture must be opaque');
+    }
+
+    return pictureOf(picture);
   }
 
-  if (splash.pixels.some((color) => color > 1)) {
-    throw new PictureError(SPLASH_FILE, 'Splash artwork must be monochrome');
-  }
-
-  const title = decodeIndexedPng(await read(TITLE_FILE), TITLE_FILE);
-
-  if (title.width * 5 !== title.height * 8) {
-    throw new PictureError(TITLE_FILE, 'The title picture must be in 8:5 proportions');
-  }
-
-  return { sprites, splash: pictureOf(splash), title: pictureOf(title) };
+  return {
+    sprites,
+    splash: await card('splash'),
+    title: await card('title'),
+    scores: await card('scores'),
+  };
 }

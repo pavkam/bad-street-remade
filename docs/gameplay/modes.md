@@ -4,6 +4,12 @@
 
 Click **Play** to open the game. After the splash and title, the menu offers a starting street and a player count. Press **1** to cycle through available streets, **2** to switch modes and **3** or [Attack](units/player.md) to start. At first only the opening streets are available. Following the [street route](streets/index.md) expands the choice through Street Seven. Returning to the menu keeps your selection and the streets you've unlocked.
 
+Press **4** to browse the [high scores](scoring.md). The demo waits while you read. Press **1** to return to the same choices.
+
+## Reading the panel
+
+The brawler's face marks the active side. Each pair of yellow underpants on the line is a life. The square teeth show your stamina and the fangs show the current opponent's. Losing stamina knocks teeth out. If the opponent's row disappears, the panel has stopped tracking them. The dynamite fuse flashes with the low-time warning. See the [scoreboard illustrations and their rules](../art-direction.md#the-scoreboard-has-teeth).
+
 ## Solo play
 
 You keep playing through clears and restarts until you run out of lives. The other side of the panel can show the [high-score leader](scoring.md#high-scores).

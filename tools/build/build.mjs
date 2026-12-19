@@ -69,6 +69,9 @@ await writeFile(
   inRoot('dist/package.json'),
   JSON.stringify({ name: 'badstr', private: true, type: 'module', exports: { './*': './*' } }),
 );
+// The launch screen is visible while the bundle and screen font load.
+await copyFile(inRoot('assets/graphics/title.png'), inRoot('dist/title.png'));
+await copyFile(inRoot('assets/fonts/press-start-2p-latin.woff2'), inRoot('dist/arcade.woff2'));
 await copyFile(inRoot('assets/fonts/OFL.txt'), inRoot('dist/OFL.txt'));
 await writeModule(
   GENERATED.font,
