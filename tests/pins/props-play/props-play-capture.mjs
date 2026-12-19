@@ -1,3 +1,4 @@
+import { purseProgress as purse } from '../../../dist/units/enemies/granny.js';
 import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 // Serves props-play.json: the bomb, the heart and the granny's purse as the game plays them, update by
 // update: the scalper's real drop, the player's real forward throw (down and attack) and the granny's real
@@ -50,8 +51,8 @@ function play({ preset, x, playerX, roll, updates, holds = [], health, purseProg
   }
 
   if (purseProgress !== undefined) {
-    stage.game.purse.current.progress = purseProgress;
-    stage.game.purse.current.lastSeen = purseProgress;
+    stage.game.session.active.unitProgress(purse).progress = purseProgress;
+    stage.game.session.active.unitProgress(purse).lastSeen = purseProgress;
   }
 
   holdButtons(stage.game, () => held);

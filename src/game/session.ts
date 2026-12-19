@@ -4,6 +4,7 @@ import {
   ok,
   type RandomInteger,
   requiredAt,
+  sharedValues,
   validateArray,
   validateInteger,
   validateObject,
@@ -238,6 +239,7 @@ function player({
   lives,
 }: Pick<Player, 'streetIndex' | 'stageNumber' | 'lives'>): Player {
   const record: Player = {
+    unitProgress: sharedValues(),
     lives,
     score: 0,
     streetIndex,

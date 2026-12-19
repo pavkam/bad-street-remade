@@ -34,7 +34,7 @@ export function playfield(
     replacements?: ReadonlyMap<string, Image> | undefined;
     orders: UnitContext['orders'];
     audio: UnitContext['audio'];
-    purse: UnitContext['purse'];
+    forPlayer: UnitContext['forPlayer'];
     randomInteger: UnitContext['randomInteger'];
     award: UnitPlay['award'];
     reachCheckpoint: (index: number) => void;
@@ -63,7 +63,8 @@ export function playfield(
   validateObject(cast.spawns, 'cast.spawns');
   validateMethods(options.orders, 'options.orders', 'current');
   validateMethods(options.audio, 'options.audio', 'play', 'stop');
-  validateObject(options.purse, 'options.purse');
+  validateMethods(options, 'options', 'forPlayer');
+  validateMethods(cast, 'cast', 'shared');
   validateInteger(checkpoint, 'checkpoint');
 
   const restart = street.restartAt(checkpoint);
@@ -80,7 +81,7 @@ export function playfield(
     shared: cast.shared,
     rules: GameParameters,
     audio: options.audio,
-    purse: options.purse,
+    forPlayer: options.forPlayer,
     orders: options.orders,
     randomInteger: options.randomInteger,
     camera: view,

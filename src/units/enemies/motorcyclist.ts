@@ -1,5 +1,6 @@
 import type { UnitFactory } from '../unit.js';
 import { simulationSteps } from '../../timing.js';
+import { Facing } from '../facing.js';
 import { enemyUnit } from './enemy.js';
 import { fuseImpact, knockback, recovery } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
@@ -62,7 +63,17 @@ const hits = {
   /** Struck by the motorcyclist as he rides through. */
   ride: hit(Impact.Knockdown, { height: 32, near: 60, far: 116, contactAhead: 40 }),
 };
+
+/** Riders pick up the last saved heading and recovery position, even on a later street. */
+export function riderState(): {
+  facingSnapshot: Facing;
+  recovery: { x: number; ticksRemaining: number };
+} {
+  return { facingSnapshot: Facing.Right, recovery: { x: 0, ticksRemaining: 0 } };
+}
+
 const motorcyclistUnit: UnitFactory = (game, state) => {
+  const shared = game.shared(riderState);
   const base = enemyUnit(game, state);
 
   const starts: Starts = {
@@ -169,18 +180,18 @@ const motorcyclistUnit: UnitFactory = (game, state) => {
     },
 
     beginRecovery(): void {
-      actor.game.shared.recovery = {
+      shared.recovery = {
         x: actor.state.x,
         ticksRemaining: simulationSteps(RECOVERY_WAIT_MS),
       };
     },
 
     restartRecoveryCountdown(): void {
-      actor.game.shared.recovery.ticksRemaining = simulationSteps(RECOVERY_RESTART_WAIT_MS);
+      shared.recovery.ticksRemaining = simulationSteps(RECOVERY_RESTART_WAIT_MS);
     },
 
     advanceRecovery(): { ticksRemaining: number; finished: boolean } {
-      const wait = actor.game.shared.recovery;
+      const wait = shared.recovery;
 
       actor.state.x = wait.x;
       wait.ticksRemaining = Math.max(0, wait.ticksRemaining - 1);
@@ -193,7 +204,7 @@ const motorcyclistUnit: UnitFactory = (game, state) => {
     },
 
     saveWhenFacingChanges(): boolean {
-      if (actor.state.facing === actor.game.shared.facingSnapshot) {
+      if (actor.state.facing === shared.facingSnapshot) {
         return false;
       }
 
@@ -204,7 +215,7 @@ const motorcyclistUnit: UnitFactory = (game, state) => {
     },
 
     snapshotFacing(): boolean {
-      actor.game.shared.facingSnapshot = actor.state.facing;
+      shared.facingSnapshot = actor.state.facing;
       roamFreely(actor.state);
 
       return true;

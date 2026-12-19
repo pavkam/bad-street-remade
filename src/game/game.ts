@@ -30,7 +30,6 @@ import { cast as buildCast } from '../playfield/cast.js';
 import { checkDrawable, checkFamilies } from '../units/family-checks.js';
 import { buttonOrders } from './player-orders.js';
 import { SoundPriority } from '../units/sound-priority.js';
-import { purseBonus } from '../units/enemies/granny.js';
 import { NO_OUTPUT } from '../audio/index.js';
 import { synthesizer } from '../audio/synthesizer.js';
 import { extraLife, impact, streetTheme } from '../sounds/index.js';
@@ -75,7 +74,6 @@ export function game(options: GameOptions = {}): Game {
   let field: Playfield | undefined;
   let previous: Playfield | undefined;
   const demo = demoButtons(draw);
-  const purse = purseBonus(() => instance.session.turn);
 
   audio.enqueue(streetTheme);
 
@@ -273,7 +271,7 @@ export function game(options: GameOptions = {}): Game {
           orders,
           randomInteger: draw,
           audio,
-          purse,
+          forPlayer: instance.session.active.unitProgress,
           award: (points) => instance.session.award(points),
           reachCheckpoint(index) {
             instance.session.active.checkpoint = index;
@@ -298,7 +296,6 @@ export function game(options: GameOptions = {}): Game {
       return screen;
     },
     hud: panel,
-    purse,
     session: newDemo(),
     newDemo,
 
@@ -337,7 +334,6 @@ export function game(options: GameOptions = {}): Game {
       }
 
       instance.session = session;
-      purse.reset();
 
       if (session.isDemo) {
         return;

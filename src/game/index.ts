@@ -5,10 +5,9 @@ import type { Font, Image, Renderer, Surface } from '../rendering/index.js';
 import type { HighScores, Lobby } from '../lobby/index.js';
 import type { Street } from '../streets/engine/index.js';
 import type { UnitFamily } from '../units/families.js';
-import type { RandomInteger } from '../utils.js';
+import type { RandomInteger, sharedValues } from '../utils.js';
 import type { Playfield } from '../playfield/index.js';
 import type { Cast } from '../playfield/cast.js';
-import type { PurseBonus } from '../units/enemies/granny.js';
 import type { Hud } from '../hud/index.js';
 import type { StagePlay } from './stage-play.js';
 
@@ -119,6 +118,8 @@ export type Stage = 'not-started' | 'held' | 'clearing' | 'finished' | 'cleared'
 
 /** One player's score, lives and progress across turns. */
 export interface Player {
+  /** Per-player progress kept by unit families, including between streets. */
+  readonly unitProgress: ReturnType<typeof sharedValues>;
   lives: number;
   score: number;
   /** Zero-based position in this game's street list. */
@@ -233,7 +234,6 @@ export interface Game {
   readonly screen: Surface;
   readonly hud: Hud;
   readonly stagePlay: StagePlay;
-  readonly purse: PurseBonus;
   readonly highScores: HighScores;
   readonly lobby: Lobby;
   /** The current playthrough and the street of its active player. */
@@ -244,7 +244,7 @@ export interface Game {
   newGame(players: 1 | 2, streetIndex?: number): Session;
   /** Prepare a demo with the same gesture sequence as the preceding demo. */
   newDemo(): Session;
-  /** Make a session current and reset the purse and status panel. */
+  /** Make a session current and refresh the status panel. */
   startSession(session: Session): void;
   /** Clear the street and reset the camera while keeping the status panel. */
   beginScreen(): void;

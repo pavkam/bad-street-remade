@@ -263,6 +263,13 @@ An ordinary or tall enemy that finds no room is dropped and the street goes on w
 
 ## What a unit can use
 
+Keep an individual unit’s state in the factory closure. If several units need to remember something together, declare an initializer once alongside their moves. For example, `function visits() { return { count: 0 } }` creates a new counter.
+
+- `base.game.shared(visits)` returns the same counter to every caller in this game, across streets and sessions.
+- `base.game.forPlayer(visits)` keeps a counter per player across streets. A new session starts fresh. The [granny](../src/units/enemies/granny.ts) keeps her throw chance for the game and her purse progress per player.
+
+The function itself identifies the counter. Passing a new inline function on every call would make independent counters.
+
 `fighter()` gives you a base object with the usual reactions to blows. Add your own hooks and moves with `Object.assign` and return the same object so shared moves can call the hooks you supply. The scalper and motorcyclist use `enemyUnit()` directly because they handle blows differently.
 
 - **Hooks:** `initialBehavior`, `answerToImpact`, `answerToSignal`, `answerToDeath`, `answerToTimeout`, `whenDead`, `whenTimedOut`, `canStrike`, `acceptsHit`, `whenStruck`.

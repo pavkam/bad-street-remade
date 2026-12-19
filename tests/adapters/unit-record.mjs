@@ -1,3 +1,6 @@
+import { gorillaState } from '../../dist/units/enemies/gorilla.js';
+import { grannyState } from '../../dist/units/enemies/granny.js';
+import { riderState } from '../../dist/units/enemies/motorcyclist.js';
 // A unit's record and everyone in the street as plain data in the game's own terms, for the pins: every
 // field the game holds, with what refers elsewhere named instead of copied (another unit by the name the
 // caller gives it, see `namesOf` in street-units.mjs; a spawn by its name, a pose by its sheet and name).
@@ -74,13 +77,20 @@ export function poolFields({ timeoutPrescaler, unitsMovedSincePicture, playerAnc
   return { timeoutPrescaler, unitsMovedSincePicture, playerAnchorAtSnapshot };
 }
 
+/** Project family-owned values into the order and names of the original recording. */
+export function recordedCounters(shared) {
+  return { ...shared(gorillaState), ...shared(grannyState), ...shared(riderState) };
+}
+
 /** Everyone in the street, in the order they came in, each as `unitRecord` gives it, and what they share. */
 export function poolRecord(units, shared = {}) {
   const name = namesOf(units);
 
   return {
     ...poolFields(units),
-    shared: JSON.parse(JSON.stringify(shared)),
+    shared: JSON.parse(
+      JSON.stringify(typeof shared === 'function' ? recordedCounters(shared) : shared),
+    ),
     units: units.present().map(({ state }) => unitRecord(state, name)),
   };
 }

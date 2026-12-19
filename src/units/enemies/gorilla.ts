@@ -70,8 +70,14 @@ const RETREAT_WALKS = 3;
 // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- heights, one per frame
 const JUMP_RISE = [19, 10, 6, 3, 2, 0] as const;
 
+/** Another gorilla starting a committed swing can keep the first one's blows going. */
+export function gorillaState(): { armsKeepSwinging: boolean } {
+  return { armsKeepSwinging: false };
+}
+
 /** Walks at the player and swings his arms, or jumps on the spot, throws a banana and leaps at him. */
 const gorillaUnit = fighter((base) => {
+  const shared = base.game.shared(gorillaState);
   const starts: Starts = {
     [SpawnBehavior.Default]: () => actor.approach(),
     [SpawnBehavior.Patrol]: () => actor.boundaryApproach(),
@@ -168,7 +174,7 @@ const gorillaUnit = fighter((base) => {
       actor.keepArmsSwinging();
       yield actor.presentFrame(step(poses.KnuckleStand, { stop: true }));
 
-      while (startSwing(actor, swing, { continues: () => actor.game.shared.armsKeepSwinging })) {
+      while (startSwing(actor, swing, { continues: () => shared.armsKeepSwinging })) {
         yield actor.presentFrame(step(poses.KnuckleStand));
         yield actor.presentFrame(step(poses.SwingLevel, { milliseconds: 167 }));
         yield actor.presentFrame(step(poses.ArmExtended, { milliseconds: 167 }));
@@ -249,11 +255,11 @@ const gorillaUnit = fighter((base) => {
     },
 
     keepArmsSwinging(): void {
-      actor.game.shared.armsKeepSwinging = true;
+      shared.armsKeepSwinging = true;
     },
 
     letArmsEnd(): void {
-      actor.game.shared.armsKeepSwinging = false;
+      shared.armsKeepSwinging = false;
     },
   });
 

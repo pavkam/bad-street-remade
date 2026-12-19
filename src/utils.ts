@@ -125,3 +125,28 @@ export function requiredElement<T extends Element>(selector: string, elementType
 
   return element;
 }
+
+/** Give each initializer one lazily created object for the lifetime of this owner. */
+export function sharedValues(): <T extends object>(initialize: () => T) => T {
+  const values = new Map<() => object, object>();
+
+  return function shared<T extends object>(initialize: () => T): T {
+    if (typeof initialize !== 'function') {
+      throw new TypeError('initialize must be a function');
+    }
+
+    const existing = values.get(initialize);
+
+    if (existing) {
+      // Only this initializer ever stores a value under its own key.
+      return existing as T;
+    }
+
+    const value = initialize();
+
+    validateObject(value, 'value');
+    values.set(initialize, value);
+
+    return value;
+  };
+}

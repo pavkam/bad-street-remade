@@ -5,14 +5,12 @@ import type { Hit, StrikeOrigin } from './hit.js';
 import type { UnitSignal } from './signal.js';
 import type { UnitKind } from './kinds.js';
 import type { Track } from '../audio/index.js';
-import type { Facing } from './facing.js';
 import type { RandomInteger } from '../utils.js';
 import type { PlayerOrders } from './player/index.js';
 import type { SpawnBehavior } from './action.js';
 import type { SizeRequest } from './unit-size.js';
 import type { UnitState } from './state.js';
 import type { Unit, UnitFactory } from './unit.js';
-import type { PurseBonus } from './enemies/granny.js';
 import type { Pose, PoseRef, PoseSheet } from './shared/pose-sheet.js';
 
 /** The behavior and pictures of one kind, shared by every live instance. */
@@ -25,22 +23,6 @@ export interface UnitDefinition {
   readonly poses: PoseSheet<string> | undefined;
   /** Resolve a reaction or check a specific pose belongs to this kind. */
   pose(ref: PoseRef): Pose;
-}
-
-/**
- * What units of one kind share, one value for all of them: a second unit starting one changes what the first still reads. Two grannies roll against
- * the one chance; one gorilla starting a swing lets another finish his blows. The values keep what the last unit left in them, so a
- * gorilla's flag or a granny's chance outlives the stage that set it.
- */
-export interface SharedValues {
-  /** While set, a committed swing continues even if its gorilla is hit. */
-  armsKeepSwinging: boolean;
-  /** Every granny: the chance in percent that she throws her purse each time she looks; none until one sets it. */
-  throwChancePercent: number;
-  /** The motorcyclist: the facing he had when he last saved his action, to notice when he turns. */
-  facingSnapshot: Facing;
-  /** The motorcyclist: where he rides in and the steps left before he does. */
-  recovery: { x: number; ticksRemaining: number };
 }
 
 /** The numbers of the game that units play by; the game states them (parameters.ts). */
@@ -118,16 +100,16 @@ export interface UnitUpdate {
 export interface UnitContext {
   /** Only the poses, hits and behavior of this kind. */
   readonly definition: UnitDefinition;
-  /** The values that units of one kind share (see SharedValues). */
-  readonly shared: SharedValues;
+  /** One value per game, shared by units that use the same initializer. */
+  shared<T extends object>(initialize: () => T): T;
+  /** Progress shared across this player's turns and streets, fresh for each new session. */
+  forPlayer<T extends object>(initialize: () => T): T;
   readonly rules: UnitRules;
   /** What plays the units' sounds (see `Unit.sound`). */
   readonly audio: {
     play(effect: Track, priority: number, reason: string): void;
     stop(effect: Track): void;
   };
-  /** The grannies' purse counters of the player whose turn it is. */
-  readonly purse: Pick<PurseBonus, 'grow' | 'spend' | 'chanceSteps' | 'noteGrowth'>;
   /** What units read of the game being played, and award for what they score. */
   readonly play: UnitPlay;
   /** Who tells the player what to do. */
