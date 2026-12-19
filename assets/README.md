@@ -4,16 +4,22 @@ Every picture of the game lives here; its sounds are modules in [`src/sounds/`](
 
 ## Where each kind of file is
 
-| What                     | Where                                                                  | Name and size                                                                                                             |
-| ------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| A sprite (one pose)      | `graphics/sprites/<family>/<pose>.png`                                 | The pose's name in kebab-case (`WalkWide` is `walk-wide.png`), cropped to its opaque pixels; one pixel is two world units |
-| The HUD background       | `graphics/hud/background.png`                                          | Opaque artwork stretched to the top 16% of the screen, currently 320 × 32                                                 |
-| A status-panel piece     | `graphics/hud/<name>.png`                                              | 8 × 8: `stamina-filled`, `stamina-depleted`, `stamina-end`, `life`, `lives-end`; imported by `src/hud/hud.ts`             |
-| The screen font          | [`fonts/press-start-2p-latin.woff2`](fonts/press-start-2p-latin.woff2) | Press Start 2P at 8 px, with a one-pixel italic slant                                                                     |
-| The title and the splash | `graphics/title.png`, `graphics/splash.png`                            | 320 × 200 and 640 × 200                                                                                                   |
-| A street's scenery       | `graphics/panoramas/<name>.png` (+ `<name>-<entry>.png`)               | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)                                   |
+| What                            | Where                                                                  | Name and size                                                                                                                  |
+| ------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| A sprite (one pose)             | `graphics/sprites/<family>/<pose>.png`                                 | The pose's name in kebab-case (`WalkWide` is `walk-wide.png`), cropped to its opaque pixels; one pixel is two world units      |
+| The HUD background              | `graphics/hud/background.png`                                          | Opaque artwork stretched to the top 16% of the screen, currently 320 × 32                                                      |
+| A status-panel piece            | `graphics/hud/<name>.png`                                              | 8 × 8: `stamina-filled`, `stamina-enemy`, `stamina-depleted`, `stamina-end`, `life`, `lives-end`; imported by `src/hud/hud.ts` |
+| The screen font                 | [`fonts/press-start-2p-latin.woff2`](fonts/press-start-2p-latin.woff2) | Press Start 2P at 8 px, with a one-pixel italic slant                                                                          |
+| Opening and lobby illustrations | `graphics/title.png`, `graphics/splash.png`, `graphics/scores.png`     | 320 × 200 each                                                                                                                 |
+| A street's scenery              | `graphics/panoramas/<name>.png` (+ `<name>-<entry>.png`)               | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)                                        |
 
 Every picture is an 8-bit indexed PNG with its own palette of up to 256 colors: a pixel is the color its file gives its number, and the file's transparent number (in a sprite) draws nothing. A pixel whose number the palette does not have stops the build with the file. A `.bmp` is refused. Panoramas are opaque.
+
+## Remade artwork
+
+The new illustrations were generated for this edition and scaled to the original 320 × 200 canvas with an indexed palette per picture. The launch page and lobby share the title illustration. Keep the lower left clear for Play, credits and menu choices. The skyline backs the splash and stage cards. The left half of the trophy picture holds the live standings and initials. The game places controls and text in screen percentages so they scale with the picture.
+
+The HUD has its own opaque panel. Hearts show lives, cyan segments show player stamina and red segments show enemy stamina. The clock flashes independently of the background.
 
 ## Screen text
 

@@ -1,10 +1,5 @@
-import {
-  type FlowStep,
-  type Game,
-  LEAVE_KEY,
-  type ScreenLine,
-  TEXT_HEIGHT,
-} from '../game/index.js';
+import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from '../game/index.js';
+import { SCREEN_COLORS } from '../rendering/color.js';
 import { nowMilliseconds, simulationSteps } from '../timing.js';
 import { ok, requiredAt, validateInteger, validateObject } from '../utils.js';
 import type { HighScores } from './index.js';
@@ -15,8 +10,12 @@ const NAME_ENTRY_TIMEOUT_MS = 30_000;
 const RANKED_SCORE_MS = 4944;
 const UNRANKED_SCORE_MS = 3889;
 const NAME_LENGTH = 3;
-const FIRST_ROW = 40;
-const NAME_COLUMN = 40;
+const FIRST_ROW = 24;
+const ROW_HEIGHT = 6.5;
+const NAME_COLUMN = 20;
+const SCORE_COLUMN = 50;
+const { text: gold, highlight: white, cyan, coral, ink } = SCREEN_COLORS;
+const PODIUM = [gold, white, coral];
 const STARTING_SCORES = {
   AMB: 9820,
   NSB: 9780,
@@ -32,8 +31,10 @@ const STARTING_SCORES = {
 
 /** The title and column headings above the ten ranked rows. */
 const HEADINGS: readonly ScreenLine[] = [
-  { x: 50, top: 28, text: 'THE TOP TEN', align: 'centre' },
-  { x: NAME_COLUMN, top: FIRST_ROW - TEXT_HEIGHT, text: 'NAME   SCORE' },
+  { x: 27.5, top: 5, text: 'HIGH SCORES', align: 'centre', width: 45, height: 7, color: gold },
+  { x: 5, top: 16, text: 'RANK', color: cyan },
+  { x: NAME_COLUMN, top: 16, text: 'NAME', color: cyan },
+  { x: SCORE_COLUMN, top: 16, text: 'SCORE', align: 'right', color: cyan },
 ];
 
 /** Rank scores, take initials for a new entry and show the table. */
@@ -47,20 +48,48 @@ export function highScores(game: Game): HighScores {
   // Blink phase carries over between cells and entries, even when an edit blanks the cursor.
   let underscore = false;
 
-  function drawTable(typing?: { rank: number; text: string }): void {
+  function drawTable(newRank: number, cursorText?: string, browsing = false): void {
     const lines = [...HEADINGS];
 
     for (const [rank, row] of rows.entries()) {
-      const top = FIRST_ROW + rank * TEXT_HEIGHT;
+      const top = FIRST_ROW + rank * ROW_HEIGHT;
+      const color = rank === newRank ? ink : (PODIUM[rank] ?? white);
 
       lines.push(
-        { x: 32.5, top, text: String(rank + 1), align: 'right' },
-        { x: NAME_COLUMN, top, text: rank === typing?.rank ? typing.text : row.name },
-        { x: 70, top, text: String(row.score), align: 'right' },
+        { x: 12.5, top, text: String(rank + 1).padStart(2, '0'), align: 'right', color },
+        {
+          x: NAME_COLUMN,
+          top,
+          text: rank === newRank ? (cursorText ?? row.name) : row.name,
+          color,
+        },
+        { x: SCORE_COLUMN, top, text: String(row.score), align: 'right', color },
       );
     }
 
-    game.showCard(lines);
+    if (browsing || newRank >= 0) {
+      lines.push({
+        x: 27.5,
+        top: 92,
+        align: 'centre',
+        color: gold,
+        text: browsing ? '1  BACK' : entry ? 'ENTER TO SAVE' : 'NEW HIGH SCORE',
+      });
+    }
+
+    game.showCard(lines, (screen) => {
+      screen.draw(0, 0, game.assets.scores, { width: 100, height: 100 });
+      screen.fill(cyan, { left: 5, top: 21, width: 45, height: 0.5 });
+
+      if (newRank >= 0) {
+        screen.fill(cyan, {
+          left: 4,
+          top: FIRST_ROW + newRank * ROW_HEIGHT - 1,
+          width: 47,
+          height: 6,
+        });
+      }
+    });
   }
 
   async function takeName(rank: number): Promise<boolean> {
@@ -89,7 +118,7 @@ export function highScores(game: Game): HighScores {
       if (initials.length < NAME_LENGTH) {
         const cursor = underscore ? '_' : '';
 
-        drawTable({ rank, text: (initials + cursor).padEnd(NAME_LENGTH) });
+        drawTable(rank, (initials + cursor).padEnd(NAME_LENGTH));
       }
     }
 
@@ -148,7 +177,7 @@ export function highScores(game: Game): HighScores {
 
           // A valid edit blanks the cursor.
           rows[rank] = Object.freeze({ score, name: initials.padEnd(NAME_LENGTH) });
-          drawTable();
+          drawTable(rank);
         }
 
         await waitForRelease();
@@ -159,7 +188,10 @@ export function highScores(game: Game): HighScores {
 
     if (!game.isStopped() && initials.length < NAME_LENGTH) {
       rows[rank] = Object.freeze({ score, name: (initials || '?').padEnd(NAME_LENGTH) });
-      drawTable();
+    }
+
+    if (!game.isStopped() && !endedByFire) {
+      drawTable(rank);
     }
 
     return endedByFire;
@@ -174,6 +206,14 @@ export function highScores(game: Game): HighScores {
     },
     get entry() {
       return entry;
+    },
+    async browse() {
+      game.beginScreen();
+      drawTable(-1, undefined, true);
+
+      while (!game.isStopped() && game.pollKey() !== LEAVE_KEY) {
+        await game.waitFrame();
+      }
     },
     async show(score): Promise<FlowStep> {
       if (score !== undefined) {
@@ -192,7 +232,7 @@ export function highScores(game: Game): HighScores {
         rows.pop();
       }
 
-      drawTable();
+      drawTable(rank);
 
       if (rank >= 0) {
         while (game.readFire()) {

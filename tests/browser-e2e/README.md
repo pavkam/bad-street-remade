@@ -14,11 +14,11 @@ On a Linux host that also needs Chromium's system libraries, use `npx playwright
 
 A test plays the page: Playwright seeds `Math.random` before the page loads, pauses the browser clock before Play, sends keyboard events and advances the timers. `PlayedPage` ([page.mjs](page.mjs)) notes after how many shown pictures each key came, and the SHA-256 of the canvas's pixels at the moments the test looks. [node-game.mjs](node-game.mjs) then plays the shipped game in Node with the same random numbers and the same keys at the same pictures, and every picture seen on the page must be the one shown there. Nothing is recorded, so new artwork changes both sides.
 
-[game.spec.mjs](game.spec.mjs) goes through the splash, the title and the menu, plays stage 1 up to a scored strike, quits and restarts; and selects stages 2 and 3 in the menu, walks and attacks. The same moments without the arrow key and without Enter must look different. [panorama.spec.mjs](panorama.spec.mjs) reads the composited screenshot instead of the canvas while the street scrolls.
+[game.spec.mjs](game.spec.mjs) checks the splash, title, menu and return from high scores, then plays stage 1 up to a scored strike, quits and restarts; and selects stages 2 and 3 in the menu, walks and attacks. The same moments without the arrow key and without Enter must look different. [panorama.spec.mjs](panorama.spec.mjs) reads the composited screenshot instead of the canvas while the street scrolls.
 
 What the game itself does is checked in Node ([replays](../replays)). No test here reads [baseline.json](baseline.json): it holds what the first browser build showed.
 
-[hud.spec.mjs](hud.spec.mjs) compares the menu, two-player stage card, scrolling entry and first street. It checks the player panels, clock and enemy bar on Chromium screenshots and compares each complete frame with Node. It also samples the HUD again after resizing the canvas from 960 × 720 to 640 × 480. The PNGs go into the test’s folder under test-results/browser/ for inspection. [The HUD pixel tests](../hud-visual.test.mjs) use stand-in artwork to check every stamina level, blinking digits and the boundary with the street.
+[hud.spec.mjs](hud.spec.mjs) compares the menu, both player modes on the stage card, scrolling entry and first street. It checks the player panels, clock and enemy bar on Chromium screenshots and compares each complete frame with Node. It also samples the HUD again after resizing the canvas from 960 × 720 to 640 × 480. The PNGs go into the test’s folder under test-results/browser/ for inspection. [The HUD pixel tests](../hud-visual.test.mjs) use stand-in artwork to check every stamina level, blinking digits and the boundary with the street.
 
 ## Web Audio
 

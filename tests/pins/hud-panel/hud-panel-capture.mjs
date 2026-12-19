@@ -11,7 +11,7 @@ import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
 import { bringIn, emptyStreet, namesOf, standIn } from '../../adapters/street-units.mjs';
 
 /** The lines of the picture the panel covers. */
-const PANEL_LINES = 24;
+const PANEL_LINES = 32;
 
 /** The most segments a stamina gauge shows; a stamina above it shows the last one it held. */
 const MOST = 10;
@@ -30,27 +30,29 @@ function shownBy(hud, hiddenSeconds, clearedSide) {
       (row) => row.top === top && (row.picture?.name ?? standInNames.get(row.picture)) === name,
     );
   const gauge = (top) =>
-    pieces('stamina-end', top).length ? pieces('stamina-filled', top).length : null;
-  const clock = textAt(47.5, 0);
+    pieces('stamina-end', top).length
+      ? pieces(top === 6 ? 'stamina-filled' : 'stamina-enemy', top).length
+      : null;
+  const clock = textAt(47.5, 1);
   const digits = clock ?? String(hiddenSeconds).padStart(3);
-  const leader = textAt(80, 0);
-  const firstStage = textAt(20, 4);
-  const secondStage = textAt(92.5, 4);
+  const leader = textAt(75, 1);
+  const firstStage = textAt(20, 1);
+  const secondStage = textAt(92.5, 1);
   const stage = firstStage ?? secondStage;
 
   function player(side, left) {
-    const score = textAt(left + 2.5, 4);
-    const lives = pieces('life', 8).filter((icon) => icon.left >= left && icon.left < left + 27.5);
+    const score = textAt(left + 2.5, 6);
+    const lives = pieces('life', 11).filter((icon) => icon.left >= left && icon.left < left + 27.5);
 
     return {
-      turnLabel: textAt(left + 7.5, 0) === (side === 'first' ? '1UP  S»' : '2UP  S»'),
+      turnLabel: textAt(left + 2.5, 1) === (side === 'first' ? '1UP  ST' : '2UP  ST'),
       score: score === undefined ? undefined : Number(score),
       lives: lives.length || (side === clearedSide ? 0 : undefined),
     };
   }
 
   return {
-    labelsBuilt: textAt(45, 0) === 'TIME',
+    labelsBuilt: textAt(45, 1) === 'TIME',
     clock: digits,
     clockSeconds: digits.trim() === '' ? undefined : Number(digits),
     clockDark: clock === undefined,
@@ -58,11 +60,11 @@ function shownBy(hud, hiddenSeconds, clearedSide) {
       stage === undefined
         ? null
         : { player: firstStage === undefined ? 'second' : 'first', number: Number(stage) },
-    playerGauge: gauge(4),
-    opponentGauge: gauge(8),
+    playerGauge: gauge(6),
+    opponentGauge: gauge(11),
     first: player('first', 0),
     second: player('second', 72.5),
-    leaderName: leader && leader !== '2UP  S»' ? leader.trimEnd() : null,
+    leaderName: leader?.startsWith('HI  ') ? leader.slice(4).trimEnd() : null,
   };
 }
 

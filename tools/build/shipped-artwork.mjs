@@ -1,11 +1,11 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
 import { pictureOf } from './picture-pack.mjs';
 
-const TITLE_FILE = 'assets/graphics/title.png';
-const SPLASH_FILE = 'assets/graphics/splash.png';
+// Source illustrations keep the original logical canvas even on a larger display.
+const CARD_WIDTH = 320;
+const CARD_HEIGHT = 200;
 const SPRITE_FOLDER = 'assets/graphics/sprites';
 
 /**
@@ -19,22 +19,8 @@ async function bitmapNames(directory) {
     .sort();
 }
 
-/** The title picture: its size is the picture's. */
-function titlePicture(picture, file, size) {
-  if (picture.width !== size.width || picture.height !== size.height) {
-    throw new PictureError(
-      file,
-      `The title picture must be ${String(size.width)} x ${String(size.height)}`,
-    );
-  }
-
-  return picture;
-}
-
 /** Validate the shipped files and build the pictures in the form GameArtwork expects. */
 export async function shippedArtwork(root, spriteFiles) {
-  const { GameResolution } = await import(pathToFileURL(join(root, 'dist/geometry.js')).href);
-  const monochromeWidth = GameResolution.width * 2;
   const read = async (file) => new Uint8Array(await readFile(join(root, file)));
   const named = [...new Set(spriteFiles)].sort();
   const actual = await bitmapNames(join(root, SPRITE_FOLDER));
@@ -58,24 +44,25 @@ export async function shippedArtwork(root, spriteFiles) {
     sprites.set(name, pictureOf(decodeIndexedPng(await read(file), file)));
   }
 
-  const splash = decodeIndexedPng(await read(SPLASH_FILE), SPLASH_FILE);
+  async function card(name) {
+    const file = `assets/graphics/${name}.png`;
+    const picture = decodeIndexedPng(await read(file), file);
 
-  if (splash.width !== monochromeWidth || splash.height !== GameResolution.height) {
-    throw new PictureError(
-      SPLASH_FILE,
-      `The publisher splash must be ${String(monochromeWidth)} x ${String(GameResolution.height)}`,
-    );
+    if (picture.width !== CARD_WIDTH || picture.height !== CARD_HEIGHT) {
+      throw new PictureError(file, `The ${name} picture must be ${CARD_WIDTH} x ${CARD_HEIGHT}`);
+    }
+
+    if (picture.transparent !== undefined) {
+      throw new PictureError(file, 'A full-screen picture must be opaque');
+    }
+
+    return pictureOf(picture);
   }
 
-  if (splash.pixels.some((color) => color > 1)) {
-    throw new PictureError(SPLASH_FILE, 'Splash artwork must be monochrome');
-  }
-
-  const titleFile = titlePicture(
-    decodeIndexedPng(await read(TITLE_FILE), TITLE_FILE),
-    TITLE_FILE,
-    GameResolution,
-  );
-
-  return { sprites, splash: pictureOf(splash), title: pictureOf(titleFile) };
+  return {
+    sprites,
+    splash: await card('splash'),
+    title: await card('title'),
+    scores: await card('scores'),
+  };
 }

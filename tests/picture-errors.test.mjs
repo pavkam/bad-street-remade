@@ -55,9 +55,9 @@ const refuses = (file, damage, reason) =>
     file,
   );
 
-/** The same picture with another width, or another first pixel, as a PNG again. */
+/** The same picture with another width, first pixel or transparent index, as a PNG again. */
 const redrawn =
-  (file, { width, pixel }) =>
+  (file, { width, pixel, transparent }) =>
   (bytes) => {
     const picture = decodeIndexedPng(bytes, file);
     const size = { width: width ?? picture.width, height: picture.height };
@@ -66,7 +66,7 @@ const redrawn =
     pixels.set(picture.pixels.subarray(0, Math.min(pixels.length, picture.pixels.length)));
     pixels[0] = pixel ?? pixels[0];
 
-    return encodeIndexedPng({ ...size, pixels, palette: picture.palette });
+    return encodeIndexedPng({ ...size, pixels, palette: picture.palette, transparent });
   };
 
 const field = (bytes, offset, value, size = 4) => {
@@ -188,10 +188,13 @@ test('a title picture of the wrong size is refused with its name', () =>
   refuses('title.png', redrawn('title.png', { width: 312 }), /title picture must be/));
 
 test('a splash of the wrong size is refused with its name', () =>
-  refuses('splash.png', redrawn('splash.png', { width: 632 }), /splash must be/));
+  refuses('splash.png', redrawn('splash.png', { width: 312 }), /splash picture must be/));
 
-test('a splash that is not monochrome is refused with its name', () =>
-  refuses('splash.png', redrawn('splash.png', { pixel: 2 }), /Splash artwork must be monochrome/));
+test('a full-screen picture cannot leak pixels from the previous screen', () =>
+  refuses('title.png', redrawn('title.png', { transparent: 0 }), /must be opaque/));
+
+test('a score backdrop of the wrong size is refused with its name', () =>
+  refuses('scores.png', redrawn('scores.png', { width: 312 }), /scores picture must be/));
 
 test('a family picture that does not decode is refused with its name', async () => {
   const folder = mkdtempSync(join(tmpdir(), 'badstr-family-'));

@@ -48,7 +48,7 @@ export function hudPictures() {
   });
 
   panel.showPlayer('first', { lives: 1 });
-  panel.showStamina(5);
+  panel.showStamina(5, { state: { health: 5 } });
 
   return new Map(
     drawnBy(panel)

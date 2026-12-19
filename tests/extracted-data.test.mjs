@@ -51,6 +51,7 @@ test('the artwork folder holds the pictures the build reads and nothing else', (
   assert.deepEqual(readdirSync('assets/graphics').sort(), [
     'hud',
     'panoramas',
+    'scores.png',
     'splash.png',
     'sprites',
     'title.png',

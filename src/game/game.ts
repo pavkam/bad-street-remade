@@ -10,14 +10,13 @@ import {
   type ScreenLine,
   type Session,
   SOUND_KEY,
-  TEXT_HEIGHT,
   type TimingProvider,
 } from './index.js';
 import { checkedRandom, validateGame, validateSession } from './validation.js';
 import { keyboard } from './keyboard.js';
 import { ok, randomInteger, requiredAt, validateArray, validateInteger } from '../utils.js';
 import { surface } from '../rendering/surface.js';
-import { GameResolution } from '../geometry.js';
+import { GameResolution, TextCell } from '../geometry.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateImage } from '../rendering/validation.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
@@ -86,7 +85,7 @@ export function game(options: GameOptions = {}): Game {
   let nextFrameTick = 1;
   let presentationPhase = 0;
   let stopRequested = false;
-  let pendingCard: readonly ScreenLine[] | undefined;
+  let pendingCard: (() => Surface) | undefined;
 
   // Carry fractional display intervals across updates without accumulating rounding error.
   function streetPictureDue(): boolean {
@@ -164,15 +163,19 @@ export function game(options: GameOptions = {}): Game {
     nextFrameTick++;
   }
 
-  function drawCard(lines: readonly ScreenLine[]): Surface {
-    screen.fill(SCREEN_COLORS.ground);
-    panel.draw(screen);
+  function drawCard(lines: readonly ScreenLine[], paint?: (target: Surface) => void): Surface {
+    if (paint) {
+      paint(screen);
+    } else {
+      screen.fill(SCREEN_COLORS.ground);
+      panel.draw(screen);
+    }
 
     for (const { x, top, text, ...style } of lines) {
       screen.draw(x, top, font, text, {
+        width: text.length * TextCell.width,
+        height: TextCell.height,
         ...style,
-        height: TEXT_HEIGHT,
-        background: SCREEN_COLORS.ground,
       });
     }
 
@@ -452,9 +455,14 @@ export function game(options: GameOptions = {}): Game {
       return target;
     },
 
-    showCard(lines): void {
+    showCard(lines, paint): void {
       validateArray(lines, 'lines');
-      pendingCard = lines;
+
+      if (paint !== undefined && typeof paint !== 'function') {
+        throw new TypeError('paint must be a function');
+      }
+
+      pendingCard = () => drawCard(lines, paint);
     },
 
     async waitFrame(): Promise<void> {
@@ -466,14 +474,18 @@ export function game(options: GameOptions = {}): Game {
         return finishFrame();
       }
 
-      const card = drawCard(pendingCard);
+      const card = pendingCard();
 
       pendingCard = undefined;
 
       return finishFrame(card);
     },
 
-    async showImage(image: Image, milliseconds: number): Promise<void> {
+    async showImage(
+      image: Image,
+      milliseconds: number,
+      lines?: readonly ScreenLine[],
+    ): Promise<void> {
       const steps = simulationSteps(milliseconds);
 
       if (instance.isStopped()) {
@@ -482,7 +494,12 @@ export function game(options: GameOptions = {}): Game {
 
       validateImage(image);
 
-      render(image);
+      if (lines) {
+        validateArray(lines, 'lines');
+        render(drawCard(lines, (target) => target.draw(0, 0, image, { width: 100, height: 100 })));
+      } else {
+        render(image);
+      }
 
       // A queued key can shorten the hold, but the picture gets at least its first tick.
       const deadline = readTick() + steps;
@@ -523,13 +540,14 @@ export function game(options: GameOptions = {}): Game {
         return;
       }
 
-      const { splash, title } = instance.assets;
+      const { splash, title, scores } = instance.assets;
 
       ok(clock, 'Running a game requires a clock');
       ok(renderer, 'Running a game requires a renderer');
 
       ok(splash, 'The opening needs a splash picture');
       ok(title, 'The opening needs a title picture');
+      ok(scores, 'The high scores need a backdrop');
       await instance.lobby.open();
 
       while (!instance.isStopped()) {
