@@ -10,12 +10,20 @@ import { fourFrameExit } from './walks.js';
 import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { step } from '../shared/frames.js';
-import { poseSheet } from '../shared/pose-sheet.js';
 import type { UnitSequence } from '../unit-script.js';
 
-const sheet = poseSheet(
-  'basket-baller',
-  {
+/** How often, in percent, he throws at once; otherwise he dribbles two more strides before the throw. */
+const THROW_AT_ONCE_PERCENT = 90;
+
+/** Milliseconds he stands with the arm out after the throw. */
+const THROW_MS = 389;
+
+/** The basket baller comes in from the right edge, dribbling. */
+export const basketBaller = enemy({
+  name: UnitKind.BasketBaller,
+  // A linked strike does not hold him.
+  attributes: { size: UnitSize.Tall, health: 6, unanswered: [Impact.Linked] },
+  poses: {
     DribbleAtHip: { hurt: { near: 12, far: 22, floor: 20, ceiling: 124 }, bearing: 2 },
     DribbleRaised: { hurt: { near: 8, far: 20, floor: 20, ceiling: 124 } },
     DribbleMid: { hurt: { near: 8, far: 24, floor: 20, ceiling: 124 } },
@@ -31,7 +39,7 @@ const sheet = poseSheet(
     Head: { hurt: { near: 8, far: 20, floor: 20, ceiling: 60 }, bearing: 4 },
     RaisedKnee: { hurt: { near: 6, far: 22, floor: 20, ceiling: 110 } },
   },
-  {
+  reactions: {
     stance: 'DribbleAtHip',
     walkSecond: 'DribbleRaised',
     walkThird: 'DribbleMid',
@@ -42,111 +50,95 @@ const sheet = poseSheet(
     head: 'Head',
     flinch: 'RaisedKnee',
   },
-  { common: { anchor: 40 } },
-);
-
-const { poses } = sheet;
-
-/** How often, in percent, he throws at once; otherwise he dribbles two more strides before the throw. */
-const THROW_AT_ONCE_PERCENT = 90;
-/** Milliseconds he stands with the arm out after the throw. */
-const THROW_MS = 389;
-
-/** Dribbles up to the player, throws the ball and turns away. */
-const basketBallerUnit = fighter((base) => {
-  const starts: Starts = {
-    [SpawnBehavior.Default]: () => actor.patrol(),
-  };
-  const actor = Object.assign(base, {
-    starts,
-
-    answerToSignal: responses(base.answerToSignal, {
-      [UnitSignal.ThrowRelease]: (): ActionSelection =>
-        actor.select(() => actor.retreat(), 'signal:ThrowRelease'),
-    }),
-
-    *whenTimedOut(): UnitSequence {
-      yield* fourFrameExit(actor);
-    },
-
-    *patrol(): UnitSequence {
-      for (;;) {
-        if (actor.isBeyondEntryLimit()) {
-          do {
-            actor.face('partner');
-            yield* actor.walk();
-          } while (actor.isBeyondEntryLimit());
-
-          if (!actor.chance(THROW_AT_ONCE_PERCENT)) {
-            actor.face('partner');
-            yield* actor.walk();
-            yield* actor.walk();
-          }
-        }
-
-        if (actor.isBeyondEntryLimit()) {
-          continue;
-        }
-
-        actor.face('partner');
-        yield actor.presentFrame(step(poses.DribbleAtHip, { milliseconds: 111, stop: true }));
-        yield actor.presentFrame(step(poses.BallRaised, { milliseconds: 167 }));
-
-        if (actor.launchBall()) {
-          const throwFrames = actor.countedPasses(simulationSteps(THROW_MS));
-
-          do {
-            yield actor.presentFrame(step(poses.RaisedKnee));
-          } while (throwFrames.another());
-        }
-
-        actor.face('reverse');
-        yield* actor.walk();
-        yield actor.refresh();
-
-        return;
-      }
-    },
-
-    launchBall(): boolean {
-      return actor.launch({
-        kind: UnitKind.Basketball,
-        behavior: SpawnBehavior.Default,
-        xOffset: 48,
-        yOffset: 41,
-        inheritFacing: true,
-      });
-    },
-
-    *walk(): UnitSequence {
-      yield actor.presentFrame(
-        step(poses.DribbleAtHip, { milliseconds: 111, ground: true, unitsPerSecond: 54 }),
-      );
-      yield actor.presentFrame(step(poses.DribbleRaised, { milliseconds: 111 }));
-      yield actor.presentFrame(step(poses.DribbleMid, { milliseconds: 111 }));
-      yield actor.presentFrame(step(poses.DribbleLow, { milliseconds: 111 }));
-    },
-
-    *retreat(): UnitSequence {
-      actor.setInterruption(Interruption.ByHitsOnly);
-      actor.face('partner');
-      actor.face('reverse');
-      yield* actor.walk();
-      yield* actor.walk();
-      yield actor.refresh();
-    },
-  });
-
-  return actor;
-});
-
-/** The basket baller comes in from the right edge, dribbling. */
-export const basketBaller = enemy({
-  name: UnitKind.BasketBaller,
-  // A linked strike does not hold him.
-  attributes: { size: UnitSize.Tall, health: 6, unanswered: [Impact.Linked] },
-  poses: sheet,
+  pictureOptions: { common: { anchor: 40 } },
   enters: { right: {} },
   companions: [basketball],
-  unit: () => basketBallerUnit,
+  /** Dribbles up to the player, throws the ball and turns away. */
+  unit: ({ poses }) =>
+    fighter((base) => {
+      const starts: Starts = {
+        [SpawnBehavior.Default]: () => actor.patrol(),
+      };
+      const actor = Object.assign(base, {
+        starts,
+
+        answerToSignal: responses(base.answerToSignal, {
+          [UnitSignal.ThrowRelease]: (): ActionSelection =>
+            actor.select(() => actor.retreat(), 'signal:ThrowRelease'),
+        }),
+
+        *whenTimedOut(): UnitSequence {
+          yield* fourFrameExit(actor);
+        },
+
+        *patrol(): UnitSequence {
+          for (;;) {
+            if (actor.isBeyondEntryLimit()) {
+              do {
+                actor.face('partner');
+                yield* actor.walk();
+              } while (actor.isBeyondEntryLimit());
+
+              if (!actor.chance(THROW_AT_ONCE_PERCENT)) {
+                actor.face('partner');
+                yield* actor.walk();
+                yield* actor.walk();
+              }
+            }
+
+            if (actor.isBeyondEntryLimit()) {
+              continue;
+            }
+
+            actor.face('partner');
+            yield actor.presentFrame(step(poses.DribbleAtHip, { milliseconds: 111, stop: true }));
+            yield actor.presentFrame(step(poses.BallRaised, { milliseconds: 167 }));
+
+            if (actor.launchBall()) {
+              const throwFrames = actor.countedPasses(simulationSteps(THROW_MS));
+
+              do {
+                yield actor.presentFrame(step(poses.RaisedKnee));
+              } while (throwFrames.another());
+            }
+
+            actor.face('reverse');
+            yield* actor.walk();
+            yield actor.refresh();
+
+            return;
+          }
+        },
+
+        launchBall(): boolean {
+          return actor.launch({
+            kind: UnitKind.Basketball,
+            behavior: SpawnBehavior.Default,
+            xOffset: 48,
+            yOffset: 41,
+            inheritFacing: true,
+          });
+        },
+
+        *walk(): UnitSequence {
+          yield actor.presentFrame(
+            step(poses.DribbleAtHip, { milliseconds: 111, ground: true, unitsPerSecond: 54 }),
+          );
+          yield actor.presentFrame(step(poses.DribbleRaised, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.DribbleMid, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.DribbleLow, { milliseconds: 111 }));
+        },
+
+        *retreat(): UnitSequence {
+          actor.setInterruption(Interruption.ByHitsOnly);
+          actor.face('partner');
+          actor.face('reverse');
+          yield* actor.walk();
+          yield* actor.walk();
+          yield actor.refresh();
+        },
+      });
+
+      return actor;
+    }),
 });

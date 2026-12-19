@@ -10,12 +10,66 @@ import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { requiredAt } from '../../utils.js';
 import { step, type UnitFrame } from '../shared/frames.js';
-import { poseSheet } from '../shared/pose-sheet.js';
 import type { UnitSequence } from '../unit-script.js';
 
-const sheet = poseSheet(
-  'granny',
-  {
+/** Laps she patrols, in all. */
+const PATROL_LAPS = 6;
+
+/** In percent: of two rolls in a row the first must land and the second must not, and she shows off her purse. */
+const SHOW_OFF_PERCENT = 1;
+
+const FAST_SHAKES = 3;
+
+const HOVERS = 12;
+
+const TURNS = 3;
+
+/** The last patrol sets the chance for every granny in the game. */
+export function grannyState(): { throwChancePercent: number } {
+  return { throwChancePercent: 0 };
+}
+
+/**
+ * The chance, in percent, that a granny leaves the patrol, turns and throws her purse each time
+ * she looks, by the player's bonus counter divided by four (the counter grows as the player hits
+ * grannies). The chance is not monotonic: step 0 is never, step 6 is nearly always, and steps 19 to
+ * 21 are always. Chances come in half percents because the draw has 200 values (see
+ * `Unit.chance`). A step whose chance can never be reached is 0.
+ */
+/* eslint-disable @typescript-eslint/no-magic-numbers -- one chance per step */
+const PURSE_THROW_CHANCE_PERCENT = [
+  0, 25, 40, 50, 70, 95, 99.5, 44.5, 0, 54, 0, 54, 51, 1, 62, 53.5, 46.5, 41.5, 28.5, 100, 100, 100,
+  0, 54, 46.5,
+] as const;
+
+/* eslint-enable @typescript-eslint/no-magic-numbers */
+
+/** Percentage chance of throwing at this level of the player’s bonus. */
+export function purseThrowChancePercent(bonusStep: number): number {
+  return requiredAt(PURSE_THROW_CHANCE_PERCENT, bonusStep);
+}
+
+/** The bonus counter grows to this many counts and no further. */
+const MAXIMUM_PROGRESS = 27;
+
+/** Every interaction with a granny adds this many counts. */
+const INTERACTION_COUNTS = 3;
+
+/** Throwing a purse spends this many counts. */
+const PURSE_COST = 2;
+
+/** The chance of throwing a purse grows one step for this many counts (a shift by two). */
+const CHANCE_STEP_SHIFT = 2;
+
+/** Each player builds up a separate bonus across all encounters with grannies. */
+export function purseProgress(): { progress: number; lastSeen: number } {
+  return { progress: 0, lastSeen: 0 };
+}
+
+/** The granny: she walks at the player and swings her purse, which she also throws. */
+export const granny = enemy({
+  name: UnitKind.Granny,
+  poses: {
     WalkWide: { hurt: { near: 16, far: 36, floor: 10, ceiling: 64 }, bearing: 8 },
     WalkUpright: { hurt: { near: 18, far: 36, floor: 10, ceiling: 64 }, bearing: 12 },
     StepForward: {
@@ -42,7 +96,7 @@ const sheet = poseSheet(
       picture: null,
     },
   },
-  {
+  reactions: {
     stance: 'WalkWide',
     walkSecond: 'WalkUpright',
     walkThird: 'StepForward',
@@ -53,271 +107,217 @@ const sheet = poseSheet(
     head: 'Head',
     flinch: 'PurseDrawn',
   },
-  { common: { anchor: 48 } },
-);
-
-const { poses } = sheet;
-
-/** Laps she patrols, in all. */
-const PATROL_LAPS = 6;
-/** In percent: of two rolls in a row the first must land and the second must not, and she shows off her purse. */
-const SHOW_OFF_PERCENT = 1;
-const FAST_SHAKES = 3;
-const HOVERS = 12;
-const TURNS = 3;
-
-/** She shakes the purse, holding each of its two poses for the given milliseconds. */
-function shake({ milliseconds }: { readonly milliseconds: number }): readonly UnitFrame[] {
-  return [step(poses.PurseDrawn, { milliseconds }), step(poses.PurseRaised, { milliseconds })];
-}
-
-/** The purse lifts her off the ground, faster and faster sideways. */
-const LIFT = [
-  step(poses.PurseDrawn, { shift: 5 }),
-  step(poses.PurseRaised, { shift: 5 }),
-  step(poses.PurseDrawn, { shift: 5 }),
-  step(poses.PurseRaised, { shift: 5 }),
-  step(poses.PurseDrawn, { shift: 5, unitsPerSecond: 27 }),
-  step(poses.PurseRaised, { shift: 5, unitsPerSecond: 54 }),
-  step(poses.PurseDrawn, { shift: 5, unitsPerSecond: 108 }),
-] as const;
-
-/** She comes down again, slower and slower sideways. */
-const DESCENT = [
-  step(poses.PurseRaised, { shift: -5, unitsPerSecond: 54 }),
-  step(poses.PurseDrawn, { shift: -5, unitsPerSecond: 27 }),
-  step(poses.PurseRaised, { shift: -5, stop: true }),
-  step(poses.PurseDrawn, { shift: -5 }),
-  step(poses.PurseRaised, { shift: -5 }),
-  step(poses.PurseDrawn, { shift: -5 }),
-  step(poses.PurseRaised, { shift: -5 }),
-] as const;
-
-/** The last patrol sets the chance for every granny in the game. */
-export function grannyState(): { throwChancePercent: number } {
-  return { throwChancePercent: 0 };
-}
-
-/** Patrols with her purse. The more the player has hit grannies, the likelier she turns and throws it. */
-const grannyUnit = fighter((base) => {
-  const shared = base.game.shared(grannyState);
-  const purse = base.game.forPlayer(purseProgress);
-  const starts: Starts = {
-    [SpawnBehavior.Default]: () => actor.patrol(),
-  };
-  const actor = Object.assign(base, {
-    /** Every blow she takes brings her purse nearer. */
-    whenStruck(): void {
-      purse.progress = Math.min(purse.progress + INTERACTION_COUNTS, MAXIMUM_PROGRESS);
-    },
-    starts,
-
-    *whenTimedOut(): UnitSequence {
-      yield* fourFrameExit(actor);
-    },
-
-    *patrol(): UnitSequence {
-      actor.face('partner');
-      yield* actor.walk();
-      yield* actor.walk();
-      actor.face('partner-bearing');
-      actor.setPurseChanceForAllGrannies();
-
-      do {
-        yield* actor.rewardCheck();
-
-        if (actor.chance(shared.throwChancePercent)) {
-          if (!actor.isBeyondEntryLimit()) {
-            yield* actor.turn();
-            yield* actor.projectileAttack();
-          }
-
-          yield actor.refresh();
-
-          return;
-        }
-
-        yield* actor.walk();
-      } while (actor.carriedCountLeft(PATROL_LAPS));
-
-      yield actor.refresh();
-    },
-
-    *walk(): UnitSequence {
-      yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 111, unitsPerSecond: 54 }));
-      yield actor.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
-    },
-
-    /** A bubble says that the player has earned more of her purse; otherwise she may show it off. */
-    *rewardCheck(): UnitSequence {
-      if (actor.recordBonusProgress()) {
-        actor.say(SpawnBehavior.Default);
-
-        return;
-      }
-
-      if (!actor.chance(SHOW_OFF_PERCENT) || actor.chance(SHOW_OFF_PERCENT)) {
-        return;
-      }
-
-      yield* actor.showOff();
-    },
-
-    say(bubble: SpawnBehavior): void {
-      actor.launch({
-        kind: UnitKind.SpeechBubble,
-        behavior: bubble,
-        xOffset: 0,
-        yOffset: -1,
-        inheritFacing: false,
-      });
-    },
-
-    /** She shakes the purse, faster and faster, and may rise from the ground, until she walks on. */
-    *showOff(): UnitSequence {
-      actor.face('partner');
-      yield actor.presentFrame(step(poses.PurseDrawn, { milliseconds: 222, stop: true }));
-      yield actor.presentFrame(step(poses.PurseRaised, { milliseconds: 222 }));
-
-      if (!actor.isBeyondEntryLimit()) {
-        actor.say(SpawnBehavior.ExclamationBubble);
-      }
-
-      yield* actor.presentFrames(shake({ milliseconds: 167 }));
-      yield* actor.presentFrames(shake({ milliseconds: 111 }));
-
-      do {
-        yield* actor.presentFrames(shake({ milliseconds: 56 }));
-      } while (actor.carriedCountLeft(FAST_SHAKES));
-
-      actor.setInterruption(Interruption.ByNothing);
-
-      if (actor.changeSize({ size: UnitSize.Tall })) {
-        yield* actor.liftOff();
-      }
-
-      actor.setInterruption(Interruption.ByAnything);
-      yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 222 }));
-      yield* actor.presentFrames(shake({ milliseconds: 111 }));
-      yield* actor.presentFrames(shake({ milliseconds: 167 }));
-      yield* actor.presentFrames(shake({ milliseconds: 222 }));
-    },
-
-    *liftOff(): UnitSequence {
-      yield* actor.presentFrames(LIFT);
-
-      do {
-        yield actor.presentFrame(step(poses.PurseRaised));
-        yield actor.presentFrame(step(poses.PurseDrawn));
-      } while (actor.carriedCountLeft(HOVERS));
-
-      yield* actor.presentFrames(DESCENT);
-
-      actor.changeSize('previous');
-    },
-
-    *turn(): UnitSequence {
-      yield actor.presentFrame(step(poses.PurseDrawn, { stop: true }));
-      yield actor.presentFrame(step(poses.PurseRaised, { milliseconds: 111 }));
-
-      do {
-        actor.sound(grannyTurn, SoundPriority.footfall, 'the granny turns');
-        actor.face('partner');
-        yield* actor.presentFrames(shake({ milliseconds: 111 }));
-      } while (actor.carriedCountLeft(TURNS));
-    },
-
-    *projectileAttack(): UnitSequence {
-      yield actor.presentFrame(step(poses.PurseDrawn));
-
-      const thrown = actor.launch({
-        kind: UnitKind.GrannyPurse,
-        behavior: SpawnBehavior.Default,
-        xOffset: 10,
-        yOffset: 45,
-        inheritFacing: true,
-      });
-
-      if (thrown) {
-        actor.sound(grannyProjectile, SoundPriority.award, 'the granny throws her purse');
-        actor.spendBonusProgress();
-      }
-
-      yield actor.presentFrame(step(poses.PurseDrawn));
-    },
-
-    /**
-     * The chance of throwing the purse grows with the bonus counter, one step per four counts. It is
-     * one chance for all grannies: the one to start her patrol last sets it, and
-     * every granny rolls against it (tests/granny-shared-chance.test.mjs).
-     */
-    setPurseChanceForAllGrannies(): void {
-      shared.throwChancePercent = purseThrowChancePercent(purse.progress >>> CHANCE_STEP_SHIFT);
-    },
-
-    /**
-     * The bonus counter is capped at the maximum bonus (27) where it grows and floored at 0 where it
-     * is spent. Remembers it and says whether it grew since the last look.
-     */
-    recordBonusProgress(): boolean {
-      const previous = purse.lastSeen;
-
-      purse.lastSeen = purse.progress;
-
-      return previous < purse.progress;
-    },
-
-    /** Throwing the purse spends two counts of the bonus counter, down to zero. */
-    spendBonusProgress(): void {
-      purse.progress = Math.max(0, purse.progress - PURSE_COST);
-    },
-  });
-
-  return actor;
-});
-
-/**
- * The chance, in percent, that a granny leaves the patrol, turns and throws her purse each time
- * she looks, by the player's bonus counter divided by four (the counter grows as the player hits
- * grannies). The chance is not monotonic: step 0 is never, step 6 is nearly always, and steps 19 to
- * 21 are always. Chances come in half percents because the draw has 200 values (see
- * `Unit.chance`). A step whose chance can never be reached is 0.
- */
-/* eslint-disable @typescript-eslint/no-magic-numbers -- one chance per step */
-const PURSE_THROW_CHANCE_PERCENT = [
-  0, 25, 40, 50, 70, 95, 99.5, 44.5, 0, 54, 0, 54, 51, 1, 62, 53.5, 46.5, 41.5, 28.5, 100, 100, 100,
-  0, 54, 46.5,
-] as const;
-/* eslint-enable @typescript-eslint/no-magic-numbers */
-
-/** Percentage chance of throwing at this level of the player’s bonus. */
-export function purseThrowChancePercent(bonusStep: number): number {
-  return requiredAt(PURSE_THROW_CHANCE_PERCENT, bonusStep);
-}
-
-/** The bonus counter grows to this many counts and no further. */
-const MAXIMUM_PROGRESS = 27;
-/** Every interaction with a granny adds this many counts. */
-const INTERACTION_COUNTS = 3;
-/** Throwing a purse spends this many counts. */
-const PURSE_COST = 2;
-/** The chance of throwing a purse grows one step for this many counts (a shift by two). */
-const CHANCE_STEP_SHIFT = 2;
-
-/** Each player builds up a separate bonus across all encounters with grannies. */
-export function purseProgress(): { progress: number; lastSeen: number } {
-  return { progress: 0, lastSeen: 0 };
-}
-
-/** The granny: she walks at the player and swings her purse, which she also throws. */
-export const granny = enemy({
-  name: UnitKind.Granny,
-  poses: sheet,
+  pictureOptions: { common: { anchor: 48 } },
   // Two entries that differ in side, health (4 and 3) and timeout (15 and 20).
   enters: {
     right: { health: 4, timeoutMilliseconds: 13333 },
     left: { health: 3, timeoutMilliseconds: 17778 },
   },
   companions: [grannyPurse],
-  unit: () => grannyUnit,
+  /** Patrols with her purse. The more the player has hit grannies, the likelier she turns and throws it. */
+  unit: ({ poses }) => {
+    /** She shakes the purse, holding each of its two poses for the given milliseconds. */
+    function shake({ milliseconds }: { readonly milliseconds: number }): readonly UnitFrame[] {
+      return [step(poses.PurseDrawn, { milliseconds }), step(poses.PurseRaised, { milliseconds })];
+    }
+
+    /** The purse lifts her off the ground, faster and faster sideways. */
+    const LIFT = [
+      step(poses.PurseDrawn, { shift: 5 }),
+      step(poses.PurseRaised, { shift: 5 }),
+      step(poses.PurseDrawn, { shift: 5 }),
+      step(poses.PurseRaised, { shift: 5 }),
+      step(poses.PurseDrawn, { shift: 5, unitsPerSecond: 27 }),
+      step(poses.PurseRaised, { shift: 5, unitsPerSecond: 54 }),
+      step(poses.PurseDrawn, { shift: 5, unitsPerSecond: 108 }),
+    ] as const;
+
+    /** She comes down again, slower and slower sideways. */
+    const DESCENT = [
+      step(poses.PurseRaised, { shift: -5, unitsPerSecond: 54 }),
+      step(poses.PurseDrawn, { shift: -5, unitsPerSecond: 27 }),
+      step(poses.PurseRaised, { shift: -5, stop: true }),
+      step(poses.PurseDrawn, { shift: -5 }),
+      step(poses.PurseRaised, { shift: -5 }),
+      step(poses.PurseDrawn, { shift: -5 }),
+      step(poses.PurseRaised, { shift: -5 }),
+    ] as const;
+
+    return fighter((base) => {
+      const shared = base.game.shared(grannyState);
+      const purse = base.game.forPlayer(purseProgress);
+      const starts: Starts = {
+        [SpawnBehavior.Default]: () => actor.patrol(),
+      };
+      const actor = Object.assign(base, {
+        /** Every blow she takes brings her purse nearer. */
+        whenStruck(): void {
+          purse.progress = Math.min(purse.progress + INTERACTION_COUNTS, MAXIMUM_PROGRESS);
+        },
+        starts,
+
+        *whenTimedOut(): UnitSequence {
+          yield* fourFrameExit(actor);
+        },
+
+        *patrol(): UnitSequence {
+          actor.face('partner');
+          yield* actor.walk();
+          yield* actor.walk();
+          actor.face('partner-bearing');
+          actor.setPurseChanceForAllGrannies();
+
+          do {
+            yield* actor.rewardCheck();
+
+            if (actor.chance(shared.throwChancePercent)) {
+              if (!actor.isBeyondEntryLimit()) {
+                yield* actor.turn();
+                yield* actor.projectileAttack();
+              }
+
+              yield actor.refresh();
+
+              return;
+            }
+
+            yield* actor.walk();
+          } while (actor.carriedCountLeft(PATROL_LAPS));
+
+          yield actor.refresh();
+        },
+
+        *walk(): UnitSequence {
+          yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 111, unitsPerSecond: 54 }));
+          yield actor.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
+        },
+
+        /** A bubble says that the player has earned more of her purse; otherwise she may show it off. */
+        *rewardCheck(): UnitSequence {
+          if (actor.recordBonusProgress()) {
+            actor.say(SpawnBehavior.Default);
+
+            return;
+          }
+
+          if (!actor.chance(SHOW_OFF_PERCENT) || actor.chance(SHOW_OFF_PERCENT)) {
+            return;
+          }
+
+          yield* actor.showOff();
+        },
+
+        say(bubble: SpawnBehavior): void {
+          actor.launch({
+            kind: UnitKind.SpeechBubble,
+            behavior: bubble,
+            xOffset: 0,
+            yOffset: -1,
+            inheritFacing: false,
+          });
+        },
+
+        /** She shakes the purse, faster and faster, and may rise from the ground, until she walks on. */
+        *showOff(): UnitSequence {
+          actor.face('partner');
+          yield actor.presentFrame(step(poses.PurseDrawn, { milliseconds: 222, stop: true }));
+          yield actor.presentFrame(step(poses.PurseRaised, { milliseconds: 222 }));
+
+          if (!actor.isBeyondEntryLimit()) {
+            actor.say(SpawnBehavior.ExclamationBubble);
+          }
+
+          yield* actor.presentFrames(shake({ milliseconds: 167 }));
+          yield* actor.presentFrames(shake({ milliseconds: 111 }));
+
+          do {
+            yield* actor.presentFrames(shake({ milliseconds: 56 }));
+          } while (actor.carriedCountLeft(FAST_SHAKES));
+
+          actor.setInterruption(Interruption.ByNothing);
+
+          if (actor.changeSize({ size: UnitSize.Tall })) {
+            yield* actor.liftOff();
+          }
+
+          actor.setInterruption(Interruption.ByAnything);
+          yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 222 }));
+          yield* actor.presentFrames(shake({ milliseconds: 111 }));
+          yield* actor.presentFrames(shake({ milliseconds: 167 }));
+          yield* actor.presentFrames(shake({ milliseconds: 222 }));
+        },
+
+        *liftOff(): UnitSequence {
+          yield* actor.presentFrames(LIFT);
+
+          do {
+            yield actor.presentFrame(step(poses.PurseRaised));
+            yield actor.presentFrame(step(poses.PurseDrawn));
+          } while (actor.carriedCountLeft(HOVERS));
+
+          yield* actor.presentFrames(DESCENT);
+
+          actor.changeSize('previous');
+        },
+
+        *turn(): UnitSequence {
+          yield actor.presentFrame(step(poses.PurseDrawn, { stop: true }));
+          yield actor.presentFrame(step(poses.PurseRaised, { milliseconds: 111 }));
+
+          do {
+            actor.sound(grannyTurn, SoundPriority.footfall, 'the granny turns');
+            actor.face('partner');
+            yield* actor.presentFrames(shake({ milliseconds: 111 }));
+          } while (actor.carriedCountLeft(TURNS));
+        },
+
+        *projectileAttack(): UnitSequence {
+          yield actor.presentFrame(step(poses.PurseDrawn));
+
+          const thrown = actor.launch({
+            kind: UnitKind.GrannyPurse,
+            behavior: SpawnBehavior.Default,
+            xOffset: 10,
+            yOffset: 45,
+            inheritFacing: true,
+          });
+
+          if (thrown) {
+            actor.sound(grannyProjectile, SoundPriority.award, 'the granny throws her purse');
+            actor.spendBonusProgress();
+          }
+
+          yield actor.presentFrame(step(poses.PurseDrawn));
+        },
+
+        /**
+         * The chance of throwing the purse grows with the bonus counter, one step per four counts. It is
+         * one chance for all grannies: the one to start her patrol last sets it, and
+         * every granny rolls against it (tests/granny-shared-chance.test.mjs).
+         */
+        setPurseChanceForAllGrannies(): void {
+          shared.throwChancePercent = purseThrowChancePercent(purse.progress >>> CHANCE_STEP_SHIFT);
+        },
+
+        /**
+         * The bonus counter is capped at the maximum bonus (27) where it grows and floored at 0 where it
+         * is spent. Remembers it and says whether it grew since the last look.
+         */
+        recordBonusProgress(): boolean {
+          const previous = purse.lastSeen;
+
+          purse.lastSeen = purse.progress;
+
+          return previous < purse.progress;
+        },
+
+        /** Throwing the purse spends two counts of the bonus counter, down to zero. */
+        spendBonusProgress(): void {
+          purse.progress = Math.max(0, purse.progress - PURSE_COST);
+        },
+      });
+
+      return actor;
+    });
+  },
 });
