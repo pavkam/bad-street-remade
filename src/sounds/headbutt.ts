@@ -1,7 +1,7 @@
 import { play, track } from '../audio/index.js';
 
-/** The player strikes forward. */
-export const forwardStrike = track([
+/** The player lands a headbutt. */
+export const headbutt = track([
   function* () {
     const vibrato = { depth: 9, periodMs: 222 } as const;
 

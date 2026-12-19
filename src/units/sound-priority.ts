@@ -3,11 +3,11 @@
  * The numbers mean nothing but their order.
  */
 export const SoundPriority = {
-  /** A punch, a strike forward, a blow that pushes back: any other effect cuts across them. */
+  /** Any other effect cuts across a punch, a headbutt or a knockback. */
   blow: 0,
   /** A turn or a landing. */
   footfall: 1,
-  lift: 2,
+  kneeDrive: 2,
   thugStrike: 3,
   jump: 4,
   /** A life or a heart, and what the granny throws. */

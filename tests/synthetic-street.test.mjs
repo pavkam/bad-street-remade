@@ -1,4 +1,4 @@
-import { combinationStrike, forwardStrike, sweep } from '../dist/units/player.js';
+import { headbutt, punchCombo, spinKick } from '../dist/units/player.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -31,7 +31,7 @@ const syntheticStreet = street({
   timeLimitSeconds: 90,
   enemyReach: 64,
   fastMomentum: true,
-  attacks: { up: combinationStrike, forward: forwardStrike, back: sweep },
+  attacks: { up: punchCombo, forward: headbutt, back: spinKick },
   panorama: SHIPPED_PICTURES.get('street-1'),
   checkpoints: [
     { play: playSyntheticStreet },

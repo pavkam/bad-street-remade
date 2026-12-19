@@ -15,7 +15,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { replay } from '../../tests/replays/controller.mjs';
 import { scenarios } from '../../tests/replays/scenarios.mjs';
 
-const karate = JSON.parse(
+const blackBeltFollowup = JSON.parse(
   readFileSync(new URL('../../tests/fixtures/karate-followup.json', import.meta.url), 'utf8'),
 );
 import { soundWatcher } from '../../tests/replays/sound-frames.mjs';
@@ -66,7 +66,7 @@ assert.ok(
 if (selected('tapes')) {
   const tapes = {};
 
-  for (const scenario of [...scenarios, karate]) {
+  for (const scenario of [...scenarios, blackBeltFollowup]) {
     const tape = random[scenario.id];
     const intervals = [];
     const sound = soundWatcher();

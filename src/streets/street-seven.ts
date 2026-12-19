@@ -1,4 +1,4 @@
-import { liftStrike, repeatedStrike } from '../units/player.js';
+import { kneeDrive, swingOpponent } from '../units/player.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { gorilla } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';
@@ -19,7 +19,7 @@ export const seventhStreet = street({
   timeLimitSeconds: 130,
   enemyReach: 64,
   fastMomentum: true,
-  attacks: { up: repeatedStrike, forward: liftStrike },
+  attacks: { up: swingOpponent, forward: kneeDrive },
   panorama: streetPicture,
   marks: [
     { id: 'opening-thug-wave', percent: 40.54 },

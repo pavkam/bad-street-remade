@@ -1,7 +1,7 @@
 import { glideTo, hold, play, track } from '../audio/index.js';
 
-/** The player lifts someone. */
-export const liftStrike = track([
+/** The player drives a knee into a held opponent. */
+export const kneeDrive = track([
   function* () {
     yield hold(83);
     yield play('C0', 667);

@@ -10,7 +10,7 @@ The example below fits in a file under `src/streets/`. The guard fight holds the
 
 ```ts
 import { thug } from '../units/enemies/thug.js';
-import { combinationStrike, forwardStrike, sweep } from '../units/player.js';
+import { punchCombo, headbutt, spinKick } from '../units/player.js';
 import { fromRight, street } from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-1.png';
 
@@ -18,7 +18,7 @@ export const guardStreet = street({
   units: [thug],
   timeLimitSeconds: 160,
   enemyReach: 54,
-  attacks: { up: combinationStrike, forward: forwardStrike, back: sweep },
+  attacks: { up: punchCombo, forward: headbutt, back: spinKick },
   panorama: streetPicture,
   marks: [
     { id: 'reinforcements', percent: 43.1 },
@@ -60,6 +60,24 @@ export const guardStreet = street({
 A position is a percent of the street's length with two decimals; the engine turns it into the nearest column (`Street.columnAt` in [the street engine](../src/streets/engine/index.ts)), so two decimals reach every original column. Declare each one once, as a mark.
 
 **Cleared.** A street is cleared when its last stretch has returned, the camera holds at the end gate and no enemy is left. The clear delay then runs, the time bonus is paid and the game selects the next street. A street with no enemy (the promenade) is cleared by walking right to the gate.
+
+### Choosing attacks
+
+Use the moves exported by [the player](../src/units/player.ts) in `attacks`. The keys `up`, `forward`, `back` and `upForward` choose what happens when the player holds that direction and presses Attack. Forward follows the player’s facing. Down always selects `lowGrab`.
+
+| Move             | What the player does                               |
+| ---------------- | -------------------------------------------------- |
+| `punchCombo`     | Throws two short punches. Only the first can hit.  |
+| `twoHandedPunch` | Winds up and lunges with both fists.               |
+| `headbutt`       | Grabs, leans back and strikes with the forehead.   |
+| `kneeDrive`      | Knees a held opponent repeatedly.                  |
+| `turningKnee`    | Turns through the opponent with one raised knee.   |
+| `risingLowBlow`  | Rises while striking low.                          |
+| `spinKick`       | Steps back, turns and kicks from the ground.       |
+| `jumpKick`       | Leaps and kicks in flight.                         |
+| `swingOpponent`  | Swings the opponent from side to side while held.  |
+| `overheadThrow`  | Holds the opponent overhead and throws on release. |
+| `bodySlam`       | Lifts and slams the opponent down.                 |
 
 ## The scene
 

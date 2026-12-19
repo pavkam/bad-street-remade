@@ -1,7 +1,7 @@
 // The sounds of the game: the music of the streets, the noise of a frame that shakes, and the effects.
 export { bulldogAttack } from './bulldog-attack.js';
 export { extraLife } from './extra-life.js';
-export { forwardStrike } from './forward-strike.js';
+export { headbutt } from './headbutt.js';
 export { fuseImpact } from './fuse-impact.js';
 export { grannyProjectile } from './granny-projectile.js';
 export { grannyTurn } from './granny-turn.js';
@@ -12,7 +12,7 @@ export { jump } from './jump.js';
 export { knockback } from './knockback.js';
 export { knockdown } from './knockdown.js';
 export { landing } from './landing.js';
-export { liftStrike } from './lift-strike.js';
+export { kneeDrive } from './knee-drive.js';
 export { lowHit } from './low-hit.js';
 export { thugMiddleStrike } from './thug-middle-strike.js';
 export { thugOuterStrike } from './thug-outer-strike.js';

@@ -1,4 +1,4 @@
-import { jumpKick, raisedStrike } from '../units/player.js';
+import { bodySlam, jumpKick } from '../units/player.js';
 import { dribbler } from '../units/enemies/dribbler.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { granny } from '../units/enemies/granny.js';
@@ -13,7 +13,7 @@ export const tenthStreet = street({
   timeLimitSeconds: 150,
   enemyReach: 64,
   fastMomentum: true,
-  attacks: { up: jumpKick, forward: raisedStrike, upForward: jumpKick },
+  attacks: { up: jumpKick, forward: bodySlam, upForward: jumpKick },
   panorama: streetPicture,
   marks: [
     { id: 'dribbler-wave', percent: 21.46 },

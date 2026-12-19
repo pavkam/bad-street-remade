@@ -50,7 +50,7 @@ Grannies enter from opposite sides. A [gorilla holds the view](scrolling.md#when
 
 ## Street Nine
 
-Gorillas give way to Black Belt patrols. Stragglers can stay when the gorilla fight begins. [Black Belt reinforcements](encounters.md#guard-fights) keep coming. Later the street waits for both the fatties and the gorilla. A mixed wave closes the street. [Street script](../../../src/streets/street-nine.ts)
+Gorillas give way to Black Belt patrols. Stragglers can stay when the gorilla fight begins. [Black Belt reinforcements](encounters.md#guard-fights) keep coming. Later the street waits for both the bruisers and the gorilla. A mixed wave closes the street. [Street script](../../../src/streets/street-nine.ts)
 
 ## Street Eight
 

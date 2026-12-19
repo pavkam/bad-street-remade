@@ -1,4 +1,5 @@
 import * as shippedSounds from '../../../dist/sounds/index.js';
+import { currentName } from './names.mjs';
 import { CUE_PRIORITIES } from './cue-priorities.mjs';
 
 // The numbers the recordings hold for sound cues (their selectors). The game's sounds have neither a number nor
@@ -14,14 +15,14 @@ export const RECORDED_CUES = [
   'extra-life',
   'unused-rising-slide',
   'granny-turn',
-  'forward-strike',
+  'headbutt',
   'low-hit',
   'spinning-hit',
   'thug-middle-strike',
   'jump',
   'landing',
   'unused-octave-sweep',
-  'lift-strike',
+  'knee-drive',
   'punch',
   'thug-outer-strike',
   'knockback',
@@ -41,10 +42,7 @@ const NAMES = new Map();
 /** Takes up the sounds a build exports, so that their names are known. */
 export function nameSounds(exported) {
   for (const [name, sound] of Object.entries(exported)) {
-    NAMES.set(
-      sound,
-      name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
-    );
+    NAMES.set(sound, currentName(name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)));
   }
 }
 

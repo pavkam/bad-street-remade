@@ -4,7 +4,7 @@ import { openingClearTapes } from './opening-clears.mjs';
 import { scenarios } from './scenarios.mjs';
 import { soundWatcher } from './sound-frames.mjs';
 
-const karate = JSON.parse(
+const blackBeltFollowup = JSON.parse(
   readFileSync(new URL('../fixtures/karate-followup.json', import.meta.url), 'utf8'),
 );
 
@@ -12,7 +12,7 @@ const karate = JSON.parse(
 export async function soundTapes() {
   const tapes = new Map();
 
-  for (const scenario of [...scenarios, karate]) {
+  for (const scenario of [...scenarios, blackBeltFollowup]) {
     tapes.set(scenario.id, await tapeInputOf(scenario));
   }
 

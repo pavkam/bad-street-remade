@@ -8,13 +8,14 @@ import { soundsOf, startedCue } from './adapters/audio-cue.mjs';
 import { priorityOf, RECORDED_CUES } from './adapters/recorded/cue-numbers.mjs';
 import { withRecordedSound, withSingleSpeaker } from './adapters/recorded/recorded-sound.mjs';
 import { cueRecorder } from './audio-cues/capture.mjs';
+import { recordedName } from './adapters/recorded/names.mjs';
 import { withoutLeftovers } from './pins/sound-departures/sound-departures.mjs';
 
 // Where the game's sound departs from the original on purpose (docs/evidence/compatibility.md). Everywhere
 // else it is compared with the recordings, with these departures taken back (recorded/recorded-sound.mjs).
 
 const THEME = 1;
-const BLOWS = ['punch', 'forward-strike', 'knockback'];
+const BLOWS = ['punch', 'headbutt', 'knockback'];
 const COMPARED_TICKS = 80;
 /** An effect that another cuts across after so many ticks. */
 const CUT_SHORT_TICKS = 3;
@@ -73,14 +74,14 @@ test('every effect sounds as recorded, without what a knockdown leaves', () => {
   for (const [name, { selector, dos, now }] of Object.entries(withoutLeftovers)) {
     const { length } = now.split(' ');
 
-    assert.equal(RECORDED_CUES[selector], name);
+    assert.equal(recordedName(RECORDED_CUES[selector]), name);
     assert.equal(recorded[selector].slice(0, length).join(' '), dos, `${name}: the original`);
     assert.equal(replay(selector, length).join(' '), now, `${name}: the game`);
   }
 
   for (const [selector, name] of SHIPPED_EFFECTS) {
     if (name !== 'recovery') {
-      const from = withoutLeftovers[name]?.now.split(' ').length ?? 0;
+      const from = withoutLeftovers[recordedName(name)]?.now.split(' ').length ?? 0;
 
       assert.deepEqual(
         replay(selector, COMPARED_TICKS).slice(from),

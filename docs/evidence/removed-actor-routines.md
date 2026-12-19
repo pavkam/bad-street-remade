@@ -385,9 +385,9 @@ Restore with `git show <parent of the commit adding this entry>:src/game/entitie
 
 ## The shared pass counter (`Actor.repeat`, now `carriedCountLeft`, #670, #930 item 15)
 
-Removed from the ordinary stretches, kept where it is carried. A stretch that starts fresh, that nothing continues and that nothing sets aside and takes up again counts with its own `PassCount` (`this.countedPasses(passes)`, at least two passes, fewer throws): the bomb's fuse, the bulldog's barks, the bruiser's bumps, the basketball player's throw (`throwUpdates`), the dead actor's rests (`timedRemoval`), the lift's `slamDown`, and the player's death hold and knockdowns (`deathHold`, `lieDown`).
+Removed from the ordinary stretches, kept where it is carried. A stretch that starts fresh, that nothing continues and that nothing sets aside and takes up again counts with its own `PassCount` (`this.countedPasses(passes)`, at least two passes, fewer throws): the bomb's fuse, the bulldog's barks, the bruiser's bumps, the Dribbler’s throw (`throwUpdates`), the dead actor's rests (`timedRemoval`), the lift's `slamDown`, and the player's death hold and knockdowns (`deathHold`, `lieDown`).
 
-Writer trace, our code (`rg carriedCountLeft src`): the one count per actor is written by the first call of a stretch (null becomes passes minus 2) and by `begin()`, which clears it on every new selection; a reaction that replaces the action does not clear it. Each converted stretch is the only place its action calls it between two `begin()`s, and none is reached with the count live: the trace over all 88 recordings (23,016 starts, `trace-all`) saw every start of these stretches with the count empty, and no one of them left half way and taken up again. The reading agrees per start path: the bruiser's bumps run at `ByHitsOnly`, the basketball player's throw ends in `refresh()` and its `ThrowRelease` signal starts a new selection (the count is dropped either way, nothing resumes it), the lift's slam, the dead actor and the player's death and knockdowns lock (`ByNothing`), so no signal sets them aside; the bomb and the bulldog's barks can be replaced but nothing resumes them (the only resuming actions are the thug's `briefInterruption`, the bulldog's and the effect actors' own recoveries, none of which sets these stretches aside). The original (tag `dos-verification-v1`) has one counter byte for every actor; the count loops of these routines test it after their second pass, which `PassCount` keeps.
+Writer trace, our code (`rg carriedCountLeft src`): the one count per actor is written by the first call of a stretch (null becomes passes minus 2) and by `begin()`, which clears it on every new selection; a reaction that replaces the action does not clear it. Each converted stretch is the only place its action calls it between two `begin()`s, and none is reached with the count live: the trace over all 88 recordings (23,016 starts, `trace-all`) saw every start of these stretches with the count empty, and no one of them left half way and taken up again. The reading agrees per start path: the bruiser's bumps run at `ByHitsOnly`, the Dribbler’s throw ends in `refresh()` and its `ThrowRelease` signal starts a new selection (the count is dropped either way, nothing resumes it), the lift's slam, the dead actor and the player's death and knockdowns lock (`ByNothing`), so no signal sets them aside; the bomb and the bulldog's barks can be replaced but nothing resumes them (the only resuming actions are the thug's `briefInterruption`, the bulldog's and the effect actors' own recoveries, none of which sets these stretches aside). The original (tag `dos-verification-v1`) has one counter byte for every actor; the count loops of these routines test it after their second pass, which `PassCount` keeps.
 
 Kept, under the name that says it is carried: the granny (patrol laps used up by the shakes, hovers and turns inside its reward check), the gorilla (the throws' count left to the retreat walks), Shorty (the player encounter, started by a reaction, finishes the patrol's walks), the flying heart and the held combination's reaction (set aside by a reaction and replaced), and the lift's `|| isStaminaDepleted()` loop. An instrumented run of the random comparison (7,690 scenarios) found those counts started at one call site and continued at another.
 
@@ -403,7 +403,7 @@ Removed: `SOUND_NO_RESTART_FLAG = 128` and the `selection % 128` it needed. Writ
 
 Removed: `ThrownObjectActor` (one class under the bomb, the heart, the purse and the invisible projectile) and with it `deathResponse` (health at or below zero starts `bombFuse`), the start modes a kind can never receive and the default `signalResponse` and `timeoutResponse` of the four. Each kind keeps what it can reach: `BombActor` (fuse, and the bounce when the player's grab hits it), `FlyingHeartActor` (the pickup), `GrannyPurseActor` and `InvisibleProjectileActor` (`flyUntilHit`, `ProjectileActor`). The spawn mode is no longer passed on: a bomb starts fusing, a heart starts hovering, a purse flies, so there is no switch on a mode any more. (The engine still asks every actor once for its start with \`Default\`, to keep as the resume selection, \`Actor.initializeBehavior\`; only \`resume()\` reads it, and no script of these four calls \`resume()\`, so the answer is never used.)
 
-Our code, writer trace (`rg` over `src`): the four are launched only by Shorty's drop (`shorty/moves.ts`: `Bomb` with `SpawnBehavior.Bomb`, `FlyingHeart` with `Collectable`) and the granny's throw (`granny/moves.ts`: purse, `Default`); no street, cast or reward names `InvisibleProjectile`. Health of a prop is written only by the spawn (3, `props/spawn.ts`); `loseStamina` is called by the player, `combat/`, the thug and the bulldog, never by a prop or by a hit on one (`bonusBounce` does not call it), so `deathResponse` never runs. `broadcast` skips every `ArtworkVariant.Prop` actor, so no prop receives a signal (the bomb only sends `Blast`); the presets carry no `timeoutSeconds` and the stage timer skips props (`streets/encounter.ts`), so no prop times out. Only the bomb can be struck: it is interruptible while it fuses and accepts `Impact.Knockback` (the player's forward-throw grab); the heart, the purse and the projectile lock their action when they start and a locked actor is never a target.
+The writer trace at `20e2043a` found two launch sites in `src`. Shorty’s drop (`git show e8e7a214`) selected `Bomb` with `SpawnBehavior.Bomb` or `FlyingHeart` with `Collectable`. Granny’s throw (`git show d2421dbb`) selected the purse with `Default`. No street, cast or reward named `InvisibleProjectile`. Only the spawn code (`git show 8be6e8c2`) wrote a prop’s health, setting it to 3. `loseStamina` is called by the player, `combat/`, the thug and the bulldog, never by a prop or by a hit on one (`bonusBounce` does not call it), so `deathResponse` never runs. `broadcast` skips every `ArtworkVariant.Prop` actor, so no prop receives a signal (the bomb only sends `Blast`); the presets carry no `timeoutSeconds` and the stage timer skips props (`streets/encounter.ts`), so no prop times out. Only the bomb can be struck: it is interruptible while it fuses and accepts `Impact.Knockback` (the player's forward-throw grab); the heart, the purse and the projectile lock their action when they start and a locked actor is never a target.
 
 Original (tag `dos-verification-v1`), writer trace of the entity health byte `75FD` (decompiled instructions, `decompiled/program.json`): the reset fill at `0000:0561` (before any entity exists), the descriptor initialisation at `2846` (roles 9, 16, 17 and 19 start at 3), the player-only drain at `096F` and refill at `50D1` (`BX` is the player slot `7577`) and the script opcode 66 `subtract_health` at `4EB0` for the entity being updated. The four roles share one action set (9 in `ENTITY_DESCRIPTORS`). Walking every root of set 9 in the tag's decoded script list (`ACTION_INSTRUCTIONS`, 1,398 instructions; fall-through, jumps, branches, counted and random branches, single-return calls, both callback replacement scripts; all columns of the set's command table taken as roots) reaches 120 instructions and no `subtractHealth`; the 19 in the game are reachable only from sets 0, 1, 2, 5, 6, 7, 8, 12 and 14. No original callback or table entry lowers the health of one of these entities.
 
@@ -951,7 +951,7 @@ Removed from `src/sounds/` (Alex, 2026-12-18): the second of the three voices th
 Reader trace (ours, at 930c3a68):
 
 1. **The speaker.** `Mixer.next` read the channels of index 0 and 2 only; nothing else passes a pitch to the `SoundOutput`. The original's mixer did the same (`tests/audio-cues/README.md`: "Voice 1 still sequences, but only 0 and 2 feed the PC speaker mixer").
-2. **The length of a sound.** A sound ends when all its voices have ended, so an inner voice longer than the others would have kept it playing. In no sound was it the longest (in steps, first/inner/last: knockdown 89/86/112, lift strike 39/25/25, thug's outer strike 0/20/24, granny's projectile 58/56; the theme never ends).
+2. **The length of a sound.** A sound ends when all its voices have ended, so an inner voice longer than the others would have kept it playing. In no sound was it the longest (in steps, first/inner/last: knockdown 89/86/112, knee drive 39/25/25, thug's outer strike 0/20/24, granny's projectile 58/56; the theme never ends).
 3. **Nothing else.** No game rule reads a voice: the game knows which sound plays, its priority and its reason.
 
 Proof that nothing heard changed: 4,000 seeded scripts of plays, stops, switches and ticks (7,900,000 ticks) ask the speaker for the same on 930c3a68 and on the commit that carries this entry, and `tests/replays/baseline.json` is unchanged.
@@ -1028,8 +1028,8 @@ This removal changes play, on purpose; [compatibility](compatibility.md) lists w
 
 ## The thug's knife
 
-At `5d09c3f7` the only writer of `UnitKind.ThugBlade` in play was
-`Thug.launchBlade`. The overhead swing selected the default double cut, the two
+At `5d09c3f7` only the Thug’s `launchBlade` method spawned the knife in play
+(`git show c32e00b6`). The overhead swing selected the default double cut, the two
 thrusts selected the upper or lower cut, and the crossing slash selected the crossing
 cut. No street, drop, player action or other enemy requested that spawn. Only the
 blade registered the three extra starts. The old death branch repeated the crossing
@@ -1054,12 +1054,11 @@ differed. Ten were in the gauge setup, where repositioning the fighter now moves
 the attached knife with him. The comparison still reports these differences.
 
 The [knife tests](../../tests/thug.test.mjs) exercise the four moves from both
-sides, their damage and timing, blocked throws and interruption. The old projectile
-and its pictures can be recovered
-from `5d09c3f7` under `src/units/projectiles/thug-blade.ts` and
-`assets/graphics/sprites/thug-blade/`.
+sides, their damage and timing, blocked throws and interruption. At `5d09c3f7` the original projectile is available with `git show 6fad8616`.
+Use `git show 9d33b594 > diagonal.png` and `git show 7b8dd795 > horizontal.png`
+to recover its two pictures.
 
-## Gorilla arms and karate hands
+## Gorilla arms and Black Belt punches
 
 At `cce7a09c`, a search of `src` for `GorillaAttack`, `KarateHands`, `LinkedAttack`
 and `SecondaryImpact` found these writers and selectors.
@@ -1068,13 +1067,13 @@ and `SecondaryImpact` found these writers and selectors.
   `swingGorillaArms` and `shouldKeepSwinging` ran on that extra unit. The other
   launch, in `jumpAttack`, used the default start for `spinBanana`. The
   [banana](../../src/units/projectiles/banana.ts) keeps that start and flies independently.
-- Only the karate fighter's `fireBlast` launched the hands. `firstProjectile` selected
+- Only the Black Belt's `fireBlast` launched the hands. `firstProjectile` selected
   `firstLinkedImpact` and `secondProjectile` selected `secondLinkedImpact`.
   Both ran `blast` at a fixed point. No street or other enemy started either move.
   The purse sheet also named both hand images. Its only move flies straight with
   `thrownFirst`, which selects `Purse`. No move selected either alias.
 
-The [gorilla](../../src/units/enemies/gorilla.ts) and [karate fighter](../../src/units/enemies/black-belt.ts)
+The [gorilla](../../src/units/enemies/gorilla.ts) and [Black Belt](../../src/units/enemies/black-belt.ts)
 now own their hits. The [swing](../../src/units/enemies/swing.ts) reserves the
 same space as a thrown object, scrolls with the street and resolves each stroke
 before the fighter acts. A gorilla can still finish a committed swing after a

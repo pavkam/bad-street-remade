@@ -8,14 +8,14 @@ import { startCast } from './adapters/play-stage.mjs';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 
 // The player's attacks by street, as the player once held them in a table by street number: streets
-// 1 to 5 bring one pair each and let the player sweep; streets 6 to 10 repeat the pairs without it.
+// 1 to 5 bring one pair each and give the player a spinning kick. Streets 6 to 10 repeat the pairs without it.
 const PAIRS = [
-  { up: actions.combinationStrike, forward: actions.forwardStrike },
-  { up: actions.repeatedStrike, forward: actions.liftStrike },
-  { up: actions.risingStrike, forward: actions.turningStrike },
-  { up: actions.heldLinkedStrike, forward: actions.extendedStrike },
+  { up: actions.punchCombo, forward: actions.headbutt },
+  { up: actions.swingOpponent, forward: actions.kneeDrive },
+  { up: actions.risingLowBlow, forward: actions.turningKnee },
+  { up: actions.overheadThrow, forward: actions.twoHandedPunch },
   // The kick also answers attack with up and forward, which no other pair does.
-  { up: actions.jumpKick, forward: actions.raisedStrike, upForward: actions.jumpKick },
+  { up: actions.jumpKick, forward: actions.bodySlam, upForward: actions.jumpKick },
 ];
 
 test('each shipped street names the attacks the player had on it', () => {
@@ -24,7 +24,7 @@ test('each shipped street names the attacks the player had on it', () => {
   for (const [index, street] of TEN_STREETS.entries()) {
     assert.deepEqual(street.attacks, {
       ...PAIRS[index % 5],
-      ...(index < 5 ? { back: actions.sweep } : {}),
+      ...(index < 5 ? { back: actions.spinKick } : {}),
     });
   }
 });
@@ -50,13 +50,10 @@ test('the player strikes the newest eligible unit and the opponent gauge follows
     const target = protectedSecond ? first : second;
     const other = protectedSecond ? second : first;
 
-    assert.equal(
-      game.playfield.units.unitOf(player).strike(unitKinds.player.hits.forwardStrike),
-      true,
-    );
+    assert.equal(game.playfield.units.unitOf(player).strike(unitKinds.player.hits.headbutt), true);
     assert.equal(player.target, target);
     assert.equal(game.playfield.units.opponent, target);
-    assert.equal(target.blow.by, unitKinds.player.hits.forwardStrike);
+    assert.equal(target.blow.by, unitKinds.player.hits.headbutt);
     assert.equal(other.blow.by, undefined);
   }
 });
@@ -72,13 +69,13 @@ test('a unit can choose another enemy as its target without changing the opponen
 
   Object.assign(first.seen, { projectedX: 100, facing: Facing.Right, groundRow: 160 });
   Object.assign(second.seen, { projectedX: 160, facing: Facing.Right, groundRow: 160 });
-  assert.equal(attacker.canStrike(target, unitKinds.player.hits.forwardStrike), false);
+  assert.equal(attacker.canStrike(target, unitKinds.player.hits.headbutt), false);
 
   attacker.canStrike = (other) => other === target;
-  assert.equal(attacker.strike(unitKinds.player.hits.forwardStrike), true);
+  assert.equal(attacker.strike(unitKinds.player.hits.headbutt), true);
   assert.equal(first.target, second);
   assert.equal(second.partner, first);
-  assert.equal(second.blow.by, unitKinds.player.hits.forwardStrike);
+  assert.equal(second.blow.by, unitKinds.player.hits.headbutt);
   assert.equal(player.blow.by, undefined);
   assert.equal(game.playfield.units.opponent, opponent);
 });
@@ -93,7 +90,7 @@ test('the grabbed unit decides whether the holder shows a speech bubble at conta
 
     Object.assign(player.seen, { projectedX: 100, facing: Facing.Right, groundRow: 160 });
     Object.assign(victim.seen, { projectedX: 146, facing: Facing.Right, groundRow: 160 });
-    const grab = actions.forwardThrow(holder);
+    const grab = actions.lowGrab(holder);
 
     grab.next();
     assert.equal(game.playfield.units.present().length, 2);

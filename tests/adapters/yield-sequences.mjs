@@ -2,7 +2,7 @@ import { Facing } from '../../dist/units/facing.js';
 import { UnitSize } from '../../dist/units/unit-size.js';
 import { UnitBeat } from '../../dist/units/unit-script.js';
 import { Impact } from '../../dist/units/impact.js';
-import { heldLinkedStrike } from '../../dist/units/player.js';
+import { overheadThrow } from '../../dist/units/player.js';
 import { traceBehavior, traceDigest } from './yield-trace.mjs';
 import {
   finishComboReaction,
@@ -290,16 +290,16 @@ const SCENARIOS = {
     script: (actor) => timedRemoval(actor),
     scripted: { anotherPass: [true, true, false] },
   },
-  'player: held linked strike misses': {
+  'player: overhead throw misses': {
     preset: 'thug-from-right',
     who: 'player',
-    script: (actor) => heldLinkedStrike(actor),
+    script: (actor) => overheadThrow(actor),
     scripted: { strike: [false] },
   },
-  'player: held linked strike lifts and throws': {
+  'player: overhead throw lifts and throws': {
     preset: 'thug-from-right',
     who: 'player',
-    script: (actor) => heldLinkedStrike(actor),
+    script: (actor) => overheadThrow(actor),
     scripted: { strike: [true] },
     setup: (game, { player: actor, unit }) => {
       let holds = 0;
@@ -326,10 +326,10 @@ const SCENARIOS = {
       };
     },
   },
-  'player: held linked strike strains against a bruiser': {
+  'player: overhead throw strains against a bruiser': {
     preset: 'bruiser',
     who: 'player',
-    script: (actor) => heldLinkedStrike(actor),
+    script: (actor) => overheadThrow(actor),
     scripted: { strike: [true] },
     setup: (game, { player, unit }) => {
       player.state.target = unit.state;

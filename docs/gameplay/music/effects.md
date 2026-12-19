@@ -8,19 +8,19 @@ A pitched effect takes over from the [music](index.md). The theme waits at its c
 
 Read this table from the weakest requests to the strongest. Effects on the same row have equal priority.
 
-| Sound                              | What requests it                                                                                                 |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Punch, forward strike or knockback | A short punch, a successful headbutt, a sweep, a shove or the strain of lifting a heavy opponent                 |
-| Footfall or turn                   | A jump landing, a gorilla landing or Granny turning                                                              |
-| Knee drive                         | Repeated blows while holding a fighter                                                                           |
-| Knife swing or thrust              | The changing cuts of the [thug](../units/enemies.md#thug)                                                        |
-| Jump                               | Taking off for a [jump or jumping kick](../units/player.md)                                                      |
-| Award or purse                     | Catching a heart, earning a life or Granny launching her purse                                                   |
-| Bark                               | The bulldog stopping to bark                                                                                     |
-| Heavy hit                          | A long punch landing, a low blow, an airborne hit or the player spinning back                                    |
-| Overhead hold                      | Lifting and holding an opponent                                                                                  |
-| Blast or recovery                  | A bomb going off, a motorcycle crashing or the rider recovering                                                  |
-| Finish                             | Throwing the [held fighter](../units/combat.md#holds-and-releases) or the player going down at the end of a life |
+| Sound                        | What requests it                                                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Punch, headbutt or knockback | A short punch, a successful headbutt, a spinning kick, a shove or the strain of lifting a heavy opponent         |
+| Footfall or turn             | A jump landing, a gorilla landing or Granny turning                                                              |
+| Knee drive                   | Repeated blows while holding a fighter                                                                           |
+| Knife swing or thrust        | The changing cuts of the [thug](../units/enemies.md#thug)                                                        |
+| Jump                         | Taking off for a [jump or jumping kick](../units/player.md)                                                      |
+| Award or purse               | Catching a heart, earning a life or Granny launching her purse                                                   |
+| Bark                         | The bulldog stopping to bark                                                                                     |
+| Heavy hit                    | A long punch landing, a low blow, an airborne hit or the player spinning back                                    |
+| Overhead hold                | Lifting and holding an opponent                                                                                  |
+| Blast or recovery            | A bomb going off, a motorcycle crashing or the rider recovering                                                  |
+| Finish                       | Throwing the [held fighter](../units/combat.md#holds-and-releases) or the player going down at the end of a life |
 
 ## A jump
 

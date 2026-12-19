@@ -2,7 +2,7 @@
 
 [Gameplay](../index.md) › [Units](index.md)
 
-Use the arrows to move and **Enter** or **Numpad 5** for Attack. Hold a direction with Attack to choose a move. **Forward** means the way your fighter faces. When facing left, use Left for a forward strike. Walking left or right changes your facing. Pressing the opposite direction with Attack asks for a back attack.
+Use the arrows to move and **Enter** or **Numpad 5** for Attack. Hold a direction with Attack to choose a move. **Forward** means the way your fighter faces. When facing left, use Left for the forward attack. Walking left or right changes your facing. Pressing the opposite direction with Attack asks for a back attack.
 
 ## Moving
 
@@ -27,11 +27,11 @@ The same pairs of attacks return later in the [route](../streets/index.md). Use 
 | [One](../streets/index.md#street-one) and [Six](../streets/index.md#street-six)         | Throw a short punching combination. Only the opening punch can connect.                  | Catch the opponent, lean back and deliver a headbutt.   |
 | [Two](../streets/index.md#street-two) and [Seven](../streets/index.md#street-seven)     | Catch and swing the opponent from side to side while held.                               | Hold the opponent and keep driving a knee into them.    |
 | [Three](../streets/index.md#street-three) and [Eight](../streets/index.md#street-eight) | Rise into the air, striking low throughout the move.                                     | Catch the opponent and turn through them with the knee. |
-| [Four](../streets/index.md#street-four) and [Nine](../streets/index.md#street-nine)     | Lift the opponent overhead. Keep holding to prolong the struggle, then release to throw. | Draw back and deliver a long punch.                     |
+| [Four](../streets/index.md#street-four) and [Nine](../streets/index.md#street-nine)     | Lift the opponent overhead. Keep holding to prolong the struggle, then release to throw. | Draw back and punch with both fists together.           |
 | [Five](../streets/index.md#street-five) and [Ten](../streets/index.md#street-ten)       | Leap into a kick that can connect during flight.                                         | Lift the opponent and slam them down.                   |
 
 - **Down and Attack** always reaches low for a grab, even if a sideways arrow is held. A miss goes through a short recovery. A catch can keep a fighter down until you change the order. Try it on a [bulldog](enemies.md#bulldog) or a [burning bomb](objects.md#heart-or-bomb).
-- **Back and Attack** on Streets One through Five crouches back, then slides forward into a low sweep. The later streets drop this move.
+- **Back and Attack** on Streets One through Five steps back, turns and extends one leg for a spinning kick. The later streets drop this move.
 - **Up, Forward and Attack** also gives the jumping kick on Streets Five and Ten.
 
 ## Holding an attack

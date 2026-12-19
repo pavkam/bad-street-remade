@@ -1,4 +1,4 @@
-import { recordedName } from './recorded/names.mjs';
+import { recordedName, recordedPlayerAction } from './recorded/names.mjs';
 // Runs one behavior generator of a unit by hand and records everything that makes its timing and
 // effects, in the game's own terms: each yielded signal with the unit's state after it, and every call
 // the generator makes to the unit's own methods (name, arguments, result), in order. Sub-generators are
@@ -17,7 +17,11 @@ import { bringIn, emptyStreet, namesOf } from './street-units.mjs';
 const MAX_YIELDS = 400;
 // Recorded orders name their old action constructors.
 const actionNames = new Map(
-  Object.entries(actions).map(([name, play]) => [play, name[0].toUpperCase() + name.slice(1)]),
+  Object.entries(actions).map(([action, play]) => {
+    const name = recordedPlayerAction(action);
+
+    return [play, name[0].toUpperCase() + name.slice(1)];
+  }),
 );
 
 /**

@@ -1,4 +1,4 @@
-import { extendedStrike, heldLinkedStrike, sweep } from '../units/player.js';
+import { overheadThrow, spinKick, twoHandedPunch } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { gorilla } from '../units/enemies/gorilla.js';
@@ -25,7 +25,7 @@ export const fourthStreet = street({
   units: [thug, gorilla, granny, bulldog, blackBelt, shorty, bruiser],
   timeLimitSeconds: 150,
   enemyReach: 64,
-  attacks: { up: heldLinkedStrike, forward: extendedStrike, back: sweep },
+  attacks: { up: overheadThrow, forward: twoHandedPunch, back: spinKick },
   panorama: streetPicture,
   marks: [
     { id: 'granny-and-gorilla', percent: 21.19 },

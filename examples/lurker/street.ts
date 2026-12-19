@@ -1,7 +1,7 @@
 // A street of its own, written from docs/authoring-streets.md: the brick rowhouses' picture and
 // restart points, a ninety-second limit, and the Lurker (lurker.ts) as its cast. Where it stands in
 // the order is the caller's: a test puts it eleventh, the page first.
-import { combinationStrike, forwardStrike, sweep } from 'badstr/units/player.js';
+import { headbutt, punchCombo, spinKick } from 'badstr/units/player.js';
 import { thug } from 'badstr/units/enemies/thug.js';
 import { lurker } from './lurker.js';
 import { fromRight, rushFromRight, street } from 'badstr/streets/engine/index.js';
@@ -12,7 +12,7 @@ export const lurkerStreet = street({
   units: [lurker, thug],
   timeLimitSeconds: 90,
   enemyReach: 60,
-  attacks: { up: combinationStrike, forward: forwardStrike, back: sweep },
+  attacks: { up: punchCombo, forward: headbutt, back: spinKick },
   panorama: brickRowhouses,
   marks: [
     { id: 'first', percent: 20 },

@@ -1,5 +1,5 @@
 import { colorOf } from '../dist/rendering/color.js';
-import { combinationStrike, forwardStrike, sweep } from '../dist/units/player.js';
+import { headbutt, punchCombo, spinKick } from '../dist/units/player.js';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -419,7 +419,7 @@ test('the game draws the hopper from the pictures its family brings', async () =
       timeLimitSeconds: 60,
       enemyReach: 60,
       fastMomentum: true,
-      attacks: { up: combinationStrike, forward: forwardStrike, back: sweep },
+      attacks: { up: punchCombo, forward: headbutt, back: spinKick },
       panorama: SHIPPED_PICTURES.get('street-1'),
       checkpoints: [
         {

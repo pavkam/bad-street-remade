@@ -2,14 +2,14 @@ import { PLAYER_KIND } from './index.js';
 import { PLAYER_START_X, StreetColumnUnits } from '../geometry.js';
 import { GameParameters } from '../parameters.js';
 import {
-  forwardStrike as forwardStrikeSound,
+  headbutt as headbuttSound,
   heldStrike,
   heldStrikeFinale,
   jump,
+  kneeDrive as kneeDriveSound,
   knockback,
   knockdown,
   landing,
-  liftStrike as liftStrikeSound,
   lowHit,
   punch,
   spinningHit as spinningHitSound,
@@ -47,7 +47,7 @@ export type Button = 'up' | 'down' | 'left' | 'right' | 'attack';
 
 /**
  * The player's attacks on a street: what the attack button does with a direction held. Forward is the way
- * he faces. Down throws on every street, and a direction a street leaves out has no attack: he stands.
+ * he faces. Down grabs low on every street, and a direction a street leaves out has no attack: he stands.
  */
 export interface StreetAttacks {
   /** Attack with up held. */
@@ -128,14 +128,14 @@ const sheet = poseSheet(
     SlamCrouch: { anchor: 40, hurt: { near: 6, far: 22, floor: 30, ceiling: 70 } },
     LowGrabHandsOpen: { anchor: 48, hurt: { near: 10, far: 32, floor: 24, ceiling: 58 } },
     LowGrabHandsClosed: { anchor: 48, hurt: { near: 10, far: 32, floor: 24, ceiling: 58 } },
-    RisingStrikeKneeBent: {
+    RisingLowBlowKneeBent: {
       anchor: 64,
       hurt: { near: 26, far: 46, floor: 28, ceiling: 78 },
       bearing: 6,
     },
-    ClinchKneeStrike: { anchor: 52, hurt: { near: 20, far: 32, floor: 28, ceiling: 76 } },
-    DoublePunchWindup: { anchor: 72, hurt: { near: 28, far: 40, floor: 28, ceiling: 76 } },
-    DoublePunchLunge: { anchor: 48, hurt: { near: 10, far: 24, floor: 32, ceiling: 76 } },
+    KneeDriveArmsBent: { anchor: 52, hurt: { near: 20, far: 32, floor: 28, ceiling: 76 } },
+    TwoHandedPunchWindup: { anchor: 72, hurt: { near: 28, far: 40, floor: 28, ceiling: 76 } },
+    TwoHandedPunchLunge: { anchor: 48, hurt: { near: 10, far: 24, floor: 32, ceiling: 76 } },
     SpinKickLegExtended: { hurt: { near: 14, far: 30, floor: 32, ceiling: 74 } },
     ComboSecondPunch: {
       anchor: 56,
@@ -152,23 +152,23 @@ const { poses } = sheet;
 
 /** Contact geometry of the player's attacks, measured from the displayed pose. */
 const hits = {
-  combinationStrike: hit(Impact.Stagger, { height: 56, near: 48, far: 88, contactAhead: 44 }),
-  extendedStrike: hit(Impact.Forward, { height: 56, near: 46, far: 86, contactAhead: 44 }),
-  forwardStrike: hit(Impact.Linked, { height: 62, near: 50, far: 90, contactAhead: 52 }),
-  forwardThrow: hit(Impact.Knockback, { height: 26, near: 30, far: 80, contactAhead: 44 }),
-  heldLinkedStrike: hit(Impact.Transform, { height: 62, near: 50, far: 90, contactAhead: 50 }),
+  punchCombo: hit(Impact.Stagger, { height: 56, near: 48, far: 88, contactAhead: 44 }),
+  twoHandedPunch: hit(Impact.Forward, { height: 56, near: 46, far: 86, contactAhead: 44 }),
+  headbutt: hit(Impact.Linked, { height: 62, near: 50, far: 90, contactAhead: 52 }),
+  lowGrab: hit(Impact.Knockback, { height: 26, near: 30, far: 80, contactAhead: 44 }),
+  overheadThrow: hit(Impact.Transform, { height: 62, near: 50, far: 90, contactAhead: 50 }),
   jumpKick: hit(Impact.Light, { height: 70, near: 30, far: 100 }),
-  liftStrike: hit(Impact.Combination, {
+  kneeDrive: hit(Impact.Combination, {
     height: 62,
     near: 50,
     far: 90,
     contactAhead: 31,
   }),
-  raisedStrike: hit(Impact.Lift, { height: 62, near: 50, far: 90, contactAhead: 50 }),
-  repeatedStrike: hit(Impact.HeldStrike, { height: 62, near: 50, far: 90, contactAhead: 48 }),
-  risingStrike: hit(Impact.Low, { height: 54, near: 32, far: 60, contactAhead: 34 }),
-  sweep: hit(Impact.Upper, { height: 48, near: 46, far: 86, contactAhead: 44 }),
-  turningStrike: hit(Impact.Airborne, { height: 62, near: 50, far: 90, contactAhead: 52 }),
+  bodySlam: hit(Impact.Lift, { height: 62, near: 50, far: 90, contactAhead: 50 }),
+  swingOpponent: hit(Impact.HeldStrike, { height: 62, near: 50, far: 90, contactAhead: 48 }),
+  risingLowBlow: hit(Impact.Low, { height: 54, near: 32, far: 60, contactAhead: 34 }),
+  spinKick: hit(Impact.Upper, { height: 48, near: 46, far: 86, contactAhead: 44 }),
+  turningKnee: hit(Impact.Airborne, { height: 62, near: 50, far: 90, contactAhead: 52 }),
 };
 
 /** The player: the one unit a game starts where it puts it. */
@@ -400,7 +400,7 @@ function attackOf(buttons: Buttons, attacks: StreetAttacks): PlayerAction {
   }
 
   if (buttons.has('down')) {
-    return forwardThrow;
+    return lowGrab;
   }
 
   const up = buttons.has('up');
@@ -636,10 +636,10 @@ function* collapseUnderWeight(player: PlayerUnit): UnitSequence {
 }
 
 /** Two short punches, of which the first can hit. */
-export function* combinationStrike(player: PlayerUnit): UnitSequence {
+export function* punchCombo(player: PlayerUnit): UnitSequence {
   player.sound(punch, SoundPriority.blow, 'the player punches');
   yield player.presentFrame(step(poses.ComboFirstPunch));
-  player.strike(hits.combinationStrike);
+  player.strike(hits.punchCombo);
   yield player.presentFrame(step(poses.ComboFirstPunch, { milliseconds: 111 }));
   yield player.presentFrame(step(poses.FightingStance, { milliseconds: 111 }));
   yield player.presentFrame(step(poses.ComboSecondPunch, { milliseconds: 167 }));
@@ -650,33 +650,33 @@ export function* combinationStrike(player: PlayerUnit): UnitSequence {
 /** How far he draws back before the long punch. */
 const REACH_SHIFT = 10;
 
-/** Draws back for one long punch. */
-export function* extendedStrike(player: PlayerUnit): UnitSequence {
+/** Draws both fists back and lunges forward with them together. */
+export function* twoHandedPunch(player: PlayerUnit): UnitSequence {
   player.nudge(-REACH_SHIFT);
   player.broadcast(UnitSignal.ThrowRelease);
-  yield player.presentFrame(step(poses.DoublePunchWindup, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.TwoHandedPunchWindup, { milliseconds: 111 }));
   player.nudge(REACH_SHIFT);
-  yield player.presentFrame(step(poses.DoublePunchLunge, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.TwoHandedPunchLunge, { milliseconds: 111 }));
 
-  if (player.strike(hits.extendedStrike)) {
+  if (player.strike(hits.twoHandedPunch)) {
     player.sound(lowHit, SoundPriority.heavyHit, 'the long punch lands');
-    yield player.presentFrame(step(poses.DoublePunchLunge, { milliseconds: 111 }));
+    yield player.presentFrame(step(poses.TwoHandedPunchLunge, { milliseconds: 111 }));
   }
 
   yield* settle(player);
 }
 
 /** Takes hold of the target, leans back and butts it. */
-export function* forwardStrike(player: PlayerUnit): UnitSequence {
+export function* headbutt(player: PlayerUnit): UnitSequence {
   player.broadcast(UnitSignal.ThrowRelease);
   player.nudge(LUNGE_SHIFT);
   yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
 
-  if (player.strike(hits.forwardStrike)) {
+  if (player.strike(hits.headbutt)) {
     yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 222 }));
     player.nudge(-RECOIL_SHIFT);
     yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 167 }));
-    player.sound(forwardStrikeSound, SoundPriority.blow, 'the strike forward lands');
+    player.sound(headbuttSound, SoundPriority.blow, 'the headbutt lands');
     player.nudge(RECOIL_SHIFT);
     yield player.presentFrame(step(poses.HeadbuttImpact, { milliseconds: 167 }));
     player.nudge(-LUNGE_SHIFT);
@@ -689,11 +689,11 @@ export function* forwardStrike(player: PlayerUnit): UnitSequence {
 }
 
 /** A miss leaves the player reaching forward. A successful grab lets the target respond. */
-export function* forwardThrow(player: PlayerUnit): UnitSequence {
+export function* lowGrab(player: PlayerUnit): UnitSequence {
   player.broadcast(UnitSignal.ThrowRelease);
   yield player.presentFrame(step(poses.LowGrabHandsOpen));
 
-  if (!player.strike(hits.forwardThrow)) {
+  if (!player.strike(hits.lowGrab)) {
     yield player.presentFrame(step(poses.LowGrabHandsClosed, { milliseconds: 167 }));
     yield player.presentFrame(step(poses.LowGrabHandsOpen, { milliseconds: 167 }));
     yield player.refresh();
@@ -718,13 +718,13 @@ const LIFT_SHIFT = 10;
 const THROW_SHIFT = 20;
 const AFTER_THROW_SHIFT = -14;
 
-/** Grabs the target, lifts it overhead and throws it; under one too heavy to lift he collapses. */
-export function* heldLinkedStrike(player: PlayerUnit): UnitSequence {
+/** Holds the opponent overhead until release, then throws them. A heavy opponent makes him collapse. */
+export function* overheadThrow(player: PlayerUnit): UnitSequence {
   player.setInterruption(Interruption.ByNothing);
   player.nudge(LUNGE_SHIFT);
   yield player.presentFrame(step(poses.GrabArmsExtended, { stop: true }));
 
-  if (player.strike(hits.heldLinkedStrike)) {
+  if (player.strike(hits.overheadThrow)) {
     yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
     player.nudge(-RECOIL_SHIFT);
     yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 111 }));
@@ -809,11 +809,11 @@ export function* jumpKick(player: PlayerUnit): UnitSequence {
 }
 
 /** Holds the target and drives the knee into it for as long as the order stands. */
-export function* liftStrike(player: PlayerUnit): UnitSequence {
+export function* kneeDrive(player: PlayerUnit): UnitSequence {
   player.nudge(LUNGE_SHIFT);
   yield player.presentFrame(step(poses.GrabArmsExtended));
 
-  if (!player.strike(hits.liftStrike)) {
+  if (!player.strike(hits.kneeDrive)) {
     player.nudge(-LUNGE_SHIFT);
     yield* settle(player);
 
@@ -821,9 +821,13 @@ export function* liftStrike(player: PlayerUnit): UnitSequence {
   }
 
   do {
-    player.sound(liftStrikeSound, SoundPriority.lift, 'the player lifts someone');
+    player.sound(
+      kneeDriveSound,
+      SoundPriority.kneeDrive,
+      'the player drives a knee into the opponent',
+    );
     yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
-    yield player.presentFrame(step(poses.ClinchKneeStrike, { milliseconds: 111 }));
+    yield player.presentFrame(step(poses.KneeDriveArmsBent, { milliseconds: 111 }));
   } while (player.commandUnchanged());
 
   letGo(player);
@@ -835,11 +839,11 @@ export function* liftStrike(player: PlayerUnit): UnitSequence {
 /** How far forward he drops the target. */
 const RAISED_DROP_SHIFT = 6;
 
-/** A straight strike that lifts the target; one too heavy to lift makes him collapse. */
-export function* raisedStrike(player: PlayerUnit): UnitSequence {
+/** Lifts the opponent overhead and slams them down. A heavy opponent makes him collapse. */
+export function* bodySlam(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.GrabArmsExtended));
 
-  if (player.strike(hits.raisedStrike)) {
+  if (player.strike(hits.bodySlam)) {
     yield* player.playSteps([
       { frame: step(poses.GrabArmsExtended, { milliseconds: 111 }) },
       { frame: step(poses.GrabLeanBack, { milliseconds: 111 }), shiftBefore: 4 },
@@ -864,11 +868,11 @@ export function* raisedStrike(player: PlayerUnit): UnitSequence {
 const SWING_SHIFT = 18;
 
 /** Strikes once, then swings the target to and fro for as long as the order stands. */
-export function* repeatedStrike(player: PlayerUnit): UnitSequence {
+export function* swingOpponent(player: PlayerUnit): UnitSequence {
   player.face('forward');
   yield player.presentFrame(step(poses.GrabArmsExtended));
 
-  if (!player.strike(hits.repeatedStrike)) {
+  if (!player.strike(hits.swingOpponent)) {
     yield* settle(player);
 
     return;
@@ -916,41 +920,41 @@ function* swing(
   yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: duration.recover }));
 }
 
-/** The height the rising strike gains on each update, 19 in all. */
+/** How far the player rises on each of the 19 steps of a low blow. */
 // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- heights, one per frame
 const RISING_CLIMB = [16, 2, 1];
 /** How far it carries him forward in its first two updates, and in each of the rest. */
 const LAUNCH_SHIFT = 6;
 const CLIMB_SHIFT = 5;
 const RISING_STEPS = hop(RISING_CLIMB).map((height, update) => ({
-  frame: step(poses.RisingStrikeKneeBent, { shift: height }),
+  frame: step(poses.RisingLowBlowKneeBent, { shift: height }),
   shiftBefore: update < 2 ? LAUNCH_SHIFT : CLIMB_SHIFT,
 }));
 
 /** Jumps straight up and hits low on every step, then lands. */
-export function* risingStrike(player: PlayerUnit): UnitSequence {
+export function* risingLowBlow(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.FightingStance, { milliseconds: 111, stop: true }));
-  yield* player.playSteps(RISING_STEPS, hits.risingStrike);
+  yield* player.playSteps(RISING_STEPS, hits.risingLowBlow);
   yield* settle(player);
 }
 
-/** How far the sweep crouches back before it slides forward again. */
-const SWEEP_SHIFT = 42;
+/** How far the player steps back before turning into the kick. */
+const SPIN_KICK_STEP_BACK = 42;
 
-/** Crouches back, slides forward into a low kick, then recovers. */
-export function* sweep(player: PlayerUnit): UnitSequence {
+/** Steps back, turns and extends one leg for a spinning kick. */
+export function* spinKick(player: PlayerUnit): UnitSequence {
   player.broadcast(UnitSignal.ThrowRelease);
   yield player.presentFrame(step(poses.SpinKickWindup, { milliseconds: 111 }));
   player.setInterruption(Interruption.ByNothing);
-  player.nudge(-SWEEP_SHIFT);
+  player.nudge(-SPIN_KICK_STEP_BACK);
   yield player.presentFrame(step(poses.SpinKickKneeRaised, { milliseconds: 111 }));
-  player.nudge(SWEEP_SHIFT);
+  player.nudge(SPIN_KICK_STEP_BACK);
   player.setInterruption(Interruption.ByAnything);
   yield player.presentFrame(step(poses.SpinKickTurn, { milliseconds: 111 }));
   yield player.presentFrame(step(poses.SpinKickLegExtended));
 
-  if (player.strike(hits.sweep)) {
-    player.sound(knockback, SoundPriority.blow, 'the side kick lands');
+  if (player.strike(hits.spinKick)) {
+    player.sound(knockback, SoundPriority.blow, 'the spinning kick lands');
   }
 
   yield player.presentFrame(step(poses.SpinKickLegExtended, { milliseconds: 167 }));
@@ -963,11 +967,11 @@ export function* sweep(player: PlayerUnit): UnitSequence {
 }
 
 /** Catches the target, leans back and turns through it with the knee. */
-export function* turningStrike(player: PlayerUnit): UnitSequence {
+export function* turningKnee(player: PlayerUnit): UnitSequence {
   player.nudge(LUNGE_SHIFT);
   yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
 
-  if (player.strike(hits.turningStrike)) {
+  if (player.strike(hits.turningKnee)) {
     yield* player.playSteps([
       { frame: step(poses.GrabArmsExtended, { milliseconds: 167 }) },
       { frame: step(poses.GrabLeanBack, { milliseconds: 167 }), shiftBefore: -20 },

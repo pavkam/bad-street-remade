@@ -12,7 +12,7 @@ const actorKinds = [
   'BlackBelt',
   'GorillaAttack',
   'GrannyPurse',
-  'KarateHands',
+  'BlackBeltHands',
   'Basketball',
   'Bruiser',
   'SpeechBubble',

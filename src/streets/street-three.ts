@@ -1,4 +1,4 @@
-import { risingStrike, sweep, turningStrike } from '../units/player.js';
+import { risingLowBlow, spinKick, turningKnee } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
@@ -20,7 +20,7 @@ export const thirdStreet = street({
   units: [thug, shorty, granny, bulldog, blackBelt],
   timeLimitSeconds: 150,
   enemyReach: 60,
-  attacks: { up: risingStrike, forward: turningStrike, back: sweep },
+  attacks: { up: risingLowBlow, forward: turningKnee, back: spinKick },
   panorama: streetPicture,
   marks: [
     { id: 'shorty-pair', percent: 28.74 },

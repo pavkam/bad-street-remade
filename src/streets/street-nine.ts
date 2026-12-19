@@ -1,4 +1,4 @@
-import { extendedStrike, heldLinkedStrike } from '../units/player.js';
+import { overheadThrow, twoHandedPunch } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { gorilla } from '../units/enemies/gorilla.js';
@@ -21,7 +21,7 @@ export const ninthStreet = street({
   timeLimitSeconds: 150,
   enemyReach: 64,
   fastMomentum: true,
-  attacks: { up: heldLinkedStrike, forward: extendedStrike },
+  attacks: { up: overheadThrow, forward: twoHandedPunch },
   panorama: streetPicture,
   marks: [
     { id: 'black-belt-and-granny', percent: 23.31 },
@@ -77,9 +77,9 @@ export const ninthStreet = street({
           yield* focus.spawn(bruiser, 'First checkpoint bruiser');
           yield* focus.spawn(bruiser, 'Second checkpoint bruiser');
           yield* focus.spawn(gorilla, 'Checkpoint gorilla', patrolling);
-          // The fatties' wait is reissued for as long as the gorilla survives them.
+          // If the gorilla outlasts both bruisers, keep waiting for it too.
           do {
-            yield focus.waitForEnemies(bruiser, 'Clear the fatties');
+            yield focus.waitForEnemies(bruiser, 'Clear the bruisers');
           } while (yield focus.repeatWhileEnemiesRemain(gorilla, 'Gorilla reinforcements'));
         });
       },

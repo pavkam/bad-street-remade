@@ -1,4 +1,4 @@
-import { risingStrike, turningStrike } from '../units/player.js';
+import { risingLowBlow, turningKnee } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
@@ -19,7 +19,7 @@ export const eighthStreet = street({
   timeLimitSeconds: 140,
   enemyReach: 64,
   fastMomentum: true,
-  attacks: { up: risingStrike, forward: turningStrike },
+  attacks: { up: risingLowBlow, forward: turningKnee },
   panorama: streetPicture,
   marks: [
     { id: 'bulldog-ambush', percent: 31.61 },

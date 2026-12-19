@@ -32,7 +32,7 @@ export const INNER_VOICES = {
     composer.slide(3);
     yield composer.G3(72);
   },
-  *'forward-strike'(composer) {
+  *headbutt(composer) {
     composer.slide(1);
     composer.vibrato({ depth: 252, halfCycleSteps: 2 });
     yield composer.C9(48, { tied: true });
@@ -99,7 +99,7 @@ export const INNER_VOICES = {
     composer.vibrato({ depth: 79, halfCycleSteps: 4 });
     yield composer.F3(24);
   },
-  *'lift-strike'(composer) {
+  *'knee-drive'(composer) {
     composer.slide(3);
     composer.vibrato({ depth: 254, halfCycleSteps: 4, stepped: true, begins: 'rising' });
     yield composer.D3(1, { tied: true });

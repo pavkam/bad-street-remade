@@ -1,4 +1,4 @@
-import { combinationStrike, forwardStrike } from '../units/player.js';
+import { headbutt, punchCombo } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
@@ -19,7 +19,7 @@ export const sixthStreet = street({
   timeLimitSeconds: 120,
   enemyReach: 64,
   fastMomentum: true,
-  attacks: { up: combinationStrike, forward: forwardStrike },
+  attacks: { up: punchCombo, forward: headbutt },
   panorama: streetPicture,
   marks: [
     { id: 'granny-and-slow-thugs', percent: 47.41 },

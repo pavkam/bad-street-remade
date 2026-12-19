@@ -203,9 +203,9 @@ async function harnessOf(root) {
     at('tests/replays/scenarios.mjs'),
     at('tests/adapters/stage-completion.mjs'),
   ]);
-  const karate = resolve(root, 'tests/fixtures/karate-followup.json');
-  const tapes = existsSync(karate)
-    ? [...scenarios, JSON.parse(readFileSync(karate, 'utf8'))]
+  const blackBeltFollowup = resolve(root, 'tests/fixtures/karate-followup.json');
+  const tapes = existsSync(blackBeltFollowup)
+    ? [...scenarios, JSON.parse(readFileSync(blackBeltFollowup, 'utf8'))]
     : scenarios;
 
   return { root, replay, tapes, byteOfCompletion, at };

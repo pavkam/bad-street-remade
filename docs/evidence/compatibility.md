@@ -40,7 +40,7 @@ of what it touches stays pinned.
   presentations in 84 scripted journeys matched outside the HUD (`compare-journeys.mjs` with
   `--random 0 --except 0,0,320,32`).
 
-- **Gorilla arms and karate hands** (2026-12-19). The [extended poses](removed-actor-routines.md#gorilla-arms-and-karate-hands)
+- **Gorilla arms and Black Belt punches** (2026-12-19). The [extended poses](removed-actor-routines.md#gorilla-arms-and-black-belt-punches)
   draw at the fighter's position and depth. An overlapping fighter can cover the hand.
   An interrupted swing can still land without an arm remaining on screen. Compared with
   `cce7a09c`, 74 of 38,252 sampled screen presentations differed across the 46 tapes.

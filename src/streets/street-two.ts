@@ -1,4 +1,4 @@
-import { liftStrike, repeatedStrike, sweep } from '../units/player.js';
+import { kneeDrive, spinKick, swingOpponent } from '../units/player.js';
 import { gorilla } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';
 import { thug } from '../units/enemies/thug.js';
@@ -18,7 +18,7 @@ export const secondStreet = street({
   units: [thug, granny, shorty, gorilla],
   timeLimitSeconds: 150,
   enemyReach: 60,
-  attacks: { up: repeatedStrike, forward: liftStrike, back: sweep },
+  attacks: { up: swingOpponent, forward: kneeDrive, back: spinKick },
   panorama: streetPicture,
   marks: [
     { id: 'patrol-wave', percent: 33.78 },

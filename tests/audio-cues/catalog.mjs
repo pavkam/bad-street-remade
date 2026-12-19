@@ -290,16 +290,16 @@ const CUES_IN_CLASS = {
     finishBikerImpact: { finishCue: 'fuse-impact' },
   },
   player: {
-    sweep: { hitCue: 'knockback' },
-    raisedStrike: { hurtCue: 'knockback' },
-    liftStrike: { hitCue: 'lift-strike' },
-    forwardStrike: { hitCue: 'forward-strike' },
-    extendedStrike: { hitCue: 'low-hit' },
-    combinationStrike: { strikeCue: 'punch' },
+    spinKick: { hitCue: 'knockback' },
+    bodySlam: { hurtCue: 'knockback' },
+    kneeDrive: { hitCue: 'knee-drive' },
+    headbutt: { hitCue: 'headbutt' },
+    twoHandedPunch: { hitCue: 'low-hit' },
+    punchCombo: { strikeCue: 'punch' },
     jumpKick: { takeoffCue: 'jump' },
     runningJump: { takeoffCue: 'jump', landingCue: 'landing' },
     standingJump: { takeoffCue: 'jump', landingCue: 'landing' },
-    heldLinkedStrike: {
+    overheadThrow: {
       liftCue: 'held-strike',
       hurtCue: 'knockback',
       throwCue: 'held-strike-finale',

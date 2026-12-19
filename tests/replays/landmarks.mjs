@@ -21,7 +21,7 @@ export const landmarks = {
     425: { level: 4, checkpoint: 2, health: 10, lives: 4 },
     470: { drops: [BOMB] },
   },
-  // The complete Level 4 clear earns its checkpoints at the karate guard and the bruiser, never loses
+  // The complete Level 4 clear earns its checkpoints at the Black Belt guard and the bruiser, never loses
   // a life, and passes the wave landmarks at world columns 150, 185 and 225.
   'clear-4': {
     367: { checkpoint: 0, lives: 5 },
