@@ -1089,3 +1089,15 @@ tape. The new fighter shows his recoil pose on those frames. No other state
 fields differed. The old projectile routines and artwork remain at `cce7a09c`
 under `src/units/projectiles/` and `assets/graphics/sprites/` in `gorilla-attack`
 and `karate-hands`.
+
+## Separating display refresh, rule time and unit data
+
+The starting point is `c4e27bd0`. These changes replace TypeScript interfaces. All playable moves and reactions remain selectable. A source search on that commit and on the replacement commits gives these callers and writers.
+
+- In `c35da5e8`, `present` was the only caller of `streetPictureDue`. Its accumulator skipped pictures based on `framesPerSecond`. The browser now refreshes between completed turns (`432dd44b`), sampling sprites once per turn (`f1361f67`). No street or unit selected the old drawing policy.
+- `finishFrame` alone called `waitUntilFrameIsDue`. The other callers of `readTick` and `waitTick` scheduled impact noise, stills and sound. They use millisecond deadlines or the mixer interval in `c35da5e8`. The browser and the scripted clock supplied the old tick methods. Only the scripted clock and recording speaker retain tick labels for test data. Search for `readTick`, `waitForNextTick` and `waitTick` under `src` to check this boundary.
+- `purseBonus` was constructed by the game and reset when a session began. The game forwarded it through the playfield. Only the granny called `grow`, `spend`, `noteGrowth` and `chanceSteps`. The first two wrote the capped counter, the third remembered the last observed count and the fourth selected a probability. In `edf0b5cf` these operations live in the same moves and read the current player's `purseProgress`. Fresh player records replace `reset`, `current` and `of`. The granny, gorilla and motorcyclist now supply their own per-game state initializers.
+- The only callers of `motionOptions` were the player's jump and the bomb's bounce. In `1c359df2` their first pose carries `unitsPerSecond` directly. Later poses inherit that motion. The trace adapter translates the new pose fields back to the recorded hold and speed. It also checks the two contact distances formerly read from player poses (`d23cfae8`).
+- The callers of `passClockFrame`, `stepClearing` and `timeIsUp` were respectively `finishFrame`, stage completion and the lobby demo exit check. In `abf5e2c6` each advances its timer by elapsed game milliseconds at the same point in play. Demo gestures still consume choices on command reads.
+
+The recorded yield sequences, stage transitions, complete pictures and sound requests remain the checks for these paths. No original action table entry, input tape or expected picture was removed.
