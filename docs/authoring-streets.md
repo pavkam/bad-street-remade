@@ -1,23 +1,24 @@
 # Authoring a street
 
-Create **one definition per file** with `street({ … })`. It holds the picture, time limit, player attacks and checkpoint scripts. A definition can appear at any position in a game's list, even more than once. The [promenade example](../examples/promenade/street.ts) is a complete street with an optional enemy.
+A street is one file. It names its units, picture, time limit and player attacks, then describes what happens from each checkpoint. The same definition can appear anywhere in a campaign. The game supplies the clock and input. The [playfield](../src/playfield/playfield.ts) runs the script and resolves arrivals, movement, combat and departures.
 
 ## The street
 
-Import `street` and the entrance presets from the [street engine](../src/streets/engine/index.ts). Set `attacks` to the actions available to the player. Import the participating enemies from their own modules and pass each enemy’s `cast` to `scene.spawn` where it should enter. Those calls define the cast for the street, so there is no second list to maintain.
+Start with [the first street](../src/streets/street-one.ts) or the [Lurker example](../examples/lurker/street.ts). Import each enemy from its own file. Include it once in `units` and pass it directly to `scene.spawn`. A unit brings its own entrances, companions and pictures. Two streets can share the same definition. Two different definitions claiming the same name cause an error when the game starts.
 
-Each checkpoint supplies a generator that receives an `EncounterScene`. Use the scene to request entries, wait for a landmark or an enemy to leave, and pause scrolling for a fight. The [encounter](../src/playfield/encounter.ts) handles retries and resumes. The game handles input and timing. The playfield drives the script and resolves movement, combat and drawing.
+The example below fits in a file under `src/streets/`. The guard fight holds the camera. Defeating the guard releases it and earns the next checkpoint. Restarting there skips the opening and deducts 30 seconds.
 
 ```ts
 import { mafioso } from '../units/enemies/mafioso.js';
-import { CombinationStrike, ForwardStrike, Sweep } from '../units/player.js';
+import { combinationStrike, forwardStrike, sweep } from '../units/player.js';
 import { fromRight, street } from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-1.png';
 
-export const firstStreet = street({
+export const guardStreet = street({
+  units: [mafioso],
   timeLimitSeconds: 160,
   enemyReach: 54,
-  attacks: { up: CombinationStrike, forward: ForwardStrike, back: Sweep },
+  attacks: { up: combinationStrike, forward: forwardStrike, back: sweep },
   panorama: streetPicture,
   marks: [
     { id: 'reinforcements', percent: 43.1 },
@@ -27,12 +28,12 @@ export const firstStreet = street({
   checkpoints: [
     {
       *play(scene) {
-        yield* scene.spawn(mafioso.cast, 'First opponent', fromRight);
+        yield* scene.spawn(mafioso, 'First opponent', fromRight);
         yield* scene.arriveAt('reinforcements');
-        yield* scene.spawn(mafioso.cast, 'Reinforcement', fromRight);
+        yield* scene.spawn(mafioso, 'Reinforcement', fromRight);
         yield* scene.arriveAt('checkpoint-fight');
         yield* scene.focus('Checkpoint mafioso', function* (focus) {
-          const guard = yield* focus.spawn(mafioso.cast, 'Checkpoint mafioso', fromRight);
+          const guard = yield* focus.spawn(mafioso, 'Checkpoint mafioso', fromRight);
 
           yield focus.defeated(guard);
         });
@@ -43,7 +44,7 @@ export const firstStreet = street({
       timePenaltySeconds: 30,
       *play(scene) {
         yield* scene.arriveAt('returning-patrol');
-        yield* scene.spawn(mafioso.cast, 'Returning patrol', fromRight);
+        yield* scene.spawn(mafioso, 'Returning patrol', fromRight);
       },
     },
   ],
@@ -62,18 +63,18 @@ A position is a percent of the street's length with two decimals; the engine tur
 
 ## The scene
 
-A stretch is a generator over the scene; it yields scheduling signals and performs effects in methods, so same-update continuations and next-update pauses follow the engine's order. Do not add waiting of your own.
+Each checkpoint runs a generator. Use `yield*` to run a sequence, `yield` to wait on one signal and a plain call for an immediate effect. Do not add waiting of your own.
 
 | Scene call                                                       | Meaning                                                                                                                             |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `yield* spawn(cast, label, { from?, behavior? })`                | Spawns one unit and gives it back (`const guard = yield* spawn(...)`). The playfield decides whether the arrival fits.              |
+| `yield* spawn(unit, label, { from?, behavior? })`                | Requests one arrival and returns a handle for `defeated`. The playfield decides whether the arrival fits.                           |
 | `yield waitPast(mark)`                                           | Waits until the camera has passed the mark.                                                                                         |
 | `do { ... } while (yield repeatThrough(mark))`                   | A wave that repeats until the camera passes the mark.                                                                               |
-| `do { ... } while (yield repeatWhileEnemiesRemain(cast, label))` | A wave that repeats while a unit of that cast is alive.                                                                             |
-| `yield waitForEnemies(cast, label)`                              | Waits until none of that cast is alive.                                                                                             |
+| `do { ... } while (yield repeatWhileEnemiesRemain(unit, label))` | A wave that repeats while a unit of that cast is alive.                                                                             |
+| `yield waitForEnemies(unit, label)`                              | Waits until none of that cast is alive.                                                                                             |
 | `yield* focus(label, function* (focus) { ... })`                 | A fight that holds the camera: scrolling stops, the block plays on `focus` (the same calls), and scrolling resumes when it returns. |
-| `yield defeated(spawned)`                                        | Waits until no enemy of the spawned one's kind is left.                                                                             |
-| `triggerEnemyTimeouts(cast?)`                                    | Makes lingering enemies (all, or one cast) leave; the player and props are exempt.                                                  |
+| `yield defeated(spawned)`                                        | Waits until the last enemy using that entrance has left.                                                                            |
+| `triggerEnemyTimeouts(unit?)`                                    | Makes lingering enemies (all, or one cast) leave; the player and props are exempt.                                                  |
 
 The beats of the scene: `scene.arriveAt(mark, leaving?)` waits for a mark and lets what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling` (from [`src/streets/engine/index.ts`](../src/streets/engine/index.ts)). The player enters before the first stretch; the engine does it.
 
@@ -81,11 +82,9 @@ A **wave** is a run of spawns with no wait, repeat or timeout between them. The 
 
 ```js
 import { checkStreetArtwork } from './tools/gates/artwork-check.mjs';
-import { FAMILIES } from './dist/units/families.js';
 import { cast } from './dist/playfield/cast.js';
 
-const families = [...FAMILIES, myFamily];
-const { kinds, spawns } = cast(families);
+const { kinds, spawns } = cast([], [myStreet]);
 
 for (const finding of checkStreetArtwork(myStreet, (kind) => kinds[kind]?.attributes, spawns)) {
   console.log(finding.message);
@@ -110,11 +109,12 @@ This example adds a street after the shipped ten and loops from it to street six
 
 ```ts
 import { game } from '../game/game.js';
+import { guardStreet } from './guard-street.js';
 import { nextShippedStreetIndex, SHIPPED_STREETS } from './shipped-streets.js';
 
 const extra = SHIPPED_STREETS.length;
 const instance = game({
-  streets: [...SHIPPED_STREETS, syntheticStreet],
+  streets: [...SHIPPED_STREETS, guardStreet],
   nextStreetIndex(index) {
     if (index === extra - 1) {
       return extra;
@@ -129,7 +129,7 @@ The [title menu](../src/lobby/lobby.ts) shows index plus one. It initially offer
 
 ## Testing it
 
-1. **Component level.** [`startStreet({ streets, families, streetIndex, checkpoint })`](../tests/adapters/play-stage.mjs) enters a street without the menu; [tests/authoring-trial.test.mjs](../tests/authoring-trial.test.mjs) is a worked example.
+1. **Component level.** [`startStreet({ streets, streetIndex, checkpoint })`](../tests/adapters/play-stage.mjs) enters a street without the menu; [tests/authoring-trial.test.mjs](../tests/authoring-trial.test.mjs) is a worked example.
 2. **Through the controller.** [tests/synthetic-street.test.mjs](../tests/synthetic-street.test.mjs) enters the street at each checkpoint, lets frames run and asserts the cast spawned, then clears the street or kills the player.
 3. **Progression.** Check the sequence of visited indices and the stage counter as in [the route tests](../tests/street-configuration.test.mjs).
 4. **A tape.** For a street with no DOS original, record from the candidate, review the frames and check in the observations as a new fixture. Never edit the observations of the original streets (README, "Check gameplay").

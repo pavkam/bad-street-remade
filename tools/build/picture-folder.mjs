@@ -41,19 +41,28 @@ export async function readPictureFolder(directory) {
   );
 }
 
-/** A page imports the complete family directly from `badstr:pictures:<name>`. */
+/** A unit imports `badstr:pictures:./pictures` relative to its own file. A page may also name a folder. */
 export function pictureFolder(name, directory) {
-  const module = `badstr:pictures:${name}`;
+  const prefix = 'badstr:pictures:';
+  const namespace = name === undefined ? 'unit-pictures' : prefix + name;
 
   return {
-    name: `pictures-${name}`,
+    name: namespace,
     setup(builder) {
-      builder.onResolve({ filter: /^badstr:pictures:/ }, ({ path }) =>
-        path === module ? { path, namespace: module } : undefined,
-      );
-      builder.onLoad({ filter: /.*/, namespace: module }, async () => ({
+      builder.onResolve({ filter: /^badstr:pictures:/ }, ({ path, resolveDir }) => {
+        const folder = path.slice(prefix.length);
+
+        if (name === undefined) {
+          return folder.startsWith('./') || folder.startsWith('../')
+            ? { path: join(resolveDir, folder), namespace }
+            : undefined;
+        }
+
+        return folder === name ? { path: directory, namespace } : undefined;
+      });
+      builder.onLoad({ filter: /.*/, namespace }, async ({ path }) => ({
         resolveDir: import.meta.dirname,
-        contents: pictureModule(await readPictureFolder(directory)),
+        contents: pictureModule(await readPictureFolder(path)),
       }));
     },
   };

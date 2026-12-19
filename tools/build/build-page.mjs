@@ -1,7 +1,7 @@
 // Bundles a game page of your own: node tools/build/build-page.mjs <entry.ts> <out.js> [name=folder ...]
 //
 //   npm run build   # first: the generated modules and dist/ it reads
-//   node tools/build/build-page.mjs examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures
+//   node tools/build/build-page.mjs examples/lurker/page.ts dist/lurker-page.js
 //   npm start       # then open /dist/lurker-page.html
 //
 // The TypeScript entry exports `start()`, which calls `browserGame()` with the page's own

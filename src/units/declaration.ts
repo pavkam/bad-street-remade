@@ -1,4 +1,4 @@
-import { validateMethods, validateObject } from '../utils.js';
+import { validateArray, validateMethods, validateObject } from '../utils.js';
 import type { Hit } from './hit.js';
 import { type Attributes, DEFAULT_ATTRIBUTES } from './enemies/index.js';
 import type { Image } from '../rendering/index.js';
@@ -10,6 +10,7 @@ import {
   type EntryPosition,
   type EntrySide,
   type UnitSpawn,
+  validateEntry,
 } from './entry.js';
 import type { FamilyKind, UnitFamily } from './families.js';
 import type { UnitFactory } from './unit.js';
@@ -32,10 +33,7 @@ interface Entrance extends Partial<Pick<Attributes, 'health' | 'timeoutMilliseco
   readonly entry?: EntryPosition;
 }
 
-/**
- * What one kind of unit is, stated once. An enemy of a game writes its poses here; a
- * shipped one builds its sheet alongside its moves.
- */
+/** Artwork, attributes, hits and the per-arrival factory of one kind of unit. */
 interface KindDeclaration<Poses extends string, Hits extends string> {
   /**
    * What it is called: its kind, the folder of its pictures (`<name>/stand` is the pose `Stand`),
@@ -67,6 +65,8 @@ interface UnitDeclaration<
   From extends EntrySide | 'start',
   Hits extends string,
 > extends KindDeclaration<Poses, Hits> {
+  /** Own artwork, including the pictures of the companions. Shipped kinds use the game artwork. */
+  readonly pictures?: Readonly<Record<string, Image>>;
   /** The edges of the street it comes in from; `start` is the place a game puts it (the player). */
   readonly enters: Readonly<Partial<Record<From, Entrance>>>;
   /** The kinds it makes while it fights: the purse it throws, the bubble it shows. */
@@ -80,17 +80,10 @@ export interface Companion {
   build(pictures?: Readonly<Record<string, Image>>): FamilyKind;
 }
 
-/** A unit as the game uses it. */
-export interface DeclaredUnit {
+/** One definition serves as both a street entrance and the complete family it brings into play. */
+export interface DeclaredUnit extends UnitFamily, EnemyCast {
   readonly name: string;
-  /** How a street lets it in. */
-  readonly cast: EnemyCast;
-  /** The family to add to a game, with the pictures of its folder. */
-  family(pictures?: Readonly<Record<string, Image>>): UnitFamily;
 }
-
-/** An enemy as a street and a game use it. */
-export type DeclaredEnemy = DeclaredUnit;
 
 /** Where an enemy comes in from an edge, unless it states its own entry. */
 function entryOf(side: EntrySide | 'start', entrance: Entrance): EntryPosition {
@@ -148,12 +141,16 @@ function spawnOf(
 ): UnitSpawn {
   const { health, timeoutMilliseconds } = { ...DEFAULT_ATTRIBUTES, ...attributes, ...entrance };
 
-  return {
+  const spawn = {
     role,
     health,
     entry,
     ...(timeoutMilliseconds === undefined ? {} : { timeoutMilliseconds }),
   };
+
+  validateEntry(spawn);
+
+  return spawn;
 }
 
 function validateDeclaration<Poses extends string, Hits extends string>(
@@ -196,7 +193,7 @@ export function companion<const Poses extends string, const Hits extends string 
 /** The enemy of `declaration`: it comes in from an edge of the street. */
 export function enemy<const Poses extends string, const Hits extends string = never>(
   declaration: UnitDeclaration<Poses, EntrySide, Hits>,
-): DeclaredEnemy {
+): DeclaredUnit {
   return unit(declaration);
 }
 
@@ -207,35 +204,56 @@ export function unit<const Poses extends string, const Hits extends string = nev
   validateDeclaration(declaration);
   validateObject(declaration.enters, 'enters');
 
-  const { name, companions = [] } = declaration;
-  const entrances = Object.entries(declaration.enters) as [EntrySide | 'start', Entrance][];
-  const edges = entrances.filter(([side]) => side !== 'start') as [EntrySide, Entrance][];
-  const presetOf = (side: EntrySide | 'start'): string =>
-    entrances.length === 1 ? name : `${name}-from-${side}`;
-  // A street's cast holds the very spawn objects the family registers.
-  const spawns: Record<string, UnitSpawn> = {
-    ...Object.fromEntries(
-      entrances.map(([side, entrance]) => [
-        presetOf(side),
-        spawnOf(name, entryOf(side, entrance), entrance, declaration.attributes),
-      ]),
-    ),
-    ...Object.fromEntries(companions.map((one) => [one.name, one.spawn])),
-  };
-  const cast: EnemyCast = {
-    entries: Object.fromEntries(edges.map(([side]) => [side, spawns[presetOf(side)]])),
-  };
+  const { name, pictures, companions = [] } = declaration;
+
+  if (pictures !== undefined) {
+    validateObject(pictures, 'pictures');
+  }
+
+  validateArray(companions, 'companions');
+  const entrances = Object.entries(declaration.enters);
+  const spawns: Record<string, UnitSpawn> = Object.create(null) as Record<string, UnitSpawn>;
+  const entries: Partial<Record<EntrySide, UnitSpawn>> = {};
+
+  if (entrances.length === 0) {
+    throw new RangeError('enters must specify at least one entrance');
+  }
+
+  for (const [side, entrance] of entrances) {
+    if (side !== 'start' && side !== 'left' && side !== 'right') {
+      throw new RangeError(`Unknown entrance side ${side}`);
+    }
+
+    validateObject(entrance, 'entrance');
+
+    const spawn = spawnOf(name, entryOf(side, entrance), entrance, declaration.attributes);
+    const preset = entrances.length === 1 ? name : `${name}-from-${side}`;
+
+    spawns[preset] = spawn;
+
+    if (side !== 'start') {
+      entries[side] = spawn;
+    }
+  }
+
+  for (const companion of companions) {
+    validateMethods(companion, 'companion', 'build');
+
+    if (companion.name === name || Object.hasOwn(spawns, companion.name)) {
+      throw new RangeError(`Duplicate unit name ${companion.name}`);
+    }
+
+    spawns[companion.name] = companion.spawn;
+  }
 
   return {
     name,
-    cast,
-    family: (pictures) => ({
-      kinds: {
-        [name]: kindOf(declaration, pictures),
-        ...Object.fromEntries(companions.map((one) => [one.name, one.build(pictures)])),
-      },
-      spawns,
-      ...(pictures === undefined ? {} : { pictures }),
-    }),
+    entries,
+    kinds: {
+      [name]: kindOf(declaration, pictures),
+      ...Object.fromEntries(companions.map((one) => [one.name, one.build(pictures)])),
+    },
+    spawns,
+    ...(pictures === undefined ? {} : { pictures }),
   };
 }

@@ -1,7 +1,7 @@
 import type { SpawnBehavior } from '../units/action.js';
 import type { Cast } from './cast.js';
 import { timeoutSteps } from './street-units.js';
-import type { UnitSpawn } from '../units/entry.js';
+import { type UnitSpawn, validateEntry } from '../units/entry.js';
 import { BoundaryMode, Facing, headingOf } from '../units/facing.js';
 import { UnitKind } from '../units/kinds.js';
 import { firstPoseOf } from '../units/shared/pose-sheet.js';
@@ -26,7 +26,7 @@ import {
   validateSize,
   type WhenDenied,
 } from '../units/unit-size.js';
-import { PLACES, validateWorldX, worldCoordinate, wrapPage } from '../geometry.js';
+import { PLACES, worldCoordinate, wrapPage } from '../geometry.js';
 import {
   ok,
   requiredNamed,
@@ -281,17 +281,7 @@ function validateRequest(request: SizeRequest, replacing?: object): void {
 
 /** Check an entrance before it changes the roster. */
 export function validateSpawn(spawn: UnitSpawn, behavior: unknown): void {
-  validateObject(spawn, 'spawn');
-  const { health, entry, timeoutMilliseconds } = spawn;
-
-  validateInteger(health, 'health');
-  validateObject(entry, 'entry');
-  validateWorldX(entry.x, 'entry.x');
-  validateInteger(entry.facing, 'entry.facing', Facing.Right, Facing.Left);
-
-  if (timeoutMilliseconds !== undefined) {
-    validateInteger(timeoutMilliseconds, 'timeoutMilliseconds', 1);
-  }
+  validateEntry(spawn);
 
   if (typeof behavior !== 'string' || behavior.length === 0) {
     throw new TypeError('behavior must name a starting action');

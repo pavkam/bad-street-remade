@@ -11,6 +11,7 @@ import { readPictureFolder } from '../tools/build/picture-folder.mjs';
 test('a fighter without the poses of the shared reactions is refused when the game is built', async () => {
   const pictures = await readPictureFolder('examples/stomper/pictures');
   const unready = enemy({
+    pictures,
     name: 'stomper',
     poses: { Stand: {}, Walk: {}, Stomp: {}, Hurt: {}, Down: {} },
     enters: { right: { health: 2 } },
@@ -18,7 +19,7 @@ test('a fighter without the poses of the shared reactions is refused when the ga
   });
 
   assert.throws(
-    () => checkFamilies([...FAMILIES, unready.family(pictures)]),
+    () => checkFamilies([...FAMILIES, unready]),
     /Kind stomper is a fighter, whose shared reactions show the stance, walkSecond, walkThird, recoil, grounded, reel poses of its sheet/,
   );
 });

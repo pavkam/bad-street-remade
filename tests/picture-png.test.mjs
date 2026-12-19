@@ -7,6 +7,7 @@ import { colorOf, SCREEN_COLORS } from '../dist/rendering/color.js';
 import { surface } from '../dist/rendering/surface.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
 import { FAMILIES } from '../dist/units/families.js';
+import { enemy } from '../dist/units/declaration.js';
 import { stomper } from '../dist/examples/stomper/stomper.js';
 import { encodeIndexedPng } from '../tools/build/indexed-png.mjs';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';
@@ -100,9 +101,16 @@ test('a bitmap in a picture folder is refused: pictures are PNGs', async () => {
 
 test('a picture wider than the variant of its kind is an error naming it, its size and the limit', async () => {
   const pictures = await readPictureFolder('examples/stomper/pictures');
-  const own = stomper.family(pictures);
+  const own = stomper;
   const wide = { ...pictures['stomper/stand'], width: 40, pixels: new Uint32Array(40 * 38) };
-  const tooWide = stomper.family({ ...pictures, 'stomper/stand': wide });
+  const tooWide = enemy({
+    name: stomper.name,
+    pictures: { ...pictures, 'stomper/stand': wide },
+    poses: { Stand: {}, Walk: {}, Stomp: {}, Hurt: {}, Down: {} },
+    fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' },
+    enters: { right: {} },
+    unit: () => stomper.kinds.stomper.unit,
+  });
 
   assert.doesNotThrow(() => checkFamilies([...FAMILIES, own]));
   assert.throws(

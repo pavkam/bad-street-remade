@@ -15,15 +15,15 @@ import { statesOf } from './adapters/street-units.mjs';
 // A street authored as one value. It borrows the sixth street's panorama and cast, follows the
 // tenth street and hands on to the sixth.
 function* playSyntheticStreet(scene) {
-  yield* scene.spawn(mafioso.cast, 'Margin mafioso', {
+  yield* scene.spawn(mafioso, 'Margin mafioso', {
     from: 'right',
     behavior: SpawnBehavior.MarginApproach,
   });
-  yield* scene.spawn(mafioso.cast, 'Rushing mafioso', {
+  yield* scene.spawn(mafioso, 'Rushing mafioso', {
     from: 'left',
     behavior: SpawnBehavior.FastApproach,
   });
-  yield* scene.spawn(granny.cast, 'Granny', { from: 'right' });
+  yield* scene.spawn(granny, 'Granny', { from: 'right' });
   scene.triggerEnemyTimeouts();
 }
 

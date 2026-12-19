@@ -20,14 +20,12 @@ import { DefaultResolution, TextCell } from '../geometry.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateImage } from '../rendering/validation.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
-import { FAMILIES, spritesWithPictures } from '../units/families.js';
 import type { Playfield } from '../playfield/index.js';
 import type { Street } from '../streets/engine/index.js';
 import { elapsedIntervals, nowMilliseconds, simulationSteps, STEP_MS } from '../timing.js';
 import { AUDIO_INTERVAL_MS } from '../audio/time.js';
 import { GameParameters } from '../parameters.js';
 import { cast as buildCast } from '../playfield/cast.js';
-import { checkDrawable, checkFamilies } from '../units/family-checks.js';
 import { buttonOrders } from '../units/player.js';
 import { SoundPriority } from '../units/sound-priority.js';
 import { NO_OUTPUT } from '../audio/index.js';
@@ -56,21 +54,13 @@ export function game(options: GameOptions = {}): Game {
     speaker = NO_OUTPUT,
     onBoundary,
     streets = SHIPPED_STREETS,
-    families = FAMILIES,
     randomInteger: source,
   } = options;
   const draw = source ? checkedRandom(source) : randomInteger;
 
-  checkFamilies(families);
-
-  if (artwork) {
-    checkDrawable(families);
-  }
-
+  const cast = buildCast(options.families, streets, artwork?.sprites);
   const audio = synthesizer(speaker);
-  const cast = buildCast(families);
   const panel = hud({ font, pictures: artwork?.hud });
-  const pictures = spritesWithPictures(artwork?.sprites ?? new Map(), families);
   let field: Playfield | undefined;
   let previous: Playfield | undefined;
   const demo = demoButtons(draw);
@@ -266,7 +256,6 @@ export function game(options: GameOptions = {}): Game {
         {
           cast,
           checkpoint,
-          pictures,
           replacements: artwork?.panoramas,
           orders,
           randomInteger: draw,

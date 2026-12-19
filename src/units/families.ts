@@ -48,8 +48,7 @@ export type FamilyKind = {
 
 /**
  * What one family of units brings to the game: its kinds (by name) and the presets it spawns (by
- * name). A game or test adds an enemy by passing a
- * family beside the built-in ones (`GameOptions.families`).
+ * name). An authored street supplies its own units. The game can also supply shared families.
  */
 export interface UnitFamily {
   readonly kinds: Readonly<Record<UnitKind, FamilyKind>>;
@@ -77,7 +76,7 @@ export const FAMILIES: readonly UnitFamily[] = [
   flyingHeart,
   invisibleProjectile,
   bomb,
-].map((one) => one.family());
+];
 
 // The artwork build reads only the sheets supplied by each kind.
 export const unitPoses: Readonly<Record<UnitKind, PoseSheet<string>>> = Object.fromEntries(

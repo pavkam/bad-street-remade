@@ -1,7 +1,10 @@
 import { DEFAULT_ATTRIBUTES } from '../units/enemies/index.js';
 import type { UnitContext, UnitDefinition } from '../units/index.js';
 import type { UnitSpawn } from '../units/entry.js';
-import type { UnitFamily } from '../units/families.js';
+import { FAMILIES, spritesWithPictures, type UnitFamily } from '../units/families.js';
+import { checkDrawable, checkFamilies } from '../units/family-checks.js';
+import type { Image } from '../rendering/index.js';
+import type { Street } from '../streets/engine/index.js';
 import type { UnitKind } from '../units/kinds.js';
 import { fightCloudSheet } from '../units/shared/fight-cloud.js';
 import type { Pose } from '../units/shared/pose-sheet.js';
@@ -9,14 +12,41 @@ import { sharedValues, validateArray, validateObject } from '../utils.js';
 
 /** One game's unit definitions, entrances and mutable values shared across arrivals. */
 export interface Cast {
+  readonly pictures: ReadonlyMap<string, Image>;
   readonly kinds: Readonly<Record<UnitKind, UnitDefinition>>;
   readonly spawns: Readonly<Record<string, UnitSpawn>>;
   readonly shared: UnitContext['shared'];
 }
 
-/** Resolve each kind's artwork once, including pictures borrowed from another family. */
-export function cast(families: readonly UnitFamily[]): Cast {
-  validateArray(families, 'families');
+/**
+ * Collect each street's units once per game. Sharing a definition is fine. Different
+ * definitions with the same name conflict, even if they enter on different streets.
+ */
+export function cast(
+  shared: readonly UnitFamily[] = FAMILIES,
+  streets: readonly Street[] = [],
+  sprites?: ReadonlyMap<string, Image>,
+): Cast {
+  validateArray(shared, 'shared');
+  validateArray(streets, 'streets');
+
+  const families = [...shared];
+
+  for (const street of streets) {
+    validateArray(street.units, 'street.units');
+
+    for (const unit of street.units) {
+      if (!families.includes(unit)) {
+        families.push(unit);
+      }
+    }
+  }
+
+  checkFamilies(families);
+
+  if (sprites) {
+    checkDrawable(families);
+  }
 
   const entries = families.flatMap(({ kinds }) => Object.entries(kinds));
   const declarations = Object.fromEntries(entries);
@@ -74,6 +104,7 @@ export function cast(families: readonly UnitFamily[]): Cast {
 
   return {
     kinds,
+    pictures: spritesWithPictures(sprites ?? new Map(), families),
     spawns: Object.fromEntries(families.flatMap(({ spawns }) => Object.entries(spawns))),
     shared: sharedValues(),
   };

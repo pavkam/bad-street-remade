@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { cast } from '../dist/playfield/cast.js';
 import { FAMILIES } from '../dist/units/families.js';
 import { rolesOf, unitSpawns } from './adapters/shipped.mjs';
 import { bulldog } from '../dist/units/enemies/bulldog.js';
@@ -64,7 +65,15 @@ test('the shipped streets report exactly the listed waits and skips', () => {
   const found = new Map();
 
   for (const [index, original] of SHIPPED_STREETS.entries()) {
-    for (const f of checkStreetArtwork(original, artworkOf, undefined, index)) {
+    // A street must carry every entrance its checkpoint scripts use, even on its own.
+    const { kinds, spawns } = cast([], [original]);
+
+    for (const f of checkStreetArtwork(
+      original,
+      (kind) => kinds[kind]?.attributes,
+      spawns,
+      index,
+    )) {
       found.set(JSON.stringify([f.streetIndex + 1, f.wave, f.spawn, f.kind, f.outcome]), [
         f.streetIndex + 1,
         f.wave,
@@ -86,8 +95,8 @@ test('the shipped streets report exactly the listed waits and skips', () => {
 test("a wave of two ordinary enemies fits: the lower quads are each other's twin", () => {
   const found = checkStreetEntry(
     street(function* play(scene) {
-      yield* scene.spawn(mafioso.cast, 'First', { from: 'right' });
-      yield* scene.spawn(gorilla.cast, 'Second');
+      yield* scene.spawn(mafioso, 'First', { from: 'right' });
+      yield* scene.spawn(gorilla, 'Second');
       yield scene.waitPast(50);
     }),
     0,
@@ -100,9 +109,9 @@ test("a wave of two ordinary enemies fits: the lower quads are each other's twin
 test('a third ordinary enemy names the street, the wave and who holds its tiles', () => {
   const [finding, ...rest] = checkStreetEntry(
     street(function* play(scene) {
-      yield* scene.spawn(mafioso.cast, 'Lead mafioso', { from: 'right' });
-      yield* scene.spawn(bulldog.cast, 'Bulldog');
-      yield* scene.spawn(fatty.cast, 'Fatty');
+      yield* scene.spawn(mafioso, 'Lead mafioso', { from: 'right' });
+      yield* scene.spawn(bulldog, 'Bulldog');
+      yield* scene.spawn(fatty, 'Fatty');
       yield scene.waitPast(50);
     }),
     0,
@@ -126,9 +135,9 @@ test('a tall sprite fits beside one ordinary enemy but not two, and a repeating 
   const found = checkStreetEntry(
     street(function* play(scene) {
       do {
-        yield* scene.spawn(mafioso.cast, 'Mafioso', { from: 'left' });
-        yield* scene.spawn(gorilla.cast, 'Gorilla');
-        yield* scene.spawn(basketBaller.cast, 'Baller');
+        yield* scene.spawn(mafioso, 'Mafioso', { from: 'left' });
+        yield* scene.spawn(gorilla, 'Gorilla');
+        yield* scene.spawn(basketBaller, 'Baller');
       } while (yield scene.repeatThrough(50));
     }),
     0,
@@ -144,9 +153,9 @@ test('a tall sprite fits beside one ordinary enemy but not two, and a repeating 
 test('the full-field motorcyclist conflicts with one other enemy, and with two it is the enemy limit', () => {
   const found = checkStreetEntry(
     street(function* play(scene) {
-      yield* scene.spawn(karateGuy.cast, 'Karate');
-      yield* scene.spawn(gorilla.cast, 'Gorilla');
-      yield* scene.spawn(motorcyclist.cast, 'Rider');
+      yield* scene.spawn(karateGuy, 'Karate');
+      yield* scene.spawn(gorilla, 'Gorilla');
+      yield* scene.spawn(motorcyclist, 'Rider');
       yield scene.waitPast(50);
     }),
     0,
@@ -162,8 +171,8 @@ test('the full-field motorcyclist conflicts with one other enemy, and with two i
 test('the full-field motorcyclist conflicts with every other enemy', () => {
   const [finding] = checkStreetEntry(
     street(function* play(scene) {
-      yield* scene.spawn(karateGuy.cast, 'Karate');
-      yield* scene.spawn(motorcyclist.cast, 'Rider');
+      yield* scene.spawn(karateGuy, 'Karate');
+      yield* scene.spawn(motorcyclist, 'Rider');
       yield scene.waitPast(50);
     }),
     0,
@@ -188,7 +197,7 @@ test('more spawns in a wave than a street holds others are named', () => {
   const found = checkStreetEntry(
     street(function* play(scene) {
       for (const label of ['A', 'B', 'C', 'D', 'E', 'F']) {
-        yield* scene.spawn(mafioso.cast, label, { from: 'right' });
+        yield* scene.spawn(mafioso, label, { from: 'right' });
       }
     }),
     0,
@@ -207,11 +216,11 @@ test('more spawns in a wave than a street holds others are named', () => {
 test('a wait between two spawns starts a new wave', () => {
   const found = checkStreetEntry(
     street(function* play(scene) {
-      yield* scene.spawn(mafioso.cast, 'A', { from: 'right' });
-      yield* scene.spawn(mafioso.cast, 'B', { from: 'right' });
-      yield scene.waitForEnemies(mafioso.cast, 'wait', { from: 'right' });
-      yield* scene.spawn(mafioso.cast, 'C', { from: 'right' });
-      yield* scene.spawn(mafioso.cast, 'D', { from: 'right' });
+      yield* scene.spawn(mafioso, 'A', { from: 'right' });
+      yield* scene.spawn(mafioso, 'B', { from: 'right' });
+      yield scene.waitForEnemies(mafioso, 'wait', { from: 'right' });
+      yield* scene.spawn(mafioso, 'C', { from: 'right' });
+      yield* scene.spawn(mafioso, 'D', { from: 'right' });
     }),
     0,
     artworkOf,
@@ -224,7 +233,7 @@ test('a cast the game does not have is named with its street and label', () => {
   const stranger = { entries: { right: {} } };
   const spawns = unitSpawns;
   const strangerStreet = street(function* (scene) {
-    yield* scene.spawn(mafioso.cast, 'Margin mafioso', { from: 'right' });
+    yield* scene.spawn(mafioso, 'Margin mafioso', { from: 'right' });
     yield* scene.spawn(stranger, 'Unregistered visitor');
   });
 

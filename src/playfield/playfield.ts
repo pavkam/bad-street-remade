@@ -30,7 +30,6 @@ export function playfield(
   options: {
     checkpoint: number;
     cast: Cast;
-    pictures: ReadonlyMap<string, Image>;
     replacements?: ReadonlyMap<string, Image> | undefined;
     orders: UnitContext['orders'];
     audio: UnitContext['audio'];
@@ -57,7 +56,7 @@ export function playfield(
     'award',
     'randomInteger',
   );
-  const { cast, pictures, replacements, redrawLives, checkpoint } = options;
+  const { cast, replacements, redrawLives, checkpoint } = options;
 
   validateObject(cast, 'cast');
   validateObject(cast.spawns, 'cast.spawns');
@@ -102,7 +101,7 @@ export function playfield(
     },
   });
 
-  const scenery = streetScenery({ camera: view, units, pictures, replacements });
+  const scenery = streetScenery({ camera: view, units, pictures: cast.pictures, replacements });
   const motion = unitMotion(units, view);
   const services = { redrawLives };
   const script = encounter(
