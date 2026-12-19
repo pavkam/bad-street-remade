@@ -110,7 +110,7 @@ test('playfield services must be callable before any update', () => {
   const current = game();
 
   assert.throws(() => playfield(null), TypeError);
-  assert.throws(() => playfield({}), /fastMomentum/);
+  assert.throws(() => playfield({}), /redrawLives/);
   assert.throws(() => current.units.advanceAnimations({}), /redrawLives/);
   assert.throws(() => current.units.admit(null), TypeError);
   assert.throws(() => current.units.hasPlaceFor('unknown'), RangeError);

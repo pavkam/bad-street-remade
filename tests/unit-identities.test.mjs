@@ -1,21 +1,36 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
+import { groundRowOf, standingOf, UnitSize } from '../dist/units/unit-size.js';
+import { FLOOR_ROW, OVERHEAD_HEIGHT, STREET_ROW, StreetColumnUnits } from '../dist/geometry.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { unitSpawns } from './adapters/shipped.mjs';
 import { bringIn, standIn } from './adapters/street-units.mjs';
 import { spriteFiles } from '../dist/units/families.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
 
-/** The class that plays a kind, where it is not the kind's own name: both scalpers are played by one. */
-const CLASS_OF = { InvisibleScalper: 'Scalper', Player: 'PlayerUnit' };
-
-test('every kind is played by its own class', () => {
+test('each kind creates independent plain objects with one shared definition', () => {
   const game = createGame();
 
-  for (const [name, kind] of Object.entries(UnitKind)) {
-    assert.equal(standIn(game, undefined, kind).constructor.name, CLASS_OF[name] ?? name, name);
+  for (const kind of Object.values(UnitKind)) {
+    const first = standIn(game, undefined, kind);
+    const second = standIn(game, undefined, kind);
+
+    assert.equal(Object.getPrototypeOf(first), Object.prototype);
+    assert.equal(first.definition, game.cast.kinds[kind]);
+    assert.equal(first.definition, second.definition);
+    assert.notEqual(first.state, second.state);
+    assert.notEqual(first.script, second.script);
+    const { takePartner } = first;
+
+    takePartner(second.state);
+    assert.equal(first.state.partner, second.state);
   }
+
+  assert.equal(
+    game.cast.kinds[UnitKind.Scalper].unit,
+    game.cast.kinds[UnitKind.InvisibleScalper].unit,
+  );
 });
 
 test('every spawn enters as its spawn says: its role, health, place and facing', () => {
@@ -41,4 +56,36 @@ test('the artwork build accepts a shared picture and rejects missing and danglin
 
   unknown[0] = 'player/missing-pose';
   await assert.rejects(shippedArtwork('.', unknown), /No pose names this picture/);
+});
+
+test('ground rows follow the current size and reject invalid standings', () => {
+  assert.equal(groundRowOf(standingOf(UnitSize.Player)), FLOOR_ROW);
+  assert.equal(groundRowOf(standingOf(UnitSize.Tall)), STREET_ROW);
+  assert.equal(groundRowOf(standingOf(UnitSize.Bubble)), STREET_ROW - OVERHEAD_HEIGHT);
+  assert.throws(() => standingOf('unknown'), RangeError);
+  assert.throws(() => standingOf(UnitSize.Tall, 2), RangeError);
+  assert.throws(() => groundRowOf(undefined), TypeError);
+});
+
+test('each player remembers its own floor adjustment until the displayed pose changes', () => {
+  const game = createGame();
+  const first = bringIn(game, 'player');
+  const { WalkUpright, WalkFrontFoot } = first.definition.poses.poses;
+
+  Object.assign(first.state, { shownPose: WalkUpright, onFloorRow: true, y: FLOOR_ROW });
+  const { sprite } = first;
+  const top = sprite().top;
+
+  first.state.onFloorRow = false;
+  assert.equal(sprite().top, top);
+  game.units.leave(first.state);
+  const second = bringIn(game, 'player');
+
+  Object.assign(second.state, { shownPose: WalkUpright, onFloorRow: false, y: FLOOR_ROW });
+  assert.equal(second.sprite().top, top + StreetColumnUnits);
+  second.state.onFloorRow = true;
+  second.state.shownPose = WalkFrontFoot;
+  second.sprite();
+  second.state.shownPose = WalkUpright;
+  assert.equal(second.sprite().top, top);
 });

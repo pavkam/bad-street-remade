@@ -38,7 +38,6 @@ const interrupter = (actor, during, after) => ({
 function setAsideThenInterrupt(during, after) {
   const { actor, services } = mafioso();
 
-  actor.servicesValue = services;
   actor.beginBehavior(hitsOnly(actor));
   actor.advance(services);
   assert.equal(

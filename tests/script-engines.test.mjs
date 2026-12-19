@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { UnitBeat, UnitScript } from '../dist/units/unit-script.js';
+import { UnitBeat, unitScript } from '../dist/units/unit-script.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { encounter as createEncounter } from '../dist/streets/engine/encounter.js';
 
@@ -187,7 +187,7 @@ test('an action that replaces itself from inside its step is cancelled once the 
     return UnitBeat.Pause;
   }
 
-  const script = new UnitScript(function* () {
+  const script = unitScript(function* () {
     try {
       yield replace();
       effects.push('must-not-run');
@@ -203,7 +203,7 @@ test('an action that replaces itself from inside its step is cancelled once the 
 
 test('an action runs to its next pause, and a pause resumes in the next update', () => {
   const effects = [];
-  const script = new UnitScript(function* () {
+  const script = unitScript(function* () {
     effects.push('first');
     yield UnitBeat.Continue;
     effects.push('same-update');

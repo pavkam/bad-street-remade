@@ -4,15 +4,14 @@ import type { FighterBlows } from './enemies/index.js';
 import type { UnitSpawn } from './entry.js';
 import type { Track } from '../audio/index.js';
 import type { Facing } from './facing.js';
-import type { UnitKind } from './kinds.js';
 import type { RandomInteger } from '../utils.js';
 import type { PlayerOrders } from './player/index.js';
 import type { SpawnBehavior } from './action.js';
-import type { SizeRequest, Standing } from './unit-size.js';
+import type { SizeRequest } from './unit-size.js';
 import type { UnitState } from './state.js';
 import type { Unit } from './unit.js';
 import type { PurseBonus } from './enemies/granny.js';
-import type { RoleDefinition, UnitSheets } from './cast.js';
+import type { Cast } from './cast.js';
 
 /**
  * What units of one kind share, one value for all of them: a second unit starting one changes what the first still reads. Two grannies roll against
@@ -53,7 +52,7 @@ export interface UnitRules {
 /** What units read of the game being played. */
 export interface UnitPlay {
   /** The street being played: how near an enemy of it comes before he strikes, in world units. */
-  readonly street: { readonly enemyReach: number };
+  readonly street: { readonly enemyReach: number; readonly fastMomentum?: boolean };
   /** Adds points to the player's score; whether that earned a life. */
   award(points: number): boolean;
   /** A strike landed, before the target reacts. */
@@ -64,8 +63,6 @@ export interface UnitPlay {
 export interface UnitsInStreet {
   /** The player's state; it stays, with what he left, when he is gone. */
   readonly player: UnitState;
-  /** The row a unit of this standing has its feet on. */
-  groundRowOf(standing: Standing): number;
   /** Everyone in the street, in the order of play: the newest first, the player last. */
   inPlay(): Iterable<Unit>;
   /** The unit a state belongs to; one that has left is still its state's. */
@@ -96,14 +93,12 @@ export interface UnitUpdate {
 
 /**
  * Everything a unit may use of the game, and nothing else: this is the enemy-authoring surface.
- * Game builds one context and hands it to every unit class (`UnitClass`); a unit
+ * Game builds one context and hands it to every unit factory (`UnitFactory`). A unit
  * keeps it as `game`. Each member is the narrowest slice of its subsystem that units reach.
  */
 export interface UnitContext {
-  /** The artwork and pose sheet of every unit kind, by kind. */
-  readonly roles: Readonly<Record<UnitKind, RoleDefinition>>;
-  /** The pose sheet of every kind, and which kind each pose belongs to. */
-  readonly sheets: UnitSheets;
+  /** The behavior, poses and attributes of every registered kind. */
+  readonly kinds: Cast['kinds'];
   /** The spawn of every thing a unit throws, by its kind (and of the enemies, by their entries). */
   readonly spawns: Readonly<Record<string, UnitSpawn>>;
   /** The values that units of one kind share (see SharedValues). */

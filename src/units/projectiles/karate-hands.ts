@@ -1,4 +1,5 @@
-import { Projectile } from './projectile.js';
+import type { UnitFactory } from '../unit.js';
+import { projectile } from './projectile.js';
 import { Impact } from '../impact.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { UnitKind } from '../kinds.js';
@@ -25,44 +26,51 @@ const handsSheet = poseSheet('karate-hands', {
 });
 
 /** The blast of his hands: it strikes twice where it stands, and is gone when he does something else. */
-class KarateHands extends Projectile {
-  static readonly hits = {
-    /** The first, diagonal blast. */
-    diagonal: hit(Impact.Combination, { height: 32, near: 0, far: 32, damage: 2 }),
-    /** The second, horizontal one. */
-    horizontal: hit(Impact.Combination, { height: 32, near: 0, far: 32, damage: 1 }),
+const hits = {
+  /** The first, diagonal blast. */
+  diagonal: hit(Impact.Combination, { height: 32, near: 0, far: 32, damage: 2 }),
+  /** The second, horizontal one. */
+  horizontal: hit(Impact.Combination, { height: 32, near: 0, far: 32, damage: 1 }),
+};
+const karateHandsUnit: UnitFactory = (game, state) => {
+  const base = projectile(game, state);
+
+  const starts: Starts = {
+    [SpawnBehavior.Default]: () => actor.firstLinkedImpact(),
+    [SpawnBehavior.SecondaryImpact]: () => actor.secondLinkedImpact(),
   };
+  const actor = Object.assign(base, {
+    starts,
 
-  protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: () => this.firstLinkedImpact(),
-    [SpawnBehavior.SecondaryImpact]: () => this.secondLinkedImpact(),
-  };
+    *firstLinkedImpact(): UnitSequence {
+      yield* actor.blast(handsSheet.poses.Diagonal, hits.diagonal);
+    },
 
-  protected *firstLinkedImpact(): UnitSequence {
-    yield* this.blast(handsSheet.poses.Diagonal, KarateHands.hits.diagonal);
-  }
+    *secondLinkedImpact(): UnitSequence {
+      yield* actor.blast(handsSheet.poses.Horizontal, hits.horizontal);
+    },
 
-  protected *secondLinkedImpact(): UnitSequence {
-    yield* this.blast(handsSheet.poses.Horizontal, KarateHands.hits.horizontal);
-  }
+    *blast(pose: Pose, blast: Hit): UnitSequence {
+      actor.setInterruption(Interruption.ByNothing);
+      actor.react('always', () => !actor.partnerCommandMatches(), {
+        create: () => actor.vanish(),
+      });
+      yield actor.presentFrame(step(pose));
+      actor.strike(blast);
+      yield actor.presentFrame(step(pose));
+      actor.strike(blast);
+      yield actor.remove();
+    },
+  });
 
-  private *blast(pose: Pose, blast: Hit): UnitSequence {
-    this.setInterruption(Interruption.ByNothing);
-    this.react('always', () => !this.partnerCommandMatches(), {
-      create: () => this.vanish(),
-    });
-    yield this.presentFrame(step(pose));
-    this.strike(blast);
-    yield this.presentFrame(step(pose));
-    this.strike(blast);
-    yield this.remove();
-  }
-}
+  return actor;
+};
 
 /** The blasts the karate guy fires from his hands. */
 export const karateHands = companion({
   name: UnitKind.KarateHands,
   attributes: { size: UnitSize.Prop },
   poses: handsSheet,
-  unit: () => KarateHands,
+  hits,
+  unit: () => karateHandsUnit,
 });

@@ -23,7 +23,6 @@ const waitsForever = {
 test('an action set aside by a reaction resumes with the default selection as the last one', () => {
   const { actor, services } = mafioso();
 
-  actor.servicesValue = services;
   actor.beginBehavior(waitsForever);
   actor.advance(services);
   actor.setAsideAction();
@@ -38,7 +37,6 @@ test('an action set aside by a request resumes with the requesting selection as 
     yield actor.resume();
   }, 'interrupter');
 
-  actor.servicesValue = services;
   actor.beginBehavior(waitsForever);
   actor.advance(services);
   actor.control.interruptRequested = true;
@@ -56,7 +54,6 @@ test("a reaction setting an action aside after a request did resumes with that r
     yield actor.resume();
   }, 'interrupter');
 
-  actor.servicesValue = services;
   actor.beginBehavior(waitsForever);
   actor.advance(services);
   actor.control.interruptRequested = true;

@@ -1,10 +1,8 @@
 import type { Image } from '../rendering/index.js';
 import { UnitKind } from './kinds.js';
 import { SIZE_MEASURES } from './unit-size.js';
-import { Fighter } from './enemies/fighter.js';
 import type { Pose } from './shared/pose-sheet.js';
 import { type FamilyKind, spriteFiles, type UnitFamily, unitPoses } from './families.js';
-import { sheetsOf, type UnitSheets } from './cast.js';
 
 /** The parts a fighter's shared reactions and walks show, which its sheet declares as reaction roles. */
 const FIGHTER_ROLES = ['stance', 'walkSecond', 'walkThird', 'recoil', 'grounded', 'reel'] as const;
@@ -17,14 +15,18 @@ const FIGHTER_ROLES = ['stance', 'walkSecond', 'walkThird', 'recoil', 'grounded'
  * `head` and `flinch` are not asked. The fatty's and the gorilla's sheets have none, so a kind that
  * lacks them still fails by name when the reaction that shows them runs.
  */
-function checkFighterRoles(kind: UnitKind, { unit, sheet }: FamilyKind, sheets: UnitSheets): void {
+function checkFighterRoles(
+  kind: UnitKind,
+  { unit, sheet }: FamilyKind,
+  kinds: Readonly<Record<UnitKind, FamilyKind>>,
+): void {
   // A sheet number a family invents has no sheet here yet; its poses are checked where they load.
-  const wearing = sheets.poses[sheet ?? kind];
+  const wearing = kinds[sheet ?? kind]?.poses;
   const declared: Readonly<Partial<Record<string, unknown>>> = wearing?.reactions ?? {};
   const missing = FIGHTER_ROLES.filter((role) => declared[role] === undefined);
 
   // The player answers blows with moves of its own, not the shared reactions.
-  if (kind !== UnitKind.Player && unit.prototype instanceof Fighter && missing.length > 0) {
+  if (kind !== UnitKind.Player && unit.fighter && missing.length > 0) {
     throw new RangeError(
       `Kind ${kind} is a fighter, whose shared reactions show the ${missing.join(', ')} poses of its sheet: state them as the third argument of poseSheet, or the three of its \`fighter\``,
     );
@@ -36,7 +38,7 @@ function checkFighterRoles(kind: UnitKind, { unit, sheet }: FamilyKind, sheets: 
  * clashes: a kind or a spawn claimed twice.
  */
 export function checkFamilies(families: readonly UnitFamily[]): void {
-  const sheets = sheetsOf(families);
+  const definitions = Object.fromEntries(families.flatMap(({ kinds }) => Object.entries(kinds)));
   const kinds = new Set<UnitKind>();
   const spawnNames = new Set<string>();
 
@@ -48,7 +50,7 @@ export function checkFamilies(families: readonly UnitFamily[]): void {
         throw new RangeError(`Kind ${kind} is registered by two families`);
       }
 
-      checkFighterRoles(kind, entry, sheets);
+      checkFighterRoles(kind, entry, definitions);
 
       kinds.add(kind);
     }

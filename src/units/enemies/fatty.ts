@@ -3,7 +3,7 @@ import { Interruption } from '../state.js';
 import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
 import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
-import { Fighter } from './fighter.js';
+import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { hit } from '../hit.js';
 import { Band, body, Span } from '../shared/bodies.js';
@@ -37,71 +37,78 @@ const { poses } = sheet;
 const BUMPS = 3;
 
 /** Walks at the player, charges and bumps with the belly, then backs away. Nobody can lift a fatty. */
-class Fatty extends Fighter {
-  static readonly hits = {
-    /** Struck by his belly bump. */
-    belly: hit(Impact.Linked, { height: 40, near: 24, far: 50 }),
+const hits = {
+  /** Struck by his belly bump. */
+  belly: hit(Impact.Linked, { height: 40, near: 24, far: 50 }),
+};
+const fattyUnit = fighter((base) => {
+  const starts: Starts = {
+    [SpawnBehavior.Default]: () => actor.approach(),
   };
+  const originalAnswerToSignal = base.answerToSignal;
+  const actor = Object.assign(base, {
+    starts,
 
-  protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: () => this.approach(),
-  };
+    answerToSignal(signal: UnitSignal): ActionSelection | undefined {
+      switch (signal) {
+        case UnitSignal.ThrowRelease:
+          return actor.select(() => actor.retreat(), 'signal:ThrowRelease');
+        default:
+          return originalAnswerToSignal(signal);
+      }
+    },
 
-  override answerToSignal(signal: UnitSignal): ActionSelection | undefined {
-    switch (signal) {
-      case UnitSignal.ThrowRelease:
-        return this.select(this.retreat.bind(this), 'signal:ThrowRelease');
-      default:
-        return super.answerToSignal(signal);
-    }
-  }
+    *approach(): UnitSequence {
+      actor.face('partner');
+      actor.react('interruptible', () => actor.isPlayerWithinStageReach(), {
+        create: () => actor.bump(),
+      });
 
-  protected *approach(): UnitSequence {
-    this.face('partner');
-    this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      create: () => this.bump(),
-    });
+      for (;;) {
+        yield* actor.walk();
+      }
+    },
 
-    for (;;) {
-      yield* this.walk();
-    }
-  }
+    *walk(): UnitSequence {
+      yield actor.presentFrame(
+        step(poses.WalkWide, { milliseconds: 111, ground: true, speed: 4.5 }),
+      );
+      yield actor.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
+      yield actor.presentFrame(step(poses.WalkForward, { milliseconds: 111 }));
+      yield actor.presentFrame(step(poses.WalkBent, { milliseconds: 111 }));
+    },
 
-  protected *walk(): UnitSequence {
-    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 111, ground: true, speed: 4.5 }));
-    yield this.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
-    yield this.presentFrame(step(poses.WalkForward, { milliseconds: 111 }));
-    yield this.presentFrame(step(poses.WalkBent, { milliseconds: 111 }));
-  }
+    *bump(): UnitSequence {
+      yield actor.presentFrame(step(poses.StrikeReady, { milliseconds: 222, speed: 6 }));
+      actor.setInterruption(Interruption.ByHitsOnly);
 
-  protected *bump(): UnitSequence {
-    yield this.presentFrame(step(poses.StrikeReady, { milliseconds: 222, speed: 6 }));
-    this.setInterruption(Interruption.ByHitsOnly);
+      const bumps = actor.countedPasses(BUMPS);
 
-    const bumps = this.countedPasses(BUMPS);
+      do {
+        yield actor.presentFrame(step(poses.BellyStrike));
+        actor.strike(hits.belly);
+      } while (bumps.another());
 
-    do {
-      yield this.presentFrame(step(poses.BellyStrike));
-      this.strike(Fatty.hits.belly);
-    } while (bumps.another());
+      actor.setInterruption(Interruption.ByAnything);
+      actor.face('partner');
+      actor.face('reverse');
+      yield* actor.walk();
+      yield* actor.walk();
+      yield actor.refresh();
+    },
 
-    this.setInterruption(Interruption.ByAnything);
-    this.face('partner');
-    this.face('reverse');
-    yield* this.walk();
-    yield* this.walk();
-    yield this.refresh();
-  }
+    *retreat(): UnitSequence {
+      actor.setInterruption(Interruption.ByHitsOnly);
+      actor.face('partner');
+      actor.face('reverse');
+      yield* actor.walk();
+      actor.setInterruption(Interruption.ByAnything);
+      yield actor.refresh();
+    },
+  });
 
-  protected *retreat(): UnitSequence {
-    this.setInterruption(Interruption.ByHitsOnly);
-    this.face('partner');
-    this.face('reverse');
-    yield* this.walk();
-    this.setInterruption(Interruption.ByAnything);
-    yield this.refresh();
-  }
-}
+  return actor;
+});
 
 /** The fatty walks in from the right edge and bumps with its belly. */
 export const fatty = enemy({
@@ -109,5 +116,6 @@ export const fatty = enemy({
   attributes: { health: 5, tooHeavyToLift: true },
   poses: sheet,
   enters: { right: {} },
-  unit: () => Fatty,
+  hits,
+  unit: () => fattyUnit,
 });

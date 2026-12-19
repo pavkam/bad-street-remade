@@ -74,7 +74,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     stages,
     /StageStep|legacy|stageScriptCursor|savedReturn|progressSnapshot|Bytecode/,
   );
-  assert.ok(inputs.includes('src/units/unit-engine.ts'));
+  assert.ok(inputs.includes('src/units/unit.ts'));
   assert.ok(inputs.includes('src/units/player/player.ts'));
 
   for (const name of [
@@ -116,7 +116,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     );
   }
 
-  for (const name of ['unit-engine', 'unit-script', 'action-script', 'reactions']) {
+  for (const name of ['unit', 'unit-script', 'action-script', 'reactions']) {
     assert.doesNotMatch(
       readFileSync(`src/units/${name}.ts`, 'utf8'),
       /ScriptResponse|ScriptDecision|currentStep/,
@@ -271,5 +271,11 @@ test('only the rendering system meets the pixels of the screen', () => {
     if (!/^src\/(?:rendering|testing)/.test(path)) {
       assert.doesNotMatch(readFileSync(file, 'utf8'), /\.pixels\b/, path);
     }
+  }
+});
+
+test('unit behavior is built from object factories and functions', () => {
+  for (const file of files('src/units').filter((file) => file.endsWith('.ts'))) {
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /^\s*(?:export )?(?:abstract )?class\s/m, file);
   }
 });

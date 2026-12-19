@@ -6,7 +6,7 @@ export type UnitMotion = 'stop' | 'preserve' | { readonly speed: number };
 
 /** One frame of a move: the pose it shows, for how long, and what it does to the unit's height and speed. */
 export interface UnitFrame {
-  /** Which pose the frame shows; the unit keeps the pose it resolves to (see poseOf). */
+  /** Which pose the frame shows; the unit keeps the pose it resolves to (see UnitDefinition.pose). */
   readonly pose: PoseRef;
   /** Updates the frame stays on. */
   readonly hold: number;

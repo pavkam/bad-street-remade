@@ -1,4 +1,5 @@
-import { Projectile } from './projectile.js';
+import type { UnitFactory } from '../unit.js';
+import { projectile } from './projectile.js';
 import { Impact } from '../impact.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { UnitKind } from '../kinds.js';
@@ -16,39 +17,46 @@ const ballSheet = poseSheet('basketball', {
 });
 
 /** The thrown ball: it flies on, up and down at random, until it hits or leaves the play area. */
-class Basketball extends Projectile {
-  static readonly hits = {
-    ball: hit(Impact.Combination, { height: 30, near: 0, far: 32, damage: 4 }),
+const hits = {
+  ball: hit(Impact.Combination, { height: 30, near: 0, far: 32, damage: 4 }),
+};
+const basketballUnit: UnitFactory = (game, state) => {
+  const base = projectile(game, state);
+
+  const starts: Starts = {
+    [SpawnBehavior.Default]: () => actor.throwBasketball(),
   };
+  const actor = Object.assign(base, {
+    starts,
 
-  protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: () => this.throwBasketball(),
-  };
+    *throwBasketball(): UnitSequence {
+      actor.setInterruption(Interruption.ByNothing);
+      const phase = actor.chooseRandomHeightPhase();
 
-  protected *throwBasketball(): UnitSequence {
-    this.setInterruption(Interruption.ByNothing);
-    const phase = this.chooseRandomHeightPhase();
+      actor.copyPartnerMovementFacing();
+      actor.leaveAtScreenEdge();
 
-    this.copyPartnerMovementFacing();
-    this.leaveAtScreenEdge();
+      do {
+        if (actor.isAboveHighRowLimit()) {
+          break;
+        }
 
-    do {
-      if (this.isAboveHighRowLimit()) {
-        break;
-      }
+        actor.applyRandomHeightOffsetAndResetMotionPhase(phase);
+        yield actor.presentFrame(step(ballSheet.poses.Ball, { speed: 21 }));
+      } while (!actor.strike(hits.ball));
 
-      this.applyRandomHeightOffsetAndResetMotionPhase(phase);
-      yield this.presentFrame(step(ballSheet.poses.Ball, { speed: 21 }));
-    } while (!this.strike(Basketball.hits.ball));
+      yield actor.remove();
+    },
+  });
 
-    yield this.remove();
-  }
-}
+  return actor;
+};
 
 /** The ball the basket baller throws. */
 export const basketball = companion({
   name: UnitKind.Basketball,
   attributes: { size: UnitSize.Prop },
   poses: ballSheet,
-  unit: () => Basketball,
+  hits,
+  unit: () => basketballUnit,
 });

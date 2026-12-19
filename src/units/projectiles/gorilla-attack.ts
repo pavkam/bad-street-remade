@@ -1,4 +1,5 @@
-import { Projectile } from './projectile.js';
+import type { UnitFactory } from '../unit.js';
+import { projectile } from './projectile.js';
 import { Impact } from '../impact.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { UnitKind } from '../kinds.js';
@@ -24,77 +25,84 @@ const attackSheet = poseSheet('gorilla-attack', {
 });
 
 /** What the gorilla launches: one swing of the arms, or a banana. */
-class GorillaAttack extends Projectile {
-  static readonly hits = {
-    banana: hit(Impact.Combination, { height: 32, near: 0, far: 24, damage: 2 }),
-    arms: hit(Impact.Combination, { height: 30, near: 0, far: 34, damage: 3 }),
+const hits = {
+  banana: hit(Impact.Combination, { height: 32, near: 0, far: 24, damage: 2 }),
+  arms: hit(Impact.Combination, { height: 30, near: 0, far: 34, damage: 3 }),
+};
+const gorillaAttackUnit: UnitFactory = (game, state) => {
+  const base = projectile(game, state);
+
+  const starts: Starts = {
+    [SpawnBehavior.Default]: () => actor.spinBanana(),
+    [SpawnBehavior.LinkedAttack]: () => actor.swingGorillaArms(),
   };
+  const actor = Object.assign(base, {
+    starts,
 
-  protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: () => this.spinBanana(),
-    [SpawnBehavior.LinkedAttack]: () => this.swingGorillaArms(),
-  };
+    *swingGorillaArms(): UnitSequence {
+      const { ArmLevel, ArmRaised } = attackSheet.poses;
 
-  protected *swingGorillaArms(): UnitSequence {
-    const { ArmLevel, ArmRaised } = attackSheet.poses;
+      actor.setInterruption(Interruption.ByNothing);
+      actor.react('always', () => !actor.shouldKeepSwinging(), {
+        create: () => actor.vanish(),
+      });
+      yield actor.presentFrame(step(ArmLevel, { stop: true }));
+      actor.strike(hits.arms);
+      yield actor.presentFrame(step(ArmLevel, { milliseconds: 111 }));
+      yield actor.presentFrame(step(ArmRaised));
+      actor.strike(hits.arms);
+      yield actor.presentFrame(step(ArmRaised, { milliseconds: 111 }));
+      yield actor.remove();
+    },
 
-    this.setInterruption(Interruption.ByNothing);
-    this.react('always', () => !this.shouldKeepSwinging(), {
-      create: () => this.vanish(),
-    });
-    yield this.presentFrame(step(ArmLevel, { stop: true }));
-    this.strike(GorillaAttack.hits.arms);
-    yield this.presentFrame(step(ArmLevel, { milliseconds: 111 }));
-    yield this.presentFrame(step(ArmRaised));
-    this.strike(GorillaAttack.hits.arms);
-    yield this.presentFrame(step(ArmRaised, { milliseconds: 111 }));
-    yield this.remove();
-  }
+    /** It turns over in every frame, up and down at random, until it hits or leaves the play area. */
+    *spinBanana(): UnitSequence {
+      const spin = step(attackSheet.poses.Banana, { speed: 15 });
+      const { banana } = hits;
 
-  /** It turns over in every frame, up and down at random, until it hits or leaves the play area. */
-  protected *spinBanana(): UnitSequence {
-    const spin = step(attackSheet.poses.Banana, { speed: 15 });
-    const { banana } = GorillaAttack.hits;
+      actor.setInterruption(Interruption.ByNothing);
+      actor.state.doubledLines = false;
+      const phase = actor.chooseRandomHeightPhase();
 
-    this.setInterruption(Interruption.ByNothing);
-    this.state.doubledLines = false;
-    const phase = this.chooseRandomHeightPhase();
+      actor.copyPartnerMovementFacing();
+      actor.leaveAtScreenEdge();
 
-    this.copyPartnerMovementFacing();
-    this.leaveAtScreenEdge();
+      for (;;) {
+        if (!actor.isAboveHighRowLimit()) {
+          actor.applyRandomHeightOffsetAndResetMotionPhase(phase);
+          actor.face('forward');
+          yield actor.presentFrame(spin);
 
-    for (;;) {
-      if (!this.isAboveHighRowLimit()) {
-        this.applyRandomHeightOffsetAndResetMotionPhase(phase);
-        this.face('forward');
-        yield this.presentFrame(spin);
+          if (!actor.strike(banana) && !actor.isAboveHighRowLimit()) {
+            actor.applyRandomHeightOffsetAndResetMotionPhase(phase);
+            actor.face('backward');
+            yield actor.presentFrame(spin);
 
-        if (!this.strike(banana) && !this.isAboveHighRowLimit()) {
-          this.applyRandomHeightOffsetAndResetMotionPhase(phase);
-          this.face('backward');
-          yield this.presentFrame(spin);
-
-          if (!this.strike(banana)) {
-            continue;
+            if (!actor.strike(banana)) {
+              continue;
+            }
           }
         }
+
+        yield actor.remove();
+
+        return;
       }
+    },
 
-      yield this.remove();
+    shouldKeepSwinging(): boolean {
+      return actor.game.shared.armsKeepSwinging || actor.partnerCommandMatches();
+    },
+  });
 
-      return;
-    }
-  }
-
-  shouldKeepSwinging(): boolean {
-    return this.game.shared.armsKeepSwinging || this.partnerCommandMatches();
-  }
-}
+  return actor;
+};
 
 /** The swing of the gorilla’s arms, and the banana he throws. */
 export const gorillaAttack = companion({
   name: UnitKind.GorillaAttack,
   attributes: { size: UnitSize.Prop },
   poses: attackSheet,
-  unit: () => GorillaAttack,
+  hits,
+  unit: () => gorillaAttackUnit,
 });

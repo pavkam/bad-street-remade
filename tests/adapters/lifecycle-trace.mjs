@@ -1,8 +1,5 @@
-// Watches an actor lifecycle from outside: which actor methods run, in what order, and which scripts
-// tick and are cancelled, update by update. The watched names are the surface families and the engine
-// call (the actor's verbs and the cycle's entry points), so the trace holds while the class that
-// implements them is reorganised; a script is named by the order it was first seen in.
-import { UnitScript } from '../../dist/units/unit-script.js';
+// Record the order of unit methods, script ticks and cancellations on each update.
+// Number scripts in the order they are first observed.
 import { activeEncounter } from './engine-views.mjs';
 import { unitRecord } from './unit-record.mjs';
 import { namesOf } from './street-units.mjs';
@@ -44,9 +41,8 @@ export function watchLifecycle(stage) {
   const admit = units.admit;
   const name = namesOf(units);
   // The two engines that run scripts: an actor's action and the street's encounter.
-  const engines = [UnitScript.prototype, activeEncounter(stage.game.stage)]
-    .filter(Boolean)
-    .map((engine) => ({ engine, tick: engine.tick, cancel: engine.cancel }));
+  const engines = new Map();
+  const restore = [];
   const scriptIds = new Map();
   let events = [];
 
@@ -58,7 +54,14 @@ export function watchLifecycle(stage) {
     return scriptIds.get(script);
   };
 
-  for (const { engine, tick, cancel } of engines) {
+  function watchScript(engine) {
+    if (!engine || engines.has(engine)) {
+      return;
+    }
+
+    const { tick, cancel } = engine;
+
+    engines.set(engine, { tick, cancel });
     engine.tick = function (...args) {
       const before = this.status;
       const result = tick.apply(this, args);
@@ -78,13 +81,31 @@ export function watchLifecycle(stage) {
     };
   }
 
+  watchScript(activeEncounter(stage.game.stage));
+
   const watch = (unit) => {
+    // Every restart owns a new generator, including replacements during a tick.
+    const { script } = unit;
+    const start = script.start;
+
+    watchScript(script.sequence);
+    restore.push(() => {
+      script.start = start;
+    });
+    script.start = () => {
+      start();
+      watchScript(script.sequence);
+    };
+
     const who = name(unit.state);
 
     for (const method of WATCHED) {
       const original = unit[method];
 
       if (typeof original === 'function') {
+        restore.push(() => {
+          unit[method] = original;
+        });
         unit[method] = function (...args) {
           events.push(`${who}.${method}`);
 
@@ -115,13 +136,16 @@ export function watchLifecycle(stage) {
       return taken;
     },
     stop() {
-      for (const { engine, tick, cancel } of engines) {
+      for (const [engine, { tick, cancel }] of engines) {
         engine.tick = tick;
         engine.cancel = cancel;
       }
 
-      // The watch was the units' own; without it the class's method shows again.
-      delete units.admit;
+      for (const reset of restore) {
+        reset();
+      }
+
+      units.admit = admit;
     },
   };
 }

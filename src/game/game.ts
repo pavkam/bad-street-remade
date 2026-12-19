@@ -26,12 +26,12 @@ import { StageDirector } from './stage-director.js';
 import type { Street } from '../streets/engine/index.js';
 import { simulationSteps, STEP_MS, STEPS_PER_SECOND } from '../timing.js';
 import { GameParameters } from '../parameters.js';
-import { Cast } from '../units/cast.js';
+import { cast as buildCast } from '../units/cast.js';
 import { checkDrawable, checkFamilies } from '../units/family-checks.js';
 import type { UnitContext, UnitPlay } from '../units/index.js';
 import { ButtonOrders } from './player-orders.js';
 import { SoundPriority } from '../units/sound-priority.js';
-import { PurseBonus } from '../units/enemies/granny.js';
+import { purseBonus } from '../units/enemies/granny.js';
 import { NO_OUTPUT } from '../audio/index.js';
 import { synthesizer } from '../audio/synthesizer.js';
 import { extraLife, impact, streetTheme } from '../sounds/index.js';
@@ -70,11 +70,10 @@ export function game(options: GameOptions = {}): Game {
   }
 
   const audio = synthesizer(speaker);
-  const cast = new Cast(families);
+  const cast = buildCast(families);
   const panel = hud({ font, pictures: artwork?.hud });
   const field = playfield({
-    kinds: cast,
-    fastMomentum: () => instance.street.fastMomentum ?? false,
+    kinds: cast.kinds,
     pictures: spritesWithPictures(artwork?.sprites ?? new Map(), families),
     replacements: artwork?.panoramas,
     beginFrame,
@@ -88,7 +87,7 @@ export function game(options: GameOptions = {}): Game {
   });
   const { units } = field;
   const demo = demoButtons(draw);
-  const purse: PurseBonus = new PurseBonus(() => instance.session.turn);
+  const purse = purseBonus(() => instance.session.turn);
 
   audio.enqueue(streetTheme);
 
@@ -555,8 +554,7 @@ function unitContext(game: Game, field: ReturnType<typeof playfield>): UnitConte
   );
 
   return {
-    roles: game.cast.roles,
-    sheets: game.cast.sheets,
+    kinds: game.cast.kinds,
     spawns: game.cast.spawns,
     shared: game.cast.shared,
     units,

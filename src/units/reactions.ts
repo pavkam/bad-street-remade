@@ -24,40 +24,56 @@ interface Reaction {
  * The reactions a unit has installed: one per phase. Between two steps a reaction whose test holds
  * fires once and is removed.
  */
-export class Reactions {
-  private readonly installed: Record<ReactionPhase, Reaction | null> = {
-    always: null,
-    interruptible: null,
-  };
-
+export interface Reactions {
+  readonly installed: Readonly<Record<ReactionPhase, Reaction | null>>;
   install(
     phase: ReactionPhase,
     test: () => boolean,
     respond: UnitBehavior,
     setAside: boolean,
-  ): void {
-    this.installed[phase] = { test, respond, setAside };
-  }
+  ): void;
+  remove(phase: ReactionPhase): void;
+  removeAll(): void;
+  fire(phase: ReactionPhase): FiredReaction | null;
+}
 
-  remove(phase: ReactionPhase): void {
-    this.installed[phase] = null;
-  }
+/** Start an independent pair of reaction slots. */
+export function reactions(): Reactions {
+  const installed: Record<ReactionPhase, Reaction | null> = { always: null, interruptible: null };
+  const reactions: Reactions = {
+    installed,
 
-  removeAll(): void {
-    this.installed.always = null;
-    this.installed.interruptible = null;
-  }
+    install(
+      phase: ReactionPhase,
+      test: () => boolean,
+      respond: UnitBehavior,
+      setAside: boolean,
+    ): void {
+      installed[phase] = { test, respond, setAside };
+    },
 
-  /** Asks the phase's reaction; when its test holds it is removed and returned. */
-  fire(phase: ReactionPhase): FiredReaction | null {
-    const reaction = this.installed[phase];
+    remove(phase: ReactionPhase): void {
+      installed[phase] = null;
+    },
 
-    if (!reaction?.test()) {
-      return null;
-    }
+    removeAll(): void {
+      installed.always = null;
+      installed.interruptible = null;
+    },
 
-    this.installed[phase] = null;
+    /** Asks the phase's reaction; when its test holds it is removed and returned. */
+    fire(phase: ReactionPhase): FiredReaction | null {
+      const reaction = installed[phase];
 
-    return reaction;
-  }
+      if (!reaction?.test()) {
+        return null;
+      }
+
+      installed[phase] = null;
+
+      return reaction;
+    },
+  };
+
+  return reactions;
 }

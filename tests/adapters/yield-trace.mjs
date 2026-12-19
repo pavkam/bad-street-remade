@@ -37,6 +37,7 @@ const UNRECORDED = new Set([
   // strike request, its result and the resulting state at every yield.
   'canStrike',
   'reaches',
+  'partnerWidth',
 ]);
 
 /** A value of a call or a step as plain data: units, their records, poses, spawns, hits and functions by name. */
@@ -161,12 +162,14 @@ export function traceBehavior({
     bringIn(game, other);
   }
 
+  const originalSelection = playerUnit.readSelection;
+
   setup?.(game, { player: playerUnit, unit });
 
   const actor = who === 'player' ? playerUnit : unit;
   const name = namesOf(game.units);
 
-  actor.servicesValue = services;
+  actor.beforeFrame(services);
   const log = [];
   const queues = Object.fromEntries(Object.entries(scripted).map(([k, v]) => [k, [...v]]));
   const answer = (name, real) => {
@@ -183,11 +186,16 @@ export function traceBehavior({
     ]);
   };
 
+  // The recorded boundary is the move being stepped. A refresh advances a
+  // separate generator, and a scripted input reader owns its own nested calls.
+  const externalReader = playerUnit.readSelection !== originalSelection;
+  let refreshing = false;
+  let insideDelegate = false;
   const recording = (name, value, receiver) => {
     const isGenerator = value.constructor.name === 'GeneratorFunction';
 
     return (...args) => {
-      if (isGenerator) {
+      if (insideDelegate || isGenerator) {
         return value.apply(receiver, args);
       }
 
@@ -222,7 +230,21 @@ export function traceBehavior({
         return value.apply(receiver, args);
       }
 
-      const result = answer(name, () => value.apply(receiver, args));
+      const result = answer(name, () => {
+        const previous = refreshing;
+
+        refreshing ||= name === 'refresh';
+        insideDelegate =
+          (name === 'advance' && refreshing && (actor !== playerUnit || externalReader)) ||
+          (name === 'readSelection' && actor === playerUnit && value !== originalSelection);
+
+        try {
+          return value.apply(receiver, args);
+        } finally {
+          refreshing = previous;
+          insideDelegate = false;
+        }
+      });
 
       record(name, args, result);
 
@@ -230,38 +252,16 @@ export function traceBehavior({
     };
   };
 
-  const proxy = new Proxy(actor, {
-    get(target, name, receiver) {
-      const value =
-        Reflect.get(target, name, receiver) ??
-        (name === 'commandUnchanged' ? () => false : undefined);
+  // Factory methods close over this exact unit. Watch it in place, including nested calls.
+  actor.commandUnchanged ??= () => false;
 
-      // The flag is read, not called; a scenario may still answer it.
-      if (name === 'tooHeavyToLift') {
-        return recording(name, () => value, receiver)();
-      }
-
-      if (typeof value !== 'function' || typeof name !== 'string') {
-        return value;
-      }
-
-      return recording(name, value, receiver);
-    },
-  });
-  // The sender and the one the walk over the street gives must be the same object for self-exclusion.
-  const inPlay = game.units.inPlay.bind(game.units);
-
-  game.units.inPlay = function* () {
-    for (const other of inPlay()) {
-      yield other === actor ? proxy : other;
+  for (const [name, { value }] of Object.entries(Object.getOwnPropertyDescriptors(actor))) {
+    if (typeof value === 'function') {
+      actor[name] = recording(name, value, actor);
     }
-  };
+  }
 
   const helper = via ? actor[via] : actor;
-
-  if (via) {
-    helper.player = proxy;
-  }
 
   // Every scenario that names a start is a reaction to a blow or to dying, which nothing may interrupt
   // in the first line of its behavior; the script is run bare here.
@@ -269,7 +269,7 @@ export function traceBehavior({
     actor.setInterruption(Interruption.ByNothing);
   }
 
-  const generator = script ? script(proxy) : helper[method].call(via ? helper : proxy);
+  const generator = script ? script(actor) : helper[method]();
   const steps = [];
 
   for (let count = 0; count < MAX_YIELDS; count++) {

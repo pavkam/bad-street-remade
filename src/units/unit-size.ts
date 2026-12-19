@@ -1,4 +1,5 @@
-import { PLACES, UnitWidth } from '../geometry.js';
+import { validateInteger, validateObject } from '../utils.js';
+import { OVERHEAD_HEIGHT, PLACES, standingRow, UnitWidth } from '../geometry.js';
 
 /**
  * Two places share the floor and the space above it.
@@ -51,7 +52,6 @@ interface SizeMeasures {
 }
 
 const ON_THE_STREET = 0;
-const SPEECH_BUBBLE_HANGS_ABOVE = 84;
 
 export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
   [UnitSize.Ordinary]: {
@@ -72,7 +72,7 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
   },
   [UnitSize.Wide]: {
     width: UnitWidth.bothPlaces,
-    hangsAbove: SPEECH_BUBBLE_HANGS_ABOVE,
+    hangsAbove: OVERHEAD_HEIGHT,
     places: 0,
     topRow: 'both places',
     // A transformed unit asks again when something leaves.
@@ -80,7 +80,7 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
   },
   [UnitSize.Bubble]: {
     width: UnitWidth.bothPlaces,
-    hangsAbove: SPEECH_BUBBLE_HANGS_ABOVE,
+    hangsAbove: OVERHEAD_HEIGHT,
     places: 0,
     topRow: 'both places',
     // A bubble has no use without its speaker: the encounter holds it back until the top row is free.
@@ -114,6 +114,8 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
 
 /** Only units occupying the floor or the top row count toward the shared limit. */
 export function sharesPlaces(size: UnitSize): boolean {
+  validateSize(size);
+
   const { places, topRow } = SIZE_MEASURES[size];
 
   return places > 0 || topRow !== 'none';
@@ -135,6 +137,12 @@ const STANDINGS = new Map<string, Standing>();
 
 /** The standing of a size (and place): the same object each time, so standings compare with ===. */
 export function standingOf(size: UnitSize, place?: Place): Standing {
+  validateSize(size);
+
+  if (place !== undefined) {
+    validateInteger(place, 'place', 0, PLACES.length - 1);
+  }
+
   const placed = SIZE_MEASURES[size].places === 1 ? (place ?? PLACES[0]) : undefined;
   const key = `${size}${String(placed ?? '')}`;
   let standing = STANDINGS.get(key);
@@ -150,4 +158,23 @@ export function standingOf(size: UnitSize, place?: Place): Standing {
 /** Whether a standing is of the size. */
 export function isSize(standing: Standing | undefined, ...sizes: readonly UnitSize[]): boolean {
   return standing !== undefined && sizes.includes(standing.size);
+}
+
+/** Validate a size before looking up its dimensions and placement rules. */
+export function validateSize(size: UnitSize): void {
+  if (typeof size !== 'string') {
+    throw new TypeError('size must be a string');
+  }
+
+  if (!Object.hasOwn(SIZE_MEASURES, size)) {
+    throw new RangeError('Unknown unit size');
+  }
+}
+
+/** World row at the feet of a unit with this standing. */
+export function groundRowOf(standing: Standing): number {
+  validateObject(standing, 'standing');
+  validateSize(standing.size);
+
+  return standingRow(SIZE_MEASURES[standing.size].hangsAbove);
 }

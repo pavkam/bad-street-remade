@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkFamilies } from '../dist/units/family-checks.js';
 import { FAMILIES } from '../dist/units/families.js';
-import { Fighter } from '../dist/units/enemies/fighter.js';
+import { fighter } from '../dist/units/enemies/fighter.js';
 import { enemy } from '../dist/units/declaration.js';
 import { readPictureFolder } from '../tools/build/picture-folder.mjs';
 
@@ -14,7 +14,7 @@ test('a fighter without the poses of the shared reactions is refused when the ga
     name: 'stomper',
     poses: { Stand: {}, Walk: {}, Stomp: {}, Hurt: {}, Down: {} },
     enters: { right: { health: 2 } },
-    unit: () => class extends Fighter {},
+    unit: () => fighter((base) => base),
   });
 
   assert.throws(

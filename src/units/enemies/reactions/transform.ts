@@ -111,7 +111,7 @@ export function* transformedHitReaction(unit: Fighter): UnitSequence {
     unit.nudge(THROW_SHIFT);
     yield unit.presentFrame(step('stance', { milliseconds: 111, shift: 31 }));
 
-    if (unit.tooHeavyToLift) {
+    if (unit.tooHeavyToLift()) {
       yield* heavyThrown(unit);
 
       return;

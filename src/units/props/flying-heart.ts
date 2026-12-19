@@ -5,7 +5,7 @@ import { extraLife } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
 import type { ActionSelection } from '../action.js';
 import { Impact } from '../impact.js';
-import { Unit } from '../unit.js';
+import { baseUnit, type UnitFactory } from '../unit.js';
 import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../entry.js';
 import { hit } from '../hit.js';
@@ -48,82 +48,86 @@ const PICKUP_TURN_HEIGHT = 157;
  * The heart the scalper offers: it hovers and bobs until the player touches it, which restores the
  * player's health and scores. It is locked from the start, so nothing can hit it, signal it or kill it.
  */
-class FlyingHeart extends Unit {
-  static readonly hits = {
-    /** The player collects it: nothing happens to him but that he has touched it. */
-    touch: hit(Impact.Airborne, { height: 20, near: 0, far: 32 }),
-  };
+const hits = {
+  /** The player collects it: nothing happens to him but that he has touched it. */
+  touch: hit(Impact.Airborne, { height: 20, near: 0, far: 32 }),
+};
+const flyingHeartUnit: UnitFactory = (game, state) => {
+  const base = baseUnit(game, state);
+  const actor = Object.assign(base, {
+    /** A heart is only ever launched to be collected (the scalper's `SpawnBehavior.Collectable`). */
+    initialBehavior(): ActionSelection {
+      return actor.select(() => actor.collectableApproach(), 'spawn:Collectable');
+    },
 
-  /** A heart is only ever launched to be collected (the scalper's `SpawnBehavior.Collectable`). */
-  override initialBehavior(): ActionSelection {
-    return this.select(this.collectableApproach.bind(this), 'spawn:Collectable');
-  }
+    *collectableApproach(): UnitSequence {
+      actor.setInterruption(Interruption.ByNothing);
+      actor.state.doubledLines = false;
+      actor.leaveAtScreenEdge();
 
-  protected *collectableApproach(): UnitSequence {
-    this.setInterruption(Interruption.ByNothing);
-    this.state.doubledLines = false;
-    this.leaveAtScreenEdge();
+      for (;;) {
+        yield actor.presentFrame(step(poses.Winged, { milliseconds: 111, shift: -1 }));
 
-    for (;;) {
-      yield this.presentFrame(step(poses.Winged, { milliseconds: 111, shift: -1 }));
-
-      if (!this.touchesPlayer()) {
-        if (this.carriedCountLeft(HOVERS)) {
-          continue;
-        }
-
-        const collected = yield* this.bobUntilCollected();
-
-        if (!collected) {
-          if (this.isPastPickupTurnHeight()) {
+        if (!actor.touchesPlayer()) {
+          if (actor.carriedCountLeft(HOVERS)) {
             continue;
           }
 
-          yield this.remove();
+          const collected = yield* actor.bobUntilCollected();
 
-          return;
+          if (!collected) {
+            if (actor.isPastPickupTurnHeight()) {
+              continue;
+            }
+
+            yield actor.remove();
+
+            return;
+          }
         }
+
+        actor.restorePlayerHealth();
+        actor.award(PICKUP_SCORE);
+        actor.sound(extraLife, SoundPriority.award, 'the player catches the heart');
+        yield actor.remove();
+
+        return;
       }
+    },
 
-      this.restorePlayerHealth();
-      this.award(PICKUP_SCORE);
-      this.sound(extraLife, SoundPriority.award, 'the player catches the heart');
-      yield this.remove();
+    /** It bobs up and down until the player touches it (true) or the bobbing runs out. */
+    *bobUntilCollected(): UnitSequence<boolean> {
+      let collected: boolean;
 
-      return;
-    }
-  }
+      do {
+        yield actor.presentFrame(step(poses.Winged, { shift: 2, speed: 1.5 }));
+        collected = actor.touchesPlayer();
 
-  /** It bobs up and down until the player touches it (true) or the bobbing runs out. */
-  private *bobUntilCollected(): UnitSequence<boolean> {
-    let collected: boolean;
+        if (!collected) {
+          yield actor.presentFrame(step(poses.Heart, { shift: 3 }));
+          collected = actor.touchesPlayer();
+        }
+      } while (!collected && actor.carriedCountLeft(BOBS));
 
-    do {
-      yield this.presentFrame(step(poses.Winged, { shift: 2, speed: 1.5 }));
-      collected = this.touchesPlayer();
+      return collected;
+    },
 
-      if (!collected) {
-        yield this.presentFrame(step(poses.Heart, { shift: 3 }));
-        collected = this.touchesPlayer();
-      }
-    } while (!collected && this.carriedCountLeft(BOBS));
+    touchesPlayer(): boolean {
+      return actor.strike(hits.touch);
+    },
 
-    return collected;
-  }
+    /** Whether the unit has dropped below the height at which a thrown pickup turns. */
+    isPastPickupTurnHeight(): boolean {
+      return STREET_ROW - actor.state.y < PICKUP_TURN_HEIGHT;
+    },
 
-  private touchesPlayer(): boolean {
-    return this.strike(FlyingHeart.hits.touch);
-  }
+    restorePlayerHealth(): void {
+      actor.game.units.player.health = actor.game.rules.player.maxHealth;
+    },
+  });
 
-  /** Whether the unit has dropped below the height at which a thrown pickup turns. */
-  private isPastPickupTurnHeight(): boolean {
-    return STREET_ROW - this.state.y < PICKUP_TURN_HEIGHT;
-  }
-
-  private restorePlayerHealth(): void {
-    this.game.units.player.health = this.game.rules.player.maxHealth;
-  }
-}
+  return actor;
+};
 
 /** The heart the scalper drops. */
 export const flyingHeart = unit({
@@ -131,5 +135,6 @@ export const flyingHeart = unit({
   attributes: { size: UnitSize.Prop },
   poses: sheet,
   enters: { start: { entry: ENTER_AT_OWNER } },
-  unit: () => FlyingHeart,
+  hits,
+  unit: () => flyingHeartUnit,
 });

@@ -1,5 +1,5 @@
 import type { UnitBehavior } from './action.js';
-import { UnitScript } from './unit-script.js';
+import { unitScript, type UnitScript } from './unit-script.js';
 import type { UnitFrame } from './shared/frames.js';
 
 /** A running action that was set aside: where its script had got to. */
@@ -25,163 +25,185 @@ type SetAside = SuspendedAction | UnitBehavior;
  *   read the unit (so what the unit sets before a cancel, like the last selection on resume, comes first);
  * - a reaction's test (see Reactions) can install, remove or change reactions while it is asked.
  */
-export class ActionScript {
-  framesPresented = 0;
-  /** Whether the action has removed its unit (reset when an action starts). */
-  removed = false;
-  lastFrame: UnitFrame | null = null;
-  /** The behavior a reaction chose this update, which setAside keeps in place of the running one. */
-  replacement: UnitBehavior | null = null;
+export interface ActionScript {
+  framesPresented: number;
+  removed: boolean;
+  lastFrame: UnitFrame | null;
+  replacement: UnitBehavior | null;
+  readonly sequence: UnitScript | undefined;
+  readonly running: boolean;
+  begin(behavior: UnitBehavior): void;
+  replace(behavior: UnitBehavior): void;
+  start(): void;
+  stop(): void;
+  tick(): void;
+  notePresented(frame: UnitFrame): void;
+  setAside(): void;
+  setAsideBehavior(behavior: UnitBehavior): void;
+  takeSetAside(): SetAside;
+  restore(suspended: SetAside): void;
+  dispose(): void;
+  carriedCountLeft(passes: number): boolean;
+}
 
-  private sequence: UnitScript | undefined;
-  private behavior: UnitBehavior | null = null;
-  private suspended: SetAside | null = null;
-  private repetition: { remaining: number } | null = null;
+/** Start an independent action with its own suspension and repetition state. */
+export function actionScript(): ActionScript {
+  let sequence: UnitScript | undefined;
+  let selected: UnitBehavior | null = null;
+  let saved: SetAside | null = null;
+  let repetition: { remaining: number } | null = null;
+  const script: ActionScript = {
+    framesPresented: 0,
+    removed: false,
+    lastFrame: null,
+    replacement: null,
+    get sequence() {
+      return sequence;
+    },
 
-  get running(): boolean {
-    return this.sequence !== undefined;
-  }
+    get running(): boolean {
+      return sequence !== undefined;
+    },
 
-  /** A new selection's behavior starts, and starts the shared pass count again. */
-  begin(behavior: UnitBehavior): void {
-    this.repetition = null;
-    this.replace(behavior);
-  }
+    /** A new selection's behavior starts, and starts the shared pass count again. */
+    begin(behavior: UnitBehavior): void {
+      repetition = null;
+      script.replace(behavior);
+    },
 
-  /** Starts the behavior in place of the running one; a set-aside script that is running goes. */
-  replace(behavior: UnitBehavior): void {
-    if (
-      this.suspended &&
-      'sequence' in this.suspended &&
-      this.sequence === this.suspended.sequence
-    ) {
-      this.sequence = undefined;
-    }
+    /** Starts the behavior in place of the running one; a set-aside script that is running goes. */
+    replace(behavior: UnitBehavior): void {
+      if (saved && 'sequence' in saved && sequence === saved.sequence) {
+        sequence = undefined;
+      }
 
-    this.behavior = behavior;
-    this.start();
-  }
+      selected = behavior;
+      script.start();
+    },
 
-  start(): void {
-    this.stop();
-    this.framesPresented = 0;
-    this.removed = false;
-    this.lastFrame = null;
+    start(): void {
+      script.stop();
+      script.framesPresented = 0;
+      script.removed = false;
+      script.lastFrame = null;
 
-    if (!this.behavior) {
-      throw new Error('Unit has no behavior');
-    }
+      if (!selected) {
+        throw new Error('Unit has no behavior');
+      }
 
-    this.sequence = new UnitScript(this.behavior.create);
-  }
+      sequence = unitScript(selected.create);
+    },
 
-  stop(): void {
-    this.sequence?.cancel();
-    this.sequence = undefined;
-  }
+    stop(): void {
+      sequence?.cancel();
+      sequence = undefined;
+    },
 
-  /** Runs the script to its next pause. */
-  tick(): void {
-    this.sequence?.tick();
-  }
+    /** Runs the script to its next pause. */
+    tick(): void {
+      sequence?.tick();
+    },
 
-  /** A frame was presented. */
-  notePresented(frame: UnitFrame): void {
-    this.lastFrame = frame;
-    this.framesPresented++;
-  }
+    /** A frame was presented. */
+    notePresented(frame: UnitFrame): void {
+      script.lastFrame = frame;
+      script.framesPresented++;
+    },
 
-  /** Keeps the action this update is replacing (or, with none, the running one) to resume later. */
-  setAside(): void {
-    if (this.replacement) {
-      this.suspended = this.replacement;
-    } else if (this.sequence) {
-      this.suspended = {
-        sequence: this.sequence,
-        frames: this.framesPresented,
-        lastFrame: this.lastFrame,
-      };
-    }
-  }
+    /** Keeps the action this update is replacing (or, with none, the running one) to resume later. */
+    setAside(): void {
+      if (script.replacement) {
+        saved = script.replacement;
+      } else if (sequence) {
+        saved = {
+          sequence,
+          frames: script.framesPresented,
+          lastFrame: script.lastFrame,
+        };
+      }
+    },
 
-  /** Keeps a behavior to start again when the unit resumes. */
-  setAsideBehavior(behavior: UnitBehavior): void {
-    this.suspended = behavior;
-  }
+    /** Keeps a behavior to start again when the unit resumes. */
+    setAsideBehavior(behavior: UnitBehavior): void {
+      saved = behavior;
+    },
 
-  /**
-   * Takes back the action that was set aside, without running it yet (the unit sets its last selection
-   * in between, before the running script is cancelled).
-   */
-  takeSetAside(): SetAside {
-    const suspended = this.suspended;
+    /**
+     * Takes back the action that was set aside, without running it yet (the unit sets its last selection
+     * in between, before the running script is cancelled).
+     */
+    takeSetAside(): SetAside {
+      const suspended = saved;
 
-    if (!suspended) {
-      throw new Error('Unit has no suspended action');
-    }
+      if (!suspended) {
+        throw new Error('Unit has no suspended action');
+      }
 
-    this.suspended = null;
+      saved = null;
 
-    return suspended;
-  }
+      return suspended;
+    },
 
-  /** Goes back to an action taken with takeSetAside: the script where it left off, or a fresh start. */
-  restore(suspended: SetAside): void {
-    if ('sequence' in suspended) {
-      this.stop();
-      this.sequence = suspended.sequence;
-      this.framesPresented = suspended.frames;
-      this.lastFrame = suspended.lastFrame;
-    } else {
-      this.replace(suspended);
-    }
-  }
+    /** Goes back to an action taken with takeSetAside: the script where it left off, or a fresh start. */
+    restore(suspended: SetAside): void {
+      if ('sequence' in suspended) {
+        script.stop();
+        sequence = suspended.sequence;
+        script.framesPresented = suspended.frames;
+        script.lastFrame = suspended.lastFrame;
+      } else {
+        script.replace(suspended);
+      }
+    },
 
-  /** Stops the script and cancels a set-aside one. */
-  dispose(): void {
-    this.stop();
+    /** Stops the script and cancels a set-aside one. */
+    dispose(): void {
+      script.stop();
 
-    if (this.suspended && 'sequence' in this.suspended) {
-      this.suspended.sequence.cancel();
-    }
+      if (saved && 'sequence' in saved) {
+        saved.sequence.cancel();
+      }
 
-    this.suspended = null;
-  }
+      saved = null;
+    },
 
-  /**
-   * Whether another pass of a counted stretch follows, after `passes` passes in all. The count is one
-   * per unit, carried from stretch to stretch, and only a new selection (begin) starts it again: a
-   * reaction that replaces the action in the middle of a count does not, so the next stretch carries
-   * on with what is left. The shipped moves depend on it: the
-   * granny's patrol laps are used up by the shakes, hovers and turns inside its reward check; the
-   * gorilla's throws leave their count to its retreat walks; the scalper's player encounter, which a
-   * reaction starts, finishes the walks its patrol had begun.
-   *
-   * A stretch that an interruption can set aside and take up again also needs it, because the
-   * interrupting selection starts the count again and the resumed stretch then counts from its start
-   * (more passes than it had left): the mafioso's strikes and retreat walks, which the player's jump
-   * sets aside (`briefInterruption`, which resumes). A count local to the stretch would carry on where
-   * it was. The trace over the tapes found none of these stretches taken up again, so it missed
-   * it; the pins that play it do (unit lifecycle street 4 entry 0 seed 5 and the two-player
-   * alternation digest).
-   * A stretch that starts fresh and that nothing takes up again counts with `countedPasses`.
-   */
-  carriedCountLeft(passes: number): boolean {
-    // The count is stored as the passes after the first two (the first call sets it, true).
-    if (!this.repetition) {
-      this.repetition = { remaining: passes - 2 };
+    /**
+     * Whether another pass of a counted stretch follows, after `passes` passes in all. The count is one
+     * per unit, carried from stretch to stretch, and only a new selection (begin) starts it again: a
+     * reaction that replaces the action in the middle of a count does not, so the next stretch carries
+     * on with what is left. The shipped moves depend on it: the
+     * granny's patrol laps are used up by the shakes, hovers and turns inside its reward check; the
+     * gorilla's throws leave their count to its retreat walks; the scalper's player encounter, which a
+     * reaction starts, finishes the walks its patrol had begun.
+     *
+     * A stretch that an interruption can set aside and take up again also needs it, because the
+     * interrupting selection starts the count again and the resumed stretch then counts from its start
+     * (more passes than it had left): the mafioso's strikes and retreat walks, which the player's jump
+     * sets aside (`briefInterruption`, which resumes). A count local to the stretch would carry on where
+     * it was. The trace over the tapes found none of these stretches taken up again, so it missed
+     * it; the pins that play it do (unit lifecycle street 4 entry 0 seed 5 and the two-player
+     * alternation digest).
+     * A stretch that starts fresh and that nothing takes up again counts with `countedPasses`.
+     */
+    carriedCountLeft(passes: number): boolean {
+      // The count is stored as the passes after the first two (the first call sets it, true).
+      if (!repetition) {
+        repetition = { remaining: passes - 2 };
 
-      return true;
-    }
+        return true;
+      }
 
-    if (this.repetition.remaining > 0) {
-      this.repetition.remaining--;
+      if (repetition.remaining > 0) {
+        repetition.remaining--;
 
-      return true;
-    }
+        return true;
+      }
 
-    this.repetition = null;
+      repetition = null;
 
-    return false;
-  }
+      return false;
+    },
+  };
+
+  return script;
 }

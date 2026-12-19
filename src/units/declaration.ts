@@ -1,3 +1,4 @@
+import type { Hit } from './hit.js';
 import { type Attributes, DEFAULT_ATTRIBUTES } from './enemies/index.js';
 import type { Image } from '../rendering/index.js';
 import {
@@ -10,7 +11,7 @@ import {
   type UnitSpawn,
 } from './entry.js';
 import type { FamilyKind, UnitFamily } from './families.js';
-import type { UnitClass } from './unit.js';
+import type { UnitFactory } from './unit.js';
 import {
   type FighterPoses,
   type Pose,
@@ -30,14 +31,9 @@ interface Entrance extends Partial<Pick<Attributes, 'health' | 'timeoutMilliseco
   readonly entry?: EntryPosition;
 }
 
-/** What a class is made from: its own pictures, each by the name it was given. */
-interface EnemyParts<Poses extends string> {
-  readonly poses: Readonly<Record<Poses, Pose>>;
-}
-
 /**
  * What one kind of unit is, stated once. An enemy of a game writes its poses here; a
- * shipped one builds its sheet above its class, which names the poses, and hands it over.
+ * shipped one builds its sheet alongside its moves.
  */
 interface KindDeclaration<Poses extends string> {
   /**
@@ -55,8 +51,10 @@ interface KindDeclaration<Poses extends string> {
   readonly reactions?: Readonly<Partial<Record<ReactionRole, NoInfer<Poses>>>>;
   /** What most poses have (see `PoseSheetOptions.common`), and the resolution of its pictures. */
   readonly pictureOptions?: Pick<PoseSheetOptions, 'common' | 'artScale'>;
-  /** Its class, made once its pictures are read. The class states the hits it strikes with. */
-  readonly unit: (parts: EnemyParts<Poses>) => UnitClass;
+  /** Named hits shared by every instance of this kind. */
+  readonly hits?: Readonly<Record<string, Hit>>;
+  /** Bind the moves to their pictures once, then build one unit per arrival. */
+  readonly unit: (parts: { readonly poses: Readonly<Record<Poses, Pose>> }) => UnitFactory;
 }
 
 /** A unit that enters by itself: from where, with what, and what it brings besides. */
@@ -111,7 +109,7 @@ function isSheet<Poses extends string>(
   return 'folder' in poses && 'reactions' in poses;
 }
 
-/** Makes what one kind adds to a family: its class and its sheet. */
+/** Makes what one kind adds to a family: its moves and its pictures. */
 function kindOf<Poses extends string>(
   declaration: KindDeclaration<Poses>,
   pictures: Readonly<Record<string, Image>> | undefined,
@@ -127,6 +125,7 @@ function kindOf<Poses extends string>(
 
   return {
     unit: declaration.unit({ poses: sheet.poses }),
+    ...(declaration.hits && { hits: declaration.hits }),
     size: declaration.attributes?.size ?? DEFAULT_ATTRIBUTES.size,
     attributes: declaration.attributes ?? {},
     poses: sheet,

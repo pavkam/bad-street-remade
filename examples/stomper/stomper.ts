@@ -1,6 +1,6 @@
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
-import { Fighter } from 'badstr/units/enemies/fighter.js';
+import { fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
 import { hit } from 'badstr/units/hit.js';
 import { Impact } from 'badstr/units/impact.js';
@@ -20,8 +20,11 @@ export const thud = track([
   },
 ]);
 
+const stomperHit = hit(Impact.Combination, { height: 40, near: 10, far: 60, damage: 1 });
+
 export const stomper = enemy({
   name: 'stomper',
+  hits: { stomp: stomperHit },
   // The pictures are stomper/stand, walk, stomp, hurt and down; a pose states only what its picture cannot tell.
   poses: { Stand: {}, Walk: {}, Stomp: {}, Hurt: {}, Down: {} },
   fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' },
@@ -34,28 +37,30 @@ export const stomper = enemy({
       step(poses.Walk, { milliseconds: 167 }),
     ];
 
-    return class Stomper extends Fighter {
-      static readonly hit = hit(Impact.Combination, { height: 40, near: 10, far: 60, damage: 1 });
+    return fighter((base) => {
+      const actor = Object.assign(base, {
+        *begin(): UnitSequence {
+          actor.face('partner');
+          actor.react('interruptible', () => actor.horizontalPlayerDistance() < STOMP_REACH, {
+            create: () => actor.stomp(),
+          });
 
-      *begin(): UnitSequence {
-        this.face('partner');
-        this.react('interruptible', () => this.horizontalPlayerDistance() < STOMP_REACH, {
-          create: () => this.stomp(),
-        });
+          for (;;) {
+            yield* actor.presentFrames(stride);
+          }
+        },
 
-        for (;;) {
-          yield* this.presentFrames(stride);
-        }
-      }
+        *stomp(): UnitSequence {
+          yield actor.presentFrame(step(poses.Stand, { milliseconds: 333, stop: true }));
+          // With the priority of a jump: it does not cut across one, nor one across it.
+          actor.sound(thud, SoundPriority.jump, 'the stomper stamps');
+          actor.strike(stomperHit);
+          yield actor.presentFrame(step(poses.Stomp, { milliseconds: 444 }));
+          yield actor.refresh();
+        },
+      });
 
-      *stomp(): UnitSequence {
-        yield this.presentFrame(step(poses.Stand, { milliseconds: 333, stop: true }));
-        // With the priority of a jump: it does not cut across one, nor one across it.
-        this.sound(thud, SoundPriority.jump, 'the stomper stamps');
-        this.strike(Stomper.hit);
-        yield this.presentFrame(step(poses.Stomp, { milliseconds: 444 }));
-        yield this.refresh();
-      }
-    };
+      return actor;
+    });
   },
 });

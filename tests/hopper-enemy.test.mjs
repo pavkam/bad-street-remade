@@ -7,13 +7,13 @@ import { build } from 'esbuild';
 import { hit } from '../dist/units/hit.js';
 import { Impact } from '../dist/units/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
-import { Fighter } from '../dist/units/enemies/fighter.js';
-import { Projectile } from '../dist/units/projectiles/projectile.js';
+import { fighter } from '../dist/units/enemies/fighter.js';
+import { projectile } from '../dist/units/projectiles/projectile.js';
 import { street } from '../dist/streets/engine/index.js';
 import { FAMILIES, spritesWithPictures, unitPoses } from '../dist/units/families.js';
-import { rolesOf, sheetsOf } from '../dist/units/cast.js';
+import { cast } from '../dist/units/cast.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
-import { UNIT_CLASSES, unitSpawns } from './adapters/shipped.mjs';
+import { unitKinds, unitSpawns } from './adapters/shipped.mjs';
 import { step } from '../dist/units/shared/frames.js';
 import { poseSheet } from '../dist/units/shared/pose-sheet.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/units/entry.js';
@@ -117,45 +117,55 @@ function makeHopper(pictures, artScale) {
     },
   };
 
-  class Hopper extends Fighter {
-    starts = { [SpawnBehavior.Default]: () => this.approach() };
+  const hopperUnit = fighter((base) => {
+    const starts = { [SpawnBehavior.Default]: () => actor.approach() };
+    const actor = Object.assign(base, {
+      starts,
 
-    *approach() {
-      this.face('partner');
-      this.react('interruptible', () => this.horizontalPlayerDistance() < 120, {
-        create: () => this.attack(),
-      });
+      *approach() {
+        actor.face('partner');
+        actor.react('interruptible', () => actor.horizontalPlayerDistance() < 120, {
+          create: () => actor.attack(),
+        });
 
-      for (;;) {
-        yield* this.presentFrames(moves.walk.stride);
-      }
-    }
+        for (;;) {
+          yield* actor.presentFrames(moves.walk.stride);
+        }
+      },
 
-    *attack() {
-      yield this.presentFrame(moves.throwSpark.windUp);
-      yield this.presentFrame(moves.throwSpark.release);
-      this.launch(moves.throwSpark.spark);
-      yield this.presentFrame(moves.throwSpark.recover);
-      yield this.presentFrame(moves.jump.crouch);
-      yield* this.presentFrames(moves.jump.ascent);
-      yield* this.presentFrames(moves.jump.descent);
-      yield this.presentFrame(moves.jump.land);
-      yield this.remove();
-    }
-  }
+      *attack() {
+        yield actor.presentFrame(moves.throwSpark.windUp);
+        yield actor.presentFrame(moves.throwSpark.release);
+        actor.launch(moves.throwSpark.spark);
+        yield actor.presentFrame(moves.throwSpark.recover);
+        yield actor.presentFrame(moves.jump.crouch);
+        yield* actor.presentFrames(moves.jump.ascent);
+        yield* actor.presentFrames(moves.jump.descent);
+        yield actor.presentFrame(moves.jump.land);
+        yield actor.remove();
+      },
+    });
 
-  class Spark extends Projectile {
-    starts = { [SpawnBehavior.Default]: () => this.flyUntilHit(moves.spark) };
-  }
+    return actor;
+  });
+
+  const sparkUnit = (game, state) => {
+    const base = projectile(game, state);
+
+    const starts = { [SpawnBehavior.Default]: () => actor.flyUntilHit(moves.spark) };
+    const actor = Object.assign(base, { starts });
+
+    return actor;
+  };
 
   const HOPPER = {
     kinds: {
       [ids.kinds.hopper]: {
-        unit: Hopper,
+        unit: hopperUnit,
         size: UnitSize.Ordinary,
         poses: hopperSheet,
       },
-      [ids.kinds.spark]: { unit: Spark, size: UnitSize.Prop, poses: sparkSheet },
+      [ids.kinds.spark]: { unit: sparkUnit, size: UnitSize.Prop, poses: sparkSheet },
     },
     spawns: {
       [ids.presets.hopper]: { role: ids.kinds.hopper, health: 2, entry: ENTER_FROM_RIGHT },
@@ -321,24 +331,24 @@ test('the family brings its pictures: each pose is the size of its bitmap', () =
 });
 
 test('the shipped sheets are the same objects with or without the family', () => {
-  const sheets = sheetsOf([...FAMILIES, HOPPER]);
+  const { kinds } = cast([...FAMILIES, HOPPER]);
 
   for (const [kind, sheet] of Object.entries(unitPoses)) {
-    assert.equal(sheets.poses[kind], sheet);
+    assert.equal(kinds[kind].poses, sheet);
 
     for (const pose of Object.values(sheet.poses)) {
-      assert.equal(sheets.sheetOfPose.get(pose), kind);
+      assert.equal(kinds[kind].pose(pose), pose);
     }
   }
 
-  assert.equal(sheets.poses[ids.kinds.hopper], hopperSheet);
-  assert.equal(sheets.sheetOfPose.get(poses.Jump), ids.kinds.hopper);
+  assert.equal(kinds[ids.kinds.hopper].poses, hopperSheet);
+  assert.equal(kinds[ids.kinds.hopper].pose(poses.Jump), poses.Jump);
 });
 
 test('the new kinds are registered without touching the shipped ones', () => {
   assert.ok(scenario().present(ids.kinds.hopper), 'a hopper comes in');
-  assert.equal(rolesOf([...FAMILIES, HOPPER])[ids.kinds.spark].sheet, ids.kinds.spark);
-  assert.equal(UNIT_CLASSES[ids.kinds.hopper], undefined);
+  assert.equal(cast([...FAMILIES, HOPPER]).kinds[ids.kinds.spark].appearance, ids.kinds.spark);
+  assert.equal(unitKinds[ids.kinds.hopper], undefined);
   assert.equal(unitSpawns[ids.presets.hopper], undefined);
 });
 

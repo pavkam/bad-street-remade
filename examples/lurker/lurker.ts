@@ -7,9 +7,9 @@ import { type ActionSelection, SpawnBehavior, type Starts } from 'badstr/units/a
 import { hit } from 'badstr/units/hit.js';
 import { Impact } from 'badstr/units/impact.js';
 import { UnitSize } from 'badstr/units/unit-size.js';
-import { Fighter } from 'badstr/units/enemies/fighter.js';
+import { fighter } from 'badstr/units/enemies/fighter.js';
 import { companion, enemy } from 'badstr/units/declaration.js';
-import { Projectile } from 'badstr/units/projectiles/projectile.js';
+import { projectile } from 'badstr/units/projectiles/projectile.js';
 import { step } from 'badstr/units/shared/frames.js';
 import { SoundPriority } from 'badstr/units/sound-priority.js';
 import { play, track } from 'badstr/audio/index.js';
@@ -48,13 +48,15 @@ const lurkerTuning = {
 const BODY = { near: 8, far: 30, floor: 24, ceiling: 80 };
 const PEBBLE_BODY = { near: 0, far: 20, floor: 0, ceiling: 36 };
 
+const pebbleHit = hit(Impact.Combination, { height: 20, near: 0, far: 20, damage: 1 });
+
 /** The pebble the Lurker throws: it flies at the player, or tumbles on the way. */
 const pebble = companion({
   name: 'pebble',
+  hits: { pebble: pebbleHit },
   attributes: { size: UnitSize.Prop, health: 1 },
   poses: { Flying: { anchor: 10, hurt: PEBBLE_BODY }, Tumbling: { anchor: 10, hurt: PEBBLE_BODY } },
   unit: ({ poses }) => {
-    const pebbleHit = hit(Impact.Combination, { height: 20, near: 0, far: 20, damage: 1 });
     const moves = {
       pebble: {
         flight: step(poses.Flying, { speed: 10 }),
@@ -66,17 +68,25 @@ const pebble = companion({
       },
     };
 
-    return class Pebble extends Projectile {
-      protected override readonly starts: Starts = {
-        [SpawnBehavior.Default]: () => this.flyUntilHit(moves.pebble),
-        [TUMBLE]: () => this.flyUntilHit(moves.tumblingPebble),
+    return (game, state) => {
+      const base = projectile(game, state);
+
+      const starts: Starts = {
+        [SpawnBehavior.Default]: () => actor.flyUntilHit(moves.pebble),
+        [TUMBLE]: () => actor.flyUntilHit(moves.tumblingPebble),
       };
+      const actor = Object.assign(base, { starts });
+
+      return actor;
     };
   },
 });
 
+const lurkerHit = hit(Impact.Knockdown, { height: 40, near: 10, far: 60, damage: 2 });
+
 export const lurker = enemy({
   name: 'lurker',
+  hits: { pounce: lurkerHit },
   poses: {
     CrawlWide: { anchor: 20, hurt: BODY },
     CrawlMid: { anchor: 20, hurt: BODY },
@@ -135,81 +145,82 @@ export const lurker = enemy({
       ],
     };
 
-    class Lurker extends Fighter {
-      static readonly hit = hit(Impact.Knockdown, { height: 40, near: 10, far: 60, damage: 2 });
-
-      private blowsTaken = 0;
-
-      protected override readonly starts: Starts = {
-        [SpawnBehavior.Default]: () => this.approach(),
+    return fighter((base) => {
+      const starts: Starts = {
+        [SpawnBehavior.Default]: () => actor.approach(),
       };
+      const originalAnswerToImpact = base.answerToImpact;
+      const actor = Object.assign(base, {
+        blowsTaken: 0,
+        starts,
 
-      override answerToImpact(impact: Impact): ActionSelection | undefined {
-        this.blowsTaken++;
+        answerToImpact(impact: Impact): ActionSelection | undefined {
+          actor.blowsTaken++;
 
-        if (this.blowsTaken === 1) {
-          return this.reaction(() => this.staggered(), 'stagger');
-        }
+          if (actor.blowsTaken === 1) {
+            return actor.reaction(() => actor.staggered(), 'stagger');
+          }
 
-        return super.answerToImpact(impact);
-      }
+          return originalAnswerToImpact(impact);
+        },
 
-      protected override *whenTimedOut(): UnitSequence {
-        yield* this.burrowAway();
-      }
+        *whenTimedOut(): UnitSequence {
+          yield* actor.burrowAway();
+        },
 
-      *staggered(): UnitSequence {
-        yield* this.presentFrames(moves.stagger);
-        yield this.refresh();
-      }
+        *staggered(): UnitSequence {
+          yield* actor.presentFrames(moves.stagger);
+          yield actor.refresh();
+        },
 
-      *burrowAway(): UnitSequence {
-        yield* this.presentFrames(moves.burrow);
-        yield this.remove();
-      }
+        *burrowAway(): UnitSequence {
+          yield* actor.presentFrames(moves.burrow);
+          yield actor.remove();
+        },
 
-      *approach(): UnitSequence {
-        this.face('partner');
-        this.react(
-          'interruptible',
-          () => this.horizontalPlayerDistance() < lurkerTuning.pounceRange,
-          {
-            create: () => this.pounce(),
-          },
-        );
-        this.react('always', () => this.horizontalPlayerDistance() < lurkerTuning.throwRange, {
-          create: () => this.pebbleThrow(),
-        });
+        *approach(): UnitSequence {
+          actor.face('partner');
+          actor.react(
+            'interruptible',
+            () => actor.horizontalPlayerDistance() < lurkerTuning.pounceRange,
+            {
+              create: () => actor.pounce(),
+            },
+          );
+          actor.react('always', () => actor.horizontalPlayerDistance() < lurkerTuning.throwRange, {
+            create: () => actor.pebbleThrow(),
+          });
 
-        for (;;) {
-          yield* this.presentFrames(moves.crawl.stride);
-        }
-      }
+          for (;;) {
+            yield* actor.presentFrames(moves.crawl.stride);
+          }
+        },
 
-      *pebbleThrow(): UnitSequence {
-        yield this.presentFrame(moves.throwPebble.windUp);
-        yield this.presentFrame(moves.throwPebble.release);
-        this.launch(moves.throwPebble.pebble);
-        yield this.presentFrame(moves.throwPebble.recover);
-        yield this.refresh();
-      }
+        *pebbleThrow(): UnitSequence {
+          yield actor.presentFrame(moves.throwPebble.windUp);
+          yield actor.presentFrame(moves.throwPebble.release);
+          actor.launch(moves.throwPebble.pebble);
+          yield actor.presentFrame(moves.throwPebble.recover);
+          yield actor.refresh();
+        },
 
-      *pounce(): UnitSequence {
-        yield this.presentFrame(moves.pounce.crouch);
-        // With the priority of a jump: it does not cut across one, nor one across it.
-        this.sound(pounceSound, SoundPriority.jump, 'the lurker pounces');
-        yield* this.presentFrames(moves.pounce.leap);
-        this.strike(Lurker.hit);
-        yield this.presentFrame(moves.pounce.land);
+        *pounce(): UnitSequence {
+          yield actor.presentFrame(moves.pounce.crouch);
+          // With the priority of a jump: it does not cut across one, nor one across it.
+          actor.sound(pounceSound, SoundPriority.jump, 'the lurker pounces');
+          yield* actor.presentFrames(moves.pounce.leap);
+          actor.strike(lurkerHit);
+          yield actor.presentFrame(moves.pounce.land);
 
-        if (this.chance(lurkerTuning.pounceAgainPercent)) {
-          yield this.refresh();
-        }
+          if (actor.chance(lurkerTuning.pounceAgainPercent)) {
+            yield actor.refresh();
+          }
 
-        yield this.remove();
-      }
-    }
+          yield actor.remove();
+        },
+      });
 
-    return Lurker;
+      return actor;
+    });
   },
 });

@@ -19,70 +19,83 @@ type UnitScriptStatus = 'ready' | 'running' | 'yielded' | 'finished' | 'cancelle
  * (a reaction, `begin`, a resume), so a cancel that arrives while the generator runs is carried out
  * once `next()` returns: returning an executing generator would be reentrant.
  */
-export class UnitScript {
-  private sequence: UnitSequence | undefined;
-  private statusValue: UnitScriptStatus = 'ready';
-  private executing = false;
+export interface UnitScript {
+  readonly status: UnitScriptStatus;
+  tick(): void;
+  cancel(): void;
+}
 
-  constructor(private readonly create: BehaviorFactory) {}
-
-  get status(): UnitScriptStatus {
-    return this.statusValue;
+/** Start an independent generator that can be cancelled during a step. */
+export function unitScript(create: BehaviorFactory): UnitScript {
+  if (typeof create !== 'function') {
+    throw new TypeError('create must be a function');
   }
 
-  /** Runs the script to its next pause. */
-  tick(): void {
-    if (this.statusValue === 'finished' || this.statusValue === 'cancelled') {
-      return;
-    }
+  let sequence: UnitSequence | undefined;
+  let statusValue: UnitScriptStatus = 'ready';
+  let executing = false;
 
-    this.sequence ??= this.create();
-    this.statusValue = 'running';
+  function isCancelled(): boolean {
+    return statusValue === 'cancelled';
+  }
 
-    for (;;) {
-      this.executing = true;
-      let next: IteratorResult<UnitBeat, void>;
+  const script: UnitScript = {
+    get status(): UnitScriptStatus {
+      return statusValue;
+    },
 
-      try {
-        next = this.sequence.next();
-      } finally {
-        this.executing = false;
-      }
-
-      if (this.isCancelled()) {
-        this.sequence.return();
-
+    /** Runs the script to its next pause. */
+    tick(): void {
+      if (statusValue === 'finished' || statusValue === 'cancelled') {
         return;
       }
 
-      if (next.done) {
-        this.statusValue = 'finished';
+      sequence ??= create();
+      statusValue = 'running';
 
+      for (;;) {
+        executing = true;
+        let next: IteratorResult<UnitBeat, void>;
+
+        try {
+          next = sequence.next();
+        } finally {
+          executing = false;
+        }
+
+        if (isCancelled()) {
+          sequence.return();
+
+          return;
+        }
+
+        if (next.done) {
+          statusValue = 'finished';
+
+          return;
+        }
+
+        if (next.value === UnitBeat.Pause) {
+          statusValue = 'yielded';
+
+          return;
+        }
+      }
+    },
+
+    /** Stops the script, running the clean-up of the step it is at; it never runs again. */
+    cancel(): void {
+      if (isCancelled() || statusValue === 'finished') {
         return;
       }
 
-      if (next.value === UnitBeat.Pause) {
-        this.statusValue = 'yielded';
+      statusValue = 'cancelled';
 
-        return;
+      if (!executing) {
+        sequence?.return();
       }
-    }
-  }
+    },
+  };
 
-  /** Stops the script, running the clean-up of the step it is at; it never runs again. */
-  cancel(): void {
-    if (this.isCancelled() || this.statusValue === 'finished') {
-      return;
-    }
-
-    this.statusValue = 'cancelled';
-
-    if (!this.executing) {
-      this.sequence?.return();
-    }
-  }
-
-  private isCancelled(): boolean {
-    return this.statusValue === 'cancelled';
-  }
+  return script;
 }

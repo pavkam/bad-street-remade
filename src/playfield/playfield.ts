@@ -12,10 +12,9 @@ import { streetUnits } from './street-units.js';
 
 /** Own the street from its opening scroll to the final turn. The host paces and presents pictures. */
 export function playfield(options: {
-  kinds: Pick<Cast, 'unitClasses' | 'roles' | 'sheets'>;
+  kinds: Cast['kinds'];
   pictures: ReadonlyMap<string, Image>;
   replacements?: ReadonlyMap<string, Image> | undefined;
-  fastMomentum: () => boolean;
   redrawLives: () => void;
   beginFrame: () => boolean;
   showImpact: (outgoing?: Image) => Promise<void>;
@@ -25,20 +24,12 @@ export function playfield(options: {
   readonly spawner: UnitSpawner;
   readonly camera: Camera;
 } {
-  validateMethods(
-    options,
-    'options',
-    'fastMomentum',
-    'redrawLives',
-    'beginFrame',
-    'showImpact',
-    'present',
-  );
-  const { kinds, pictures, replacements, fastMomentum, redrawLives } = options;
+  validateMethods(options, 'options', 'redrawLives', 'beginFrame', 'showImpact', 'present');
+  const { kinds, pictures, replacements, redrawLives } = options;
 
   validateObject(kinds, 'kinds');
 
-  const units = streetUnits(kinds.unitClasses, fastMomentum);
+  const units = streetUnits(kinds);
   const spawner = unitSpawner(units, kinds);
   const view = camera();
   const scenery = streetScenery({ camera: view, units, pictures, replacements });

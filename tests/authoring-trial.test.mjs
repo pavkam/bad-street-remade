@@ -7,9 +7,9 @@ import test from 'node:test';
 import { hit } from '../dist/units/hit.js';
 import { Impact } from '../dist/units/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
-import { Fighter } from '../dist/units/enemies/fighter.js';
+import { fighter } from '../dist/units/enemies/fighter.js';
 import { standardExit } from '../dist/units/enemies/walks.js';
-import { rolesOf } from '../dist/units/cast.js';
+import { cast } from '../dist/units/cast.js';
 import { step } from '../dist/units/shared/frames.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { street } from '../dist/streets/engine/index.js';
@@ -22,7 +22,7 @@ import { statesOf } from './adapters/street-units.mjs';
 // docs/authoring-streets.md, registered through the game's options only and played by the game.
 const CHARGER_KIND = 'charger';
 const CHARGER_PRESET = 'charger';
-const MAFIOSO = rolesOf(FAMILIES)[UnitKind.Mafioso];
+const MAFIOSO = cast(FAMILIES).kinds[UnitKind.Mafioso];
 const poses = unitPoses[UnitKind.Mafioso].poses;
 const RUN = [
   step(poses.WalkWide, { milliseconds: 56, ground: true, speed: 7 }),
@@ -31,29 +31,33 @@ const RUN = [
 ];
 
 /** Runs at the player on the mafioso's poses and strikes once when close; the timer sends it off. */
-class Charger extends Fighter {
-  static hit = hit(Impact.Combination, { height: 40, near: -20, far: 80, damage: 1 });
+const chargerHit = hit(Impact.Combination, { height: 40, near: -20, far: 80, damage: 1 });
+const chargerUnit = fighter((base) => {
+  const starts = { [SpawnBehavior.Default]: () => actor.charge() };
+  const actor = Object.assign(base, {
+    starts,
 
-  starts = { [SpawnBehavior.Default]: () => this.charge() };
+    *charge() {
+      actor.face('partner');
+      actor.react('interruptible', () => actor.horizontalPlayerDistance() < 60, {
+        create: () => actor.lunge(),
+      });
 
-  *charge() {
-    this.face('partner');
-    this.react('interruptible', () => this.horizontalPlayerDistance() < 60, {
-      create: () => this.lunge(),
-    });
+      for (;;) {
+        yield* actor.presentFrames(RUN);
+      }
+    },
 
-    for (;;) {
-      yield* this.presentFrames(RUN);
-    }
-  }
+    *lunge() {
+      yield actor.presentFrame(RUN[1]);
+      actor.strike(chargerHit);
+      yield actor.presentFrame(RUN[2]);
+      yield* standardExit(actor);
+    },
+  });
 
-  *lunge() {
-    yield this.presentFrame(RUN[1]);
-    this.strike(Charger.hit);
-    yield this.presentFrame(RUN[2]);
-    yield* standardExit(this);
-  }
-}
+  return actor;
+});
 
 const CHARGER_SPAWN = {
   role: CHARGER_KIND,
@@ -63,7 +67,7 @@ const CHARGER_SPAWN = {
 };
 const CHARGER = {
   kinds: {
-    [CHARGER_KIND]: { unit: Charger, size: MAFIOSO.size, sheet: UnitKind.Mafioso },
+    [CHARGER_KIND]: { unit: chargerUnit, size: MAFIOSO.attributes.size, sheet: UnitKind.Mafioso },
   },
   spawns: { [CHARGER_PRESET]: CHARGER_SPAWN },
 };

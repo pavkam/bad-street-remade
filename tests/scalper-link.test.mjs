@@ -5,7 +5,7 @@ import { UnitSignal } from '../dist/units/signal.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { UNPLAYED_KNOCKDOWN } from './adapters/shipped-hits.mjs';
 import { game as createGame } from '../dist/game/game.js';
-import { Character } from '../dist/units/character.js';
+import { character } from '../dist/units/character.js';
 import { UnitKind } from '../dist/units/kinds.js';
 import { Facing } from '../dist/units/facing.js';
 import { bringIn, emptyStreet, firstOf } from './adapters/street-units.mjs';
@@ -67,7 +67,7 @@ function world({ bombFirst = false, near = false } = {}) {
   const services = { redrawLives() {} };
 
   for (const unit of [player, scalper, bomb]) {
-    unit.servicesValue = services;
+    unit.beforeFrame(services);
   }
 
   return { game, scalper, player, bomb };
@@ -161,7 +161,7 @@ const SCENARIOS = {
   }) => {
     scalper.remove();
     // A bomb throws nothing in the game: the link is what is under test, so it borrows the verb.
-    Character.prototype.launch.call(bomb, {
+    character(bomb.game, bomb.state).launch({
       kind: 'scalper',
       behavior: SpawnBehavior.Default,
       xOffset: 0,

@@ -1,4 +1,4 @@
-import { artUnits, PAGE_WIDTH } from '../../geometry.js';
+import { artUnits, PAGE_WIDTH, type PoseGeometry } from '../../geometry.js';
 import type { Image } from '../../rendering/index.js';
 import spriteSizes from './compiled-sprite-sizes.js';
 
@@ -6,43 +6,6 @@ import spriteSizes from './compiled-sprite-sizes.js';
 interface BitmapSize {
   readonly width: number;
   readonly rows: number;
-}
-
-/**
- * Where a pose's picture and its body are, relative to the unit. Everything is in world units: a
- * picture states its own resolution once, in its sheet (`PoseSheetOptions.artScale`), and only the
- * renderer turns world units back into the bitmap's pixels.
- */
-export interface PoseGeometry {
-  /**
-   * Distance from the picture's left edge to the unit's origin when the pose faces right. Facing
-   * left moves the origin to the mirrored point, a shift of the artwork width minus this.
-   */
-  readonly anchor: number;
-  /**
-   * Where the pose can be hit, as distances from the origin along the facing direction
-   * (`near` to `far`) and as heights above the ground row (`floor` to `ceiling`), all in world units.
-   */
-  readonly hurt: {
-    readonly near: number;
-    readonly far: number;
-    readonly floor: number;
-    readonly ceiling: number;
-  };
-  /**
-   * The picture's extent in world units, used to place it and to repaint what it covered. The
-   * width and height are the bitmap's, scaled by the sheet's `artScale` (tests/unit-poses.test.mjs
-   * checks every pose against its bitmap and lists the blank and exceptional poses); the tables
-   * are built before any bitmap is decoded, so they state the numbers.
-   */
-  readonly drawn: {
-    /** Gap from the origin to the picture's near edge when facing right. */
-    readonly bearing: number;
-    readonly width: number;
-    /** Rows between the unit's ground row and the picture's lowest row. */
-    readonly bottomInset: number;
-    readonly height: number;
-  };
 }
 
 /** One pose: the bitmap that draws it and where its picture and body are. */
@@ -137,7 +100,7 @@ export type ReactionRole =
   /**
    * The drawing the recovery waits behind, and the one it appears in. The recovery plays the
    * motorcyclist's own pose numbers on whichever sheet recovers (the speech bubble's included);
-   * `poseOf` names the pose each sheet reached.
+   * `UnitDefinition.pose` names the pose each sheet reached.
    */
   | 'recoveryHidden'
   | 'recoveryRide'
@@ -149,7 +112,7 @@ export type ReactionRole =
   | 'recoveryCrouched';
 
 /**
- * Which pose a step shows: a pose object, or the part it plays in a reaction, which `poseOf`
+ * Which pose a step shows: a pose object, or the part it plays in a reaction, which `UnitDefinition.pose`
  * resolves on the unit's own sheet.
  */
 export type PoseRef = Pose | ReactionRole;

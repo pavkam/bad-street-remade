@@ -7,7 +7,7 @@ import { landing } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
 import { Impact } from '../impact.js';
 import { SpawnBehavior, type Starts } from '../action.js';
-import { Fighter } from './fighter.js';
+import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { enterFacingLeftAt } from '../entry.js';
 import { Band, body, Span } from '../shared/bodies.js';
@@ -65,197 +65,202 @@ const RETREAT_WALKS = 3;
 const JUMP_RISE = [19, 10, 6, 3, 2, 0] as const;
 
 /** Walks at the player and swings his arms, or jumps on the spot, throws a banana and leaps at him. */
-class Gorilla extends Fighter {
-  protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: () => this.approach(),
-    [SpawnBehavior.Patrol]: () => this.boundaryApproach(),
+const gorillaUnit = fighter((base) => {
+  const starts: Starts = {
+    [SpawnBehavior.Default]: () => actor.approach(),
+    [SpawnBehavior.Patrol]: () => actor.boundaryApproach(),
   };
+  const actor = Object.assign(base, {
+    starts,
 
-  protected *approach(): UnitSequence {
-    for (;;) {
-      this.letArmsEnd();
-      this.setInterruption(Interruption.ByHitsOnly);
-      this.face('partner');
-      yield* this.walk();
-      this.react('interruptible', () => this.isPlayerWithinProjectileRange(), {
-        create: () => this.nearAttack(),
-      });
-    }
-  }
+    *approach(): UnitSequence {
+      for (;;) {
+        actor.letArmsEnd();
+        actor.setInterruption(Interruption.ByHitsOnly);
+        actor.face('partner');
+        yield* actor.walk();
+        actor.react('interruptible', () => actor.isPlayerWithinProjectileRange(), {
+          create: () => actor.nearAttack(),
+        });
+      }
+    },
 
-  protected *walk(): UnitSequence {
-    yield this.presentFrame(step(poses.WalkBent, { milliseconds: 167, shift: 2, speed: 3 }));
-    yield this.presentFrame(step(poses.KnuckleStand, { milliseconds: 167, ground: true }));
-    yield this.presentFrame(step(poses.WalkTall, { milliseconds: 167 }));
-  }
+    *walk(): UnitSequence {
+      yield actor.presentFrame(step(poses.WalkBent, { milliseconds: 167, shift: 2, speed: 3 }));
+      yield actor.presentFrame(step(poses.KnuckleStand, { milliseconds: 167, ground: true }));
+      yield actor.presentFrame(step(poses.WalkTall, { milliseconds: 167 }));
+    },
 
-  protected *nearAttack(): UnitSequence {
-    yield this.presentFrame(step(poses.KnuckleStand, { milliseconds: 111 }));
-    yield* this.projectileAttack();
-    this.face('reverse');
+    *nearAttack(): UnitSequence {
+      yield actor.presentFrame(step(poses.KnuckleStand, { milliseconds: 111 }));
+      yield* actor.projectileAttack();
+      actor.face('reverse');
 
-    do {
-      yield* this.walk();
-    } while (this.carriedCountLeft(RETREAT_WALKS));
+      do {
+        yield* actor.walk();
+      } while (actor.carriedCountLeft(RETREAT_WALKS));
 
-    yield this.refresh();
-  }
+      yield actor.refresh();
+    },
 
-  protected *boundaryApproach(): UnitSequence {
-    this.letArmsEnd();
-    this.face('partner');
-    this.setInterruption(Interruption.ByHitsOnly);
+    *boundaryApproach(): UnitSequence {
+      actor.letArmsEnd();
+      actor.face('partner');
+      actor.setInterruption(Interruption.ByHitsOnly);
 
-    if (this.isBeyondEntryLimit()) {
-      yield* this.walk();
-      yield this.refresh();
+      if (actor.isBeyondEntryLimit()) {
+        yield* actor.walk();
+        yield actor.refresh();
 
-      return;
-    }
-
-    for (;;) {
-      yield* this.jumpAttack();
-
-      if (this.chance(JUMP_AGAIN_PERCENT)) {
-        continue;
+        return;
       }
 
-      this.react('interruptible', () => this.isBeyondEntryLimit(), {
-        create: () => this.boundaryTurn(),
-      });
+      for (;;) {
+        yield* actor.jumpAttack();
 
-      while (!this.isPlayerWithinLeapRange()) {
-        yield* this.walk();
+        if (actor.chance(JUMP_AGAIN_PERCENT)) {
+          continue;
+        }
+
+        actor.react('interruptible', () => actor.isBeyondEntryLimit(), {
+          create: () => actor.boundaryTurn(),
+        });
+
+        while (!actor.isPlayerWithinLeapRange()) {
+          yield* actor.walk();
+        }
+
+        yield* actor.leap();
+
+        yield* actor.stalk();
+      }
+    },
+
+    /** Once he has leapt at the player he stalks them until a reaction takes over. */
+    *stalk(): UnitSequence {
+      for (;;) {
+        if (actor.isPlayerWithinMarginalReach()) {
+          yield actor.presentFrame(step(poses.KnuckleStand));
+          yield* actor.projectileAttack();
+          actor.face('reverse');
+        }
+
+        yield* actor.walk();
+      }
+    },
+
+    *boundaryTurn(): UnitSequence {
+      actor.face('partner');
+      yield actor.presentFrame(step(poses.KnuckleStand, { ground: true, stop: true }));
+      yield actor.refresh();
+    },
+
+    /** The arms are a unit of their own, launched for each swing. */
+    *projectileAttack(): UnitSequence {
+      actor.setInterruption(Interruption.ByHitsOnly);
+      actor.face('partner');
+      actor.keepArmsSwinging();
+      yield actor.presentFrame(step(poses.KnuckleStand, { stop: true }));
+
+      while (
+        actor.launch({
+          kind: UnitKind.GorillaAttack,
+          behavior: SpawnBehavior.LinkedAttack,
+          xOffset: 48,
+          yOffset: 41,
+          inheritFacing: true,
+        })
+      ) {
+        yield actor.presentFrame(step(poses.KnuckleStand));
+        yield actor.presentFrame(step(poses.ArmDrawn, { milliseconds: 167 }));
+        yield actor.presentFrame(step(poses.ArmExtended, { milliseconds: 167 }));
+
+        if (!actor.carriedCountLeft(ARM_SWINGS)) {
+          break;
+        }
       }
 
-      yield* this.leap();
+      actor.letArmsEnd();
+      yield actor.presentFrame(step(poses.KnuckleStand));
+    },
 
-      yield* this.stalk();
-    }
-  }
+    /** Jumps on the spot and throws a banana from the top of the jump. */
+    *jumpAttack(): UnitSequence {
+      yield actor.presentFrame(step(poses.KnuckleStand, { stop: true }));
 
-  /** Once he has leapt at the player he stalks them until a reaction takes over. */
-  private *stalk(): UnitSequence {
-    for (;;) {
-      if (this.isPlayerWithinMarginalReach()) {
-        yield this.presentFrame(step(poses.KnuckleStand));
-        yield* this.projectileAttack();
-        this.face('reverse');
+      if (actor.changeSize({ size: UnitSize.Tall })) {
+        actor.setInterruption(Interruption.ByNothing);
+        yield* actor.rise();
+        actor.launch({
+          kind: UnitKind.GorillaAttack,
+          behavior: SpawnBehavior.Default,
+          xOffset: 24,
+          yOffset: 49,
+          inheritFacing: true,
+        });
+        yield* actor.comeDown();
       }
 
-      yield* this.walk();
-    }
-  }
+      actor.setInterruption(Interruption.ByAnything);
+      yield actor.presentFrame(step(poses.KnuckleStand));
+    },
 
-  protected *boundaryTurn(): UnitSequence {
-    this.face('partner');
-    yield this.presentFrame(step(poses.KnuckleStand, { ground: true, stop: true }));
-    yield this.refresh();
-  }
+    *leap(): UnitSequence {
+      yield actor.presentFrame(step(poses.KnuckleStand, { speed: 7.5 }));
+      actor.setInterruption(Interruption.ByNothing);
 
-  /** The arms are a unit of their own, launched for each swing. */
-  protected *projectileAttack(): UnitSequence {
-    this.setInterruption(Interruption.ByHitsOnly);
-    this.face('partner');
-    this.keepArmsSwinging();
-    yield this.presentFrame(step(poses.KnuckleStand, { stop: true }));
-
-    while (
-      this.launch({
-        kind: UnitKind.GorillaAttack,
-        behavior: SpawnBehavior.LinkedAttack,
-        xOffset: 48,
-        yOffset: 41,
-        inheritFacing: true,
-      })
-    ) {
-      yield this.presentFrame(step(poses.KnuckleStand));
-      yield this.presentFrame(step(poses.ArmDrawn, { milliseconds: 167 }));
-      yield this.presentFrame(step(poses.ArmExtended, { milliseconds: 167 }));
-
-      if (!this.carriedCountLeft(ARM_SWINGS)) {
-        break;
+      if (actor.changeSize({ size: UnitSize.Tall })) {
+        yield* actor.rise();
+        yield* actor.comeDown();
       }
-    }
 
-    this.letArmsEnd();
-    yield this.presentFrame(step(poses.KnuckleStand));
-  }
+      actor.setInterruption(Interruption.ByAnything);
+    },
 
-  /** Jumps on the spot and throws a banana from the top of the jump. */
-  protected *jumpAttack(): UnitSequence {
-    yield this.presentFrame(step(poses.KnuckleStand, { stop: true }));
+    *rise(): UnitSequence {
+      yield actor.presentFrame(step(poses.LeapExtended, { ground: true }));
+      yield actor.presentFrame(step(poses.LeapTucked));
+      yield* actor.presentFrames(JUMP_RISE.map((shift) => step(poses.LeapTucked, { shift })));
+    },
 
-    if (this.changeSize({ size: UnitSize.Tall })) {
-      this.setInterruption(Interruption.ByNothing);
-      yield* this.rise();
-      this.launch({
-        kind: UnitKind.GorillaAttack,
-        behavior: SpawnBehavior.Default,
-        xOffset: 24,
-        yOffset: 49,
-        inheritFacing: true,
-      });
-      yield* this.comeDown();
-    }
+    /** The street shakes where he lands. */
+    *comeDown(): UnitSequence {
+      yield actor.presentFrame(step(poses.Landing));
+      yield actor.presentFrame(step(poses.Landing, { shift: -2 }));
+      yield actor.presentFrame(step(poses.Landing, { shift: -3 }));
+      yield actor.presentFrame(step(poses.Landing, { shift: -6 }));
+      yield actor.presentFrame(step(poses.Landing, { shift: -10 }));
+      yield actor.presentFrame(step(poses.Landing, { ground: true }));
+      yield actor.presentFrame(step(poses.WalkTall));
+      actor.sound(landing, SoundPriority.footfall, 'the gorilla lands');
+      yield actor.presentFrame(step(poses.WalkTall));
+      actor.requestBlowResponse();
+      actor.changeSize('previous');
+    },
 
-    this.setInterruption(Interruption.ByAnything);
-    yield this.presentFrame(step(poses.KnuckleStand));
-  }
+    isPlayerWithinProjectileRange(): boolean {
+      return actor.horizontalPlayerDistance() < ARMS_RANGE;
+    },
 
-  protected *leap(): UnitSequence {
-    yield this.presentFrame(step(poses.KnuckleStand, { speed: 7.5 }));
-    this.setInterruption(Interruption.ByNothing);
+    isPlayerWithinLeapRange(): boolean {
+      return actor.horizontalPlayerDistance() < LEAP_RANGE;
+    },
 
-    if (this.changeSize({ size: UnitSize.Tall })) {
-      yield* this.rise();
-      yield* this.comeDown();
-    }
+    requestBlowResponse(): void {
+      actor.game.camera.requestShake();
+    },
 
-    this.setInterruption(Interruption.ByAnything);
-  }
+    keepArmsSwinging(): void {
+      actor.game.shared.armsKeepSwinging = true;
+    },
 
-  private *rise(): UnitSequence {
-    yield this.presentFrame(step(poses.LeapExtended, { ground: true }));
-    yield this.presentFrame(step(poses.LeapTucked));
-    yield* this.presentFrames(JUMP_RISE.map((shift) => step(poses.LeapTucked, { shift })));
-  }
+    letArmsEnd(): void {
+      actor.game.shared.armsKeepSwinging = false;
+    },
+  });
 
-  /** The street shakes where he lands. */
-  private *comeDown(): UnitSequence {
-    yield this.presentFrame(step(poses.Landing));
-    yield this.presentFrame(step(poses.Landing, { shift: -2 }));
-    yield this.presentFrame(step(poses.Landing, { shift: -3 }));
-    yield this.presentFrame(step(poses.Landing, { shift: -6 }));
-    yield this.presentFrame(step(poses.Landing, { shift: -10 }));
-    yield this.presentFrame(step(poses.Landing, { ground: true }));
-    yield this.presentFrame(step(poses.WalkTall));
-    this.sound(landing, SoundPriority.footfall, 'the gorilla lands');
-    yield this.presentFrame(step(poses.WalkTall));
-    this.requestBlowResponse();
-    this.changeSize('previous');
-  }
-
-  private isPlayerWithinProjectileRange(): boolean {
-    return this.horizontalPlayerDistance() < ARMS_RANGE;
-  }
-
-  private isPlayerWithinLeapRange(): boolean {
-    return this.horizontalPlayerDistance() < LEAP_RANGE;
-  }
-
-  private requestBlowResponse(): void {
-    this.game.camera.requestShake();
-  }
-
-  keepArmsSwinging(): void {
-    this.game.shared.armsKeepSwinging = true;
-  }
-
-  letArmsEnd(): void {
-    this.game.shared.armsKeepSwinging = false;
-  }
-}
+  return actor;
+});
 
 /** He enters this far nearer the street than the usual entry from the right. */
 const ENTRY_NEARER_UNITS = 20;
@@ -270,5 +275,5 @@ export const gorilla = enemy({
     right: { entry: enterFacingLeftAt(ENTER_FROM_RIGHT_X - ENTRY_NEARER_UNITS) },
   },
   companions: [gorillaAttack],
-  unit: () => Gorilla,
+  unit: () => gorillaUnit,
 });

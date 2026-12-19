@@ -7,6 +7,7 @@ import { firstPoseOf } from '../units/shared/pose-sheet.js';
 import { ActionLock, newUnitState, type UnitState } from '../units/state.js';
 import type { Unit } from '../units/unit.js';
 import {
+  groundRowOf,
   isSize,
   type Place,
   sharesPlaces,
@@ -15,6 +16,7 @@ import {
   type Standing,
   standingOf,
   UnitSize,
+  validateSize,
   type WhenDenied,
 } from '../units/unit-size.js';
 import { PLACES, validateWorldX } from '../geometry.js';
@@ -109,24 +111,9 @@ export function placeUnit(
 }
 
 /** Place arrivals and give them fresh state, a partner and their initial action. */
-export function unitSpawner(
-  units: StreetUnits,
-  kinds: Pick<Cast, 'roles' | 'sheets'>,
-): UnitSpawner {
-  validateMethods(
-    units,
-    'units',
-    'admit',
-    'inPlay',
-    'hasPlaceFor',
-    'countPlaced',
-    'leave',
-    'groundRowOf',
-  );
+export function unitSpawner(units: StreetUnits, kinds: Cast['kinds']): UnitSpawner {
+  validateMethods(units, 'units', 'admit', 'inPlay', 'hasPlaceFor', 'countPlaced', 'leave');
   validateObject(kinds, 'kinds');
-  validateObject(kinds.roles, 'kinds.roles');
-  validateObject(kinds.sheets, 'kinds.sheets');
-  validateObject(kinds.sheets.poses, 'kinds.sheets.poses');
 
   const spawner: UnitSpawner = {
     changeSize(state, request) {
@@ -153,7 +140,7 @@ export function unitSpawner(
         SIZE_MEASURES[standing.size].hangsAbove !== undefined,
         'A size in the street hangs a set height above the street row',
       );
-      state.y = units.groundRowOf(standing);
+      state.y = groundRowOf(standing);
       state.poseChanged = true;
       state.onFloorRow = false;
 
@@ -197,14 +184,17 @@ export function unitSpawner(
 
   function bring(spawn: UnitSpawn, behavior: SpawnBehavior): Unit | 'dropped' | 'retry' {
     const { role, entry, timeoutMilliseconds } = spawn;
-    const { size, sheet } = requiredNamed(kinds.roles, role);
+    const {
+      attributes: { size },
+      poses,
+    } = requiredNamed(kinds, role);
     const { standing, whenDenied } = placeUnit(units, { size });
 
     if (!standing) {
       return whenDenied === 'waits' ? 'retry' : 'dropped';
     }
 
-    const state = newUnitState(firstPoseOf(kinds.sheets.poses[sheet]));
+    const state = newUnitState(firstPoseOf(poses));
 
     state.health = spawn.health;
     state.spawn = spawn;
@@ -226,7 +216,7 @@ export function unitSpawner(
     state.timeout.stepsLeft =
       timeoutMilliseconds === undefined ? undefined : timeoutSteps(timeoutMilliseconds);
     state.direction = headingOf(entry.facing);
-    state.seen.groundRow = units.groundRowOf(standing);
+    state.seen.groundRow = groundRowOf(standing);
     unit.appearAt({ x: entry.x, y: state.seen.groundRow, facing: entry.facing });
 
     return unit;
@@ -268,16 +258,6 @@ function validateRequest(request: SizeRequest, replacing?: object): void {
 
   if (request.prefer !== undefined) {
     validateInteger(request.prefer, 'request.prefer', 0, PLACES.length - 1);
-  }
-}
-
-function validateSize(size: UnitSize): void {
-  if (typeof size !== 'string') {
-    throw new TypeError('size must be a string');
-  }
-
-  if (!Object.hasOwn(SIZE_MEASURES, size)) {
-    throw new RangeError('Unknown unit size');
   }
 }
 
