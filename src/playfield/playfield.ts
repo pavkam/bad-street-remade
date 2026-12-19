@@ -1,41 +1,120 @@
-import type { Cast } from '../units/cast.js';
+import type { Cast } from './cast.js';
+import type { UnitContext, UnitPlay } from '../units/index.js';
+import { UnitKind } from '../units/kinds.js';
+import { SpawnBehavior } from '../units/action.js';
+import type { Street } from '../streets/engine/index.js';
 import type { Image } from '../rendering/index.js';
-import { PREFILL_COLUMNS } from '../geometry.js';
+import { PLACES } from '../geometry.js';
+import { GameParameters } from '../parameters.js';
 import { validateImage } from '../rendering/validation.js';
-import { ok, validateBoolean, validateInteger, validateMethods, validateObject } from '../utils.js';
+import {
+  ok,
+  requiredNamed,
+  validateBoolean,
+  validateInteger,
+  validateMethods,
+  validateObject,
+} from '../utils.js';
 import { camera } from './camera.js';
+import { broadcast, strike } from './combat.js';
 import { streetScenery } from './drawing.js';
-import type { Camera, Playfield, StreetProgress, StreetUnits, UnitSpawner } from './index.js';
+import { encounter } from './encounter.js';
+import type { Playfield } from './index.js';
 import { unitMotion } from './motion.js';
-import { unitSpawner } from './spawner.js';
+import { bring, changeSize, positionCompanion, validateSpawn } from './placement.js';
 import { streetUnits } from './street-units.js';
 
-/** Own the street from its opening scroll to the final turn. The host paces and presents pictures. */
-export function playfield(options: {
-  kinds: Cast['kinds'];
-  pictures: ReadonlyMap<string, Image>;
-  replacements?: ReadonlyMap<string, Image> | undefined;
-  redrawLives: () => void;
-  beginFrame: () => boolean;
-  showImpact: (outgoing?: Image) => Promise<void>;
-  present: (active: boolean, outgoing?: Image) => Promise<boolean>;
-}): Playfield & {
-  readonly units: StreetUnits;
-  readonly spawner: UnitSpawner;
-  readonly camera: Camera;
-} {
-  validateMethods(options, 'options', 'redrawLives', 'beginFrame', 'showImpact', 'present');
-  const { kinds, pictures, replacements, redrawLives } = options;
+/** Give one street its own camera, script and roster. The game decides when to run a turn. */
+export function playfield(
+  street: Street,
+  options: {
+    checkpoint: number;
+    cast: Cast;
+    pictures: ReadonlyMap<string, Image>;
+    replacements?: ReadonlyMap<string, Image> | undefined;
+    orders: UnitContext['orders'];
+    audio: UnitContext['audio'];
+    purse: UnitContext['purse'];
+    randomInteger: UnitContext['randomInteger'];
+    award: UnitPlay['award'];
+    reachCheckpoint: (index: number) => void;
+    redrawLives: () => void;
+    beginFrame: () => boolean;
+    showImpact: (outgoing?: Image) => Promise<void>;
+    present: (active: boolean, outgoing?: Image) => Promise<boolean>;
+  },
+  previous?: Playfield,
+): Playfield {
+  validateMethods(street, 'street', 'restartAt', 'columnAt');
+  validateMethods(
+    options,
+    'options',
+    'redrawLives',
+    'beginFrame',
+    'showImpact',
+    'present',
+    'reachCheckpoint',
+    'award',
+    'randomInteger',
+  );
+  const { cast, pictures, replacements, redrawLives, checkpoint } = options;
 
-  validateObject(kinds, 'kinds');
+  validateObject(cast, 'cast');
+  validateObject(cast.spawns, 'cast.spawns');
+  validateMethods(options.orders, 'options.orders', 'current');
+  validateMethods(options.audio, 'options.audio', 'play', 'stop');
+  validateObject(options.purse, 'options.purse');
+  validateInteger(checkpoint, 'checkpoint');
 
-  const units = streetUnits(kinds);
-  const spawner = unitSpawner(units, kinds);
+  const restart = street.restartAt(checkpoint);
+
+  if (!restart) {
+    throw new RangeError(`Unsupported stage checkpoint ${String(checkpoint)}`);
+  }
+
+  const { opens } = restart;
+  const firstColumn = street.columnAt(opens.at ?? 0);
+  const endColumn = street.columnAt(opens.gate ?? 100);
   const view = camera();
+  const units = streetUnits(cast.kinds, {
+    shared: cast.shared,
+    rules: GameParameters,
+    audio: options.audio,
+    purse: options.purse,
+    orders: options.orders,
+    randomInteger: options.randomInteger,
+    camera: view,
+    play: {
+      enemyReach: street.enemyReach,
+      fastMomentum: street.fastMomentum ?? false,
+      award: options.award,
+      get player() {
+        return units.player;
+      },
+      unitOf: (state) => units.unitOf(state),
+      leave: (state) => units.leave(state),
+      strike: (actor, hit) => strike(units, actor, hit),
+      broadcast: (actor, signal) => broadcast(units, actor, signal),
+      launch: (actor, move) => field.launch(actor, move),
+      changeSize: (state, size) => field.changeSize(state, size),
+    },
+  });
+
   const scenery = streetScenery({ camera: view, units, pictures, replacements });
   const motion = unitMotion(units, view);
   const services = { redrawLives };
-  let progress: StreetProgress | undefined;
+  const script = encounter(
+    {
+      spawns: cast.spawns,
+      enter: (spawn, behavior) => field.enter(spawn, behavior),
+      hasAnyOf: (spawn) => units.hasAnyOf(spawn),
+      triggerEnemyTimeouts: (spawn) => units.triggerEnemyTimeouts(spawn),
+      hasPassedColumn: (column) => view.hasPassedColumn(column),
+      reachCheckpoint: options.reachCheckpoint,
+    },
+    street,
+    restart.index,
+  );
 
   function animate(): void {
     units.advanceAnimations(services);
@@ -48,7 +127,7 @@ export function playfield(options: {
       return false;
     }
 
-    motion.scroll(progress?.scrolling ?? true);
+    motion.scroll(field.scrolling);
     motion.update();
 
     if (view.shakeRequested) {
@@ -58,41 +137,120 @@ export function playfield(options: {
     return options.present(active, outgoing);
   }
 
-  return {
+  const field: Playfield = {
+    street,
     units,
-    spawner,
     camera: view,
+    encounter: script,
     get entry() {
       return scenery.entry;
     },
     get entering() {
       return view.isEntering();
     },
-    open(panorama, firstColumn, stage) {
-      validateMethods(stage, 'stage', 'advanceEncounters', 'holdAtStreetEnd');
-      validateBoolean(stage.scrolling, 'stage.scrolling');
-      validateInteger(firstColumn, 'firstColumn', 0, Number.MAX_SAFE_INTEGER - PREFILL_COLUMNS);
+    get playerPresent() {
+      return units.player.role === UnitKind.Player;
+    },
+    get cleared() {
+      return (
+        script.state.scrollGate === 'background-held' &&
+        script.state.finished &&
+        units.countEnemies() === 0
+      );
+    },
+    stamina(timeUp) {
+      validateBoolean(timeUp, 'timeUp');
 
-      scenery.enter(panorama, firstColumn);
-      progress = stage;
-      units.clear();
+      if (timeUp && units.player.health > 0) {
+        units.player.health--;
+      }
+
+      const opponent = units.updateOpponent();
+
+      return { health: units.player.health, opponent: opponent && units.unitOf(opponent) };
+    },
+    enter(spawn, behavior = SpawnBehavior.Default) {
+      validateSpawn(spawn, behavior);
+
+      if (!units.hasPlaceFor(spawn.role) || units.countPlaced() >= PLACES.length) {
+        return 'retry';
+      }
+
+      return field.spawn(spawn, behavior);
+    },
+    spawn(spawn, behavior = SpawnBehavior.Default) {
+      validateSpawn(spawn, behavior);
+
+      if (!units.hasPlaceFor(spawn.role)) {
+        throw new RangeError(`The street is full: a ${spawn.role} cannot come in`);
+      }
+
+      const made = bring(units, cast.kinds, spawn, behavior);
+
+      return typeof made === 'string' ? made : 'spawned';
+    },
+    launch(owner, move) {
+      validateObject(owner, 'owner');
+      validateObject(move, 'move');
+      const spawn = requiredNamed(cast.spawns, move.kind);
+
+      validateSpawn(spawn, move.behavior);
+      validateInteger(move.xOffset, 'move.xOffset', Number.MIN_SAFE_INTEGER);
+      validateInteger(move.yOffset, 'move.yOffset', Number.MIN_SAFE_INTEGER);
+      validateBoolean(move.inheritFacing, 'move.inheritFacing');
+
+      if (!units.hasPlaceFor(spawn.role)) {
+        return false;
+      }
+
+      const made = bring(units, cast.kinds, spawn, move.behavior);
+
+      if (typeof made === 'string') {
+        return false;
+      }
+
+      positionCompanion(owner, made, move);
+
+      return true;
+    },
+    changeSize(state, request) {
+      return changeSize(units, state, request);
+    },
+    get scrolling() {
+      return script.state.scrollGate === 'scrolling';
+    },
+    holdAtStreetEnd() {
+      if (view.worldColumn >= endColumn) {
+        script.state.scrollGate = 'background-held';
+      }
+    },
+    open() {
+      ok(!scenery.entry && script.status === 'ready', 'This street has already started');
+      scenery.enter(opens.panorama ?? street.panorama, firstColumn);
       view.atRest();
       units.advanceTimeouts();
-      progress.advanceEncounters();
+      script.advance();
       animate();
       view.beginPrefill(firstColumn);
+    },
+    dispose() {
+      script.cancel();
+      units.clear();
+      units.opponent = undefined;
+      scenery.leave();
+      view.atRest();
     },
     async playTurn(check) {
       if (typeof check !== 'function') {
         throw new TypeError('check must be a function');
       }
 
-      ok(progress, 'No street is open');
+      ok(scenery.entry, 'No street is open');
       ok(!view.isEntering(), 'The opening must finish before the first turn');
-      progress.holdAtStreetEnd(view.worldColumn);
+      field.holdAtStreetEnd();
       view.followPlayer(units.player.x);
       units.advanceTimeouts();
-      progress.advanceEncounters();
+      script.advance();
 
       const outcome = await check();
 
@@ -111,8 +269,7 @@ export function playfield(options: {
       const opening = view.isEntering();
 
       if (opening) {
-        ok(progress);
-        progress.holdAtStreetEnd(view.worldColumn);
+        field.holdAtStreetEnd();
       }
 
       await moveAndPresent(false, outgoing);
@@ -125,7 +282,7 @@ export function playfield(options: {
       scenery.draw(target, outgoing);
     },
     hide() {
-      progress = undefined;
+      script.state.scrollGate = 'scrolling';
       units.empty();
       view.atRest();
       scenery.leave();
@@ -139,4 +296,25 @@ export function playfield(options: {
       }
     },
   };
+
+  if (previous) {
+    // The timeout pulse and opponent search run across checkpoint and player changes.
+    // A departed opponent leaves one blank update before the search resumes.
+    // Carry its delay, never the old unit or its links into this street.
+    const blankUpdate = previous.units.opponent ? 1 : 0;
+
+    previous.dispose();
+    units.timeoutPrescaler = previous.units.timeoutPrescaler;
+    units.opponentCountdown = previous.units.opponentCountdown + blankUpdate;
+
+    if (previous.camera.streetEdgeHeld) {
+      view.holdStreetEdge();
+    }
+
+    if (previous.camera.shakeRequested) {
+      view.requestShake();
+    }
+  }
+
+  return field;
 }

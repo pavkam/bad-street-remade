@@ -1,9 +1,7 @@
 import { project, spritePlacement } from './geometry.js';
-import type { UnitContext, UnitServices, UnitUpdate } from './index.js';
+import type { UnitContext, UnitDefinition, UnitServices, UnitUpdate } from './index.js';
 import type { Hit } from './hit.js';
-import { HoldState } from './hold.js';
-import { reaches } from './reach.js';
-import { requiredNamed, validateObject } from '../utils.js';
+import { validateObject } from '../utils.js';
 import { groundRowOf, isSize, type SizeRequest, UnitSize } from './unit-size.js';
 import { inExitBand, toFractions, wrapPage, wrapStep } from '../geometry.js';
 import { heldStanding, heldWidth, Interruption, partnerOf, type UnitState } from './state.js';
@@ -29,7 +27,6 @@ import { step, type UnitFrame } from './shared/frames.js';
 import { actionScript, type ActionScript } from './action-script.js';
 import { type BehaviorFactory, UnitBeat, type UnitSequence } from './unit-script.js';
 import { type ReactionPhase, type Reactions, reactions } from './reactions.js';
-import type { UnitDefinition } from './cast.js';
 import { roamFreely } from './movement.js';
 
 /** A family supplies a factory for each kind it declares. */
@@ -85,7 +82,6 @@ export interface Unit {
   appearAt(options: { x: number; y: number; facing: Facing }): void;
   nudge(delta: number): void;
   face(toward: Turn): void;
-  reaches(target: Unit, hit: Hit): boolean;
   strike(hit: Hit): boolean;
   receiveHit(attacker: Unit, hit: Hit): void;
   takePartner: (other: UnitState) => void;
@@ -126,21 +122,12 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
   validateObject(game, 'game');
   validateObject(state, 'state');
 
-  let definition: UnitDefinition | undefined;
   let currentServices: UnitServices | undefined;
   let lastPartnerWidth = 0;
   const actor: Unit = {
     game,
     state,
-    get definition() {
-      const { role } = state;
-
-      if (role === undefined) {
-        throw new Error('A freed state has no unit definition');
-      }
-
-      return (definition ??= requiredNamed(game.kinds, role));
-    },
+    definition: game.definition,
     control: unitControl(),
     sprite() {
       return spritePlacement(state);
@@ -342,7 +329,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
      * can briefly hold another unit after a death. A different cast can choose other opponents.
      */
     canStrike(target: Unit): boolean {
-      const { player } = actor.game.units;
+      const { player } = actor.game.play;
 
       return (actor.state === player) !== (target.state === player);
     },
@@ -354,7 +341,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
       }
 
       return (
-        actor.state === actor.game.units.player || actor.answerToImpact(hit.impact) !== undefined
+        actor.state === actor.game.play.player || actor.answerToImpact(hit.impact) !== undefined
       );
     },
 
@@ -436,34 +423,13 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
       turn(actor.state, toward);
     },
 
-    /** Test the geometry last shown, even if a unit moved during this update. */
-    reaches(target: Unit, hit: Hit): boolean {
-      return reaches(actor.state.seen, target.state.seen, hit);
-    },
-
     /** Strike the first eligible target in reach. Let it react before changing partners. */
     strike(hit: Hit): boolean {
-      for (const target of actor.game.units.inPlay()) {
-        if (target === actor || !actor.canStrike(target) || !target.acceptsHit(hit)) {
-          continue;
-        }
-
-        if (actor.reaches(target, hit)) {
-          target.receiveHit(actor, hit);
-          actor.becomePartnerOf(target);
-          actor.state.holdState = HoldState.Selected;
-          actor.state.target = target.state;
-
-          return true;
-        }
-      }
-
-      return false;
+      return game.play.strike(actor, hit);
     },
 
     /** Choose a reaction before the new hit and partner replace the previous ones. */
     receiveHit(attacker: Unit, hit: Hit): void {
-      actor.game.play.onHit(attacker.state, actor.state);
       actor.whenStruck();
       const { blow } = actor.state;
 
@@ -474,7 +440,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
       blow.by = hit;
     },
 
-    /** This unit is now partnered with `other`: its attacker, spawner or last broadcaster, or the player. */
+    /** This unit is now partnered with `other`: its attacker, thrower or last broadcaster, or the player. */
     takePartner(other: UnitState): void {
       actor.state.partner = other;
       actor.partnerWidth();
@@ -488,13 +454,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
 
     /** Tells every other unit in the street something. */
     broadcast(signal: UnitSignal): void {
-      for (const listener of actor.game.units.inPlay()) {
-        if (listener !== actor && listener.hearsSignals) {
-          listener.receiveSignal(actor, signal);
-        }
-      }
-
-      actor.state.holdState = HoldState.Active;
+      game.play.broadcast(actor, signal);
     },
 
     receiveSignal(sender: Unit, signal: UnitSignal): void {
@@ -521,14 +481,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
      * (`'previous'`: the place it stood in is tried first).
      */
     changeSize(size: SizeRequest | 'previous'): boolean {
-      const { previousStanding } = actor.state;
-
-      return actor.game.spawner.changeSize(
-        actor.state,
-        size === 'previous'
-          ? previousStanding && { size: previousStanding.size, prefer: previousStanding.place }
-          : size,
-      );
+      return game.play.changeSize(state, size);
     },
 
     select(
@@ -640,7 +593,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
      * (`OFFSCREEN_SPLIT_X`). Both stay as they are; `tests/side-rules.test.mjs` pins the case.
      */
     setPlayerAttackerHeading(): void {
-      const { player } = actor.game.units;
+      const { player } = actor.game.play;
 
       player.blow.direction =
         actor.state.seen.projectedX < player.seen.projectedX
@@ -652,7 +605,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     partnerCommandMatches(): boolean {
       return sameIdentity(
         actor.control.partnerIdentity ?? NO_ORDER,
-        actor.game.units.unitOf(partnerOf(actor.state))?.control.lastSelection?.identity,
+        actor.game.play.unitOf(partnerOf(actor.state))?.control.lastSelection?.identity,
       );
     },
 
@@ -664,7 +617,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     },
 
     remove(): UnitBeat {
-      actor.game.units.leave(actor.state);
+      actor.game.play.leave(actor.state);
       actor.removed = true;
 
       return UnitBeat.Continue;

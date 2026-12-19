@@ -527,7 +527,8 @@ const streets = new WeakMap();
 function gameWithStreet(game, stageRecords) {
   // The spawner and the update of the actions are parts of the playfield since 2026-12-17.
   if (game.playfield) {
-    game.spawner = game.playfield.spawner;
+    game.units ??= game.playfield.units;
+    game.spawner = game.playfield.spawner ?? game.playfield;
     game.actionFrames = game.units?.advanceAnimations
       ? {
           advanceAnimations: (services) => game.units.advanceAnimations(services),

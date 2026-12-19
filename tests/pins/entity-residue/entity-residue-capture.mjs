@@ -86,7 +86,7 @@ function digest(parts) {
 /** The units in the street beside the player, and those of them that came by `spawn`. */
 function countsOf(units, spawn) {
   const enemies = [...units.enemies()];
-  const matching = enemies.filter(({ state }) => state.spawn === spawn).length;
+  const matching = enemies.filter(({ state }) => units.origins.get(state) === spawn).length;
 
   assert.equal(units.hasAnyOf(spawn), matching > 0);
 
@@ -99,12 +99,12 @@ function newGame() {
 
 export function captureEntityResidue() {
   const game = newGame();
-  const start = plain(poolRecord(game.units, game.cast.shared));
+  const start = plain(poolRecord(game.playfield.units, game.cast.shared));
 
   // The rules over pseudo-random streets.
   const random = lcg(371);
   const street = newGame();
-  const { units } = street;
+  const { units } = street.playfield;
   const rules = { place: [], timeouts: [], counts: [], conflicts: [] };
 
   for (let round = 0; round < 20000; round++) {
@@ -127,7 +127,7 @@ export function captureEntityResidue() {
     for (const state of statesOf(street)) {
       state.timeout.stepsLeft = [0, 1, 2, undefined, random(256)][random(5)];
       state.timeout.passed = random(2) === 1;
-      state.spawn = unitSpawns[SPAWNS[random(SPAWNS.length)]];
+      units.origins.set(state, unitSpawns[SPAWNS[random(SPAWNS.length)]]);
     }
 
     // Who may still come in: the player while he is not here, another while the street is not full.

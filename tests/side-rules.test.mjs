@@ -13,7 +13,7 @@ const STREET = 5;
 
 function headingFrom(actorX, playerX) {
   const player = { seen: { projectedX: playerX }, blow: {} };
-  const actor = { state: { seen: { projectedX: actorX } }, game: { units: { player } } };
+  const actor = { state: { seen: { projectedX: actorX } }, game: { play: { player } } };
 
   baseUnit(actor.game, actor.state).setPlayerAttackerHeading();
 

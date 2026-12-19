@@ -6,9 +6,8 @@ import type { HighScores, Lobby } from '../lobby/index.js';
 import type { Street } from '../streets/engine/index.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
-import type { Playfield, StreetUnits } from '../playfield/index.js';
-import type { StageDirector } from './stage-director.js';
-import type { Cast } from '../units/cast.js';
+import type { Playfield } from '../playfield/index.js';
+import type { Cast } from '../playfield/cast.js';
 import type { PurseBonus } from '../units/enemies/granny.js';
 import type { Hud } from '../hud/index.js';
 import type { StagePlay } from './stage-play.js';
@@ -220,13 +219,24 @@ export interface Game {
   readonly randomInteger: RandomInteger;
   readonly keyboard: Keyboard;
   readonly audio: Pick<ReturnType<typeof synthesizer>, 'playMusic' | 'play' | 'stop'>;
-  readonly playfield: Playfield;
+  /** Only the playfield advances the script, places units and resolves combat. */
+  readonly playfield: Pick<
+    Playfield,
+    | 'open'
+    | 'entering'
+    | 'step'
+    | 'playTurn'
+    | 'draw'
+    | 'stop'
+    | 'playerPresent'
+    | 'cleared'
+    | 'stamina'
+  >;
   readonly cast: Cast;
-  /** Everyone in the street (the playfield's). */
-  readonly units: Pick<StreetUnits, 'player' | 'unitOf' | 'countEnemies' | 'updateOpponent'>;
+  /** Replace the current playfield with a fresh run of the active street. */
+  loadStreet(): Game['playfield'];
   readonly screen: Surface;
   readonly hud: Hud;
-  readonly stage: StageDirector;
   readonly stagePlay: StagePlay;
   readonly purse: PurseBonus;
   readonly highScores: HighScores;

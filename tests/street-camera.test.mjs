@@ -43,7 +43,7 @@ for (const level of [1, 6]) {
 
 test('camera speed requests retain both hysteresis bands and apply whole-column pulses', () => {
   const game = createGame();
-  const player = game.units.player;
+  const player = game.playfield.units.player;
   const observed = [];
 
   for (const x of [187, 188, 189, 190, 190, 204, 205, 205, 203, 202, 188, 187, 255, 256, 0, 0]) {
@@ -74,7 +74,7 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
 
 test('partial camera steps preserve columns and actor positions through a pause at the last pixel', () => {
   const game = createGame();
-  const motion = unitMotion(game.units, game.playfield.camera);
+  const motion = unitMotion(game.playfield.units, game.playfield.camera);
 
   game.playfield.camera.phaseUnits = 7;
   game.playfield.camera.cancelShake();
@@ -82,7 +82,7 @@ test('partial camera steps preserve columns and actor positions through a pause 
   // Three in the street and one that has left it: the camera carries only those who are there.
   const gone = bringIn(game, 'bomb').state;
 
-  game.units.leave(gone);
+  game.playfield.units.leave(gone);
   const states = [
     bringIn(game, 'player').state,
     bringIn(game, 'mafioso-from-right').state,
@@ -120,9 +120,9 @@ test('partial camera steps preserve columns and actor positions through a pause 
     [8, 'scrolling'],
     [0, 'scrolling'],
   ]) {
-    setScrollGate(game.stage.encounter, gate);
+    setScrollGate(game.playfield.encounter.state, gate);
     game.playfield.camera.stepUnits = step;
-    motion.scroll(game.stage.scrolling);
+    motion.scroll(game.playfield.scrolling);
     events.push([
       game.playfield.camera.worldColumn,
       game.playfield.camera.phaseUnits,

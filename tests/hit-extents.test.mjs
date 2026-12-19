@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { UnitKind } from '../dist/units/kinds.js';
 import test from 'node:test';
 import { unitPoses } from '../dist/units/families.js';
-import { reachesInHeight } from '../dist/units/reach.js';
+import { reachesInHeight } from '../dist/playfield/combat.js';
 
 // A hit's vertical reach is measured from the attacker's ground and compared with the target's hurt
 // body. Heights are a byte, so a body or a reach near the top of the picture wraps: a hit at the top

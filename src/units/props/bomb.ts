@@ -114,7 +114,7 @@ const bombUnit: UnitFactory = (game, state) => {
       // The bomb takes the player's heading without turning; a `face` mode for it would add a step to the
       // yield traces the replays pin, so this stays the one write of the heading outside the base.
       // eslint-disable-next-line no-restricted-syntax
-      actor.state.direction = actor.game.units.player.direction;
+      actor.state.direction = actor.game.play.player.direction;
     },
   });
 

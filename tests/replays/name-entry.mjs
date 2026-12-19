@@ -127,7 +127,10 @@ export async function replayNameEntry(spec, random) {
       }
 
       frame++;
-      const { session, units } = components;
+      const {
+        session,
+        playfield: { units },
+      } = components;
 
       if (frame === FIRST_SEED_FRAME) {
         session.active.lives = 1;

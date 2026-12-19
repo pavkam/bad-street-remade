@@ -4,7 +4,7 @@
 // every field assigned to session.active at the first stage.setup, before stage initialization.
 // stageTens and stageOnes hold the displayed ASCII digits. progress is the saved progress byte.
 // finishSpawnSchedule marks a second, scripted write after the named frame is sampled and
-// before that frame's key edges. Only stage.encounter.finished is set; worldColumn and actors
+// before that frame's key edges. Only playfield.encounter.state.finished is set; worldColumn and actors
 // are observations immediately before the write. Each recorded actor pair is [role, health].
 // These routes continue for eight gameplay frames beyond entry into the successor.
 const routes = [
@@ -325,7 +325,7 @@ const entryDescriptions = {
 
 export const endingRoutes = routes.map(({ keys, ...route }) => {
   const description = route.finishSpawnSchedule
-    ? `scripted transition after the checkpoint seed, sets stage.encounter.finished to true after frame ${route.finishSpawnSchedule.afterFrame}`
+    ? `scripted transition after the checkpoint seed, sets playfield.encounter.state.finished to true after frame ${route.finishSpawnSchedule.afterFrame}`
     : entryDescriptions[route.start];
 
   return {

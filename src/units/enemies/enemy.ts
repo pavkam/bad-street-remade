@@ -24,7 +24,7 @@ export function enemyUnit(game: UnitContext, state: UnitState): Enemy {
   const actor = Object.assign(character(game, state), {
     /** How far the player is along the street, in world units. */
     horizontalPlayerDistance(): number {
-      return Math.abs(actor.state.seen.projectedX - actor.game.units.player.seen.projectedX);
+      return Math.abs(actor.state.seen.projectedX - actor.game.play.player.seen.projectedX);
     },
 
     // ---- The verbs its moves use -------------------------------------------------------------------

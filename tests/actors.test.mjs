@@ -10,7 +10,7 @@ import { bringIn, emptyStreet } from './adapters/street-units.mjs';
 function fixture(behavior = SpawnBehavior.Default, preset = 'speech-bubble') {
   const game = createGame({ randomInteger: () => 0 });
 
-  game.units.player.x = 500;
+  game.playfield.units.player.x = 500;
   const unit = bringIn(game, preset, { behavior });
 
   unit.state.motion.framesLeft = MotionFrames.Continuous;
@@ -20,9 +20,9 @@ function fixture(behavior = SpawnBehavior.Default, preset = 'speech-bubble') {
       assert.fail('Effect changed lives');
     },
   };
-  const leave = game.units.leave;
+  const leave = game.playfield.units.leave;
 
-  game.units.leave = (state) => {
+  game.playfield.units.leave = (state) => {
     releases.push(state);
     leave(state);
   };
@@ -39,7 +39,7 @@ for (const [behavior, totalFrames] of [
     const after = fixture(behavior);
 
     for (let tick = 0; tick < 40; tick++) {
-      after.game.units.advanceAnimations(after.services);
+      after.game.playfield.units.advanceAnimations(after.services);
     }
 
     const actor = after.unit;
@@ -48,7 +48,7 @@ for (const [behavior, totalFrames] of [
     assert.equal(actor.removed, true);
     assert.deepEqual(after.releases, [actor.state]);
     assert.equal(actor.state.standing, undefined);
-    assert.deepEqual(after.game.units.present(), []);
+    assert.deepEqual(after.game.playfield.units.present(), []);
   });
 }
 
@@ -56,35 +56,35 @@ test('a unit that leaves keeps its state without a role, the next one is another
   const { game, unit: first, services } = fixture();
   const left = first.state;
 
-  game.units.advanceAnimations(services);
-  game.units.leave(left);
+  game.playfield.units.advanceAnimations(services);
+  game.playfield.units.leave(left);
   assert.equal(left.role, undefined);
   assert.equal(left.standing, undefined);
-  assert.equal(game.units.unitOf(left), first, "one that has left is still its state's");
-  assert.deepEqual(game.units.present(), []);
+  assert.equal(game.playfield.units.unitOf(left), first, "one that has left is still its state's");
+  assert.deepEqual(game.playfield.units.present(), []);
 
   const second = bringIn(game, 'speech-bubble', { behavior: SpawnBehavior.NiceDogBubble });
 
   assert.notEqual(second, first);
   assert.notEqual(second.state, left, 'the newcomer has a state of its own');
   assert.equal(left.role, undefined, 'and the one that left stays gone');
-  game.units.advanceAnimations(services);
-  assert.deepEqual(game.units.present(), [second]);
+  game.playfield.units.advanceAnimations(services);
+  assert.deepEqual(game.playfield.units.present(), [second]);
   assert.equal(isRunning(second), true);
 
   emptyStreet(game);
   assert.equal(isRunning(first), false);
   assert.equal(isRunning(second), false);
-  assert.equal(game.units.unitOf(left), undefined);
-  assert.equal(game.units.unitOf(second.state), undefined);
+  assert.equal(game.playfield.units.unitOf(left), undefined);
+  assert.equal(game.playfield.units.unitOf(second.state), undefined);
   assert.equal(second.state.role, undefined);
-  assert.deepEqual(game.units.present(), []);
+  assert.deepEqual(game.playfield.units.present(), []);
 });
 
 test('the ride-in starts a native sequence and session reset disposes it', () => {
   const { game, unit: actor, services } = fixture(SpawnBehavior.Default, 'motorcyclist');
 
-  game.units.advanceAnimations(services);
+  game.playfield.units.advanceAnimations(services);
   assert.ok(isRunning(actor));
   const native = actor;
   const result = beginAction(
@@ -96,9 +96,9 @@ test('the ride-in starts a native sequence and session reset disposes it', () =>
   assert.equal(result.kind, 'unit');
   assert.equal(isRunning(actor), true);
   assert.equal(native.control.lastSelection.identity.name, 'recovery');
-  game.units.clear();
+  game.playfield.units.clear();
   assert.equal(isRunning(actor), false);
-  assert.equal(game.units.unitOf(actor.state), undefined);
+  assert.equal(game.playfield.units.unitOf(actor.state), undefined);
 });
 
 test('a timed-out motorcyclist frees both places for the next rider', () => {
@@ -106,6 +106,6 @@ test('a timed-out motorcyclist frees both places for the next rider', () => {
 
   beginAction(unit, unit.answerToTimeout(), services);
   assert.equal(unit.removed, true);
-  assert.deepEqual(game.units.present(), []);
+  assert.deepEqual(game.playfield.units.present(), []);
   assert.notEqual(bringIn(game, 'motorcyclist'), unit);
 });

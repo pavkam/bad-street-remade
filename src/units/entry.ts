@@ -1,4 +1,3 @@
-import { validateInteger } from '../utils.js';
 import type { UnitKind } from './kinds.js';
 import { Facing } from './facing.js';
 import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X, type Side, validateWorldX } from '../geometry.js';
@@ -20,16 +19,6 @@ export interface UnitSpawn {
   readonly entry: EntryPosition;
   /** Time before the street sends an inactive unit away. Omit for units without a timer. */
   readonly timeoutMilliseconds?: number;
-}
-
-/** All inactive enemies share one timeout pulse, about 889 ms apart. */
-export const TIMEOUT_INTERVAL_MS = 889;
-
-/** Round to the nearest shared street timer pulse, with at least one pulse per timeout. */
-export function timeoutSteps(timeoutMilliseconds: number): number {
-  validateInteger(timeoutMilliseconds, 'timeoutMilliseconds', 1);
-
-  return Math.max(1, Math.round(timeoutMilliseconds / TIMEOUT_INTERVAL_MS));
 }
 
 /** Just past the street's right edge: the opponent walks in facing left. */

@@ -44,7 +44,11 @@ test(`both player panels, stamina and low-time warning on the street`, async () 
 
   await assert.rejects(game.run(), (error) => error === ready);
   useMode(game, 2);
-  const { session, hud, units } = game;
+  const {
+    session,
+    hud,
+    playfield: { units },
+  } = game;
 
   for (const player of [1, 2]) {
     session.turn = turnOfOrdinal(player);

@@ -18,7 +18,7 @@ function cameraSample(game) {
     camera.phaseUnits,
     camera.stepUnits,
     camera.follow,
-    game.stage.encounter.scrollGate,
+    game.playfield.encounter.state.scrollGate,
     game.session.active.checkpoint,
     statesOf(game).map(({ role, x, blow }) => [role, x, blow.strikerAnchorX]),
   ];
@@ -94,7 +94,7 @@ export async function follow(level) {
       const sample = cameraSample(game);
 
       writeSample(hash, [frame, ...sample]);
-      const gate = game.stage.encounter.scrollGate;
+      const gate = game.playfield.encounter.state.scrollGate;
 
       if (gate !== previous) {
         gates.push([frame, sample[0], gate]);

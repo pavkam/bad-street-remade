@@ -86,25 +86,32 @@ export async function playDemo(cause) {
 
   withRecordedSound(game);
 
-  const { admit } = game.units;
+  const { loadStreet } = game;
 
-  game.units.admit = (state) => {
-    const unit = admit(state);
+  game.loadStreet = () => {
+    const field = loadStreet();
+    const { admit } = field.units;
 
-    if (state === game.units.player) {
-      const select = unit.readSelection;
+    field.units.admit = (state) => {
+      const unit = admit(state);
 
-      unit.readSelection = () => {
-        const action = select();
+      if (state === field.units.player) {
+        const select = unit.readSelection;
 
-        record(actions, 'input', recordedIdentity(action.identity));
-        polls++;
+        unit.readSelection = () => {
+          const action = select();
 
-        return action;
-      };
-    }
+          record(actions, 'input', recordedIdentity(action.identity));
+          polls++;
 
-    return unit;
+          return action;
+        };
+      }
+
+      return unit;
+    };
+
+    return field;
   };
 
   await assert.rejects(game.run(), (error) => error === completed);

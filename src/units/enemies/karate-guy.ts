@@ -193,7 +193,7 @@ const karateGuyUnit = fighter((base) => {
     /** Use the target’s last selected action, even while a new request is pending. */
     partnerAllowsFollowup(): boolean {
       return (
-        actor.game.units.unitOf(partnerOf(actor.state))?.control.lastSelection
+        actor.game.play.unitOf(partnerOf(actor.state))?.control.lastSelection
           ?.allowsLinkedFollowup ?? true
       );
     },

@@ -1,9 +1,6 @@
-// Reads of engine state that no part of the game reads, for tests: the street the stage director is
+// Reads of engine state that no part of the game reads, for tests: the street the playfield is
 // playing, an actor's script, and a panorama's visible pixel.
 import { paletteNumber } from './palette-numbers.mjs';
-
-/** The encounter playing the current street, or null between streets. */
-export const activeEncounter = (stage) => stage.running;
 
 /** Whether the actor has a script running. */
 export const isRunning = (actor) => actor.script.running;

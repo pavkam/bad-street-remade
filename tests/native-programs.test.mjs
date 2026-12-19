@@ -8,12 +8,13 @@ import { bringIn, othersOf } from './adapters/street-units.mjs';
 
 test('a street that holds four others is full: nobody else comes in until one leaves', () => {
   const game = createGame();
-  const { units } = game;
-  const { spawner } = game.playfield;
+  const { units } = game.playfield;
+  const { playfield } = game;
   const blade = game.cast.spawns['mafioso-blade'];
 
   bringIn(game, 'player');
-  bringIn(game, 'mafioso-from-right');
+  const owner = bringIn(game, 'mafioso-from-right');
+
   bringIn(game, 'mafioso-from-left');
   bringIn(game, 'speech-bubble');
   const bomb = bringIn(game, 'bomb').state;
@@ -21,22 +22,31 @@ test('a street that holds four others is full: nobody else comes in until one le
   assert.equal(othersOf(game).length, GameParameters.street.mostOthers);
   assert.equal(units.hasPlaceFor(UnitKind.MafiosoBlade), false);
   // A unit of the street's script waits, a unit makes no other, and bringing one in regardless is an error.
-  assert.equal(spawner.enter(blade), 'retry');
-  assert.equal(spawner.launch(blade, SpawnBehavior.Default), undefined);
-  assert.throws(() => spawner.spawn(blade), /The street is full/);
+  assert.equal(playfield.enter(blade), 'retry');
+  assert.equal(
+    playfield.launch(owner, {
+      kind: blade.role,
+      behavior: SpawnBehavior.Default,
+      xOffset: 0,
+      yOffset: 0,
+      inheritFacing: true,
+    }),
+    false,
+  );
+  assert.throws(() => playfield.spawn(blade), /The street is full/);
   // The player is in the street once.
   assert.equal(units.hasPlaceFor(UnitKind.Player), false);
-  assert.throws(() => spawner.spawn(game.cast.spawns['player']), /The street is full/);
+  assert.throws(() => playfield.spawn(game.cast.spawns['player']), /The street is full/);
 
   units.leave(bomb);
   assert.equal(units.hasPlaceFor(UnitKind.MafiosoBlade), true);
-  assert.equal(spawner.spawn(blade), 'spawned');
+  assert.equal(playfield.spawn(blade), 'spawned');
   assert.equal(othersOf(game).length, GameParameters.street.mostOthers);
 });
 
 test('every sixteenth pass expires opponents and exempts the player, one that has left and disabled timers', () => {
   const game = createGame();
-  const { units } = game;
+  const { units } = game.playfield;
   const player = bringIn(game, 'player').state;
   const first = bringIn(game, 'mafioso-from-right').state;
   const untimed = bringIn(game, 'mafioso-from-left').state;

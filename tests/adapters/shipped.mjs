@@ -1,7 +1,7 @@
 // What the game used to export for its own tables and tests, derived from the built-in families and
 // streets: no part of the game reads these; tests do.
 import { FAMILIES } from '../../dist/units/families.js';
-import { cast } from '../../dist/units/cast.js';
+import { cast } from '../../dist/playfield/cast.js';
 
 const shipped = cast(FAMILIES);
 

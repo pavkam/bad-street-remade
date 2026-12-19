@@ -24,7 +24,7 @@ for (const [preset, descriptor] of Object.entries(unitSpawns)) {
       }
 
       frame++;
-      const { units } = game;
+      const { units } = game.playfield;
 
       if (frame === 10) {
         if (preset === 'player') {

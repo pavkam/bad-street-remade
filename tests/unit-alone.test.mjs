@@ -1,3 +1,4 @@
+import { broadcast, strike } from '../dist/playfield/combat.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hit } from '../dist/units/hit.js';
@@ -24,7 +25,7 @@ const guardUnit = (game, state) => {
   const base = enemyUnit(game, state);
   const actor = Object.assign(base, {
     *begin() {
-      while (actor.horizontalPlayerDistance() >= actor.game.play.street.enemyReach) {
+      while (actor.horizontalPlayerDistance() >= actor.game.play.enemyReach) {
         yield UnitBeat.Pause;
       }
 
@@ -64,17 +65,20 @@ test('a unit plays in a world a test makes, without a game or a street', () => {
   const called = (state) => (state === guarding ? 'the guard' : 'the player');
   const target = playerUnit(
     {
-      units: { player },
-      play: { onHit: (attacker) => happened.push(`${called(attacker)} strikes`) },
+      play: { player },
     },
     player,
   );
   const guard = guardUnit(
     {
-      play: { street: { enemyReach: REACH } },
-      units: {
+      play: {
+        enemyReach: REACH,
         player,
-        inPlay: () => [target],
+        strike(attacker, hit) {
+          happened.push(`${called(attacker.state)} strikes`);
+
+          return strike({ player, inPlay: () => [target] }, attacker, hit);
+        },
         unitOf: () => target,
         leave: (left) => happened.push(`${called(left)} leaves the street`),
       },
@@ -100,24 +104,19 @@ test('a unit plays in a world a test makes, without a game or a street', () => {
 });
 
 test('a strike delivers the hit unchanged to the first eligible target before linking it', () => {
-  const offeredHit = new Proxy(
-    {},
-    {
-      get() {
-        assert.fail('Only units interpret the hit');
-      },
-    },
-  );
+  const offeredHit = PUSH;
   const units = [];
-  const target = baseUnit({}, {});
-  const attacker = baseUnit({ units: { inPlay: () => units, unitOf: () => target } }, {});
+  const target = baseUnit({}, stateAt(120));
+  const attacker = baseUnit(
+    { play: { strike: (from, hit) => strike({ inPlay: () => units }, from, hit) } },
+    stateAt(100),
+  );
   const ally = {};
   const guarded = { acceptsHit: () => false };
-  const distant = { acceptsHit: () => true };
+  const distant = { state: stateAt(180), acceptsHit: () => true };
   let received = 0;
 
   attacker.canStrike = (other) => other !== ally;
-  attacker.reaches = (other, offered) => offered === offeredHit && other !== distant;
   target.acceptsHit = (offered) => offered === offeredHit;
   target.receiveHit = (from, offered) => {
     assert.equal(from, attacker);
@@ -143,7 +142,10 @@ test('a broadcast reaches only other listeners and preserves their order', () =>
     receiveSignal: (from, signal) => heard.push([name, from, signal]),
   });
   const units = [];
-  const sender = baseUnit({ units: { inPlay: () => units } }, {});
+  const sender = baseUnit(
+    { play: { broadcast: (from, signal) => broadcast({ inPlay: () => units }, from, signal) } },
+    {},
+  );
 
   units.push(listener('first'), sender, { hearsSignals: false }, listener('last'));
   sender.broadcast('alarm');

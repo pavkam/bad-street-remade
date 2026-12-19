@@ -33,7 +33,7 @@ test('a partner that has left answers the width it last held', () => {
   const { game, victim, bomb } = struckByBomb();
   const alive = correction(victim);
 
-  game.units.leave(bomb);
+  game.playfield.units.leave(bomb);
   assert.equal(correction(victim), alive);
 });
 
@@ -42,6 +42,6 @@ test('a width noted when it linked answers although it was never read', () => {
   const expected = correction(read.victim);
   const unread = struckByBomb();
 
-  unread.game.units.leave(unread.bomb);
+  unread.game.playfield.units.leave(unread.bomb);
   assert.equal(correction(unread.victim), expected);
 });

@@ -40,15 +40,15 @@ test('animation selection updates image IDs without packed entity tile caches', 
   const { LimbLeft: FightCloudLimbLeft } = sharedSheets.fightCloud.poses;
 
   Object.assign(actor, { poseChanged: true, selectedPose: second });
-  game.units.showSelectedPoses();
+  game.playfield.units.showSelectedPoses();
   assert.equal(actor.shownPose, second);
   actor.poseChanged = false;
   actor.selectedPose = third;
-  game.units.showSelectedPoses();
+  game.playfield.units.showSelectedPoses();
   assert.equal(actor.shownPose, second);
   actor.poseChanged = true;
   actor.selectedPose = FightCloudLimbLeft;
-  game.units.showSelectedPoses();
+  game.playfield.units.showSelectedPoses();
   assert.equal(actor.shownPose, FightCloudLimbLeft);
 });
 

@@ -1,6 +1,6 @@
 // Serves asset-allocation.json: every decision of the street's room for unit pictures (sizes and the
 // places they stand in), in the game's terms, swept over every mix of units a street holds.
-import { placeUnit } from '../../../dist/playfield/spawner.js';
+import { placeUnit } from '../../../dist/playfield/placement.js';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
 import { GameParameters } from '../../../dist/parameters.js';
@@ -53,7 +53,7 @@ function occupy(game, standings) {
 
 /** The street's answer to a request: the standing granted or "denied", what a denied request does, and what those in the way hold. */
 function ask(game, request, replacing) {
-  const { standing, blockers, whenDenied } = placeUnit(game.units, request, replacing);
+  const { standing, blockers, whenDenied } = placeUnit(game.playfield.units, request, replacing);
 
   return standing === undefined
     ? `denied:${whenDenied}:${blockers.map((blocker) => nameOf(blocker.standing)).join(',')}`
@@ -103,7 +103,7 @@ function* streets(values) {
 
 /** One unit as the room left it; another unit by the name the street's naming gives it. */
 function unitSnapshot(game, { role, standing, previousStanding, x, y, health, partner }) {
-  const name = namesOf(game.units);
+  const name = namesOf(game.playfield.units);
 
   return [
     role,
@@ -117,7 +117,7 @@ function unitSnapshot(game, { role, standing, previousStanding, x, y, health, pa
 }
 
 const residentsOf = (game) =>
-  game.units
+  game.playfield.units
     .present()
     .map(({ state }) => `${state.role}:${nameOf(state.standing)}`)
     .join(' ');
@@ -177,8 +177,8 @@ export function captureAssetAllocation() {
         fresh,
         pair.filter((standing) => standing !== undefined),
       );
-      const result = fresh.playfield.spawner.spawn(fresh.cast.spawns[name]);
-      const newcomer = fresh.units.present().at(-1);
+      const result = fresh.playfield.spawn(fresh.cast.spawns[name]);
+      const newcomer = fresh.playfield.units.present().at(-1);
 
       spawn.push(
         [
@@ -210,9 +210,9 @@ export function captureAssetAllocation() {
 
     capacity.push(
       [
-        game.units.countPlaced(),
-        game.units.hasPlaceFor(UnitKind.Mafioso),
-        game.units.hasPlaceFor(UnitKind.Player),
+        game.playfield.units.countPlaced(),
+        game.playfield.units.hasPlaceFor(UnitKind.Mafioso),
+        game.playfield.units.hasPlaceFor(UnitKind.Player),
       ].join(','),
     );
   }
@@ -226,13 +226,13 @@ export function captureAssetAllocation() {
     ['bomb', 'bomb'],
   ]) {
     const fresh = newGame();
-    const { spawner } = fresh.playfield;
-    const a = spawner.spawn(fresh.cast.spawns[first]);
-    const [{ state: earlier }] = fresh.units.present();
-    const b = spawner.spawn(fresh.cast.spawns[second]);
+    const { playfield } = fresh;
+    const a = playfield.spawn(fresh.cast.spawns[first]);
+    const [{ state: earlier }] = fresh.playfield.units.present();
+    const b = playfield.spawn(fresh.cast.spawns[second]);
 
-    fresh.units.leave(earlier);
-    const c = spawner.spawn(fresh.cast.spawns[second]);
+    fresh.playfield.units.leave(earlier);
+    const c = playfield.spawn(fresh.cast.spawns[second]);
 
     props[`${first} then ${second}`] = [a, b, c];
   }
@@ -248,7 +248,7 @@ export function captureAssetAllocation() {
         let changed;
 
         try {
-          changed = fresh.playfield.spawner.changeSize(unit.state, request);
+          changed = fresh.playfield.changeSize(unit.state, request);
         } catch (error) {
           changed = String(error);
         }

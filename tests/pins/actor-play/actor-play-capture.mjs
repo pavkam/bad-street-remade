@@ -26,7 +26,8 @@ function lcg(seed) {
 
 /** Everyone in the street, in the order they came in, as one line. */
 function streetRow(game) {
-  const name = namesOf(game.units);
+  // This recording numbers arrivals across the entire game, including restarts.
+  const name = namesOf(game.playfield.units, game);
 
   return statesOf(game)
     .map((state) => JSON.stringify(unitRecord(state, name)))
@@ -113,7 +114,10 @@ async function twoPlayerAlternation() {
   let openedPlayers = false;
   let frames = 0;
   const sounds = await play(11, (name, game) => {
-    const { session, units } = game;
+    const {
+      session,
+      playfield: { units },
+    } = game;
 
     if (name === 'menu.ready') {
       if (!openedPlayers) {
@@ -174,7 +178,7 @@ async function heldAttacksAgainstFacing(stagePresses) {
   let pressed = 0;
   let frames = 0;
   const sounds = await play(23 + stagePresses, (name, game) => {
-    const { units } = game;
+    const { units } = game.playfield;
 
     if (name === 'menu.ready') {
       game.keyboard.press(

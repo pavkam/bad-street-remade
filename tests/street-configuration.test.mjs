@@ -171,8 +171,8 @@ test('custom lists can reorder and repeat the same street without sharing encoun
 
   game.startSession(game.newGame(1));
   assert.equal(game.street, second);
-  game.stage.startActiveStreet();
-  const original = game.stage.encounter;
+  game.loadStreet();
+  const original = game.playfield.encounter.state;
 
   original.scrollGate = 'background-held';
 
@@ -181,9 +181,9 @@ test('custom lists can reorder and repeat the same street without sharing encoun
   game.stagePlay.enterNextStreet();
   assert.equal(game.street, second);
   assert.equal(game.session.active.streetIndex, 2);
-  game.stage.startActiveStreet();
-  assert.notEqual(game.stage.encounter, original);
-  assert.equal(game.stage.encounter.scrollGate, 'scrolling');
+  game.loadStreet();
+  assert.notEqual(game.playfield.encounter.state, original);
+  assert.equal(game.playfield.encounter.state.scrollGate, 'scrolling');
   game.stagePlay.enterNextStreet();
   assert.equal(game.session.active.streetIndex, 0);
   assert.equal(game.session.active.stageNumber, 4);

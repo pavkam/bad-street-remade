@@ -36,14 +36,13 @@ const UNRECORDED = new Set([
   // These queries ran inside the old combat engine. The trace records the move's
   // strike request, its result and the resulting state at every yield.
   'canStrike',
-  'reaches',
   'partnerWidth',
 ]);
 
 /** A value of a call or a step as plain data: units, their records, poses, spawns, hits and functions by name. */
 function plain(game, services) {
   const seen = new WeakSet();
-  const name = namesOf(game.units);
+  const name = namesOf(game.playfield.units);
 
   return (key, value) => {
     if (value === undefined) {
@@ -167,7 +166,7 @@ export function traceBehavior({
   setup?.(game, { player: playerUnit, unit });
 
   const actor = who === 'player' ? playerUnit : unit;
-  const name = namesOf(game.units);
+  const name = namesOf(game.playfield.units);
 
   actor.beforeFrame(services);
   const log = [];
@@ -298,7 +297,7 @@ export function traceBehavior({
             JSON.stringify([
               unitRecord(state, name),
               unitRecord(player, name),
-              poolRecord(game.units, game.cast.shared).shared,
+              poolRecord(game.playfield.units, game.cast.shared).shared,
             ]),
           ]
         : []),

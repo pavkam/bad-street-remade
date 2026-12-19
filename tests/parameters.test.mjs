@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { impact } from '../dist/sounds/impact.js';
-import { TIMEOUT_INTERVAL_MS } from '../dist/units/entry.js';
+import { TIMEOUT_INTERVAL_MS } from '../dist/playfield/street-units.js';
 import { DEMO_IDLE_MS } from '../dist/lobby/lobby.js';
 import { GameParameters } from '../dist/parameters.js';
 import { SCREEN_COLORS } from '../dist/rendering/color.js';

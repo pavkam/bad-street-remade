@@ -6,7 +6,7 @@ import test from 'node:test';
 import { hit } from '../dist/units/hit.js';
 import { Impact } from '../dist/units/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
-import { cast } from '../dist/units/cast.js';
+import { cast } from '../dist/playfield/cast.js';
 import { unitKinds, unitSpawns } from './adapters/shipped.mjs';
 import { fighter } from '../dist/units/enemies/fighter.js';
 import { startCast } from './adapters/play-stage.mjs';
@@ -82,7 +82,7 @@ test('a brawler authored from poses, moves, a hit and one factory walks, strikes
   const { game } = stage;
   const brawler = stage.first(BRAWLER_KIND);
 
-  assert.equal(game.units.unitOf(brawler).definition.unit, brawlerUnit);
+  assert.equal(game.playfield.units.unitOf(brawler).definition.unit, brawlerUnit);
   assert.equal(brawler.standing.size, MAFIOSO.attributes.size);
 
   const startX = brawler.x;

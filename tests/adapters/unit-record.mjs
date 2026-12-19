@@ -44,13 +44,13 @@ const unnamed = (state) => (other) => (other === state ? 'itself' : 'another uni
 
 /** One unit's record: its fields, a unit it refers to by `name`, its spawn and poses by name. */
 export function unitRecord(state, name = unnamed(state)) {
-  const { spawn, shownPose, selectedPose, seen, partner, target, ...rest } = state;
+  const { shownPose, selectedPose, seen, partner, target, ...rest } = state;
 
   return JSON.parse(
     JSON.stringify(
       {
         ...rest,
-        spawn: spawnName(spawn),
+        spawn: spawnName(name.originOf?.(state)),
         shownPose: poseName(shownPose),
         selectedPose: poseName(selectedPose),
         seen: { ...seen, pose: poseName(seen.pose) },

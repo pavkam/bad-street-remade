@@ -122,7 +122,7 @@ const flyingHeartUnit: UnitFactory = (game, state) => {
     },
 
     restorePlayerHealth(): void {
-      actor.game.units.player.health = actor.game.rules.player.maxHealth;
+      actor.game.play.player.health = actor.game.rules.player.maxHealth;
     },
   });
 

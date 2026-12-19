@@ -1,37 +1,49 @@
 import { GameParameters } from '../parameters.js';
 import { simulationSteps } from '../timing.js';
-import type { Cast } from '../units/cast.js';
 import { advanceAnimation, prepareAction } from '../units/action-cycle.js';
-import { TIMEOUT_INTERVAL_MS } from '../units/entry.js';
-import type { UnitContext } from '../units/index.js';
+import type { UnitSpawn } from '../units/entry.js';
+import type { UnitContext, UnitDefinition } from '../units/index.js';
 import { UnitKind } from '../units/kinds.js';
 import { newUnitState, type UnitState } from '../units/state.js';
-import type { Unit, UnitFactory } from '../units/unit.js';
+import type { Unit } from '../units/unit.js';
 import { isSize, sharesPlaces, UnitSize } from '../units/unit-size.js';
-import { ok, validateMethods, validateObject } from '../utils.js';
+import { ok, validateInteger, validateMethods, validateObject } from '../utils.js';
 import type { StreetUnits } from './index.js';
+
+/** All inactive enemies share one timeout pulse, about 889 ms apart. */
+export const TIMEOUT_INTERVAL_MS = 889;
+
+/** Round to the nearest shared street timer pulse, with at least one pulse per timeout. */
+export function timeoutSteps(timeoutMilliseconds: number): number {
+  validateInteger(timeoutMilliseconds, 'timeoutMilliseconds', 1);
+
+  return Math.max(1, Math.round(timeoutMilliseconds / TIMEOUT_INTERVAL_MS));
+}
 
 const TIMEOUT_STEPS = simulationSteps(TIMEOUT_INTERVAL_MS);
 const OPPONENT_SEARCH_DELAY_MS = 500;
 
 /** Keep arrivals in order, including departed units that may still have a partner. */
-export function streetUnits(kinds: Cast['kinds']): StreetUnits {
+export function streetUnits(
+  kinds: Readonly<Record<UnitKind, UnitDefinition>>,
+  context: Omit<UnitContext, 'definition'>,
+): StreetUnits {
+  validateMethods(context, 'context', 'randomInteger');
   validateObject(kinds, 'kinds');
 
   const arrived = new Map<UnitState, Unit>();
-  let context: UnitContext | undefined;
   let player = newUnitState(undefined);
 
   player.partner = player;
 
-  function factoryFor(role: UnitKind | undefined): UnitFactory {
+  function definitionFor(role: UnitKind | undefined): UnitDefinition {
     if (typeof role !== 'string') {
       throw new TypeError('role must be a string');
     }
 
-    const registered = Object.hasOwn(kinds, role) && kinds[role]?.unit;
+    const registered = Object.hasOwn(kinds, role) && kinds[role];
 
-    if (typeof registered !== 'function') {
+    if (!registered || typeof registered.unit !== 'function') {
       throw new RangeError(`No unit factory is registered for unit kind ${role}`);
     }
 
@@ -42,18 +54,12 @@ export function streetUnits(kinds: Cast['kinds']): StreetUnits {
     get player() {
       return player;
     },
+    origins: new WeakMap<UnitState, UnitSpawn>(),
     opponent: undefined,
     opponentCountdown: 0,
     timeoutPrescaler: TIMEOUT_STEPS,
     unitsMovedSincePicture: false,
     playerAnchorAtSnapshot: 0,
-
-    supply(value) {
-      validateMethods(value, 'value', 'randomInteger');
-
-      ok(value.units === units && !context, 'Expected one context for this street');
-      context = value;
-    },
 
     updateOpponent() {
       if (units.opponent) {
@@ -87,15 +93,13 @@ export function streetUnits(kinds: Cast['kinds']): StreetUnits {
     admit(state) {
       validateObject(state, 'state');
 
-      const makeUnit = factoryFor(state.role);
+      const definition = definitionFor(state.role);
 
       if (arrived.has(state)) {
         throw new RangeError('This state already belongs to a unit');
       }
 
-      ok(context, 'The street has no unit context yet');
-
-      const unit = makeUnit(context, state);
+      const unit = definition.unit({ ...context, definition }, state);
 
       validateObject(unit, 'unit');
 
@@ -119,7 +123,7 @@ export function streetUnits(kinds: Cast['kinds']): StreetUnits {
     },
 
     hasPlaceFor(role) {
-      factoryFor(role);
+      definitionFor(role);
 
       return role === UnitKind.Player
         ? player.role === undefined
@@ -217,7 +221,10 @@ export function streetUnits(kinds: Cast['kinds']): StreetUnits {
       }
 
       for (const { state } of units.enemies()) {
-        if (!isSize(state.standing, UnitSize.Prop) && (!requested || state.spawn === requested)) {
+        if (
+          !isSize(state.standing, UnitSize.Prop) &&
+          (!requested || units.origins.get(state) === requested)
+        ) {
           state.timeout.passed = true;
         }
       }
@@ -254,7 +261,7 @@ export function streetUnits(kinds: Cast['kinds']): StreetUnits {
     hasAnyOf(spawn) {
       validateObject(spawn, 'spawn');
 
-      return [...units.enemies()].some(({ state }) => state.spawn === spawn);
+      return [...units.enemies()].some(({ state }) => units.origins.get(state) === spawn);
     },
   };
 

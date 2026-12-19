@@ -1,10 +1,17 @@
-import { SpawnBehavior } from '../units/action.js';
-import type { Cast } from '../units/cast.js';
-import { timeoutSteps, type UnitSpawn } from '../units/entry.js';
+import type { SpawnBehavior } from '../units/action.js';
+import type { Cast } from './cast.js';
+import { timeoutSteps } from './street-units.js';
+import type { UnitSpawn } from '../units/entry.js';
 import { BoundaryMode, Facing, headingOf } from '../units/facing.js';
 import { UnitKind } from '../units/kinds.js';
 import { firstPoseOf } from '../units/shared/pose-sheet.js';
-import { ActionLock, newUnitState, type UnitState } from '../units/state.js';
+import {
+  ActionLock,
+  heldWidth,
+  Interruption,
+  newUnitState,
+  type UnitState,
+} from '../units/state.js';
 import type { Unit } from '../units/unit.js';
 import {
   groundRowOf,
@@ -19,7 +26,7 @@ import {
   validateSize,
   type WhenDenied,
 } from '../units/unit-size.js';
-import { PLACES, validateWorldX } from '../geometry.js';
+import { PLACES, validateWorldX, worldCoordinate, wrapPage } from '../geometry.js';
 import {
   ok,
   requiredNamed,
@@ -28,7 +35,8 @@ import {
   validateMethods,
   validateObject,
 } from '../utils.js';
-import type { StreetUnits, UnitSpawner } from './index.js';
+import type { UnitPlay } from '../units/index.js';
+import type { StreetUnits } from './index.js';
 
 /** Try the preferred place first. Return the standing or the distinct holders blocking both attempts. */
 export function findStanding<T extends { readonly standing: Standing | undefined }>(
@@ -110,119 +118,119 @@ export function placeUnit(
   return { ...findStanding(holders, request, replacing), whenDenied };
 }
 
-/** Place arrivals and give them fresh state, a partner and their initial action. */
-export function unitSpawner(units: StreetUnits, kinds: Cast['kinds']): UnitSpawner {
-  validateMethods(units, 'units', 'admit', 'inPlay', 'hasPlaceFor', 'countPlaced', 'leave');
-  validateObject(kinds, 'kinds');
+/** Claim the new space before changing size. Refused changes still remember the previous standing. */
+export function changeSize(
+  units: StreetUnits,
+  state: UnitState,
+  size: SizeRequest | 'previous',
+): boolean {
+  validateObject(state, 'state');
 
-  const spawner: UnitSpawner = {
-    changeSize(state, request) {
-      validateObject(state, 'state');
+  const prior = state.previousStanding;
+  const request = size === 'previous' ? prior && { size: prior.size, prefer: prior.place } : size;
 
-      if (!request) {
-        throw new RangeError('No size was requested');
-      }
-
-      const previous = currentStanding(state);
-      const { standing } = placeUnit(units, request, state);
-
-      // Even a refused change remembers which standing to restore.
-      state.previousStanding = previous;
-
-      if (!standing) {
-        return false;
-      }
-
-      // A bubble may have surrendered its own standing during the request.
-      currentStanding(state);
-      state.standing = standing;
-      ok(
-        SIZE_MEASURES[standing.size].hangsAbove !== undefined,
-        'A size in the street hangs a set height above the street row',
-      );
-      state.y = groundRowOf(standing);
-      state.poseChanged = true;
-      state.onFloorRow = false;
-
-      return true;
-    },
-
-    enter(spawn, behavior = SpawnBehavior.Default) {
-      validateSpawn(spawn, behavior);
-
-      if (!units.hasPlaceFor(spawn.role) || units.countPlaced() >= PLACES.length) {
-        return 'retry';
-      }
-
-      return spawner.spawn(spawn, behavior);
-    },
-
-    launch(spawn, behavior) {
-      validateSpawn(spawn, behavior);
-
-      if (!units.hasPlaceFor(spawn.role)) {
-        return undefined;
-      }
-
-      const made = bring(spawn, behavior);
-
-      return typeof made === 'string' ? undefined : made;
-    },
-
-    spawn(spawn, behavior = SpawnBehavior.Default) {
-      validateSpawn(spawn, behavior);
-
-      if (!units.hasPlaceFor(spawn.role)) {
-        throw new RangeError(`The street is full: a ${spawn.role} cannot come in`);
-      }
-
-      const made = bring(spawn, behavior);
-
-      return typeof made === 'string' ? made : 'spawned';
-    },
-  };
-
-  function bring(spawn: UnitSpawn, behavior: SpawnBehavior): Unit | 'dropped' | 'retry' {
-    const { role, entry, timeoutMilliseconds } = spawn;
-    const {
-      attributes: { size },
-      poses,
-    } = requiredNamed(kinds, role);
-    const { standing, whenDenied } = placeUnit(units, { size });
-
-    if (!standing) {
-      return whenDenied === 'waits' ? 'retry' : 'dropped';
-    }
-
-    const state = newUnitState(firstPoseOf(poses));
-
-    state.health = spawn.health;
-    state.spawn = spawn;
-    state.role = role;
-    state.standing = standing;
-    state.previousStanding = standing;
-    state.motion.framesLeft = undefined;
-    state.boundaryMode = BoundaryMode.Returning;
-    // Props and bubbles wait one update before they count as having acted.
-    state.actionLockTicks = isSize(standing, UnitSize.Prop, UnitSize.Bubble)
-      ? ActionLock.Prop
-      : ActionLock.None;
-    state.partner = role === UnitKind.Player ? state : units.player;
-
-    const unit = units.admit(state);
-
-    unit.takePartner(units.player);
-    unit.initializeBehavior(behavior);
-    state.timeout.stepsLeft =
-      timeoutMilliseconds === undefined ? undefined : timeoutSteps(timeoutMilliseconds);
-    state.direction = headingOf(entry.facing);
-    state.seen.groundRow = groundRowOf(standing);
-    unit.appearAt({ x: entry.x, y: state.seen.groundRow, facing: entry.facing });
-
-    return unit;
+  if (!request) {
+    throw new RangeError('No size was requested');
   }
 
-  return spawner;
+  const previous = currentStanding(state);
+  const { standing } = placeUnit(units, request, state);
+
+  // Even a refused change remembers which standing to restore.
+  state.previousStanding = previous;
+
+  if (!standing) {
+    return false;
+  }
+
+  // A bubble may have surrendered its own standing during the request.
+  currentStanding(state);
+  state.standing = standing;
+  ok(
+    SIZE_MEASURES[standing.size].hangsAbove !== undefined,
+    'A size in the street hangs a set height above the street row',
+  );
+  state.y = groundRowOf(standing);
+  state.poseChanged = true;
+  state.onFloorRow = false;
+
+  return true;
+}
+
+/** Place an arrival and initialize its starting action. */
+export function bring(
+  units: StreetUnits,
+  kinds: Cast['kinds'],
+  spawn: UnitSpawn,
+  behavior: SpawnBehavior,
+): Unit | 'dropped' | 'retry' {
+  const { role, entry, timeoutMilliseconds } = spawn;
+  const {
+    attributes: { size },
+    poses,
+  } = requiredNamed(kinds, role);
+  const { standing, whenDenied } = placeUnit(units, { size });
+
+  if (!standing) {
+    return whenDenied === 'waits' ? 'retry' : 'dropped';
+  }
+
+  const state = newUnitState(firstPoseOf(poses));
+
+  state.health = spawn.health;
+  state.role = role;
+  state.standing = standing;
+  state.previousStanding = standing;
+  state.motion.framesLeft = undefined;
+  state.boundaryMode = BoundaryMode.Returning;
+  // Props and bubbles wait one update before they count as having acted.
+  state.actionLockTicks = isSize(standing, UnitSize.Prop, UnitSize.Bubble)
+    ? ActionLock.Prop
+    : ActionLock.None;
+  state.partner = role === UnitKind.Player ? state : units.player;
+
+  const unit = units.admit(state);
+
+  units.origins.set(state, spawn);
+  unit.takePartner(units.player);
+  unit.initializeBehavior(behavior);
+  state.timeout.stepsLeft =
+    timeoutMilliseconds === undefined ? undefined : timeoutSteps(timeoutMilliseconds);
+  state.direction = headingOf(entry.facing);
+  state.seen.groundRow = groundRowOf(standing);
+  unit.appearAt({ x: entry.x, y: state.seen.groundRow, facing: entry.facing });
+
+  return unit;
+}
+
+/** Position a companion relative to the actor that requested the move. */
+export function positionCompanion(
+  actor: Unit,
+  made: Unit,
+  move: Parameters<UnitPlay['launch']>[1],
+): void {
+  const created = made.state;
+
+  created.actionMode = Interruption.ByNothing;
+  created.actionLockTicks = ActionLock.MadeByUnit;
+  created.direction = actor.state.direction;
+  actor.becomePartnerOf(made);
+  created.motion.framesLeft = actor.state.motion.framesLeft;
+  created.motion.speed = actor.state.motion.speed;
+  const facing = move.inheritFacing ? actor.state.facing : Facing.Right;
+  // Facing left, the thrown thing is placed from the thrower's far edge back to its own far edge.
+  const offset =
+    facing === Facing.Right
+      ? move.xOffset
+      : heldWidth(actor.state) - move.xOffset - heldWidth(created);
+
+  made.appearAt({
+    // The thrown thing appears across the world's seam when its thrower stands within reach of it.
+    x: worldCoordinate(actor.state.x + offset),
+    // Rows count down the page: one thrown from the bottom row appears at the top (as the ball does, below).
+    y: wrapPage(actor.state.y - move.yOffset),
+    facing,
+  });
 }
 
 // Props and players each have their own place. Other sizes can conflict on the floor or above it.
@@ -261,7 +269,8 @@ function validateRequest(request: SizeRequest, replacing?: object): void {
   }
 }
 
-function validateSpawn(spawn: UnitSpawn, behavior: unknown): void {
+/** Check an entrance before it changes the roster. */
+export function validateSpawn(spawn: UnitSpawn, behavior: unknown): void {
   validateObject(spawn, 'spawn');
   const { health, entry, timeoutMilliseconds } = spawn;
 

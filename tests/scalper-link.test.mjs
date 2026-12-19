@@ -1,3 +1,4 @@
+import { reaches } from '../dist/playfield/combat.js';
 import { useMode } from './adapters/session-probe.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -34,7 +35,7 @@ function standInReach(target, striker, hit) {
   for (let ahead = 0; ahead < FARTHEST_STRIKE; ahead++) {
     seen.projectedX = projectedX + (facing === Facing.Right ? ahead : -ahead);
 
-    if (striker.reaches(target, hit)) {
+    if (reaches(striker.state.seen, target.state.seen, hit)) {
       return;
     }
   }

@@ -3,26 +3,15 @@ import type { UnitState } from './state.js';
 import { measureFarAnchor, measureNearAnchor } from './geometry.js';
 import { heldStrike } from '../sounds/index.js';
 import type { Hit } from './hit.js';
-import { requiredNamed } from '../utils.js';
 import { baseUnit, type Unit } from './unit.js';
-import type { SpawnBehavior } from './action.js';
 import { Facing } from './facing.js';
-import type { UnitKind } from './kinds.js';
 import type { ShiftedFrame } from './shared/frames.js';
 import type { Pose } from './shared/pose-sheet.js';
-import { ActionLock, heldWidth, Interruption, isDepleted, partnerOf } from './state.js';
-import { worldCoordinate, wrapPage, wrapStep } from '../geometry.js';
+import { isDepleted, partnerOf } from './state.js';
+import { wrapPage, wrapStep } from '../geometry.js';
 import type { UnitSequence } from './unit-script.js';
 
-interface LaunchedSpawn {
-  /** What appears: a kind with one spawn, named like it (a `companion`, a thrown thing). */
-  readonly kind: UnitKind;
-  readonly behavior: SpawnBehavior;
-  readonly xOffset: number;
-  /** World units above the thrower's anchor where the thrown thing appears (negative: below it). */
-  readonly yOffset: number;
-  readonly inheritFacing: boolean;
-}
+type Launch = Parameters<UnitContext['play']['launch']>[1];
 
 /**
  * A unit that lives: the player and every enemy. It has stamina to lose, it can be held and thrown,
@@ -30,7 +19,7 @@ interface LaunchedSpawn {
  */
 export interface Character extends Unit {
   playSteps(steps: readonly ShiftedFrame[], hit?: Hit): UnitSequence;
-  launch(spawn: LaunchedSpawn): boolean;
+  launch(move: Launch): boolean;
   alignPartnerAnchor(pose: Pose): void;
   endHeldStrikeSound(): void;
   loseStamina(damage: number): void;
@@ -58,40 +47,8 @@ export function character(game: UnitContext, state: UnitState): Character {
     },
 
     /** Puts a linked thing into play beside it: a blade, a purse, a ball. False when it could not. */
-    launch(spawn: LaunchedSpawn): boolean {
-      const made = actor.game.spawner.launch(
-        requiredNamed(actor.game.spawns, spawn.kind),
-        spawn.behavior,
-      );
-
-      if (made === undefined) {
-        return false;
-      }
-
-      const created = made.state;
-
-      created.actionMode = Interruption.ByNothing;
-      created.actionLockTicks = ActionLock.MadeByUnit;
-      created.direction = actor.state.direction;
-      actor.becomePartnerOf(made);
-      created.motion.framesLeft = actor.state.motion.framesLeft;
-      created.motion.speed = actor.state.motion.speed;
-      const facing = spawn.inheritFacing ? actor.state.facing : Facing.Right;
-      // Facing left, the thrown thing is placed from the thrower's far edge back to its own far edge.
-      const offset =
-        facing === Facing.Right
-          ? spawn.xOffset
-          : heldWidth(actor.state) - spawn.xOffset - heldWidth(created);
-
-      made.appearAt({
-        // The thrown thing appears across the world's seam when its thrower stands within reach of it.
-        x: worldCoordinate(actor.state.x + offset),
-        // Rows count down the page: one thrown from the bottom row appears at the top (as the ball does, below).
-        y: wrapPage(actor.state.y - spawn.yOffset),
-        facing,
-      });
-
-      return true;
+    launch(move: Launch): boolean {
+      return game.play.launch(actor, move);
     },
 
     /** Lines the partner's anchor up with `pose`'s: the held and pushed victims use the player's. */

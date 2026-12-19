@@ -22,7 +22,7 @@ import { startCast } from './adapters/play-stage.mjs';
 test("an actor's sound replaces only one of a lower priority, and starts from its beginning", () => {
   const { game } = startCast({ cast: [] });
   const { audio } = game;
-  const actor = game.units.unitOf(game.units.player);
+  const actor = game.playfield.units.unitOf(game.playfield.units.player);
 
   startCue(audio, streetTheme, streetTheme);
   actor.sound(jump, SoundPriority.jump, 'a test');

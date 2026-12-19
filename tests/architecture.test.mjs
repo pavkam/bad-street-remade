@@ -66,7 +66,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     assert.ok(inputs.includes(`src/streets/street-${name}.ts`));
   }
 
-  const stages = [...files('src/streets/engine'), 'src/game/stage-director.ts']
+  const stages = [...files('src/streets/engine'), 'src/playfield/encounter.ts']
     .map((file) => readFileSync(file, 'utf8'))
     .join('\n');
 
@@ -207,10 +207,8 @@ test('street scripts leave the game loop, presentation and live units to their h
     }
   }
 
-  for (const directory of ['src/units', 'src/playfield']) {
-    for (const file of files(directory)) {
-      assert.doesNotMatch(readFileSync(file, 'utf8'), /from '[^']*\/streets\//, file);
-    }
+  for (const file of files('src/units')) {
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /from '[^']*\/(?:streets|playfield)\//, file);
   }
 });
 
@@ -277,5 +275,19 @@ test('only the rendering system meets the pixels of the screen', () => {
 test('unit behavior is built from object factories and functions', () => {
   for (const file of files('src/units').filter((file) => file.endsWith('.ts'))) {
     assert.doesNotMatch(readFileSync(file, 'utf8'), /^\s*(?:export )?(?:abstract )?class\s/m, file);
+  }
+});
+
+test('units can request moves without controlling the street or deciding who is present', () => {
+  for (const file of files('src/units').filter((file) => file.endsWith('.ts'))) {
+    assert.doesNotMatch(
+      readFileSync(file, 'utf8'),
+      /\.(?:spawn|inPlay|admit|hasPlaceFor|advanceTimeouts)\s*\(|\b(?:UnitSpawner|StreetUnits|EncounterHost)\b/,
+      file,
+    );
+  }
+
+  for (const file of ['src/game/game.ts', 'src/game/stage-play.ts']) {
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /\.(?:units|encounter|camera|spawner)\b/, file);
   }
 });

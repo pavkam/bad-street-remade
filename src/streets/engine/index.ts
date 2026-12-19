@@ -8,12 +8,8 @@ import {
 import { panoramaColumns } from '../../geometry.js';
 import type { Image } from '../../rendering/index.js';
 import { SpawnBehavior } from '../../units/action.js';
-import type { EnemyCast, EntrySide, UnitSpawn } from '../../units/entry.js';
-import type { SpawnResult } from '../../units/index.js';
+import type { EnemyCast, EntrySide } from '../../units/entry.js';
 import type { PlayerAction } from '../../units/player/actions/index.js';
-
-/** Whether the street scrolls, waits for a fight or is held at its end. */
-export type ScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';
 
 /**
  * The player's attacks on a street: what the attack button does with a direction held. Forward is the way
@@ -106,25 +102,6 @@ export interface Spawned {
   readonly label: string;
   /** Entrance edge for a family that can arrive from either side. */
   readonly from?: EntrySide;
-}
-
-/**
- * The game supplies these operations to the encounter. Scripts see only EncounterScene.
- * The host owns the live units, camera and the player who earns each checkpoint.
- */
-export interface EncounterHost {
-  /** Available spawn presets keyed by their registered names. */
-  readonly spawns: Readonly<Record<string, UnitSpawn>>;
-  /** Try to admit a unit and report whether it entered, was dropped or must wait. */
-  enter(spawn: UnitSpawn, behavior?: SpawnBehavior): SpawnResult;
-  /** Whether any active enemy uses this exact spawn preset. */
-  hasAnyOf(spawn: UnitSpawn): boolean;
-  /** Tell the matching enemies to leave, or all enemies if no preset is given. */
-  triggerEnemyTimeouts(spawn?: UnitSpawn): void;
-  /** Whether the camera has advanced beyond this world column. */
-  hasPassedColumn(column: number): boolean;
-  /** Save the next restart point for the active player. */
-  reachCheckpoint(index: number): void;
 }
 
 /** What a street's script may do: spawn, wait for places and enemies, repeat waves and hold a fight. */
@@ -231,34 +208,6 @@ export interface Street<Mark extends string = string> extends StreetSpec<Mark> {
         timePenaltySeconds: number;
       }
     | undefined;
-}
-
-/** Runtime values that stay visible to the game between encounters. */
-export interface EncounterState {
-  /** Repeating waves can skip an entry when there is no room. */
-  unavailableSpawn: 'retry' | 'skip';
-  /** True when the last checkpoint script has returned. */
-  finished: boolean;
-  /** Whether the camera can move, is waiting for a wave, or reached the end. */
-  scrollGate: ScrollGate;
-}
-
-/** Execution of a single street from a particular checkpoint. */
-export interface Encounter {
-  /** Shared definition. All mutable progress belongs to this run. */
-  readonly street: Street;
-  /** Index of the first checkpoint script, including the fallback to the opening. */
-  readonly firstCheckpoint: number;
-  /** Scroll and wave state read by the stage director. */
-  readonly state: EncounterState;
-  /** A blocked step waits for a retry. A yielded step resumes on the next update. */
-  readonly status: 'ready' | 'running' | 'waiting' | 'yielded' | 'finished' | 'cancelled';
-  /** Run up to the next pause and publish completion to the stage director. */
-  advance(): void;
-  /** Run one script update and report whether execution has stopped. */
-  tick(): boolean;
-  /** Close the generator once and discard any retry. */
-  cancel(): void;
 }
 
 /** Build a reusable street. Its position and successor belong to the game that plays it. */

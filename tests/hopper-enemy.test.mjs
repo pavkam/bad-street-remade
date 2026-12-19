@@ -11,7 +11,7 @@ import { fighter } from '../dist/units/enemies/fighter.js';
 import { projectile } from '../dist/units/projectiles/projectile.js';
 import { street } from '../dist/streets/engine/index.js';
 import { FAMILIES, spritesWithPictures, unitPoses } from '../dist/units/families.js';
-import { cast } from '../dist/units/cast.js';
+import { cast } from '../dist/playfield/cast.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
 import { unitKinds, unitSpawns } from './adapters/shipped.mjs';
 import { step } from '../dist/units/shared/frames.js';

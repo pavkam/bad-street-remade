@@ -37,7 +37,10 @@ test(`Level 6 karate strike during a running jump and subsequent restart`, async
       assert.equal(actual.ownState, expected.state, `${where}: session and live actors`);
     },
     (frame, game, where) => {
-      const { units, session } = game;
+      const {
+        playfield: { units },
+        session,
+      } = game;
 
       if (frame === 645) {
         const attacker = statesOf(game).find(({ role }) => role === UnitKind.KarateGuy);

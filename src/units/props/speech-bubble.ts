@@ -85,7 +85,7 @@ const speechBubbleUnit: UnitFactory = (game, state) => {
     },
 
     placeBesidePlayer(): void {
-      actor.state.x = actor.game.units.player.x + OFFSET_UNITS;
+      actor.state.x = actor.game.play.player.x + OFFSET_UNITS;
     },
   });
 

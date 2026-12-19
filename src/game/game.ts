@@ -22,14 +22,13 @@ import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateImage } from '../rendering/validation.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
-import { StageDirector } from './stage-director.js';
+import type { Playfield } from '../playfield/index.js';
 import type { Street } from '../streets/engine/index.js';
 import { simulationSteps, STEP_MS, STEPS_PER_SECOND } from '../timing.js';
 import { GameParameters } from '../parameters.js';
-import { cast as buildCast } from '../units/cast.js';
+import { cast as buildCast } from '../playfield/cast.js';
 import { checkDrawable, checkFamilies } from '../units/family-checks.js';
-import type { UnitContext, UnitPlay } from '../units/index.js';
-import { ButtonOrders } from './player-orders.js';
+import { buttonOrders } from './player-orders.js';
 import { SoundPriority } from '../units/sound-priority.js';
 import { purseBonus } from '../units/enemies/granny.js';
 import { NO_OUTPUT } from '../audio/index.js';
@@ -72,20 +71,9 @@ export function game(options: GameOptions = {}): Game {
   const audio = synthesizer(speaker);
   const cast = buildCast(families);
   const panel = hud({ font, pictures: artwork?.hud });
-  const field = playfield({
-    kinds: cast.kinds,
-    pictures: spritesWithPictures(artwork?.sprites ?? new Map(), families),
-    replacements: artwork?.panoramas,
-    beginFrame,
-    showImpact,
-    present,
-    redrawLives: () => {
-      const { turn, active } = instance.session;
-
-      panel.showPlayer(turn, { lives: active.lives });
-    },
-  });
-  const { units } = field;
+  const pictures = spritesWithPictures(artwork?.sprites ?? new Map(), families);
+  let field: Playfield | undefined;
+  let previous: Playfield | undefined;
   const demo = demoButtons(draw);
   const purse = purseBonus(() => instance.session.turn);
 
@@ -258,9 +246,60 @@ export function game(options: GameOptions = {}): Game {
     randomInteger: draw,
     keyboard: keyboard(),
     audio,
-    playfield: field,
     cast,
-    units,
+    get playfield(): Playfield {
+      return field ?? instance.loadStreet();
+    },
+    loadStreet(): Playfield {
+      const { streetIndex, checkpoint } = instance.session.active;
+      const street = streets[streetIndex];
+
+      if (!street) {
+        throw new RangeError(`Unsupported stage ${String(streetIndex)}`);
+      }
+
+      const orders = buttonOrders(
+        {
+          // The demo plays itself; a person's buttons are polled from the keyboard.
+          get heldByPlayer() {
+            return !instance.session.isDemo;
+          },
+          readButtons: () => instance.session.readButtons() ?? instance.keyboard.heldButtons(),
+        },
+        street.attacks,
+      );
+
+      field = playfield(
+        street,
+        {
+          cast,
+          checkpoint,
+          pictures,
+          replacements: artwork?.panoramas,
+          orders,
+          randomInteger: draw,
+          audio,
+          purse,
+          award: (points) => instance.session.award(points),
+          reachCheckpoint(index) {
+            instance.session.active.checkpoint = index;
+          },
+          beginFrame,
+          showImpact,
+          present,
+          redrawLives() {
+            const { turn, active } = instance.session;
+
+            panel.showPlayer(turn, { lives: active.lives });
+          },
+        },
+        field ?? previous,
+      );
+
+      previous = undefined;
+
+      return field;
+    },
     screen,
     hud: panel,
     purse,
@@ -273,9 +312,6 @@ export function game(options: GameOptions = {}): Game {
     },
     get highScores(): HighScores {
       return scores;
-    },
-    get stage(): StageDirector {
-      return stage;
     },
     get stagePlay(): StagePlay {
       return stagePlay;
@@ -323,14 +359,19 @@ export function game(options: GameOptions = {}): Game {
       }
 
       panel.showTime(secondsRemaining);
-      units.opponent = undefined;
+
+      if (field) {
+        field.dispose();
+        previous = field;
+        field = undefined;
+      }
+
       panel.showStamina(GameParameters.player.maxHealth);
     },
 
     beginScreen(): void {
       pendingCard = undefined;
-      field.hide();
-      stage.encounter.scrollGate = 'scrolling';
+      field?.hide();
     },
 
     get clock(): TimingProvider {
@@ -406,7 +447,7 @@ export function game(options: GameOptions = {}): Game {
 
     drawFrame(target: Surface = screen, outgoing?: Image): Surface {
       panel.draw(target);
-      field.draw(target, outgoing);
+      instance.playfield.draw(target, outgoing);
 
       return target;
     },
@@ -504,18 +545,7 @@ export function game(options: GameOptions = {}): Game {
     },
   } satisfies Game;
 
-  units.supply(unitContext(instance, field));
   const titles = lobby(instance);
-  const stage = new StageDirector(instance, {
-    spawns: cast.spawns,
-    enter: (spawn, behavior) => field.spawner.enter(spawn, behavior),
-    hasAnyOf: (spawn) => units.hasAnyOf(spawn),
-    triggerEnemyTimeouts: (spawn) => units.triggerEnemyTimeouts(spawn),
-    hasPassedColumn: (column) => field.camera.hasPassedColumn(column),
-    reachCheckpoint(index) {
-      instance.session.active.checkpoint = index;
-    },
-  });
   const nextStreetIndex =
     options.nextStreetIndex ??
     (streets === SHIPPED_STREETS
@@ -525,48 +555,6 @@ export function game(options: GameOptions = {}): Game {
   const scores = highScores(instance);
 
   return instance;
-}
-
-/** Units read the current street and controls through these hooks across session changes. */
-function unitContext(game: Game, field: ReturnType<typeof playfield>): UnitContext {
-  const { units, spawner, camera } = field;
-
-  const play: UnitPlay = {
-    get street() {
-      return game.street;
-    },
-    award: (points) => game.session.award(points),
-    onHit: (attacker, target) => {
-      if (attacker === units.player) {
-        units.opponent = target;
-      }
-    },
-  };
-  const orders = new ButtonOrders(
-    {
-      // The demo plays itself; a person's buttons are polled from the keyboard.
-      get heldByPlayer() {
-        return !game.session.isDemo;
-      },
-      readButtons: () => game.session.readButtons() ?? game.keyboard.heldButtons(),
-    },
-    () => game.street.attacks,
-  );
-
-  return {
-    kinds: game.cast.kinds,
-    spawns: game.cast.spawns,
-    shared: game.cast.shared,
-    units,
-    spawner,
-    rules: GameParameters,
-    audio: game.audio,
-    purse: game.purse,
-    play,
-    orders,
-    camera,
-    randomInteger: game.randomInteger,
-  };
 }
 
 const NO_FONT: Font = {

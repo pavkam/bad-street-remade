@@ -49,9 +49,9 @@ test('the player strikes the newest eligible unit and the opponent gauge follows
     const target = protectedSecond ? first : second;
     const other = protectedSecond ? second : first;
 
-    assert.equal(game.units.unitOf(player).strike(actions.forwardStrike.hit), true);
+    assert.equal(game.playfield.units.unitOf(player).strike(actions.forwardStrike.hit), true);
     assert.equal(player.target, target);
-    assert.equal(game.units.opponent, target);
+    assert.equal(game.playfield.units.opponent, target);
     assert.equal(target.blow.by, actions.forwardStrike.hit);
     assert.equal(other.blow.by, undefined);
   }
@@ -62,9 +62,9 @@ test('a unit can choose another enemy as its target without changing the opponen
     cast: [{ preset: 'mafioso-from-right' }, { preset: 'mafioso-from-right' }],
   });
   const [player, first, second] = states;
-  const attacker = game.units.unitOf(first);
-  const target = game.units.unitOf(second);
-  const opponent = game.units.opponent;
+  const attacker = game.playfield.units.unitOf(first);
+  const target = game.playfield.units.unitOf(second);
+  const opponent = game.playfield.units.opponent;
 
   Object.assign(first.seen, { projectedX: 100, facing: Facing.Right, groundRow: 160 });
   Object.assign(second.seen, { projectedX: 160, facing: Facing.Right, groundRow: 160 });
@@ -76,5 +76,5 @@ test('a unit can choose another enemy as its target without changing the opponen
   assert.equal(second.partner, first);
   assert.equal(second.blow.by, actions.forwardStrike.hit);
   assert.equal(player.blow.by, undefined);
-  assert.equal(game.units.opponent, opponent);
+  assert.equal(game.playfield.units.opponent, opponent);
 });

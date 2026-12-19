@@ -2,7 +2,6 @@ import { completionOfByte } from './adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runSession } from './adapters/street-game-fixture.mjs';
-import { activeEncounter } from './adapters/engine-views.mjs';
 
 // The displayed eighth and ninth stages use content variants nine and eight.
 const successors = [2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
@@ -19,7 +18,8 @@ for (const [index, next] of successors.entries()) {
       let frame = 0;
 
       await runSession((name, game) => {
-        const { session, stage, units } = game;
+        const { session, playfield } = game;
+        const { units } = playfield;
 
         if (name === 'menu.ready') {
           game.keyboard.press('Digit3', '3');
@@ -41,7 +41,7 @@ for (const [index, next] of successors.entries()) {
           const variant = entries === 2 && advance ? next : level;
 
           assert.equal(session.active.streetIndex, variant - 1);
-          assert.equal(activeEncounter(stage).street, game.streets[variant - 1]);
+          assert.equal(playfield.encounter.street, game.streets[variant - 1]);
           assert.equal(session.active.checkpoint, checkpoint);
 
           return entries === 2;

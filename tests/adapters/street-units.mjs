@@ -1,5 +1,6 @@
+import { streetScenery } from '../../dist/playfield/drawing.js';
 // Who is in the street, for tests. The game holds its units as one list in the order they came in
-// (`game.units`: `player`, `present()`, `inPlay()`, `enemies()`, `unitOf(state)`); a test names a unit by
+// (`game.playfield.units`: `player`, `present()`, `inPlay()`, `enemies()`, `unitOf(state)`); a test names a unit by
 // what it brought in, never by a place.
 import assert from 'node:assert/strict';
 import { UnitKind } from '../../dist/units/kinds.js';
@@ -17,18 +18,22 @@ const KIND_OF_SIZE = {
 };
 
 /** Display an empty street at rest so drawing tests can position the camera directly. */
-export function showPanorama({ playfield }, panorama) {
-  playfield.open(panorama, 0, {
-    scrolling: false,
-    holdAtStreetEnd() {},
-    advanceEncounters() {},
+export function showPanorama({ playfield, assets }, panorama) {
+  const scenery = streetScenery({
+    camera: playfield.camera,
+    units: playfield.units,
+    pictures: assets.sprites,
+    replacements: assets.panoramas,
   });
+
+  scenery.enter(panorama, 0);
+  playfield.draw = scenery.draw;
   playfield.camera.atRest();
 }
 
 /** Empties the street, as the start of a stage does. */
 export function emptyStreet(game) {
-  game.units.clear();
+  game.playfield.units.clear();
 }
 
 /**
@@ -39,8 +44,8 @@ export function bringIn(game, name, { behavior, at } = {}) {
   const spawn = game.cast.spawns[name];
 
   assert.ok(spawn, `no spawn is named ${name}`);
-  assert.equal(game.playfield.spawner.spawn(spawn, behavior), 'spawned', `${name} comes in`);
-  const unit = game.units.present().at(-1);
+  assert.equal(game.playfield.spawn(spawn, behavior), 'spawned', `${name} comes in`);
+  const unit = game.playfield.units.present().at(-1);
 
   if (at !== undefined) {
     moveTo(unit, at);
@@ -62,7 +67,7 @@ export function standIn(game, standing, kind = KIND_OF_SIZE[standing?.size]) {
   state.role = kind;
   state.standing = standing;
 
-  return game.units.admit(state);
+  return game.playfield.units.admit(state);
 }
 
 /** Puts a unit at `x`, where it is seen from then on, as a unit that appears there is. */
@@ -74,17 +79,17 @@ export function moveTo(unit, x) {
 
 /** The records of everyone in the street, in the order they came in. */
 export function statesOf(game) {
-  return game.units.present().map(({ state }) => state);
+  return game.playfield.units.present().map(({ state }) => state);
 }
 
 /** The records of those in the street who are not the player, in the order they came in. */
 export function othersOf(game) {
-  return statesOf(game).filter((state) => state !== game.units.player);
+  return statesOf(game).filter((state) => state !== game.playfield.units.player);
 }
 
 /** The unit of the first record of `kind` in the street; an error naming the kind when there is none. */
 export function firstOf(game, kind) {
-  const unit = game.units.present().find(({ state }) => state.role === kind);
+  const unit = game.playfield.units.present().find(({ state }) => state.role === kind);
 
   assert.ok(unit, `no ${kind} is in the street`);
 
@@ -97,15 +102,15 @@ const numbers = new WeakMap();
  * How a record names another unit: the player as 'player', anyone else as 'unit n' by the order in
  * which this naming first met them in the street, so a name stays when others leave.
  */
-export function namesOf(units) {
-  let known = numbers.get(units);
+export function namesOf(units, scope = units) {
+  let known = numbers.get(scope);
 
   if (!known) {
     known = new Map();
-    numbers.set(units, known);
+    numbers.set(scope, known);
   }
 
-  return (state) => {
+  const name = (state) => {
     for (const { state: present } of units.present()) {
       if (present !== units.player && !known.has(present)) {
         known.set(present, known.size + 1);
@@ -118,4 +123,9 @@ export function namesOf(units) {
 
     return known.has(state) ? `unit ${known.get(state)}` : 'a unit never seen in the street';
   };
+
+  // The recorded row includes its entrance even though only the playfield owns it now.
+  name.originOf = (state) => units.origins.get(state);
+
+  return name;
 }

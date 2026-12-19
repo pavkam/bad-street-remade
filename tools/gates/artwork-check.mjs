@@ -1,5 +1,5 @@
 import { sharesPlaces } from '../../dist/units/unit-size.js';
-import { findStanding } from '../../dist/playfield/spawner.js';
+import { findStanding } from '../../dist/playfield/placement.js';
 import { castEntry } from '../../dist/units/entry.js';
 import { PLACES } from '../../dist/geometry.js';
 import { GameParameters } from '../../dist/parameters.js';

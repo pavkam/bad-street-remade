@@ -1,26 +1,12 @@
-import { type Attributes, DEFAULT_ATTRIBUTES } from './enemies/index.js';
-import { Facing } from './facing.js';
-import type { SharedValues } from './index.js';
-import type { UnitSpawn } from './entry.js';
-import type { UnitFamily } from './families.js';
-import type { UnitKind } from './kinds.js';
-import type { UnitFactory } from './unit.js';
-import type { Hit } from './hit.js';
-import { fightCloudSheet } from './shared/fight-cloud.js';
-import type { Pose, PoseRef, PoseSheet } from './shared/pose-sheet.js';
+import { DEFAULT_ATTRIBUTES } from '../units/enemies/index.js';
+import { Facing } from '../units/facing.js';
+import type { SharedValues, UnitDefinition } from '../units/index.js';
+import type { UnitSpawn } from '../units/entry.js';
+import type { UnitFamily } from '../units/families.js';
+import type { UnitKind } from '../units/kinds.js';
+import { fightCloudSheet } from '../units/shared/fight-cloud.js';
+import type { Pose } from '../units/shared/pose-sheet.js';
 import { validateArray, validateObject } from '../utils.js';
-
-/** The behavior and pictures of one kind, shared by every live instance. */
-export interface UnitDefinition {
-  readonly unit: UnitFactory;
-  readonly attributes: Attributes;
-  readonly hits: Readonly<Record<string, Hit>>;
-  /** A custom enemy may borrow a different kind's artwork. */
-  readonly appearance: UnitKind;
-  readonly poses: PoseSheet<string> | undefined;
-  /** Resolve a reaction or check a specific pose belongs to this kind. */
-  pose(ref: PoseRef): Pose;
-}
 
 /** One game's unit definitions, entrances and mutable values shared across arrivals. */
 export interface Cast {
@@ -89,7 +75,7 @@ export function cast(families: readonly UnitFamily[]): Cast {
 
   return {
     kinds,
-    spawns: spawnsOf(families),
+    spawns: Object.fromEntries(families.flatMap(({ spawns }) => Object.entries(spawns))),
     shared: {
       armsKeepSwinging: false,
       throwChancePercent: 0,
@@ -100,11 +86,3 @@ export function cast(families: readonly UnitFamily[]): Cast {
 }
 
 const sharedPoses: ReadonlySet<Pose> = new Set(Object.values(fightCloudSheet.poses));
-
-/** Every spawn preset of `families`, by preset name. */
-export function spawnsOf(families: readonly UnitFamily[]): Readonly<Record<string, UnitSpawn>> {
-  return families.reduce<Record<string, UnitSpawn>>(
-    (all, { spawns }) => Object.assign(all, spawns),
-    {},
-  );
-}

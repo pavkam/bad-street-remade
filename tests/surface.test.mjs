@@ -208,7 +208,7 @@ test('the game is the same picture at twice the pixels: nothing that is drawn kn
   game.playfield.camera.worldColumn = 52;
   game.playfield.camera.requestShake();
   await game.playfield.camera.shake(async () => {
-    Object.assign(game.units.player, { x: 100, y: 180, role: 'player' });
+    Object.assign(game.playfield.units.player, { x: 100, y: 180, role: 'player' });
 
     const small = game.drawFrame();
     const large = surface({ width: small.width * 2, height: small.height * 2 });
