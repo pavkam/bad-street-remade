@@ -142,7 +142,7 @@ export interface PoseDraft {
   /**
    * The picture this pose draws when it is not its own file: the name of another pose of the
    * sheet that looks the same (both draw that pose's bitmap), the file of another family's picture
-   * (`karate-hands/diagonal`), or `null` for a frame that draws nothing. Each pose keeps
+   * (`karate-guy/diagonal-blast`), or `null` for a frame that draws nothing. Each pose keeps
    * its own geometry.
    */
   readonly picture?: string | null;
@@ -255,7 +255,7 @@ function pictureOf(
     return undefined;
   }
 
-  // A picture of another family, named by its file (`karate-hands/diagonal`).
+  // A picture of another family, named by its file (`karate-guy/diagonal-blast`).
   if (picture.includes('/')) {
     return picture;
   }

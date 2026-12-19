@@ -32,6 +32,13 @@ Where the game shows or scores something other than the original on purpose, it 
 date of the approval; every other difference is a bug. A departure has its own test table, and the rest
 of what it touches stays pinned.
 
+- **Gorilla arms and karate hands** (2026-12-19). The [extended poses](removed-actor-routines.md#gorilla-arms-and-karate-hands)
+  draw at the fighter's position and depth. An overlapping fighter can cover the hand.
+  An interrupted swing can still land without an arm remaining on screen. Compared with
+  `cce7a09c`, 74 of 38,252 sampled screen presentations differed across the 46 tapes.
+  The new roster and pose names changed 252 state intervals on 21 tapes. The inputs,
+  random draws, clocks and sound requests stayed the same.
+
 - **Mafioso knife** (2026-12-19). The [knife](removed-actor-routines.md#the-mafiosos-knife)
   belongs to the fighter. The knife shares his drawing order and disappears when he recoils.
   The former blade row disappears from 223 intervals across 35 tapes. To check the migration,

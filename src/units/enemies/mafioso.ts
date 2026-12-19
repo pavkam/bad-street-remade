@@ -1,25 +1,22 @@
 import type { BlowPrice } from './index.js';
 import {
-  gridPosition,
   offscreenSide,
   pendingStepDistance,
   REENTRY_FROM_LEFT_X,
   REENTRY_FROM_RIGHT_X,
-  RULE_GRID_UNITS,
-  UnitWidth,
   worldCoordinate,
-  wrapPage,
 } from '../../geometry.js';
 import { UnitKind } from '../kinds.js';
-import { Facing, headingOf, oppositeFacing } from '../facing.js';
+import { Facing, headingOf } from '../facing.js';
 import { Interruption } from '../state.js';
 import { mafiosoMiddleStrike, mafiosoOuterStrike } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
-import { type ActionSelection, sameIdentity, SpawnBehavior, type Starts } from '../action.js';
+import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
 import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
 import { standardWalk } from './walks.js';
 import { sheet as playerSheet } from '../player/poses.js';
+import { startSwing } from './swing.js';
 import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { hit, type Hit } from '../hit.js';
@@ -89,6 +86,8 @@ const hits = {
 };
 /** The crossing slash moves the knife back past the fighter before the final hit. */
 const CROSSING_SHIFT = -80;
+/** The blade's contact origin is one row below the fighter's feet. */
+const knife = { height: -1 };
 const crossing = [hits.upperCut, hits.lowerCut, hits.lowerCut, hits.upperCut];
 
 /** Crossing the offscreen split moves the strike to the reentry point. The hit still
@@ -365,55 +364,6 @@ const mafiosoUnit = fighter((base) => {
       yield actor.resume();
     },
 
-    /**
-     * The knife occupies the single prop space from wind-up through the final cut. A hold
-     * keeps the picture without another hit. The crossing cut lands before the turn, so
-     * the last stroke alone uses the other side of the fighter.
-     */
-    swing(cuts: readonly (Hit | null)[]): boolean {
-      const { state, game, control } = actor;
-
-      if (!game.play.canUseWeapon()) {
-        return false;
-      }
-
-      const command = control.lastSelection?.identity;
-      const { facing } = state;
-      const offset = facing === Facing.Right ? UnitWidth.onePlace : -UnitWidth.prop;
-      let index = 0;
-      const blade = {
-        x: worldCoordinate(state.x + offset),
-        get projectedX(): number {
-          return gridPosition(blade.x, RULE_GRID_UNITS);
-        },
-        anchor: UnitWidth.prop,
-        groundRow: wrapPage(state.y + 1),
-        facing,
-        advance(): boolean {
-          const cut = cuts[index++];
-
-          if (cut === undefined || !sameIdentity(command, control.lastSelection?.identity)) {
-            return false;
-          }
-
-          if (cut) {
-            actor.strike(cut, blade);
-          }
-
-          if (cuts === crossing && index === crossing.length - 1) {
-            blade.x = returnStrokeX(blade.x, facing);
-            blade.facing = oppositeFacing(facing);
-          }
-
-          return true;
-        },
-      };
-
-      actor.weapon = blade;
-
-      return true;
-    },
-
     /** Start high and finish with two cuts, each held for a second frame. */
     *overheadSwing(): UnitSequence {
       actor.sound(mafiosoOuterStrike, SoundPriority.mafiosoStrike, 'the mafioso swings');
@@ -422,7 +372,7 @@ const mafiosoUnit = fighter((base) => {
       actor.strike(hits.outerStrike);
       yield actor.presentFrame(step(poses.BladeRaised));
 
-      if (actor.swing([hits.upperCut, null, hits.lowerCut, null])) {
+      if (startSwing(actor, [hits.upperCut, null, hits.lowerCut, null], knife)) {
         yield actor.presentFrame(step(poses.BladeRaised));
         yield actor.presentFrame(step(poses.KnifeRetracted, { milliseconds: 111 }));
         yield actor.presentFrame(step(poses.StrikeRecover, { milliseconds: 111 }));
@@ -444,7 +394,7 @@ const mafiosoUnit = fighter((base) => {
       actor.setInterruption(Interruption.ByHitsOnly);
       yield actor.presentFrame(step(poses.KnifeForward, { stop: true }));
 
-      if (actor.swing([cut, null])) {
+      if (startSwing(actor, [cut, null], knife)) {
         yield actor.presentFrame(step(poses.KnifeForward));
         yield actor.presentFrame(step(closing, { milliseconds: 111 }));
       }
@@ -461,7 +411,7 @@ const mafiosoUnit = fighter((base) => {
       actor.face('partner');
       yield actor.presentFrame(step(poses.BladeOverhead, { stop: true }));
 
-      if (actor.swing(crossing)) {
+      if (startSwing(actor, crossing, { ...knife, returnStrokeX })) {
         actor.strike(slash);
         yield actor.presentFrame(step(poses.BladeRaised));
         yield actor.presentFrame(step(poses.KnifeRetracted));

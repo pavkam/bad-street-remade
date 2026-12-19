@@ -242,7 +242,6 @@ const routes = [
       actors: [
         ['karate-guy', 2],
         ['karate-guy', 0],
-        ['karate-hands', 3],
       ],
     },
     keys: {
