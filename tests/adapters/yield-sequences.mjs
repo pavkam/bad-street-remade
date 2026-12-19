@@ -2,7 +2,7 @@ import { Facing } from '../../dist/units/facing.js';
 import { UnitSize } from '../../dist/units/unit-size.js';
 import { UnitBeat } from '../../dist/units/unit-script.js';
 import { Impact } from '../../dist/units/impact.js';
-import { HeldLinkedStrike } from '../../dist/units/player/actions/index.js';
+import { heldLinkedStrike } from '../../dist/units/player/actions/index.js';
 import { traceBehavior, traceDigest } from './yield-trace.mjs';
 import {
   finishComboReaction,
@@ -293,13 +293,13 @@ const SCENARIOS = {
   'player: held linked strike misses': {
     preset: 'mafioso-from-right',
     who: 'player',
-    script: (actor) => new HeldLinkedStrike(actor).perform(),
+    script: (actor) => heldLinkedStrike(actor),
     scripted: { strike: [false] },
   },
   'player: held linked strike lifts and throws': {
     preset: 'mafioso-from-right',
     who: 'player',
-    script: (actor) => new HeldLinkedStrike(actor).perform(),
+    script: (actor) => heldLinkedStrike(actor),
     scripted: { strike: [true] },
     setup: (game, { player: actor, unit }) => {
       let holds = 0;
@@ -323,7 +323,7 @@ const SCENARIOS = {
   'player: held linked strike strains against a fatty': {
     preset: 'fatty',
     who: 'player',
-    script: (actor) => new HeldLinkedStrike(actor).perform(),
+    script: (actor) => heldLinkedStrike(actor),
     scripted: { strike: [true] },
     setup: (game, { player, unit }) => {
       player.state.target = unit.state;

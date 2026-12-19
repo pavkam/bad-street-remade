@@ -1,4 +1,4 @@
-import { CombinationStrike, ForwardStrike } from '../units/player/actions/index.js';
+import { combinationStrike, forwardStrike } from '../units/player/actions/index.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
 import { karateGuy } from '../units/enemies/karate-guy.js';
@@ -18,7 +18,7 @@ export const sixthStreet = street({
   timeLimitSeconds: 120,
   enemyReach: 64,
   fastMomentum: true,
-  attacks: { up: CombinationStrike, forward: ForwardStrike },
+  attacks: { up: combinationStrike, forward: forwardStrike },
   panorama: streetPicture,
   marks: [
     { id: 'granny-and-slow-mafiosi', percent: 47.41 },

@@ -3,13 +3,13 @@ import { type ActionSelection, NO_ORDER, sameIdentity, SpawnBehavior } from '../
 import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
 import { Character } from '../character.js';
-import { type ActionClass, Crouch, Idle } from './actions/index.js';
+import { crouch, idle, type PlayerAction } from './actions/index.js';
 import {
-  Death,
-  HeavyKnockdown,
-  KnockedDown,
-  SlidingKnockdown,
-  SpinningHit,
+  death,
+  heavyKnockdown,
+  knockedDown,
+  slidingKnockdown,
+  spinningHit,
 } from './reactions/index.js';
 import type { PlayerOrder } from './index.js';
 import { unit } from '../declaration.js';
@@ -22,7 +22,7 @@ import { sheet } from './poses.js';
 import type { UnitSequence } from '../unit-script.js';
 
 /** How he starts, and stands while nobody asks for anything. */
-const STAND: PlayerOrder = { action: Idle, identity: NO_ORDER };
+const STAND: PlayerOrder = { action: idle, identity: NO_ORDER };
 
 /**
  * The player's unit. The game tells it what to do (`PlayerOrders`) and it carries the order out; it knows
@@ -68,13 +68,13 @@ export class PlayerUnit extends Character {
   override answerToImpact(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Knockdown:
-        return this.struckBy(SlidingKnockdown, 'impact:Knockdown');
+        return this.struckBy(slidingKnockdown, 'impact:Knockdown');
       case Impact.Linked:
-        return this.struckBy(HeavyKnockdown, 'impact:Linked');
+        return this.struckBy(heavyKnockdown, 'impact:Linked');
       case Impact.Lift:
-        return this.struckBy(SpinningHit, 'impact:Lift');
+        return this.struckBy(spinningHit, 'impact:Lift');
       case Impact.Combination:
-        return this.struckBy(KnockedDown, 'impact:Combination');
+        return this.struckBy(knockedDown, 'impact:Combination');
       // The blows only he deals: nothing that fights him strikes with one.
       case Impact.Airborne:
       case Impact.Light:
@@ -92,9 +92,9 @@ export class PlayerUnit extends Character {
   override answerToSignal(signal: UnitSignal): ActionSelection | undefined {
     switch (signal) {
       case UnitSignal.Jump:
-        return this.select(this.bound(Crouch), 'signal:Jump', { facingOnRefresh: Facing.Right });
+        return this.select(this.bound(crouch), 'signal:Jump', { facingOnRefresh: Facing.Right });
       case UnitSignal.Blast:
-        return this.select(this.bound(HeavyKnockdown), 'signal:Blast', {
+        return this.select(this.bound(heavyKnockdown), 'signal:Blast', {
           facingOnRefresh: Facing.Right,
         });
       case UnitSignal.ThrowRelease:
@@ -103,11 +103,11 @@ export class PlayerUnit extends Character {
   }
 
   protected override *whenDead(): UnitSequence {
-    yield* new Death(this).perform();
+    yield* death(this);
   }
 
   protected override *whenTimedOut(): UnitSequence {
-    yield* new SlidingKnockdown(this).perform();
+    yield* slidingKnockdown(this);
   }
 
   private obey({ action, identity, ...policy }: PlayerOrder): ActionSelection {
@@ -115,12 +115,12 @@ export class PlayerUnit extends Character {
   }
 
   /** A reaction to a blow: the player is turned left when it ends. */
-  private struckBy(reaction: ActionClass, identity: string): ActionSelection {
+  private struckBy(reaction: PlayerAction, identity: string): ActionSelection {
     return this.select(this.bound(reaction), identity, { facingOnRefresh: Facing.Left });
   }
 
-  private bound(ChosenAction: ActionClass): () => UnitSequence {
-    return () => new ChosenAction(this).perform();
+  private bound(action: PlayerAction): () => UnitSequence {
+    return () => action(this);
   }
 }
 

@@ -1,13 +1,13 @@
 import type { ActionPolicy, OrderIdentity } from '../action.js';
 import type { Facing } from '../facing.js';
-import type { ActionClass } from './actions/index.js';
+import type { PlayerAction } from './actions/index.js';
 
 /**
  * What the player is asked to do: the action, which way he turns to do it (`facingOnRefresh`; none, he
  * stays as he is) and what makes it the same order as another. He never learns which buttons asked for it.
  */
 export interface PlayerOrder extends ActionPolicy {
-  readonly action: ActionClass;
+  readonly action: PlayerAction;
   readonly identity: OrderIdentity;
 }
 

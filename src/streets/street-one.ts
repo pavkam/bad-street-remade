@@ -1,4 +1,4 @@
-import { CombinationStrike, ForwardStrike, Sweep } from '../units/player/actions/index.js';
+import { combinationStrike, forwardStrike, sweep } from '../units/player/actions/index.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
 import { mafioso } from '../units/enemies/mafioso.js';
@@ -19,7 +19,7 @@ export const firstStreet = street({
   timeLimitSeconds: 160,
   // The shortest reach of the ten streets: the first street's enemies engage from 54 units.
   enemyReach: 54,
-  attacks: { up: CombinationStrike, forward: ForwardStrike, back: Sweep },
+  attacks: { up: combinationStrike, forward: forwardStrike, back: sweep },
   panorama: streetPicture,
   marks: [
     { id: 'reinforcements', percent: 43.1 },

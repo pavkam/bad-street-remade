@@ -2,16 +2,16 @@ import type { Button } from './index.js';
 import { NO_ORDER } from '../units/action.js';
 import { Facing } from '../units/facing.js';
 import {
-  type ActionClass,
-  Crouch,
-  ForwardThrow,
-  Idle,
-  Land,
-  RunningJump,
-  StandingJump,
-  Walk,
+  crouch,
+  forwardThrow,
+  idle,
+  land,
+  type PlayerAction,
+  runningJump,
+  standingJump,
+  walk,
 } from '../units/player/actions/index.js';
-import { Death, HeavyKnockdown, SlidingKnockdown } from '../units/player/reactions/index.js';
+import { death, heavyKnockdown, slidingKnockdown } from '../units/player/reactions/index.js';
 import type { PlayerOrder, PlayerOrders } from '../units/player/index.js';
 import type { StreetAttacks } from '../streets/engine/index.js';
 
@@ -111,47 +111,47 @@ function facingOf(buttons: Buttons): Facing | undefined {
 }
 
 /** What the attack button does with the held directions on a street; right is the way he faces. */
-function attackOf(buttons: Buttons, attacks: StreetAttacks): ActionClass {
+function attackOf(buttons: Buttons, attacks: StreetAttacks): PlayerAction {
   if (opposing(buttons)) {
-    return Land;
+    return land;
   }
 
   if (buttons.has('down')) {
-    return ForwardThrow;
+    return forwardThrow;
   }
 
   const up = buttons.has('up');
 
   if (buttons.has('left')) {
-    return (up ? undefined : attacks.back) ?? Idle;
+    return (up ? undefined : attacks.back) ?? idle;
   }
 
   if (buttons.has('right')) {
-    return (up ? attacks.upForward : attacks.forward) ?? Idle;
+    return (up ? attacks.upForward : attacks.forward) ?? idle;
   }
 
-  return up ? attacks.up : Idle;
+  return up ? attacks.up : idle;
 }
 
 /** What the held directions alone do. A person never gets to the two falls: see `Controls.heldByPlayer`. */
-function movementOf(buttons: Buttons): ActionClass {
+function movementOf(buttons: Buttons): PlayerAction {
   const sideways = buttons.has('left') || buttons.has('right');
 
   if (buttons.has('left') && buttons.has('right')) {
-    return HeavyKnockdown;
+    return heavyKnockdown;
   }
 
   if (buttons.has('up') && buttons.has('down')) {
-    return buttons.has('left') ? SlidingKnockdown : Death;
+    return buttons.has('left') ? slidingKnockdown : death;
   }
 
   if (buttons.has('down')) {
-    return Crouch;
+    return crouch;
   }
 
   if (buttons.has('up')) {
-    return sideways ? RunningJump : StandingJump;
+    return sideways ? runningJump : standingJump;
   }
 
-  return sideways ? Walk : Idle;
+  return sideways ? walk : idle;
 }

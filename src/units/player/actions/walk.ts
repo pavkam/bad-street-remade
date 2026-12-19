@@ -1,6 +1,6 @@
+import type { PlayerUnit } from '../player.js';
 import { step } from '../../shared/frames.js';
 import { sheet } from '../poses.js';
-import { Action } from './action.js';
 import type { UnitSequence } from '../../unit-script.js';
 
 const { poses } = sheet;
@@ -14,21 +14,19 @@ const STRIDE = [
 ] as const;
 
 /** He walks the way he faces for as long as he is asked to. */
-export class Walk extends Action {
-  override *perform(): UnitSequence {
-    this.player.face('forward');
-    yield this.show(poses.Ready);
+export function* walk(player: PlayerUnit): UnitSequence {
+  player.face('forward');
+  yield player.presentFrame(step(poses.Ready));
 
-    for (;;) {
-      for (const frame of STRIDE) {
-        if (!this.player.commandUnchanged()) {
-          yield this.player.refresh();
+  for (;;) {
+    for (const frame of STRIDE) {
+      if (!player.commandUnchanged()) {
+        yield player.refresh();
 
-          return;
-        }
-
-        yield this.player.presentFrame(frame);
+        return;
       }
+
+      yield player.presentFrame(frame);
     }
   }
 }
