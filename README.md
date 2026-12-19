@@ -13,7 +13,9 @@ npm ci
 npm start
 ```
 
-Open [the local game](http://127.0.0.1:8088), click **Play**. Press **1** to choose a stage, **2** to switch player count and **3** to start. Press **4** to see high scores and **1** to return. Move with the arrows. Combine a direction with Enter or Numpad 5 to attack. F1 toggles sound, F2 toggles music and Ctrl-X ends the game.
+Open [the local game](http://127.0.0.1:8088) and click **Play**. Click or tap a menu item, or move with **↑ ↓** and press **Enter** to select. Use **← →** to change the stage, player count and audio settings. **Controls** shows the moves and **High Scores** opens the standings.
+
+Move with the arrows. Hold a direction and press **Enter** to attack. Press **Esc** for the pause menu. Change **All Sound** or **Music**, look up the controls or check the standings. Press **Esc** to go back and **Esc** again to resume. Choose **Main Menu** and confirm to leave the current game.
 
 See the [game rules](docs/gameplay/index.md) for attacks, enemies, checkpoints, the street route, scoring and sound.
 

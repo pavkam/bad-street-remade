@@ -1,0 +1,131 @@
+import { expect, test } from 'playwright/test';
+import { openGame, PlayedPage, readFrame, screenshotPixels, shownFrames } from './page.mjs';
+
+test.use({ viewport: { width: 900, height: 760 }, deviceScaleFactor: 1 });
+
+test('the title and pause menus match the game in Node, including selection, settings, help and scores', async ({
+  page,
+}, info) => {
+  const played = await PlayedPage.open(page);
+  const { canvas } = played;
+
+  await page.addStyleTag({ content: 'main { flex: none; width: 640px; height: 480px; }' });
+  await expect.poll(async () => (await canvas.boundingBox()).height).toBe(480);
+
+  async function see(name, selected) {
+    const { frame, pixels } = await screenshotPixels(
+      canvas,
+      info.outputPath(`${name}.png`),
+      [640, 480],
+    );
+
+    // The cursor bar begins at x=8. Sample the margin before the first letter.
+    if (selected !== undefined) {
+      const start = (selected * 320 + 9) * 4;
+
+      expect([...pixels.subarray(start, start + 4)], name).toEqual([255, 255, 85, 255]);
+    }
+
+    return played.see(name, () => frame);
+  }
+
+  async function press(...codes) {
+    for (const code of codes) {
+      await played.press(code);
+      await page.clock.runFor(150);
+    }
+  }
+
+  await page.clock.runFor(6500);
+  await see('start', 36);
+  await press('ArrowDown', 'ArrowRight', 'ArrowDown', 'Enter');
+  await see('two players on street two', 70);
+  await press('ArrowDown', 'Enter');
+  await see('muted', 87);
+  await press('Enter', 'ArrowDown', 'Enter');
+  await see('music off', 104);
+  await press('ArrowDown', 'Enter');
+  await see('controls', 156);
+  await press('Escape', 'ArrowDown', 'Enter');
+  await see('scores');
+  await press('Escape', 'ArrowDown', 'ArrowDown', 'Enter');
+  await page.clock.runFor(4400);
+  await press('Escape');
+  const paused = await see('pause', 48);
+  const held = await shownFrames(page);
+
+  await page.clock.runFor(10500);
+  expect(await shownFrames(page)).toBe(held);
+  expect(await readFrame(canvas)).toEqual(paused);
+
+  await press('ArrowDown', 'ArrowDown', 'Enter');
+  await see('music on', 82);
+  await press('ArrowUp', 'Enter');
+  await see('paused and muted', 65);
+  await press('ArrowUp', 'ArrowUp', 'Enter');
+  await see('leave confirmation', 98);
+  await press('Escape', 'Escape');
+  await page.clock.runFor(500);
+  expect(await played.see('resumed')).not.toEqual(paused);
+
+  const game = await played.expectSameInNode();
+
+  expect(game.session.isTwoPlayerGame).toBe(true);
+  expect(game.session.active.streetIndex).toBe(1);
+  expect(game.audio.musicEnabled).toBe(true);
+  expect(game.audio.soundEnabled).toBe(false);
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+test('clicking the displayed rows works after resizing, including both stage arrows and confirmed exits', async ({
+  page,
+}) => {
+  const canvas = await openGame(page);
+
+  async function click(x, y) {
+    const box = await canvas.boundingBox();
+
+    await page.mouse.click(box.x + (box.width * x) / 100, box.y + (box.height * y) / 100);
+    await page.clock.runFor(150);
+  }
+
+  await page.clock.runFor(6500);
+  await click(39, 28);
+  const second = await readFrame(canvas);
+
+  await click(35, 28);
+  expect(await readFrame(canvas)).not.toEqual(second);
+  await click(39, 28);
+  expect(await readFrame(canvas)).toEqual(second);
+  await page.setViewportSize({ width: 620, height: 500 });
+  await click(16, 20);
+  await page.clock.runFor(4500);
+  await page.keyboard.down('ArrowDown');
+  await page.keyboard.press('Escape');
+  // Simulate key repeat both before the next game tick and once the menu is up.
+  await page.keyboard.down('ArrowDown');
+  await page.clock.runFor(200);
+  const pause = await readFrame(canvas);
+
+  await page.keyboard.down('ArrowDown');
+  await page.clock.runFor(150);
+  await page.keyboard.up('ArrowDown');
+  expect(await readFrame(canvas)).toEqual(pause);
+
+  await click(18, 60);
+  expect(await readFrame(canvas)).not.toEqual(pause);
+  await click(43, 94); // Inside the right edge of the score table's Back button.
+  await click(18, 69);
+  await click(18, 59);
+  const title = await readFrame(canvas);
+
+  await click(18, 79);
+  expect(await readFrame(canvas)).not.toEqual(title);
+  await click(18, 51);
+  await expect(page.getByRole('button', { name: 'Restart' })).toBeHidden();
+  await click(18, 79);
+  await click(18, 59);
+  await expect(page.getByRole('button', { name: 'Restart' })).toBeEnabled();
+  await expect(page.locator('#status')).toHaveText('Game ended');
+  expect(await page.pageErrors()).toEqual([]);
+});

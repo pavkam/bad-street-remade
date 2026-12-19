@@ -264,6 +264,42 @@ export function browserGame(
     },
     { signal },
   );
+
+  function point(event: MouseEvent, activate: boolean): boolean {
+    if (!active) {
+      return false;
+    }
+
+    const bounds = canvas.getBoundingClientRect();
+
+    return (
+      bounds.width > 0 &&
+      bounds.height > 0 &&
+      active.lobby.point(
+        ((event.clientX - bounds.left) * 100) / bounds.width,
+        ((event.clientY - bounds.top) * 100) / bounds.height,
+        activate,
+      )
+    );
+  }
+
+  canvas.addEventListener(
+    'pointermove',
+    (event) => {
+      canvas.style.cursor = point(event, false) ? 'pointer' : '';
+    },
+    { signal },
+  );
+  canvas.addEventListener(
+    'click',
+    (event) => {
+      canvas.focus();
+      point(event, true);
+      canvas.style.cursor = '';
+    },
+    { signal },
+  );
+
   canvas.addEventListener(
     'keydown',
     (event) => {
@@ -276,6 +312,19 @@ export function browserGame(
       if (ctrlKey && code === 'KeyX') {
         event.preventDefault();
         active.stop();
+
+        return;
+      }
+
+      // Walking and attacking use held buttons. Auto-repeat must not move or confirm a
+      // menu selection when a player opens the menu mid-action.
+      if (
+        event.repeat &&
+        !ctrlKey &&
+        !metaKey &&
+        (code === 'Escape' || code === 'Enter' || code === 'Numpad5' || code.startsWith('Arrow'))
+      ) {
+        event.preventDefault();
 
         return;
       }

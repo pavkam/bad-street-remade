@@ -1,7 +1,14 @@
 import type { Game, ScreenLine } from '../game/index.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
-import { validateInteger, validateObject } from '../utils.js';
+import {
+  requiredAt,
+  validateBoolean,
+  validateInteger,
+  validateNumber,
+  validateObject,
+} from '../utils.js';
 import { nowMilliseconds, simulationSteps, STEP_MS } from '../timing.js';
+import { menu, type MenuPage } from './menu.js';
 import type { Lobby } from './index.js';
 
 /** Time from the first visible menu picture to the demo, in milliseconds. */
@@ -12,12 +19,8 @@ const DEMO_EXIT_MS = 5556;
 // The original menu offers the first three streets and remembers progress only below street eight.
 const INITIAL_STREETS = 3;
 const FIRST_UNLISTED_INDEX = 7;
-const STAGE_KEY = '1';
-const PLAYERS_KEY = '2';
-const START_KEY = '3';
-const SCORES_KEY = '4';
 
-const { cyan, text: gold, highlight: white, ink } = SCREEN_COLORS;
+const { cyan, text: gold, highlight: white } = SCREEN_COLORS;
 const CREDITS: readonly ScreenLine[] = [
   { x: 23, top: 64, align: 'centre', text: 'ORIGINAL GAME', color: gold },
   { x: 23, top: 69, align: 'centre', text: '©1987 BEAM SOFTWARE', width: 43, color: white },
@@ -27,39 +30,6 @@ const CREDITS: readonly ScreenLine[] = [
   { x: 23, top: 90.5, align: 'centre', text: 'ART', color: cyan },
   { x: 23, top: 95, align: 'centre', text: 'RUSSEL COMTE', color: white },
 ];
-const MENU_ROWS = [
-  { key: STAGE_KEY, top: 65 },
-  { key: PLAYERS_KEY, top: 74 },
-  { key: START_KEY, top: 83 },
-  { key: SCORES_KEY, top: 92 },
-] as const;
-const KEY_PADDING = 1.5;
-
-/** The title menu, including the choices currently offered to the player. */
-export function menu(choices: { street: number; players: 1 | 2 }): ScreenLine[] {
-  validateObject(choices, 'choices');
-
-  const { street, players } = choices;
-
-  validateInteger(street, 'street', 1);
-  validateInteger(players, 'players', 1, 2);
-
-  const labels = {
-    [STAGE_KEY]: `STAGE ${String(street)}`,
-    [PLAYERS_KEY]: players === 1 ? '1 PLAYER' : '2 PLAYERS',
-    [START_KEY]: 'START',
-    [SCORES_KEY]: 'HIGH SCORES',
-  };
-
-  return MENU_ROWS.flatMap(({ key, top }) => {
-    const text = labels[key];
-
-    return [
-      { x: 6.25, top, text: key, color: ink },
-      { x: 12.5, top, text, color: key === START_KEY ? gold : white },
-    ];
-  });
-}
 
 /** Keep the menu's choices across sessions, including an interruption by the demo. */
 export function lobby(game: Game): Lobby {
@@ -69,7 +39,172 @@ export function lobby(game: Game): Lobby {
   let players: 1 | 2 = 1;
   let furthest = Math.min(INITIAL_STREETS, game.streets.length) - 1;
 
+  let visible: ReturnType<typeof menu> | undefined;
+  let pointer: { row: number; activate: boolean; previous: boolean } | undefined;
+
+  async function navigate(
+    paused: boolean,
+  ): Promise<'start' | 'demo' | 'resume' | 'leave' | 'quit'> {
+    let page: MenuPage = 'main';
+    let selected = 0;
+    let parent = 0;
+    const { audio, keyboard } = game;
+
+    // Holding Attack to leave the demo also starts the highlighted game.
+    const startFromDemo = !paused && game.session.isDemo && game.readFire();
+
+    keyboard.releaseAll();
+    game.pollKey();
+
+    try {
+      while (!game.isStopped()) {
+        const card = menu({
+          street: streetIndex + 1,
+          players,
+          sound: audio.soundEnabled,
+          music: audio.musicEnabled,
+          paused,
+          page,
+          selected,
+        });
+
+        visible = card;
+        card.show(game);
+
+        if (!paused && page === 'main') {
+          game.boundary('menu.ready');
+
+          if (startFromDemo) {
+            return 'start';
+          }
+        }
+
+        let visibleSince: number | undefined;
+
+        while (!game.isStopped()) {
+          if (
+            !paused &&
+            page === 'main' &&
+            visibleSince !== undefined &&
+            nowMilliseconds(game.clock) - visibleSince >= DEMO_IDLE_MS
+          ) {
+            return 'demo';
+          }
+
+          const click = pointer;
+
+          pointer = undefined;
+          const key = click ? undefined : keyboard.nextKey();
+
+          if (!click && key === undefined) {
+            await game.waitFrame();
+            visibleSince ??= nowMilliseconds(game.clock);
+            continue;
+          }
+
+          if (click) {
+            if (!click.activate && selected === click.row) {
+              continue;
+            }
+
+            selected = click.row;
+
+            if (!click.activate) {
+              break;
+            }
+          }
+
+          if (key === 'Escape' || key === '\b' || (page === 'scores' && key === '1')) {
+            if (page !== 'main') {
+              page = 'main';
+              selected = parent;
+              break;
+            }
+
+            if (paused) {
+              return 'resume';
+            }
+
+            continue;
+          }
+
+          if (key === 'ArrowUp' || key === 'ArrowDown') {
+            const count = card.actions.length;
+
+            selected = (selected + (key === 'ArrowUp' ? -1 : 1) + count) % count;
+            break;
+          }
+
+          const action = click ? requiredAt(card.actions, selected) : card.actionFor(key ?? '');
+
+          switch (action) {
+            case undefined:
+              continue;
+            case 'start':
+            case 'resume':
+              return action;
+            case 'stage': {
+              const delta = key === 'ArrowLeft' || click?.previous ? -1 : 1;
+
+              streetIndex = (streetIndex + delta + furthest + 1) % (furthest + 1);
+              break;
+            }
+
+            case 'players':
+              players = players === 1 ? 2 : 1;
+              break;
+            case 'sound':
+              audio.toggleSound();
+              break;
+            case 'music':
+              audio.toggleMusic();
+              break;
+            case 'scores':
+            case 'controls':
+            case 'quit':
+            case 'leave':
+              parent = selected;
+              selected = 0;
+              page = action === 'quit' || action === 'leave' ? 'confirm' : action;
+              break;
+            case 'back':
+              page = 'main';
+              selected = parent;
+              break;
+            case 'confirm':
+              return paused ? 'leave' : 'quit';
+          }
+
+          break;
+        }
+      }
+
+      return 'quit';
+    } finally {
+      visible = undefined;
+      pointer = undefined;
+      keyboard.releaseAll();
+    }
+  }
+
   const screens: Lobby = {
+    point(x, y, activate) {
+      validateNumber(x, 'x');
+      validateNumber(y, 'y');
+      validateBoolean(activate, 'activate');
+
+      const hit = visible?.hit(x, y);
+
+      if (hit === undefined) {
+        return false;
+      }
+
+      if (!pointer?.activate) {
+        pointer = { ...hit, activate };
+      }
+
+      return true;
+    },
     get furthestStreetIndex() {
       return furthest;
     },
@@ -114,60 +249,18 @@ export function lobby(game: Game): Lobby {
         game.hud.showLeader(game.highScores.leader);
       }
 
-      while (!game.isStopped()) {
-        game.showCard(menu({ street: streetIndex + 1, players }), (screen) => {
-          screen.draw(0, 0, game.assets.title, { width: 100, height: 100 });
+      const action = await navigate(false);
 
-          for (const { key, top } of MENU_ROWS) {
-            const color = key === START_KEY ? gold : white;
+      if (action === 'quit') {
+        game.stop();
 
-            screen.fill(color, { left: 5, top: top - KEY_PADDING, width: 5, height: 7 });
-          }
-        });
-
-        while (game.pollKey() !== undefined) {
-          // A key held over from the previous screen cannot select a new option.
-        }
-
-        game.boundary('menu.ready');
-        let visibleSince: number | undefined;
-
-        while (!game.isStopped()) {
-          if (
-            visibleSince !== undefined &&
-            nowMilliseconds(game.clock) - visibleSince >= DEMO_IDLE_MS
-          ) {
-            return game.newDemo();
-          }
-
-          const fire = game.readFire();
-          const key = fire ? undefined : game.pollKey();
-
-          if (fire || key === START_KEY) {
-            return game.newGame(players, streetIndex);
-          }
-
-          if (key === SCORES_KEY) {
-            await game.highScores.browse();
-            break;
-          }
-
-          if (key === STAGE_KEY) {
-            streetIndex = streetIndex === furthest ? 0 : streetIndex + 1;
-            break;
-          }
-
-          if (key === PLAYERS_KEY) {
-            players = players === 1 ? 2 : 1;
-            break;
-          }
-
-          await game.waitFrame();
-          visibleSince ??= nowMilliseconds(game.clock);
-        }
+        return undefined;
       }
 
-      return undefined;
+      return action === 'demo' ? game.newDemo() : game.newGame(players, streetIndex);
+    },
+    async pause() {
+      return (await navigate(true)) === 'resume' ? 'continue' : 'to-menu';
     },
     async checkDemoExit() {
       const { session } = game;

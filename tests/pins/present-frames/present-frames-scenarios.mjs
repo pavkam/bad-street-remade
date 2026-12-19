@@ -145,6 +145,41 @@ export const createScenarios = () => ({
   },
   // Stage and player selections redraw the menu text.
   menu: menuKeys(['1', '2', '2', '1', '1']),
+  // Pause a live fight, use both switches, open help and scores, cancel the exit and resume.
+  pauseMenu: (name, game, context) => {
+    if (name === 'menu.ready') {
+      tap(game, 'Enter');
+    }
+
+    if (name === 'stage.frame.after' && context.frame === 5) {
+      tap(game, 'Escape');
+      context.keys.push(
+        'ArrowDown',
+        'Enter',
+        'ArrowDown',
+        'Enter',
+        'ArrowDown',
+        'Enter',
+        'Escape',
+        'ArrowDown',
+        'Enter',
+        'Escape',
+        'ArrowDown',
+        'Enter',
+        'Escape',
+        'Escape',
+      );
+    }
+
+    if (name === 'frame.after' && context.keys.length > 0) {
+      tap(game, context.keys.shift());
+    }
+
+    if (name === 'stage.frame.after' && context.frame === 10) {
+      assert.equal(context.keys.length, 0);
+      context.stop();
+    }
+  },
   // The stage card, 40-column prefill, entry scroll and fighting the opening street.
   streetOne: (name, game, context) => {
     startStage(name, game);

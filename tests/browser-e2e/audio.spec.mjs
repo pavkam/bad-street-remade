@@ -196,3 +196,46 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
   ).toEqual(['closed', 'running']);
   expect(await page.pageErrors()).toEqual([]);
 });
+
+test('the sound and music rows control live Web Audio before and during play', async ({ page }) => {
+  await page.addInitScript(observeWebAudio);
+  await openGame(page);
+  await page.clock.runFor(6800);
+
+  async function press(...codes) {
+    for (const code of codes) {
+      await page.keyboard.press(code);
+      await page.clock.runFor(150);
+    }
+  }
+
+  async function audible() {
+    const start = await page.evaluate(() => globalThis.playbackSessions[0].gains.length);
+
+    await page.clock.runFor(800);
+
+    return page.evaluate((from) => {
+      const { gains } = globalThis.playbackSessions[0];
+
+      return gains.slice(from - 1).some((gain) => gain > 0);
+    }, start);
+  }
+
+  expect(await audible()).toBe(true);
+  await press('ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter');
+  expect(await audible()).toBe(false);
+  await press('Enter');
+  expect(await audible()).toBe(true);
+  await press('ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter');
+  await page.clock.runFor(4500);
+
+  await press('Escape', 'ArrowDown', 'ArrowDown', 'Enter');
+  expect(await audible()).toBe(false);
+  await press('Enter');
+  expect(await audible()).toBe(true);
+  await press('ArrowUp', 'Enter');
+  expect(await audible()).toBe(false);
+  await press('Escape');
+  expect(await audible()).toBe(false);
+  expect(await page.pageErrors()).toEqual([]);
+});

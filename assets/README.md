@@ -12,14 +12,15 @@ Every picture of the game lives here; its sounds are modules in [`src/sounds/`](
 | HUD teeth and gums              | `graphics/hud/stamina-*.png`                                                | 8 × 8 per tooth or gap. The 4 × 8 mouth corner is mirrored at the left.                               |
 | HUD props                       | `graphics/hud/life.png`, `graphics/hud/pow.png`, `graphics/hud/sausage.png` | Spare shorts and impact stars are 8 × 8. The sausage is 28 × 8.                                       |
 | The screen font                 | [`fonts/press-start-2p-latin.woff2`](fonts/press-start-2p-latin.woff2)      | Press Start 2P at 8 px, with a one-pixel italic slant                                                 |
-| Opening and lobby illustrations | `graphics/title.png`, `graphics/splash.png`, `graphics/scores.png`          | Opaque 8:5 images, currently 320 × 200 each                                                           |
+| Opening and score illustrations | `graphics/title.png`, `graphics/splash.png`, `graphics/scores.png`          | Opaque 8:5 images, currently 320 × 200 each                                                           |
+| Title and pause menus           | `graphics/menu.png`, `graphics/pause.png`                                   | Opaque 640 × 400 pictures with room for a column of choices on the left                               |
 | A street's scenery              | `graphics/panoramas/<name>.png` (+ `<name>-<entry>.png`)                    | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)               |
 
 Every picture is an 8-bit indexed PNG with its own palette of up to 256 colors: a pixel is the color its file gives its number, and the file's transparent number (in a sprite) draws nothing. A pixel whose number the palette does not have stops the build with the file. A `.bmp` is refused. Panoramas are opaque.
 
 ## Remade artwork
 
-The new illustrations were generated for this edition and scaled to the original 320 × 200 canvas with an indexed palette per picture. The launch page and lobby share the title illustration. Keep the lower left clear for Play, credits and menu choices. The splash and stage cards show the brawler crashing through the brick wall. The left side of the picture of Granny and her trophy holds the live standings and initials. The game places controls and text in screen percentages so they scale with the picture.
+The launch page and the opening credits share the title illustration. Keep the lower left clear for Play and credits. The [menu](../src/lobby/menu.ts) draws the choices and highlights beside the brawler. The boombox belongs on the main menu and the crushed trash can on the pause screen. Leave the left 44% of both pictures black. The splash and stage cards show the brawler crashing through the brick wall. The left side of the picture of Granny and her trophy holds the live standings and initials. The game places controls and text in screen percentages so they scale with the picture.
 
 The [HUD](../src/hud/hud.ts) imports each piece directly. Keep the brick wall opaque and the moving parts on transparent backgrounds. Use the same anchor for all poses of a face. Check the [art direction](../docs/art-direction.md) before adding anything. Everything has to be ridiculous.
 

@@ -2,9 +2,13 @@
 
 [Gameplay](index.md)
 
-Click **Play** to open the game. After the splash and title, the menu offers a starting street and a player count. Press **1** to cycle through available streets, **2** to switch modes and **3** or [Attack](units/player.md) to start. At first only the opening streets are available. Following the [street route](streets/index.md) expands the choice through Street Seven. Returning to the menu keeps your selection and the streets you've unlocked.
+Click **Play**. After the opening, click or tap an item, or use **Up** and **Down** to move the yellow bar. **Enter** selects the highlighted item. **Left** and **Right** change the stage, player count or audio setting. Choose **Start Game** when you're ready.
 
-Press **4** to browse the [high scores](scoring.md). The demo waits while you read. Press **1** to return to the same choices.
+The first three streets are available at the start. Following the [street route](streets/index.md) expands the choice through Street Seven. Returning to the menu keeps your selection and the streets you've unlocked.
+
+## Pausing
+
+Press **Esc** during a stage to pause, including while the street scrolls in. The clock stops and both fighters hold their positions. The [sound switches](music/index.md#sound-switches), [controls](units/player.md) and [high scores](scoring.md) work here and on the main menu. You can take as long as you like on these pages. Press **Esc** to go back. Choose **Resume** or press **Esc** on the pause menu to pick up where you left off.
 
 ## Reading the panel
 
@@ -35,8 +39,8 @@ In this example the first player returns with fresh stamina and a [shorter clock
 
 ## Demo
 
-Leave the menu idle and a demonstration starts on the opening street. The game chooses gestures at random, favoring some moves and holding some longer than others. An unfinished gesture can carry into the next demonstration. The demo skips the stage card and the normal player countdown. A key press or Attack can return you to the menu. If the demo runs its course or the fighter dies, it shows the [score table](scoring.md#high-scores) without entering a score.
+Leave the main menu idle for nine seconds and a demonstration starts on the opening street. The game chooses gestures at random, favoring some moves and holding some longer than others. An unfinished gesture can carry into the next demonstration. The demo skips the stage card and the normal player countdown. A key press or Attack can return you to the menu. If the demo runs its course or the fighter dies, it shows the [score table](scoring.md#high-scores) without entering a score.
 
 ## Leaving and restarting
 
-During play, **1** leaves for the menu. **Ctrl-X** stops the game. Clicking **Restart** after that resets the menu choices, unlocked streets and high scores. Losing keyboard focus releases the held controls. The [sound switches](music/index.md#sound-switches) work during play and on the menu.
+To leave a fight, press **Esc**, choose **Main Menu**, then confirm **End Game**. This gives up your current run. **Cancel** takes you back to the pause menu. **Quit** on the main menu returns to the launch screen. Clicking **Restart** there resets the menu choices, unlocked streets and high scores. Losing keyboard focus releases the held controls.

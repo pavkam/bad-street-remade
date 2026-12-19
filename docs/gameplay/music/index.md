@@ -47,4 +47,4 @@ If the jump has already finished when you land, the landing can sound. A [shake]
 
 ## Sound switches
 
-**F1** toggles all sound. **F2** toggles the theme and leaves effects available. Muting pauses the affected playback. Returning to the [menu](../modes.md) selects music again. Entering play stops a lingering death sound if it's still selected.
+Open the main menu or press **Esc** during play. **All Sound** controls every sound. Switch **Music** off to keep effects and silence the theme. If **Music** reads **Muted**, turning **All Sound** back on will bring the theme back. The original **F1** and **F2** shortcuts still operate these switches. Muting pauses the affected playback. Returning to the [menu](../modes.md) selects music again. Entering play stops a lingering death sound if it's still selected.

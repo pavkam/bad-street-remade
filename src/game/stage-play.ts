@@ -190,6 +190,12 @@ export class StagePlay {
     lobby.offerStreet(next);
   }
 
+  private async leaveRequested(): Promise<boolean> {
+    const key = this.game.pollKey();
+
+    return key === LEAVE_KEY || (key === 'Escape' && (await this.game.pause()) === 'to-menu');
+  }
+
   /** Let the playfield bring the checkpoint into view while the game handles input and exits. */
   private async setUpStageScene(): Promise<FlowStep> {
     this.game.beginScreen();
@@ -200,7 +206,7 @@ export class StagePlay {
     const outgoing = image({ width, height, pixels: pixels.slice() });
 
     do {
-      if (this.game.pollKey() === LEAVE_KEY) {
+      if (await this.leaveRequested()) {
         return 'to-menu';
       }
 
@@ -252,7 +258,7 @@ export class StagePlay {
   async outcomeAfterCheck(): Promise<LifecycleOutcome> {
     const { session } = this.game;
 
-    if (this.game.pollKey() === LEAVE_KEY) {
+    if (await this.leaveRequested()) {
       return 'to-menu';
     }
 

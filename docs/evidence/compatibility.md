@@ -32,6 +32,13 @@ Where the game shows or scores something other than the original on purpose, it 
 date of the approval; every other difference is a bug. A departure has its own test table, and the rest
 of what it touches stays pinned.
 
+- **Title and pause menus** (requested 2026-12-19). Arrows, Enter and pointer input operate
+  the [menus](../gameplay/modes.md). Escape suspends play until the player resumes or leaves.
+  [Pause tests](../../tests/pause-menu.test.mjs) compare every frame with uninterrupted
+  play through a stage card, opening scroll and fight. The existing display recordings changed
+  on the title menu and where it slides away during demo entry. The new pause recording
+  covers settings, help, the standings, cancelling an exit and resuming.
+
 - **Animated street sprites** (requested 2026-12-19). The [cast and projectiles](../art-direction.md#the-street-cast)
   have 232 drawings for the original 116 pictures. A pose can change drawings between turns.
   The HUD covers the crown of the jumping gorilla on street 8, where the crown previously

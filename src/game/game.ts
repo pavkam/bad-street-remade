@@ -84,6 +84,7 @@ export function game(options: GameOptions = {}): Game {
   let soundTick: number | undefined;
   let nextTurn = 1;
   let stopRequested = false;
+  let paused = false;
   let pendingCard: (() => Surface) | undefined;
 
   function onExtraLife(): void {
@@ -186,7 +187,10 @@ export function game(options: GameOptions = {}): Game {
       return;
     }
 
-    instance.session.advanceClock(STEP_MS);
+    if (!paused) {
+      instance.session.advanceClock(STEP_MS);
+    }
+
     instance.serviceSoundTimer();
 
     if (picture) {
@@ -416,6 +420,36 @@ export function game(options: GameOptions = {}): Game {
       return instance.keyboard.heldButtons().has('attack');
     },
 
+    async pause(): Promise<FlowStep> {
+      if (stopRequested || instance.session.isDemo) {
+        return 'to-menu';
+      }
+
+      ok(!paused, 'A paused game cannot be paused again');
+
+      // Keep the exact picture and any pending stage card. The menu draws on its own surface.
+      const held = screen;
+      const card = pendingCard;
+
+      screen = surface(held);
+      pendingCard = undefined;
+      paused = true;
+
+      try {
+        const outcome = await titles.pause();
+
+        if (!instance.isStopped() && !card && outcome === 'continue') {
+          render(held);
+        }
+
+        return outcome;
+      } finally {
+        paused = false;
+        screen = held;
+        pendingCard = card;
+      }
+    },
+
     isStopped(): boolean {
       return stopRequested;
     },
@@ -506,7 +540,13 @@ export function game(options: GameOptions = {}): Game {
       const steps = milliseconds === undefined ? 1 : simulationSteps(milliseconds);
 
       for (let left = steps; left > 0; left--) {
-        if (instance.pollKey() === LEAVE_KEY) {
+        const key = instance.pollKey();
+
+        if (
+          key === LEAVE_KEY ||
+          (key === 'Escape' &&
+            (milliseconds === undefined || (await instance.pause()) === 'to-menu'))
+        ) {
           return 'to-menu';
         }
 
@@ -525,7 +565,7 @@ export function game(options: GameOptions = {}): Game {
         return;
       }
 
-      const { splash, title, scores } = instance.assets;
+      const { splash, title, menu, pause, scores } = instance.assets;
 
       ok(clock, 'Running a game requires a clock');
       ok(renderer, 'Running a game requires a renderer');
@@ -533,6 +573,8 @@ export function game(options: GameOptions = {}): Game {
       ok(splash, 'The opening needs a splash picture');
       ok(title, 'The opening needs a title picture');
       ok(scores, 'The high scores need a backdrop');
+      ok(menu, 'The title menu needs a backdrop');
+      ok(pause, 'The pause menu needs a backdrop');
       await instance.lobby.open();
 
       while (!instance.isStopped()) {

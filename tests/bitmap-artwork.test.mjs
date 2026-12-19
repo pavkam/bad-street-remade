@@ -72,7 +72,11 @@ test('the page and Node get the pictures the authored files hold, decoded when t
   assert.equal(existsSync('assets/graphics/city'), false);
   assert.equal(existsSync('assets/graphics/glyphs'), false);
   assert.equal(existsSync('assets/graphics/interface'), false);
-  assert.ok(['scores.png', 'splash.png', 'title.png'].every((file) => files.includes(file)));
+  assert.ok(
+    ['menu.png', 'pause.png', 'scores.png', 'splash.png', 'title.png'].every((file) =>
+      files.includes(file),
+    ),
+  );
 
   for (const name of artwork.sprites.keys()) {
     const path = `assets/graphics/sprites/${name}.png`;
@@ -82,6 +86,8 @@ test('the page and Node get the pictures the authored files hold, decoded when t
   }
 
   assert.equal(files.filter((file) => file.startsWith('sprites')).length, artwork.sprites.size);
+  assert.deepEqual(artwork.menu, fileBitmap('assets/graphics/menu.png'));
+  assert.deepEqual(artwork.pause, fileBitmap('assets/graphics/pause.png'));
   assert.deepEqual(artwork.scores, fileBitmap('assets/graphics/scores.png'));
   assert.deepEqual(artwork.splash, fileBitmap('assets/graphics/splash.png'));
 

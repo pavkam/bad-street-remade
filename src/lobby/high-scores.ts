@@ -2,7 +2,7 @@ import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from '../game/in
 import { SCREEN_COLORS } from '../rendering/color.js';
 import { nowMilliseconds, simulationSteps } from '../timing.js';
 import { ok, requiredAt, validateInteger, validateObject } from '../utils.js';
-import type { HighScores } from './index.js';
+import { type HighScores, SCORE_BACK } from './index.js';
 
 // Accept the current initials after 30 seconds without a key, even if a frame runs late.
 const NAME_ENTRY_TIMEOUT_MS = 30_000;
@@ -72,14 +72,18 @@ export function highScores(game: Game): HighScores {
         x: 23.75,
         top: 92,
         align: 'centre',
-        color: gold,
-        text: browsing ? '1  BACK' : entry ? 'ENTER TO SAVE' : 'NEW HIGH SCORE',
+        color: browsing ? ink : gold,
+        text: browsing ? 'ESC  BACK' : entry ? 'ENTER TO SAVE' : 'NEW HIGH SCORE',
       });
     }
 
     game.showCard(lines, (screen) => {
       screen.draw(0, 0, game.assets.scores, { width: 100, height: 100 });
       screen.fill(cyan, { left: 3.75, top: 21, width: 40, height: 0.5 });
+
+      if (browsing) {
+        screen.fill(gold, SCORE_BACK);
+      }
 
       if (newRank >= 0) {
         screen.fill(cyan, {
@@ -162,7 +166,7 @@ export function highScores(game: Game): HighScores {
         lastInput = nowMilliseconds(game.clock);
         idleMilliseconds = 0;
 
-        if (key === '\r' || key === LEAVE_KEY) {
+        if (key === '\r' || key === LEAVE_KEY || key === 'Escape') {
           break;
         }
 
@@ -207,13 +211,8 @@ export function highScores(game: Game): HighScores {
     get entry() {
       return entry;
     },
-    async browse() {
-      game.beginScreen();
+    showTable() {
       drawTable(-1, undefined, true);
-
-      while (!game.isStopped() && game.pollKey() !== LEAVE_KEY) {
-        await game.waitFrame();
-      }
     },
     async show(score): Promise<FlowStep> {
       if (score !== undefined) {

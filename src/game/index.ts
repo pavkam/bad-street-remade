@@ -53,8 +53,12 @@ export interface Keyboard {
 export interface GameArtwork {
   /** Brick wall illustration for the opening and stage changes. */
   splash: Image;
-  /** Launch art shared by the credits and the menu. */
+  /** Launch art behind the opening credits. */
   title: Image;
+  /** The brawler and his boombox beside the title menu. */
+  menu: Image;
+  /** A soda break beside the pause menu. */
+  pause: Image;
   /** Backdrop for the standings and initials entry. */
   scores: Image;
   /** Every pose's picture, by the pose's image name (`player/walk-long-stride`). */
@@ -221,7 +225,10 @@ export interface Game {
   readonly streets: readonly Street[];
   readonly randomInteger: RandomInteger;
   readonly keyboard: Keyboard;
-  readonly audio: Pick<ReturnType<typeof synthesizer>, 'playMusic' | 'play' | 'stop'>;
+  readonly audio: Pick<
+    ReturnType<typeof synthesizer>,
+    'playMusic' | 'play' | 'stop' | 'toggleMusic' | 'toggleSound' | 'musicEnabled' | 'soundEnabled'
+  >;
   /** Only the playfield advances the script, places units and resolves combat. */
   readonly playfield: Pick<
     Playfield,
@@ -265,6 +272,8 @@ export interface Game {
   pollKey(): string | undefined;
   /** Whether the attack button is held. */
   readFire(): boolean;
+  /** Hold the running scene and its clock until the player resumes or leaves. */
+  pause(): Promise<FlowStep>;
   /** Whether this game has been permanently stopped. */
   isStopped(): boolean;
   /** Silence audio and leave the loop when the current wait ends. */
