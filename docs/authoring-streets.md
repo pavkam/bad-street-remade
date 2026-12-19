@@ -70,13 +70,13 @@ Each checkpoint runs a generator. Use `yield*` to run a sequence, `yield` to wai
 | `yield* spawn(unit, label, { from?, behavior? })`                | Requests one arrival and returns a handle for `defeated`. The playfield decides whether the arrival fits.                           |
 | `yield waitPast(mark)`                                           | Waits until the camera has passed the mark.                                                                                         |
 | `do { ... } while (yield repeatThrough(mark))`                   | A wave that repeats until the camera passes the mark.                                                                               |
-| `do { ... } while (yield repeatWhileEnemiesRemain(unit, label))` | A wave that repeats while a unit of that cast is alive.                                                                             |
-| `yield waitForEnemies(unit, label)`                              | Waits until none of that cast is alive.                                                                                             |
+| `do { ... } while (yield repeatWhileEnemiesRemain(unit, label))` | Repeats a wave while a unit from that entrance remains.                                                                             |
+| `yield waitForEnemies(unit, label)`                              | Waits for the last unit from that entrance to leave.                                                                                |
 | `yield* focus(label, function* (focus) { ... })`                 | A fight that holds the camera: scrolling stops, the block plays on `focus` (the same calls), and scrolling resumes when it returns. |
 | `yield defeated(spawned)`                                        | Waits until the last enemy using that entrance has left.                                                                            |
 | `triggerEnemyTimeouts(unit?)`                                    | Makes lingering enemies (all, or one cast) leave; the player and props are exempt.                                                  |
 
-The beats of the scene: `scene.arriveAt(mark, leaving?)` waits for a mark and lets what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling` (from [`src/streets/engine/index.ts`](../src/streets/engine/index.ts)). The player enters before the first stretch; the engine does it.
+Use `yield* scene.arriveAt(mark, leaving?)` to wait for a mark and let what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling` (from [`src/streets/engine/index.ts`](../src/streets/engine/index.ts)). The player enters before the first stretch; the engine does it.
 
 A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five units (the player among them) and the street has room for two enemies at once (a motorcyclist takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/gates/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped. Given the game's spawns it also refuses a spawn, wait or repeat that names a cast the game does not have (by street and label, as play would), and a stretch that makes no end in 10,000 calls (a loop that waits for a yes the check never gives). Run it on every new street:
 
@@ -128,6 +128,8 @@ instance.startSession(instance.newGame(1, extra));
 The [title menu](../src/lobby/lobby.ts) shows index plus one. It initially offers up to three streets and remembers progress through street seven. The displayed stage number advances after each clear, independently of the route. Recordings use one-based street numbers.
 
 ## Testing it
+
+The [Lurker street test](../tests/lurker-enemy.test.mjs) supplies only the player as a shared unit. The street brings the Lurker and its escort. The Lurker brings its pebble. The test checks that the projectile appears during play and that another game never receives those custom units or their pictures.
 
 1. **Component level.** [`startStreet({ streets, streetIndex, checkpoint })`](../tests/adapters/play-stage.mjs) enters a street without the menu; [tests/authoring-trial.test.mjs](../tests/authoring-trial.test.mjs) is a worked example.
 2. **Through the controller.** [tests/synthetic-street.test.mjs](../tests/synthetic-street.test.mjs) enters the street at each checkpoint, lets frames run and asserts the cast spawned, then clears the street or kills the player.
