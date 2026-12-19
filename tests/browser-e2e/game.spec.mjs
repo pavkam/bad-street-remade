@@ -1,6 +1,6 @@
 import { expect, test } from 'playwright/test';
 import { PlayedPage, shownFrames } from './page.mjs';
-import { frameOf, playInNode } from './node-game.mjs';
+import { playInNode } from './node-game.mjs';
 
 const SECOND = 1000;
 
@@ -86,11 +86,11 @@ test('the first street: menu, walk, attack, score, quit and restart', async ({ p
   const without = async (code) => {
     const keys = played.keys.filter((key) => key.code !== code);
 
-    return (await playInNode(keys, count)).pictures;
+    return (await playInNode(keys, count, attack)).pictures;
   };
 
-  expect(frameOf((await without('ArrowRight'))[walkingCount - 1])).not.toEqual(walking);
-  expect(frameOf((await without('Enter'))[count - 1])).not.toEqual(attack);
+  expect((await without('ArrowRight'))[walkingCount - 1]).not.toEqual(walking);
+  expect((await without('Enter'))[count - 1]).not.toEqual(attack);
 
   await page.keyboard.press('Control+x');
   await page.clock.runFor(500);

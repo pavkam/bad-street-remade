@@ -10,14 +10,13 @@ import {
   type ScreenLine,
   type Session,
   SOUND_KEY,
-  TEXT_HEIGHT,
   type TimingProvider,
 } from './index.js';
 import { checkedRandom, validateGame, validateSession } from './validation.js';
 import { keyboard } from './keyboard.js';
 import { ok, randomInteger, requiredAt, validateArray, validateInteger } from '../utils.js';
 import { surface } from '../rendering/surface.js';
-import { GameResolution } from '../geometry.js';
+import { DefaultResolution, TextCell } from '../geometry.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateImage } from '../rendering/validation.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
@@ -79,7 +78,18 @@ export function game(options: GameOptions = {}): Game {
 
   audio.enqueue(streetTheme);
 
-  const screen = surface(GameResolution);
+  let screen = surface(renderer?.resolution ?? DefaultResolution);
+
+  // Keep the last composed image intact until the next draw. An opening scroll may still need it.
+  function drawingSurface(): Surface {
+    const size = renderer?.resolution ?? DefaultResolution;
+
+    if (screen.width !== size.width || screen.height !== size.height) {
+      screen = surface(size);
+    }
+
+    return screen;
+  }
 
   let lastTick = 0;
   let soundTick: number | undefined;
@@ -165,18 +175,21 @@ export function game(options: GameOptions = {}): Game {
   }
 
   function drawCard(lines: readonly ScreenLine[]): Surface {
-    screen.fill(SCREEN_COLORS.ground);
-    panel.draw(screen);
+    const target = drawingSurface();
+
+    target.fill(SCREEN_COLORS.ground);
+    panel.draw(target);
 
     for (const { x, top, text, ...style } of lines) {
-      screen.draw(x, top, font, text, {
+      target.draw(x, top, font, text, {
         ...style,
-        height: TEXT_HEIGHT,
+        width: text.length * TextCell.width,
+        height: TextCell.height,
         background: SCREEN_COLORS.ground,
       });
     }
 
-    return screen;
+    return target;
   }
 
   function beginFrame(): boolean {
@@ -210,7 +223,7 @@ export function game(options: GameOptions = {}): Game {
 
   /** Show the displaced street for the impact burst, or one tick with sound disabled. */
   async function showImpact(outgoing?: Image): Promise<void> {
-    render(instance.drawFrame(screen, outgoing));
+    render(instance.drawFrame(drawingSurface(), outgoing));
 
     if (audio.soundEnabled) {
       audio.playNoise(impact);
@@ -226,7 +239,7 @@ export function game(options: GameOptions = {}): Game {
     }
 
     // Composition records pose and facing even when the display skips this tick.
-    const picture = instance.drawFrame(screen, outgoing);
+    const picture = instance.drawFrame(drawingSurface(), outgoing);
 
     await finishFrame(streetPictureDue() ? picture : undefined);
 
@@ -300,7 +313,9 @@ export function game(options: GameOptions = {}): Game {
 
       return field;
     },
-    screen,
+    get screen() {
+      return screen;
+    },
     hud: panel,
     purse,
     session: newDemo(),
@@ -445,7 +460,7 @@ export function game(options: GameOptions = {}): Game {
       audio.silence();
     },
 
-    drawFrame(target: Surface = screen, outgoing?: Image): Surface {
+    drawFrame(target: Surface = drawingSurface(), outgoing?: Image): Surface {
       panel.draw(target);
       instance.playfield.draw(target, outgoing);
 

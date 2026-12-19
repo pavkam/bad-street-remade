@@ -57,10 +57,10 @@ const refuses = (file, damage, reason) =>
 
 /** The same picture with another width, or another first pixel, as a PNG again. */
 const redrawn =
-  (file, { width, pixel }) =>
+  (file, { width, height, pixel }) =>
   (bytes) => {
     const picture = decodeIndexedPng(bytes, file);
-    const size = { width: width ?? picture.width, height: picture.height };
+    const size = { width: width ?? picture.width, height: height ?? picture.height };
     const pixels = new Uint8Array(size.width * size.height);
 
     pixels.set(picture.pixels.subarray(0, Math.min(pixels.length, picture.pixels.length)));
@@ -184,10 +184,23 @@ test('a picture a pose names but the folder lacks is refused with its name', asy
   }
 });
 
-test('a title picture of the wrong size is refused with its name', () =>
+test('the opening pictures can be authored at a different resolution', async () => {
+  for (const [name, width] of [
+    ['title', 640],
+    ['splash', 1280],
+  ]) {
+    const file = `${name}.png`;
+    const built = await builtWith(file, redrawn(file, { width, height: 400 }));
+
+    assert.equal(built[name].height, 400);
+    assert.equal(built[name].width, width);
+  }
+});
+
+test('a title picture of the wrong shape is refused with its name', () =>
   refuses('title.png', redrawn('title.png', { width: 312 }), /title picture must be/));
 
-test('a splash of the wrong size is refused with its name', () =>
+test('a splash of the wrong shape is refused with its name', () =>
   refuses('splash.png', redrawn('splash.png', { width: 632 }), /splash must be/));
 
 test('a splash that is not monochrome is refused with its name', () =>

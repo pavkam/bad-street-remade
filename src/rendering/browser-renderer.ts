@@ -27,11 +27,19 @@ export function browserRenderer(
     throw new TypeError('Canvas context must implement putImageData');
   }
 
-  watchViewport(canvas, aspect, signal);
+  let resolution: Size | undefined;
+
+  watchViewport(canvas, aspect, signal, (size) => {
+    resolution = size;
+  });
+
   let source: Image['pixels'] | undefined;
   let frame: ImageData | undefined;
 
   return {
+    get resolution() {
+      return resolution;
+    },
     render(image: Image): void {
       const { width, height, pixels } = image;
 
@@ -56,7 +64,12 @@ export function browserRenderer(
 }
 
 /** Follow the available room and display density until the page releases the canvas. */
-function watchViewport(canvas: HTMLCanvasElement, aspect: Size, signal: AbortSignal): void {
+function watchViewport(
+  canvas: HTMLCanvasElement,
+  aspect: Size,
+  signal: AbortSignal,
+  resize: (size: Size) => void,
+): void {
   const stage = canvas.parentElement;
 
   if (!stage || signal.aborted) {
@@ -79,6 +92,11 @@ function watchViewport(canvas: HTMLCanvasElement, aspect: Size, signal: AbortSig
 
     canvas.style.width = `${String(size.width)}px`;
     canvas.style.height = `${String(size.height)}px`;
+
+    if (size.width > 0 && size.height > 0) {
+      resize({ width: Math.round(size.width * ratio), height: Math.round(size.height * ratio) });
+    }
+
     density?.removeEventListener('change', fitCanvas);
     density =
       typeof matchMedia === 'function'

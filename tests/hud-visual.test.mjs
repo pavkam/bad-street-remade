@@ -4,7 +4,7 @@ import test from 'node:test';
 import { hud } from '../dist/hud/hud.js';
 import { colorOf, SCREEN_COLORS } from '../dist/rendering/color.js';
 import { surface } from '../dist/rendering/surface.js';
-import { GameResolution } from '../dist/geometry.js';
+import { DefaultResolution } from '../dist/geometry.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
 const { font, artwork } = STAND_IN_DISPLAY;
@@ -13,7 +13,7 @@ const ground = colorOf(SCREEN_COLORS.ground);
 // Keep drawing into the same picture so an uncleared label or bar survives into the next assertion.
 function display() {
   const panel = hud({ font, pictures: artwork.hud });
-  const screen = surface(GameResolution);
+  const screen = surface(DefaultResolution);
 
   panel.reset();
 
@@ -47,7 +47,7 @@ test('the clock flashes every three play frames and stays still between updates'
   const dark = lit.slice();
 
   for (let y = 0; y < 8; y++) {
-    const start = y * GameResolution.width + 152;
+    const start = y * DefaultResolution.width + 152;
 
     dark.fill(ground, start, start + 24);
   }

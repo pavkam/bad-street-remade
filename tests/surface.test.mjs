@@ -227,6 +227,38 @@ test('the game is the same picture at twice the pixels: nothing that is drawn kn
   });
 });
 
+test('a viewport change reprojects the same world into a new buffer without moving the camera', () => {
+  const renderer = { resolution: { width: 320, height: 200 }, render() {} };
+  const game = createGame({ ...STAND_IN_DISPLAY, renderer });
+  const { camera } = game.playfield;
+
+  showPanorama(game, SHIPPED_PICTURES.get('street-1'));
+  camera.worldColumn = 52;
+  const before = game.drawFrame();
+  const original = before.pixels.slice();
+
+  renderer.resolution = { width: 640, height: 600 };
+  assert.equal(game.screen, before);
+  const after = game.drawFrame();
+
+  assert.equal(after, game.screen);
+  assert.equal(camera.worldColumn, 52);
+  assert.equal(after.width, 640);
+  assert.equal(after.height, 600);
+  assert.deepEqual(before.pixels, original);
+  assert.deepEqual(
+    original.map(
+      (_, at) =>
+        after.pixels[Math.floor(at / before.width) * 3 * after.width + (at % before.width) * 2],
+    ),
+    original,
+  );
+  assert.equal(game.drawFrame(), after);
+  renderer.resolution = { width: -1, height: 1 };
+  assert.throws(() => game.drawFrame(), RangeError);
+  assert.equal(game.screen, after);
+});
+
 test('views can move between draws without reallocating the screen', () => {
   const screen = surface({ width: 4, height: 1 });
   const pixels = screen.pixels;

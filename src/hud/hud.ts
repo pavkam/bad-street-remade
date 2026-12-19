@@ -8,7 +8,7 @@ import staminaEnd from '../../assets/graphics/hud/stamina-end.png';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateFont } from '../rendering/validation.js';
-import { HUD_HEIGHT } from '../geometry.js';
+import { HUD_HEIGHT, TextCell } from '../geometry.js';
 import { CLOCK_DIGITS, type Hud, type Side, STAGE_DIGITS } from './index.js';
 import { formatCounter, ok, validateBoolean, validateInteger, validateObject } from '../utils.js';
 
@@ -186,7 +186,7 @@ export function hud(look: {
     // Three rows and a spacer. Widths are percentages of the screen, one character per segment.
     const rows = 4;
     const height = HUD_HEIGHT / rows;
-    const column = 2.5;
+    const column = TextCell.width;
     const playerWidth = 27.5;
     const headerInset = 7.5;
     const labelEnd = 45;
