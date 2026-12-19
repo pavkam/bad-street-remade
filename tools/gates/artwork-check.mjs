@@ -3,7 +3,6 @@ import { findStanding } from '../../dist/playfield/placement.js';
 import { castEntry } from '../../dist/units/entry.js';
 import { PLACES } from '../../dist/geometry.js';
 import { GameParameters } from '../../dist/parameters.js';
-import { UnitKind } from '../../dist/units/kinds.js';
 import { StreetSignal } from '../../dist/streets/engine/index.js';
 
 /**
@@ -26,9 +25,10 @@ const MOST_OTHERS = GameParameters.street.mostOthers;
 
 /** The name of an entity kind in messages: the kind's own name. */
 function kindName(kind) {
-  const found = Object.entries(UnitKind).find(([, value]) => value === kind);
-
-  return found ? found[0] : `kind ${kind}`;
+  return kind
+    .split('-')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
 }
 
 /** Records a street's calls: spawns grouped into waves, and where each wave ends. */

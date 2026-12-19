@@ -7,7 +7,7 @@ import { SpawnBehavior } from '../dist/units/action.js';
 import { UNPLAYED_KNOCKDOWN } from './adapters/shipped-hits.mjs';
 import { game as createGame } from '../dist/game/game.js';
 import { character } from '../dist/units/character.js';
-import { UnitKind } from '../dist/units/kinds.js';
+import { UnitKind } from './adapters/recorded/kinds.mjs';
 import { Facing } from '../dist/units/facing.js';
 import { bringIn, emptyStreet, firstOf } from './adapters/street-units.mjs';
 

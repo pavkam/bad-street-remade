@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { UnitKind } from '../dist/units/kinds.js';
+import { UnitKind } from './adapters/recorded/kinds.mjs';
 import { unitPoses } from '../dist/units/families.js';
 import test from 'node:test';
 import { Impact } from '../dist/units/impact.js';

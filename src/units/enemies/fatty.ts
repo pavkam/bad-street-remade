@@ -1,4 +1,3 @@
-import { UnitKind } from '../kinds.js';
 import { Interruption } from '../state.js';
 import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { UnitSignal } from '../signal.js';
@@ -14,7 +13,7 @@ const BUMPS = 3;
 
 /** Walk in from the right, charge, bump with the belly and back away. */
 export const fatty = enemy({
-  name: UnitKind.Fatty,
+  name: 'fatty',
   attributes: { health: 5, tooHeavyToLift: true },
   enters: { right: {} },
   poses: {

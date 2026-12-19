@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { UnitKind } from '../dist/units/kinds.js';
+import { UnitKind } from './adapters/recorded/kinds.mjs';
 import { UnitSignal } from '../dist/units/signal.js';
 import { GameParameters } from '../dist/parameters.js';
 import { bringIn, standIn, statesOf } from './adapters/street-units.mjs';

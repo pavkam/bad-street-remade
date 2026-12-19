@@ -1,6 +1,5 @@
 import { simulationSteps } from '../../timing.js';
 import { basketball } from '../projectiles/basketball.js';
-import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
 import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
@@ -20,7 +19,7 @@ const THROW_MS = 389;
 
 /** The basket baller comes in from the right edge, dribbling. */
 export const basketBaller = enemy({
-  name: UnitKind.BasketBaller,
+  name: 'basket-baller',
   // A linked strike does not hold him.
   attributes: { size: UnitSize.Tall, health: 6, unanswered: [Impact.Linked] },
   poses: {
@@ -112,7 +111,7 @@ export const basketBaller = enemy({
 
         launchBall(): boolean {
           return actor.launch({
-            kind: UnitKind.Basketball,
+            kind: basketball.name,
             behavior: SpawnBehavior.Default,
             xOffset: 48,
             yOffset: 41,

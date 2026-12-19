@@ -4,7 +4,6 @@ import type { UnitSpawn } from '../units/entry.js';
 import type { Street } from '../streets/engine/index.js';
 import type { Encounter } from './encounter.js';
 import type { UnitPlay, UnitServices } from '../units/index.js';
-import type { UnitKind } from '../units/kinds.js';
 import type { UnitState } from '../units/state.js';
 import type { Unit } from '../units/unit.js';
 
@@ -127,7 +126,7 @@ export interface StreetUnits {
   /** Create the unit of the state's registered kind. */
   admit(state: UnitState): Unit;
   /** Check the limit on units besides the single player. */
-  hasPlaceFor(role: UnitKind): boolean;
+  hasPlaceFor(role: string): boolean;
   /** Whether there is room to begin a held attack. */
   canUseWeapon(): boolean;
   /** Count active units sharing the two places, including those above the floor. */

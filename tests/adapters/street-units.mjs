@@ -3,7 +3,7 @@ import { streetScenery } from '../../dist/playfield/drawing.js';
 // (`game.playfield.units`: `player`, `present()`, `inPlay()`, `enemies()`, `unitOf(state)`); a test names a unit by
 // what it brought in, never by a place.
 import assert from 'node:assert/strict';
-import { UnitKind } from '../../dist/units/kinds.js';
+import { UnitKind } from './recorded/kinds.mjs';
 import { newUnitState } from '../../dist/units/state.js';
 
 /** A kind that has each size, for a unit that only has to hold a standing. */

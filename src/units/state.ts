@@ -2,7 +2,6 @@ import type { Side } from '../geometry.js';
 import type { Blow } from './hit.js';
 import { HoldState } from './hold.js';
 import { SIZE_MEASURES, type Standing } from './unit-size.js';
-import type { UnitKind } from './kinds.js';
 import { BoundaryMode, Facing, type MotionFrames, UnitDirection } from './facing.js';
 import type { Pose } from './shared/pose-sheet.js';
 
@@ -130,8 +129,8 @@ export interface UnitState {
   doubledLines: boolean;
   /** The blow that last struck this unit, and where its attacker stood; see `Blow`. */
   blow: Blow;
-  /** A UnitKind or a kind registered beside the built-in ones; a unit that has left the street has none. */
-  role: UnitKind | undefined;
+  /** The name supplied by the unit definition. a unit that has left the street has none. */
+  role: string | undefined;
   /** The unit's timer and whether it has run out; see `Timeout`. */
   timeout: Timeout;
   health: number;

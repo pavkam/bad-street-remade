@@ -4,7 +4,7 @@
 // 30 reads of a link to one that had left threw before this: "The actor holds no size".)
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { UnitKind } from '../dist/units/kinds.js';
+import { UnitKind } from './adapters/recorded/kinds.mjs';
 import { unitPoses } from '../dist/units/families.js';
 import { Facing } from '../dist/units/facing.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';

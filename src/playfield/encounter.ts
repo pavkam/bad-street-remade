@@ -1,6 +1,6 @@
+import { PLAYER_KIND } from '../units/index.js';
 import { SpawnBehavior } from '../units/action.js';
 import { castEntry, type EnemyCast, type EntrySide, type UnitSpawn } from '../units/entry.js';
-import { UnitKind } from '../units/kinds.js';
 import { requiredNamed, validateInteger, validateObject } from '../utils.js';
 import {
   type EncounterScene,
@@ -141,7 +141,7 @@ export function encounter(host: EncounterHost, street: Street, firstCheckpoint: 
       yield retry(() => {
         const result = host.enter(spawn, command);
 
-        if (result === 'spawned' && spawn.role === UnitKind.Player) {
+        if (result === 'spawned' && spawn.role === PLAYER_KIND) {
           return StreetSignal.Pause;
         }
 
@@ -198,7 +198,7 @@ export function encounter(host: EncounterHost, street: Street, firstCheckpoint: 
   return run;
 
   function* execute(): StreetSequence<boolean> {
-    const player = requiredNamed(host.spawns, UnitKind.Player);
+    const player = requiredNamed(host.spawns, PLAYER_KIND);
 
     // Even a dropped player entry consumes the first update.
     yield retry(() => (host.enter(player) === 'retry' ? StreetSignal.Wait : StreetSignal.Pause));

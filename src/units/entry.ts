@@ -1,5 +1,4 @@
 import { validateInteger, validateObject } from '../utils.js';
-import type { UnitKind } from './kinds.js';
 import { Facing } from './facing.js';
 import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X, type Side, validateWorldX } from '../geometry.js';
 
@@ -14,8 +13,8 @@ export interface EntryPosition {
 
 /** What a preset spawns: the kind, its health, where it enters and how long it waits. */
 export interface UnitSpawn {
-  /** The unit kind (a UnitKind, or a kind registered beside the built-in ones). */
-  readonly role: UnitKind;
+  /** The name supplied by the unit definition. */
+  readonly role: string;
   readonly health: number;
   readonly entry: EntryPosition;
   /** Time before the street sends an inactive unit away. Omit for units without a timer. */

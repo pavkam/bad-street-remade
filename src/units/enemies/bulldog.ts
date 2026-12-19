@@ -1,5 +1,4 @@
 import type { BlowPrice } from './index.js';
-import { UnitKind } from '../kinds.js';
 import { bulldogAttack } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
 import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
@@ -29,7 +28,7 @@ const LEAP = [9, 7, 5, 1, 0, -1, -5, -7] as const;
 
 /** The bulldog trots in from the left edge, bites, and gives up after a while. */
 export const bulldog = enemy({
-  name: UnitKind.Bulldog,
+  name: 'bulldog',
   attributes: { health: 5, timeoutMilliseconds: 26667, answersHoldWithBubble: true },
   poses: {
     SitWide: { ...BODY, bearing: 4 },

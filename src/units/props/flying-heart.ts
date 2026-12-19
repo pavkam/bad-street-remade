@@ -6,10 +6,8 @@ import { SoundPriority } from '../sound-priority.js';
 import type { ActionSelection } from '../action.js';
 import { Impact } from '../impact.js';
 import { baseUnit } from '../unit.js';
-import { unit } from '../declaration.js';
-import { ENTER_AT_OWNER } from '../entry.js';
+import { companion } from '../declaration.js';
 import { hit } from '../hit.js';
-import { UnitKind } from '../kinds.js';
 import { step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
 
@@ -24,8 +22,8 @@ const PICKUP_SCORE = 1000;
 const PICKUP_TURN_HEIGHT = 157;
 
 /** The heart the scalper drops. */
-export const flyingHeart = unit({
-  name: UnitKind.FlyingHeart,
+export const flyingHeart = companion({
+  name: 'flying-heart',
   attributes: { size: UnitSize.Prop },
   poses: {
     Winged: {
@@ -47,7 +45,6 @@ export const flyingHeart = unit({
       picture: null,
     },
   },
-  enters: { start: { entry: ENTER_AT_OWNER } },
   /**
    * The heart the scalper offers: it hovers and bobs until the player touches it, which restores the
    * player's health and scores. It is locked from the start, so nothing can hit it, signal it or kill it.

@@ -5,7 +5,6 @@ import { FAMILIES, spritesWithPictures, type UnitFamily } from '../units/familie
 import { checkDrawable, checkFamilies } from '../units/family-checks.js';
 import type { Image } from '../rendering/index.js';
 import type { Street } from '../streets/engine/index.js';
-import type { UnitKind } from '../units/kinds.js';
 import { fightCloudSheet } from '../units/shared/fight-cloud.js';
 import type { Pose } from '../units/shared/pose-sheet.js';
 import { sharedValues, validateArray, validateObject } from '../utils.js';
@@ -13,7 +12,7 @@ import { sharedValues, validateArray, validateObject } from '../utils.js';
 /** One game's unit definitions, entrances and mutable values shared across arrivals. */
 export interface Cast {
   readonly pictures: ReadonlyMap<string, Image>;
-  readonly kinds: Readonly<Record<UnitKind, UnitDefinition>>;
+  readonly kinds: Readonly<Record<string, UnitDefinition>>;
   readonly spawns: Readonly<Record<string, UnitSpawn>>;
   readonly shared: UnitContext['shared'];
 }
@@ -50,7 +49,7 @@ export function cast(
 
   const entries = families.flatMap(({ kinds }) => Object.entries(kinds));
   const declarations = Object.fromEntries(entries);
-  const owners = new Map<Pose, UnitKind>();
+  const owners = new Map<Pose, string>();
 
   for (const [kind, { poses }] of entries) {
     for (const pose of Object.values<Pose>(poses?.poses ?? {})) {
@@ -58,8 +57,8 @@ export function cast(
     }
   }
 
-  const kinds: Record<UnitKind, UnitDefinition> = Object.create(null) as Record<
-    UnitKind,
+  const kinds: Record<string, UnitDefinition> = Object.create(null) as Record<
+    string,
     UnitDefinition
   >;
 

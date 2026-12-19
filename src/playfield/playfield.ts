@@ -1,6 +1,6 @@
+import { PLAYER_KIND } from '../units/index.js';
 import type { Cast } from './cast.js';
 import type { UnitContext, UnitPlay } from '../units/index.js';
-import { UnitKind } from '../units/kinds.js';
 import { SpawnBehavior } from '../units/action.js';
 import type { Street } from '../streets/engine/index.js';
 import type { Image } from '../rendering/index.js';
@@ -150,7 +150,7 @@ export function playfield(
       return view.isEntering();
     },
     get playerPresent() {
-      return units.player.role === UnitKind.Player;
+      return units.player.role === PLAYER_KIND;
     },
     get cleared() {
       return (

@@ -4,7 +4,6 @@ import { enemyUnit } from './enemy.js';
 import { fuseImpact, knockback, recovery } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
 import { roamFreely } from '../movement.js';
-import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
 import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
@@ -50,7 +49,7 @@ export function riderState(): {
 
 /** The motorcyclist rides in from the left edge and through the street. */
 export const motorcyclist = enemy({
-  name: UnitKind.Motorcyclist,
+  name: 'motorcyclist',
   attributes: { size: UnitSize.BothPlaces, health: 10 },
   poses: {
     RideForward: { hurt: { near: 70, far: 80, floor: 40, ceiling: 110 } },

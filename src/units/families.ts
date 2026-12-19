@@ -4,11 +4,9 @@ import type { UnitSize } from './unit-size.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { UnitSpawn } from './entry.js';
 import type { Image } from '../rendering/index.js';
-import type { UnitKind } from './kinds.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
 import type { UnitFactory } from './unit.js';
 import { basketBaller } from './enemies/basket-baller.js';
-import { bomb, flyingHeart, speechBubble } from './props/index.js';
 import { bulldog } from './enemies/bulldog.js';
 import { fatty } from './enemies/fatty.js';
 import { gorilla } from './enemies/gorilla.js';
@@ -31,9 +29,9 @@ export type FamilyKind = {
   | {
       /**
        * The kind whose pose sheet this kind shows (itself when absent): a new enemy that wears the
-       * mafioso's pictures names `UnitKind.Mafioso` and gets its poses and reaction poses.
+       * mafioso's pictures names `'mafioso'` and gets its poses and reaction poses.
        */
-      readonly sheet?: UnitKind;
+      readonly sheet?: string;
       readonly poses?: never;
     }
   | {
@@ -51,7 +49,7 @@ export type FamilyKind = {
  * name). An authored street supplies its own units. The game can also supply shared families.
  */
 export interface UnitFamily {
-  readonly kinds: Readonly<Record<UnitKind, FamilyKind>>;
+  readonly kinds: Readonly<Record<string, FamilyKind>>;
   readonly spawns: Readonly<Record<string, UnitSpawn>>;
   /**
    * The bitmaps of the sheets the family's kinds bring, by the pose's `image` name
@@ -72,14 +70,11 @@ export const FAMILIES: readonly UnitFamily[] = [
   fatty,
   motorcyclist,
   scalper,
-  speechBubble,
-  flyingHeart,
   invisibleProjectile,
-  bomb,
 ];
 
 // The artwork build reads only the sheets supplied by each kind.
-export const unitPoses: Readonly<Record<UnitKind, PoseSheet<string>>> = Object.fromEntries(
+export const unitPoses: Readonly<Record<string, PoseSheet<string>>> = Object.fromEntries(
   FAMILIES.flatMap(({ kinds }) =>
     Object.entries(kinds).flatMap(([name, { poses }]) => (poses ? [[name, poses] as const] : [])),
   ),

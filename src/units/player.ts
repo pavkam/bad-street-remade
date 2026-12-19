@@ -1,3 +1,4 @@
+import { PLAYER_KIND } from './index.js';
 import { PLAYER_START_X, StreetColumnUnits } from '../geometry.js';
 import { GameParameters } from '../parameters.js';
 import {
@@ -25,6 +26,7 @@ import {
 } from './action.js';
 import { type Character, character } from './character.js';
 import { unit } from './declaration.js';
+import { speechBubble } from './props/speech-bubble.js';
 import { enterFacingRightAt } from './entry.js';
 import { Facing, UnitDirection } from './facing.js';
 import { spritePlacement } from './geometry.js';
@@ -32,7 +34,6 @@ import { hit } from './hit.js';
 import { HoldState } from './hold.js';
 import { Impact } from './impact.js';
 import type { UnitContext } from './index.js';
-import { UnitKind } from './kinds.js';
 import { hop, step, type UnitFrame } from './shared/frames.js';
 import { type Pose, poseSheet } from './shared/pose-sheet.js';
 import { UnitSignal } from './signal.js';
@@ -156,7 +157,8 @@ const hits = {
 
 /** The player: the one unit a game starts where it puts it. */
 export const player = unit({
-  name: UnitKind.Player,
+  name: PLAYER_KIND,
+  companions: [speechBubble],
   attributes: { size: UnitSize.Player, health: GameParameters.player.maxHealth },
   poses: sheet,
   hits,
@@ -689,7 +691,7 @@ export function* forwardThrow(player: PlayerUnit): UnitSequence {
 
   if (targetIs(player, 'answersHoldWithBubble')) {
     player.launch({
-      kind: UnitKind.SpeechBubble,
+      kind: speechBubble.name,
       behavior: SpawnBehavior.NiceDogBubble,
       xOffset: 24,
       yOffset: -1,

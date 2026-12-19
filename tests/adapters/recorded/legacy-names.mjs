@@ -1,4 +1,4 @@
-import { UnitKind } from '../../../dist/units/kinds.js';
+import { UnitKind } from './kinds.mjs';
 
 /**
  * The moves the game no longer has, by family, built from the game's own pieces: three player tables
