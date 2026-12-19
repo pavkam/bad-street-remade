@@ -113,3 +113,23 @@ test('the probe says whether a walker can step over a narrow window', () => {
   assert.ok(approachLands(wide, 7));
   assert.ok(!approachLands(slit, 7));
 });
+
+test('an authored attack rejects malformed geometry and damage but accepts new impact names', () => {
+  const reach = { height: 7, near: -4, far: 24 };
+
+  assert.equal(hit('shove', reach).impact, 'shove');
+  assert.throws(() => hit('', reach), /impact/);
+  assert.throws(() => hit('shove', null), /reach/);
+
+  for (const [name, value] of Object.entries({
+    near: '4',
+    far: Infinity,
+    damage: -1,
+    contactAhead: 3.5,
+    height: null,
+  })) {
+    assert.throws(() => hit('shove', { ...reach, [name]: value }), new RegExp(name));
+  }
+
+  assert.throws(() => hit('shove', { ...reach, height: { top: 4, bottom: NaN } }), /bottom/);
+});

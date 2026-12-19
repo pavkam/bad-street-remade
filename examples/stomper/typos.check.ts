@@ -14,13 +14,13 @@ enemy({
   // @ts-expect-error The pose is Hurt, not Hit.
   fighter: { stand: 'Stand', hurt: 'Hit', fallen: 'Down' },
   enters: { right: { health: 1 } },
-  unit: ({ poses }) => {
+  hits: {
+    stomp: hit(Impact.Combination, { height: 40, near: 10, far: 60, damage: 1 }),
+  },
+  unit: ({ poses, hits }) => {
     // @ts-expect-error There is no pose Stnad.
     used(poses.Stnad);
 
-    const hits = {
-      stomp: hit(Impact.Combination, { height: 40, near: 10, far: 60, damage: 1 }),
-    };
     const typosUnit = fighter((base) => {
       const actor = Object.assign(base, {
         stomp(): void {
