@@ -8,7 +8,7 @@ import { roamFreely } from '../movement.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
-import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
+import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import { enemy } from '../declaration.js';
 import { hit } from '../hit.js';
@@ -79,18 +79,12 @@ const motorcyclistUnit: UnitFactory = (game, state) => {
   const starts: Starts = {
     [SpawnBehavior.Default]: () => actor.beginFixedRecovery(),
   };
-  const originalAnswerToImpact = base.answerToImpact;
   const actor = Object.assign(base, {
     starts,
 
-    answerToImpact(impact: Impact): ActionSelection | undefined {
-      switch (impact) {
-        case Impact.Light:
-          return actor.select(() => actor.impact(), 'impact:Light');
-        default:
-          return originalAnswerToImpact(impact);
-      }
-    },
+    answerToImpact: responses(base.answerToImpact, {
+      [Impact.Light]: (): ActionSelection => actor.select(() => actor.impact(), 'impact:Light'),
+    }),
 
     // Street ten can end a wave while the rider still holds both places. The shared
     // landing action would leave him stationary, blocking every following rider.

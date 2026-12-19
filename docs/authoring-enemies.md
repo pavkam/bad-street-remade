@@ -178,6 +178,17 @@ End a move with `refresh()` to go back to the start, or with `remove()` to leave
 
 ### What may interrupt a move
 
+Use [`responses`](../src/units/action.ts) inside the object passed to `Object.assign(base, …)` to override individual events. For example, the bulldog ignores a lift and uses its own knockback. Other impacts still use the fighter's reactions.
+
+```ts
+answerToImpact: responses(base.answerToImpact, {
+  [Impact.Lift]: () => undefined,
+  [Impact.Knockback]: (): ActionSelection => actor.reaction(() => actor.timeoutKnockback(), 'impact:Knockback'),
+}),
+```
+
+Use `answerToSignal: responses(base.answerToSignal, { … })` for signals from other units. Select the move in the handler and put its effects inside the move. The playfield can ask which move a hit would trigger before it checks reach.
+
 Every action begins open to anything. `setInterruption` changes that from then on:
 
 - `Interruption.ByAnything`: blows, signals and the `'interruptible'` reaction.

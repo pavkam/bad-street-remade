@@ -3,7 +3,7 @@ import { basketball } from '../projectiles/basketball.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
-import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
+import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
 import { fourFrameExit } from './walks.js';
@@ -57,18 +57,13 @@ const basketBallerUnit = fighter((base) => {
   const starts: Starts = {
     [SpawnBehavior.Default]: () => actor.patrol(),
   };
-  const originalAnswerToSignal = base.answerToSignal;
   const actor = Object.assign(base, {
     starts,
 
-    answerToSignal(signal: UnitSignal): ActionSelection | undefined {
-      switch (signal) {
-        case UnitSignal.ThrowRelease:
-          return actor.select(() => actor.retreat(), 'signal:ThrowRelease');
-        default:
-          return originalAnswerToSignal(signal);
-      }
-    },
+    answerToSignal: responses(base.answerToSignal, {
+      [UnitSignal.ThrowRelease]: (): ActionSelection =>
+        actor.select(() => actor.retreat(), 'signal:ThrowRelease'),
+    }),
 
     *whenTimedOut(): UnitSequence {
       yield* fourFrameExit(actor);

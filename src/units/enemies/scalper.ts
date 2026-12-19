@@ -5,7 +5,7 @@ import { UnitSize } from '../unit-size.js';
 import { CenterBand, ENTER_FROM_RIGHT_X } from '../../geometry.js';
 import { Facing } from '../facing.js';
 import { Interruption, type UnitState } from '../state.js';
-import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
+import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import { companion, enemy } from '../declaration.js';
 import { ENTER_FROM_LEFT, enterFacingLeftAt } from '../entry.js';
@@ -78,20 +78,15 @@ const scalperUnit: UnitFactory = (game, state) => {
     [SpawnBehavior.Patrol]: () => actor.patrol(),
   };
   const originalTakePartner = base.takePartner;
-  const originalAnswerToImpact = base.answerToImpact;
   const actor = Object.assign(base, {
     starts,
 
-    answerToImpact(impact: Impact): ActionSelection | undefined {
-      switch (impact) {
-        case Impact.Knockdown:
-          return actor.select(() => actor.patrol(), 'impact:Knockdown', {
-            facingOnRefresh: Facing.Left,
-          });
-        default:
-          return originalAnswerToImpact(impact);
-      }
-    },
+    answerToImpact: responses(base.answerToImpact, {
+      [Impact.Knockdown]: (): ActionSelection =>
+        actor.select(() => actor.patrol(), 'impact:Knockdown', {
+          facingOnRefresh: Facing.Left,
+        }),
+    }),
 
     *whenTimedOut(): UnitSequence {
       yield* actor.patrol();

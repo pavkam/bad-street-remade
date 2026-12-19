@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { responses } from '../dist/units/action.js';
 import { UnitSignal } from '../dist/units/signal.js';
 import { Impact } from '../dist/units/impact.js';
 import { ControlButton, holdButtons } from './adapters/buttons.mjs';
@@ -47,4 +48,24 @@ test('projectile follow-ups use the linked target recovery policy for physical i
     player.control.lastSelection = response;
     assert.equal(actor.partnerAllowsFollowup(), true, `impact ${impact}`);
   }
+});
+
+test('a unit can replace, ignore or inherit an individual response', () => {
+  const inherited = [];
+  const answer = responses(
+    (name) => {
+      inherited.push(name);
+
+      return 'normal';
+    },
+    { shove: () => 'stumble', trip: () => undefined },
+  );
+
+  assert.equal(answer('shove'), 'stumble');
+  assert.equal(answer('trip'), undefined);
+  assert.equal(answer('blast'), 'normal');
+  assert.equal(answer('constructor'), 'normal');
+  assert.deepEqual(inherited, ['blast', 'constructor']);
+  assert.throws(() => responses(null, {}), /inherited/);
+  assert.throws(() => responses(answer, { trip: true }), /handlers.trip/);
 });

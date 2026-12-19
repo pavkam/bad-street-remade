@@ -1,6 +1,6 @@
 import { UnitKind } from '../kinds.js';
 import { Interruption } from '../state.js';
-import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
+import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
 import { fighter } from './fighter.js';
@@ -43,18 +43,13 @@ export const fatty = enemy({
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.approach(),
       };
-      const originalAnswerToSignal = base.answerToSignal;
       const actor = Object.assign(base, {
         starts,
 
-        answerToSignal(signal: UnitSignal): ActionSelection | undefined {
-          switch (signal) {
-            case UnitSignal.ThrowRelease:
-              return actor.select(() => actor.retreat(), 'signal:ThrowRelease');
-            default:
-              return originalAnswerToSignal(signal);
-          }
-        },
+        answerToSignal: responses(base.answerToSignal, {
+          [UnitSignal.ThrowRelease]: (): ActionSelection =>
+            actor.select(() => actor.retreat(), 'signal:ThrowRelease'),
+        }),
 
         *approach(): UnitSequence {
           actor.face('partner');
