@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/units/impact.js';
+import { player } from '../dist/units/player.js';
 import { FAMILIES } from '../dist/units/families.js';
 import { game as createGame } from '../dist/game/game.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
@@ -9,7 +10,7 @@ import { lurkerStreet } from '../dist/examples/lurker/street.js';
 import { lurker, LURKER_KIND, LURKER_PRESET, PEBBLE_KIND } from './adapters/lurker-family.mjs';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
-import { statesOf } from './adapters/street-units.mjs';
+import { moveTo, statesOf } from './adapters/street-units.mjs';
 
 const families = [...FAMILIES, lurker];
 const streets = [...TEN_STREETS, lurkerStreet];
@@ -32,6 +33,29 @@ test('a street brings its units, artwork and companions once, even when reused i
   assert.throws(
     () => createGame({ streets: [lurkerStreet, { ...other, units: [{ ...lurker }] }] }),
     /Kind lurker is registered by two families/,
+  );
+});
+
+test('the Lurker street needs only a player from the game', () => {
+  const match = startStreet({ streets: [lurkerStreet], families: [player], streetIndex: 0 });
+
+  assert.deepEqual(Object.keys(match.game.cast.kinds).sort(), [
+    'lurker',
+    'mafioso',
+    'pebble',
+    'player',
+  ]);
+  // The opening places both units within pouncing distance. Let the player
+  // cross the street first so the Lurker uses the ranged attack instead.
+  match.update();
+  moveTo(match.game.playfield.units.unitOf(match.player), 210);
+  assert.notEqual(
+    match.until(() => match.present(LURKER_KIND)),
+    null,
+  );
+  assert.notEqual(
+    match.until(() => match.present(PEBBLE_KIND)),
+    null,
   );
 });
 

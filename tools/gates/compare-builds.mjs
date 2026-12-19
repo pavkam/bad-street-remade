@@ -215,7 +215,7 @@ function heldButtonsOf({ ButtonSet }) {
  * 2026-12-17 holds them on its input object, and an older one asked a control source among the actors' services.
  */
 function holdButtons({ game, services }, read) {
-  if (services.controls) {
+  if (services?.controls) {
     services.controls.readHeldButtons = read;
   }
 
@@ -330,8 +330,10 @@ async function load(directory) {
   await noteHeightPhases(root);
   const { unitRow, recordedCounters } = await here('tests/adapters/unit-record.mjs');
   const [spawnPresets, action, streets, stage, components, motion, buttons] = await Promise.all([
-    // An older build keeps its presets in a file of their own.
-    here('dist/entities/spawn-presets.js').catch(() => unitModule(root, 'kinds.js')),
+    // Older builds exported a table. Current builds derive their presets from the game below.
+    here('dist/entities/spawn-presets.js')
+      .catch(() => unitModule(root, 'kinds.js'))
+      .catch(() => ({})),
     unitModule(root, 'action.js'),
     here('dist/streets/shipped-streets.js')
       .catch(() => here('dist/streets/original-streets.js'))
