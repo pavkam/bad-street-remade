@@ -32,6 +32,17 @@ Where the game shows or scores something other than the original on purpose, it 
 date of the approval; every other difference is a bug. A departure has its own test table, and the rest
 of what it touches stays pinned.
 
+- **Animated street sprites** (requested 2026-12-19). The [cast and projectiles](../art-direction.md#the-street-cast)
+  have 232 drawings for the original 116 pictures. A pose can change drawings between turns.
+  The HUD covers the crown of the jumping gorilla on street 8, where the crown previously
+  overlapped the bottom four rows of the panel. The [animation tests](../../tests/sprite-animation.test.mjs)
+  check the jump, the timing of the first punch, independent arrivals and drawing changes during a hold.
+  After a Chromium replay of the walk, grab and jump, `4b5732d2` recorded the seven affected
+  visual fixtures with `tools/baseline/write-baseline.mjs`. Compared with `7ab78e80`, 288 of
+  1,225 stand-in pictures changed. In the 22 screen routes only the runs of identical pictures
+  changed. The 9,609 renders kept the same counts, inputs and game state intervals. The pose
+  tables gained animation data and retained every original geometry value.
+
 - **Animated scoreboard** (requested 2026-12-19). The [HUD](../art-direction.md#the-scoreboard-has-teeth)
   shows stamina as teeth and lives as spare shorts. Idle poses, impacts and the fuse move on play
   updates. This breaks up some runs of identical pictures that the screen fixtures call holds.
