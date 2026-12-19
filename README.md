@@ -17,6 +17,16 @@ Open [the local game](http://127.0.0.1:8088), click **Play**. Press **1** to cho
 
 See the [game rules](docs/gameplay/index.md) for attacks, enemies, checkpoints, the street route, scoring and sound.
 
+## Credits
+
+Choose **Credits** while the game loads, before Play or after quitting. The original title credits also appear during the opening.
+
+| Bad Street Brawler · © 1987 Beam Software          | Bad Street Brawler Remade                                                  |
+| -------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Programming** · Andrew Davie and David Pentecost | **Browser remake** · Alexandru Ciobanu with OpenAI Codex                   |
+| **Art** · Russel Comte                             | **New illustrations** · Made with OpenAI ImageGen and adapted for the game |
+| **Publisher** · Mindscape                          | **Font** · [Press Start 2P](assets/README.md#screen-text) by CodeMan38     |
+
 ## Check it
 
 Run `npm run verify` before every commit. The browser suite needs Chromium once: `npx playwright install chromium --only-shell`.
