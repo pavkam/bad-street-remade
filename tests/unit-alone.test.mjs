@@ -135,7 +135,7 @@ test('a strike delivers the hit unchanged to the first eligible target before li
 test('a broadcast reaches only other listeners and preserves their order', () => {
   const heard = [];
   const listener = (name) => ({
-    hearsSignals: true,
+    hearsSignal: (signal, from) => signal === 'alarm' && from === sender,
     receiveSignal: (from, signal) => heard.push([name, from, signal]),
   });
   const units = [];
@@ -144,11 +144,49 @@ test('a broadcast reaches only other listeners and preserves their order', () =>
     {},
   );
 
-  units.push(listener('first'), sender, { hearsSignals: false }, listener('last'));
+  units.push(listener('first'), sender, { hearsSignal: () => false }, listener('last'));
+  sender.broadcast('quiet');
+  assert.deepEqual(heard, []);
   sender.broadcast('alarm');
   assert.deepEqual(heard, [
     ['first', sender, 'alarm'],
     ['last', sender, 'alarm'],
   ]);
   assert.equal(sender.state.holdState, HoldState.Active);
+});
+
+test('an area hit checks both actors, reaches victims in order and leaves the attacker free', () => {
+  const pulse = hit('shock', { height: 40, near: 0, far: 60, targets: 'all' });
+  const units = [];
+  const source = stateAt(100);
+  const field = { player: source, inPlay: () => units };
+  const attacker = baseUnit(
+    { play: { strike: (from, move) => strike(field, from, move) } },
+    source,
+  );
+  const received = [];
+  const victim = (x) => {
+    const target = baseUnit({}, stateAt(x));
+
+    return Object.assign(target, {
+      acceptsHit: (move, from) => from === attacker && move === pulse && x !== 120,
+      receiveHit: () => received.push(x),
+    });
+  };
+
+  const first = victim(110);
+  const second = victim(140);
+
+  attacker.canStrike = (target, move) => move === pulse && target.state.x !== 130;
+  units.push(attacker, first, victim(120), victim(130), second, victim(190));
+  source.holdState = HoldState.Idle;
+  assert.equal(attacker.strike(PUSH), false);
+  assert.equal(attacker.strike(pulse), true);
+  assert.deepEqual(received, [110, 140]);
+  assert.equal(first.state.partner, source);
+  assert.equal(second.state.partner, source);
+  assert.equal(source.target, undefined);
+  assert.equal(source.holdState, HoldState.Idle);
+  assert.equal(field.opponent, first.state);
+  assert.throws(() => hit('shock', { height: 40, near: 0, far: 60, targets: 'some' }), /targets/);
 });

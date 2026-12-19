@@ -9,34 +9,43 @@ import type { UnitSignal } from '../units/signal.js';
 import { HoldState } from '../units/hold.js';
 import type { StreetUnits } from './index.js';
 
-/** Resolve the first contact in play order. Notify the target before replacing its links. */
+/** Resolve contacts in play order. Only single-target moves select a victim for a follow-up. */
 export function strike(units: StreetUnits, actor: Unit, hit: Hit, origin?: StrikeOrigin): boolean {
+  let landed = false;
+
   for (const target of units.inPlay()) {
-    if (target === actor || !actor.canStrike(target) || !target.acceptsHit(hit)) {
+    if (target === actor || !actor.canStrike(target, hit) || !target.acceptsHit(hit, actor)) {
       continue;
     }
 
-    if (reaches(origin ?? actor.state.seen, target.state.seen, hit)) {
-      if (actor.state === units.player) {
-        units.opponent = target.state;
-      }
+    if (!reaches(origin ?? actor.state.seen, target.state.seen, hit)) {
+      continue;
+    }
 
-      target.receiveHit(actor, hit, origin);
-      actor.becomePartnerOf(target);
+    if (actor.state === units.player && !landed) {
+      units.opponent = target.state;
+    }
+
+    // Reactions inspect the previous partner. Only then link the victim to the attacker.
+    target.receiveHit(actor, hit, origin);
+    actor.becomePartnerOf(target);
+    landed = true;
+
+    if (hit.targets !== 'all') {
       actor.state.holdState = HoldState.Selected;
       actor.state.target = target.state;
 
-      return true;
+      break;
     }
   }
 
-  return false;
+  return landed;
 }
 
 /** Deliver a signal to every listener before moving the sender into its active hold. */
 export function broadcast(units: StreetUnits, actor: Unit, signal: UnitSignal): void {
   for (const listener of units.inPlay()) {
-    if (listener !== actor && listener.hearsSignals) {
+    if (listener !== actor && listener.hearsSignal(signal, actor)) {
       listener.receiveSignal(actor, signal);
     }
   }

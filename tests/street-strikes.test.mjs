@@ -72,7 +72,7 @@ test('a unit can choose another enemy as its target without changing the opponen
 
   Object.assign(first.seen, { projectedX: 100, facing: Facing.Right, groundRow: 160 });
   Object.assign(second.seen, { projectedX: 160, facing: Facing.Right, groundRow: 160 });
-  assert.equal(attacker.canStrike(target), false);
+  assert.equal(attacker.canStrike(target, unitKinds.player.hits.forwardStrike), false);
 
   attacker.canStrike = (other) => other === target;
   assert.equal(attacker.strike(unitKinds.player.hits.forwardStrike), true);
