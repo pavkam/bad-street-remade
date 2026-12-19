@@ -1,7 +1,6 @@
-import { validateMethods, validateObject } from '../utils.js';
-import type { Button } from './index.js';
-import { NO_ORDER } from '../units/action.js';
-import { Facing } from '../units/facing.js';
+import { validateMethods, validateObject } from '../../utils.js';
+import { NO_ORDER } from '../action.js';
+import { Facing } from '../facing.js';
 import {
   crouch,
   forwardThrow,
@@ -11,10 +10,9 @@ import {
   runningJump,
   standingJump,
   walk,
-} from '../units/player/actions/index.js';
-import { death, heavyKnockdown, slidingKnockdown } from '../units/player/reactions/index.js';
-import type { PlayerOrder, PlayerOrders } from '../units/player/index.js';
-import type { StreetAttacks } from '../streets/engine/index.js';
+} from './actions/index.js';
+import { death, heavyKnockdown, slidingKnockdown } from './reactions/index.js';
+import type { Button, PlayerOrder, PlayerOrders, StreetAttacks } from './index.js';
 
 type Buttons = ReadonlySet<Button>;
 

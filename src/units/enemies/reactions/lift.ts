@@ -1,13 +1,11 @@
 import { UnitSize } from '../../unit-size.js';
 import { Interruption } from '../../state.js';
 import type { Fighter } from '../fighter.js';
-import { sheet as playerSheet } from '../../player/poses.js';
+import { Contact } from '../index.js';
 import { step } from '../../shared/frames.js';
 import { holdUntilLetGo } from './held-strike.js';
 import { struggleFree } from './transform.js';
 import type { UnitSequence } from '../../unit-script.js';
-
-const player = playerSheet.poses;
 
 const SLAM_SHIFT = 21;
 /** The slammed unit lies on its head for this many rounds of four frames. */
@@ -35,7 +33,7 @@ export function* heldLiftReaction(unit: Fighter): UnitSequence {
     create: () => finishLiftReaction(unit),
   });
   unit.face('attacker');
-  unit.alignPartnerAnchor(player.Ready);
+  unit.alignPartnerAnchor(Contact.upright);
   yield unit.presentFrame(step('recoil', { ground: true }));
 
   if (unit.changeSize({ size: UnitSize.Tall })) {
@@ -87,7 +85,7 @@ export function* heldComboReaction(unit: Fighter): UnitSequence {
 
     do {
       unit.nudge(COMBO_SHIFT);
-      unit.alignPartnerAnchor(player.Ready);
+      unit.alignPartnerAnchor(Contact.upright);
       yield unit.presentFrame(step('recoil', { milliseconds: 111, ground: true }));
       unit.nudge(-COMBO_SHIFT);
       yield unit.presentFrame(step('reel', { milliseconds: 111 }));

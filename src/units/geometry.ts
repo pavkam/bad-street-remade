@@ -22,13 +22,19 @@ export function geometryOf(pose: Pose | undefined): PoseGeometry {
   return pose ?? UNINITIALIZED_POSE_GEOMETRY;
 }
 
+type ContactPoint = Pick<PoseGeometry, 'anchor'>;
+
+function anchorOf(pose: ContactPoint | undefined): number {
+  return pose?.anchor ?? UNINITIALIZED_POSE_GEOMETRY.anchor;
+}
+
 /** World units between a pose's two origins: facing right at its anchor, facing left at the far edge. */
-function mirrorOffset(state: UnitState, pose: Pose | undefined): number {
-  return heldWidth(state) - geometryOf(pose).anchor;
+function mirrorOffset(state: UnitState, pose: ContactPoint | undefined): number {
+  return heldWidth(state) - anchorOf(pose);
 }
 
 /** The same offset wrapped to the page. */
-function mirrorShift(state: UnitState, pose: Pose | undefined): number {
+function mirrorShift(state: UnitState, pose: ContactPoint | undefined): number {
   // A negative offset is stored as a byte (-4 is 252), and the sums that follow rely on that: a mirrored
   // unit's anchors come out on the other side of its picture.
   return wrapPage(mirrorOffset(state, pose));
@@ -47,7 +53,7 @@ export function project(state: UnitState): number {
 }
 
 /** Offset to the near street boundary of the displayed pose. */
-export function measureNearAnchor(state: UnitState, pose: Pose | undefined): number {
+export function measureNearAnchor(state: UnitState, pose: ContactPoint | undefined): number {
   if (state.seen.facing === Facing.Right) {
     return 0;
   }
@@ -56,8 +62,8 @@ export function measureNearAnchor(state: UnitState, pose: Pose | undefined): num
 }
 
 /** Offset to the far street boundary of the displayed pose. */
-export function measureFarAnchor(state: UnitState, pose: Pose | undefined): number {
-  const width = state.seen.facing === Facing.Left ? heldWidth(state) : geometryOf(pose).anchor;
+export function measureFarAnchor(state: UnitState, pose: ContactPoint | undefined): number {
+  const width = state.seen.facing === Facing.Left ? heldWidth(state) : anchorOf(pose);
 
   // A byte: a unit with no pose has anchor 384, which reads as 128.
   return wrapPage(width);

@@ -1,11 +1,11 @@
 /**
  * The core game mechanics that several parts share: lives and health, what a blow costs and
- * scores, the jump's momentum and the game's speed. The units read theirs as their `rules` (`UnitRules` in units/index.ts). Every other
+ * scores and the jump's momentum. The units read theirs as their `rules` (`UnitRules` in units/index.ts). Every other
  * tunable value stands as a named constant in the file that uses it (the HUD's flash times in
  * hud/hud.ts, the clear delay and demo gestures in game/session.ts), and what decides an enemy's choices stands with the enemy in its own file.
  *
  * Durations are milliseconds. Distances are world units (the world is 512 wide) and speeds are
- * world units per fixed simulation step. Display FPS only limits presentation.
+ * world units per fixed simulation step. Presentation follows the display independently.
  */
 const parameters = {
   /** What a session is played by (`SessionRules` in game/index.ts). */
@@ -37,7 +37,7 @@ const parameters = {
     deathHoldMilliseconds: 2444,
   },
 
-  /** What each blow of the player takes from a fighter, in health, and what it scores (`FighterBlows` in units/enemies/index.ts). */
+  /** What each blow of the player takes from a fighter, in health, and what it scores. */
   blows: {
     low: { stamina: 2, score: 175 },
     upper: { stamina: 2, score: 150 },

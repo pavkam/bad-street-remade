@@ -2,14 +2,12 @@ import { UnitSize } from '../../unit-size.js';
 import { knockback, lowHit } from '../../../sounds/index.js';
 import { SoundPriority } from '../../sound-priority.js';
 import type { Fighter } from '../fighter.js';
-import { sheet as playerSheet } from '../../player/poses.js';
+import { Contact } from '../index.js';
 import { step } from '../../shared/frames.js';
 import type { UnitSequence } from '../../unit-script.js';
 
 // What a blow does to a fighter that stays on its feet or is knocked away. The steps name parts of a sheet,
-// which every fighter has; a victim lines up with the player's own poses.
-
-const player = playerSheet.poses;
+// which every fighter has. Contact sets the alignment for each reaction.
 
 /** How far the victim is shoved along the ground in each step of the skid, slower and slower. */
 const LAUNCH_SHIFT = 67;
@@ -41,7 +39,7 @@ const AWAY_SHIFT = 6;
 /** Flies back, lands, slides while the attacker keeps hold, then gets up and hands back control. */
 export function* knockedBack(unit: Fighter): UnitSequence {
   unit.nudge(BACK_SHIFT);
-  unit.alignPartnerAnchor(player.Crouch);
+  unit.alignPartnerAnchor(Contact.low);
   yield unit.presentFrame(step('reel', { milliseconds: 111, ground: true }));
   unit.sound(knockback, SoundPriority.blow, 'a blow pushes him back');
   unit.nudge(AWAY_SHIFT);
@@ -72,7 +70,7 @@ export function* lowHitReaction(unit: Fighter): UnitSequence {
 
 export function* upperHitReaction(unit: Fighter): UnitSequence {
   unit.face('attacker');
-  unit.alignPartnerAnchor(player.Crouch);
+  unit.alignPartnerAnchor(Contact.low);
   yield unit.presentFrame(step('reel', { ground: true }));
   unit.payBlow(unit.game.rules.blows.upper);
   yield* skidAway(unit);
@@ -88,7 +86,7 @@ export function* airborneHitReaction(unit: Fighter): UnitSequence {
     create: () => unit.restoreAssetAndRefresh(),
   });
   unit.face('attacker');
-  unit.alignPartnerAnchor(player.Ready);
+  unit.alignPartnerAnchor(Contact.upright);
   yield unit.presentFrame(step('recoil', { ground: true }));
   yield unit.presentFrame(step('recoil', { shift: 10 }));
   unit.nudge(THROWN_BACK_SHIFT);
@@ -111,7 +109,7 @@ export function* linkedHitReaction(unit: Fighter): UnitSequence {
     create: () => groundAndRefresh(unit),
   });
   unit.face('attacker');
-  unit.alignPartnerAnchor(player.Ready);
+  unit.alignPartnerAnchor(Contact.upright);
   yield unit.presentFrame(step('recoil', { ground: true }));
   yield unit.presentFrame(step('recoil', { milliseconds: 111, shift: 10 }));
   unit.nudge(THROWN_BACK_SHIFT);
@@ -129,7 +127,7 @@ export function* groundAndRefresh(unit: Fighter): UnitSequence {
 
 export function* forwardHitReaction(unit: Fighter): UnitSequence {
   unit.face('attacker');
-  unit.alignPartnerAnchor(player.Crouch);
+  unit.alignPartnerAnchor(Contact.low);
   yield unit.presentFrame(step('reel', { ground: true }));
   unit.payBlow(unit.game.rules.blows.forward);
   yield* unit.playSteps([
@@ -144,7 +142,7 @@ export function* forwardHitReaction(unit: Fighter): UnitSequence {
 
 export function* stoppedHitReaction(unit: Fighter): UnitSequence {
   unit.face('attacker');
-  unit.alignPartnerAnchor(player.Crouch);
+  unit.alignPartnerAnchor(Contact.low);
   yield unit.presentFrame(step('reel', { ground: true, stop: true }));
   unit.payBlow(unit.game.rules.blows.stopped);
   yield* unit.playSteps([

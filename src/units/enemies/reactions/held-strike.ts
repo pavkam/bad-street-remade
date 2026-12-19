@@ -1,6 +1,6 @@
 import { canRecoverFromLinkedAttack, hasLinkedAttackerMovedOn } from '../../hold.js';
 import type { Fighter } from '../fighter.js';
-import { sheet as playerSheet } from '../../player/poses.js';
+import { Contact } from '../index.js';
 import { step } from '../../shared/frames.js';
 import { skidAway } from './knockback.js';
 import type { UnitSequence } from '../../unit-script.js';
@@ -28,7 +28,7 @@ export function* heldStrikeReaction(unit: Fighter): UnitSequence {
   holdUntilLetGo(unit, () => finishHeldStrikeReaction(unit));
   unit.face('attacker');
   unit.nudge(PULL_SHIFT);
-  unit.alignPartnerAnchor(playerSheet.poses.Ready);
+  unit.alignPartnerAnchor(Contact.upright);
   yield unit.presentFrame(step('recoil', { milliseconds: 167, ground: true }));
   unit.nudge(SWAY_SHIFT);
   yield unit.presentFrame(step('stance', { milliseconds: 222 }));

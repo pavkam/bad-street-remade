@@ -9,22 +9,9 @@ import { panoramaColumns } from '../../geometry.js';
 import type { Image } from '../../rendering/index.js';
 import { SpawnBehavior } from '../../units/action.js';
 import type { EnemyCast, EntrySide } from '../../units/entry.js';
-import type { PlayerAction } from '../../units/player/actions/index.js';
+import type { StreetAttacks } from '../../units/player/index.js';
 
-/**
- * The player's attacks on a street: what the attack button does with a direction held. Forward is the way
- * he faces. Down throws on every street, and a direction a street leaves out has no attack: he stands.
- */
-export interface StreetAttacks {
-  /** Attack with up held. */
-  readonly up: PlayerAction;
-  /** Attack in the direction the player faces. */
-  readonly forward: PlayerAction;
-  /** Attack behind the player. Omit to stand still on this input. */
-  readonly back?: PlayerAction;
-  /** Attack with up and forward held together. */
-  readonly upForward?: PlayerAction;
-}
+export type { StreetAttacks } from '../../units/player/index.js';
 
 /**
  * A restart point of a street and the stretch of it that follows: what happens from here until the

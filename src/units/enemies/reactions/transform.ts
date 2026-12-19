@@ -2,7 +2,7 @@ import { isLinkedAttackerIdle, isLinkedAttackOver } from '../../hold.js';
 import type { Fighter } from '../fighter.js';
 import { Facing } from '../../facing.js';
 import { type Standing, UnitSize } from '../../unit-size.js';
-import { sheet as playerSheet } from '../../player/poses.js';
+import { Contact } from '../index.js';
 import { fightCloudSheet } from '../../shared/fight-cloud.js';
 import { step } from '../../shared/frames.js';
 import type { UnitSequence } from '../../unit-script.js';
@@ -98,7 +98,7 @@ function heldBefore(unit: Fighter): Standing {
 export function* transformedHitReaction(unit: Fighter): UnitSequence {
   unit.face('attacker');
   yield unit.presentFrame(step('recoil'));
-  unit.alignPartnerAnchor(playerSheet.poses.Ready);
+  unit.alignPartnerAnchor(Contact.upright);
   yield unit.presentFrame(step('recoil', { ground: true }));
   unit.nudge(RISE_SHIFT);
   yield unit.presentFrame(step('recoil'));

@@ -52,7 +52,7 @@ export function playerUnit(game: UnitContext, state: UnitState): PlayerUnit {
 
     /** Lets the momentum decay by one update's worth (never below 0). */
     afterAnimation(): void {
-      const { momentumDecay } = GameParameters.jump;
+      const { momentumDecay } = game.rules.jump;
       const decay = game.play.fastMomentum ? momentumDecay.fast : momentumDecay.normal;
 
       actor.jumpMomentum = Math.max(0, actor.jumpMomentum - decay);

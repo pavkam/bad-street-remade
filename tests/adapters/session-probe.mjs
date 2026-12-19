@@ -2,7 +2,7 @@
 import { STEP_MS } from '../../dist/timing.js';
 import { StagePlay } from '../../dist/game/stage-play.js';
 import { nextShippedStreetIndex } from '../../dist/streets/shipped-streets.js';
-import { opposing } from '../../dist/game/player-orders.js';
+import { opposing } from '../../dist/units/player/orders.js';
 import { buttonsOf, holdButtons, maskOf } from './buttons.mjs';
 import { packedFromPoints } from './bcd-score.mjs';
 import { menuChoices, watchCards } from './recording-surface.mjs';
