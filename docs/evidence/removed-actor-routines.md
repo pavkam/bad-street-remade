@@ -1045,6 +1045,14 @@ the other side after the third stroke. The contact point scrolls with the street
 The two body pictures now include the blade. An intervening fighter can cover it,
 and a recoil pose no longer leaves a detached blade behind. Comparing the 84 scripted
 journeys against `5d09c3f7` found 29 changed presentations out of 60,328.
+
+After the playfield change, the gauge script kept trying to hit opponents that had
+left the street. Both builds stalled on street three. The script now holds the two
+fighters in view and checks the selected opponent after each exchange. With that
+setup, all 84 journeys finished against `f4c02509`. Of 45,310 presentations, 25
+differed. Ten were in the gauge setup, where repositioning the fighter now moves
+the attached knife with him. The comparison still reports these differences.
+
 The [knife tests](../../tests/mafioso.test.mjs) exercise the four moves from both
 sides, their damage and timing, blocked throws and interruption. The old projectile
 and its pictures can be recovered
