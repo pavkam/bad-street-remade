@@ -4,11 +4,12 @@ import life from '../../assets/graphics/hud/life.png';
 import livesEnd from '../../assets/graphics/hud/lives-end.png';
 import staminaFilled from '../../assets/graphics/hud/stamina-filled.png';
 import staminaDepleted from '../../assets/graphics/hud/stamina-depleted.png';
+import staminaEnemy from '../../assets/graphics/hud/stamina-enemy.png';
 import staminaEnd from '../../assets/graphics/hud/stamina-end.png';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateFont } from '../rendering/validation.js';
-import { HUD_HEIGHT } from '../geometry.js';
+import { HUD_HEIGHT, TextCell } from '../geometry.js';
 import { CLOCK_DIGITS, type Hud, type Side, STAGE_DIGITS } from './index.js';
 import { formatCounter, ok, validateBoolean, validateInteger, validateObject } from '../utils.js';
 
@@ -20,7 +21,7 @@ const SCORE_DIGITS = 6;
 // The lives end beneath the last score digit and can fill the left margin, too.
 const LIFE_SLOTS = SCORE_DIGITS + 1;
 const STAMINA_SEGMENTS = 10;
-const TURN_LABELS = { first: '1UP  S»', second: '2UP  S»' };
+const TURN_LABELS = { first: '1UP  ST', second: '2UP  ST' };
 
 interface PlayerPanel {
   header?: 'turn' | 'leader' | undefined;
@@ -182,28 +183,26 @@ export function hud(look: {
   }
 
   function draw(surface: Surface): void {
-    const { text, highlight } = SCREEN_COLORS;
-    // Three rows and a spacer. Widths are percentages of the screen, one character per segment.
-    const rows = 4;
-    const height = HUD_HEIGHT / rows;
-    const column = 2.5;
+    const { text, highlight, cyan, coral } = SCREEN_COLORS;
+    // Three rows with a gutter between them. One icon is the size of one text cell.
+    const { height, width: column } = TextCell;
+    const headerLine = 1;
     const playerWidth = 27.5;
-    const headerInset = 7.5;
     const labelEnd = 45;
     const barStart = labelEnd + column;
-    const scoreLine = height;
-    const livesLine = 2 * height;
+    const scoreLine = 6;
+    const livesLine = 11;
 
     function label(value: string, x: number, top: number, color: number): void {
       surface.draw(x, top, font, value, { width: value.length * column, height, color });
     }
 
-    function caption(value: string, top: number): void {
+    function caption(value: string, top: number, color: number): void {
       surface.draw(labelEnd, top, font, value, {
         align: 'right',
         width: value.length * column,
         height,
-        color: text,
+        color,
       });
     }
 
@@ -217,19 +216,19 @@ export function hud(look: {
       const scoreRight = scoreLeft + SCORE_DIGITS * column;
 
       if (header === 'turn') {
-        label(TURN_LABELS[side], left + headerInset, 0, text);
+        label(TURN_LABELS[side], scoreLeft, headerLine, side === 'first' ? cyan : coral);
       } else if (header === 'leader') {
         ok(side === 'second');
         const initials = leaderInitials.slice(0, INITIALS);
 
-        label(initials.padEnd(TURN_LABELS.second.length), left + headerInset, 0, text);
+        label(`HI  ${initials}`, scoreLeft, headerLine, text);
       }
 
       if (stageNumber?.player === side) {
         label(
           formatCounter(stageNumber.number, STAGE_DIGITS),
           scoreRight + column,
-          scoreLine,
+          headerLine,
           highlight,
         );
       }
@@ -249,14 +248,14 @@ export function hud(look: {
       }
     }
 
-    function drawStamina(top: number, health: number | undefined): void {
+    function drawStamina(top: number, health: number | undefined, segment: Image): void {
       if (health === undefined) {
         return;
       }
 
       // A finishing hit can leave health below zero. Only the ten visible segments count.
       for (let i = 0; i < STAMINA_SEGMENTS; i++) {
-        piece(i < health ? staminaFilled : staminaDepleted, barStart + i * column, top);
+        piece(i < health ? segment : staminaDepleted, barStart + i * column, top);
       }
 
       piece(staminaEnd, barStart + STAMINA_SEGMENTS * column, top);
@@ -267,19 +266,19 @@ export function hud(look: {
     drawPlayer('second', 100 - playerWidth);
 
     if (labelsVisible) {
-      caption('TIME', 0);
-      caption('PLAYER', scoreLine);
+      caption('TIME', headerLine, text);
+      caption('PLAYER', scoreLine, cyan);
     }
 
     if (!clockDark) {
-      label(clock, barStart, 0, highlight);
+      label(clock, barStart, headerLine, highlight);
     }
 
     if (opponentHealth !== undefined) {
-      caption('ENEMY', livesLine);
+      caption('ENEMY', livesLine, coral);
     }
 
-    drawStamina(scoreLine, playerHealth);
-    drawStamina(livesLine, opponentHealth);
+    drawStamina(scoreLine, playerHealth, staminaFilled);
+    drawStamina(livesLine, opponentHealth, staminaEnemy);
   }
 }

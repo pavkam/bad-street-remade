@@ -1,6 +1,6 @@
-# Bad Street Brawler
+# Bad Street Brawler Remade
 
-Bad Street Brawler in TypeScript, for the browser. All ten streets run with their artwork, music, encounters and controls. A Canvas presents the frames and Web Audio plays the tones and impact sounds. The game is checked against baselines of its own: every recorded tape is replayed and compared, frame by frame, with what the game did when the baseline was written.
+A browser remake of **Bad Street Brawler** (© 1987 Beam Software), programmed by Andrew Davie and David Pentecost with art by Russel Comte. This edition has a new illustrated opening, lobby, high-score table and HUD. All ten streets run with their artwork, music, encounters and controls. A Canvas presents the frames and Web Audio plays the tones and impact sounds. The game is checked against baselines of its own: every recorded tape is replayed and compared, frame by frame, with what the game did when the baseline was written.
 
 ## Play
 
@@ -11,7 +11,7 @@ npm ci
 npm start
 ```
 
-Open [the local game](http://127.0.0.1:8088), click **Play**. Move with the arrows. Combine a direction with Enter or Numpad 5 to attack. F1 toggles sound, F2 toggles music and Ctrl-X ends the game.
+Open [the local game](http://127.0.0.1:8088), click **Play**. Press **1** to choose a stage, **2** to switch player count and **3** to start. Press **4** to see high scores and **1** to return. Move with the arrows. Combine a direction with Enter or Numpad 5 to attack. F1 toggles sound, F2 toggles music and Ctrl-X ends the game.
 
 See the [game rules](docs/gameplay/index.md) for attacks, enemies, checkpoints, the street route, scoring and sound.
 

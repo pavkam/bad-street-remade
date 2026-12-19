@@ -25,5 +25,7 @@ export interface HighScores {
   readonly entry:
     | { readonly rank: number; readonly letters: number; readonly idleMilliseconds: number }
     | undefined;
+  /** Inspect the standings from the menu without starting a session. */
+  browse(): Promise<void>;
   show(score?: number): Promise<FlowStep>;
 }

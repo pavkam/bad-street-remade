@@ -30,6 +30,9 @@ export const WorldView = {
   height: 200,
 } as const;
 
+/** Character cells in screen percentages. A line fits forty columns and the screen fits 25 rows. */
+export const TextCell = { width: 2.5, height: 4 } as const;
+
 /** Percentage of the screen reserved for the status panel and spacer. */
 export const HUD_HEIGHT = 16;
 /** Destination rectangle of the scrolling panorama in screen percentages. */

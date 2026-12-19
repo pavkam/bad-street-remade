@@ -47,7 +47,7 @@ test('the clock flashes every three play frames and stays still between updates'
   const dark = lit.slice();
 
   for (let y = 0; y < 8; y++) {
-    const start = y * GameResolution.width + 152;
+    const start = (y + 2) * GameResolution.width + 152;
 
     dark.fill(ground, start, start + 24);
   }
@@ -68,7 +68,7 @@ test('the clock flashes every three play frames and stays still between updates'
   panel.showTime(9);
   assert.deepEqual(draw(panel, screen).pixels, lit);
   panel.showTime(120);
-  const digits = strip(draw(panel, screen), 152, 0, 24);
+  const digits = strip(draw(panel, screen), 152, 2, 24);
 
   assert.deepEqual(
     digits,
@@ -85,12 +85,12 @@ test('both stamina bars show each segment in order and clear the whole enemy lin
     panel.showStamina(health, { state: { health: 10 - health } });
     const picture = draw(panel, screen);
 
-    for (const [row, filled] of [
-      [8, health],
-      [16, 10 - health],
+    for (const [row, filled, segment] of [
+      [12, health, 'stamina-filled'],
+      [22, 10 - health, 'stamina-enemy'],
     ]) {
       for (let i = 0; i <= 10; i++) {
-        const name = i === 10 ? 'stamina-end' : i < filled ? 'stamina-filled' : 'stamina-depleted';
+        const name = i === 10 ? 'stamina-end' : i < filled ? segment : 'stamina-depleted';
 
         assert.deepEqual(
           strip(picture, 152 + i * 8, row, 8),
@@ -104,16 +104,16 @@ test('both stamina bars show each segment in order and clear the whole enemy lin
   const before = screen.pixels.slice();
 
   assert.ok(
-    strip(screen, 96, 16, 48).some((pixel) => pixel !== ground),
+    strip(screen, 96, 22, 48).some((pixel) => pixel !== ground),
     'ENEMY is visible',
   );
   panel.showStamina(10);
   const after = draw(panel, screen);
 
-  assert.deepEqual(strip(after, 96, 16, 144), new Uint32Array(144 * 8).fill(ground));
+  assert.deepEqual(strip(after, 96, 22, 144), new Uint32Array(144 * 8).fill(ground));
   assert.deepEqual(
-    after.pixels.subarray(0, 16 * after.width),
-    before.subarray(0, 16 * after.width),
+    after.pixels.subarray(0, 22 * after.width),
+    before.subarray(0, 22 * after.width),
   );
 });
 
@@ -129,12 +129,12 @@ test('reset erases both player panels, including the spacer above the street, wi
   panel.showPlayer('second', { lives: 5 });
   panel.showStamina(3, { state: { health: 5 } });
   draw(panel, screen);
-  screen.pixels.fill(0, width * 24);
+  screen.pixels.fill(0, width * 30);
   panel.reset();
   const { pixels } = draw(panel, screen);
 
   assert.deepEqual(pixels.subarray(0, edge), blank);
-  assert.ok(pixels.subarray(width * 24, edge).every((pixel) => pixel === ground));
+  assert.ok(pixels.subarray(width * 30, edge).every((pixel) => pixel === ground));
   assert.ok(pixels.subarray(edge).every((pixel) => pixel === 0));
 });
 

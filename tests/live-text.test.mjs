@@ -21,16 +21,16 @@ test('menu text shows the street, the player count and the plural S', () => {
   }
 });
 
-test('the menu offers a street, the players and START, numbered from one', () => {
-  const options = menu({ street: 1, players: 1 }).filter(({ top }) => top >= 40 && top < 76);
+test('the menu offers a street, players, start and scores, numbered from one', () => {
+  const options = menu({ street: 1, players: 1 });
 
   assert.deepEqual(
     options.map(({ text }) => text),
-    ['1', 'STAGE 1', '2', '1 PLAYER', '3', 'START'],
+    ['1', 'STAGE 1', '2', '1 PLAYER', '3', 'START', '4', 'HIGH SCORES'],
   );
   assert.deepEqual(
     options.map(({ top }) => top),
-    [40, 40, 48, 48, 56, 56],
+    [58, 58, 68, 68, 78, 78, 88, 88],
   );
 });
 
@@ -62,6 +62,8 @@ test('invalid lines cannot reach the renderer', async () => {
   const line = { x: 10, top: 20, text: 'HELLO' };
 
   assert.throws(() => game.showCard(null), TypeError);
+
+  assert.throws(() => game.showCard([line], true), TypeError);
 
   for (const change of [
     { x: NaN },

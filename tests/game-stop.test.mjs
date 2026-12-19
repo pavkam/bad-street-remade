@@ -11,7 +11,7 @@ for (const screen of ['splash', 'title', 'menu', 'stage card', 'street', 'demo',
     let atStop;
     const host = testHost({
       onPicture(picture) {
-        if (picture === STAND_IN_DISPLAY.artwork.title) {
+        if (current === 'splash' && picture !== STAND_IN_DISPLAY.artwork.splash) {
           current = 'title';
         }
       },

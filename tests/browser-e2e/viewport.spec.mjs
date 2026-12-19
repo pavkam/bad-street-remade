@@ -26,8 +26,8 @@ for (const { name, viewport, ratio } of windows) {
       expect(box.x).toBeGreaterThanOrEqual(stage.x - 0.5);
       expect(box.y + box.height).toBeLessThanOrEqual(stage.y + stage.height + 0.5);
       expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
-      // Straight after Play the picture is the monochrome publisher splash, twice as wide.
-      expect(await readFrame(canvas)).toMatchObject({ width: 640, height: 200 });
+      // Straight after Play the picture is the full-color splash.
+      expect(await readFrame(canvas)).toMatchObject({ width: 320, height: 200 });
     });
   });
 }
