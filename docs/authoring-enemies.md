@@ -212,7 +212,11 @@ Every action begins open to anything. `setInterruption` changes that from then o
 
 Declare each [hit](../src/units/hit.ts) in `hits` beside the poses. The `unit` callback gets both maps, so a move can call `actor.strike(hits.stomp)`. The call returns `true` when a target takes the hit.
 
-The [playfield](../src/playfield/combat.ts) visits potential targets newest first and the player last. It skips the attacker, checks `canStrike(target)` and `acceptsHit(hit)`, then measures reach from the last displayed poses. The first matching target receives the hit through `receiveHit(attacker, hit)`. Override `answerToImpact` to choose a different reaction while keeping the usual interruption, alignment and hold rules.
+The [playfield](../src/playfield/combat.ts) visits potential targets newest first and the player last. It skips the attacker, checks `canStrike(target, hit)` and `acceptsHit(hit, attacker)`, then measures reach from the last displayed poses. The first matching target receives the hit through `receiveHit(attacker, hit)`. Override `answerToImpact` to choose a different reaction while keeping the usual interruption, alignment and hold rules.
+
+For a shock wave that reaches several targets in one move, use `hit(Impact.Knockdown, { height: 40, near: 0, far: 80, targets: 'all' })`. Each victim reacts in play order and remembers its attacker. The player’s opponent gauge follows the first contact. The default, `targets: 'first'`, selects one victim for a follow-up.
+
+Use `canStrike(target, hit)` to choose opponents per move and `acceptsHit(hit, attacker)` to reject particular attacks. Override `hearsSignal(signal, sender)` to decide which broadcasts reach the unit. Ignoring a signal this way leaves the unit’s partner alone.
 
 - `near` and `far`: how far ahead it reaches, measured from the attacker's origin. A negative `near` starts behind it.
 - `height`: how high above the ground it strikes, or a range `{ top: 80, bottom: 20 }`. It lands when it overlaps the `hurt` of the pose the target shows.
@@ -290,7 +294,7 @@ The function itself identifies the counter. Passing a new inline function on eve
 
 `fighter()` gives you a base object with the usual reactions to blows. Add your own hooks and moves with `Object.assign` and return the same object so shared moves can call the hooks you supply. The scalper and motorcyclist use `enemyUnit()` directly because they handle blows differently.
 
-- **Hooks:** `initialBehavior`, `answerToImpact`, `answerToSignal`, `answerToDeath`, `answerToTimeout`, `whenDead`, `whenTimedOut`, `canStrike`, `acceptsHit`, `whenStruck`.
+- **Hooks:** `initialBehavior`, `answerToImpact`, `answerToSignal`, `answerToDeath`, `answerToTimeout`, `whenDead`, `whenTimedOut`, `hearsSignal`, `canStrike`, `acceptsHit`, `whenStruck`.
 
 `initialBehavior` reads `starts`; override it only when a start depends on more than its name. The four answers choose an action: `answerToSignal` when another unit sends a signal (a blast), the others as their names say. `whenDead` and `whenTimedOut` are the moves `answerToDeath` and `answerToTimeout` play. `whenStruck` runs as a hit lands, before the reaction to it (the granny's purse comes nearer).
 

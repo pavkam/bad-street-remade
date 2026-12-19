@@ -75,9 +75,12 @@ export interface Unit {
   answerToTimeout(): ActionSelection;
   whenDead(): UnitSequence;
   whenTimedOut(): UnitSequence;
-  readonly hearsSignals: boolean;
-  canStrike(target: Unit): boolean;
-  acceptsHit(hit: Hit): boolean;
+  /** A listener can ignore broadcasts based on both the event and the sender. */
+  hearsSignal(signal: UnitSignal, sender: Unit): boolean;
+  /** The attacker chooses its potential opponents for this move. */
+  canStrike(target: Unit, hit: Hit): boolean;
+  /** Each opponent chooses which incoming contacts it accepts. */
+  acceptsHit(hit: Hit, attacker: Unit): boolean;
   whenStruck(): void;
   presentFrame(frame: UnitFrame): UnitBeat;
   presentFrames(frames: readonly UnitFrame[]): UnitSequence;
@@ -303,7 +306,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     },
 
     /** Whether it hears what others broadcast. A thrown thing, a heart and a bomb do not. */
-    get hearsSignals(): boolean {
+    hearsSignal(): boolean {
       return !isSize(actor.state.standing, UnitSize.Prop);
     },
 
@@ -410,7 +413,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
       turn(actor.state, toward);
     },
 
-    /** Strike the first eligible target in reach. Let it react before changing partners. */
+    /** Ask the playfield to deliver this move to eligible targets in reach. */
     strike(hit: Hit, origin?: StrikeOrigin): boolean {
       return game.play.strike(actor, hit, origin);
     },

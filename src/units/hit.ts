@@ -16,6 +16,8 @@ export type StrikeOrigin = Pick<Seen, 'projectedX' | 'facing' | 'groundRow'> & {
  * the target's hurt box once its sheet is read.
  */
 export interface Hit {
+  /** Ordinary attacks select the first target. An area hit reaches every eligible unit. */
+  readonly targets?: 'first' | 'all';
   /** What the struck unit is asked to react to. */
   readonly impact: Impact;
   /**
@@ -62,6 +64,7 @@ export interface Blow {
 
 /** How a hit is written: one height or a range of them, and only what it has (see `Hit`). */
 interface HitReach {
+  readonly targets?: Hit['targets'];
   /** One height or a range measured up from the ground. A range can wrap across row zero. */
   readonly height: number | Pick<Hit, 'top' | 'bottom'>;
   readonly near: number;
@@ -85,7 +88,11 @@ export function hit(impact: Impact, reach: HitReach): Hit {
 
   validateObject(reach, 'reach');
 
-  const { height, near, far, damage = 0, contactAhead } = reach;
+  const { height, near, far, damage = 0, contactAhead, targets } = reach;
+
+  if (targets !== undefined && !['first', 'all'].includes(targets)) {
+    throw new RangeError("targets must be 'first' or 'all'");
+  }
 
   if (typeof height !== 'number') {
     validateObject(height, 'height');
@@ -115,5 +122,14 @@ export function hit(impact: Impact, reach: HitReach): Hit {
     }
   }
 
-  return { impact, near, far, top, bottom, damage, contactAhead };
+  return {
+    impact,
+    near,
+    far,
+    top,
+    bottom,
+    damage,
+    contactAhead,
+    ...(targets !== undefined && { targets }),
+  };
 }
