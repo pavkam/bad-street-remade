@@ -14,7 +14,8 @@ export const banana = companion({
   name: 'banana',
   attributes: { size: UnitSize.Prop },
   poses: {
-    Banana: {
+    ThrownBanana: {
+      picture: 'gorilla/thrown-banana',
       anchor: 24,
       hurt: UNTOUCHABLE,
       bearing: 2,
@@ -32,7 +33,7 @@ export const banana = companion({
         starts,
         /** It turns over in every frame, up and down at random, until it hits or leaves the play area. */
         *spinBanana(): UnitSequence {
-          const spin = step(poses.Banana, { unitsPerSecond: 270 });
+          const spin = step(poses.ThrownBanana, { unitsPerSecond: 270 });
           const { banana } = hits;
 
           actor.setInterruption(Interruption.ByNothing);

@@ -9,7 +9,7 @@ export async function removedMoves() {
   const { step } = await import('../../../dist/units/shared/frames.js');
   const { unitPoses } = await import('../../../dist/units/families.js');
   const poses = unitPoses[UnitKind.Player].poses;
-  const settle = step(poses.Ready, { ground: true, stop: true });
+  const settle = step(poses.FightingStance, { ground: true, stop: true });
 
   return {
     player: [
@@ -17,9 +17,9 @@ export async function removedMoves() {
         'shortPunch',
         {
           strikeCue: 'punch',
-          strike: step(poses.ShortPunch),
+          strike: step(poses.ComboFirstPunch),
           hit: { definition: 'knockdown', anchor: 44 },
-          followThrough: step(poses.ShortPunch, { milliseconds: 167 }),
+          followThrough: step(poses.ComboFirstPunch, { milliseconds: 167 }),
           settle,
         },
       ],
@@ -27,9 +27,9 @@ export async function removedMoves() {
         'alternatePunch',
         {
           strikeCue: 'punch',
-          strike: step(poses.AlternatePunch),
+          strike: step(poses.ComboSecondPunch),
           hit: { definition: 'knockdown', anchor: 44 },
-          followThrough: step(poses.AlternatePunch, { milliseconds: 167 }),
+          followThrough: step(poses.ComboSecondPunch, { milliseconds: 167 }),
           settle,
         },
       ],
@@ -37,11 +37,11 @@ export async function removedMoves() {
         'shortStrike',
         {
           lungeShift: 4,
-          lunge: step(poses.StrikeExtended, { milliseconds: 111 }),
+          lunge: step(poses.GrabArmsExtended, { milliseconds: 111 }),
           recoilShift: -20,
-          recoil: step(poses.StrikeRecoil, { milliseconds: 111 }),
+          recoil: step(poses.GrabLeanBack, { milliseconds: 111 }),
           recoverShift: 16,
-          recover: step(poses.Ready),
+          recover: step(poses.FightingStance),
         },
       ],
     ],

@@ -1,5 +1,7 @@
+import { recordedName } from '../adapters/recorded/names.mjs';
 // What a baseline (tests/replays/baseline.json) holds of a frame: the session and the live actors in the
 // game's own terms (street, restart point, score in points, actor kind, pose name).
+import { recordedPicture } from '../adapters/recorded/sprites.mjs';
 import assert from 'node:assert/strict';
 import { byteOfCompletion } from '../adapters/stage-completion.mjs';
 import { ordinalOfTurn } from '../adapters/session-probe.mjs';
@@ -24,13 +26,16 @@ export function frameState({ session, playfield: { units, camera } }) {
 
       return [
         {
-          kind: actor.role,
+          kind: recordedName(actor.role),
           health: actor.health,
           x: actor.x,
           y: actor.y,
           facing: actor.facing === 0 ? 'right' : 'left',
           onFloorRow: Boolean(actor.onFloorRow),
-          pose: actor.shownPose === undefined ? null : (actor.shownPose.image ?? 'blank'),
+          pose:
+            actor.shownPose === undefined
+              ? null
+              : (recordedPicture(actor.shownPose.image) ?? 'blank'),
         },
       ];
     }),

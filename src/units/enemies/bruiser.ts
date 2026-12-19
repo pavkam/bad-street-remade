@@ -17,21 +17,21 @@ export const bruiser = enemy({
   attributes: { health: 5, tooHeavyToLift: true },
   enters: { right: {} },
   poses: {
-    WalkWide: { bearing: 2 },
-    WalkUpright: { bearing: 6 },
-    WalkForward: { bearing: 2 },
-    WalkBent: { bearing: 6 },
-    StrikeReady: {},
-    Grounded: { hurt: body(Span.broad, Band.low) },
-    BellyStrike: {},
+    WalkLongStride: { bearing: 2 },
+    WalkFeetTogether: { bearing: 6 },
+    WalkFrontFootRaised: { bearing: 2 },
+    WalkKneesBent: { bearing: 6 },
+    BellyChargeWindup: {},
+    KnockdownFaceDown: { hurt: body(Span.broad, Band.low) },
+    BellyChargeImpact: {},
   },
   reactions: {
-    stance: 'WalkWide',
-    walkSecond: 'WalkUpright',
-    walkThird: 'WalkForward',
-    recoil: 'StrikeReady',
-    grounded: 'Grounded',
-    reel: 'BellyStrike',
+    stance: 'WalkLongStride',
+    walkSecond: 'WalkFeetTogether',
+    walkThird: 'WalkFrontFootRaised',
+    recoil: 'BellyChargeWindup',
+    grounded: 'KnockdownFaceDown',
+    reel: 'BellyChargeImpact',
   },
   pictureOptions: { common: { anchor: 48, hurt: body(Span.broad, Band.standing) } },
   hits: {
@@ -64,23 +64,23 @@ export const bruiser = enemy({
 
         *walk(): UnitSequence {
           yield actor.presentFrame(
-            step(poses.WalkWide, { milliseconds: 111, ground: true, unitsPerSecond: 81 }),
+            step(poses.WalkLongStride, { milliseconds: 111, ground: true, unitsPerSecond: 81 }),
           );
-          yield actor.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
-          yield actor.presentFrame(step(poses.WalkForward, { milliseconds: 111 }));
-          yield actor.presentFrame(step(poses.WalkBent, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.WalkFeetTogether, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.WalkFrontFootRaised, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.WalkKneesBent, { milliseconds: 111 }));
         },
 
         *bump(): UnitSequence {
           yield actor.presentFrame(
-            step(poses.StrikeReady, { milliseconds: 222, unitsPerSecond: 108 }),
+            step(poses.BellyChargeWindup, { milliseconds: 222, unitsPerSecond: 108 }),
           );
           actor.setInterruption(Interruption.ByHitsOnly);
 
           const bumps = actor.countedPasses(BUMPS);
 
           do {
-            yield actor.presentFrame(step(poses.BellyStrike));
+            yield actor.presentFrame(step(poses.BellyChargeImpact));
             actor.strike(hits.belly);
           } while (bumps.another());
 

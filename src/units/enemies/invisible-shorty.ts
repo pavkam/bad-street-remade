@@ -10,32 +10,32 @@ export const invisibleShorty = enemy({
   enters: { left: {} },
   companions: [bomb, flyingHeart],
   poses: {
-    WalkUpright: {
+    WalkFeetTogether: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
       picture: null,
     },
-    WalkWide: {
+    WalkLongStride: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
       picture: null,
     },
-    WalkForward: {
+    WalkFrontFootRaised: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
       picture: null,
     },
-    OpenCoat: {
+    OpenCoatToDrop: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
       picture: null,
     },
   },
   reactions: {
-    stance: 'WalkUpright',
-    walkSecond: 'WalkWide',
-    walkThird: 'WalkForward',
-    openCoat: 'OpenCoat',
+    stance: 'WalkFeetTogether',
+    walkSecond: 'WalkLongStride',
+    walkThird: 'WalkFrontFootRaised',
+    openCoat: 'OpenCoatToDrop',
   },
   unit: () => shortyUnit,
 });

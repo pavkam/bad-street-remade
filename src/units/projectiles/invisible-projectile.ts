@@ -15,16 +15,16 @@ export const invisibleProjectile = unit({
       picture: null,
     },
     // These two pictures are reached by Shorty's pose numbers.
-    ShortyUpright: {
+    ShortyFeetTogether: {
       anchor: 48,
       hurt: { near: 14, far: 32, floor: 76, ceiling: 116 },
       bearing: 4,
-      picture: 'shorty/walk-upright',
+      picture: 'shorty/walk-feet-together',
     },
-    ShortyWide: {
+    ShortyLongStride: {
       anchor: 48,
       hurt: { near: 8, far: 26, floor: 74, ceiling: 122 },
-      picture: 'shorty/walk-wide',
+      picture: 'shorty/walk-long-stride',
     },
   },
   reactions: { thrownFirst: 'Hidden' },

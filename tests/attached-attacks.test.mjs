@@ -32,9 +32,9 @@ function attack(kind, move, facing = Facing.Left) {
 // The first picture of each blow shows the wind-up. The extension adds reach
 // without changing the position of the body or admitting a third unit.
 for (const [kind, move, windUp, extended, updates, damage] of [
-  ['gorilla', 'swingArms', 'knuckle-stand', 'swing-level', [3, 6], 3],
-  ['black-belt', 'diagonalBlast', 'standing', 'diagonal-blast', [3, 4], 2],
-  ['black-belt', 'horizontalBlast', 'standing', 'horizontal-blast', [3, 4], 1],
+  ['gorilla', 'swingArms', 'walk-knuckles-down', 'punch-straight', [3, 6], 3],
+  ['black-belt', 'diagonalBlast', 'guard-fists-raised', 'punch-upward', [3, 4], 2],
+  ['black-belt', 'horizontalBlast', 'guard-fists-raised', 'punch-straight', [3, 4], 1],
 ]) {
   for (const [side, facing, contact] of [
     ['left', Facing.Left, 128],
@@ -58,7 +58,7 @@ for (const [kind, move, windUp, extended, updates, damage] of [
       assert.deepEqual(poses.slice(1, 3), [`${kind}/${windUp}`, `${kind}/${extended}`]);
 
       if (kind === UnitKind.Gorilla) {
-        assert.equal(poses[5], 'gorilla/arm-extended');
+        assert.equal(poses[5], 'gorilla/punch-follow-through');
       }
 
       assert.deepEqual(

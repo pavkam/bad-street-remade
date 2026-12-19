@@ -12,8 +12,8 @@ const CLOUD: PoseDraft = { anchor: 72, hurt: body(Span.broad, CLOUD_BAND), botto
  * that is thrown shows these four drawings in turn, so they belong to no kind's sheet.
  */
 export const fightCloudSheet = poseSheet('fight-cloud', {
-  LimbLeft: { ...CLOUD, bearing: 2 },
-  LimbBelow: { ...CLOUD, bearing: 8 },
-  LimbRight: { ...CLOUD, bearing: 14 },
-  LimbTop: { ...CLOUD, bearing: 4 },
+  LimbOutLeft: { ...CLOUD, bearing: 2 },
+  LimbOutBelow: { ...CLOUD, bearing: 8 },
+  LimbOutRight: { ...CLOUD, bearing: 14 },
+  LimbOutAbove: { ...CLOUD, bearing: 4 },
 });

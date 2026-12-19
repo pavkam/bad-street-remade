@@ -23,31 +23,31 @@ export const dribbler = enemy({
   // A linked strike does not hold him.
   attributes: { size: UnitSize.Tall, health: 6, unanswered: [Impact.Linked] },
   poses: {
-    DribbleAtHip: { hurt: { near: 12, far: 22, floor: 20, ceiling: 124 }, bearing: 2 },
-    DribbleRaised: { hurt: { near: 8, far: 20, floor: 20, ceiling: 124 } },
-    DribbleMid: { hurt: { near: 8, far: 24, floor: 20, ceiling: 124 } },
-    DribbleLow: { hurt: { near: 10, far: 22, floor: 20, ceiling: 124 } },
-    Upright: { anchor: 48, hurt: { near: 12, far: 30, floor: 20, ceiling: 124 } },
-    Grounded: { hurt: { near: 6, far: 46, floor: 6, ceiling: 22 } },
-    SideOn: {
+    DribbleBallByKnee: { hurt: { near: 12, far: 22, floor: 20, ceiling: 124 }, bearing: 2 },
+    DribbleBallAtWaist: { hurt: { near: 8, far: 20, floor: 20, ceiling: 124 } },
+    DribbleBallByShin: { hurt: { near: 8, far: 24, floor: 20, ceiling: 124 } },
+    DribbleBallOnGround: { hurt: { near: 10, far: 22, floor: 20, ceiling: 124 } },
+    RecoilLeaningBack: { anchor: 48, hurt: { near: 12, far: 30, floor: 20, ceiling: 124 } },
+    KnockdownOnBack: { hurt: { near: 6, far: 46, floor: 6, ceiling: 22 } },
+    KnockbackLeaningBack: {
       anchor: 40,
       hurt: { near: 12, far: 30, floor: 20, ceiling: 124 },
-      picture: 'Upright',
+      picture: 'RecoilLeaningBack',
     },
-    BallRaised: { hurt: { near: 18, far: 38, floor: 20, ceiling: 124 } },
-    Head: { hurt: { near: 8, far: 20, floor: 20, ceiling: 60 }, bearing: 4 },
-    RaisedKnee: { hurt: { near: 6, far: 22, floor: 20, ceiling: 110 } },
+    ThrowBallWindup: { hurt: { near: 18, far: 38, floor: 20, ceiling: 124 } },
+    SlamHeadOnly: { hurt: { near: 8, far: 20, floor: 20, ceiling: 60 }, bearing: 4 },
+    ThrowBallFollowThrough: { hurt: { near: 6, far: 22, floor: 20, ceiling: 110 } },
   },
   reactions: {
-    stance: 'DribbleAtHip',
-    walkSecond: 'DribbleRaised',
-    walkThird: 'DribbleMid',
-    walkFourth: 'DribbleLow',
-    recoil: 'Upright',
-    grounded: 'Grounded',
-    reel: 'SideOn',
-    head: 'Head',
-    flinch: 'RaisedKnee',
+    stance: 'DribbleBallByKnee',
+    walkSecond: 'DribbleBallAtWaist',
+    walkThird: 'DribbleBallByShin',
+    walkFourth: 'DribbleBallOnGround',
+    recoil: 'RecoilLeaningBack',
+    grounded: 'KnockdownOnBack',
+    reel: 'KnockbackLeaningBack',
+    head: 'SlamHeadOnly',
+    flinch: 'ThrowBallFollowThrough',
   },
   pictureOptions: { common: { anchor: 40 } },
   enters: { right: {} },
@@ -90,14 +90,16 @@ export const dribbler = enemy({
             }
 
             actor.face('partner');
-            yield actor.presentFrame(step(poses.DribbleAtHip, { milliseconds: 111, stop: true }));
-            yield actor.presentFrame(step(poses.BallRaised, { milliseconds: 167 }));
+            yield actor.presentFrame(
+              step(poses.DribbleBallByKnee, { milliseconds: 111, stop: true }),
+            );
+            yield actor.presentFrame(step(poses.ThrowBallWindup, { milliseconds: 167 }));
 
             if (actor.launchBall()) {
               const throwFrames = actor.countedPasses(simulationSteps(THROW_MS));
 
               do {
-                yield actor.presentFrame(step(poses.RaisedKnee));
+                yield actor.presentFrame(step(poses.ThrowBallFollowThrough));
               } while (throwFrames.another());
             }
 
@@ -121,11 +123,11 @@ export const dribbler = enemy({
 
         *walk(): UnitSequence {
           yield actor.presentFrame(
-            step(poses.DribbleAtHip, { milliseconds: 111, ground: true, unitsPerSecond: 54 }),
+            step(poses.DribbleBallByKnee, { milliseconds: 111, ground: true, unitsPerSecond: 54 }),
           );
-          yield actor.presentFrame(step(poses.DribbleRaised, { milliseconds: 111 }));
-          yield actor.presentFrame(step(poses.DribbleMid, { milliseconds: 111 }));
-          yield actor.presentFrame(step(poses.DribbleLow, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.DribbleBallAtWaist, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.DribbleBallByShin, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.DribbleBallOnGround, { milliseconds: 111 }));
         },
 
         *retreat(): UnitSequence {

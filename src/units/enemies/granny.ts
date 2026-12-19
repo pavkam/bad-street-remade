@@ -70,26 +70,26 @@ export function purseProgress(): { progress: number; lastSeen: number } {
 export const granny = enemy({
   name: 'granny',
   poses: {
-    WalkWide: { hurt: { near: 16, far: 36, floor: 10, ceiling: 64 }, bearing: 8 },
-    WalkUpright: { hurt: { near: 18, far: 36, floor: 10, ceiling: 64 }, bearing: 12 },
-    StepForward: {
+    WalkLongStride: { hurt: { near: 16, far: 36, floor: 10, ceiling: 64 }, bearing: 8 },
+    WalkFeetTogether: { hurt: { near: 18, far: 36, floor: 10, ceiling: 64 }, bearing: 12 },
+    WalkReturnStride: {
       anchor: 48,
       hurt: { near: 16, far: 36, floor: 10, ceiling: 64 },
       bearing: 8,
-      picture: 'WalkWide',
+      picture: 'WalkLongStride',
     },
-    FeetTogether: {
+    WalkReturnFeetTogether: {
       anchor: 48,
       hurt: { near: 18, far: 36, floor: 10, ceiling: 64 },
       bearing: 12,
-      picture: 'WalkUpright',
+      picture: 'WalkFeetTogether',
     },
-    LeanForward: { anchor: 40, hurt: { near: 14, far: 38, floor: 10, ceiling: 64 }, bearing: 8 },
-    Grounded: { hurt: { near: 26, far: 40, floor: 10, ceiling: 40 } },
-    Seated: { hurt: { near: 26, far: 40, floor: 10, ceiling: 50 } },
-    PurseRaised: { hurt: { near: 34, far: 48, floor: 10, ceiling: 64 }, bearing: 8 },
-    Head: { hurt: { near: 0, far: 0, floor: 0, ceiling: 0 }, bearing: 14 },
-    PurseDrawn: { hurt: { near: 34, far: 48, floor: 10, ceiling: 64 } },
+    RecoilHunched: { anchor: 40, hurt: { near: 14, far: 38, floor: 10, ceiling: 64 }, bearing: 8 },
+    KnockdownFaceDown: { hurt: { near: 26, far: 40, floor: 10, ceiling: 40 } },
+    KnockbackSeated: { hurt: { near: 26, far: 40, floor: 10, ceiling: 50 } },
+    PurseSwingForward: { hurt: { near: 34, far: 48, floor: 10, ceiling: 64 }, bearing: 8 },
+    SlamHeadOnly: { hurt: { near: 0, far: 0, floor: 0, ceiling: 0 }, bearing: 14 },
+    PurseSwingBack: { hurt: { near: 34, far: 48, floor: 10, ceiling: 64 } },
     Hidden: {
       anchor: 48,
       hurt: { near: 34, far: 48, floor: 0, ceiling: 0 },
@@ -97,15 +97,15 @@ export const granny = enemy({
     },
   },
   reactions: {
-    stance: 'WalkWide',
-    walkSecond: 'WalkUpright',
-    walkThird: 'StepForward',
-    walkFourth: 'FeetTogether',
-    recoil: 'LeanForward',
-    grounded: 'Grounded',
-    reel: 'Seated',
-    head: 'Head',
-    flinch: 'PurseDrawn',
+    stance: 'WalkLongStride',
+    walkSecond: 'WalkFeetTogether',
+    walkThird: 'WalkReturnStride',
+    walkFourth: 'WalkReturnFeetTogether',
+    recoil: 'RecoilHunched',
+    grounded: 'KnockdownFaceDown',
+    reel: 'KnockbackSeated',
+    head: 'SlamHeadOnly',
+    flinch: 'PurseSwingBack',
   },
   pictureOptions: { common: { anchor: 48 } },
   // Two entries that differ in side, health (4 and 3) and timeout (15 and 20).
@@ -118,29 +118,32 @@ export const granny = enemy({
   unit: ({ poses }) => {
     /** She shakes the purse, holding each of its two poses for the given milliseconds. */
     function shake({ milliseconds }: { readonly milliseconds: number }): readonly UnitFrame[] {
-      return [step(poses.PurseDrawn, { milliseconds }), step(poses.PurseRaised, { milliseconds })];
+      return [
+        step(poses.PurseSwingBack, { milliseconds }),
+        step(poses.PurseSwingForward, { milliseconds }),
+      ];
     }
 
     /** The purse lifts her off the ground, faster and faster sideways. */
     const LIFT = [
-      step(poses.PurseDrawn, { shift: 5 }),
-      step(poses.PurseRaised, { shift: 5 }),
-      step(poses.PurseDrawn, { shift: 5 }),
-      step(poses.PurseRaised, { shift: 5 }),
-      step(poses.PurseDrawn, { shift: 5, unitsPerSecond: 27 }),
-      step(poses.PurseRaised, { shift: 5, unitsPerSecond: 54 }),
-      step(poses.PurseDrawn, { shift: 5, unitsPerSecond: 108 }),
+      step(poses.PurseSwingBack, { shift: 5 }),
+      step(poses.PurseSwingForward, { shift: 5 }),
+      step(poses.PurseSwingBack, { shift: 5 }),
+      step(poses.PurseSwingForward, { shift: 5 }),
+      step(poses.PurseSwingBack, { shift: 5, unitsPerSecond: 27 }),
+      step(poses.PurseSwingForward, { shift: 5, unitsPerSecond: 54 }),
+      step(poses.PurseSwingBack, { shift: 5, unitsPerSecond: 108 }),
     ] as const;
 
     /** She comes down again, slower and slower sideways. */
     const DESCENT = [
-      step(poses.PurseRaised, { shift: -5, unitsPerSecond: 54 }),
-      step(poses.PurseDrawn, { shift: -5, unitsPerSecond: 27 }),
-      step(poses.PurseRaised, { shift: -5, stop: true }),
-      step(poses.PurseDrawn, { shift: -5 }),
-      step(poses.PurseRaised, { shift: -5 }),
-      step(poses.PurseDrawn, { shift: -5 }),
-      step(poses.PurseRaised, { shift: -5 }),
+      step(poses.PurseSwingForward, { shift: -5, unitsPerSecond: 54 }),
+      step(poses.PurseSwingBack, { shift: -5, unitsPerSecond: 27 }),
+      step(poses.PurseSwingForward, { shift: -5, stop: true }),
+      step(poses.PurseSwingBack, { shift: -5 }),
+      step(poses.PurseSwingForward, { shift: -5 }),
+      step(poses.PurseSwingBack, { shift: -5 }),
+      step(poses.PurseSwingForward, { shift: -5 }),
     ] as const;
 
     return fighter((base) => {
@@ -188,8 +191,10 @@ export const granny = enemy({
         },
 
         *walk(): UnitSequence {
-          yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 111, unitsPerSecond: 54 }));
-          yield actor.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
+          yield actor.presentFrame(
+            step(poses.WalkLongStride, { milliseconds: 111, unitsPerSecond: 54 }),
+          );
+          yield actor.presentFrame(step(poses.WalkFeetTogether, { milliseconds: 111 }));
         },
 
         /** A bubble says that the player has earned more of her purse; otherwise she may show it off. */
@@ -220,8 +225,8 @@ export const granny = enemy({
         /** She shakes the purse, faster and faster, and may rise from the ground, until she walks on. */
         *showOff(): UnitSequence {
           actor.face('partner');
-          yield actor.presentFrame(step(poses.PurseDrawn, { milliseconds: 222, stop: true }));
-          yield actor.presentFrame(step(poses.PurseRaised, { milliseconds: 222 }));
+          yield actor.presentFrame(step(poses.PurseSwingBack, { milliseconds: 222, stop: true }));
+          yield actor.presentFrame(step(poses.PurseSwingForward, { milliseconds: 222 }));
 
           if (!actor.isBeyondEntryLimit()) {
             actor.say(SpawnBehavior.ExclamationBubble);
@@ -241,7 +246,7 @@ export const granny = enemy({
           }
 
           actor.setInterruption(Interruption.ByAnything);
-          yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 222 }));
+          yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 222 }));
           yield* actor.presentFrames(shake({ milliseconds: 111 }));
           yield* actor.presentFrames(shake({ milliseconds: 167 }));
           yield* actor.presentFrames(shake({ milliseconds: 222 }));
@@ -251,8 +256,8 @@ export const granny = enemy({
           yield* actor.presentFrames(LIFT);
 
           do {
-            yield actor.presentFrame(step(poses.PurseRaised));
-            yield actor.presentFrame(step(poses.PurseDrawn));
+            yield actor.presentFrame(step(poses.PurseSwingForward));
+            yield actor.presentFrame(step(poses.PurseSwingBack));
           } while (actor.carriedCountLeft(HOVERS));
 
           yield* actor.presentFrames(DESCENT);
@@ -261,8 +266,8 @@ export const granny = enemy({
         },
 
         *turn(): UnitSequence {
-          yield actor.presentFrame(step(poses.PurseDrawn, { stop: true }));
-          yield actor.presentFrame(step(poses.PurseRaised, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.PurseSwingBack, { stop: true }));
+          yield actor.presentFrame(step(poses.PurseSwingForward, { milliseconds: 111 }));
 
           do {
             actor.sound(grannyTurn, SoundPriority.footfall, 'the granny turns');
@@ -272,7 +277,7 @@ export const granny = enemy({
         },
 
         *projectileAttack(): UnitSequence {
-          yield actor.presentFrame(step(poses.PurseDrawn));
+          yield actor.presentFrame(step(poses.PurseSwingBack));
 
           const thrown = actor.launch({
             kind: grannyPurse.name,
@@ -287,7 +292,7 @@ export const granny = enemy({
             actor.spendBonusProgress();
           }
 
-          yield actor.presentFrame(step(poses.PurseDrawn));
+          yield actor.presentFrame(step(poses.PurseSwingBack));
         },
 
         /**

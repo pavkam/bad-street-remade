@@ -63,22 +63,6 @@ export function recordedKeys(values) {
   );
 }
 
-/** A pose as identified in the unit traces. */
-export function recordedPose(sheet, name) {
-  return name.replace(/^Shorty/, 'Scalper');
-}
-
-/** The image identifier used as a seed for deterministic test artwork. */
-export function recordedPicture(image) {
-  if (image === undefined) {
-    return image;
-  }
-
-  const [folder, pose] = image.split('/');
-
-  return `${recordedName(folder)}/${pose}`;
-}
-
 /** The cue catalog also named attacks after the actor. */
 export function recordedRequest(family, action) {
   const name = recordedName(family);

@@ -157,7 +157,9 @@ let droppedFields = new Set();
 
 /** An error a build threw, as one line of a scenario's record. */
 function thrown(error) {
-  return `THROW ${error.message.slice(0, 80)}`;
+  const message = error.message.replace(/(?<=\bKind )[\w-]+/, currentName);
+
+  return `THROW ${message.slice(0, 80)}`;
 }
 
 /** A row's fields that name another unit: the same name in every build (`Street.name`). */

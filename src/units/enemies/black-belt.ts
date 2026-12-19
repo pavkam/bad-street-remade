@@ -23,29 +23,29 @@ export const blackBelt = enemy({
     unanswered: [Impact.Lift, Impact.Stagger, Impact.Knockback],
   },
   poses: {
-    RollSide: {},
-    RollTucked: {},
-    RollFront: {},
+    RollSideways: {},
+    RollHeadDown: {},
+    RollFeetForward: {},
     Hidden: {
       anchor: 48,
       hurt: body(Span.broad, Band.low),
       picture: null,
     },
-    Standing: { hurt: body(Span.broad, Band.standing), bearing: 2 },
-    Grounded: {},
-    ThrowCrouch: { hurt: body(Span.broad, Band.standing), bottomInset: 16 },
-    DiagonalBlast: { hurt: body(Span.broad, Band.standing) },
-    HorizontalBlast: { hurt: body(Span.broad, Band.standing), bearing: 8 },
-    Strike: { hurt: body(Span.broad, Band.standing), bearing: 8 },
+    GuardFistsRaised: { hurt: body(Span.broad, Band.standing), bearing: 2 },
+    KnockdownOnBack: {},
+    RollKneesTucked: { hurt: body(Span.broad, Band.standing), bottomInset: 16 },
+    PunchUpward: { hurt: body(Span.broad, Band.standing) },
+    PunchStraight: { hurt: body(Span.broad, Band.standing), bearing: 8 },
+    PunchWindup: { hurt: body(Span.broad, Band.standing), bearing: 8 },
   },
   reactions: {
-    stance: 'RollSide',
-    walkSecond: 'RollTucked',
-    walkThird: 'RollFront',
-    recoil: 'Standing',
-    grounded: 'Grounded',
-    reel: 'ThrowCrouch',
-    head: 'Strike',
+    stance: 'RollSideways',
+    walkSecond: 'RollHeadDown',
+    walkThird: 'RollFeetForward',
+    recoil: 'GuardFistsRaised',
+    grounded: 'KnockdownOnBack',
+    reel: 'RollKneesTucked',
+    head: 'PunchWindup',
   },
   pictureOptions: { common: { anchor: 48, hurt: body(Span.broad, Band.low) } },
   enters: { right: {} },
@@ -84,16 +84,16 @@ export const blackBelt = enemy({
           }
 
           actor.face('forward');
-          yield actor.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
-          yield actor.presentFrame(step(poses.ThrowCrouch, { stop: true }));
-          yield actor.presentFrame(step(poses.Standing, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.RollKneesTucked, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.RollKneesTucked, { stop: true }));
+          yield actor.presentFrame(step(poses.GuardFistsRaised, { milliseconds: 111 }));
           yield* actor.diagonalBlast();
           yield* actor.horizontalBlast();
-          yield actor.presentFrame(step(poses.Standing, { milliseconds: 222 }));
+          yield actor.presentFrame(step(poses.GuardFistsRaised, { milliseconds: 222 }));
           yield* actor.diagonalBlast();
           yield* actor.horizontalBlast();
-          yield actor.presentFrame(step(poses.Standing, { milliseconds: 111 }));
-          yield actor.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.GuardFistsRaised, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.RollKneesTucked, { milliseconds: 111 }));
           yield* actor.walk();
           yield* actor.walk();
           yield actor.refresh();
@@ -115,14 +115,16 @@ export const blackBelt = enemy({
         *linkedAttack(): UnitSequence {
           if (actor.partnerAllowsFollowup()) {
             actor.face('forward');
-            yield actor.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
-            yield actor.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111, stop: true }));
+            yield actor.presentFrame(step(poses.RollKneesTucked, { milliseconds: 111 }));
+            yield actor.presentFrame(
+              step(poses.RollKneesTucked, { milliseconds: 111, stop: true }),
+            );
             yield* actor.diagonalBlast();
             yield* actor.horizontalBlast();
             yield* actor.diagonalBlast();
             yield* actor.horizontalBlast();
-            yield actor.presentFrame(step(poses.Standing, { milliseconds: 111 }));
-            yield actor.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
+            yield actor.presentFrame(step(poses.GuardFistsRaised, { milliseconds: 111 }));
+            yield actor.presentFrame(step(poses.RollKneesTucked, { milliseconds: 111 }));
             actor.face('reverse');
           }
 
@@ -139,28 +141,28 @@ export const blackBelt = enemy({
 
           actor.face('forward');
           yield actor.presentFrame(
-            step(poses.RollSide, { milliseconds: 111, unitsPerSecond: 162 }),
+            step(poses.RollSideways, { milliseconds: 111, unitsPerSecond: 162 }),
           );
-          yield actor.presentFrame(step(poses.RollTucked, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.RollHeadDown, { milliseconds: 111 }));
           actor.strike(bump);
           actor.face('backward');
-          yield actor.presentFrame(step(poses.RollSide, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.RollSideways, { milliseconds: 111 }));
           actor.strike(bump);
-          yield actor.presentFrame(step(poses.RollFront, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.RollFeetForward, { milliseconds: 111 }));
           actor.strike(bump);
         },
 
         *diagonalBlast(): UnitSequence {
-          yield* actor.fireBlast(hits.diagonal, poses.DiagonalBlast);
+          yield* actor.fireBlast(hits.diagonal, poses.PunchUpward);
         },
 
         *horizontalBlast(): UnitSequence {
-          yield* actor.fireBlast(hits.horizontal, poses.HorizontalBlast);
+          yield* actor.fireBlast(hits.horizontal, poses.PunchStraight);
         },
 
         /** If the shared weapon space is taken, keep rolling until a reaction takes over. */
         *fireBlast(blast: Hit, extended: Pose): UnitSequence {
-          yield actor.presentFrame(step(poses.Standing));
+          yield actor.presentFrame(step(poses.GuardFistsRaised));
 
           if (!startSwing(actor, [null, blast, blast], { releaseOnLastStroke: true })) {
             actor.react('always', {
@@ -173,7 +175,7 @@ export const blackBelt = enemy({
             }
           }
 
-          yield actor.presentFrame(step(poses.Standing));
+          yield actor.presentFrame(step(poses.GuardFistsRaised));
           yield actor.presentFrame(step(extended, { milliseconds: 111 }));
         },
 

@@ -1,3 +1,4 @@
+import { recordedName } from './recorded/names.mjs';
 import assert from 'node:assert/strict';
 import { assignPlayerState } from './session-probe.mjs';
 import { createHash } from 'node:crypto';
@@ -20,7 +21,7 @@ function cameraSample(game) {
     camera.follow,
     game.playfield.encounter.state.scrollGate,
     game.session.active.checkpoint,
-    statesOf(game).map(({ role, x, blow }) => [role, x, blow.strikerAnchorX]),
+    statesOf(game).map(({ role, x, blow }) => [recordedName(role), x, blow.strikerAnchorX]),
   ];
 }
 

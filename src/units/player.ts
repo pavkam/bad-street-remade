@@ -85,48 +85,64 @@ export type PlayerAction = (player: PlayerUnit) => UnitSequence;
 const sheet = poseSheet(
   'player',
   {
-    WalkWide: { anchor: 44, hurt: { near: 8, far: 26, floor: 28, ceiling: 80 } },
-    WalkUpright: { anchor: 44, hurt: { near: 16, far: 28, floor: 28, ceiling: 80 }, bearing: 8 },
-    WalkFrontFoot: { anchor: 44, hurt: { near: 16, far: 28, floor: 28, ceiling: 80 }, bearing: 2 },
-    WalkBent: { anchor: 44, hurt: { near: 14, far: 28, floor: 28, ceiling: 80 }, bearing: 8 },
-    Ready: { anchor: 52, hurt: { near: 18, far: 32, floor: 28, ceiling: 80 }, bearing: 4 },
-    ShortPunch: { anchor: 52, hurt: { near: 18, far: 34, floor: 28, ceiling: 78 } },
-    Crouch: { anchor: 48, hurt: { near: 6, far: 42, floor: 6, ceiling: 36 } },
-    JumpTucked: {
+    WalkLongStride: { anchor: 44, hurt: { near: 8, far: 26, floor: 28, ceiling: 80 } },
+    WalkRearFootRaised: {
+      anchor: 44,
+      hurt: { near: 16, far: 28, floor: 28, ceiling: 80 },
+      bearing: 8,
+    },
+    WalkHeelFirst: { anchor: 44, hurt: { near: 16, far: 28, floor: 28, ceiling: 80 }, bearing: 2 },
+    WalkKneesBent: { anchor: 44, hurt: { near: 14, far: 28, floor: 28, ceiling: 80 }, bearing: 8 },
+    FightingStance: { anchor: 52, hurt: { near: 18, far: 32, floor: 28, ceiling: 80 }, bearing: 4 },
+    ComboFirstPunch: { anchor: 52, hurt: { near: 18, far: 34, floor: 28, ceiling: 78 } },
+    DuckLow: { anchor: 48, hurt: { near: 6, far: 42, floor: 6, ceiling: 36 } },
+    JumpKneesTucked: {
       anchor: 48,
       hurt: { near: 14, far: 32, floor: 76, ceiling: 116 },
       bottomInset: 52,
     },
-    FlyingKick: { hurt: { near: 8, far: 26, floor: 74, ceiling: 122 }, bottomInset: 56 },
-    StrikeExtended: { anchor: 52, hurt: { near: 20, far: 34, floor: 28, ceiling: 78 } },
-    StrikeRecoil: { anchor: 72, hurt: { near: 6, far: 22, floor: 28, ceiling: 72 } },
-    StrikeRaised: { hurt: { near: 14, far: 28, floor: 28, ceiling: 78 } },
-    GrabOverhead: { hurt: { near: 10, far: 24, floor: 28, ceiling: 78 } },
-    LiftOverhead: { hurt: { near: 10, far: 24, floor: 28, ceiling: 78 } },
-    JumpRaised: {
+    JumpKickLegExtended: { hurt: { near: 8, far: 26, floor: 74, ceiling: 122 }, bottomInset: 56 },
+    GrabArmsExtended: { anchor: 52, hurt: { near: 20, far: 34, floor: 28, ceiling: 78 } },
+    GrabLeanBack: { anchor: 72, hurt: { near: 6, far: 22, floor: 28, ceiling: 72 } },
+    TurnBackToCamera: { hurt: { near: 14, far: 28, floor: 28, ceiling: 78 } },
+    OverheadLiftBentArms: { hurt: { near: 10, far: 24, floor: 28, ceiling: 78 } },
+    OverheadLiftStraightArms: { hurt: { near: 10, far: 24, floor: 28, ceiling: 78 } },
+    JumpTakeoff: {
       anchor: 32,
       hurt: { near: 6, far: 20, floor: 32, ceiling: 78 },
       bottomInset: 10,
-      picture: 'JumpTucked',
+      picture: 'JumpKneesTucked',
     },
-    LeapBent: { anchor: 40, hurt: { near: 10, far: 24, floor: 32, ceiling: 70 } },
-    KneeRaised: { anchor: 44, hurt: { near: 6, far: 20, floor: 32, ceiling: 76 } },
-    BentForward: { anchor: 52, hurt: { near: 14, far: 26, floor: 28, ceiling: 64 } },
-    SweepGuard: { hurt: { near: 8, far: 32, floor: 28, ceiling: 72 } },
-    FallingBack: { hurt: { near: 8, far: 24, floor: 28, ceiling: 70 } },
-    FallingSeated: { anchor: 44, hurt: { near: 12, far: 28, floor: 28, ceiling: 68 } },
-    Grounded: { anchor: 52, hurt: { near: 10, far: 36, floor: 6, ceiling: 22 } },
-    GuardBent: { anchor: 72, hurt: { near: 38, far: 56, floor: 28, ceiling: 72 }, bearing: 26 },
-    Squat: { anchor: 40, hurt: { near: 6, far: 22, floor: 30, ceiling: 70 } },
-    ThrowReach: { anchor: 48, hurt: { near: 10, far: 32, floor: 24, ceiling: 58 } },
-    ThrowExtend: { anchor: 48, hurt: { near: 10, far: 32, floor: 24, ceiling: 58 } },
-    Rising: { anchor: 64, hurt: { near: 26, far: 46, floor: 28, ceiling: 78 }, bearing: 6 },
-    KneeDrive: { anchor: 52, hurt: { near: 20, far: 32, floor: 28, ceiling: 76 } },
-    OverheadReach: { anchor: 72, hurt: { near: 28, far: 40, floor: 28, ceiling: 76 } },
-    AirPunch: { anchor: 48, hurt: { near: 10, far: 24, floor: 32, ceiling: 76 } },
-    SideKick: { hurt: { near: 14, far: 30, floor: 32, ceiling: 74 } },
-    AlternatePunch: { anchor: 56, hurt: { near: 18, far: 30, floor: 32, ceiling: 46 }, bearing: 4 },
-    SweepTurn: { anchor: 32, hurt: { near: 6, far: 20, floor: 30, ceiling: 74 } },
+    JumpArmsBack: { anchor: 40, hurt: { near: 10, far: 24, floor: 32, ceiling: 70 } },
+    TurningKneeStrike: { anchor: 44, hurt: { near: 6, far: 20, floor: 32, ceiling: 76 } },
+    HeadbuttImpact: { anchor: 52, hurt: { near: 14, far: 26, floor: 28, ceiling: 64 } },
+    SpinKickWindup: { hurt: { near: 8, far: 32, floor: 28, ceiling: 72 } },
+    KnockbackLeaning: { hurt: { near: 8, far: 24, floor: 28, ceiling: 70 } },
+    KnockbackStumbling: { anchor: 44, hurt: { near: 12, far: 28, floor: 28, ceiling: 68 } },
+    KnockdownFaceDown: { anchor: 52, hurt: { near: 10, far: 36, floor: 6, ceiling: 22 } },
+    SpinKickKneeRaised: {
+      anchor: 72,
+      hurt: { near: 38, far: 56, floor: 28, ceiling: 72 },
+      bearing: 26,
+    },
+    SlamCrouch: { anchor: 40, hurt: { near: 6, far: 22, floor: 30, ceiling: 70 } },
+    LowGrabHandsOpen: { anchor: 48, hurt: { near: 10, far: 32, floor: 24, ceiling: 58 } },
+    LowGrabHandsClosed: { anchor: 48, hurt: { near: 10, far: 32, floor: 24, ceiling: 58 } },
+    RisingStrikeKneeBent: {
+      anchor: 64,
+      hurt: { near: 26, far: 46, floor: 28, ceiling: 78 },
+      bearing: 6,
+    },
+    ClinchKneeStrike: { anchor: 52, hurt: { near: 20, far: 32, floor: 28, ceiling: 76 } },
+    DoublePunchWindup: { anchor: 72, hurt: { near: 28, far: 40, floor: 28, ceiling: 76 } },
+    DoublePunchLunge: { anchor: 48, hurt: { near: 10, far: 24, floor: 32, ceiling: 76 } },
+    SpinKickLegExtended: { hurt: { near: 14, far: 30, floor: 32, ceiling: 74 } },
+    ComboSecondPunch: {
+      anchor: 56,
+      hurt: { near: 18, far: 30, floor: 32, ceiling: 46 },
+      bearing: 4,
+    },
+    SpinKickTurn: { anchor: 32, hurt: { near: 6, far: 20, floor: 30, ceiling: 74 } },
   },
   {},
   { common: { anchor: 36 } },
@@ -427,14 +443,14 @@ function movementOf(buttons: Buttons): PlayerAction {
 
 /** He stands ready and looks at once for what to do next. */
 export function* idle(player: PlayerUnit): UnitSequence {
-  yield player.presentFrame(step(poses.Ready));
+  yield player.presentFrame(step(poses.FightingStance));
   yield player.refresh();
 }
 
 /** He crouches for as long as he is asked to. */
 export function* crouch(player: PlayerUnit): UnitSequence {
   do {
-    yield player.presentFrame(step(poses.Crouch, { stop: true }));
+    yield player.presentFrame(step(poses.DuckLow, { stop: true }));
   } while (player.commandUnchanged());
 
   yield player.refresh();
@@ -447,16 +463,16 @@ export function* land(player: PlayerUnit): UnitSequence {
 
 /** One walk cycle; the order is read again before each pose. */
 const STRIDE = [
-  step(poses.WalkWide, { milliseconds: 167, unitsPerSecond: 54 }),
-  step(poses.WalkUpright, { milliseconds: 167 }),
-  step(poses.WalkFrontFoot, { milliseconds: 167 }),
-  step(poses.WalkBent, { milliseconds: 167 }),
+  step(poses.WalkLongStride, { milliseconds: 167, unitsPerSecond: 54 }),
+  step(poses.WalkRearFootRaised, { milliseconds: 167 }),
+  step(poses.WalkHeelFirst, { milliseconds: 167 }),
+  step(poses.WalkKneesBent, { milliseconds: 167 }),
 ] as const;
 
 /** He walks the way he faces for as long as he is asked to. */
 export function* walk(player: PlayerUnit): UnitSequence {
   player.face('forward');
-  yield player.presentFrame(step(poses.Ready));
+  yield player.presentFrame(step(poses.FightingStance));
 
   for (;;) {
     for (const frame of STRIDE) {
@@ -487,7 +503,7 @@ interface JumpArcs {
 
 /** A jump up and down again; its first update may set the sideways speed. */
 function jumpArc(
-  pose: (typeof poses)['JumpTucked'],
+  pose: (typeof poses)['JumpKneesTucked'],
   climb: readonly number[],
   unitsPerSecond?: number,
 ): readonly UnitFrame[] {
@@ -499,9 +515,9 @@ function jumpArc(
 /** The three jumps, optionally starting with a running speed in world units per second. */
 function jumpArcs({ tucked, raised }: { tucked?: number; raised?: number } = {}): JumpArcs {
   return {
-    lowTuck: jumpArc(poses.JumpTucked, LOW_TUCKED_CLIMB, tucked),
-    highRaised: jumpArc(poses.JumpRaised, HIGH_RAISED_CLIMB, raised),
-    lowRaised: jumpArc(poses.JumpRaised, LOW_RAISED_CLIMB, raised),
+    lowTuck: jumpArc(poses.JumpKneesTucked, LOW_TUCKED_CLIMB, tucked),
+    highRaised: jumpArc(poses.JumpTakeoff, HIGH_RAISED_CLIMB, raised),
+    lowRaised: jumpArc(poses.JumpTakeoff, LOW_RAISED_CLIMB, raised),
   };
 }
 
@@ -524,7 +540,7 @@ export function* runningJump(player: PlayerUnit): UnitSequence {
 function* fly(player: PlayerUnit, arcs: JumpArcs): UnitSequence {
   yield* player.presentFrames(selectJumpArc(player, arcs));
   player.sound(landing, SoundPriority.footfall, 'the player lands');
-  yield player.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.WalkRearFootRaised, { milliseconds: 111 }));
   yield player.refresh();
 }
 
@@ -550,7 +566,7 @@ export function selectJumpArc<Arc>(
 function* settle(player: PlayerUnit): UnitSequence {
   do {
     letGo(player);
-    yield player.presentFrame(step(poses.Ready, { ground: true, stop: true }));
+    yield player.presentFrame(step(poses.FightingStance, { ground: true, stop: true }));
   } while (player.commandUnchanged());
 
   yield player.refresh();
@@ -609,25 +625,25 @@ const RECOIL_SHIFT = 20;
 
 /** A victim too heavy to lift: the strain costs the player health and he collapses. */
 function* collapseUnderWeight(player: PlayerUnit): UnitSequence {
-  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
+  yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   player.loseStamina(1);
   player.sound(knockback, SoundPriority.blow, 'the victim is too heavy to lift');
-  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
-  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
-  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
-  yield player.presentFrame(step(poses.FallingSeated));
+  yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
+  yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
+  yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
+  yield player.presentFrame(step(poses.KnockbackStumbling));
   yield player.refresh();
 }
 
 /** Two short punches, of which the first can hit. */
 export function* combinationStrike(player: PlayerUnit): UnitSequence {
   player.sound(punch, SoundPriority.blow, 'the player punches');
-  yield player.presentFrame(step(poses.ShortPunch));
+  yield player.presentFrame(step(poses.ComboFirstPunch));
   player.strike(hits.combinationStrike);
-  yield player.presentFrame(step(poses.ShortPunch, { milliseconds: 111 }));
-  yield player.presentFrame(step(poses.Ready, { milliseconds: 111 }));
-  yield player.presentFrame(step(poses.AlternatePunch, { milliseconds: 167 }));
-  yield player.presentFrame(step(poses.Ready));
+  yield player.presentFrame(step(poses.ComboFirstPunch, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.FightingStance, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.ComboSecondPunch, { milliseconds: 167 }));
+  yield player.presentFrame(step(poses.FightingStance));
   yield* settle(player);
 }
 
@@ -638,13 +654,13 @@ const REACH_SHIFT = 10;
 export function* extendedStrike(player: PlayerUnit): UnitSequence {
   player.nudge(-REACH_SHIFT);
   player.broadcast(UnitSignal.ThrowRelease);
-  yield player.presentFrame(step(poses.OverheadReach, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.DoublePunchWindup, { milliseconds: 111 }));
   player.nudge(REACH_SHIFT);
-  yield player.presentFrame(step(poses.AirPunch, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.DoublePunchLunge, { milliseconds: 111 }));
 
   if (player.strike(hits.extendedStrike)) {
     player.sound(lowHit, SoundPriority.heavyHit, 'the long punch lands');
-    yield player.presentFrame(step(poses.AirPunch, { milliseconds: 111 }));
+    yield player.presentFrame(step(poses.DoublePunchLunge, { milliseconds: 111 }));
   }
 
   yield* settle(player);
@@ -654,17 +670,17 @@ export function* extendedStrike(player: PlayerUnit): UnitSequence {
 export function* forwardStrike(player: PlayerUnit): UnitSequence {
   player.broadcast(UnitSignal.ThrowRelease);
   player.nudge(LUNGE_SHIFT);
-  yield player.presentFrame(step(poses.StrikeExtended, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
 
   if (player.strike(hits.forwardStrike)) {
-    yield player.presentFrame(step(poses.StrikeExtended, { milliseconds: 222 }));
+    yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 222 }));
     player.nudge(-RECOIL_SHIFT);
-    yield player.presentFrame(step(poses.StrikeRecoil, { milliseconds: 167 }));
+    yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 167 }));
     player.sound(forwardStrikeSound, SoundPriority.blow, 'the strike forward lands');
     player.nudge(RECOIL_SHIFT);
-    yield player.presentFrame(step(poses.BentForward, { milliseconds: 167 }));
+    yield player.presentFrame(step(poses.HeadbuttImpact, { milliseconds: 167 }));
     player.nudge(-LUNGE_SHIFT);
-    yield player.presentFrame(step(poses.StrikeRecoil, { milliseconds: 167 }));
+    yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 167 }));
   } else {
     player.nudge(-LUNGE_SHIFT);
   }
@@ -675,11 +691,11 @@ export function* forwardStrike(player: PlayerUnit): UnitSequence {
 /** A miss leaves the player reaching forward. A successful grab lets the target respond. */
 export function* forwardThrow(player: PlayerUnit): UnitSequence {
   player.broadcast(UnitSignal.ThrowRelease);
-  yield player.presentFrame(step(poses.ThrowReach));
+  yield player.presentFrame(step(poses.LowGrabHandsOpen));
 
   if (!player.strike(hits.forwardThrow)) {
-    yield player.presentFrame(step(poses.ThrowExtend, { milliseconds: 167 }));
-    yield player.presentFrame(step(poses.ThrowReach, { milliseconds: 167 }));
+    yield player.presentFrame(step(poses.LowGrabHandsClosed, { milliseconds: 167 }));
+    yield player.presentFrame(step(poses.LowGrabHandsOpen, { milliseconds: 167 }));
     yield player.refresh();
 
     return;
@@ -687,10 +703,10 @@ export function* forwardThrow(player: PlayerUnit): UnitSequence {
 
   heldTarget(player)?.whenGrabbed(player);
 
-  yield player.presentFrame(step(poses.ThrowExtend, { milliseconds: 167 }));
+  yield player.presentFrame(step(poses.LowGrabHandsClosed, { milliseconds: 167 }));
 
   do {
-    yield player.presentFrame(step(poses.ThrowReach, { milliseconds: 167 }));
+    yield player.presentFrame(step(poses.LowGrabHandsOpen, { milliseconds: 167 }));
   } while (player.commandUnchanged());
 
   letGo(player);
@@ -706,12 +722,12 @@ const AFTER_THROW_SHIFT = -14;
 export function* heldLinkedStrike(player: PlayerUnit): UnitSequence {
   player.setInterruption(Interruption.ByNothing);
   player.nudge(LUNGE_SHIFT);
-  yield player.presentFrame(step(poses.StrikeExtended, { stop: true }));
+  yield player.presentFrame(step(poses.GrabArmsExtended, { stop: true }));
 
   if (player.strike(hits.heldLinkedStrike)) {
-    yield player.presentFrame(step(poses.StrikeExtended, { milliseconds: 111 }));
+    yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
     player.nudge(-RECOIL_SHIFT);
-    yield player.presentFrame(step(poses.StrikeRecoil, { milliseconds: 111 }));
+    yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 111 }));
     player.sound(heldStrike, SoundPriority.heldStrike, 'the player takes hold');
     player.nudge(LIFT_SHIFT);
     player.setInterruption(Interruption.ByAnything);
@@ -730,18 +746,18 @@ export function* heldLinkedStrike(player: PlayerUnit): UnitSequence {
 
 /** The target is heaved up and held for as long as the order stands, then thrown. */
 function* holdAndThrow(player: PlayerUnit): UnitSequence {
-  yield player.presentFrame(step(poses.GrabOverhead, { milliseconds: 167 }));
-  yield player.presentFrame(step(poses.LiftOverhead, { milliseconds: 167 }));
+  yield player.presentFrame(step(poses.OverheadLiftBentArms, { milliseconds: 167 }));
+  yield player.presentFrame(step(poses.OverheadLiftStraightArms, { milliseconds: 167 }));
 
   for (;;) {
     player.sound(heldStrike, SoundPriority.heldStrike, 'the player holds someone up');
-    yield player.presentFrame(step(poses.GrabOverhead, { milliseconds: 111 }));
+    yield player.presentFrame(step(poses.OverheadLiftBentArms, { milliseconds: 111 }));
 
     if (!stillAsked(player)) {
       break;
     }
 
-    yield player.presentFrame(step(poses.LiftOverhead, { milliseconds: 111 }));
+    yield player.presentFrame(step(poses.OverheadLiftStraightArms, { milliseconds: 111 }));
 
     if (!stillAsked(player)) {
       break;
@@ -751,16 +767,16 @@ function* holdAndThrow(player: PlayerUnit): UnitSequence {
   player.sound(heldStrikeFinale, SoundPriority.finish, 'the player throws whom he held');
   letGo(player);
   player.nudge(THROW_SHIFT);
-  yield player.presentFrame(step(poses.StrikeExtended, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
   player.nudge(AFTER_THROW_SHIFT);
 }
 
 /** The flight of the kick; each of its frames can hit. */
 const KICK_FLIGHT = [
-  step(poses.FlyingKick, { shift: -9 }),
-  step(poses.FlyingKick),
-  step(poses.FlyingKick),
-  step(poses.FlyingKick, { shift: -3 }),
+  step(poses.JumpKickLegExtended, { shift: -9 }),
+  step(poses.JumpKickLegExtended),
+  step(poses.JumpKickLegExtended),
+  step(poses.JumpKickLegExtended, { shift: -3 }),
 ] as const;
 
 /** Leaps and kicks in flight. */
@@ -769,10 +785,10 @@ export function* jumpKick(player: PlayerUnit): UnitSequence {
 
   player.sound(jump, SoundPriority.jump, 'the player jumps into a kick');
   player.broadcast(UnitSignal.ThrowRelease);
-  yield player.presentFrame(step(poses.JumpRaised, { shift: 24, unitsPerSecond: 54 }));
-  yield player.presentFrame(step(poses.JumpRaised, { shift: 10 }));
-  yield player.presentFrame(step(poses.JumpRaised, { shift: 6 }));
-  yield player.presentFrame(step(poses.JumpRaised, { shift: 4 }));
+  yield player.presentFrame(step(poses.JumpTakeoff, { shift: 24, unitsPerSecond: 54 }));
+  yield player.presentFrame(step(poses.JumpTakeoff, { shift: 10 }));
+  yield player.presentFrame(step(poses.JumpTakeoff, { shift: 6 }));
+  yield player.presentFrame(step(poses.JumpTakeoff, { shift: 4 }));
 
   // He flies lower while the kick can hit. The launch has lifted him far enough off the ground that
   // the drop never takes him past the end of the page.
@@ -784,18 +800,18 @@ export function* jumpKick(player: PlayerUnit): UnitSequence {
   }
 
   player.state.y -= kickDrop;
-  yield player.presentFrame(step(poses.JumpRaised, { shift: 8 }));
-  yield player.presentFrame(step(poses.JumpRaised, { shift: -6 }));
-  yield player.presentFrame(step(poses.JumpRaised, { shift: -10 }));
-  yield player.presentFrame(step(poses.JumpRaised, { shift: -24 }));
-  yield player.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.JumpTakeoff, { shift: 8 }));
+  yield player.presentFrame(step(poses.JumpTakeoff, { shift: -6 }));
+  yield player.presentFrame(step(poses.JumpTakeoff, { shift: -10 }));
+  yield player.presentFrame(step(poses.JumpTakeoff, { shift: -24 }));
+  yield player.presentFrame(step(poses.WalkRearFootRaised, { milliseconds: 111 }));
   yield* settle(player);
 }
 
 /** Holds the target and drives the knee into it for as long as the order stands. */
 export function* liftStrike(player: PlayerUnit): UnitSequence {
   player.nudge(LUNGE_SHIFT);
-  yield player.presentFrame(step(poses.StrikeExtended));
+  yield player.presentFrame(step(poses.GrabArmsExtended));
 
   if (!player.strike(hits.liftStrike)) {
     player.nudge(-LUNGE_SHIFT);
@@ -806,13 +822,13 @@ export function* liftStrike(player: PlayerUnit): UnitSequence {
 
   do {
     player.sound(liftStrikeSound, SoundPriority.lift, 'the player lifts someone');
-    yield player.presentFrame(step(poses.StrikeExtended, { milliseconds: 111 }));
-    yield player.presentFrame(step(poses.KneeDrive, { milliseconds: 111 }));
+    yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
+    yield player.presentFrame(step(poses.ClinchKneeStrike, { milliseconds: 111 }));
   } while (player.commandUnchanged());
 
   letGo(player);
   player.nudge(-LUNGE_SHIFT);
-  yield player.presentFrame(step(poses.Ready));
+  yield player.presentFrame(step(poses.FightingStance));
   yield player.refresh();
 }
 
@@ -821,14 +837,14 @@ const RAISED_DROP_SHIFT = 6;
 
 /** A straight strike that lifts the target; one too heavy to lift makes him collapse. */
 export function* raisedStrike(player: PlayerUnit): UnitSequence {
-  yield player.presentFrame(step(poses.StrikeExtended));
+  yield player.presentFrame(step(poses.GrabArmsExtended));
 
   if (player.strike(hits.raisedStrike)) {
     yield* player.playSteps([
-      { frame: step(poses.StrikeExtended, { milliseconds: 111 }) },
-      { frame: step(poses.StrikeRecoil, { milliseconds: 111 }), shiftBefore: 4 },
-      { frame: step(poses.LiftOverhead, { milliseconds: 222 }), shiftBefore: 8 },
-      { frame: step(poses.JumpRaised, { milliseconds: 111 }), shiftBefore: 2 },
+      { frame: step(poses.GrabArmsExtended, { milliseconds: 111 }) },
+      { frame: step(poses.GrabLeanBack, { milliseconds: 111 }), shiftBefore: 4 },
+      { frame: step(poses.OverheadLiftStraightArms, { milliseconds: 222 }), shiftBefore: 8 },
+      { frame: step(poses.JumpTakeoff, { milliseconds: 111 }), shiftBefore: 2 },
     ]);
 
     if (heldTarget(player)?.definition.attributes.tooHeavyToLift) {
@@ -838,7 +854,7 @@ export function* raisedStrike(player: PlayerUnit): UnitSequence {
     }
 
     player.nudge(RAISED_DROP_SHIFT);
-    yield player.presentFrame(step(poses.Squat));
+    yield player.presentFrame(step(poses.SlamCrouch));
   }
 
   yield* settle(player);
@@ -850,7 +866,7 @@ const SWING_SHIFT = 18;
 /** Strikes once, then swings the target to and fro for as long as the order stands. */
 export function* repeatedStrike(player: PlayerUnit): UnitSequence {
   player.face('forward');
-  yield player.presentFrame(step(poses.StrikeExtended));
+  yield player.presentFrame(step(poses.GrabArmsExtended));
 
   if (!player.strike(hits.repeatedStrike)) {
     yield* settle(player);
@@ -862,7 +878,7 @@ export function* repeatedStrike(player: PlayerUnit): UnitSequence {
 
   for (;;) {
     player.face('forward');
-    yield player.presentFrame(step(poses.StrikeRecoil, { milliseconds: 111 }));
+    yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 111 }));
 
     if (!stillAsked(player)) {
       break;
@@ -874,12 +890,12 @@ export function* repeatedStrike(player: PlayerUnit): UnitSequence {
       break;
     }
 
-    yield player.presentFrame(step(poses.StrikeRecoil));
+    yield player.presentFrame(step(poses.GrabLeanBack));
   }
 
   letGo(player);
-  yield player.presentFrame(step(poses.StrikeRecoil, { milliseconds: 111 }));
-  yield player.presentFrame(step(poses.Ready, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.FightingStance, { milliseconds: 111 }));
   yield player.refresh();
 }
 
@@ -892,12 +908,12 @@ function* swing(
     readonly recover: number;
   },
 ): UnitSequence {
-  yield player.presentFrame(step(poses.StrikeRecoil, { milliseconds: duration.windUp }));
+  yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: duration.windUp }));
   player.nudge(SWING_SHIFT);
-  yield player.presentFrame(step(poses.StrikeRaised, { milliseconds: duration.swing }));
+  yield player.presentFrame(step(poses.TurnBackToCamera, { milliseconds: duration.swing }));
   player.face('backward');
   player.nudge(-SWING_SHIFT);
-  yield player.presentFrame(step(poses.StrikeRecoil, { milliseconds: duration.recover }));
+  yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: duration.recover }));
 }
 
 /** The height the rising strike gains on each update, 19 in all. */
@@ -907,13 +923,13 @@ const RISING_CLIMB = [16, 2, 1];
 const LAUNCH_SHIFT = 6;
 const CLIMB_SHIFT = 5;
 const RISING_STEPS = hop(RISING_CLIMB).map((height, update) => ({
-  frame: step(poses.Rising, { shift: height }),
+  frame: step(poses.RisingStrikeKneeBent, { shift: height }),
   shiftBefore: update < 2 ? LAUNCH_SHIFT : CLIMB_SHIFT,
 }));
 
 /** Jumps straight up and hits low on every step, then lands. */
 export function* risingStrike(player: PlayerUnit): UnitSequence {
-  yield player.presentFrame(step(poses.Ready, { milliseconds: 111, stop: true }));
+  yield player.presentFrame(step(poses.FightingStance, { milliseconds: 111, stop: true }));
   yield* player.playSteps(RISING_STEPS, hits.risingStrike);
   yield* settle(player);
 }
@@ -924,23 +940,23 @@ const SWEEP_SHIFT = 42;
 /** Crouches back, slides forward into a low kick, then recovers. */
 export function* sweep(player: PlayerUnit): UnitSequence {
   player.broadcast(UnitSignal.ThrowRelease);
-  yield player.presentFrame(step(poses.SweepGuard, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.SpinKickWindup, { milliseconds: 111 }));
   player.setInterruption(Interruption.ByNothing);
   player.nudge(-SWEEP_SHIFT);
-  yield player.presentFrame(step(poses.GuardBent, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.SpinKickKneeRaised, { milliseconds: 111 }));
   player.nudge(SWEEP_SHIFT);
   player.setInterruption(Interruption.ByAnything);
-  yield player.presentFrame(step(poses.SweepTurn, { milliseconds: 111 }));
-  yield player.presentFrame(step(poses.SideKick));
+  yield player.presentFrame(step(poses.SpinKickTurn, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.SpinKickLegExtended));
 
   if (player.strike(hits.sweep)) {
     player.sound(knockback, SoundPriority.blow, 'the side kick lands');
   }
 
-  yield player.presentFrame(step(poses.SideKick, { milliseconds: 167 }));
+  yield player.presentFrame(step(poses.SpinKickLegExtended, { milliseconds: 167 }));
 
   do {
-    yield player.presentFrame(step(poses.Ready));
+    yield player.presentFrame(step(poses.FightingStance));
   } while (player.commandUnchanged());
 
   yield* settle(player);
@@ -949,14 +965,14 @@ export function* sweep(player: PlayerUnit): UnitSequence {
 /** Catches the target, leans back and turns through it with the knee. */
 export function* turningStrike(player: PlayerUnit): UnitSequence {
   player.nudge(LUNGE_SHIFT);
-  yield player.presentFrame(step(poses.StrikeExtended, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
 
   if (player.strike(hits.turningStrike)) {
     yield* player.playSteps([
-      { frame: step(poses.StrikeExtended, { milliseconds: 167 }) },
-      { frame: step(poses.StrikeRecoil, { milliseconds: 167 }), shiftBefore: -20 },
-      { frame: step(poses.KneeRaised, { milliseconds: 167 }), shiftBefore: 14 },
-      { frame: step(poses.Ready, { milliseconds: 167 }), shiftBefore: 12 },
+      { frame: step(poses.GrabArmsExtended, { milliseconds: 167 }) },
+      { frame: step(poses.GrabLeanBack, { milliseconds: 167 }), shiftBefore: -20 },
+      { frame: step(poses.TurningKneeStrike, { milliseconds: 167 }), shiftBefore: 14 },
+      { frame: step(poses.FightingStance, { milliseconds: 167 }), shiftBefore: 12 },
     ]);
   } else {
     player.nudge(-LUNGE_SHIFT);
@@ -976,7 +992,7 @@ function* stayDown(player: PlayerUnit, duration: number, milliseconds: number): 
   );
 
   do {
-    yield player.presentFrame(step(poses.Grounded, { milliseconds }));
+    yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds }));
   } while (cycles.another());
 }
 
@@ -988,13 +1004,13 @@ function* lieDead(player: PlayerUnit): UnitSequence {
 
 /** He falls back, is hurt by whatever struck, and stands ready until the order changes. */
 function* fallFromBlow(player: PlayerUnit): UnitSequence {
-  yield player.presentFrame(step(poses.FallingBack, { ground: true }));
+  yield player.presentFrame(step(poses.KnockbackLeaning, { ground: true }));
   player.sound(spinningHitSound, SoundPriority.heavyHit, 'a blow spins the player round');
   player.loseStamina(damageOfBlow(player));
-  yield player.presentFrame(step(poses.FallingBack, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.KnockbackLeaning, { milliseconds: 111 }));
 
   do {
-    yield player.presentFrame(step(poses.Ready));
+    yield player.presentFrame(step(poses.FightingStance));
   } while (player.commandUnchanged());
 
   yield player.refresh();
@@ -1016,8 +1032,8 @@ function damageOfBlow(player: PlayerUnit): number {
 function* death(player: PlayerUnit): UnitSequence {
   player.endHeldStrikeSound();
   player.setInterruption(Interruption.ByNothing);
-  yield player.presentFrame(step(poses.FallingBack, { milliseconds: 111, ground: true }));
-  yield player.presentFrame(step(poses.FallingSeated, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.KnockbackLeaning, { milliseconds: 111, ground: true }));
+  yield player.presentFrame(step(poses.KnockbackStumbling, { milliseconds: 111 }));
   player.sound(knockdown, SoundPriority.finish, 'the player goes down');
   yield* lieDead(player);
 }
@@ -1026,7 +1042,7 @@ function* death(player: PlayerUnit): UnitSequence {
 function* knockedDown(player: PlayerUnit): UnitSequence {
   player.endHeldStrikeSound();
   player.setInterruption(Interruption.ByNothing);
-  player.alignPartnerAnchor(poses.FallingBack);
+  player.alignPartnerAnchor(poses.KnockbackLeaning);
   yield* fallFromBlow(player);
 }
 
@@ -1043,11 +1059,11 @@ function* heavyKnockdown(player: PlayerUnit): UnitSequence {
   player.setInterruption(Interruption.ByNothing);
   player.face('attacker-direction');
   player.loseStamina(player.game.rules.player.knockdownStamina);
-  yield player.presentFrame(step(poses.FallingBack, { ground: true, unitsPerSecond: 81 }));
-  yield* player.presentFrames(BACK_RISE.map((shift) => step(poses.FallingBack, { shift })));
+  yield player.presentFrame(step(poses.KnockbackLeaning, { ground: true, unitsPerSecond: 81 }));
+  yield* player.presentFrames(BACK_RISE.map((shift) => step(poses.KnockbackLeaning, { shift })));
   yield* player.presentFrames(
     SEATED_ARC.map((shift, index) =>
-      step(poses.FallingSeated, {
+      step(poses.KnockbackStumbling, {
         shift,
         ...(index === SEATED_ARC.length - 1 ? { stop: true } : {}),
       }),
@@ -1069,11 +1085,11 @@ function* heavyKnockdown(player: PlayerUnit): UnitSequence {
 function* slidingKnockdown(player: PlayerUnit): UnitSequence {
   player.setInterruption(Interruption.ByNothing);
   player.face('attacker');
-  yield player.presentFrame(step(poses.Grounded, { ground: true, unitsPerSecond: 216 }));
-  yield player.presentFrame(step(poses.Grounded, { unitsPerSecond: 162 }));
-  yield player.presentFrame(step(poses.Grounded, { unitsPerSecond: 108 }));
-  yield player.presentFrame(step(poses.Grounded, { unitsPerSecond: 54 }));
-  yield player.presentFrame(step(poses.Grounded, { stop: true }));
+  yield player.presentFrame(step(poses.KnockdownFaceDown, { ground: true, unitsPerSecond: 216 }));
+  yield player.presentFrame(step(poses.KnockdownFaceDown, { unitsPerSecond: 162 }));
+  yield player.presentFrame(step(poses.KnockdownFaceDown, { unitsPerSecond: 108 }));
+  yield player.presentFrame(step(poses.KnockdownFaceDown, { unitsPerSecond: 54 }));
+  yield player.presentFrame(step(poses.KnockdownFaceDown, { stop: true }));
   player.loseStamina(player.game.rules.player.knockdownStamina);
 
   if (player.isStaminaDepleted()) {
@@ -1083,11 +1099,11 @@ function* slidingKnockdown(player: PlayerUnit): UnitSequence {
     return;
   }
 
-  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
-  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
-  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
-  yield player.presentFrame(step(poses.Grounded, { milliseconds: 222 }));
-  yield player.presentFrame(step(poses.FallingSeated, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
+  yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
+  yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
+  yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
+  yield player.presentFrame(step(poses.KnockbackStumbling, { milliseconds: 111 }));
   yield player.refresh();
 }
 
@@ -1096,9 +1112,9 @@ function* spinningHit(player: PlayerUnit): UnitSequence {
   player.endHeldStrikeSound();
   player.setInterruption(Interruption.ByNothing);
   player.face('backward');
-  player.alignPartnerAnchor(poses.Ready);
-  yield player.presentFrame(step(poses.Ready, { ground: true }));
-  yield player.presentFrame(step(poses.StrikeRaised));
+  player.alignPartnerAnchor(poses.FightingStance);
+  yield player.presentFrame(step(poses.FightingStance, { ground: true }));
+  yield player.presentFrame(step(poses.TurnBackToCamera));
   yield* spinRound(player, { front: 56, back: 56 });
   yield* spinRound(player, { front: 56, back: 111 });
   yield* spinRound(player, { front: 111, back: 167 });
@@ -1111,8 +1127,8 @@ function* spinRound(
   duration: { readonly front: number; readonly back: number },
 ): UnitSequence {
   player.face('forward');
-  yield player.presentFrame(step(poses.Ready, { milliseconds: duration.front }));
+  yield player.presentFrame(step(poses.FightingStance, { milliseconds: duration.front }));
   player.face('backward');
-  yield player.presentFrame(step(poses.Ready, { milliseconds: duration.back }));
-  yield player.presentFrame(step(poses.StrikeRaised, { milliseconds: duration.back }));
+  yield player.presentFrame(step(poses.FightingStance, { milliseconds: duration.back }));
+  yield player.presentFrame(step(poses.TurnBackToCamera, { milliseconds: duration.back }));
 }

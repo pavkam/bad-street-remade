@@ -14,7 +14,12 @@ export const basketball = companion({
   name: 'basketball',
   attributes: { size: UnitSize.Prop },
   poses: {
-    Ball: { anchor: 24, hurt: UNTOUCHABLE, bearing: 8 },
+    ThrownBasketball: {
+      picture: 'dribbler/thrown-basketball',
+      anchor: 24,
+      hurt: UNTOUCHABLE,
+      bearing: 8,
+    },
   },
   /** The thrown ball: it flies on, up and down at random, until it hits or leaves the play area. */
   hits: {
@@ -44,7 +49,7 @@ export const basketball = companion({
             }
 
             actor.applyRandomHeightOffsetAndResetMotionPhase(phase);
-            yield actor.presentFrame(step(poses.Ball, { unitsPerSecond: 378 }));
+            yield actor.presentFrame(step(poses.ThrownBasketball, { unitsPerSecond: 378 }));
           } while (!actor.strike(hits.ball));
 
           yield actor.remove();

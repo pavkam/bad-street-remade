@@ -25,11 +25,14 @@ test('a street brings its units, artwork and companions once, even when reused i
     assert.equal(game.cast.spawns[LURKER_KIND], lurker.entries.right);
     assert.equal(game.cast.spawns[PEBBLE_KIND], pebble.spawns[PEBBLE_KIND]);
     assert.equal(game.cast.pictures.get('lurker/pounce'), lurker.pictures['lurker/pounce']);
-    assert.equal(game.cast.pictures.get('pebble/flying'), pebble.pictures['pebble/flying']);
+    assert.equal(
+      game.cast.pictures.get('lurker/pebble-flying'),
+      pebble.pictures['lurker/pebble-flying'],
+    );
   }
 
   assert.equal(unrelated.cast.kinds[LURKER_KIND], undefined);
-  assert.equal(unrelated.cast.pictures.has('pebble/flying'), false);
+  assert.equal(unrelated.cast.pictures.has('lurker/pebble-flying'), false);
   assert.throws(
     () => createGame({ streets: [lurkerStreet, { ...other, units: [{ ...lurker }] }] }),
     /Kind lurker is registered by two families/,
@@ -41,9 +44,9 @@ test('the Lurker street needs only a player from the game', () => {
 
   assert.deepEqual(Object.keys(match.game.cast.kinds).sort(), [
     'lurker',
-    'thug',
     'pebble',
     'player',
+    'thug',
   ]);
   // The opening places both units within pouncing distance. Let the player
   // cross the street first so the Lurker uses the ranged attack instead.
@@ -127,12 +130,12 @@ test('the lurker throws pebbles that fly at the player and hurt', () => {
   assert.ok(started.length > 0, 'the pebble played its start');
   assert.deepEqual(
     [...new Set(started.flatMap(({ chosen, shown }) => [chosen, shown]))],
-    ['pebble/tumbling'],
+    ['lurker/pebble-tumbling'],
     'the pebble enters with the behaviour only this family has (TUMBLE) and shows its own picture',
   );
   // A thing that is thrown takes nothing from one that was there before: until its start has run it is
   // seen in the first pose of its kind, whatever start it was given.
-  assert.deepEqual([...new Set(coming.map(({ shown }) => shown))], ['pebble/flying']);
+  assert.deepEqual([...new Set(coming.map(({ shown }) => shown))], ['lurker/pebble-flying']);
 });
 
 test('the first blow staggers the lurker, the second takes the shared reaction', () => {

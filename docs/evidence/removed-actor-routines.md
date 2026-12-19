@@ -564,24 +564,24 @@ Restore with `git show <parent of the commit adding this entry>:src/game/actors/
 
 ## Invisible Shorty's last five poses (`BlankE` to `BlankI`) (#861)
 
-Removed from `src/game/actors/scalper/poses.ts`: five blank poses of the `invisible-shorty` sheet (one for the body box of the others, four with a box of their own). The sheet's first four poses stay as `WalkUpright`, `WalkWide`, `WalkForward` and `OpenCoat`.
+Commit `eefe57e4` removed five blank poses from Invisible Shorty’s sheet. One shared the body box of the first four poses and four had their own. The surviving poses are now `WalkFeetTogether`, `WalkLongStride`, `WalkFrontFootRaised` and `OpenCoatToDrop`.
 
 Readers traced:
 
 1. **TypeScript.** At the parent commit `rg "Blank[E-I]" src tests tools` found the sheet, the recorded pose order and `recorded-hurt.mjs` (tests), and `BlankH` in `pose-ref.ts`: the pose Bruiser showed ducking from the player's guard. That reader went with the guard impact (see "The `Impact.Guard` impact and the held guard"). No move names the others: Shorty's moves show the sheet through the roles `stance`, `walkSecond`, `walkThird` and `openCoat`, which are the first four poses.
-2. **Original, at tag `dos-verification-v1`.** Invisible Shorty is an empty subclass of Shorty base (`src/game/actors/invisible-scalper.ts`) with no table of its own; `analysis/artwork.json` lists nine blank frames for it, which is how the sheet got nine poses. Shorty's script reads the frames of its own sheet by the four roles; a fifth to ninth frame could be reached only by a part that plays the player's pose numbers on this sheet, and the only such part found is the guard duck of Bruiser (above). Same limits as the other entries: the extractions the tag retained, not a fresh decode of `game/badstr.exe`.
+2. **Original, at tag `dos-verification-v1`.** In this tag Invisible Shorty inherits Shorty’s behavior without overriding the poses (`git show c13d229b`). The file `analysis/artwork.json` lists nine blank frames for it, which is how the sheet got nine poses. Shorty's script reads the frames of its own sheet by the four roles; a fifth to ninth frame could be reached only by a part that plays the player's pose numbers on this sheet, and the only such part found is the guard duck of Bruiser (above). Same limits as the other entries: the extractions the tag retained, not a fresh decode of `game/badstr.exe`.
 
 The recordings number the poses in one table laid end to end, so removing five poses would move every later number. `tests/adapters/recorded/pose-stand-ins.mjs` keeps them (`REMOVED_POSES`, with the geometry the game had) in their place in the recorded order; the pose tables and numbers the pins digest are unchanged.
 
-Restore with `git show <parent of the commit adding this entry>:src/game/actors/scalper/poses.ts`.
+Read the complete pose sheet before the deletion with `git show 99e3ce92`.
 
 ## Player moves kept only for research: `shortPunch`, `alternatePunch` and `shortStrike`
 
 Removed from `src/game/actors/player/attacks.ts` (three routines of `PlayerAttackMoves`) and
 `src/game/actors/player/moves.ts` (their three move tables) on branch `work/dead-moves` (two commits: the first removed
 `shortPunch` and `alternatePunch`, the second `shortStrike`). Each carried "Recovered interior entry; retained for
-original-program correspondence". The poses `ShortPunch`, `AlternatePunch`, `StrikeExtended` and `StrikeRecoil` stay: other
-moves show them.
+original-program correspondence". Other moves still show those poses, now named `ComboFirstPunch`, `ComboSecondPunch`,
+`GrabArmsExtended` and `GrabLeanBack`.
 
 Writers traced:
 
@@ -688,7 +688,7 @@ starts the reaction therefore clears the count at once; the count is a slot numb
 never reaches 256. A yes or no holds everything the readers use (`forgetEncounter` only asks whether it is at least 1).
 Every other scenario of the file stays word for word and passes.
 
-Restore with `git show <the commit before this one>:src/game/actors/scalper/actor.ts` and the test file.
+For the files before `e285e110`, use `git show 70d1d106` for Shorty’s behavior and `git show ebd0c9f5` for its test.
 
 ## The camera column's wrap at 256 (#939)
 

@@ -80,7 +80,8 @@ function plain(game) {
       return { voices, entersAfterSteps, pauseSteps };
     }
 
-    // The old call supplied a whole player pose. Only its anchor was ever used.
+    // The old call supplied a whole player pose. The recording names FightingStance
+    // and DuckLow by their former names. Only the anchor was ever used.
     // Leave unexpected distances visible so a changed contact point fails the trace.
     if (value === Contact.upright && value.anchor === 52) {
       return 'pose player.Ready';

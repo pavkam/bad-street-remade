@@ -82,7 +82,7 @@ export const stomper = enemy({
 ## Make your own enemy
 
 1. Copy `examples/stomper` and rename the folder, the files and the `name`. The folder of pictures has the enemy's name.
-2. Put one indexed PNG per pose in `pictures/<name>/`. Name the file for `WalkWide` `walk-wide.png`. Import `badstr:pictures:./pictures/<name>` in the unit file. The build resolves the path relative to that file and includes the images in both Node and browser builds.
+2. Put one indexed PNG per pose in `pictures/<name>/`. Name the file for `WalkLongStride` `walk-long-stride.png`. Import `badstr:pictures:./pictures/<name>` in the unit file. The build resolves the path relative to that file and includes the images in both Node and browser builds.
 3. Copy [`tests/stomper-enemy.test.mjs`](../tests/stomper-enemy.test.mjs), which puts the enemy on a street and plays it, then run `npm run build` and `node --test tests/<name>-enemy.test.mjs`.
 
 A name you did not declare (`poses.Stnad` or `hits.stmop`) does not compile. A missing picture, a name already taken, an invalid timeout and the like stop the game when it is built, with a message that says what to change.
@@ -104,14 +104,14 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 
 | Field            | What it says                                                                                                                                        |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`           | Its kind and the folder of its pictures.                                                                                                            |
+| `name`           | Its kind and the default folder for its pictures.                                                                                                   |
 | `poses`          | Its pictures by name. `{}` is enough: the feet are then under the middle of the picture, and a hit lands anywhere on it.                            |
 | `fighter`        | The three poses a fighter needs: `stand`, `hurt` and `fallen`.                                                                                      |
 | `reactions`      | A pose for one part of a reaction, where `fighter` is not enough: `{ walkSecond: 'Walk' }`. The parts are `ReactionRole` in `shared/pose-sheet.ts`. |
 | `enters`         | `right` and `left`, the edges it can come in from: `{}`, or the `health` and `timeoutMilliseconds` it has there when the two edges differ.          |
 | `attributes`     | What differs from an ordinary enemy: its `health`, its `size`, how long it stays, what does not move it. See [Attributes](#attributes).             |
 | `companions`     | What it makes while it fights: a purse, a thrown pebble. See [Throwing something](#throwing-something).                                             |
-| `pictures`       | A folder imported by the unit. It contains the poses of this unit. Each companion brings its own folder.                                            |
+| `pictures`       | The PNGs used by this unit, imported individually or as a folder.                                                                                   |
 | `pictureOptions` | `common`: the `anchor` and `hurt` of every pose that states none. `artScale`: the resolution of the pictures (the renderer accepts 1 and 2).        |
 | `hits`           | Named [hits](#hits) used by this kind.                                                                                                              |
 | `unit`           | A function that gets `{ poses, hits }` and returns a factory for each arrival.                                                                      |
@@ -142,9 +142,9 @@ Pounce: { anchor: 20, hurt: { near: 8, far: 30, floor: 24, ceiling: 80 } }
 
 - `anchor`: how far the unit's origin is from the picture's left edge when it faces right. Put it under the feet. Facing left mirrors the picture around it.
 - `hurt`: where a hit can land: `near` to `far` ahead of the origin, `floor` to `ceiling` above the ground. A standing figure is about 24 to 80, one lying down 4 to 26.
-- `picture`: another pose's picture (`picture: 'Hurt'`), or `null` for a pose that draws nothing (it then states `anchor` and `hurt`).
+- `picture` can name another pose on this sheet (`'Hurt'`) or a file in the owner’s folder (`'gorilla/thrown-banana'`). Set it to `null` for a blank frame and supply `anchor` and `hurt`.
 
-The width and height come from the picture.
+The width and height come from the picture. Name each frame after the visible action. For example, `JumpKickLegExtended` and `SpinKickLegExtended` describe two different poses with an outstretched foot.
 
 ## Moves
 
@@ -249,7 +249,7 @@ An enemy answers these by itself, and loses its health inside the reaction. To a
 
 ## Throwing something
 
-Define a projectile in its own file, as in [`pebble.ts`](../examples/lurker/pebble.ts). Give the `companion` a name, its own pictures, `size: UnitSize.Prop` and a move. Import that definition into the throwing unit and include it in `companions: [pebble]`. Several actors can share the same companion. Its factory calls [`projectile(game, state)`](../src/units/projectiles/projectile.ts) and adds a starting move. Use `flyUntilHit` for straight flight or write a loop like the [basketball](../src/units/projectiles/basketball.ts). Have the enemy launch the object from its move.
+Define a projectile in its own file, as in [`pebble.ts`](../examples/lurker/pebble.ts). Keep the PNGs beside the thrower’s other poses. The Lurker and its pebble each import only the files they use. The pebble’s `pictures` and its `PebbleFlying` pose both use the key `lurker/pebble-flying`. Give the `companion` a name, `size: UnitSize.Prop` and a move. Import that definition into the throwing unit and include it in `companions: [pebble]`. Several actors can share the same companion. Its factory calls [`projectile(game, state)`](../src/units/projectiles/projectile.ts) and adds a starting move. Use `flyUntilHit` for straight flight or write a loop like the [basketball](../src/units/projectiles/basketball.ts). Have the enemy launch the object from its move.
 
 ```ts
 actor.launch({

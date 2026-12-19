@@ -34,25 +34,25 @@ export const bulldog = enemy({
   companions: [speechBubble],
   attributes: { health: 5, timeoutMilliseconds: 26667 },
   poses: {
-    SitWide: { ...BODY, bearing: 4 },
-    SitUpright: { ...BODY, bearing: 6 },
-    CrouchWide: { ...BODY, bearing: 4, picture: 'SitWide' },
-    CrouchUpright: { ...BODY, bearing: 6, picture: 'SitUpright' },
-    Leap: { ...BODY, bearing: 4 },
-    Grounded: { ...BODY, bearing: 2 },
-    Bark: { ...BODY, bearing: 6 },
-    CrouchTurn: { ...BODY, bearing: 4 },
-    FaceFront: { ...BODY, bearing: 4 },
+    HopCrouched: { ...BODY, bearing: 4 },
+    HopUpright: { ...BODY, bearing: 6 },
+    WalkCrouched: { ...BODY, bearing: 4, picture: 'HopCrouched' },
+    WalkUpright: { ...BODY, bearing: 6, picture: 'HopUpright' },
+    LeapingBite: { ...BODY, bearing: 4 },
+    KnockdownOnBack: { ...BODY, bearing: 2 },
+    BarkMouthOpen: { ...BODY, bearing: 6 },
+    TurnCrouched: { ...BODY, bearing: 4 },
+    TurnFacingFront: { ...BODY, bearing: 4 },
     Hidden: { ...BODY, picture: null },
   },
   reactions: {
-    stance: 'SitWide',
-    walkSecond: 'SitUpright',
-    walkThird: 'CrouchWide',
-    recoil: 'Leap',
-    grounded: 'Grounded',
-    reel: 'Bark',
-    head: 'FaceFront',
+    stance: 'HopCrouched',
+    walkSecond: 'HopUpright',
+    walkThird: 'WalkCrouched',
+    recoil: 'LeapingBite',
+    grounded: 'KnockdownOnBack',
+    reel: 'BarkMouthOpen',
+    head: 'TurnFacingFront',
     flinch: 'Hidden',
   },
   enters: { left: {} },
@@ -112,13 +112,15 @@ export const bulldog = enemy({
 
         *hop(): UnitSequence {
           actor.face('forward');
-          yield actor.presentFrame(step(poses.SitWide, { milliseconds: 111, unitsPerSecond: 81 }));
-          yield* actor.presentFrames(hop([2, 1]).map((shift) => step(poses.SitUpright, { shift })));
-          yield actor.presentFrame(step(poses.SitWide, { milliseconds: 111 }));
+          yield actor.presentFrame(
+            step(poses.HopCrouched, { milliseconds: 111, unitsPerSecond: 81 }),
+          );
+          yield* actor.presentFrames(hop([2, 1]).map((shift) => step(poses.HopUpright, { shift })));
+          yield actor.presentFrame(step(poses.HopCrouched, { milliseconds: 111 }));
         },
 
         *nearAttack(): UnitSequence {
-          yield actor.presentFrame(step(poses.SitUpright, { ground: true }));
+          yield actor.presentFrame(step(poses.HopUpright, { ground: true }));
           yield* actor.leapAttack();
 
           if (!actor.chance(SKIP_BARK_PERCENT)) {
@@ -131,12 +133,12 @@ export const bulldog = enemy({
         },
 
         *leapAttack(): UnitSequence {
-          yield actor.presentFrame(step(poses.Leap, { shift: 11, unitsPerSecond: 135 }));
+          yield actor.presentFrame(step(poses.LeapingBite, { shift: 11, unitsPerSecond: 135 }));
           actor.biteInFlight();
-          yield* actor.presentFrames(LEAP.map((shift) => step(poses.Leap, { shift })));
+          yield* actor.presentFrames(LEAP.map((shift) => step(poses.LeapingBite, { shift })));
           actor.stopReaction('interruptible');
-          yield actor.presentFrame(step(poses.SitWide, { shift: -11 }));
-          yield actor.presentFrame(step(poses.SitWide, { milliseconds: 167, shift: -9 }));
+          yield actor.presentFrame(step(poses.HopCrouched, { shift: -11 }));
+          yield actor.presentFrame(step(poses.HopCrouched, { milliseconds: 167, shift: -9 }));
         },
 
         /** Each frame of the leap tries to bite; the leap goes on where it was when nothing is in reach. */
@@ -156,7 +158,7 @@ export const bulldog = enemy({
             return;
           }
 
-          yield actor.presentFrame(step(poses.SitWide, { ground: true }));
+          yield actor.presentFrame(step(poses.HopCrouched, { ground: true }));
           actor.face('reverse');
           yield* actor.hop();
           yield* actor.hop();
@@ -168,23 +170,23 @@ export const bulldog = enemy({
 
           do {
             actor.sound(bulldogAttack, SoundPriority.bark, 'the bulldog barks');
-            yield actor.presentFrame(step(poses.SitUpright, { milliseconds: 167, stop: true }));
-            yield actor.presentFrame(step(poses.Bark, { milliseconds: 167 }));
+            yield actor.presentFrame(step(poses.HopUpright, { milliseconds: 167, stop: true }));
+            yield actor.presentFrame(step(poses.BarkMouthOpen, { milliseconds: 167 }));
           } while (barks.another());
         },
 
         /** Turns on the spot: scoots one way, looks up, scoots back. */
         *standingAttack(): UnitSequence {
-          const turn = step(poses.CrouchTurn, { milliseconds: 111, stop: true });
+          const turn = step(poses.TurnCrouched, { milliseconds: 111, stop: true });
           const scoot = [
-            step(poses.SitWide, { milliseconds: 111, unitsPerSecond: 27 }),
-            step(poses.SitUpright, { milliseconds: 111 }),
+            step(poses.HopCrouched, { milliseconds: 111, unitsPerSecond: 27 }),
+            step(poses.HopUpright, { milliseconds: 111 }),
           ];
 
           yield actor.presentFrame(turn);
           actor.face('reverse');
           yield* actor.presentFrames(scoot);
-          yield actor.presentFrame(step(poses.FaceFront, { milliseconds: 111, stop: true }));
+          yield actor.presentFrame(step(poses.TurnFacingFront, { milliseconds: 111, stop: true }));
           actor.face('reverse');
           yield* actor.presentFrames(scoot);
           yield actor.presentFrame(turn);

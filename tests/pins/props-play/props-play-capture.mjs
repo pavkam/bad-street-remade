@@ -1,4 +1,4 @@
-import { recordedPicture } from '../../adapters/recorded/names.mjs';
+import { recordedPicture } from '../../adapters/recorded/sprites.mjs';
 import { purseProgress as purse } from '../../../dist/units/enemies/granny.js';
 import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 // Serves props-play.json: the bomb, the heart and the granny's purse as the game plays them, update by

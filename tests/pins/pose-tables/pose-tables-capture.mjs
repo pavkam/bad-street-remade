@@ -1,4 +1,5 @@
-import { recordedName, recordedPicture, recordedPose } from '../../adapters/recorded/names.mjs';
+import { recordedName } from '../../adapters/recorded/names.mjs';
+import { recordedPicture, recordedPose } from '../../adapters/recorded/sprites.mjs';
 // The poses of the game, by name and in the game's own units: every sheet, the drawings shared between
 // families and the geometry of a pose not yet drawn. Serves pose-tables.json.
 import { sharedSheets, unitPoses } from '../../../dist/units/families.js';

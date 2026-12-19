@@ -57,7 +57,7 @@ export interface GameArtwork {
   title: Image;
   /** Backdrop for the standings and initials entry. */
   scores: Image;
-  /** Every pose's picture, by the pose's image name (`player/walk-wide`). */
+  /** Every pose's picture, by the pose's image name (`player/walk-long-stride`). */
   sprites: ReadonlyMap<string, Image>;
   /** Optional replacements for HUD artwork, keyed by filename without its extension. */
   hud?: ReadonlyMap<string, Image>;

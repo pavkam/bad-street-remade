@@ -24,7 +24,7 @@ function struckByBomb() {
 
 const correction = (victim) => {
   victim.state.horizontalDelta = 0;
-  victim.alignPartnerAnchor(unitPoses[UnitKind.Player].poses.Crouch);
+  victim.alignPartnerAnchor(unitPoses[UnitKind.Player].poses.DuckLow);
 
   return victim.state.horizontalDelta;
 };

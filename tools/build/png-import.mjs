@@ -3,7 +3,7 @@ import { basename, join } from 'node:path';
 import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
 import { pictureModule, pictureOf } from './picture-pack.mjs';
 
-/** PNG imports give streets and the HUD named pictures ready to draw. */
+/** PNG imports give streets, units and the HUD named pictures ready to draw. */
 export const pngImport = {
   name: 'png-import',
   setup(builder) {

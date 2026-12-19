@@ -7,7 +7,7 @@ import { hit } from '../dist/units/hit.js';
 import { reachesAcross, reachesInHeight } from '../dist/playfield/combat.js';
 import { approachLands, spanOf, strikeWindow } from './adapters/strike-probe.mjs';
 
-const STAND = unitPoses[UnitKind.Thug].poses.WalkUpright;
+const STAND = unitPoses[UnitKind.Thug].poses.WalkFeetTogether;
 
 /** Where a hit of this reach lands on the thug's standing pose. */
 function windowOf(reach) {

@@ -1,4 +1,4 @@
-import { recordedPicture } from './recorded/names.mjs';
+import { recordedPicture } from './recorded/sprites.mjs';
 import { image } from '../../dist/rendering/index.js';
 import { hudPictures } from './artwork.mjs';
 import { layoutPictures, withDuskNames } from './street-layouts.mjs';

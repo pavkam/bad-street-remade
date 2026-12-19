@@ -46,35 +46,35 @@ export const gorilla = enemy({
   // He is not lifted.
   attributes: { health: 5, timeoutMilliseconds: 80000, unanswered: [Impact.Lift] },
   poses: {
-    KnuckleStand: {},
-    WalkBent: {},
-    WalkTall: {},
-    LeapTucked: {
+    WalkKnucklesDown: {},
+    WalkFrontArmDown: {},
+    WalkRearArmDown: {},
+    JumpKneesTucked: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
       bottomInset: 42,
-      picture: 'KnuckleStand',
+      picture: 'WalkKnucklesDown',
     },
-    LeapExtended: {},
-    Grounded: {},
-    ArmDrawn: {},
-    SwingLevel: {},
-    ArmExtended: { bearing: 2 },
-    Landing: {
+    JumpArmsBack: {},
+    KnockdownCurled: {},
+    PunchWindup: {},
+    PunchStraight: {},
+    PunchFollowThrough: { bearing: 2 },
+    JumpLanding: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
       bottomInset: 42,
-      picture: 'WalkTall',
+      picture: 'WalkRearArmDown',
     },
   },
   reactions: {
-    stance: 'KnuckleStand',
-    walkSecond: 'WalkBent',
-    walkThird: 'WalkTall',
-    recoil: 'LeapExtended',
-    grounded: 'Grounded',
-    reel: 'ArmDrawn',
-    head: 'Landing',
+    stance: 'WalkKnucklesDown',
+    walkSecond: 'WalkFrontArmDown',
+    walkThird: 'WalkRearArmDown',
+    recoil: 'JumpArmsBack',
+    grounded: 'KnockdownCurled',
+    reel: 'PunchWindup',
+    head: 'JumpLanding',
   },
   pictureOptions: { common: { anchor: 48, hurt: body(Span.broad, Band.standing) } },
   enters: {
@@ -111,14 +111,16 @@ export const gorilla = enemy({
 
         *walk(): UnitSequence {
           yield actor.presentFrame(
-            step(poses.WalkBent, { milliseconds: 167, shift: 2, unitsPerSecond: 54 }),
+            step(poses.WalkFrontArmDown, { milliseconds: 167, shift: 2, unitsPerSecond: 54 }),
           );
-          yield actor.presentFrame(step(poses.KnuckleStand, { milliseconds: 167, ground: true }));
-          yield actor.presentFrame(step(poses.WalkTall, { milliseconds: 167 }));
+          yield actor.presentFrame(
+            step(poses.WalkKnucklesDown, { milliseconds: 167, ground: true }),
+          );
+          yield actor.presentFrame(step(poses.WalkRearArmDown, { milliseconds: 167 }));
         },
 
         *nearAttack(): UnitSequence {
-          yield actor.presentFrame(step(poses.KnuckleStand, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.WalkKnucklesDown, { milliseconds: 111 }));
           yield* actor.swingArms();
           actor.face('reverse');
 
@@ -167,7 +169,7 @@ export const gorilla = enemy({
         *stalk(): UnitSequence {
           for (;;) {
             if (actor.isPlayerWithinMarginalReach()) {
-              yield actor.presentFrame(step(poses.KnuckleStand));
+              yield actor.presentFrame(step(poses.WalkKnucklesDown));
               yield* actor.swingArms();
               actor.face('reverse');
             }
@@ -178,7 +180,7 @@ export const gorilla = enemy({
 
         *boundaryTurn(): UnitSequence {
           actor.face('partner');
-          yield actor.presentFrame(step(poses.KnuckleStand, { ground: true, stop: true }));
+          yield actor.presentFrame(step(poses.WalkKnucklesDown, { ground: true, stop: true }));
           yield actor.refresh();
         },
 
@@ -187,12 +189,12 @@ export const gorilla = enemy({
           actor.setInterruption(Interruption.ByHitsOnly);
           actor.face('partner');
           actor.keepArmsSwinging();
-          yield actor.presentFrame(step(poses.KnuckleStand, { stop: true }));
+          yield actor.presentFrame(step(poses.WalkKnucklesDown, { stop: true }));
 
           while (startSwing(actor, swing, { continues: () => shared.armsKeepSwinging })) {
-            yield actor.presentFrame(step(poses.KnuckleStand));
-            yield actor.presentFrame(step(poses.SwingLevel, { milliseconds: 167 }));
-            yield actor.presentFrame(step(poses.ArmExtended, { milliseconds: 167 }));
+            yield actor.presentFrame(step(poses.WalkKnucklesDown));
+            yield actor.presentFrame(step(poses.PunchStraight, { milliseconds: 167 }));
+            yield actor.presentFrame(step(poses.PunchFollowThrough, { milliseconds: 167 }));
 
             if (!actor.carriedCountLeft(ARM_SWINGS)) {
               break;
@@ -200,12 +202,12 @@ export const gorilla = enemy({
           }
 
           actor.letArmsEnd();
-          yield actor.presentFrame(step(poses.KnuckleStand));
+          yield actor.presentFrame(step(poses.WalkKnucklesDown));
         },
 
         /** Jumps on the spot and throws a banana from the top of the jump. */
         *jumpAttack(): UnitSequence {
-          yield actor.presentFrame(step(poses.KnuckleStand, { stop: true }));
+          yield actor.presentFrame(step(poses.WalkKnucklesDown, { stop: true }));
 
           if (actor.changeSize({ size: UnitSize.Tall })) {
             actor.setInterruption(Interruption.ByNothing);
@@ -221,11 +223,11 @@ export const gorilla = enemy({
           }
 
           actor.setInterruption(Interruption.ByAnything);
-          yield actor.presentFrame(step(poses.KnuckleStand));
+          yield actor.presentFrame(step(poses.WalkKnucklesDown));
         },
 
         *leap(): UnitSequence {
-          yield actor.presentFrame(step(poses.KnuckleStand, { unitsPerSecond: 135 }));
+          yield actor.presentFrame(step(poses.WalkKnucklesDown, { unitsPerSecond: 135 }));
           actor.setInterruption(Interruption.ByNothing);
 
           if (actor.changeSize({ size: UnitSize.Tall })) {
@@ -237,22 +239,24 @@ export const gorilla = enemy({
         },
 
         *rise(): UnitSequence {
-          yield actor.presentFrame(step(poses.LeapExtended, { ground: true }));
-          yield actor.presentFrame(step(poses.LeapTucked));
-          yield* actor.presentFrames(JUMP_RISE.map((shift) => step(poses.LeapTucked, { shift })));
+          yield actor.presentFrame(step(poses.JumpArmsBack, { ground: true }));
+          yield actor.presentFrame(step(poses.JumpKneesTucked));
+          yield* actor.presentFrames(
+            JUMP_RISE.map((shift) => step(poses.JumpKneesTucked, { shift })),
+          );
         },
 
         /** The street shakes where he lands. */
         *comeDown(): UnitSequence {
-          yield actor.presentFrame(step(poses.Landing));
-          yield actor.presentFrame(step(poses.Landing, { shift: -2 }));
-          yield actor.presentFrame(step(poses.Landing, { shift: -3 }));
-          yield actor.presentFrame(step(poses.Landing, { shift: -6 }));
-          yield actor.presentFrame(step(poses.Landing, { shift: -10 }));
-          yield actor.presentFrame(step(poses.Landing, { ground: true }));
-          yield actor.presentFrame(step(poses.WalkTall));
+          yield actor.presentFrame(step(poses.JumpLanding));
+          yield actor.presentFrame(step(poses.JumpLanding, { shift: -2 }));
+          yield actor.presentFrame(step(poses.JumpLanding, { shift: -3 }));
+          yield actor.presentFrame(step(poses.JumpLanding, { shift: -6 }));
+          yield actor.presentFrame(step(poses.JumpLanding, { shift: -10 }));
+          yield actor.presentFrame(step(poses.JumpLanding, { ground: true }));
+          yield actor.presentFrame(step(poses.WalkRearArmDown));
           actor.sound(landing, SoundPriority.footfall, 'the gorilla lands');
-          yield actor.presentFrame(step(poses.WalkTall));
+          yield actor.presentFrame(step(poses.WalkRearArmDown));
           actor.requestBlowResponse();
           actor.changeSize('previous');
         },

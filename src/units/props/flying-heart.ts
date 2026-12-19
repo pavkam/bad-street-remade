@@ -26,20 +26,22 @@ export const flyingHeart = companion({
   name: 'flying-heart',
   attributes: { size: UnitSize.Prop },
   poses: {
-    Winged: {
+    HeartWingsUp: {
+      picture: 'shorty/heart-wings-up',
       anchor: 24,
       hurt: { near: 18, far: 32, floor: 28, ceiling: 80 },
       bottomInset: 20,
       height: 14,
     },
-    Heart: {
+    HeartWingsDown: {
+      picture: 'shorty/heart-wings-down',
       anchor: 24,
       hurt: { near: 18, far: 34, floor: 28, ceiling: 78 },
       bottomInset: 22,
       height: 10,
     },
     // The heart's blast draws nothing.
-    Burst: {
+    HeartCollected: {
       anchor: 24,
       hurt: { near: 6, far: 42, floor: 6, ceiling: 36 },
       picture: null,
@@ -69,7 +71,7 @@ export const flyingHeart = companion({
           actor.leaveAtScreenEdge();
 
           for (;;) {
-            yield actor.presentFrame(step(poses.Winged, { milliseconds: 111, shift: -1 }));
+            yield actor.presentFrame(step(poses.HeartWingsUp, { milliseconds: 111, shift: -1 }));
 
             if (!actor.touchesPlayer()) {
               if (actor.carriedCountLeft(HOVERS)) {
@@ -103,11 +105,11 @@ export const flyingHeart = companion({
           let collected: boolean;
 
           do {
-            yield actor.presentFrame(step(poses.Winged, { shift: 2, unitsPerSecond: 27 }));
+            yield actor.presentFrame(step(poses.HeartWingsUp, { shift: 2, unitsPerSecond: 27 }));
             collected = actor.touchesPlayer();
 
             if (!collected) {
-              yield actor.presentFrame(step(poses.Heart, { shift: 3 }));
+              yield actor.presentFrame(step(poses.HeartWingsDown, { shift: 3 }));
               collected = actor.touchesPlayer();
             }
           } while (!collected && actor.carriedCountLeft(BOBS));

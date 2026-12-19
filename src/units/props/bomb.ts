@@ -21,19 +21,22 @@ export const bomb = companion({
   name: 'bomb',
   attributes: { size: UnitSize.Prop },
   poses: {
-    FuseFirst: {
+    BombFuseLong: {
+      picture: 'shorty/bomb-fuse-long',
       anchor: 24,
       hurt: { near: 14, far: 28, floor: 28, ceiling: 78 },
       bottomInset: 20,
       height: 22,
     },
-    FuseSecond: {
+    BombFuseShort: {
+      picture: 'shorty/bomb-fuse-short',
       anchor: 24,
       hurt: { near: 10, far: 24, floor: 28, ceiling: 78 },
       bottomInset: 20,
       height: 22,
     },
-    Explosion: {
+    BombExplosion: {
+      picture: 'shorty/bomb-explosion',
       anchor: 24,
       hurt: { near: 10, far: 24, floor: 28, ceiling: 78 },
       bottomInset: 22,
@@ -49,7 +52,7 @@ export const bomb = companion({
     /** A bounce climbs by these heights, one per frame, hangs two frames and drops back the same way. */
     // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- heights, one per frame
     const BOUNCE = hop([16, 9, 4, 2, 1], 111).map((shift, index) =>
-      step(index % 2 === 0 ? poses.FuseFirst : poses.FuseSecond, {
+      step(index % 2 === 0 ? poses.BombFuseLong : poses.BombFuseShort, {
         shift,
         ...(index === 0 && { unitsPerSecond: 162 }),
       }),
@@ -72,13 +75,13 @@ export const bomb = companion({
           actor.setInterruption(Interruption.ByAnything);
           actor.state.doubledLines = false;
           actor.leaveAtScreenEdge();
-          yield actor.presentFrame(step(poses.FuseFirst, { shift: -21 }));
+          yield actor.presentFrame(step(poses.BombFuseLong, { shift: -21 }));
 
           const sputters = actor.countedPasses(SPUTTERS);
 
           do {
-            yield actor.presentFrame(step(poses.FuseFirst, { stop: true }));
-            yield actor.presentFrame(step(poses.FuseSecond));
+            yield actor.presentFrame(step(poses.BombFuseLong, { stop: true }));
+            yield actor.presentFrame(step(poses.BombFuseShort));
           } while (sputters.another());
 
           actor.setPlayerAttackerHeading();
@@ -86,10 +89,10 @@ export const bomb = companion({
           actor.sound(fuseImpact, SoundPriority.blast, 'the bomb goes off');
           actor.broadcast(UnitSignal.Blast);
 
-          yield actor.presentFrame(step(poses.FuseFirst));
-          yield actor.presentFrame(step(poses.Explosion, { shift: -5 }));
-          yield actor.presentFrame(step(poses.FuseFirst, { shift: 5 }));
-          yield actor.presentFrame(step(poses.Explosion, { milliseconds: 111, shift: -5 }));
+          yield actor.presentFrame(step(poses.BombFuseLong));
+          yield actor.presentFrame(step(poses.BombExplosion, { shift: -5 }));
+          yield actor.presentFrame(step(poses.BombFuseLong, { shift: 5 }));
+          yield actor.presentFrame(step(poses.BombExplosion, { milliseconds: 111, shift: -5 }));
 
           yield actor.remove();
         },

@@ -1,4 +1,5 @@
-import { recordedName, recordedPicture } from './recorded/names.mjs';
+import { recordedName } from './recorded/names.mjs';
+import { recordedPicture } from './recorded/sprites.mjs';
 import { nameOfSound } from './recorded/cue-numbers.mjs';
 import { withRecordedSound } from './recorded/recorded-sound.mjs';
 import { createHash } from 'node:crypto';

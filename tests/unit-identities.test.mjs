@@ -88,9 +88,9 @@ test('ground rows follow the current size and reject invalid standings', () => {
 test('each player remembers its own floor adjustment until the displayed pose changes', () => {
   const game = createGame();
   const first = bringIn(game, 'player');
-  const { WalkUpright, WalkFrontFoot } = first.definition.poses.poses;
+  const { WalkRearFootRaised, WalkHeelFirst } = first.definition.poses.poses;
 
-  Object.assign(first.state, { shownPose: WalkUpright, onFloorRow: true, y: FLOOR_ROW });
+  Object.assign(first.state, { shownPose: WalkRearFootRaised, onFloorRow: true, y: FLOOR_ROW });
   const { sprite } = first;
   const top = sprite().top;
 
@@ -99,11 +99,11 @@ test('each player remembers its own floor adjustment until the displayed pose ch
   game.playfield.units.leave(first.state);
   const second = bringIn(game, 'player');
 
-  Object.assign(second.state, { shownPose: WalkUpright, onFloorRow: false, y: FLOOR_ROW });
+  Object.assign(second.state, { shownPose: WalkRearFootRaised, onFloorRow: false, y: FLOOR_ROW });
   assert.equal(second.sprite().top, top + StreetColumnUnits);
   second.state.onFloorRow = true;
-  second.state.shownPose = WalkFrontFoot;
+  second.state.shownPose = WalkHeelFirst;
   second.sprite();
-  second.state.shownPose = WalkUpright;
+  second.state.shownPose = WalkRearFootRaised;
   assert.equal(second.sprite().top, top);
 });

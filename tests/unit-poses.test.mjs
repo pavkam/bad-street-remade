@@ -12,12 +12,12 @@ const UNITS_PER_PIXEL = 2;
  * is not their picture's.
  */
 const VERIFIED_HEIGHT_EXCEPTIONS = new Map([
-  ['Banana', 18],
-  ['Winged', 14],
-  ['Heart', 10],
-  ['FuseFirst', 22],
-  ['FuseSecond', 22],
-  ['Explosion', 22],
+  ['ThrownBanana', 18],
+  ['HeartWingsUp', 14],
+  ['HeartWingsDown', 10],
+  ['BombFuseLong', 22],
+  ['BombFuseShort', 22],
+  ['BombExplosion', 22],
 ]);
 
 test('a pose draws its picture at two units a pixel across and down, with the verified exceptions', () => {

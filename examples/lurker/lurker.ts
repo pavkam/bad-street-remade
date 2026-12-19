@@ -3,7 +3,14 @@
 // pounces when close, shrugs off a first blow and falls to a second, and burrows away when its time
 // is up. Its pictures are copies of shipped ones under new names (examples/lurker/pictures). The
 // street it appears in is street.ts; page.ts plays both in a page of their own.
-import pictures from 'badstr:pictures:./pictures/lurker';
+import burrow from './pictures/lurker/burrow.png';
+import crawlLow from './pictures/lurker/crawl-low.png';
+import crawlMid from './pictures/lurker/crawl-mid.png';
+import crawlWide from './pictures/lurker/crawl-wide.png';
+import down from './pictures/lurker/down.png';
+import flinch from './pictures/lurker/flinch.png';
+import pounce from './pictures/lurker/pounce.png';
+import stagger from './pictures/lurker/stagger.png';
 import { type ActionSelection, SpawnBehavior, type Starts } from 'badstr/units/action.js';
 import { hit } from 'badstr/units/hit.js';
 import { Impact } from 'badstr/units/impact.js';
@@ -39,7 +46,16 @@ const BODY = { near: 8, far: 30, floor: 24, ceiling: 80 };
 
 /** The lurker brings its own pictures, attacks and moves into any street. */
 export const lurker = enemy({
-  pictures,
+  pictures: {
+    burrow,
+    'crawl-low': crawlLow,
+    'crawl-mid': crawlMid,
+    'crawl-wide': crawlWide,
+    down,
+    flinch,
+    pounce,
+    stagger,
+  },
   name: 'lurker',
   hits: { pounce: hit(Impact.Knockdown, { height: 40, near: 10, far: 60, damage: 2 }) },
   poses: {

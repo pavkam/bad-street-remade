@@ -1,4 +1,5 @@
-import pictures from 'badstr:pictures:./pictures/pebble';
+import flying from './pictures/lurker/pebble-flying.png';
+import tumbling from './pictures/lurker/pebble-tumbling.png';
 import { SpawnBehavior, type Starts } from 'badstr/units/action.js';
 import { hit } from 'badstr/units/hit.js';
 import { Impact } from 'badstr/units/impact.js';
@@ -21,19 +22,22 @@ const PEBBLE_BODY = { near: 0, far: 20, floor: 0, ceiling: 36 };
 
 /** The pebble the Lurker throws: it flies at the player, or tumbles on the way. */
 export const pebble = companion({
-  pictures,
+  pictures: { 'lurker/pebble-flying': flying, 'lurker/pebble-tumbling': tumbling },
   name: 'pebble',
   hits: { pebble: hit(Impact.Combination, { height: 20, near: 0, far: 20, damage: 1 }) },
   attributes: { size: UnitSize.Prop, health: 1 },
-  poses: { Flying: { anchor: 10, hurt: PEBBLE_BODY }, Tumbling: { anchor: 10, hurt: PEBBLE_BODY } },
+  poses: {
+    PebbleFlying: { picture: 'lurker/pebble-flying', anchor: 10, hurt: PEBBLE_BODY },
+    PebbleTumbling: { picture: 'lurker/pebble-tumbling', anchor: 10, hurt: PEBBLE_BODY },
+  },
   unit: ({ poses, hits }) => {
     const moves = {
       pebble: {
-        flight: step(poses.Flying, { unitsPerSecond: 180 }),
+        flight: step(poses.PebbleFlying, { unitsPerSecond: 180 }),
         hit: hits.pebble,
       },
       tumblingPebble: {
-        flight: step(poses.Tumbling, { unitsPerSecond: 180 }),
+        flight: step(poses.PebbleTumbling, { unitsPerSecond: 180 }),
         hit: hits.pebble,
       },
     };

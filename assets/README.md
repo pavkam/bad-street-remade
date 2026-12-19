@@ -4,16 +4,16 @@ Every picture of the game lives here; its sounds are modules in [`src/sounds/`](
 
 ## Where each kind of file is
 
-| What                            | Where                                                                       | Name and size                                                                                                             |
-| ------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| A sprite (one pose)             | `graphics/sprites/<family>/<pose>.png`                                      | The pose's name in kebab-case (`WalkWide` is `walk-wide.png`), cropped to its opaque pixels; one pixel is two world units |
-| The HUD background              | `graphics/hud/background.png`                                               | Opaque artwork stretched to the top 16% of the screen, currently 320 × 32                                                 |
-| HUD faces                       | `graphics/hud/brawler-*.png`, `graphics/hud/bulldog-*.png`                  | 28 × 32 each. Each mascot has a resting pose, an idle action and a dazed reaction.                                        |
-| HUD teeth and gums              | `graphics/hud/stamina-*.png`                                                | 8 × 8 per tooth or gap. The 4 × 8 mouth corner is mirrored at the left.                                                   |
-| HUD props                       | `graphics/hud/life.png`, `graphics/hud/pow.png`, `graphics/hud/sausage.png` | Spare shorts and impact stars are 8 × 8. The sausage is 28 × 8.                                                           |
-| The screen font                 | [`fonts/press-start-2p-latin.woff2`](fonts/press-start-2p-latin.woff2)      | Press Start 2P at 8 px, with a one-pixel italic slant                                                                     |
-| Opening and lobby illustrations | `graphics/title.png`, `graphics/splash.png`, `graphics/scores.png`          | Opaque 8:5 images, currently 320 × 200 each                                                                               |
-| A street's scenery              | `graphics/panoramas/<name>.png` (+ `<name>-<entry>.png`)                    | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)                                   |
+| What                            | Where                                                                       | Name and size                                                                                                                          |
+| ------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| A sprite (one pose)             | `graphics/sprites/<actor>/<pose>.png`                                       | The pose's name in kebab-case (`WalkLongStride` is `walk-long-stride.png`), cropped to its opaque pixels; one pixel is two world units |
+| The HUD background              | `graphics/hud/background.png`                                               | Opaque artwork stretched to the top 16% of the screen, currently 320 × 32                                                              |
+| HUD faces                       | `graphics/hud/brawler-*.png`, `graphics/hud/bulldog-*.png`                  | 28 × 32 each. Each mascot has a resting pose, an idle action and a dazed reaction.                                                     |
+| HUD teeth and gums              | `graphics/hud/stamina-*.png`                                                | 8 × 8 per tooth or gap. The 4 × 8 mouth corner is mirrored at the left.                                                                |
+| HUD props                       | `graphics/hud/life.png`, `graphics/hud/pow.png`, `graphics/hud/sausage.png` | Spare shorts and impact stars are 8 × 8. The sausage is 28 × 8.                                                                        |
+| The screen font                 | [`fonts/press-start-2p-latin.woff2`](fonts/press-start-2p-latin.woff2)      | Press Start 2P at 8 px, with a one-pixel italic slant                                                                                  |
+| Opening and lobby illustrations | `graphics/title.png`, `graphics/splash.png`, `graphics/scores.png`          | Opaque 8:5 images, currently 320 × 200 each                                                                                            |
+| A street's scenery              | `graphics/panoramas/<name>.png` (+ `<name>-<entry>.png`)                    | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)                                                |
 
 Every picture is an 8-bit indexed PNG with its own palette of up to 256 colors: a pixel is the color its file gives its number, and the file's transparent number (in a sprite) draws nothing. A pixel whose number the palette does not have stops the build with the file. A `.bmp` is refused. Panoramas are opaque.
 
@@ -29,13 +29,13 @@ The game uses [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P)
 
 ## Add a sprite
 
-Start from a copy of [`examples/stomper`](../examples/stomper) (an enemy: `stomper.ts`, `pictures/stomper/`); rename the folder, the files and the `name` of the enemy, which must be the name of its picture folder. [`tests/stomper-enemy.test.mjs`](../tests/stomper-enemy.test.mjs) plays it in a street and is the template for trying yours.
+Start from a copy of [`examples/stomper`](../examples/stomper). Give the enemy and its folder the same name. [`tests/stomper-enemy.test.mjs`](../tests/stomper-enemy.test.mjs) plays it in a street and is the template for trying yours.
 
-1. Draw the PNG in your family's picture folder, `pictures/<enemy>/<pose>.png` ([`examples/lurker/pictures`](../examples/lurker/pictures)): an indexed PNG with any palette, its transparent color drawing nothing, cropped so the figure touches all four edges.
-2. Name the pose in the enemy: `poses: { Pounce: { anchor: 20, hurt: BODY } }` in CamelCase; `anchor` and `hurt` only where the figure differs from its picture ([the poses](../docs/authoring-enemies.md#poses)).
-3. Hand the folder to the game: `readPictureFolder('examples/lurker/pictures')` in a test, or `node tools/build/build-page.mjs <page.ts> <out.js> <name>=<folder>` for the page ([a page of your own](../docs/authoring-enemies.md#a-page-of-your-own)).
+1. Draw an indexed PNG under `pictures/<actor>/<pose>.png`. Crop it to the figure and leave the rest transparent.
+2. Give the pose a PascalCase name that describes the action and what distinguishes this frame. For example, `JumpKickLegExtended` loads `jump-kick-leg-extended.png` while `SpinKickLegExtended` loads `spin-kick-leg-extended.png`.
+3. Import the whole folder when one unit uses all the pictures, as [Stomper](../examples/stomper/stomper.ts) does. For a shared folder, import each PNG in the unit that uses it, as [Lurker](../examples/lurker/lurker.ts) and its [pebble](../examples/lurker/pebble.ts) do.
 
-For a shipped sprite, put the PNG under `graphics/sprites/<family>/` and declare the pose in the unit’s file. A custom unit can import its own picture folder directly. See [Authoring an enemy](../docs/authoring-enemies.md).
+For shipped actors use `graphics/sprites/<actor>/`. Keep thrown objects, drops and speech bubbles with the actor that uses them. For example, Granny’s folder holds `thrown-purse.png`, `bubble-brute.png` and `bubble-exclamation.png`. The Bulldog’s folder holds `bubble-nice-dog.png`. The [companion declares its pose](../docs/authoring-enemies.md#poses) with the full path, such as `picture: 'granny/thrown-purse'`. Shared fight animations live in `fight-cloud/`.
 
 ## Add a sound
 

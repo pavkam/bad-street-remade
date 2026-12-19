@@ -236,16 +236,16 @@ export const shorty = enemy({
   // original doubles the number in one byte before indexing the table, and the game really hits
   // these poses by that box. Each such pose below states that box as its own.
   poses: {
-    WalkUpright: { hurt: { near: 14, far: 32, floor: 76, ceiling: 116 }, bearing: 4 },
-    WalkWide: { hurt: { near: 8, far: 26, floor: 74, ceiling: 122 } },
-    WalkForward: { hurt: { near: 20, far: 34, floor: 28, ceiling: 78 } },
-    OpenCoat: { hurt: { near: 6, far: 22, floor: 28, ceiling: 72 } },
+    WalkFeetTogether: { hurt: { near: 14, far: 32, floor: 76, ceiling: 116 }, bearing: 4 },
+    WalkLongStride: { hurt: { near: 8, far: 26, floor: 74, ceiling: 122 } },
+    WalkFrontFootRaised: { hurt: { near: 20, far: 34, floor: 28, ceiling: 78 } },
+    OpenCoatToDrop: { hurt: { near: 6, far: 22, floor: 28, ceiling: 72 } },
   },
   reactions: {
-    stance: 'WalkUpright',
-    walkSecond: 'WalkWide',
-    walkThird: 'WalkForward',
-    openCoat: 'OpenCoat',
+    stance: 'WalkFeetTogether',
+    walkSecond: 'WalkLongStride',
+    walkThird: 'WalkFrontFootRaised',
+    openCoat: 'OpenCoatToDrop',
   },
   pictureOptions: { common: { anchor: 48 } },
   enters: {

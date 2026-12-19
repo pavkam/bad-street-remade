@@ -1,4 +1,5 @@
-import { recordedName, recordedPose } from './recorded/names.mjs';
+import { recordedName } from './recorded/names.mjs';
+import { recordedPose } from './recorded/sprites.mjs';
 import { gorillaState } from '../../dist/units/enemies/gorilla.js';
 import { grannyState } from '../../dist/units/enemies/granny.js';
 import { riderState } from '../../dist/units/enemies/biker.js';

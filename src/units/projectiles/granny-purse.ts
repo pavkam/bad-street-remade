@@ -9,9 +9,14 @@ export const grannyPurse = companion({
   name: 'granny-purse',
   attributes: { size: UnitSize.Prop },
   poses: {
-    Purse: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 16 },
+    ThrownPurse: {
+      picture: 'granny/thrown-purse',
+      anchor: 24,
+      hurt: UNTOUCHABLE,
+      bottomInset: 16,
+    },
   },
-  reactions: { thrownFirst: 'Purse' },
+  reactions: { thrownFirst: 'ThrownPurse' },
   /** The purse a granny throws: it flies straight until it hits the player or leaves the screen. */
   unit: () => (game, state) => {
     const base = projectile(game, state);

@@ -68,7 +68,7 @@ const MAX_HURT_ROWS = PAGE_WIDTH - 1;
 const SHIPPED_ART_SCALE = 2;
 
 export interface PoseSheet<Name extends string> {
-  /** The folder under `assets/graphics/sprites` that holds the sheet's own pictures. */
+  /** Default folder for this sheet. A companion may name a file in its owner’s folder. */
   readonly folder: string;
   readonly poses: Readonly<Record<Name, Pose>>;
   /** The pose that plays each reaction role, for the sheets that take part. */
@@ -142,13 +142,13 @@ export interface PoseDraft {
   /**
    * The picture this pose draws when it is not its own file: the name of another pose of the
    * sheet that looks the same (both draw that pose's bitmap), the file of another family's picture
-   * (`black-belt/diagonal-blast`), or `null` for a frame that draws nothing. Each pose keeps
+   * (`granny/thrown-purse`), or `null` for a frame that draws nothing. Each pose keeps
    * its own geometry.
    */
   readonly picture?: string | null;
 }
 
-// Each pose name is also its bitmap: `player/short-punch` holds the player's ShortPunch.
+// Each pose name is also its bitmap: `player/combo-first-punch` holds the player's ComboFirstPunch.
 export function poseSheet<const Name extends string>(
   folder: string,
   poses: Readonly<Record<Name, PoseGeometry | PoseDraft>>,
@@ -255,7 +255,7 @@ function pictureOf(
     return undefined;
   }
 
-  // A picture of another family, named by its file (`black-belt/diagonal-blast`).
+  // A picture of another family, named by its file (`granny/thrown-purse`).
   if (picture.includes('/')) {
     return picture;
   }

@@ -37,11 +37,11 @@ interface Entrance extends Partial<Pick<Attributes, 'health' | 'timeoutMilliseco
 /** Artwork, attributes, hits and the per-arrival factory of one kind of unit. */
 interface KindDeclaration<Poses extends string, Hits extends string> {
   /**
-   * What it is called: its kind, the folder of its pictures (`<name>/stand` is the pose `Stand`),
+   * What it is called: its kind, the default folder of its pictures (`<name>/stand` is the pose `Stand`),
    * and the name of its spawn.
    */
   readonly name: string;
-  /** A unit's own picture folder. Shipped units use the game artwork. */
+  /** The pictures its poses use, by file name or actor/file path. Shipped units use the game artwork. */
   readonly pictures?: Readonly<Record<string, Image>>;
   /** What differs from `DEFAULT_ATTRIBUTES`: its size, its health, what moves it. */
   readonly attributes?: Partial<Attributes>;
@@ -220,7 +220,7 @@ export function unit<const Poses extends string, const Hits extends string = nev
   if (artwork !== undefined) {
     validateObject(artwork, 'artwork');
 
-    // A unit can import its own directory or supply paths already qualified by its name.
+    // A unit can import its own directory or supply paths such as lurker/pebble-flying.
     pictures = Object.fromEntries(
       Object.entries(artwork).map(([file, image]) => [
         file.includes('/') ? file : `${name}/${file}`,

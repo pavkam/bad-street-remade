@@ -1,3 +1,4 @@
+import { recordedName } from './recorded/names.mjs';
 // Serves encounter-schedules.json: drives a street scenario on artificial columns and reports its spawn schedule.
 import { createHash } from 'node:crypto';
 import { UnitKind } from './recorded/kinds.mjs';
@@ -108,7 +109,7 @@ export function scheduleDigest(level, entry, path) {
     const encounter = game.playfield.encounter.state;
     // Everyone in the street, in the order they came in.
     const actors = statesOf(game).map(({ role, health, timeout, x, y }) => [
-      role,
+      recordedName(role),
       health,
       timeout.passed,
       x,

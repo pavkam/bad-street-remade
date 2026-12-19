@@ -42,7 +42,11 @@ function outcomes(bodies) {
 
 test('vertical hit reach near the top and bottom of the picture, as it is today', () => {
   const player = unitPoses[UnitKind.Player].poses;
-  const bodies = [player.Ready, player.StrikeRecoil, unitPoses[UnitKind.Thug].poses.WalkWide];
+  const bodies = [
+    player.FightingStance,
+    player.GrabLeanBack,
+    unitPoses[UnitKind.Thug].poses.WalkLongStride,
+  ];
   const results = outcomes(bodies);
   const hash = createHash('sha256').update(JSON.stringify(results)).digest('hex');
 

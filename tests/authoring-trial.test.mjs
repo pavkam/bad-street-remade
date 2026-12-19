@@ -25,9 +25,9 @@ const CHARGER_PRESET = 'charger';
 const THUG = cast(FAMILIES).kinds[UnitKind.Thug];
 const poses = unitPoses[UnitKind.Thug].poses;
 const RUN = [
-  step(poses.WalkWide, { milliseconds: 56, ground: true, unitsPerSecond: 126 }),
-  step(poses.WalkUpright, { milliseconds: 56 }),
-  step(poses.WalkStep, { milliseconds: 56 }),
+  step(poses.WalkLongStride, { milliseconds: 56, ground: true, unitsPerSecond: 126 }),
+  step(poses.WalkFeetTogether, { milliseconds: 56 }),
+  step(poses.WalkFrontFootRaised, { milliseconds: 56 }),
 ];
 
 /** Runs at the player on the thug's poses and strikes once when close; the timer sends it off. */

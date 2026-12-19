@@ -7,7 +7,7 @@ import { fightCloudSheet } from '../../shared/fight-cloud.js';
 import { step } from '../../shared/frames.js';
 import type { UnitSequence } from '../../unit-script.js';
 
-const { LimbLeft, LimbBelow, LimbRight, LimbTop } = fightCloudSheet.poses;
+const { LimbOutLeft, LimbOutBelow, LimbOutRight, LimbOutAbove } = fightCloudSheet.poses;
 
 /** How far the victim moves as it rises, as it is thrown, and along with the cloud. */
 const RISE_SHIFT = -25;
@@ -43,10 +43,10 @@ function* spinInFightCloud(unit: Fighter): UnitSequence {
     unit.payBlow(unit.game.rules.blows.cloudRound);
 
     do {
-      yield unit.presentFrame(step(LimbLeft, { milliseconds: 111 }));
-      yield unit.presentFrame(step(LimbBelow, { milliseconds: 111 }));
-      yield unit.presentFrame(step(LimbRight, { milliseconds: 111 }));
-      yield unit.presentFrame(step(LimbTop, { milliseconds: 111 }));
+      yield unit.presentFrame(step(LimbOutLeft, { milliseconds: 111 }));
+      yield unit.presentFrame(step(LimbOutBelow, { milliseconds: 111 }));
+      yield unit.presentFrame(step(LimbOutRight, { milliseconds: 111 }));
+      yield unit.presentFrame(step(LimbOutAbove, { milliseconds: 111 }));
     } while (unit.isStaminaDepleted());
   }
 }
@@ -79,7 +79,7 @@ function* enterFightCloud(unit: Fighter, untransformed: Standing): UnitSequence 
     recover: () => restoreTransformedAsset(unit, untransformed),
   });
   unit.nudge(THROW_SHIFT);
-  yield unit.presentFrame(step(LimbLeft, { shift: 8 }));
+  yield unit.presentFrame(step(LimbOutLeft, { shift: 8 }));
 
   yield* spinInFightCloud(unit);
 }
@@ -134,9 +134,9 @@ function* leaveTransformedHit(unit: Fighter, untransformed: Standing): UnitSeque
   unit.leaveAtScreenEdge(() => restoreTransformedAsset(unit, untransformed));
 
   for (;;) {
-    yield unit.presentFrame(step(LimbLeft, { unitsPerSecond: 810 }));
-    yield unit.presentFrame(step(LimbBelow));
-    yield unit.presentFrame(step(LimbRight));
-    yield unit.presentFrame(step(LimbTop));
+    yield unit.presentFrame(step(LimbOutLeft, { unitsPerSecond: 810 }));
+    yield unit.presentFrame(step(LimbOutBelow));
+    yield unit.presentFrame(step(LimbOutRight));
+    yield unit.presentFrame(step(LimbOutAbove));
   }
 }

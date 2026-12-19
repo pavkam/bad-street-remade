@@ -6,8 +6,8 @@ import { pictureOf } from './picture-pack.mjs';
 const SPRITE_FOLDER = 'assets/graphics/sprites';
 
 /**
- * The names of every picture below a folder, as the poses name them (`player/walk-wide`, the
- * file `player/walk-wide.png`).
+ * The names of every picture below a folder, as the poses name them (`player/walk-long-stride`, the
+ * file `player/walk-long-stride.png`).
  */
 async function bitmapNames(directory) {
   return (await readdir(directory, { recursive: true }))

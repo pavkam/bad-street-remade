@@ -8,7 +8,22 @@ import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
 import { bitmapFile, fileBitmap, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { sharedSheets, unitPoses } from '../dist/units/families.js';
+import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 import { bringIn } from './adapters/street-units.mjs';
+
+test('sprite folders belong to a street actor, the player or a shared animation', () => {
+  const owners = new Set([
+    UnitKind.Player,
+    ...SHIPPED_STREETS.flatMap((street) => street.units.map((unit) => unit.name)),
+    ...Object.values(sharedSheets).map((sheet) => sheet.folder),
+  ]);
+
+  for (const path of artwork.sprites.keys()) {
+    const [folder] = path.split('/');
+
+    assert.ok(owners.has(folder), path);
+  }
+});
 
 test('every pose that draws something has a picture of its own file', () => {
   const { sprites } = loadRuntimeArtwork();
@@ -36,8 +51,8 @@ test('animation selection updates image IDs without packed entity tile caches', 
 
   const actor = bringIn(game, 'player').state;
 
-  const { WalkUpright: second, WalkFrontFoot: third } = unitPoses[UnitKind.Player].poses;
-  const { LimbLeft: FightCloudLimbLeft } = sharedSheets.fightCloud.poses;
+  const { WalkRearFootRaised: second, WalkHeelFirst: third } = unitPoses[UnitKind.Player].poses;
+  const { LimbOutLeft: FightCloudLimbLeft } = sharedSheets.fightCloud.poses;
 
   Object.assign(actor, { poseChanged: true, selectedPose: second });
   game.playfield.units.showSelectedPoses();

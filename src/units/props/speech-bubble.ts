@@ -18,20 +18,32 @@ export const speechBubble = companion({
   name: 'speech-bubble',
   attributes: { size: UnitSize.Bubble, timeoutMilliseconds: 2667 },
   poses: {
-    Exclamation: { anchor: 48, hurt: UNTOUCHABLE },
-    NiceDog: { anchor: 48, hurt: UNTOUCHABLE },
-    Brute: { anchor: 48, hurt: UNTOUCHABLE },
+    BubbleExclamation: {
+      picture: 'granny/bubble-exclamation',
+      anchor: 48,
+      hurt: UNTOUCHABLE,
+    },
+    BubbleNiceDog: {
+      picture: 'bulldog/bubble-nice-dog',
+      anchor: 48,
+      hurt: UNTOUCHABLE,
+    },
+    BubbleBrute: {
+      picture: 'granny/bubble-brute',
+      anchor: 48,
+      hurt: UNTOUCHABLE,
+    },
     // This picture is reached by the biker's pose number.
-    RiderCrouched: {
+    BikerCrouched: {
       anchor: 96,
       hurt: { near: 70, far: 80, floor: 40, ceiling: 110 },
-      picture: 'biker/ride-crouched',
+      picture: 'biker/ride-low-over-handlebars',
     },
   },
   reactions: {
-    recoveryHidden: 'RiderCrouched',
-    recoveryRide: 'Exclamation',
-    recoveryCrouched: 'NiceDog',
+    recoveryHidden: 'BikerCrouched',
+    recoveryRide: 'BubbleExclamation',
+    recoveryCrouched: 'BubbleNiceDog',
   },
   /**
    * What a unit says: the bubble appears over the street, rises a little and is gone. Nothing lowers
@@ -54,11 +66,11 @@ export const speechBubble = companion({
         starts,
 
         *showNiceDogBubble(): UnitSequence {
-          yield* actor.drift(step(poses.NiceDog, { milliseconds: 111, shift: 1 }));
+          yield* actor.drift(step(poses.BubbleNiceDog, { milliseconds: 111, shift: 1 }));
         },
 
         *showBruteBubble(): UnitSequence {
-          yield* actor.drift(step(poses.Brute, { shift: 2, stop: true }));
+          yield* actor.drift(step(poses.BubbleBrute, { shift: 2, stop: true }));
         },
 
         *drift(rise: UnitFrame): UnitSequence {
@@ -77,7 +89,7 @@ export const speechBubble = companion({
           actor.placeAtBubbleHeight();
           actor.placeBesidePlayer();
           yield actor.presentFrame(
-            step(poses.Exclamation, { milliseconds: 222, shift: 2, stop: true }),
+            step(poses.BubbleExclamation, { milliseconds: 222, shift: 2, stop: true }),
           );
           yield actor.remove();
         },

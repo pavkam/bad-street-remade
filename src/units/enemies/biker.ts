@@ -52,10 +52,10 @@ export const biker = enemy({
   name: 'biker',
   attributes: { size: UnitSize.BothPlaces, health: 10 },
   poses: {
-    RideForward: { hurt: { near: 70, far: 80, floor: 40, ceiling: 110 } },
-    RideCrouched: { hurt: { near: 70, far: 80, floor: 40, ceiling: 110 } },
-    ImpactRaised: { hurt: UNTOUCHABLE },
-    ImpactRecoil: { hurt: UNTOUCHABLE },
+    RideLeaningForward: { hurt: { near: 70, far: 80, floor: 40, ceiling: 110 } },
+    RideLowOverHandlebars: { hurt: { near: 70, far: 80, floor: 40, ceiling: 110 } },
+    CrashArmsRaised: { hurt: UNTOUCHABLE },
+    CrashLeaningBack: { hurt: UNTOUCHABLE },
     Hidden: {
       anchor: 96,
       hurt: UNTOUCHABLE,
@@ -64,8 +64,8 @@ export const biker = enemy({
   },
   reactions: {
     recoveryHidden: 'Hidden',
-    recoveryRide: 'RideForward',
-    recoveryCrouched: 'RideCrouched',
+    recoveryRide: 'RideLeaningForward',
+    recoveryCrouched: 'RideLowOverHandlebars',
   },
   pictureOptions: { common: { anchor: 96 } },
   enters: { left: {} },
@@ -101,20 +101,20 @@ export const biker = enemy({
           actor.setInterruption(Interruption.ByNothing);
           actor.sound(knockback, SoundPriority.blow, 'the biker is flung away');
           actor.leaveAtScreenEdge(() => actor.finishBikerImpact());
-          yield actor.presentFrame(step(poses.ImpactRaised, { unitsPerSecond: 432 }));
-          yield actor.presentFrame(step(poses.ImpactRaised, { unitsPerSecond: 378 }));
-          yield actor.presentFrame(step(poses.ImpactRaised, { unitsPerSecond: 324 }));
-          yield actor.presentFrame(step(poses.ImpactRaised, { unitsPerSecond: 270 }));
+          yield actor.presentFrame(step(poses.CrashArmsRaised, { unitsPerSecond: 432 }));
+          yield actor.presentFrame(step(poses.CrashArmsRaised, { unitsPerSecond: 378 }));
+          yield actor.presentFrame(step(poses.CrashArmsRaised, { unitsPerSecond: 324 }));
+          yield actor.presentFrame(step(poses.CrashArmsRaised, { unitsPerSecond: 270 }));
 
           for (;;) {
-            yield actor.presentFrame(step(poses.ImpactRecoil, { unitsPerSecond: 216 }));
+            yield actor.presentFrame(step(poses.CrashLeaningBack, { unitsPerSecond: 216 }));
           }
         },
 
         *finishBikerImpact(): UnitSequence {
           actor.loseStamina(10);
           actor.sound(fuseImpact, SoundPriority.blast, 'the motorcycle crashes');
-          yield actor.presentFrame(step(poses.ImpactRecoil, { milliseconds: 222, stop: true }));
+          yield actor.presentFrame(step(poses.CrashLeaningBack, { milliseconds: 222, stop: true }));
           actor.award(SCORE);
           yield actor.remove();
         },

@@ -20,8 +20,8 @@ const BRAWLER_KIND = 'brawler';
 const BRAWLER_PRESET = 'brawler';
 const THUG = cast(FAMILIES).kinds[UnitKind.Thug];
 const poses = unitPoses[UnitKind.Thug].poses;
-const LUNGE = step(poses.WalkUpright, { milliseconds: 111 });
-const RECOVER = step(poses.WalkStep, { milliseconds: 111 });
+const LUNGE = step(poses.WalkFeetTogether, { milliseconds: 111 });
+const RECOVER = step(poses.WalkFrontFootRaised, { milliseconds: 111 });
 
 /** Walks left on the thug's poses until the player is in reach, then strikes once and stops. */
 const brawlerHit = hit(Impact.Combination, { height: 40, near: 24, far: 50, damage: 1 });

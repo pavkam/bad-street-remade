@@ -7,7 +7,7 @@ import ts from 'typescript';
  * needed. The rule asks the type: it reports a bare reference (a name, or a chain of plain properties
  * of a name) whose type is a primitive (a number, a string, a boolean, or a union of literals of them).
  * A reference to an object or an array names a group, and what is read is still its own field
- * (`poses.WalkWide`), so it passes; so does anything that is not a bare reference (`A = B.c * 2`),
+ * (`poses.WalkLongStride`), so it passes; so does anything that is not a bare reference (`A = B.c * 2`),
  * and a constant with a declared type (`A: Readonly<T> = B`) or a cast, which give the value a type.
  * An exception stands with its reason beside the line:
  * `// eslint-disable-next-line names/no-alias-constant -- why`.

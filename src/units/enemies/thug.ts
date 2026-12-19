@@ -78,29 +78,29 @@ function returnStrokeX(x: number, facing: Facing): number {
 export const thug = enemy({
   name: 'thug',
   poses: {
-    WalkWide: { hurt: { near: 12, far: 26, ...Band.standing } },
-    WalkUpright: { bearing: 2 },
-    WalkStep: { bearing: 2 },
-    KnifeForward: { hurt: { near: 8, far: 22, floor: 24, ceiling: 72 } },
-    KneeRaised: { anchor: 48, hurt: { near: 20, far: 38, floor: 24, ceiling: 74 } },
-    Grounded: { anchor: 48, hurt: { near: 8, far: 38, floor: 4, ceiling: 26 } },
-    FallingSeated: { anchor: 36, hurt: { near: 10, far: 24, floor: 24, ceiling: 74 } },
-    BladeRaised: { hurt: { near: 10, far: 24, floor: 24, ceiling: 74 } },
-    Head: { hurt: { near: 6, far: 20, floor: 4, ceiling: 32 } },
-    KnifeLow: {},
-    KnifeRetracted: {},
-    BladeOverhead: {},
-    StrikeRecover: { bearing: 4 },
+    WalkLongStride: { hurt: { near: 12, far: 26, ...Band.standing } },
+    WalkFeetTogether: { bearing: 2 },
+    WalkFrontFootRaised: { bearing: 2 },
+    KnifeThrustBentArm: { hurt: { near: 8, far: 22, floor: 24, ceiling: 72 } },
+    RecoilKneeRaised: { anchor: 48, hurt: { near: 20, far: 38, floor: 24, ceiling: 74 } },
+    KnockdownFaceDown: { anchor: 48, hurt: { near: 8, far: 38, floor: 4, ceiling: 26 } },
+    KnockbackSeated: { anchor: 36, hurt: { near: 10, far: 24, floor: 24, ceiling: 74 } },
+    KnifeHeldUpright: { hurt: { near: 10, far: 24, floor: 24, ceiling: 74 } },
+    SlamHeadOnly: { hurt: { near: 6, far: 20, floor: 4, ceiling: 32 } },
+    FlinchKnifeAtHip: {},
+    KnifeThrustStraightArm: {},
+    KnifeSwingWindup: {},
+    KnifeSwingFollowThrough: { bearing: 4 },
   },
   reactions: {
-    stance: 'WalkWide',
-    walkSecond: 'WalkUpright',
-    walkThird: 'WalkStep',
-    recoil: 'KneeRaised',
-    grounded: 'Grounded',
-    reel: 'FallingSeated',
-    head: 'Head',
-    flinch: 'KnifeLow',
+    stance: 'WalkLongStride',
+    walkSecond: 'WalkFeetTogether',
+    walkThird: 'WalkFrontFootRaised',
+    recoil: 'RecoilKneeRaised',
+    grounded: 'KnockdownFaceDown',
+    reel: 'KnockbackSeated',
+    head: 'SlamHeadOnly',
+    flinch: 'FlinchKnifeAtHip',
   },
   pictureOptions: { common: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing } } },
   // Two entries that differ in side, health (3 and 4) and timeout (40 and 30).
@@ -161,12 +161,12 @@ export const thug = enemy({
           actor.face('attacker');
           actor.payBlow(STAGGER);
           actor.alignPartnerAnchor(Contact.upright);
-          yield actor.presentFrame(step(poses.KnifeLow, { ground: true }));
+          yield actor.presentFrame(step(poses.FlinchKnifeAtHip, { ground: true }));
           yield* actor.playSteps([
-            { frame: step(poses.WalkWide, { milliseconds: 111 }), shiftBefore: 14 },
-            { frame: step(poses.KnifeLow, { milliseconds: 167 }), shiftBefore: -14 },
-            { frame: step(poses.WalkWide, { milliseconds: 167 }), shiftBefore: 14 },
-            { frame: step(poses.WalkWide, { milliseconds: 167 }), shiftBefore: 5 },
+            { frame: step(poses.WalkLongStride, { milliseconds: 111 }), shiftBefore: 14 },
+            { frame: step(poses.FlinchKnifeAtHip, { milliseconds: 167 }), shiftBefore: -14 },
+            { frame: step(poses.WalkLongStride, { milliseconds: 167 }), shiftBefore: 14 },
+            { frame: step(poses.WalkLongStride, { milliseconds: 167 }), shiftBefore: 5 },
           ]);
           yield actor.refresh();
         },
@@ -192,12 +192,12 @@ export const thug = enemy({
         },
 
         *nearAttack(): UnitSequence {
-          yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 111, stop: true }));
+          yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 111, stop: true }));
 
           if (!actor.chance(DECLINE_PERCENT)) {
-            yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 222 }));
+            yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 222 }));
             yield* actor.upperThrust();
-            yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 111 }));
+            yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 111 }));
           }
 
           yield actor.refresh();
@@ -215,9 +215,11 @@ export const thug = enemy({
             }
 
             if (actor.chance(ATTACK_PERCENT)) {
-              yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 167, stop: true }));
+              yield actor.presentFrame(
+                step(poses.WalkLongStride, { milliseconds: 167, stop: true }),
+              );
               yield* actor.overheadSwing();
-              yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 111 }));
+              yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 111 }));
 
               if (!actor.chance(SKIP_SECOND_STRIKE_PERCENT)) {
                 yield* actor.upperThrust();
@@ -243,7 +245,9 @@ export const thug = enemy({
           if (beyondEntryLimit) {
             yield* actor.fastWalk();
           } else {
-            yield actor.presentFrame(step(poses.BladeOverhead, { milliseconds: 222, stop: true }));
+            yield actor.presentFrame(
+              step(poses.KnifeSwingWindup, { milliseconds: 222, stop: true }),
+            );
           }
 
           yield actor.refresh();
@@ -251,12 +255,12 @@ export const thug = enemy({
 
         *marginAttack(): UnitSequence {
           actor.face('partner');
-          yield actor.presentFrame(step(poses.BladeRaised, { stop: true }));
-          yield actor.presentFrame(step(poses.WalkWide, { stop: true }));
+          yield actor.presentFrame(step(poses.KnifeHeldUpright, { stop: true }));
+          yield actor.presentFrame(step(poses.WalkLongStride, { stop: true }));
           yield* actor.upperThrust();
-          yield actor.presentFrame(step(poses.WalkWide));
+          yield actor.presentFrame(step(poses.WalkLongStride));
           yield* actor.overheadSwing();
-          yield actor.presentFrame(step(poses.WalkWide));
+          yield actor.presentFrame(step(poses.WalkLongStride));
           actor.face('partner');
           yield* actor.lowerThrust();
 
@@ -285,14 +289,14 @@ export const thug = enemy({
         },
 
         *fastAttack(): UnitSequence {
-          yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 167, stop: true }));
+          yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 167, stop: true }));
           yield* actor.upperThrust();
           yield* actor.overheadSwing();
           actor.face('reverse');
-          yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 222, stop: true }));
+          yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 222, stop: true }));
           yield* actor.lowerThrust();
           yield* actor.upperThrust();
-          yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 167 }));
+          yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 167 }));
           actor.face('partner');
           actor.face('reverse');
 
@@ -316,11 +320,11 @@ export const thug = enemy({
         },
 
         *slowAttack(): UnitSequence {
-          yield actor.presentFrame(step(poses.WalkWide, { stop: true }));
+          yield actor.presentFrame(step(poses.WalkLongStride, { stop: true }));
           yield* actor.upperThrust();
-          yield actor.presentFrame(step(poses.WalkWide));
+          yield actor.presentFrame(step(poses.WalkLongStride));
           yield* actor.overheadSwing();
-          yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 111 }));
           yield* actor.upperThrust();
 
           if (!actor.chance(SKIP_SLASHES_PERCENT)) {
@@ -344,11 +348,11 @@ export const thug = enemy({
         },
 
         *repeatedAttack(): UnitSequence {
-          yield actor.presentFrame(step(poses.WalkWide, { stop: true }));
+          yield actor.presentFrame(step(poses.WalkLongStride, { stop: true }));
           yield* actor.upperThrust();
-          yield actor.presentFrame(step(poses.WalkWide));
+          yield actor.presentFrame(step(poses.WalkLongStride));
           yield* actor.overheadSwing();
-          yield actor.presentFrame(step(poses.WalkWide));
+          yield actor.presentFrame(step(poses.WalkLongStride));
           actor.face('partner');
           yield* actor.lowerThrust();
 
@@ -365,11 +369,11 @@ export const thug = enemy({
 
           if (!actor.chance(SKIP_FLINCH_PERCENT)) {
             actor.face('partner');
-            yield actor.presentFrame(step(poses.KnifeLow, { milliseconds: 222 }));
-            yield actor.presentFrame(step(poses.KnifeLow, { milliseconds: 222 }));
+            yield actor.presentFrame(step(poses.FlinchKnifeAtHip, { milliseconds: 222 }));
+            yield actor.presentFrame(step(poses.FlinchKnifeAtHip, { milliseconds: 222 }));
           }
 
-          yield actor.presentFrame(step(poses.WalkWide));
+          yield actor.presentFrame(step(poses.WalkLongStride));
           actor.setInterruption(Interruption.ByAnything);
           yield actor.resume();
         },
@@ -378,34 +382,34 @@ export const thug = enemy({
         *overheadSwing(): UnitSequence {
           actor.sound(thugOuterStrike, SoundPriority.thugStrike, 'the thug swings');
           actor.setInterruption(Interruption.ByHitsOnly);
-          yield actor.presentFrame(step(poses.BladeOverhead, { milliseconds: 111, stop: true }));
+          yield actor.presentFrame(step(poses.KnifeSwingWindup, { milliseconds: 111, stop: true }));
           actor.strike(hits.outerStrike);
-          yield actor.presentFrame(step(poses.BladeRaised));
+          yield actor.presentFrame(step(poses.KnifeHeldUpright));
 
           if (startSwing(actor, [hits.upperCut, null, hits.lowerCut, null], knife)) {
-            yield actor.presentFrame(step(poses.BladeRaised));
-            yield actor.presentFrame(step(poses.KnifeRetracted, { milliseconds: 111 }));
-            yield actor.presentFrame(step(poses.StrikeRecover, { milliseconds: 111 }));
+            yield actor.presentFrame(step(poses.KnifeHeldUpright));
+            yield actor.presentFrame(step(poses.KnifeThrustStraightArm, { milliseconds: 111 }));
+            yield actor.presentFrame(step(poses.KnifeSwingFollowThrough, { milliseconds: 111 }));
           }
 
           actor.setInterruption(Interruption.ByAnything);
         },
 
         *upperThrust(): UnitSequence {
-          yield* actor.thrust(hits.upperCut, poses.KnifeRetracted);
+          yield* actor.thrust(hits.upperCut, poses.KnifeThrustStraightArm);
         },
 
         *lowerThrust(): UnitSequence {
-          yield* actor.thrust(hits.lowerCut, poses.StrikeRecover);
+          yield* actor.thrust(hits.lowerCut, poses.KnifeSwingFollowThrough);
         },
 
         *thrust(cut: Hit, closing: Pose): UnitSequence {
           actor.sound(thugMiddleStrike, SoundPriority.thugStrike, 'the thug thrusts');
           actor.setInterruption(Interruption.ByHitsOnly);
-          yield actor.presentFrame(step(poses.KnifeForward, { stop: true }));
+          yield actor.presentFrame(step(poses.KnifeThrustBentArm, { stop: true }));
 
           if (startSwing(actor, [cut, null], knife)) {
-            yield actor.presentFrame(step(poses.KnifeForward));
+            yield actor.presentFrame(step(poses.KnifeThrustBentArm));
             yield actor.presentFrame(step(closing, { milliseconds: 111 }));
           }
 
@@ -419,20 +423,20 @@ export const thug = enemy({
           actor.sound(thugOuterStrike, SoundPriority.thugStrike, 'the thug slashes');
           actor.setInterruption(Interruption.ByHitsOnly);
           actor.face('partner');
-          yield actor.presentFrame(step(poses.BladeOverhead, { stop: true }));
+          yield actor.presentFrame(step(poses.KnifeSwingWindup, { stop: true }));
 
           if (startSwing(actor, crossing, { ...knife, returnStrokeX })) {
             actor.strike(slash);
-            yield actor.presentFrame(step(poses.BladeRaised));
-            yield actor.presentFrame(step(poses.KnifeRetracted));
-            yield actor.presentFrame(step(poses.StrikeRecover));
+            yield actor.presentFrame(step(poses.KnifeHeldUpright));
+            yield actor.presentFrame(step(poses.KnifeThrustStraightArm));
+            yield actor.presentFrame(step(poses.KnifeSwingFollowThrough));
             actor.face('partner');
             actor.face('reverse');
-            yield actor.presentFrame(step(poses.StrikeRecover));
-            yield actor.presentFrame(step(poses.KnifeRetracted));
+            yield actor.presentFrame(step(poses.KnifeSwingFollowThrough));
+            yield actor.presentFrame(step(poses.KnifeThrustStraightArm));
             actor.strike(slash);
-            yield actor.presentFrame(step(poses.BladeRaised));
-            yield actor.presentFrame(step(poses.BladeOverhead));
+            yield actor.presentFrame(step(poses.KnifeHeldUpright));
+            yield actor.presentFrame(step(poses.KnifeSwingWindup));
           }
 
           actor.setInterruption(Interruption.ByAnything);
@@ -440,10 +444,10 @@ export const thug = enemy({
 
         *fastWalk(): UnitSequence {
           yield actor.presentFrame(
-            step(poses.WalkWide, { milliseconds: 111, ground: true, unitsPerSecond: 81 }),
+            step(poses.WalkLongStride, { milliseconds: 111, ground: true, unitsPerSecond: 81 }),
           );
-          yield actor.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
-          yield actor.presentFrame(step(poses.WalkStep, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.WalkFeetTogether, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.WalkFrontFootRaised, { milliseconds: 111 }));
         },
       });
 

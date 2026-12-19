@@ -13,7 +13,7 @@ const tape = JSON.parse(readFileSync(new URL('./fixtures/karate-followup.json', 
 const { tapes } = JSON.parse(readFileSync(new URL('./replays/baseline.json', import.meta.url)));
 const random = JSON.parse(readFileSync(new URL('./replays/random.json', import.meta.url)))[tape.id];
 
-test(`Level 6 karate strike during a running jump and subsequent restart`, async () => {
+test(`Level 6 Black Belt strike during a running jump and subsequent restart`, async () => {
   const recording = tapes[tape.id].intervals;
   let draws = 0;
   let intervals = 0;
@@ -48,8 +48,8 @@ test(`Level 6 karate strike during a running jump and subsequent restart`, async
         assert.ok(attacker, `${where}: the black belt is in the street`);
         assert.equal(
           attacker.shownPose.image,
-          'black-belt/throw-crouch',
-          `${where}: karate follow-up pose`,
+          'black-belt/roll-knees-tucked',
+          `${where}: Black Belt follow-up pose`,
         );
       }
 
