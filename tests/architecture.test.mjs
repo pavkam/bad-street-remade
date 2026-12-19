@@ -291,3 +291,16 @@ test('units can request moves without controlling the street or deciding who is 
     assert.doesNotMatch(readFileSync(file, 'utf8'), /\.(?:units|encounter|camera|spawner)\b/, file);
   }
 });
+
+test('the game delegates move selection and the playfield works without concrete enemies', () => {
+  for (const file of [...files('src/game'), ...files('src/playfield')]) {
+    const source = readFileSync(file, 'utf8');
+
+    assert.doesNotMatch(source, /from '[^']*\/units\/player\/(?:actions|reactions)\//, file);
+    assert.doesNotMatch(source, /from '[^']*\/units\/enemies\/(?!index\.js)/, file);
+  }
+
+  for (const file of files('src/units/enemies')) {
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /from '[^']*\/player\//, file);
+  }
+});

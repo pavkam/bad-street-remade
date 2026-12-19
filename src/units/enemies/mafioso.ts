@@ -1,4 +1,4 @@
-import type { BlowPrice } from './index.js';
+import { type BlowPrice, Contact } from './index.js';
 import {
   offscreenSide,
   pendingStepDistance,
@@ -15,7 +15,6 @@ import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../
 import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
 import { standardWalk } from './walks.js';
-import { sheet as playerSheet } from '../player/poses.js';
 import { startSwing } from './swing.js';
 import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
@@ -146,7 +145,7 @@ const mafiosoUnit = fighter((base) => {
       });
       actor.face('attacker');
       actor.payBlow(STAGGER);
-      actor.alignPartnerAnchor(playerSheet.poses.StrikeExtended);
+      actor.alignPartnerAnchor(Contact.upright);
       yield actor.presentFrame(step(poses.KnifeLow, { ground: true }));
       yield* actor.playSteps([
         { frame: step(poses.WalkWide, { milliseconds: 111 }), shiftBefore: 14 },

@@ -20,7 +20,7 @@ type Launch = Parameters<UnitContext['play']['launch']>[1];
 export interface Character extends Unit {
   playSteps(steps: readonly ShiftedFrame[], hit?: Hit): UnitSequence;
   launch(move: Launch): boolean;
-  alignPartnerAnchor(pose: Pose): void;
+  alignPartnerAnchor(pose: Pick<Pose, 'anchor'>): void;
   endHeldStrikeSound(): void;
   loseStamina(damage: number): void;
   isStaminaDepleted(): boolean;
@@ -51,8 +51,8 @@ export function character(game: UnitContext, state: UnitState): Character {
       return game.play.launch(actor, move);
     },
 
-    /** Lines the partner's anchor up with `pose`'s: the held and pushed victims use the player's. */
-    alignPartnerAnchor(pose: Pose): void {
+    /** Line up the held or pushed unit with its partner using the move's contact anchor. */
+    alignPartnerAnchor(pose: Pick<Pose, 'anchor'>): void {
       if (actor.state.blow.anchorShift === undefined) {
         return;
       }

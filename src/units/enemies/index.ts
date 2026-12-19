@@ -7,24 +7,15 @@ export interface BlowPrice {
   readonly score: number;
 }
 
-/** The blows the fighters answer alike (`reactions/`), each with its price. The game states them (`parameters.ts`). */
-export type FighterBlows = Readonly<
-  Record<
-    | 'low'
-    | 'upper'
-    | 'airborne'
-    | 'linked'
-    | 'forward'
-    | 'stopped'
-    | 'small'
-    | 'heldStrike'
-    | 'heldStrikeEnd'
-    | 'slam'
-    | 'combination'
-    | 'cloudRound',
-    BlowPrice
-  >
->;
+/**
+ * Contact anchors in world units for shared fighter reactions. The original upright
+ * alignment measured the player's ready and extended strikes, the low alignment his
+ * crouch. Fighters keep those distances even if the player changes artwork.
+ */
+export const Contact = {
+  upright: { anchor: 52 },
+  low: { anchor: 48 },
+} as const;
 
 /**
  * What an enemy is like, apart from its pictures and its moves. An enemy states only what differs from

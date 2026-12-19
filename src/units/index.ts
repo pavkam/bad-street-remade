@@ -1,6 +1,7 @@
 /** What the units know of the game: every interface it hands them. A test hands them its own. */
 
-import type { Attributes, FighterBlows } from './enemies/index.js';
+import type { GameParameters } from '../parameters.js';
+import type { Attributes } from './enemies/index.js';
 import type { Hit, StrikeOrigin } from './hit.js';
 import type { UnitSignal } from './signal.js';
 import type { UnitKind } from './kinds.js';
@@ -26,24 +27,7 @@ export interface UnitDefinition {
 }
 
 /** The numbers of the game that units play by; the game states them (parameters.ts). */
-export interface UnitRules {
-  readonly player: {
-    /** The health a heart fills him up to. */
-    readonly maxHealth: number;
-    /** What being knocked off his feet costs the player, in health. */
-    readonly knockdownStamina: number;
-    readonly lieDownMilliseconds: number;
-    readonly deathHoldMilliseconds: number;
-  };
-  readonly blows: FighterBlows;
-  /** The player's jump: how his momentum builds, what it changes and how far he drops to kick. */
-  readonly jump: {
-    readonly momentumStep: number;
-    readonly momentumCap: number;
-    readonly longJumpMomentum: number;
-    readonly kickDrop: number;
-  };
-}
+export type UnitRules = Pick<typeof GameParameters, 'player' | 'blows' | 'jump'>;
 
 /** What units read of the game being played. */
 export interface UnitPlay {

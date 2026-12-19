@@ -3,7 +3,7 @@ import { unitSpawns } from '../../adapters/shipped.mjs';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
 import { poolRecord } from '../../adapters/unit-record.mjs';
-import { opposing } from '../../../dist/game/player-orders.js';
+import { opposing } from '../../../dist/units/player/orders.js';
 import { buttonsOf } from '../../adapters/buttons.mjs';
 import { emptyStreet, standIn, statesOf } from '../../adapters/street-units.mjs';
 import { GameParameters } from '../../../dist/parameters.js';

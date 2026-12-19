@@ -28,7 +28,7 @@ import { AUDIO_INTERVAL_MS } from '../audio/time.js';
 import { GameParameters } from '../parameters.js';
 import { cast as buildCast } from '../playfield/cast.js';
 import { checkDrawable, checkFamilies } from '../units/family-checks.js';
-import { buttonOrders } from './player-orders.js';
+import { buttonOrders } from '../units/player/orders.js';
 import { SoundPriority } from '../units/sound-priority.js';
 import { NO_OUTPUT } from '../audio/index.js';
 import { synthesizer } from '../audio/synthesizer.js';

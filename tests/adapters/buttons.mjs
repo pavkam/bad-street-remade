@@ -35,7 +35,7 @@ export function holdButtons(game, read) {
   game.keyboard.heldButtons = () => buttonsOf(typeof read === 'function' ? read() : read);
 }
 
-/** The byte behind an order of the player, whose name is that of the buttons that gave it (player-orders.ts). */
+/** The byte behind an order of the player, whose name is that of the buttons that gave it (player/orders.ts). */
 export function maskOfOrder(name) {
   return name === 'none' ? 0 : maskOf(name.split('+'));
 }
