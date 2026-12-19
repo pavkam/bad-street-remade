@@ -65,10 +65,8 @@ function world({ bombFirst = false, near = false } = {}) {
   scalper.state.seen.projectedX = 300;
   bomb.state.seen.projectedX = 380;
 
-  const services = { redrawLives() {} };
-
   for (const unit of [player, scalper, bomb]) {
-    unit.beforeFrame(services);
+    unit.beforeFrame();
   }
 
   return { game, scalper, player, bomb };

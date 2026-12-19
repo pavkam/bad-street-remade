@@ -9,9 +9,9 @@ import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { Interruption } from '../dist/units/state.js';
 
 function mafioso() {
-  const { unit, services } = actorFixture('mafioso-from-right');
+  const { unit } = actorFixture('mafioso-from-right');
 
-  return { actor: unit, services };
+  return { actor: unit };
 }
 
 const waiting = (onCancel) => ({
@@ -27,21 +27,21 @@ const waiting = (onCancel) => ({
 });
 
 test('resume sets the last selection before the running action is cancelled', () => {
-  const { actor, services } = mafioso();
+  const { actor } = mafioso();
   let seen;
 
   actor.beginBehavior(waiting(() => {}));
-  actor.advance(services);
+  actor.advance();
   actor.setAsideAction(actor.control.defaultSelection);
   actor.control.lastSelection = null;
   actor.beginBehavior(waiting(() => (seen = actor.control.lastSelection)));
-  actor.advance(services);
+  actor.advance();
   actor.resume();
   assert.equal(seen, actor.control.defaultSelection);
 });
 
 test('an action that is replaced is cancelled before the new one clears removed', () => {
-  const { actor, services } = mafioso();
+  const { actor } = mafioso();
   let removedWhenCancelled;
 
   actor.beginBehavior(
@@ -49,7 +49,7 @@ test('an action that is replaced is cancelled before the new one clears removed'
       removedWhenCancelled = actor.removed;
     }),
   );
-  actor.advance(services);
+  actor.advance();
   actor.removed = true;
   actor.beginBehavior(waiting(() => {}));
   assert.equal(removedWhenCancelled, true);
@@ -57,21 +57,21 @@ test('an action that is replaced is cancelled before the new one clears removed'
 });
 
 test('a set-aside action survives the action that replaces it and is cancelled with the actor', () => {
-  const { actor, services } = mafioso();
+  const { actor } = mafioso();
   const cancelled = [];
 
   actor.beginBehavior(waiting(() => cancelled.push('first')));
-  actor.advance(services);
+  actor.advance();
   actor.setAsideAction();
   actor.beginBehavior(waiting(() => cancelled.push('second')));
-  actor.advance(services);
+  actor.advance();
   assert.deepEqual(cancelled, []);
   actor.dispose();
   assert.deepEqual(cancelled.sort(), ['first', 'second']);
 });
 
 test('an action that refreshes in the update it began reads the selection it began, not the default', () => {
-  const { actor, services } = mafioso();
+  const { actor } = mafioso();
   const read = [];
   const begun = actor.select(
     function* refreshOnce() {
@@ -93,6 +93,6 @@ test('an action that refreshes in the update it began reads the selection it beg
   };
 
   assert.notEqual(begun, actor.defaultSelection);
-  beginAction(actor, begun, services);
+  beginAction(actor, begun);
   assert.equal(read[0], begun);
 });

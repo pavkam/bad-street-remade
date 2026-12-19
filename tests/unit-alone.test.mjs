@@ -86,17 +86,14 @@ test('a unit plays in a world a test makes, without a game or a street', () => {
     },
     guarding,
   );
-  const services = {
-    redrawLives() {},
-  };
 
   guard.state.seen.facing = Facing.Left;
   guard.initializeBehavior(SpawnBehavior.Default);
-  advanceAnimation(guard, services);
+  advanceAnimation(guard);
   assert.deepEqual(happened, [], 'the player stands just out of reach');
 
   player.seen.projectedX += 1;
-  advanceAnimation(guard, services);
+  advanceAnimation(guard);
   assert.deepEqual(happened, ['the guard strikes', 'shake', 'the guard leaves the street']);
   assert.equal(player.blow.by, PUSH);
   assert.equal(player.blow.strikerAnchorX, 100 + REACH);

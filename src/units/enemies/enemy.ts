@@ -48,7 +48,7 @@ export function enemyUnit(game: UnitContext, state: UnitState): Enemy {
       actor.control.lastSelection =
         actor.control.resumeSelection ?? actor.initialBehavior(SpawnBehavior.Default);
       actor.script.restore(setAside);
-      actor.removed = actor.advance(actor.services).removed;
+      actor.advance();
 
       return UnitBeat.Pause;
     },

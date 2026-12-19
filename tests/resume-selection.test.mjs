@@ -7,9 +7,9 @@ import { UnitBeat } from '../dist/units/unit-script.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 function mafioso() {
-  const { unit, services } = actorFixture('mafioso-from-right');
+  const { unit } = actorFixture('mafioso-from-right');
 
-  return { actor: unit, services };
+  return { actor: unit };
 }
 
 const waitsForever = {
@@ -21,10 +21,10 @@ const waitsForever = {
 };
 
 test('an action set aside by a reaction resumes with the default selection as the last one', () => {
-  const { actor, services } = mafioso();
+  const { actor } = mafioso();
 
   actor.beginBehavior(waitsForever);
-  actor.advance(services);
+  actor.advance();
   actor.setAsideAction();
   actor.control.lastSelection = null;
   actor.resume();
@@ -32,15 +32,15 @@ test('an action set aside by a reaction resumes with the default selection as th
 });
 
 test('an action set aside by a request resumes with the requesting selection as the last one', () => {
-  const { actor, services } = mafioso();
+  const { actor } = mafioso();
   const interrupter = actor.select(function* () {
     yield actor.resume();
   }, 'interrupter');
 
   actor.beginBehavior(waitsForever);
-  actor.advance(services);
+  actor.advance();
   actor.control.interruptRequested = true;
-  beginAction(actor, interrupter, services);
+  beginAction(actor, interrupter);
   assert.equal(actor.control.lastSelection, interrupter);
 });
 
@@ -48,15 +48,15 @@ test('an action set aside by a request resumes with the requesting selection as 
 // request did leaves that request's selection as what the resume restores. An actor that gets every
 // broadcast but has no response to it still has its next start (death, timeout) taken as the request's.
 test("a reaction setting an action aside after a request did resumes with that request's selection", () => {
-  const { actor, services } = mafioso();
+  const { actor } = mafioso();
   const interrupter = actor.select(function* () {
     actor.setAsideAction();
     yield actor.resume();
   }, 'interrupter');
 
   actor.beginBehavior(waitsForever);
-  actor.advance(services);
+  actor.advance();
   actor.control.interruptRequested = true;
-  beginAction(actor, interrupter, services);
+  beginAction(actor, interrupter);
   assert.equal(actor.control.lastSelection, interrupter);
 });

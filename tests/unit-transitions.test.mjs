@@ -10,7 +10,7 @@ for (const preset of ['invisible-scalper', 'scalper']) {
   for (const random of [20, 180]) {
     for (const blocked of ['none', 'asset', 'street', 'timeout']) {
       test(`carrier ${preset}, random ${random}, blocked ${blocked}: bomb/life drops remain mutually exclusive`, () => {
-        const { game: state, services, player, unit: carrier } = actorFixture(preset);
+        const { game: state, player, unit: carrier } = actorFixture(preset);
         let maximumDrops = 0;
 
         state.randomInteger = (limit) => random % limit;
@@ -32,7 +32,7 @@ for (const preset of ['invisible-scalper', 'scalper']) {
             carrier.state.timeout.passed = true;
           }
 
-          state.playfield.units.advanceAnimations(services);
+          state.playfield.units.advanceAnimations();
           const drops = statesOf(state).filter(
             ({ role }) => role === UnitKind.FlyingHeart || role === UnitKind.Bomb,
           ).length;
@@ -48,7 +48,7 @@ for (const preset of ['invisible-scalper', 'scalper']) {
 }
 
 test('a jump signal interrupts the active Mafioso routine on the next update', () => {
-  const { game, services, unit: actor } = actorFixture('mafioso-from-right');
+  const { game, unit: actor } = actorFixture('mafioso-from-right');
 
   for (let tick = 0; tick < 5; tick++) {
     if (tick === 4) {
@@ -56,7 +56,7 @@ test('a jump signal interrupts the active Mafioso routine on the next update', (
     }
 
     game.playfield.units.prepareActions();
-    game.playfield.units.advanceAnimations(services);
+    game.playfield.units.advanceAnimations();
   }
 
   assert.equal(actor.control.lastSelection.identity.name, 'signal:Jump');

@@ -1,6 +1,5 @@
 import { updateFloorStanding } from './geometry.js';
 import { type ActionSelection, sameIdentity } from './action.js';
-import type { UnitServices, UnitUpdate } from './index.js';
 import type { Unit } from './unit.js';
 import { headingOf } from './facing.js';
 import { roamAndReturn } from './movement.js';
@@ -96,11 +95,8 @@ function startSelection(unit: Unit, selection: ActionSelection): boolean {
   return true;
 }
 
-export function beginAction(
-  unit: Unit,
-  selection: ActionSelection,
-  services: UnitServices,
-): UnitUpdate {
+/** Start the selected move immediately, including its first step. */
+export function beginAction(unit: Unit, selection: ActionSelection): void {
   // A value, not none: a refresh in this same update reads the selection just begun, not the default.
   unit.control.next = { selection, startsNow: false };
   unit.control.lastSelection = selection;
@@ -112,13 +108,16 @@ export function beginAction(
   selectFacing(unit, selection);
 
   if (!startSelection(unit, selection)) {
-    return beginAction(unit, unit.answerToDeath(), services);
+    beginAction(unit, unit.answerToDeath());
+
+    return;
   }
 
-  return unit.advance(services);
+  unit.advance();
 }
 
-export function refreshAction(unit: Unit, services: UnitServices): UnitUpdate {
+/** Read a fresh selection, apply its facing and start it in the current turn. */
+export function refreshAction(unit: Unit): void {
   const selection = unit.readSelection();
 
   unit.control.lastSelection = selection;
@@ -132,13 +131,16 @@ export function refreshAction(unit: Unit, services: UnitServices): UnitUpdate {
   selectFacing(unit, selection);
 
   if (!startSelection(unit, selection)) {
-    return beginAction(unit, unit.answerToDeath(), services);
+    beginAction(unit, unit.answerToDeath());
+
+    return;
   }
 
-  return unit.advance(services);
+  unit.advance();
 }
 
-export function advanceAnimation(unit: Unit, services: UnitServices): void {
+/** Finish a pose hold or continue the selected move, then settle an actor still in play. */
+export function advanceAnimation(unit: Unit): void {
   if (isLocked(unit.state)) {
     return;
   }
@@ -152,18 +154,17 @@ export function advanceAnimation(unit: Unit, services: UnitServices): void {
   }
 
   requestLifecycleAction(unit);
-  let update: UnitUpdate;
 
   const next = unit.control.next;
 
   if (next?.startsNow) {
-    update = beginAction(unit, next.selection, services);
+    beginAction(unit, next.selection);
   } else {
-    unit.beforeFrame(services);
-    update = unit.advance(services);
+    unit.beforeFrame();
+    unit.advance();
   }
 
-  if (!update.removed) {
+  if (!unit.removed) {
     updateFloorStanding(unit.state);
   }
 }

@@ -37,8 +37,8 @@ export interface UnitPlay {
   readonly enemyReach: number;
   /** Whether a jump loses momentum at the faster rate here. */
   readonly fastMomentum: boolean;
-  /** Adds points to the player's score; whether that earned a life. */
-  award(points: number): boolean;
+  /** Ask the game to credit the current player. */
+  award(points: number): void;
   /** Ask the playfield to resolve a hit against the other actors. */
   strike(attacker: Unit, hit: Hit, origin?: StrikeOrigin): boolean;
   /** Send a signal in play order. */
@@ -64,19 +64,6 @@ export interface UnitPlay {
   canUseWeapon(): boolean;
   /** The unit leaves the street. */
   leave(state: UnitState): void;
-}
-
-/** What a unit may ask for while its update runs. */
-export interface UnitServices {
-  /** The lives the panel shows changed. */
-  redrawLives(): void;
-}
-
-/** What an update of a unit came to. */
-export interface UnitUpdate {
-  readonly kind: 'unit';
-  /** Whether the unit left the street in it. */
-  readonly removed: boolean;
 }
 
 /**

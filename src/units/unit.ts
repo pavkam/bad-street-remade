@@ -1,6 +1,6 @@
 import { simulationSteps, STEP_MS } from '../timing.js';
 import { project, spritePlacement } from './geometry.js';
-import type { UnitContext, UnitDefinition, UnitServices, UnitUpdate } from './index.js';
+import type { UnitContext, UnitDefinition } from './index.js';
 import type { Hit, StrikeOrigin } from './hit.js';
 import { validateObject } from '../utils.js';
 import { groundRowOf, isSize, type SizeRequest, UnitSize } from './unit-size.js';
@@ -61,9 +61,8 @@ export interface Unit {
   setAsideAction(resumeWith?: ActionSelection): boolean;
   initializeBehavior(mode: SpawnBehavior): void;
   beginBehavior(behavior: UnitBehavior): void;
-  beforeFrame(services: UnitServices): void;
-  advance(services: UnitServices): UnitUpdate;
-  readonly services: UnitServices;
+  beforeFrame(): void;
+  advance(): void;
   dispose(): void;
   readonly defaultSelection: ActionSelection;
   readSelection(): ActionSelection;
@@ -124,7 +123,6 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
   validateObject(game, 'game');
   validateObject(state, 'state');
 
-  let currentServices: UnitServices | undefined;
   let lastPartnerWidth = 0;
   const eventRules = reactions();
   const actor: Unit = {
@@ -191,8 +189,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
       actor.script.begin(behavior);
     },
 
-    beforeFrame(services: UnitServices): void {
-      currentServices = services;
+    beforeFrame(): void {
       actor.script.replacement = null;
 
       for (const phase of ['always', 'interruptible'] as const) {
@@ -216,23 +213,12 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
       }
     },
 
-    advance(services: UnitServices): UnitUpdate {
+    advance(): void {
       if (!actor.script.running) {
         throw new Error('Unit has no active animation');
       }
 
-      currentServices = services;
       actor.script.tick();
-
-      return { kind: 'unit', removed: actor.removed };
-    },
-
-    get services(): UnitServices {
-      if (!currentServices) {
-        throw new Error('Unit is outside a simulation update');
-      }
-
-      return currentServices;
     },
 
     dispose(): void {
@@ -472,9 +458,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     },
 
     award(points: number): void {
-      if (actor.game.play.award(points)) {
-        actor.services.redrawLives();
-      }
+      actor.game.play.award(points);
     },
 
     /**
@@ -600,7 +584,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
 
     /** Ends the update's action and starts the next one: the selection, or the player's input. */
     refresh(): UnitBeat {
-      actor.removed = refreshAction(actor, actor.services).removed;
+      refreshAction(actor);
 
       return UnitBeat.Pause;
     },

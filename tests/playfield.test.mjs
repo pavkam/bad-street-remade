@@ -113,8 +113,18 @@ test('playfield services must be callable before any update', () => {
 
   assert.throws(() => playfield(null), TypeError);
   assert.throws(() => playfield({}), /restartAt/);
-  assert.throws(() => playfield(current.street, {}), /redrawLives/);
-  assert.throws(() => current.playfield.units.advanceAnimations({}), /redrawLives/);
+  assert.throws(() => playfield(current.street, {}), /beginFrame/);
+  assert.throws(
+    () =>
+      playfield(current.street, {
+        beginFrame() {},
+        showImpact() {},
+        present() {},
+        reachCheckpoint() {},
+        randomInteger() {},
+      }),
+    /award/,
+  );
   assert.throws(() => current.playfield.units.admit(null), TypeError);
   assert.throws(() => current.playfield.units.hasPlaceFor('unknown'), RangeError);
 });

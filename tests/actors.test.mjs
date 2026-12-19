@@ -15,11 +15,8 @@ function fixture(behavior = SpawnBehavior.Default, preset = 'speech-bubble') {
 
   unit.state.motion.framesLeft = MotionFrames.Continuous;
   const releases = [];
-  const services = {
-    redrawLives() {
-      assert.fail('Effect changed lives');
-    },
-  };
+
+  game.hud.showPlayer = () => assert.fail('Effect changed lives');
   const leave = game.playfield.units.leave;
 
   game.playfield.units.leave = (state) => {
@@ -27,7 +24,7 @@ function fixture(behavior = SpawnBehavior.Default, preset = 'speech-bubble') {
     leave(state);
   };
 
-  return { game, unit, services, releases };
+  return { game, unit, releases };
 }
 
 for (const [behavior, totalFrames] of [
@@ -39,7 +36,7 @@ for (const [behavior, totalFrames] of [
     const after = fixture(behavior);
 
     for (let tick = 0; tick < 40; tick++) {
-      after.game.playfield.units.advanceAnimations(after.services);
+      after.game.playfield.units.advanceAnimations();
     }
 
     const actor = after.unit;
@@ -53,10 +50,10 @@ for (const [behavior, totalFrames] of [
 }
 
 test('a unit that leaves keeps its state without a role, the next one is another, and a new stage stops both', () => {
-  const { game, unit: first, services } = fixture();
+  const { game, unit: first } = fixture();
   const left = first.state;
 
-  game.playfield.units.advanceAnimations(services);
+  game.playfield.units.advanceAnimations();
   game.playfield.units.leave(left);
   assert.equal(left.role, undefined);
   assert.equal(left.standing, undefined);
@@ -68,7 +65,7 @@ test('a unit that leaves keeps its state without a role, the next one is another
   assert.notEqual(second, first);
   assert.notEqual(second.state, left, 'the newcomer has a state of its own');
   assert.equal(left.role, undefined, 'and the one that left stays gone');
-  game.playfield.units.advanceAnimations(services);
+  game.playfield.units.advanceAnimations();
   assert.deepEqual(game.playfield.units.present(), [second]);
   assert.equal(isRunning(second), true);
 
@@ -82,18 +79,15 @@ test('a unit that leaves keeps its state without a role, the next one is another
 });
 
 test('the ride-in starts a native sequence and session reset disposes it', () => {
-  const { game, unit: actor, services } = fixture(SpawnBehavior.Default, 'motorcyclist');
+  const { game, unit: actor } = fixture(SpawnBehavior.Default, 'motorcyclist');
 
-  game.playfield.units.advanceAnimations(services);
+  game.playfield.units.advanceAnimations();
   assert.ok(isRunning(actor));
   const native = actor;
-  const result = beginAction(
-    native,
-    native.select(native.beginFixedRecovery.bind(native), 'recovery'),
-    services,
-  );
 
-  assert.equal(result.kind, 'unit');
+  beginAction(native, native.select(native.beginFixedRecovery.bind(native), 'recovery'));
+
+  assert.equal(native.removed, false);
   assert.equal(isRunning(actor), true);
   assert.equal(native.control.lastSelection.identity.name, 'recovery');
   game.playfield.units.clear();
@@ -102,9 +96,9 @@ test('the ride-in starts a native sequence and session reset disposes it', () =>
 });
 
 test('a timed-out motorcyclist frees both places for the next rider', () => {
-  const { game, unit, services } = fixture(SpawnBehavior.Default, 'motorcyclist');
+  const { game, unit } = fixture(SpawnBehavior.Default, 'motorcyclist');
 
-  beginAction(unit, unit.answerToTimeout(), services);
+  beginAction(unit, unit.answerToTimeout());
   assert.equal(unit.removed, true);
   assert.deepEqual(game.playfield.units.present(), []);
   assert.notEqual(bringIn(game, 'motorcyclist'), unit);

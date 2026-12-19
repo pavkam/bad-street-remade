@@ -9,9 +9,9 @@ import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { Interruption } from '../dist/units/state.js';
 
 function mafioso() {
-  const { unit, services } = actorFixture('mafioso-from-right');
+  const { unit } = actorFixture('mafioso-from-right');
 
-  return { actor: unit, services };
+  return { actor: unit };
 }
 
 /** An action that says it is broken by hits only, and waits. */
@@ -36,10 +36,10 @@ const interrupter = (actor, during, after) => ({
 });
 
 function setAsideThenInterrupt(during, after) {
-  const { actor, services } = mafioso();
+  const { actor } = mafioso();
 
   actor.beginBehavior(hitsOnly(actor));
-  actor.advance(services);
+  actor.advance();
   assert.equal(
     actor.state.actionMode,
     Interruption.ByHitsOnly,
@@ -47,9 +47,9 @@ function setAsideThenInterrupt(during, after) {
   );
   actor.setAsideAction();
   actor.beginBehavior(interrupter(actor, during, after));
-  actor.advance(services);
+  actor.advance();
 
-  return { actor, services };
+  return { actor };
 }
 
 test('while the interrupting action runs, the mode is the one it said', () => {
@@ -59,21 +59,15 @@ test('while the interrupting action runs, the mode is the one it said', () => {
 });
 
 test('a resumed action is broken by what the interrupting action left, not by what it said itself', () => {
-  const { actor, services } = setAsideThenInterrupt(
-    Interruption.ByNothing,
-    Interruption.ByAnything,
-  );
+  const { actor } = setAsideThenInterrupt(Interruption.ByNothing, Interruption.ByAnything);
 
-  actor.advance(services);
+  actor.advance();
   assert.equal(actor.state.actionMode, Interruption.ByAnything);
 });
 
 test('nothing gives a resumed action its own mode back', () => {
-  const { actor, services } = setAsideThenInterrupt(
-    Interruption.ByAnything,
-    Interruption.ByNothing,
-  );
+  const { actor } = setAsideThenInterrupt(Interruption.ByAnything, Interruption.ByNothing);
 
-  actor.advance(services);
+  actor.advance();
   assert.equal(actor.state.actionMode, Interruption.ByNothing);
 });

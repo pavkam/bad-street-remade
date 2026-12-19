@@ -282,7 +282,7 @@ test('units can request moves without controlling the street or deciding who is 
   for (const file of files('src/units').filter((file) => file.endsWith('.ts'))) {
     assert.doesNotMatch(
       readFileSync(file, 'utf8'),
-      /\.(?:spawn|inPlay|admit|hasPlaceFor|advanceTimeouts)\s*\(|\b(?:UnitSpawner|StreetUnits|EncounterHost)\b/,
+      /\.(?:spawn|inPlay|admit|hasPlaceFor|advanceTimeouts)\s*\(|\b(?:UnitSpawner|StreetUnits|EncounterHost|redrawLives)\b/,
       file,
     );
   }
