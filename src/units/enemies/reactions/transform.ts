@@ -27,7 +27,7 @@ export function* restoreTransformedAsset(unit: Fighter, standing: Standing): Uni
 /** The victim breaks free of a lift or a transformation: the player is turned, then the unit recovers. */
 export function* struggleFree(unit: Fighter): UnitSequence {
   unit.setPlayerAttackerHeading();
-  unit.game.response.requestShake();
+  unit.game.camera.requestShake();
 
   yield unit.presentFrame(step('recoil'));
   yield unit.presentFrame(step('reel'));

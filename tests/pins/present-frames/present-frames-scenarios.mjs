@@ -205,7 +205,7 @@ export const createScenarios = () => ({
       walkAndFight(game, context.frame);
 
       if (context.frame === 12 || context.frame === 20) {
-        game.response.requestShake();
+        game.playfield.camera.requestShake();
       }
 
       if (context.frame >= 32) {

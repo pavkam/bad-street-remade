@@ -426,14 +426,13 @@ function listedStreet(game) {
     player: () => units.player,
     unitOf: (record) => units.unitOf(record),
     leave(record) {
-      spawner.leaveRoom(record);
       units.leave(record);
 
       if (present().includes(record)) {
         throw new Error('Leaving the street did not take the unit out of it in this build');
       }
     },
-    empty: () => game.playfield.clear(),
+    empty: () => units.clear(),
     comeIn(spawn, behavior) {
       return spawner.spawn(spawn, behavior) === 'spawned' ? present().at(-1) : undefined;
     },
@@ -529,7 +528,12 @@ function gameWithStreet(game, stageRecords) {
   // The spawner and the update of the actions are parts of the playfield since 2026-12-17.
   if (game.playfield) {
     game.spawner = game.playfield.spawner;
-    game.actionFrames = game.playfield;
+    game.actionFrames = game.units?.advanceAnimations
+      ? {
+          advanceAnimations: (services) => game.units.advanceAnimations(services),
+          createServices: (options) => options,
+        }
+      : game.playfield;
   }
 
   const { actionFrames } = game;

@@ -6,6 +6,7 @@
 //
 //   const stage = startCast({ families, cast: [{ preset: CHARGER_PRESET, x: 300 }] });
 //   stage.update(80);                                     // plays 80 updates
+import { unitMotion } from '../../dist/playfield/motion.js';
 import { game as createGame } from '../../dist/game/game.js';
 import { GameParameters } from '../../dist/parameters.js';
 import { bringIn, emptyStreet, statesOf } from './street-units.mjs';
@@ -16,7 +17,8 @@ class PlayedStage {
   constructor(game) {
     this.game = game;
     this.updates = 0;
-    this.services = { leaveRoom: game.playfield.spawner.leaveRoom, redrawLives() {} };
+    this.motion = unitMotion(game.units, game.playfield.camera);
+    this.services = { redrawLives() {} };
     /** Set by startStreet: the street's encounter is advanced before each update. */
     this.streetPlaying = false;
   }
@@ -65,13 +67,14 @@ class PlayedStage {
   update(count = 1) {
     for (let n = 0; n < count; n++) {
       if (this.streetPlaying) {
+        this.game.units.advanceTimeouts();
         this.game.stage.advanceEncounters();
       }
 
       this.game.units.prepareActions();
-      this.game.playfield.advanceAnimations(this.services);
+      this.game.units.advanceAnimations(this.services);
       this.game.units.unitsMovedSincePicture = true;
-      this.game.playfield.motion.update();
+      this.motion.update();
       this.game.units.showSelectedPoses();
       this.updates++;
     }

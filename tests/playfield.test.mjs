@@ -1,24 +1,30 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game } from '../dist/game/game.js';
-import { camera, streetShake } from '../dist/playfield/camera.js';
+import { camera } from '../dist/playfield/camera.js';
+import { streetScenery } from '../dist/playfield/drawing.js';
+import { unitMotion } from '../dist/playfield/motion.js';
 import { playfield } from '../dist/playfield/playfield.js';
-import { findRoom } from '../dist/playfield/spawner.js';
+import { findStanding, placeUnit } from '../dist/playfield/spawner.js';
 import { standingOf } from '../dist/units/unit-size.js';
 import { image } from '../dist/rendering/index.js';
+import { PREFILL_COLUMNS } from '../dist/geometry.js';
+import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
+import { replayClock } from './replays/clock.mjs';
 import { bringIn } from './adapters/street-units.mjs';
 
 test('a detached playfield method acts on its own street', () => {
   const first = game();
   const second = game();
-  const { enter, scrollLeft, clear } = first.playfield;
-  const { present, unitOf } = first.units;
+  const { enter } = first.playfield.spawner;
+  const { scrollUnitsLeft } = unitMotion(first.units, first.playfield.camera);
+  const { clear, present, unitOf } = first.units;
 
   assert.equal(enter(first.cast.spawns.player), 'spawned');
   const player = first.units.player;
   const x = player.x;
 
-  scrollLeft(8);
+  scrollUnitsLeft(8);
   assert.equal(player.x, x - 8);
   assert.equal(unitOf(player), present()[0]);
   assert.deepEqual(second.units.present(), []);
@@ -41,10 +47,10 @@ test('each pass skips departures and defers arrivals, even when the player arriv
   assert.deepEqual([...current.units.inPlay()], [bomb, second, player]);
 });
 
-test('malformed arrivals and room requests leave the current occupants alone', () => {
+test('malformed arrivals and size requests leave the current occupants alone', () => {
   const current = game();
   const bubble = bringIn(current, 'speech-bubble');
-  const { spawn, askForRoom } = current.playfield.spawner;
+  const { spawn } = current.playfield.spawner;
   const walker = current.cast.spawns['mafioso-from-left'];
 
   assert.throws(() => spawn(null), TypeError);
@@ -54,33 +60,34 @@ test('malformed arrivals and room requests leave the current occupants alone', (
   assert.throws(() => spawn({ ...walker, entry: { x: 1, facing: 2 } }), RangeError);
   assert.throws(() => spawn({ ...walker, timeoutMilliseconds: 0 }), RangeError);
   assert.throws(() => spawn(walker, null), TypeError);
-  assert.throws(() => askForRoom({ size: 'tall', prefer: 2 }), RangeError);
-  assert.throws(() => askForRoom({ size: 'unknown' }), RangeError);
+  assert.throws(() => placeUnit(current.units, { size: 'tall', prefer: 2 }), RangeError);
+  assert.throws(() => placeUnit(current.units, { size: 'unknown' }), RangeError);
   assert.deepEqual(current.units.present(), [bubble]);
 });
 
-test('the room query reports a double-width blocker once and leaves its standing intact', () => {
+test('the placement check reports a double-width blocker once and leaves its standing intact', () => {
   const holder = { standing: standingOf('both-places') };
   const request = { size: 'ordinary', prefer: 1 };
 
-  assert.deepEqual(findRoom([holder], request).blockers, [holder]);
-  assert.equal(findRoom([holder], request, holder).standing, standingOf('ordinary', 1));
+  assert.deepEqual(findStanding([holder], request).blockers, [holder]);
+  assert.equal(findStanding([holder], request, holder).standing, standingOf('ordinary', 1));
   assert.equal(holder.standing, standingOf('both-places'));
-  assert.throws(() => findRoom({}, request), TypeError);
-  assert.throws(() => findRoom([null], request), TypeError);
+  assert.throws(() => findStanding({}, request), TypeError);
+  assert.throws(() => findStanding([null], request), TypeError);
 
   for (const standing of [
     { size: 'ordinary' },
     { size: 'tall', place: 2 },
     { size: 'bubble', place: 0 },
   ]) {
-    assert.throws(() => findRoom([{ standing }], request), RangeError);
+    assert.throws(() => findStanding([{ standing }], request), RangeError);
   }
 });
 
 test('bad camera and scenery arguments fail before changing the view', () => {
-  const { scenery, playfield: field } = game();
+  const { units } = game();
   const view = camera();
+  const scenery = streetScenery({ camera: view, units, pictures: new Map() });
   const { beginPrefill, followPlayer, hasPassedColumn } = view;
   const panorama = image({ width: 1, height: 1, pixels: new Uint32Array(1) });
 
@@ -90,7 +97,7 @@ test('bad camera and scenery arguments fail before changing the view', () => {
   assert.throws(() => beginPrefill(-1), RangeError);
   assert.throws(() => followPlayer(512), RangeError);
   assert.throws(() => hasPassedColumn('2'), TypeError);
-  assert.throws(() => field.scrollLeft(NaN), RangeError);
+  assert.throws(() => unitMotion(units, view).scrollUnitsLeft(NaN), RangeError);
   assert.throws(() => scenery.enter(panorama, -1), RangeError);
   assert.throws(() => scenery.enter({}, 0), TypeError);
   assert.throws(() => scenery.draw({}), TypeError);
@@ -104,21 +111,115 @@ test('playfield services must be callable before any update', () => {
 
   assert.throws(() => playfield(null), TypeError);
   assert.throws(() => playfield({}), /fastMomentum/);
-  assert.throws(() => current.playfield.advanceAnimations({}), /leaveRoom/);
+  assert.throws(() => current.units.advanceAnimations({}), /redrawLives/);
   assert.throws(() => current.units.admit(null), TypeError);
   assert.throws(() => current.units.hasPlaceFor('unknown'), RangeError);
 });
 
-test('edge shakes coalesce and clearing a request keeps the edge held', () => {
-  const { requestShakeAtStreetEdge, releaseStreetEdge, takeShake, clear } = streetShake();
+test('the camera coalesces impacts and restores the view if presentation fails', async () => {
+  const view = camera();
+  const { requestShakeAtStreetEdge, releaseStreetEdge, shake, cancelShake } = view;
 
   requestShakeAtStreetEdge();
-  clear();
+  cancelShake();
   requestShakeAtStreetEdge();
-  assert.equal(takeShake(), false);
+  assert.equal(view.shakeRequested, false);
   releaseStreetEdge();
   requestShakeAtStreetEdge();
   requestShakeAtStreetEdge();
-  assert.equal(takeShake(), true);
-  assert.equal(takeShake(), false);
+  await assert.rejects(
+    shake(async () => {
+      assert.equal(view.shaken, true);
+      assert.equal(view.shakeRequested, false);
+
+      throw new Error('interrupted');
+    }),
+    /interrupted/,
+  );
+  assert.equal(view.shaken, false);
+  await shake(async () => assert.fail('an impact was shown twice'));
+});
+
+test('one turn handles arrivals, session checks, presentation and the next actions in order', async (t) => {
+  const events = [];
+  const current = game({
+    ...STAND_IN_DISPLAY,
+    clock: replayClock(),
+    renderer: {
+      render() {
+        events.push('present');
+      },
+    },
+    randomInteger: () => 0,
+    onBoundary(name) {
+      events.push(name);
+    },
+  });
+  const { playfield: field, stage, units } = current;
+  const { step, playTurn, stop, hide } = field;
+
+  current.startSession(current.newGame(1));
+  stage.open();
+  const animate = t.mock.method(units, 'advanceAnimations');
+  const prepare = t.mock.method(units, 'prepareActions');
+
+  await assert.rejects(playTurn(null), TypeError);
+  await assert.rejects(
+    playTurn(async () => 'continue'),
+    /opening/,
+  );
+  await assert.rejects(step({}), TypeError);
+
+  for (let column = 0; column < PREFILL_COLUMNS; column++) {
+    assert.equal(field.entering, true);
+    await step();
+  }
+
+  assert.equal(field.entering, false);
+  assert.equal(field.camera.stepUnits, 0);
+  assert.equal(animate.mock.callCount(), 0);
+  assert.equal(prepare.mock.callCount(), 0);
+
+  const encounters = t.mock.method(stage, 'advanceEncounters');
+
+  events.length = 0;
+  assert.equal(
+    await playTurn(async () => {
+      assert.equal(encounters.mock.callCount(), 1);
+      events.push('checked');
+
+      return 'continue';
+    }),
+    'continue',
+  );
+  assert.deepEqual(events, [
+    'checked',
+    'frame.before',
+    'present',
+    'frame.after',
+    'stage.frame.after',
+  ]);
+  assert.equal(animate.mock.callCount(), 1);
+  assert.equal(prepare.mock.callCount(), 1);
+
+  events.length = 0;
+  assert.equal(await playTurn(async () => 'restart-stage'), 'restart-stage');
+  assert.equal(encounters.mock.callCount(), 2);
+  assert.deepEqual(events, []);
+  assert.equal(animate.mock.callCount(), 1);
+  assert.equal(prepare.mock.callCount(), 1);
+
+  field.camera.requestShake();
+  units.player.motion.framesLeft = 3;
+  stop();
+  assert.equal(field.camera.shakeRequested, false);
+  assert.equal(field.camera.streetEdgeHeld, true);
+  assert.equal(units.player.motion.framesLeft, 0);
+  hide();
+  assert.equal(field.entry, undefined);
+  assert.deepEqual(units.present(), []);
+  await assert.rejects(
+    playTurn(async () => 'continue'),
+    /No street/,
+  );
 });

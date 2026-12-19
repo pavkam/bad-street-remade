@@ -84,7 +84,7 @@ class Bomb extends Unit {
     } while (sputters.another());
 
     this.setPlayerAttackerHeading();
-    this.game.response.requestShake();
+    this.game.camera.requestShake();
     this.sound(fuseImpact, SoundPriority.blast, 'the bomb goes off');
     this.broadcast(UnitSignal.Blast);
 

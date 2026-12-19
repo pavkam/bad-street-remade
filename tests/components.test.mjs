@@ -13,7 +13,7 @@ test('components own independent entity, audio, camera and high-score records', 
 
   first.units.player.x = 511;
   first.audio.music[0].heard.pitch = 1234;
-  first.camera.worldColumn = 9;
+  first.playfield.camera.worldColumn = 9;
   assert.throws(() => {
     first.highScores.rows[0].name = 'ZZZ';
   }, TypeError);
@@ -21,7 +21,7 @@ test('components own independent entity, audio, camera and high-score records', 
   assert.equal(second.units.player.x, previous);
   assert.notEqual(first.units.player, second.units.player);
   assert.notEqual(second.audio.music[0].heard.pitch, 1234);
-  assert.equal(second.camera.worldColumn, 0);
+  assert.equal(second.playfield.camera.worldColumn, 0);
   assert.notEqual(first.highScores.leader, second.highScores.leader);
 });
 

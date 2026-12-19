@@ -14,7 +14,6 @@ test('a unit owns isolated action state: the next of its kind starts with none, 
   assert.equal(Object.hasOwn(actor.state, 'control'), false);
   actor.requestSignal(UnitSignal.Jump);
   assert.equal(player.control.pending, null);
-  game.playfield.spawner.leaveRoom(actor.state);
   game.units.leave(actor.state);
   const replacement = bringIn(game, 'mafioso-from-right');
 

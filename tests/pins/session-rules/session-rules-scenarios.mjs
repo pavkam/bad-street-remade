@@ -261,7 +261,7 @@ async function lifecycle() {
                   session.turn ?? null,
                   [session.active.stage, session.active.clearDelayLeft, session.active.checkpoint],
                   [session.active.lives, session.alternate.lives],
-                  game.response.streetEdgeHeld,
+                  game.playfield.camera.streetEdgeHeld,
                 ]);
               }
             }

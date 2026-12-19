@@ -1,70 +1,148 @@
-import { GameParameters } from '../parameters.js';
-import { advanceAnimation } from '../units/action-cycle.js';
 import type { Cast } from '../units/cast.js';
-import type { UnitServices } from '../units/index.js';
-import { PlayerUnit } from '../units/player/player.js';
-import { ok, validateMethods, validateObject } from '../utils.js';
-import type { Playfield, StreetShake } from './index.js';
+import type { Image } from '../rendering/index.js';
+import { PREFILL_COLUMNS } from '../geometry.js';
+import { validateImage } from '../rendering/validation.js';
+import { ok, validateBoolean, validateInteger, validateMethods, validateObject } from '../utils.js';
+import { camera } from './camera.js';
+import { streetScenery } from './drawing.js';
+import type { Camera, Playfield, StreetProgress, StreetUnits, UnitSpawner } from './index.js';
 import { unitMotion } from './motion.js';
 import { unitSpawner } from './spawner.js';
 import { streetUnits } from './street-units.js';
 
-/** Assemble one live street. Its units, placement rules and motion share the same roster. */
+/** Own the street from its opening scroll to the final turn. The host paces and presents pictures. */
 export function playfield(options: {
   kinds: Pick<Cast, 'unitClasses' | 'roles' | 'sheets'>;
+  pictures: ReadonlyMap<string, Image>;
+  replacements?: ReadonlyMap<string, Image> | undefined;
   fastMomentum: () => boolean;
-  shake: StreetShake;
   redrawLives: () => void;
-}): Playfield {
-  validateMethods(options, 'options', 'fastMomentum', 'redrawLives');
-  const { kinds, shake, fastMomentum, redrawLives } = options;
+  beginFrame: () => boolean;
+  showImpact: (outgoing?: Image) => Promise<void>;
+  present: (active: boolean, outgoing?: Image) => Promise<boolean>;
+}): Playfield & {
+  readonly units: StreetUnits;
+  readonly spawner: UnitSpawner;
+  readonly camera: Camera;
+} {
+  validateMethods(
+    options,
+    'options',
+    'fastMomentum',
+    'redrawLives',
+    'beginFrame',
+    'showImpact',
+    'present',
+  );
+  const { kinds, pictures, replacements, fastMomentum, redrawLives } = options;
 
   validateObject(kinds, 'kinds');
 
-  const units = streetUnits(kinds.unitClasses);
+  const units = streetUnits(kinds.unitClasses, fastMomentum);
   const spawner = unitSpawner(units, kinds);
-  const motion = unitMotion(units, shake);
-  const services = { leaveRoom: spawner.leaveRoom, redrawLives };
+  const view = camera();
+  const scenery = streetScenery({ camera: view, units, pictures, replacements });
+  const motion = unitMotion(units, view);
+  const services = { redrawLives };
+  let progress: StreetProgress | undefined;
 
-  function advanceAnimations(active: UnitServices = services): void {
-    validateMethods(active, 'active', 'leaveRoom', 'redrawLives');
+  function animate(): void {
+    units.advanceAnimations(services);
+    units.showSelectedPoses();
+    units.unitsMovedSincePicture = true;
+  }
 
-    for (const unit of units.inPlay()) {
-      advanceAnimation(unit, active);
+  async function moveAndPresent(active: boolean, outgoing?: Image): Promise<boolean> {
+    if (!options.beginFrame()) {
+      return false;
     }
 
-    const player = units.unitOf(units.player);
+    motion.scroll(progress?.scrolling ?? true);
+    motion.update();
 
-    if (player instanceof PlayerUnit && player.state.role !== undefined) {
-      const fast = fastMomentum();
-
-      ok(typeof fast === 'boolean', 'Expected the street momentum flag');
-
-      const { momentumDecay } = GameParameters.jump;
-
-      player.loseJumpMomentum(fast ? momentumDecay.fast : momentumDecay.normal);
+    if (view.shakeRequested) {
+      await view.shake(() => options.showImpact(outgoing));
     }
+
+    return options.present(active, outgoing);
   }
 
   return {
     units,
     spawner,
-    motion,
-    enter(spawn, behavior) {
-      return spawner.enter(spawn, behavior);
+    camera: view,
+    get entry() {
+      return scenery.entry;
     },
-    advanceAnimations,
-    act() {
-      advanceAnimations();
-      units.showSelectedPoses();
-      units.unitsMovedSincePicture = true;
+    get entering() {
+      return view.isEntering();
     },
-    chooseActions: units.prepareActions,
-    move: motion.update,
-    scrollLeft: motion.scrollUnitsLeft,
-    empty: units.empty,
-    clear: units.clear,
-    stopGliding() {
+    open(panorama, firstColumn, stage) {
+      validateMethods(stage, 'stage', 'advanceEncounters', 'holdAtStreetEnd');
+      validateBoolean(stage.scrolling, 'stage.scrolling');
+      validateInteger(firstColumn, 'firstColumn', 0, Number.MAX_SAFE_INTEGER - PREFILL_COLUMNS);
+
+      scenery.enter(panorama, firstColumn);
+      progress = stage;
+      units.clear();
+      view.atRest();
+      units.advanceTimeouts();
+      progress.advanceEncounters();
+      animate();
+      view.beginPrefill(firstColumn);
+    },
+    async playTurn(check) {
+      if (typeof check !== 'function') {
+        throw new TypeError('check must be a function');
+      }
+
+      ok(progress, 'No street is open');
+      ok(!view.isEntering(), 'The opening must finish before the first turn');
+      progress.holdAtStreetEnd(view.worldColumn);
+      view.followPlayer(units.player.x);
+      units.advanceTimeouts();
+      progress.advanceEncounters();
+
+      const outcome = await check();
+
+      if (outcome === 'continue' && (await moveAndPresent(true))) {
+        animate();
+        units.prepareActions();
+      }
+
+      return outcome;
+    },
+    async step(outgoing) {
+      if (outgoing !== undefined) {
+        validateImage(outgoing);
+      }
+
+      const opening = view.isEntering();
+
+      if (opening) {
+        ok(progress);
+        progress.holdAtStreetEnd(view.worldColumn);
+      }
+
+      await moveAndPresent(false, outgoing);
+
+      if (opening && !view.isEntering()) {
+        view.stepUnits = 0;
+      }
+    },
+    draw(target, outgoing) {
+      scenery.draw(target, outgoing);
+    },
+    hide() {
+      progress = undefined;
+      units.empty();
+      view.atRest();
+      scenery.leave();
+    },
+    stop() {
+      view.cancelShake();
+      view.holdStreetEdge();
+
       for (const { state } of units.inPlay()) {
         state.motion.framesLeft = 0;
       }

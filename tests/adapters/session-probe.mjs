@@ -445,6 +445,6 @@ export function displayedDigitsOf(player) {
 
 // How the game holds its boundary-response latch and the prop's line count. The captures speak
 // in 0/1 outcomes: whether a boundary response is held, and whether the prop draws doubled lines.
-export function boundaryResponseHeldOf({ response }) {
-  return Number(response.streetEdgeHeld);
+export function boundaryResponseHeldOf({ playfield: { camera } }) {
+  return Number(camera.streetEdgeHeld);
 }

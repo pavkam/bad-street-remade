@@ -16,16 +16,15 @@ function fixture(behavior = SpawnBehavior.Default, preset = 'speech-bubble') {
   unit.state.motion.framesLeft = MotionFrames.Continuous;
   const releases = [];
   const services = {
-    leaveRoom: game.playfield.spawner.leaveRoom,
     redrawLives() {
       assert.fail('Effect changed lives');
     },
   };
-  const release = services.leaveRoom;
+  const leave = game.units.leave;
 
-  services.leaveRoom = (state) => {
+  game.units.leave = (state) => {
     releases.push(state);
-    release(state);
+    leave(state);
   };
 
   return { game, unit, services, releases };
@@ -36,11 +35,11 @@ for (const [behavior, totalFrames] of [
   [SpawnBehavior.NiceDogBubble, 9],
   [SpawnBehavior.ExclamationBubble, 1],
 ]) {
-  test(`speech bubble ${behavior} presents its full animation and gives its room back once`, () => {
+  test(`speech bubble ${behavior} presents its full animation and leaves the street once`, () => {
     const after = fixture(behavior);
 
     for (let tick = 0; tick < 40; tick++) {
-      after.game.playfield.advanceAnimations(after.services);
+      after.game.units.advanceAnimations(after.services);
     }
 
     const actor = after.unit;
@@ -48,6 +47,7 @@ for (const [behavior, totalFrames] of [
     assert.equal(framesPresented(actor), totalFrames);
     assert.equal(actor.removed, true);
     assert.deepEqual(after.releases, [actor.state]);
+    assert.equal(actor.state.standing, undefined);
     assert.deepEqual(after.game.units.present(), []);
   });
 }
@@ -56,8 +56,7 @@ test('a unit that leaves keeps its state without a role, the next one is another
   const { game, unit: first, services } = fixture();
   const left = first.state;
 
-  game.playfield.advanceAnimations(services);
-  game.playfield.spawner.leaveRoom(left);
+  game.units.advanceAnimations(services);
   game.units.leave(left);
   assert.equal(left.role, undefined);
   assert.equal(left.standing, undefined);
@@ -69,7 +68,7 @@ test('a unit that leaves keeps its state without a role, the next one is another
   assert.notEqual(second, first);
   assert.notEqual(second.state, left, 'the newcomer has a state of its own');
   assert.equal(left.role, undefined, 'and the one that left stays gone');
-  game.playfield.advanceAnimations(services);
+  game.units.advanceAnimations(services);
   assert.deepEqual(game.units.present(), [second]);
   assert.equal(isRunning(second), true);
 
@@ -85,7 +84,7 @@ test('a unit that leaves keeps its state without a role, the next one is another
 test('the ride-in starts a native sequence and session reset disposes it', () => {
   const { game, unit: actor, services } = fixture(SpawnBehavior.Default, 'motorcyclist');
 
-  game.playfield.advanceAnimations(services);
+  game.units.advanceAnimations(services);
   assert.ok(isRunning(actor));
   const native = actor;
   const result = beginAction(

@@ -52,7 +52,9 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
       },
     },
     onBoundary(name, current) {
-      const { camera } = current;
+      const {
+        playfield: { camera },
+      } = current;
 
       if (name === 'menu.ready') {
         if (menuSteps-- > 0) {
@@ -94,7 +96,10 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
     },
   });
 
-  const { camera, stage } = game;
+  const {
+    stage,
+    playfield: { camera },
+  } = game;
 
   function observe() {
     frame++;
@@ -157,11 +162,11 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
     }
 
     if (input.impact) {
-      game.response.requestShake();
+      game.playfield.camera.requestShake();
     }
 
-    stage.holdAtStreetEnd();
-    await game.stepStreet();
+    stage.holdAtStreetEnd(camera.worldColumn);
+    await game.playfield.step();
   }
 
   assert.equal(segment, expected.segments.length, `${label} completed intervals`);

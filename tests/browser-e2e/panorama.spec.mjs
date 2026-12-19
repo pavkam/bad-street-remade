@@ -38,7 +38,9 @@ test('the street scrolls on the composited page as it does in the game', async (
 
   await played.up('ArrowRight');
 
-  const { camera } = await played.expectSameInNode();
+  const {
+    playfield: { camera },
+  } = await played.expectSameInNode();
 
   // The opening fills 40 columns; the walk has scrolled past them.
   expect(camera.worldColumn).toBeGreaterThan(50);

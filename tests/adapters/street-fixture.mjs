@@ -27,7 +27,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
     // Force short stalls even in waves whose mix of sizes never fills the street.
     const forced = scenario === 'backpressure' && tick % 37 < 3;
 
-    if (forced || units.roomHolders() >= PLACES.length || !units.hasPlaceFor(spawn.role)) {
+    if (forced || units.countPlaced() >= PLACES.length || !units.hasPlaceFor(spawn.role)) {
       stalled = true;
     }
 
@@ -50,7 +50,6 @@ export function scheduleFixture(variant, checkpoint, scenario) {
 
   function removeOpponents() {
     for (const actor of othersOf(game)) {
-      spawner.leaveRoom(actor);
       units.leave(actor);
     }
   }
@@ -64,12 +63,13 @@ export function scheduleFixture(variant, checkpoint, scenario) {
       tick = frame;
       const column = Math.min(250, Math.floor(frame / 3));
 
-      game.camera.worldColumn = column;
+      game.playfield.camera.worldColumn = column;
 
       if (frame % (scenario === 'backpressure' ? 37 : 11) === 0) {
         removeOpponents();
       }
 
+      units.advanceTimeouts();
       game.stage.advanceEncounters();
     },
   };
@@ -117,7 +117,7 @@ export function scheduleDigest(level, entry, path) {
     digest.update(
       JSON.stringify([
         count,
-        game.camera.worldColumn,
+        game.playfield.camera.worldColumn,
         spawned,
         game.session.active.checkpoint,
         encounter.scrollGate,

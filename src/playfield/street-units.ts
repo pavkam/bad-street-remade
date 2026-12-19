@@ -1,13 +1,14 @@
 import { GameParameters } from '../parameters.js';
 import { simulationSteps } from '../timing.js';
-import { prepareAction } from '../units/action-cycle.js';
+import { PlayerUnit } from '../units/player/player.js';
+import { advanceAnimation, prepareAction } from '../units/action-cycle.js';
 import { TIMEOUT_INTERVAL_MS } from '../units/entry.js';
 import type { UnitContext } from '../units/index.js';
 import { UnitKind } from '../units/kinds.js';
 import { standingRow } from '../geometry.js';
 import { newUnitState, type UnitState } from '../units/state.js';
 import type { Unit, UnitClass, UnitClasses } from '../units/unit.js';
-import { isSize, SIZE_MEASURES, UnitSize } from '../units/unit-size.js';
+import { isSize, sharesPlaces, SIZE_MEASURES, UnitSize } from '../units/unit-size.js';
 import { ok, validateMethods, validateObject } from '../utils.js';
 import type { StreetUnits } from './index.js';
 
@@ -15,8 +16,12 @@ const TIMEOUT_STEPS = simulationSteps(TIMEOUT_INTERVAL_MS);
 const OPPONENT_SEARCH_DELAY_MS = 500;
 
 /** Keep arrivals in order, including departed units that may still have a partner. */
-export function streetUnits(unitClasses: UnitClasses): StreetUnits {
+export function streetUnits(unitClasses: UnitClasses, fastMomentum: () => boolean): StreetUnits {
   validateObject(unitClasses, 'unitClasses');
+
+  if (typeof fastMomentum !== 'function') {
+    throw new TypeError('fastMomentum must be a function');
+  }
 
   const arrived = new Map<UnitState, Unit>();
   let context: UnitContext | undefined;
@@ -120,11 +125,10 @@ export function streetUnits(unitClasses: UnitClasses): StreetUnits {
         : units.countEnemies() < GameParameters.street.mostOthers;
     },
 
-    roomHolders() {
+    countPlaced() {
       return units
         .present()
-        .filter(({ state }) => state.standing && SIZE_MEASURES[state.standing.size].usesRoom)
-        .length;
+        .filter(({ state }) => state.standing && sharesPlaces(state.standing.size)).length;
     },
 
     groundRowOf(standing) {
@@ -163,6 +167,26 @@ export function streetUnits(unitClasses: UnitClasses): StreetUnits {
         if (unit.state !== player) {
           yield unit;
         }
+      }
+    },
+
+    advanceAnimations(services) {
+      validateMethods(services, 'services', 'redrawLives');
+
+      for (const unit of units.inPlay()) {
+        advanceAnimation(unit, services);
+      }
+
+      const hero = units.unitOf(units.player);
+
+      if (hero instanceof PlayerUnit && hero.state.role !== undefined) {
+        const fast = fastMomentum();
+
+        ok(typeof fast === 'boolean', 'Expected the street momentum flag');
+
+        const { momentumDecay } = GameParameters.jump;
+
+        hero.loseJumpMomentum(fast ? momentumDecay.fast : momentumDecay.normal);
       }
     },
 

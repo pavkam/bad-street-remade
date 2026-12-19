@@ -1,4 +1,4 @@
-import type { Camera, StreetShake } from './index.js';
+import type { Camera } from './index.js';
 import { ok, validateInteger } from '../utils.js';
 import {
   CameraTracking,
@@ -13,9 +13,18 @@ const Follow = { Still: 0, Walk: 1, Run: 2 } as const;
 
 /** Follow the player in whole columns, retaining the phase of a partial scroll. */
 export function camera(): Camera {
+  let requested = false;
+  let held = false;
+  let shaken = false;
+  let firstPlayableColumn: number | undefined;
   let follow: Camera['follow'] = Follow.Still;
   const position: Camera = {
-    shaken: false,
+    get shaken() {
+      return shaken;
+    },
+    isEntering() {
+      return firstPlayableColumn !== undefined;
+    },
     worldColumn: 0,
     stepUnits: 0,
     phaseUnits: 0,
@@ -26,6 +35,7 @@ export function camera(): Camera {
       return streetView(position.worldColumn, position.shaken);
     },
     atRest() {
+      firstPlayableColumn = undefined;
       position.worldColumn = 0;
       position.stepUnits = 0;
       position.phaseUnits = StreetColumnUnits - 1;
@@ -34,10 +44,9 @@ export function camera(): Camera {
     beginPrefill(entryColumn) {
       validateInteger(entryColumn, 'entryColumn', 0, Number.MAX_SAFE_INTEGER - PREFILL_COLUMNS);
 
+      firstPlayableColumn = entryColumn + PREFILL_COLUMNS;
       position.worldColumn = entryColumn;
       position.stepUnits = StreetColumnUnits;
-
-      return entryColumn + PREFILL_COLUMNS;
     },
     hasPassedColumn(landmark) {
       validateInteger(landmark, 'landmark');
@@ -81,19 +90,12 @@ export function camera(): Camera {
         position.worldColumn++;
       }
 
+      if (firstPlayableColumn !== undefined && position.worldColumn >= firstPlayableColumn) {
+        firstPlayableColumn = undefined;
+      }
+
       return distance;
     },
-  };
-
-  return position;
-}
-
-/** Collect impacts for one picture. A skid releases the edge hold before another impact. */
-export function streetShake(): StreetShake {
-  let requested = false;
-  let held = false;
-
-  return {
     get shakeRequested() {
       return requested;
     },
@@ -115,15 +117,28 @@ export function streetShake(): StreetShake {
     releaseStreetEdge() {
       held = false;
     },
-    takeShake() {
-      const shake = requested;
+    async shake(show) {
+      if (typeof show !== 'function') {
+        throw new TypeError('show must be a function');
+      }
+
+      if (!requested) {
+        return;
+      }
 
       requested = false;
+      shaken = true;
 
-      return shake;
+      try {
+        await show();
+      } finally {
+        shaken = false;
+      }
     },
-    clear() {
+    cancelShake() {
       requested = false;
     },
   };
+
+  return position;
 }
