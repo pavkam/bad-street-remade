@@ -9,17 +9,17 @@ import { bringIn } from './adapters/street-units.mjs';
 test('components own independent entity, audio, camera and high-score records', () => {
   const first = createGame();
   const second = createGame();
-  const previous = second.units.player.x;
+  const previous = second.playfield.units.player.x;
 
-  first.units.player.x = 511;
+  first.playfield.units.player.x = 511;
   first.audio.music[0].heard.pitch = 1234;
   first.playfield.camera.worldColumn = 9;
   assert.throws(() => {
     first.highScores.rows[0].name = 'ZZZ';
   }, TypeError);
 
-  assert.equal(second.units.player.x, previous);
-  assert.notEqual(first.units.player, second.units.player);
+  assert.equal(second.playfield.units.player.x, previous);
+  assert.notEqual(first.playfield.units.player, second.playfield.units.player);
   assert.notEqual(second.audio.music[0].heard.pitch, 1234);
   assert.equal(second.playfield.camera.worldColumn, 0);
   assert.notEqual(first.highScores.leader, second.highScores.leader);
@@ -139,14 +139,26 @@ test('the timer and key polls share elapsed sound ticks only while sound is runn
   assert.equal(tick.mock.callCount(), 4);
 });
 
-test('units follow the active street without receiving the session', () => {
+test('each playfield keeps its street when the session moves on', () => {
   const game = createGame();
   const unit = bringIn(game, 'player');
   const next = game.newGame(1, 1);
 
   assert.equal('session' in unit.game, false);
-  assert.equal(unit.game.play.street, game.street);
+  assert.equal('street' in unit.game.play, false);
+  assert.equal('kinds' in unit.game, false);
+  const first = game.playfield;
+
+  assert.equal(unit.game.play.enemyReach, first.street.enemyReach);
   game.startSession(next);
-  assert.equal(game.street, game.streets[1]);
-  assert.equal(unit.game.play.street, game.street);
+  const second = game.loadStreet();
+
+  assert.notEqual(first, second);
+  assert.notEqual(first.units, second.units);
+  assert.notEqual(first.camera, second.camera);
+  assert.equal(first.encounter.status, 'cancelled');
+  assert.equal(first.units.present().length, 0);
+  assert.equal(unit.game.play.enemyReach, first.street.enemyReach);
+  assert.equal(second.street, game.streets[1]);
+  assert.equal(bringIn(game, 'player').game.play.enemyReach, second.street.enemyReach);
 });

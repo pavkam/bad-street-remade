@@ -1,7 +1,6 @@
 import type { Side } from '../geometry.js';
 import type { Blow } from './hit.js';
 import { HoldState } from './hold.js';
-import type { UnitSpawn } from './entry.js';
 import { SIZE_MEASURES, type Standing } from './unit-size.js';
 import type { UnitKind } from './kinds.js';
 import { BoundaryMode, Facing, type MotionFrames, UnitDirection } from './facing.js';
@@ -157,8 +156,6 @@ export interface UnitState {
    * and the row at the floor; leaving writes only the role and the standing).
    */
   onFloorRow: boolean;
-  /** The spawn the unit came by: an enemy that enters from two edges has one for each. */
-  spawn: UnitSpawn | undefined;
   /** What the last render step left of this unit: what the hits and placement read. */
   seen: Seen;
   /**
@@ -168,7 +165,7 @@ export interface UnitState {
    */
   shownPose: Pose | undefined;
   /**
-   * The unit this one is partnered with: its attacker, spawner or last broadcaster, or the player. Set
+   * The unit this one is partnered with: its attacker, thrower or last broadcaster, or the player. Set
    * only through `Unit.takePartner`, which a scalper overrides to keep its encounter count.
    */
   partner: UnitState | undefined;
@@ -243,7 +240,6 @@ export function newUnitState(pose: Pose | undefined): UnitState {
     facing: Facing.Right,
     standing: undefined,
     onFloorRow: false,
-    spawn: undefined,
     seen: { pose, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
     shownPose: pose,
     partner: undefined,

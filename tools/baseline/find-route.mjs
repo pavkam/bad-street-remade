@@ -214,7 +214,8 @@ async function harnessOf(root) {
 }
 
 /** What the search and the reports read of a frame. */
-function factsOf(frame, { session, units, playfield: { camera }, stage }) {
+function factsOf(frame, { session, playfield }) {
+  const { units, camera } = playfield;
   const player = session.active;
 
   return {
@@ -227,7 +228,7 @@ function factsOf(frame, { session, units, playfield: { camera }, stage }) {
     stage: player.stage,
     clearLeft: player.stage === 'clearing' ? player.clearDelayLeft : null,
     column: camera.worldColumn,
-    finished: stage.encounter.finished,
+    finished: playfield.encounter.state.finished,
     health: units.player.health,
     // Everyone in the street, in the order they came in.
     units: units
@@ -432,7 +433,7 @@ async function judge(harness, scenario, search, actions) {
     },
     (frame, game) => {
       const player = game.session.active;
-      const health = game.units.player.health;
+      const health = game.playfield.units.player.health;
       const lost = search.startLives - player.lives;
 
       if (player.streetIndex + 1 !== scenario.level) {
@@ -1166,7 +1167,7 @@ async function findDeath(harness, scenario, options) {
       { edges, frames: maxFrames, recorded, composed: options.composed, tolerant: true },
       (frame, game) => {
         const player = game.session.active;
-        const { health, role } = game.units.player;
+        const { health, role } = game.playfield.units.player;
 
         lives ??= player.lives;
         stamina ??= health;

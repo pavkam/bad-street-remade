@@ -32,7 +32,7 @@ for (const preset of ['invisible-scalper', 'scalper']) {
             carrier.state.timeout.passed = true;
           }
 
-          state.units.advanceAnimations(services);
+          state.playfield.units.advanceAnimations(services);
           const drops = statesOf(state).filter(
             ({ role }) => role === UnitKind.FlyingHeart || role === UnitKind.Bomb,
           ).length;
@@ -55,8 +55,8 @@ test('a jump signal interrupts the active Mafioso routine on the next update', (
       actor.requestSignal(UnitSignal.Jump);
     }
 
-    game.units.prepareActions();
-    game.units.advanceAnimations(services);
+    game.playfield.units.prepareActions();
+    game.playfield.units.advanceAnimations(services);
   }
 
   assert.equal(actor.control.lastSelection.identity.name, 'signal:Jump');

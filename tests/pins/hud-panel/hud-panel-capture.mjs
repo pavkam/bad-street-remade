@@ -68,9 +68,9 @@ function shownBy(hud, hiddenSeconds, clearedSide) {
 
 // The trace exercises the enemy row before starting a session, with the player row hidden.
 function showOpponent(game) {
-  const opponent = game.units.updateOpponent();
+  const opponent = game.playfield.units.updateOpponent();
 
-  game.hud.showStamina(undefined, opponent && game.units.unitOf(opponent));
+  game.hud.showStamina(undefined, opponent && game.playfield.units.unitOf(opponent));
 }
 
 /** The text as drawn on the screen. */
@@ -80,7 +80,11 @@ const playersOf = (session) => (session.isDemo ? 0 : session.isTwoPlayerGame ? 2
 
 export function captureHudPanel() {
   const game = createGame(STAND_IN_DISPLAY);
-  const { hud, units, screen } = game;
+  const {
+    hud,
+    playfield: { units },
+    screen,
+  } = game;
   const nameOf = namesOf(units);
   /** The unit the panel follows, by its name in the street, or none. */
   const followed = () => (units.opponent === undefined ? null : nameOf(units.opponent));
@@ -283,7 +287,10 @@ export function captureOpponentPanel() {
       for (const gauge of [undefined, MOST]) {
         for (const countdown of [0, 3]) {
           const game = createGame();
-          const { hud, units } = game;
+          const {
+            hud,
+            playfield: { units },
+          } = game;
           const records = new Map();
 
           // Everyone comes in; who is not in the street has left again and keeps its record.

@@ -1,7 +1,9 @@
 /** What the units know of the game: every interface it hands them. A test hands them its own. */
 
-import type { FighterBlows } from './enemies/index.js';
-import type { UnitSpawn } from './entry.js';
+import type { Attributes, FighterBlows } from './enemies/index.js';
+import type { Hit } from './hit.js';
+import type { UnitSignal } from './signal.js';
+import type { UnitKind } from './kinds.js';
 import type { Track } from '../audio/index.js';
 import type { Facing } from './facing.js';
 import type { RandomInteger } from '../utils.js';
@@ -9,9 +11,21 @@ import type { PlayerOrders } from './player/index.js';
 import type { SpawnBehavior } from './action.js';
 import type { SizeRequest } from './unit-size.js';
 import type { UnitState } from './state.js';
-import type { Unit } from './unit.js';
+import type { Unit, UnitFactory } from './unit.js';
 import type { PurseBonus } from './enemies/granny.js';
-import type { Cast } from './cast.js';
+import type { Pose, PoseRef, PoseSheet } from './shared/pose-sheet.js';
+
+/** The behavior and pictures of one kind, shared by every live instance. */
+export interface UnitDefinition {
+  readonly unit: UnitFactory;
+  readonly attributes: Attributes;
+  readonly hits: Readonly<Record<string, Hit>>;
+  /** A custom enemy may borrow a different kind's artwork. */
+  readonly appearance: UnitKind;
+  readonly poses: PoseSheet<string> | undefined;
+  /** Resolve a reaction or check a specific pose belongs to this kind. */
+  pose(ref: PoseRef): Pose;
+}
 
 /**
  * What units of one kind share, one value for all of them: a second unit starting one changes what the first still reads. Two grannies roll against
@@ -51,32 +65,36 @@ export interface UnitRules {
 
 /** What units read of the game being played. */
 export interface UnitPlay {
-  /** The street being played: how near an enemy of it comes before he strikes, in world units. */
-  readonly street: { readonly enemyReach: number; readonly fastMomentum?: boolean };
+  /** Distance in world units at which this street's enemies begin attacking. */
+  readonly enemyReach: number;
+  /** Whether a jump loses momentum at the faster rate here. */
+  readonly fastMomentum: boolean;
   /** Adds points to the player's score; whether that earned a life. */
   award(points: number): boolean;
-  /** A strike landed, before the target reacts. */
-  onHit(attacker: UnitState, target: UnitState): void;
-}
-
-/** Everyone in the street, as a unit sees them. */
-export interface UnitsInStreet {
+  /** Ask the playfield to resolve a hit against the other actors. */
+  strike(attacker: Unit, hit: Hit): boolean;
+  /** Send a signal in play order. */
+  broadcast(sender: Unit, signal: UnitSignal): void;
+  /** Attempt a throw or effect beside the actor. */
+  launch(
+    owner: Unit,
+    move: {
+      readonly kind: UnitKind;
+      readonly behavior: SpawnBehavior;
+      readonly xOffset: number;
+      readonly yOffset: number;
+      readonly inheritFacing: boolean;
+    },
+  ): boolean;
+  /** Ask to take another size or restore the previous one. */
+  changeSize(state: UnitState, size: SizeRequest | 'previous'): boolean;
   /** The player's state; it stays, with what he left, when he is gone. */
   readonly player: UnitState;
-  /** Everyone in the street, in the order of play: the newest first, the player last. */
-  inPlay(): Iterable<Unit>;
   /** The unit a state belongs to; one that has left is still its state's. */
   unitOf(state: UnitState): Unit | undefined;
   /** The unit leaves the street. */
   leave(state: UnitState): void;
 }
-
-/**
- * What a spawn did: 'spawned' a unit; 'dropped' the request (its size is one that is dropped when
- * there is no room: the street's script goes on); or must 'retry'
- * (there is no room yet and the size waits for it: the script waits).
- */
-export type SpawnResult = 'spawned' | 'dropped' | 'retry';
 
 /** What a unit may ask for while its update runs. */
 export interface UnitServices {
@@ -92,24 +110,14 @@ export interface UnitUpdate {
 }
 
 /**
- * Everything a unit may use of the game, and nothing else: this is the enemy-authoring surface.
- * Game builds one context and hands it to every unit factory (`UnitFactory`). A unit
- * keeps it as `game`. Each member is the narrowest slice of its subsystem that units reach.
+ * The playfield supplies each unit factory with its definition and the services it can use.
+ * The unit keeps these as `game` and requests interactions through `play`.
  */
 export interface UnitContext {
-  /** The behavior, poses and attributes of every registered kind. */
-  readonly kinds: Cast['kinds'];
-  /** The spawn of every thing a unit throws, by its kind (and of the enemies, by their entries). */
-  readonly spawns: Readonly<Record<string, UnitSpawn>>;
+  /** Only the poses, hits and behavior of this kind. */
+  readonly definition: UnitDefinition;
   /** The values that units of one kind share (see SharedValues). */
   readonly shared: SharedValues;
-  /** Everyone in the street. */
-  readonly units: UnitsInStreet;
-  /** Spawning, and changing a unit's size. */
-  readonly spawner: {
-    launch(spawn: UnitSpawn, behavior: SpawnBehavior): Unit | undefined;
-    changeSize(state: UnitState, request: SizeRequest | undefined): boolean;
-  };
   readonly rules: UnitRules;
   /** What plays the units' sounds (see `Unit.sound`). */
   readonly audio: {

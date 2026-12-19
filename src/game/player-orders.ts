@@ -1,3 +1,4 @@
+import { validateMethods, validateObject } from '../utils.js';
 import type { Button } from './index.js';
 import { NO_ORDER } from '../units/action.js';
 import { Facing } from '../units/facing.js';
@@ -17,17 +18,6 @@ import type { StreetAttacks } from '../streets/engine/index.js';
 
 type Buttons = ReadonlySet<Button>;
 
-/** Who holds the buttons: a person at the keyboard, or the demo's player. */
-export interface Controls {
-  /** The buttons held for this update. */
-  readButtons(): Buttons;
-  /**
-   * Whether a person holds them: keys held against each other keep the player's last move, and an attack
-   * turned away from the player's facing is mirrored. The demo's buttons are used as they are.
-   */
-  readonly heldByPlayer: boolean;
-}
-
 /** The order the buttons are named in, so that a set has one name. */
 const BUTTON_ORDER: readonly Button[] = ['up', 'down', 'left', 'right', 'attack'];
 
@@ -35,36 +25,40 @@ const BUTTON_ORDER: readonly Button[] = ['up', 'down', 'left', 'right', 'attack'
  * Turns the buttons held into what the player is asked to do: the attack button picks one of the
  * attacks of the street being played, and the directions alone move him, on every street the same way.
  */
-export class ButtonOrders implements PlayerOrders {
-  constructor(
-    private readonly controls: Controls,
-    private readonly attacks: () => StreetAttacks,
-  ) {}
+export function buttonOrders(
+  controls: {
+    readButtons(): Buttons;
+    readonly heldByPlayer: boolean;
+  },
+  attacks: StreetAttacks,
+): PlayerOrders {
+  validateMethods(controls, 'controls', 'readButtons');
+  validateObject(attacks, 'attacks');
 
-  current(facing: Facing): PlayerOrder | undefined {
-    const buttons = this.controls.readButtons();
+  return { current };
 
-    if (!this.controls.heldByPlayer) {
-      return this.orderOf(buttons);
+  function current(facing: Facing): PlayerOrder | undefined {
+    const buttons = controls.readButtons();
+
+    if (!controls.heldByPlayer) {
+      return orderOf(buttons);
     }
 
     if (opposing(buttons)) {
       return undefined;
     }
 
-    return this.orderOf(
-      buttons.has('attack') && facing !== Facing.Right ? mirrored(buttons) : buttons,
-    );
+    return orderOf(buttons.has('attack') && facing !== Facing.Right ? mirrored(buttons) : buttons);
   }
 
-  private orderOf(buttons: Buttons): PlayerOrder {
+  function orderOf(buttons: Buttons): PlayerOrder {
     const name = nameOf(buttons);
     // The karate guy's blast follows any order but to crouch.
     const allowsLinkedFollowup = !(buttons.size === 1 && buttons.has('down'));
 
     if (buttons.has('attack')) {
       return {
-        action: attackOf(buttons, this.attacks()),
+        action: attackOf(buttons, attacks),
         identity: { kind: 'order', name, turned: nameOf(mirrored(buttons)) },
         allowsLinkedFollowup,
       };
@@ -133,7 +127,7 @@ function attackOf(buttons: Buttons, attacks: StreetAttacks): PlayerAction {
   return up ? attacks.up : idle;
 }
 
-/** What the held directions alone do. A person never gets to the two falls: see `Controls.heldByPlayer`. */
+/** What the held directions alone do. A person never gets to the two falls: see `buttonOrders`. */
 function movementOf(buttons: Buttons): PlayerAction {
   const sideways = buttons.has('left') || buttons.has('right');
 

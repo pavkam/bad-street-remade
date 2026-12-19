@@ -15,8 +15,6 @@ import { statesOf } from './adapters/street-units.mjs';
 /** The kinds the count of the street's cast leaves out: the player, and the mafioso every street has. */
 const NOT_CAST = [UnitKind.Player, UnitKind.Mafioso];
 
-import { activeEncounter } from './adapters/engine-views.mjs';
-
 // A street authored as one value. It borrows the sixth street's panorama and cast, follows the
 // tenth street and hands on to the sixth.
 function* playSyntheticStreet(scene) {
@@ -67,7 +65,8 @@ for (const [checkpoint, advance] of [
 
     await runSession(
       (name, game) => {
-        const { session, stage, units } = game;
+        const { session, playfield } = game;
+        const { units } = playfield;
 
         if (entries === 0) {
           enterAuthoredStreet(name, game, { checkpoint });
@@ -78,7 +77,7 @@ for (const [checkpoint, advance] of [
           const variant = entries === 2 && advance ? 6 : 11;
 
           assert.equal(session.active.streetIndex, variant - 1);
-          assert.equal(activeEncounter(stage).street, streets[variant - 1]);
+          assert.equal(playfield.encounter.street, streets[variant - 1]);
           assert.equal(session.active.checkpoint, checkpoint);
 
           return entries === 2;

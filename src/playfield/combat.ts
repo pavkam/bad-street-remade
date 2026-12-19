@@ -1,8 +1,48 @@
-import { Facing } from './facing.js';
-import { geometryOf } from './geometry.js';
-import type { Seen } from './state.js';
+import { Facing } from '../units/facing.js';
+import { geometryOf } from '../units/geometry.js';
+import type { Seen } from '../units/state.js';
 import { HIT_SEAM_X, worldCoordinate, wrapPage } from '../geometry.js';
-import type { Hit } from './hit.js';
+
+import type { Unit } from '../units/unit.js';
+import type { Hit } from '../units/hit.js';
+import type { UnitSignal } from '../units/signal.js';
+import { HoldState } from '../units/hold.js';
+import type { StreetUnits } from './index.js';
+
+/** Resolve the first contact in play order. Notify the target before replacing its links. */
+export function strike(units: StreetUnits, actor: Unit, hit: Hit): boolean {
+  for (const target of units.inPlay()) {
+    if (target === actor || !actor.canStrike(target) || !target.acceptsHit(hit)) {
+      continue;
+    }
+
+    if (reaches(actor.state.seen, target.state.seen, hit)) {
+      if (actor.state === units.player) {
+        units.opponent = target.state;
+      }
+
+      target.receiveHit(actor, hit);
+      actor.becomePartnerOf(target);
+      actor.state.holdState = HoldState.Selected;
+      actor.state.target = target.state;
+
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/** Deliver a signal to every listener before moving the sender into its active hold. */
+export function broadcast(units: StreetUnits, actor: Unit, signal: UnitSignal): void {
+  for (const listener of units.inPlay()) {
+    if (listener !== actor && listener.hearsSignals) {
+      listener.receiveSignal(actor, signal);
+    }
+  }
+
+  actor.state.holdState = HoldState.Active;
+}
 
 /** Test the pose and position shown at the last render, even if a unit moved during this update. */
 export function reaches(attacker: Seen, target: Seen, hit: Hit): boolean {

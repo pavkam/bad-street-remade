@@ -1,29 +1,48 @@
 import type { Area, Image, Surface } from '../rendering/index.js';
 import type { SpawnBehavior } from '../units/action.js';
 import type { UnitSpawn } from '../units/entry.js';
-import type { SpawnResult, UnitContext, UnitServices, UnitsInStreet } from '../units/index.js';
+import type { Street } from '../streets/engine/index.js';
+import type { Encounter } from './encounter.js';
+import type { UnitPlay, UnitServices } from '../units/index.js';
 import type { UnitKind } from '../units/kinds.js';
 import type { UnitState } from '../units/state.js';
 import type { Unit } from '../units/unit.js';
 
-/**
- * The street script supplies arrivals and controls scrolling. Its end gate is independent
- * of whether the current wave is still fighting.
- */
-export interface StreetProgress {
-  readonly scrolling: boolean;
-  advanceEncounters(): void;
-  holdAtStreetEnd(worldColumn: number): void;
-}
+/** An entrance either succeeds, gives way or waits for space. */
+export type SpawnResult = 'spawned' | 'dropped' | 'retry';
 
-/** One live street. The game checks for exits after arrivals and before movement. */
+/** One run of a street from its selected checkpoint. */
 export interface Playfield {
+  readonly street: Street;
+  readonly camera: Camera;
+  readonly units: StreetUnits;
+  readonly encounter: Encounter;
+  /** True while the player is still in play, including the death animation. */
+  readonly playerPresent: boolean;
+  /** The script and all its units have finished at the end gate. */
+  readonly cleared: boolean;
+  /** Apply any time penalty and select the opponent shown on this turn. */
+  stamina(timeUp: boolean): { health: number; opponent: Unit | undefined };
+  /** Enter from a script, deferring the request when the street is full. */
+  enter(spawn: UnitSpawn, behavior?: SpawnBehavior): SpawnResult;
+  /** Bring an individual unit into a free place. */
+  spawn(spawn: UnitSpawn, behavior?: SpawnBehavior): SpawnResult;
+  /** Resolve the effect of a move, including the shared prop limit. */
+  launch: UnitPlay['launch'];
+  /** Change a standing or restore the previous one. */
+  changeSize: UnitPlay['changeSize'];
+  /** Check whether the background can advance on this update. */
+  readonly scrolling: boolean;
+  /** Hold the background at this checkpoint's gate. */
+  holdAtStreetEnd(): void;
+  /** Replace the previous screen with the opening scroll. */
+  open(): void;
+  /** Cancel any suspended street script and dispose of the units on departure. */
+  dispose(): void;
   /** The panorama and checkpoint currently visible. */
   readonly entry: StreetScenery['entry'];
   /** True while the opening picture is replacing the previous screen. */
   readonly entering: boolean;
-  /** Dispose of the previous cast, start the encounter and scroll in its panorama. */
-  open(panorama: Image, firstColumn: number, progress: StreetProgress): void;
   /** Run one turn. A result other than 'continue' ends it before movement or presentation. */
   playTurn<T extends string>(check: () => Promise<T>): Promise<T>;
   /** Advance the moving picture without playing a turn during the opening scroll. */
@@ -89,15 +108,20 @@ export interface StreetScenery {
 }
 
 /** Units remain addressable by their state after leaving, until the next stage. */
-export interface StreetUnits extends UnitsInStreet {
+export interface StreetUnits {
+  readonly player: UnitState;
+  /** Track entrance identity here so units have no knowledge of the script's presets. */
+  readonly origins: WeakMap<UnitState, UnitSpawn>;
+  /** Visit live units in play order with the player last. */
+  inPlay(): Iterable<Unit>;
+  unitOf(state: UnitState): Unit | undefined;
+  leave(state: UnitState): void;
   opponent: UnitState | undefined;
   opponentCountdown: number;
   /** Updates until the next shared timeout pulse. */
   timeoutPrescaler: number;
   unitsMovedSincePicture: boolean;
   playerAnchorAtSnapshot: number;
-  /** Connect the shared context after the game has assembled its components. */
-  supply(context: UnitContext): void;
   /** Select the newest live fighter when the previous target is gone. */
   updateOpponent(): UnitState | undefined;
   /** Create the unit of the state's registered kind. */
@@ -128,18 +152,6 @@ export interface StreetUnits extends UnitsInStreet {
   countEnemies(): number;
   /** Whether any live non-player unit entered from this preset. */
   hasAnyOf(spawn: UnitSpawn): boolean;
-}
-
-/** Placement and entry for the encounter and for units that create other units. */
-export interface UnitSpawner {
-  /** A unit launches a prop or a partner directly. */
-  launch: UnitContext['spawner']['launch'];
-  /** Change a standing while keeping its previous size for restoration. */
-  changeSize: UnitContext['spawner']['changeSize'];
-  /** Try a scripted arrival, waiting if the street is full. */
-  enter(spawn: UnitSpawn, behavior?: SpawnBehavior): SpawnResult;
-  /** Spawn when capacity has been reserved, rejecting a full street. */
-  spawn(spawn: UnitSpawn, behavior?: SpawnBehavior): SpawnResult;
 }
 
 /** One motion update snapshots poses, moves units, then projects their positions. */

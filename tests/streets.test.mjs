@@ -6,7 +6,6 @@ import { game as createGame } from '../dist/game/game.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { firstStreet } from '../dist/streets/street-one.js';
 import { scheduleFixture } from './adapters/street-fixture.mjs';
-import { activeEncounter } from './adapters/engine-views.mjs';
 
 const selected = process.env.BADSTR_TEST_STREET ? Number(process.env.BADSTR_TEST_STREET) : null;
 const names = [
@@ -38,9 +37,9 @@ for (const [index, definition] of TEN_STREETS.entries()) {
 
       game.session.active.streetIndex = index;
       game.session.active.checkpoint = checkpoint;
-      game.stage.startActiveStreet();
-      assert.equal(activeEncounter(game.stage).street, definition);
-      assert.equal(activeEncounter(game.stage).firstCheckpoint, checkpoint);
+      game.loadStreet();
+      assert.equal(game.playfield.encounter.street, definition);
+      assert.equal(game.playfield.encounter.firstCheckpoint, checkpoint);
     }
 
     const source = readFileSync(`src/streets/street-${names[number]}.ts`, 'utf8');
@@ -53,11 +52,15 @@ for (const [index, definition] of TEN_STREETS.entries()) {
       test(`Street ${number} checkpoint ${checkpoint}: complete schedule under ${scenario}`, () => {
         const current = scheduleFixture(number, checkpoint, scenario);
 
-        for (let tick = 0; tick < 960 && !current.game.stage.encounter.finished; tick++) {
+        for (let tick = 0; tick < 960 && !current.game.playfield.encounter.state.finished; tick++) {
           current.advance(tick);
         }
 
-        assert.equal(current.game.stage.encounter.finished, true, 'The street schedule completes');
+        assert.equal(
+          current.game.playfield.encounter.state.finished,
+          true,
+          'The street schedule completes',
+        );
 
         if (scenario === 'backpressure') {
           assert.ok(current.stalled, 'Capacity stalls were exercised');
@@ -81,6 +84,8 @@ test('native stage progression preserves the shipped variant order and rejects i
 
   assert.deepEqual(order, [1, 2, 3, 4, 5, 6, 7, 9, 8, 10, 6]);
 
+  const original = game.playfield;
+
   for (const [variant, checkpoint] of [
     [0, 0],
     [255, 0],
@@ -91,17 +96,15 @@ test('native stage progression preserves the shipped variant order and rejects i
   ]) {
     game.session.active.streetIndex = variant - 1;
     game.session.active.checkpoint = checkpoint;
-    assert.throws(() => game.stage.startActiveStreet(), /Unsupported stage/);
+    assert.throws(() => game.loadStreet(), /Unsupported stage/);
+    assert.equal(game.playfield, original);
   }
-
-  assert.equal(activeEncounter(game.stage), null);
-  assert.throws(() => game.stage.advanceEncounters(), /No encounter/);
 });
 
 test('a game given its own copy of the families still selects the authored schedule', () => {
   const custom = createGame({ families: [...FAMILIES] });
 
   custom.session.active.streetIndex = 0;
-  custom.stage.startActiveStreet();
-  assert.equal(activeEncounter(custom.stage).street, firstStreet);
+  custom.loadStreet();
+  assert.equal(custom.playfield.encounter.street, firstStreet);
 });

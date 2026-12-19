@@ -14,12 +14,8 @@ const { tapes } = JSON.parse(readFileSync(new URL('./baseline.json', import.meta
 const random = JSON.parse(readFileSync(new URL('./random.json', import.meta.url)));
 
 /** What an ending tape must show at a frame: the street, the scripted transition, the countdown and the arrival. */
-export function checkEnding(
-  scenario,
-  frame,
-  { session, units, stage, playfield: { camera } },
-  where,
-) {
+export function checkEnding(scenario, frame, { session, playfield }, where) {
+  const { units, camera } = playfield;
   const player = session.active;
   const { arrival, successor, display } = scenario.ending;
   // The successor opens one gameplay frame after the last countdown tick.
@@ -32,7 +28,7 @@ export function checkEnding(
   );
 
   if (frame === scenario.finishSpawnSchedule?.afterFrame) {
-    assert.equal(stage.encounter.finished, false, where);
+    assert.equal(playfield.encounter.state.finished, false, where);
     assert.equal(byteOfCompletion(player), 250, where);
     assert.equal(camera.worldColumn, scenario.finishSpawnSchedule.worldColumn, where);
     assert.deepEqual(
@@ -47,8 +43,8 @@ export function checkEnding(
 
   if (remaining >= 0 && remaining <= 25) {
     assert.equal(byteOfCompletion(player), remaining, `${where}: level-clear countdown`);
-    assert.equal(stage.encounter.finished, true, where);
-    assert.equal(stage.encounter.scrollGate, 'background-held', where);
+    assert.equal(playfield.encounter.state.finished, true, where);
+    assert.equal(playfield.encounter.state.scrollGate, 'background-held', where);
     assert.deepEqual(
       units.present().map(({ state }) => state.role),
       [UnitKind.Player],
@@ -66,8 +62,7 @@ export function checkEnding(
 export function checkFrame(scenario, frame, components, where) {
   const {
     session,
-    units,
-    playfield: { camera },
+    playfield: { units, camera },
   } = components;
 
   if (scenario.ending) {

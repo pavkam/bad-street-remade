@@ -34,7 +34,7 @@ function countCase(spec) {
     id: spec.id,
     menuKeys: [['Digit3', '3']],
     pollKeys: { boundary: 'high-score.key', keys: [['Enter', '\r']] },
-    onFrame({ session, units }, frame) {
+    onFrame({ session, playfield: { units } }, frame) {
       if (frame === FIRST_SEED_FRAME) {
         session.active.lives = spec.lives;
         setScore(session.active, packedFromPoints(spec.points));

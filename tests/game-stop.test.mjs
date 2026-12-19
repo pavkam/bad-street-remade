@@ -36,7 +36,7 @@ for (const screen of ['splash', 'title', 'menu', 'stage card', 'street', 'demo',
           current = 'last life';
           game.session.active.lives = 1;
           game.session.active.score = 500_000;
-          game.units.player.health = 0;
+          game.playfield.units.player.health = 0;
         } else if (name === 'high-score.key') {
           current = 'name entry';
         }

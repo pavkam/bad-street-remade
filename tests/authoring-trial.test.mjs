@@ -9,7 +9,7 @@ import { Impact } from '../dist/units/impact.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { fighter } from '../dist/units/enemies/fighter.js';
 import { standardExit } from '../dist/units/enemies/walks.js';
-import { cast } from '../dist/units/cast.js';
+import { cast } from '../dist/playfield/cast.js';
 import { step } from '../dist/units/shared/frames.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { street } from '../dist/streets/engine/index.js';
@@ -111,9 +111,9 @@ test('the full game plays the charger street with the charger family', async () 
           entered = frames;
         }
 
-        startHealth ??= game.units.player.health;
+        startHealth ??= game.playfield.units.player.health;
 
-        if (game.units.player.health < startHealth && struck < 0) {
+        if (game.playfield.units.player.health < startHealth && struck < 0) {
           struck = frames;
         }
 

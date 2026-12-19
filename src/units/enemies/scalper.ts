@@ -211,7 +211,7 @@ const scalperUnit: UnitFactory = (game, state) => {
      */
     takePartner(other: UnitState): void {
       originalTakePartner(other);
-      actor.hadEncounter = other !== actor.game.units.player;
+      actor.hadEncounter = other !== actor.game.play.player;
     },
 
     /**
@@ -224,7 +224,7 @@ const scalperUnit: UnitFactory = (game, state) => {
     forgetEncounter(): boolean {
       const hadEncounter = actor.hadEncounter;
 
-      actor.takePartner(actor.game.units.player);
+      actor.takePartner(actor.game.play.player);
 
       return hadEncounter;
     },
@@ -259,9 +259,9 @@ const scalperUnit: UnitFactory = (game, state) => {
 
     /** He starts over on the right, unless the player is on the left. */
     clearLinkAndPlaceOnRight(): void {
-      actor.takePartner(actor.game.units.player);
+      actor.takePartner(actor.game.play.player);
 
-      if (actor.game.units.player.seen.projectedX >= CenterBand.divide) {
+      if (actor.game.play.player.seen.projectedX >= CenterBand.divide) {
         actor.state.x = RIGHT_ENTRY_X;
       }
     },

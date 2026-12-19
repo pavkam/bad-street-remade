@@ -7,7 +7,7 @@ export function captureEntityPool() {
   const game = createGame({ randomInteger: () => 0 });
 
   return JSON.parse(
-    JSON.stringify(poolRecord(game.units, game.cast.shared), (key, value) =>
+    JSON.stringify(poolRecord(game.playfield.units, game.cast.shared), (key, value) =>
       key === 'game' ? undefined : value,
     ),
   );

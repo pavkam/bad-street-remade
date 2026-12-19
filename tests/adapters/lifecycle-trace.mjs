@@ -1,6 +1,5 @@
 // Record the order of unit methods, script ticks and cancellations on each update.
 // Number scripts in the order they are first observed.
-import { activeEncounter } from './engine-views.mjs';
 import { unitRecord } from './unit-record.mjs';
 import { namesOf } from './street-units.mjs';
 
@@ -37,7 +36,7 @@ const WATCHED = [
  * 'player', 'unit 1'…); `stop` puts everything back.
  */
 export function watchLifecycle(stage) {
-  const { units } = stage.game;
+  const { units } = stage.game.playfield;
   const admit = units.admit;
   const name = namesOf(units);
   // The two engines that run scripts: an actor's action and the street's encounter.
@@ -81,7 +80,7 @@ export function watchLifecycle(stage) {
     };
   }
 
-  watchScript(activeEncounter(stage.game.stage));
+  watchScript(stage.game.playfield.encounter);
 
   const watch = (unit) => {
     // Every restart owns a new generator, including replacements during a tick.

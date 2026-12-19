@@ -96,17 +96,15 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
     },
   });
 
-  const {
-    stage,
-    playfield: { camera },
-  } = game;
-
   function observe() {
+    const { playfield } = game;
+    const { camera } = playfield;
+
     frame++;
     const gate =
-      stage.encounter.scrollGate === 'scrolling'
+      playfield.encounter.state.scrollGate === 'scrolling'
         ? 'open'
-        : stage.encounter.scrollGate === 'background-held'
+        : playfield.encounter.state.scrollGate === 'background-held'
           ? 'end'
           : 'paused';
 
@@ -149,6 +147,9 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
     }
   }
 
+  const { playfield } = game;
+  const { camera } = playfield;
+
   // Keep the prefilled scene and run the street's own end check and a paced frame, as a stage update does.
   while (frame < expected.segments.at(-1).frame) {
     const input = inputAt(frame + 1);
@@ -158,14 +159,14 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, { check
     }
 
     if (input.pause !== undefined) {
-      setScrollGate(stage.encounter, input.pause ? 'encounter-paused' : 'scrolling');
+      setScrollGate(playfield.encounter.state, input.pause ? 'encounter-paused' : 'scrolling');
     }
 
     if (input.impact) {
       game.playfield.camera.requestShake();
     }
 
-    stage.holdAtStreetEnd(camera.worldColumn);
+    playfield.holdAtStreetEnd();
     await game.playfield.step();
   }
 

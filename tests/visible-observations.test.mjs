@@ -83,7 +83,7 @@ for (const [change, different] of [
       };
     }
 
-    const observation = await observeOpening((frame, { units }) => {
+    const observation = await observeOpening((frame, { playfield: { units } }) => {
       stageFrame = frame;
 
       if (change === 'actor position' && frame === opening.frames) {

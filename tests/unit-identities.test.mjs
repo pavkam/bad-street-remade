@@ -78,7 +78,7 @@ test('each player remembers its own floor adjustment until the displayed pose ch
 
   first.state.onFloorRow = false;
   assert.equal(sprite().top, top);
-  game.units.leave(first.state);
+  game.playfield.units.leave(first.state);
   const second = bringIn(game, 'player');
 
   Object.assign(second.state, { shownPose: WalkUpright, onFloorRow: false, y: FLOOR_ROW });

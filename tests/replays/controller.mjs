@@ -176,7 +176,7 @@ export async function replayInput(
       if (frame === input.finishSpawnSchedule?.afterFrame) {
         // Scripted transition: suppress all future waves after this frame.
         // The controller continues to update the existing opponents, scroll gate and countdown.
-        current.stage.encounter.finished = true;
+        current.playfield.encounter.state.finished = true;
       }
 
       for (const [afterFrame, code, pressed] of input.inputs) {

@@ -1,5 +1,4 @@
 import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from './index.js';
-import { UnitKind } from '../units/kinds.js';
 import { knockdown } from '../sounds/index.js';
 import { CLOCK_DIGITS, STAGE_DIGITS } from '../hud/index.js';
 import { formatCounter, ok, validateInteger } from '../utils.js';
@@ -146,7 +145,7 @@ export class StagePlay {
   /** Let the playfield bring the checkpoint into view while the game handles input and exits. */
   private async setUpStageScene(): Promise<FlowStep> {
     this.game.beginScreen();
-    this.game.stage.open();
+    this.game.loadStreet().open();
 
     // The street replaces the stage card, or the menu when the demo starts.
     const { width, height, pixels } = this.game.screen;
@@ -209,7 +208,7 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    if (this.game.units.player.role !== UnitKind.Player) {
+    if (!this.game.playfield.playerPresent) {
       if (session.isDemo) {
         await this.game.lobby.finishDemo();
 
@@ -264,7 +263,7 @@ export class StagePlay {
     const { active } = this.game.session;
 
     if (active.stage !== 'clearing') {
-      if (this.game.stage.heldAtEnd && this.game.units.countEnemies() === 0) {
+      if (this.game.playfield.cleared) {
         active.startClearing();
       }
 
@@ -288,26 +287,16 @@ export class StagePlay {
 
   /** The timer, the low-time blink and the stamina panels. */
   private updateStatusPanels(): void {
-    const { session, units, hud } = this.game;
+    const { session, playfield, hud } = this.game;
 
     if (session.isDemo) {
       return;
     }
 
-    this.runClock();
+    const { health, opponent } = playfield.stamina(session.updateClock());
+
     hud.showTime(session.secondsRemaining, 'running');
-    const opponent = units.updateOpponent();
-
-    hud.showStamina(units.player.health, opponent && units.unitOf(opponent));
-  }
-
-  /** One frame of the clock. Once the time has run out, each further second costs the player health, until none is left. */
-  private runClock(): void {
-    const { session, units } = this.game;
-
-    if (session.updateClock() && units.player.health > 0) {
-      units.player.health--;
-    }
+    hud.showStamina(health, opponent);
   }
 
   /** Show the stage-complete banner and the time bonus; 'to-menu' when a key skips the wait. */

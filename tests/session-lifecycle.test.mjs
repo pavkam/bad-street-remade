@@ -19,7 +19,10 @@ test(`two-player deaths hand control back with independent remaining lives`, asy
   let frames = 0;
 
   await runSession((name, game) => {
-    const { session, units } = game;
+    const {
+      session,
+      playfield: { units },
+    } = game;
 
     if (name === 'menu.ready') {
       if (!openedPlayers) {
@@ -71,7 +74,11 @@ for (const insert of [false, true]) {
     let scoresBefore;
 
     await runSession((name, game) => {
-      const { session, units, highScores } = game;
+      const {
+        session,
+        playfield: { units },
+        highScores,
+      } = game;
 
       if (name === 'menu.ready') {
         game.keyboard.press('Digit3', '3');
@@ -115,7 +122,10 @@ for (const cause of ['countdown', 'death', 'key']) {
     let finished = false;
 
     await runSession((name, game) => {
-      const { session, units } = game;
+      const {
+        session,
+        playfield: { units },
+      } = game;
 
       if (name === 'stage.frame.after' && ++frames === 5) {
         assert.equal(session.isDemo, true);

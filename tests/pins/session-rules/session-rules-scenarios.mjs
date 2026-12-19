@@ -125,7 +125,10 @@ function stageClockTicks() {
         const game = createGame();
 
         useMode(game, players);
-        const { session, units } = game;
+        const {
+          session,
+          playfield: { units },
+        } = game;
         const { player } = units;
         const trace = [];
 
@@ -134,7 +137,7 @@ function stageClockTicks() {
 
         for (let frame = 0; frame < 157; frame++) {
           if (!session.isDemo) {
-            game.stagePlay.runClock();
+            game.playfield.stamina(session.updateClock());
           }
 
           if (frame % 25 === 0) {
@@ -222,7 +225,7 @@ async function lifecycle() {
                 const game = createGame();
 
                 useMode(game, players);
-                const { session, stage } = game;
+                const { session, playfield } = game;
                 const calls = [];
 
                 session.turn = 'first';
@@ -237,12 +240,12 @@ async function lifecycle() {
                 }
 
                 if (heldAtEnd) {
-                  stage.encounter.scrollGate = 'background-held';
+                  playfield.encounter.state.scrollGate = 'background-held';
                 } else {
-                  stage.encounter.scrollGate = 'scrolling';
+                  playfield.encounter.state.scrollGate = 'scrolling';
                 }
 
-                stage.encounter.finished = true;
+                playfield.encounter.state.finished = true;
                 const outcome = await stageOutcomeOf(game, {
                   pollKey: () => key,
                   redrawLives: () => calls.push('lives'),

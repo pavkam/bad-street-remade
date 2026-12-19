@@ -2,7 +2,7 @@ import type { PlayerUnit } from '../player.js';
 import { step } from '../../shared/frames.js';
 import { HoldState } from '../../hold.js';
 import { sheet } from '../poses.js';
-import { requiredNamed } from '../../../utils.js';
+import { ok } from '../../../utils.js';
 import { sameIdentity } from '../../action.js';
 import { Facing, UnitDirection } from '../../facing.js';
 import type { UnitSequence } from '../../unit-script.js';
@@ -49,9 +49,15 @@ export function targetIs(player: PlayerUnit, trait: TargetTrait): boolean {
     throw new RangeError('The player has no target');
   }
 
-  const { role } = state.target;
+  if (state.target.role === undefined) {
+    return false;
+  }
 
-  return role !== undefined && requiredNamed(game.kinds, role).attributes[trait];
+  const target = game.play.unitOf(state.target);
+
+  ok(target, 'A live target must belong to this street');
+
+  return target.definition.attributes[trait];
 }
 
 /**

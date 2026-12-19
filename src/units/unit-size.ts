@@ -14,7 +14,7 @@ import { OVERHEAD_HEIGHT, PLACES, standingRow, UnitWidth } from '../geometry.js'
  *   does not give way;
  * - a prop (a thrown thing) and the player are drawn on their own: at most one of each.
  *
- * `findStanding` (playfield/spawner.ts) checks both rows.
+ * `findStanding` (playfield/placement.ts) checks both rows.
  * `tests/street-room-rule.test.mjs`
  * holds the rule as stated here against every set of holders a play can reach.
  */

@@ -132,12 +132,12 @@ function baseFighter(game: UnitContext, state: UnitState): Fighter {
 
     /** Whether the player is closer than the stage's reach (`enemyReach`, world units). */
     isPlayerWithinStageReach(): boolean {
-      return actor.horizontalPlayerDistance() < actor.game.play.street.enemyReach;
+      return actor.horizontalPlayerDistance() < actor.game.play.enemyReach;
     },
 
     /** Whether the player is closer than the stage's reach plus a margin. */
     isPlayerWithinMarginalReach(): boolean {
-      const { enemyReach } = actor.game.play.street;
+      const { enemyReach } = actor.game.play;
       const threshold = enemyReach + REACH_MARGIN_UNITS;
 
       return actor.horizontalPlayerDistance() < threshold;

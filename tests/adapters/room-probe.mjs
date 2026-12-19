@@ -3,7 +3,7 @@
 // place (0 or 1) is set for ordinary and tall holders only. The holders are real units in a real street, in
 // the order the test gives them; the test names one by the object it gave (to `occupy`) or got (from
 // `settle`), and the adapter answers with those objects.
-import { placeUnit } from '../../dist/playfield/spawner.js';
+import { placeUnit } from '../../dist/playfield/placement.js';
 import { game as createGame } from '../../dist/game/game.js';
 import { standingOf } from '../../dist/units/unit-size.js';
 import { emptyStreet, standIn } from './street-units.mjs';
@@ -43,7 +43,7 @@ export function occupy(game, holders) {
 
 /** The holders now in the street, in the order they came in. */
 export function holdersOf(game) {
-  return game.units.present().map(({ state }) => describe(state));
+  return game.playfield.units.present().map(({ state }) => describe(state));
 }
 
 function recordOf(game, holder) {
@@ -64,7 +64,7 @@ function recordOf(game, holder) {
  */
 export function askForRoom(game, request, replacing) {
   const state = replacing === undefined ? undefined : recordOf(game, replacing);
-  const answer = placeUnit(game.units, request, state);
+  const answer = placeUnit(game.playfield.units, request, state);
   const named = [...records.get(game)];
 
   return {

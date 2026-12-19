@@ -70,7 +70,7 @@ function sha(parts) {
 /** Plays `updates` updates of a stage and records how its actors ran. */
 function record(stage, { updates, seed, interventions = [] }) {
   const watch = watchLifecycle(stage);
-  const nameOf = namesOf(stage.game.units);
+  const nameOf = namesOf(stage.game.playfield.units);
   const held = playerScript(seed);
   const counts = {};
   const blocks = [];
@@ -110,7 +110,7 @@ function record(stage, { updates, seed, interventions = [] }) {
           events.join(' '),
           records.join(' | '),
           selectorOfCue(stage.game.audio.playing),
-          stage.game.units.unitOf(stage.player)?.jumpMomentum ?? 0,
+          stage.game.playfield.units.unitOf(stage.player)?.jumpMomentum ?? 0,
         ].join(' // '),
       );
 

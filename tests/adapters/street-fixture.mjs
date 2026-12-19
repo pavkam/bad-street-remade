@@ -14,16 +14,17 @@ export function scheduleFixture(variant, checkpoint, scenario) {
   game.session.active.streetIndex = variant - 1;
   game.session.active.checkpoint = checkpoint;
 
-  game.stage.startActiveStreet();
+  game.loadStreet();
   let stalled = false;
   let tick = 0;
   let allocations = 0;
-  const { spawner, units } = game.playfield;
-  const enter = spawner.enter.bind(spawner);
-  const allocate = spawner.spawn.bind(spawner);
+  const { playfield } = game;
+  const { units } = playfield;
+  const enter = playfield.enter.bind(playfield);
+  const allocate = playfield.spawn.bind(playfield);
 
   // What the street's script asks: a unit waits while the street is full or its room is all in use.
-  spawner.enter = (spawn, behavior) => {
+  playfield.enter = (spawn, behavior) => {
     // Force short stalls even in waves whose mix of sizes never fills the street.
     const forced = scenario === 'backpressure' && tick % 37 < 3;
 
@@ -34,7 +35,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
     return forced ? 'retry' : enter(spawn, behavior);
   };
 
-  spawner.spawn = (spawn, behavior) => {
+  playfield.spawn = (spawn, behavior) => {
     allocations++;
     let result;
 
@@ -70,7 +71,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
       }
 
       units.advanceTimeouts();
-      game.stage.advanceEncounters();
+      game.playfield.encounter.advance();
     },
   };
 }
@@ -85,9 +86,9 @@ export function scheduleDigest(level, entry, path) {
   let spawned = 0;
   // Whether the street's own player spawn is still to come: until a player spawn is accepted.
   let playerPending = true;
-  const allocate = game.playfield.spawner.spawn.bind(game.playfield.spawner);
+  const allocate = game.playfield.spawn.bind(game.playfield);
 
-  game.playfield.spawner.spawn = (spawn, behavior = SpawnBehavior.Default) => {
+  game.playfield.spawn = (spawn, behavior = SpawnBehavior.Default) => {
     const result = allocate(spawn, behavior);
 
     spawned += Number(result === 'spawned');
@@ -101,10 +102,10 @@ export function scheduleDigest(level, entry, path) {
     return result;
   };
 
-  for (; count < 960 && !game.stage.encounter.finished; count++) {
+  for (; count < 960 && !game.playfield.encounter.state.finished; count++) {
     spawned = 0;
     advance(count);
-    const encounter = game.stage.encounter;
+    const encounter = game.playfield.encounter.state;
     // Everyone in the street, in the order they came in.
     const actors = statesOf(game).map(({ role, health, timeout, x, y }) => [
       role,

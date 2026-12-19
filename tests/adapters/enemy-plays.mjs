@@ -129,7 +129,7 @@ export const PLAYS = {
             stage.player.x = (playerX + 2 * Math.abs((frame % 240) - 120)) % 512;
 
             if (frame === 600 && !stage.present(preset)) {
-              stage.game.playfield.spawner.spawn(stage.game.cast.spawns[preset]);
+              stage.game.playfield.spawn(stage.game.cast.spawns[preset]);
             }
           });
         },
@@ -142,8 +142,8 @@ export const PLAYS = {
         `mafioso, ${behavior}: the player at ${playerX}`,
         () => {
           const stage = startCast({ cast: [], playerX, random: seeded(playerX) });
-          const { units } = stage.game;
-          const { spawner } = stage.game.playfield;
+          const { units } = stage.game.playfield;
+          const { playfield } = stage.game;
           const { spawns } = stage.game.cast;
 
           return play(stage, 2400, (frame) => {
@@ -151,7 +151,7 @@ export const PLAYS = {
             stage.player.health = 10;
 
             if (!stage.present(UnitKind.Mafioso)) {
-              spawner.spawn(spawns['mafioso-from-right'], SpawnBehavior[behavior]);
+              playfield.spawn(spawns['mafioso-from-right'], SpawnBehavior[behavior]);
             }
 
             if (frame % 97 === 96) {

@@ -15,12 +15,12 @@ test('a new game owns its state, has nobody in the street and retains the shippe
 
   assert.equal(first.audio.soundEnabled, true);
   assert.equal(first.audio.musicEnabled, true);
-  assert.deepEqual(first.units.present(), []);
-  assert.equal(first.units.player.health, 0);
-  first.units.player.health = 9;
+  assert.deepEqual(first.playfield.units.present(), []);
+  assert.equal(first.playfield.units.player.health, 0);
+  first.playfield.units.player.health = 9;
   setScore(first.session.active, 0x12);
-  assert.notEqual(first.units.player, second.units.player);
-  assert.equal(second.units.player.health, 0);
+  assert.notEqual(first.playfield.units.player, second.playfield.units.player);
+  assert.equal(second.playfield.units.player.health, 0);
   assert.equal(scoreOf(second.session.active), 0);
 });
 

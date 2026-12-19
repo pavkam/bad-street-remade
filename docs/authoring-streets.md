@@ -6,7 +6,7 @@ Create **one definition per file** with `street({ … })`. It holds the picture,
 
 Import `street` and the entrance presets from the [street engine](../src/streets/engine/index.ts). Set `attacks` to the actions available to the player. Import the participating enemies from their own modules and pass each enemy’s `cast` to `scene.spawn` where it should enter. Those calls define the cast for the street, so there is no second list to maintain.
 
-Each checkpoint supplies a generator that receives an `EncounterScene`. Use the scene to request entries, wait for a landmark or an enemy to leave, and pause scrolling for a fight. The [encounter](../src/streets/engine/encounter.ts) handles retries and resumes. The game handles input, movement, combat and drawing.
+Each checkpoint supplies a generator that receives an `EncounterScene`. Use the scene to request entries, wait for a landmark or an enemy to leave, and pause scrolling for a fight. The [encounter](../src/playfield/encounter.ts) handles retries and resumes. The game handles input and timing. The playfield drives the script and resolves movement, combat and drawing.
 
 ```ts
 import { mafioso } from '../units/enemies/mafioso.js';
@@ -66,7 +66,7 @@ A stretch is a generator over the scene; it yields scheduling signals and perfor
 
 | Scene call                                                       | Meaning                                                                                                                             |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `yield* spawn(cast, label, { from?, behavior? })`                | Spawns one unit and gives it back (`const guard = yield* spawn(...)`). $1                                                           |
+| `yield* spawn(cast, label, { from?, behavior? })`                | Spawns one unit and gives it back (`const guard = yield* spawn(...)`). The playfield decides whether the arrival fits.              |
 | `yield waitPast(mark)`                                           | Waits until the camera has passed the mark.                                                                                         |
 | `do { ... } while (yield repeatThrough(mark))`                   | A wave that repeats until the camera passes the mark.                                                                               |
 | `do { ... } while (yield repeatWhileEnemiesRemain(cast, label))` | A wave that repeats while a unit of that cast is alive.                                                                             |
@@ -82,12 +82,12 @@ A **wave** is a run of spawns with no wait, repeat or timeout between them. The 
 ```js
 import { checkStreetArtwork } from './tools/gates/artwork-check.mjs';
 import { FAMILIES } from './dist/units/families.js';
-import { rolesOf, spawnsOf } from './dist/units/cast.js';
+import { cast } from './dist/playfield/cast.js';
 
 const families = [...FAMILIES, myFamily];
-const roles = rolesOf(families);
+const { kinds, spawns } = cast(families);
 
-for (const finding of checkStreetArtwork(myStreet, (kind) => roles[kind], spawnsOf(families))) {
+for (const finding of checkStreetArtwork(myStreet, (kind) => kinds[kind]?.attributes, spawns)) {
   console.log(finding.message);
 }
 ```

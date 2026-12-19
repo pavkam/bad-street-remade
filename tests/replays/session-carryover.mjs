@@ -54,7 +54,10 @@ export async function playCarryover() {
     onBoundary(name, current) {
       const { keyboard } = current;
       const components = current;
-      const { session, units } = components;
+      const {
+        session,
+        playfield: { units },
+      } = components;
 
       if (name === 'stage.setup') {
         staged = true;

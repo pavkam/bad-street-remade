@@ -17,7 +17,7 @@ class PlayedStage {
   constructor(game) {
     this.game = game;
     this.updates = 0;
-    this.motion = unitMotion(game.units, game.playfield.camera);
+    this.motion = unitMotion(game.playfield.units, game.playfield.camera);
     this.services = { redrawLives() {} };
     /** Set by startStreet: the street's encounter is advanced before each update. */
     this.streetPlaying = false;
@@ -30,7 +30,7 @@ class PlayedStage {
 
   /** The player's record; it stays when he is gone. */
   get player() {
-    return this.game.units.player;
+    return this.game.playfield.units.player;
   }
 
   /** The records in the street whose kind is `kind`. */
@@ -55,7 +55,7 @@ class PlayedStage {
 
   /** Strike the first `kind` with `impact` (an `Impact` name): what a hit that reached it asks of it. */
   blow(kind, impact) {
-    this.game.units.unitOf(this.first(kind)).requestImpact(impact);
+    this.game.playfield.units.unitOf(this.first(kind)).requestImpact(impact);
   }
 
   /** Time the first `kind` out, as a street's `triggerEnemyTimeouts` does: it plays its timeout response. */
@@ -67,15 +67,15 @@ class PlayedStage {
   update(count = 1) {
     for (let n = 0; n < count; n++) {
       if (this.streetPlaying) {
-        this.game.units.advanceTimeouts();
-        this.game.stage.advanceEncounters();
+        this.game.playfield.units.advanceTimeouts();
+        this.game.playfield.encounter.advance();
       }
 
-      this.game.units.prepareActions();
-      this.game.units.advanceAnimations(this.services);
-      this.game.units.unitsMovedSincePicture = true;
+      this.game.playfield.units.prepareActions();
+      this.game.playfield.units.advanceAnimations(this.services);
+      this.game.playfield.units.unitsMovedSincePicture = true;
       this.motion.update();
-      this.game.units.showSelectedPoses();
+      this.game.playfield.units.showSelectedPoses();
       this.updates++;
     }
   }
@@ -107,11 +107,9 @@ function newGame({ streets, families, random, streetIndex }) {
 export function startStreet({ streets, families, streetIndex, checkpoint = 0, random }) {
   const game = newGame({ streets, families, random, streetIndex });
 
+  game.session.active.checkpoint = checkpoint;
+  game.loadStreet();
   const stage = new PlayedStage(game);
-
-  if (!game.stage.startEncounter(streetIndex, checkpoint)) {
-    throw new RangeError(`Street ${streetIndex} has no entry ${checkpoint}`);
-  }
 
   stage.streetPlaying = true;
 

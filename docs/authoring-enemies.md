@@ -188,7 +188,7 @@ Every action begins open to anything. `setInterruption` changes that from then o
 
 Define each [hit](../src/units/hit.ts) beside the unit declaration and list it in `hits`. Call `actor.strike(hit)` from the move. It returns `true` when a unit takes the hit.
 
-[`Unit.strike`](../src/units/unit.ts) visits the units in the order of play (the newest first, the player last) and skips the attacker. Override `canStrike(target)` to change whom your unit can attack. The shipped units fight across two sides: the player, and everyone else. A target checks `acceptsHit(hit)` before the attacker tests `reaches(target, hit)` against the last displayed poses. The first matching target receives the complete object in `receiveHit(attacker, hit)`. For an ordinary reaction, override `answerToImpact` so the standard handling of interruption, alignment and holds stays intact.
+Call `actor.strike(hit)` from the move. The [playfield](../src/playfield/combat.ts) visits potential targets newest first and the player last. It skips the attacker, checks `canStrike(target)` and `acceptsHit(hit)`, then measures reach from the last displayed poses. The first matching target receives the hit through `receiveHit(attacker, hit)`. Override `answerToImpact` to choose a different reaction while keeping the usual interruption, alignment and hold rules.
 
 ```ts
 const stomperHit = hit(Impact.Combination, { height: 40, near: 10, far: 60, damage: 1 });
@@ -278,11 +278,10 @@ _Show and move_
 
 _Act on others and on the world_
 
-- `reaches(target, hit)` checks the last displayed geometry of both units.
 - `receiveHit(attacker, hit)` handles an accepted hit and requests the victim's reaction before the new partner is assigned.
 - `receiveSignal(sender, signal)` requests a reaction and links the listener to the sender.
 - `strike(hit)`: test the hit's reach from this unit and, if it lands, tell the target which hit struck it; returns whether it did.
-- `launch(thrown)`: put a linked thing into play (a blade, a purse, a ball) from a `LaunchedSpawn`; returns `false` when it could not.
+- `launch(move)` asks the playfield to place a linked prop or effect and returns `false` if it cannot fit.
 - `broadcast(signal)`: send a signal to every other unit on screen.
 - `loseStamina(damage)`: take health from this unit, never below zero.
 - `isStaminaDepleted()`: whether its health is gone.
@@ -291,7 +290,7 @@ _Act on others and on the world_
 - `endHeldStrikeSound()`: stop the sound of a held strike, which plays on until the hold is over.
 - `changeSize(request)`: borrow another size (`{ size }`, with the place to try first as `prefer`), or give it back with `'previous'`; returns `false` when the street has no room for it.
 - `alignPartnerAnchor(pose)`: line this unit up with the partner that holds or pushes it.
-- `takePartner(other)`: record that this unit is linked to `other` (its attacker, spawner or last broadcaster, or the player). Every write of a link goes through it; the scalper overrides it to keep its encounter count, which the original holds in the same byte.
+- `takePartner(other)`: record that this unit is linked to `other` (its attacker, thrower or last broadcaster, or the player). Every write of a link goes through it; the scalper overrides it to keep its encounter count, which the original holds in the same byte.
 - `becomePartnerOf(other)`: make this unit the partner of the one it struck or threw, which then knows the action that did it; `strike` and `launch` do it for you.
 - `setPlayerAttackerHeading()`: make the player react as if hit from this unit's side.
 

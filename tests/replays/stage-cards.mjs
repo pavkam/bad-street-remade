@@ -15,7 +15,7 @@ function cardCase(spec) {
     id: spec.id,
     menuKeys: [...spec.menu].map(menuKey),
     observeFromFrame: 0,
-    onFrame({ session, units }, frame) {
+    onFrame({ session, playfield: { units } }, frame) {
       if (frame === 1) {
         session.active.lives = spec.lives;
 

@@ -21,18 +21,18 @@ test('the side an opponent left by survives changes of its boundary mode', () =>
 
   actor.boundaryMode = BoundaryMode.Returning;
   actor.x = LEFT_HALF_OFFSCREEN;
-  unitMotion(game.units, game.playfield.camera).advanceHorizontalMotionAndFacing();
+  unitMotion(game.playfield.units, game.playfield.camera).advanceHorizontalMotionAndFacing();
   assert.equal(actor.offscreenSide, 'left');
 
   for (const mode of [BoundaryMode.Free, BoundaryMode.KeptInside, BoundaryMode.Returning]) {
     actor.boundaryMode = mode;
     actor.x = LEFT_HALF_OFFSCREEN;
-    unitMotion(game.units, game.playfield.camera).advanceHorizontalMotionAndFacing();
+    unitMotion(game.playfield.units, game.playfield.camera).advanceHorizontalMotionAndFacing();
     assert.equal(actor.offscreenSide, 'left', `still remembered in mode ${mode}`);
   }
 
   actor.x = RIGHT_HALF_OFFSCREEN;
-  unitMotion(game.units, game.playfield.camera).advanceHorizontalMotionAndFacing();
+  unitMotion(game.playfield.units, game.playfield.camera).advanceHorizontalMotionAndFacing();
   assert.notEqual(actor.x, RIGHT_HALF_OFFSCREEN, 'it came back from the other side and re-entered');
 });
 
@@ -40,9 +40,9 @@ test('the side is forgotten once the opponent is on screen again', () => {
   const { game, actor } = opponent();
 
   actor.x = LEFT_HALF_OFFSCREEN;
-  unitMotion(game.units, game.playfield.camera).advanceHorizontalMotionAndFacing();
+  unitMotion(game.playfield.units, game.playfield.camera).advanceHorizontalMotionAndFacing();
   actor.x = 100;
-  unitMotion(game.units, game.playfield.camera).advanceHorizontalMotionAndFacing();
+  unitMotion(game.playfield.units, game.playfield.camera).advanceHorizontalMotionAndFacing();
   assert.equal(actor.offscreenSide, undefined);
 });
 
@@ -52,7 +52,10 @@ test('crossing the offscreen split returns a unit on the opposite edge facing in
     [390, 389, 434, Facing.Right],
   ]) {
     const { game, actor } = opponent();
-    const { advanceHorizontalMotionAndFacing } = unitMotion(game.units, game.playfield.camera);
+    const { advanceHorizontalMotionAndFacing } = unitMotion(
+      game.playfield.units,
+      game.playfield.camera,
+    );
 
     actor.boundaryMode = BoundaryMode.Free;
     actor.x = from;
@@ -73,7 +76,7 @@ test('a scroll wraps an attack anchor on its page while its owner wraps on the w
 
   actor.x = 2;
   actor.blow.strikerAnchorX = 2;
-  unitMotion(game.units, game.playfield.camera).scrollUnitsLeft(8);
+  unitMotion(game.playfield.units, game.playfield.camera).scrollUnitsLeft(8);
   assert.equal(actor.x, 506);
   assert.equal(actor.blow.strikerAnchorX, 250);
 });

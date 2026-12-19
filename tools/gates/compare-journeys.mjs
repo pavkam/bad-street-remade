@@ -62,6 +62,10 @@ const DONE = Symbol('journey done');
  * entities before #1389), and its `units` is something else.
  */
 function unitsOf(components) {
+  if (components.playfield?.units) {
+    return components.playfield.units;
+  }
+
   return typeof components.units?.present === 'function'
     ? components.units
     : (components.slots ?? components.entities);
