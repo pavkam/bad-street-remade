@@ -1,4 +1,3 @@
-import { simulationSteps } from '../timing.js';
 import type { Button, Player, PlayerName, Session, SessionOptions, SessionRules } from './index.js';
 import {
   ok,
@@ -7,6 +6,7 @@ import {
   sharedValues,
   validateArray,
   validateInteger,
+  validateNumber,
   validateObject,
 } from '../utils.js';
 
@@ -18,6 +18,19 @@ const STAGE_NUMBER_LIMIT = 100;
 // A score table left up after demo expiry starts a longer countdown.
 const DEMO_MS = 8889;
 const REPEAT_MS = 14167;
+
+/** Keep fractional elapsed time between updates. Durations are authored to the nearest millisecond. */
+function timeLeft(remaining: number, milliseconds: number): number {
+  validateNumber(milliseconds, 'milliseconds');
+
+  if (milliseconds < 0) {
+    throw new RangeError('milliseconds must be non-negative');
+  }
+
+  const left = remaining - milliseconds;
+
+  return Math.round(left) > 0 ? left : 0;
+}
 
 /** Start a fresh playthrough. Only the demo's gesture reader survives across playthroughs. */
 export function session(options: SessionOptions): Session {
@@ -53,8 +66,8 @@ export function session(options: SessionOptions): Session {
     isDemo,
     isTwoPlayerGame: !isDemo && options.players === 2,
     secondsRemaining: 0,
-    framesToNextSecond: 0,
-    pollsLeft: isDemo ? simulationSteps(DEMO_MS) : 0,
+    millisecondsToNextSecond: 0,
+    demoMillisecondsLeft: isDemo ? DEMO_MS : 0,
 
     get active(): Player {
       return players[current.turn === 'second' ? 1 : 0];
@@ -70,15 +83,15 @@ export function session(options: SessionOptions): Session {
       validateInteger(seconds, 'seconds');
       current.secondsRemaining = seconds;
     },
-    passClockFrame(): void {
-      current.framesToNextSecond = Math.max(0, current.framesToNextSecond - 1);
+    advanceClock(milliseconds: number): void {
+      current.millisecondsToNextSecond = timeLeft(current.millisecondsToNextSecond, milliseconds);
     },
     updateClock(): boolean {
-      if (current.framesToNextSecond !== 0) {
+      if (current.millisecondsToNextSecond !== 0) {
         return false;
       }
 
-      current.framesToNextSecond = simulationSteps(STAGE_SECOND_MS);
+      current.millisecondsToNextSecond = STAGE_SECOND_MS;
 
       if (current.secondsRemaining === 0) {
         return true;
@@ -167,20 +180,22 @@ export function session(options: SessionOptions): Session {
     },
 
     readButtons: isDemo ? options.demo : () => undefined,
-    timeIsUp(): boolean {
+    advanceDemo(milliseconds: number): boolean {
+      const remaining = timeLeft(current.demoMillisecondsLeft, milliseconds);
+
       if (!isDemo) {
         return false;
       }
 
-      if (current.pollsLeft === 0) {
-        current.pollsLeft = simulationSteps(REPEAT_MS);
+      if (current.demoMillisecondsLeft === 0) {
+        current.demoMillisecondsLeft = REPEAT_MS;
 
         return false;
       }
 
-      current.pollsLeft--;
+      current.demoMillisecondsLeft = remaining;
 
-      return current.pollsLeft === 0;
+      return remaining === 0;
     },
   };
 
@@ -245,7 +260,7 @@ function player({
     streetIndex,
     stageNumber,
     stage: 'not-started',
-    clearDelayLeft: 0,
+    clearMillisecondsLeft: 0,
     earnsTimeBonus: false,
     checkpoint: 0,
 
@@ -254,12 +269,14 @@ function player({
     },
     startClearing() {
       record.stage = 'clearing';
-      record.clearDelayLeft = simulationSteps(CLEAR_DELAY_MS);
+      record.clearMillisecondsLeft = CLEAR_DELAY_MS;
     },
-    // The frame after the countdown reaches zero finishes the street.
-    stepClearing() {
-      if (record.clearDelayLeft > 0) {
-        record.clearDelayLeft--;
+    // The next turn after the countdown reaches zero finishes the street.
+    advanceClearing(milliseconds) {
+      const remaining = timeLeft(record.clearMillisecondsLeft, milliseconds);
+
+      if (record.clearMillisecondsLeft > 0) {
+        record.clearMillisecondsLeft = remaining;
 
         return false;
       }

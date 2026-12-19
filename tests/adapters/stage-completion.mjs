@@ -3,6 +3,8 @@
 // once the street is left won, and 0 before a game's first street, which a recorded game starts by
 // advancing from the street before it). The engine names these states; recorded games, pins and tapes
 // keep the byte, so they go through these functions.
+import { STEP_MS } from '../../dist/timing.js';
+
 const HELD_BYTE = 250;
 const FINISHED_BYTE = 255;
 const FIRST_HELD_BYTE = 128;
@@ -11,10 +13,10 @@ const BYTE_MASK = 255;
 /** The player fields a recorded byte stands for (any held value, which the game never tells apart, is held). */
 export function completionOfByte(byte) {
   if (byte < FIRST_HELD_BYTE) {
-    return { stage: 'clearing', clearDelayLeft: byte };
+    return { stage: 'clearing', clearMillisecondsLeft: byte * STEP_MS };
   }
 
-  return { stage: byte === FINISHED_BYTE ? 'finished' : 'held', clearDelayLeft: 0 };
+  return { stage: byte === FINISHED_BYTE ? 'finished' : 'held', clearMillisecondsLeft: 0 };
 }
 
 /** The byte a player's stage is recorded as (a held street is the 250 every street starts from). */
@@ -24,7 +26,7 @@ export function byteOfCompletion(player) {
     case 'cleared':
       return 0;
     case 'clearing':
-      return player.clearDelayLeft;
+      return Math.round(player.clearMillisecondsLeft / STEP_MS);
     case 'finished':
       return FINISHED_BYTE;
     default:

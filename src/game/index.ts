@@ -127,8 +127,8 @@ export interface Player {
   /** The stage counter wraps independently of the street sequence. */
   stageNumber: number;
   stage: Stage;
-  /** Simulation steps left while the stage is clearing. */
-  clearDelayLeft: number;
+  /** Milliseconds of play remaining before the stage can finish. */
+  clearMillisecondsLeft: number;
   /** Returning to this player after a handover forfeits the time bonus. */
   earnsTimeBonus: boolean;
   /** Zero at the opening, then one more per checkpoint. */
@@ -136,8 +136,8 @@ export interface Player {
   /** Keep playing the current street. */
   hold(): void;
   startClearing(): void;
-  /** True on the frame after the clear delay expires. */
-  stepClearing(): boolean;
+  /** Advance the delay and report completion on the next turn after it expires. */
+  advanceClearing(milliseconds: number): boolean;
   leaveStage(): void;
   /** The six-digit score wraps after 999,999. */
   addPoints(points: number): void;
@@ -184,9 +184,9 @@ export interface Session {
 
   /** A stage starts with this many seconds on the clock. */
   startClock(seconds: number): void;
-  /** Each simulation step advances the stage clock, including steps without a new picture. */
-  passClockFrame(): void;
-  /** One frame of the stage: when a second is up the clock runs down. Whether the time had run out before it. */
+  /** Advance by elapsed game time, including turns without a new picture. */
+  advanceClock(milliseconds: number): void;
+  /** Consume a due stage second and report if time had already run out. */
   updateClock(): boolean;
   /** The active player's first stage of the session: they play the street they start on. */
   startFirstStreet(): void;
@@ -202,8 +202,8 @@ export interface Session {
   awardTimeBonus(seconds: number): boolean;
   /** The buttons a session that plays itself holds at this poll; undefined when a person plays. */
   readButtons(): ReadonlySet<Button> | undefined;
-  /** Counts one poll of a session that ends by itself (the demo); whether its time is up. */
-  timeIsUp(): boolean;
+  /** Advance the active demo by elapsed game time and report expiry. */
+  advanceDemo(milliseconds: number): boolean;
 }
 
 /** One game owns its components and runs successive sessions with the same clock. */

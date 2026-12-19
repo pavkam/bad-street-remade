@@ -1,4 +1,5 @@
 import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from './index.js';
+import { STEP_MS } from '../timing.js';
 import { knockdown } from '../sounds/index.js';
 import { CLOCK_DIGITS, STAGE_DIGITS } from '../hud/index.js';
 import { formatCounter, ok, validateInteger } from '../utils.js';
@@ -270,7 +271,7 @@ export class StagePlay {
       return false;
     }
 
-    if (!active.stepClearing()) {
+    if (!active.advanceClearing(STEP_MS)) {
       return false;
     }
 

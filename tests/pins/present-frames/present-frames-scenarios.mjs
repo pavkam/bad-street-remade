@@ -180,7 +180,7 @@ export const createScenarios = () => ({
         streetIndex: 4,
         stageNumber: 5,
         stage: 'held',
-        clearDelayLeft: 0,
+        clearMillisecondsLeft: 0,
       });
     }
 
@@ -215,7 +215,7 @@ export const createScenarios = () => ({
     if (name === 'stage.frame.after' && context.frame === 5) {
       Object.assign(game.session.active, {
         stage: 'clearing',
-        clearDelayLeft: 0,
+        clearMillisecondsLeft: 0,
         earnsTimeBonus: true,
       });
     }

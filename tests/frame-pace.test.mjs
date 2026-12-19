@@ -72,7 +72,7 @@ test('the game holds a still picture without composing frames or advancing the s
   const { game, shown, clock } = pacedGame();
   const draw = t.mock.method(game, 'drawFrame');
   const update = t.mock.method(game.playfield, 'step');
-  const passClock = t.mock.method(game.session, 'passClockFrame');
+  const passClock = t.mock.method(game.session, 'advanceClock');
 
   await game.showImage(game.assets.splash, 1000);
   assert.deepEqual(shown, [0]);
@@ -86,7 +86,7 @@ test('a held card advances time and sound without moving the street or redrawing
   const { game, clock, shown } = pacedGame();
   const hud = t.mock.method(game.hud, 'draw');
   const update = t.mock.method(game.playfield, 'step');
-  const passClock = t.mock.method(game.session, 'passClockFrame');
+  const passClock = t.mock.method(game.session, 'advanceClock');
   const sound = t.mock.method(game.audio, 'tick');
 
   game.startSoundTimer();

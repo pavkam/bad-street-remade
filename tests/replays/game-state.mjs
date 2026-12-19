@@ -1,6 +1,7 @@
 // What a baseline (tests/replays/baseline.json) holds of a frame: the session and the live actors in the
 // game's own terms (street, restart point, score in points, actor kind, pose name).
 import assert from 'node:assert/strict';
+import { byteOfCompletion } from '../adapters/stage-completion.mjs';
 import { ordinalOfTurn } from '../adapters/session-probe.mjs';
 
 /** The state of one frame of play, as plain data. */
@@ -11,7 +12,7 @@ export function frameState({ session, playfield: { units, camera } }) {
     street: active.streetIndex + 1,
     checkpoint: active.checkpoint,
     stage: active.stage,
-    clearDelayLeft: active.stage === 'clearing' ? active.clearDelayLeft : null,
+    clearDelayLeft: active.stage === 'clearing' ? byteOfCompletion(active) : null,
     lives: active.lives,
     score: active.score,
     activePlayer: ordinalOfTurn(session.turn),

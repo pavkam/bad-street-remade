@@ -1,7 +1,7 @@
 import type { Game, ScreenLine } from '../game/index.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import { validateInteger, validateObject } from '../utils.js';
-import { nowMilliseconds, simulationSteps } from '../timing.js';
+import { nowMilliseconds, simulationSteps, STEP_MS } from '../timing.js';
 import type { Lobby } from './index.js';
 
 /** Time from the first visible menu picture to the demo, in milliseconds. */
@@ -149,7 +149,7 @@ export function lobby(game: Game): Lobby {
         return 'to-menu';
       }
 
-      if (session.timeIsUp()) {
+      if (session.advanceDemo(STEP_MS)) {
         await screens.finishDemo();
 
         return 'to-menu';
