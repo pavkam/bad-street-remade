@@ -78,7 +78,6 @@ const CROWDS = [
   ['KarateGuy', 'Fatty'],
 ];
 const EFFECTS = [
-  'MafiosoBlade',
   'GorillaAttack',
   'GrannyPurse',
   'KarateHands',
@@ -811,8 +810,12 @@ function spawnScenarios(oldBuild) {
   const presets = Object.entries(oldBuild.presets).filter(([name]) => Number.isNaN(Number(name)));
 
   for (const [presetName] of presets) {
-    // The sweep's units come in beside the player's record; he is not one of them.
-    if (presetName === 'Player') {
+    // The sweep's units come in beside the player. A held knife has no standalone
+    // entry in the merged build. The mafioso scenarios still exercise the swings.
+    if (
+      presetName === 'Player' ||
+      (presetName === 'MafiosoBlade' && !newBuild.presets[presetName])
+    ) {
       continue;
     }
 

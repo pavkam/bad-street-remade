@@ -289,7 +289,6 @@ function streets() {
 // A bomb only ever starts to fuse and a heart to be collected (the scalper's drop): placed alone with the
 // default start they would play something the game never does, so the fights with a scalper cover them.
 const THROWN_AND_EFFECTS = [
-  'mafioso-blade',
   'gorilla-attack',
   'granny-purse',
   'karate-hands',

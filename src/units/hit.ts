@@ -1,6 +1,14 @@
+import type { Seen } from './state.js';
 import type { UnitDirection } from './facing.js';
 import type { Impact } from './impact.js';
 import { RULE_GRID_UNITS } from '../geometry.js';
+
+/** A weapon can strike from its own edge while its owner keeps the same hurt box. */
+export type StrikeOrigin = Pick<Seen, 'projectedX' | 'facing' | 'groundRow'> & {
+  /** Exact contact position before the rule grid rounds it for reach. */
+  readonly x: number;
+  readonly anchor: number;
+};
 
 /**
  * One hit of a move (made with `hit`). Measured from the attacker in world units, the unit of

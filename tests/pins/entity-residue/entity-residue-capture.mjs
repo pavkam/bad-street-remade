@@ -16,7 +16,6 @@ import { UnitKind } from '../../../dist/units/kinds.js';
 const KINDS = [
   'mafioso',
   'basket-baller',
-  'mafioso-blade',
   'granny',
   'gorilla',
   'bulldog',
@@ -38,7 +37,6 @@ const SPAWNS = [
   'player',
   'mafioso-from-right',
   'basket-baller',
-  'mafioso-blade',
   'gorilla-attack',
   'granny-from-right',
   'gorilla',

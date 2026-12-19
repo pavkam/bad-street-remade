@@ -4,24 +4,24 @@ import type { Seen } from '../units/state.js';
 import { HIT_SEAM_X, worldCoordinate, wrapPage } from '../geometry.js';
 
 import type { Unit } from '../units/unit.js';
-import type { Hit } from '../units/hit.js';
+import type { Hit, StrikeOrigin } from '../units/hit.js';
 import type { UnitSignal } from '../units/signal.js';
 import { HoldState } from '../units/hold.js';
 import type { StreetUnits } from './index.js';
 
 /** Resolve the first contact in play order. Notify the target before replacing its links. */
-export function strike(units: StreetUnits, actor: Unit, hit: Hit): boolean {
+export function strike(units: StreetUnits, actor: Unit, hit: Hit, origin?: StrikeOrigin): boolean {
   for (const target of units.inPlay()) {
     if (target === actor || !actor.canStrike(target) || !target.acceptsHit(hit)) {
       continue;
     }
 
-    if (reaches(actor.state.seen, target.state.seen, hit)) {
+    if (reaches(origin ?? actor.state.seen, target.state.seen, hit)) {
       if (actor.state === units.player) {
         units.opponent = target.state;
       }
 
-      target.receiveHit(actor, hit);
+      target.receiveHit(actor, hit, origin);
       actor.becomePartnerOf(target);
       actor.state.holdState = HoldState.Selected;
       actor.state.target = target.state;
@@ -45,7 +45,7 @@ export function broadcast(units: StreetUnits, actor: Unit, signal: UnitSignal): 
 }
 
 /** Test the pose and position shown at the last render, even if a unit moved during this update. */
-export function reaches(attacker: Seen, target: Seen, hit: Hit): boolean {
+export function reaches(attacker: Seen | StrikeOrigin, target: Seen, hit: Hit): boolean {
   return reachesAcross(attacker, target, hit) && reachesInHeight(attacker, target, hit);
 }
 
@@ -54,7 +54,7 @@ export function reaches(attacker: Seen, target: Seen, hit: Hit): boolean {
  * 512 units. A strike across the seam has its low bound above its high bound and never matches.
  */
 function horizontalExtent(
-  seen: Seen,
+  seen: Seen | StrikeOrigin,
   { near, far }: Pick<Hit, 'near' | 'far'>,
 ): { low: number; high: number } {
   const origin = worldCoordinate(seen.projectedX - HIT_SEAM_X);
@@ -63,7 +63,9 @@ function horizontalExtent(
     return { low: worldCoordinate(origin + near), high: worldCoordinate(origin + far) };
   }
 
-  const mirrored = worldCoordinate(origin + geometryOf(seen.pose).anchor);
+  const mirrored = worldCoordinate(
+    origin + ('anchor' in seen ? seen.anchor : geometryOf(seen.pose).anchor),
+  );
 
   return { low: worldCoordinate(mirrored - far), high: worldCoordinate(mirrored - near) };
 }
@@ -75,7 +77,7 @@ export function hurtExtentOf(target: Seen): { low: number; high: number } {
 
 /** Test the edge of the hurt box facing the attacker. The far end of the strike is exclusive. */
 export function reachesAcross(
-  attacker: Seen,
+  attacker: Seen | StrikeOrigin,
   target: Seen,
   hit: Pick<Hit, 'near' | 'far'>,
 ): boolean {
@@ -89,7 +91,7 @@ export function reachesAcross(
 
 /** Heights count up from the ground, while screen rows count down and wrap at 256. */
 export function reachesInHeight(
-  attacker: Seen,
+  attacker: Seen | StrikeOrigin,
   target: Seen,
   hit: Pick<Hit, 'top' | 'bottom'>,
 ): boolean {

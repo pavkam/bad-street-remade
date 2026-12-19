@@ -1,3 +1,4 @@
+import { worldCoordinate } from '../geometry.js';
 import { playerAnchor, project, snapshotPose } from '../units/geometry.js';
 import { moveUnit, scrollUnitLeft } from '../units/movement.js';
 import type { Camera, StreetUnits, UnitMotion } from './index.js';
@@ -43,8 +44,12 @@ export function unitMotion(units: StreetUnits, camera: Camera): UnitMotion {
   function scrollUnitsLeft(distance: number): void {
     validateInteger(distance, 'distance');
 
-    for (const { state } of units.inPlay()) {
+    for (const { state, weapon } of units.inPlay()) {
       scrollUnitLeft(state, distance);
+
+      if (weapon) {
+        weapon.x = worldCoordinate(weapon.x - distance);
+      }
     }
   }
 

@@ -106,7 +106,7 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 | `reactions`      | A pose for one part of a reaction, where `fighter` is not enough: `{ walkSecond: 'Walk' }`. The parts are `ReactionRole` in `shared/pose-sheet.ts`. |
 | `enters`         | `right` and `left`, the edges it can come in from: `{}`, or the `health` and `timeoutMilliseconds` it has there when the two edges differ.          |
 | `attributes`     | What differs from an ordinary enemy: its `health`, its `size`, how long it stays, what does not move it. See [Attributes](#attributes).             |
-| `companions`     | What it makes while it fights: a blade, a thrown pebble. See [Throwing something](#throwing-something).                                             |
+| `companions`     | What it makes while it fights: a purse, a thrown pebble. See [Throwing something](#throwing-something).                                             |
 | `pictureOptions` | `common`: the `anchor` and `hurt` of every pose that states none. `artScale`: the resolution of the pictures (the renderer draws only 1 for now).   |
 | `hits`           | Named [hits](#hits) used by this kind.                                                                                                              |
 | `unit`           | A function that gets `{ poses }` and returns a factory for each arrival.                                                                            |
@@ -242,6 +242,8 @@ actor.launch({
 
 Only one prop is on the street at a time, of any kind. While one is there, `launch` returns `false` and nothing is thrown.
 
+For a held weapon, check `game.play.canUseWeapon()` before setting `unit.weapon`. Its `x` scrolls with the street. The weapon’s `advance()` resolves the next stroke before the fighter acts and returns false to release the shared space. The [mafioso](../src/units/enemies/mafioso.ts) shows the knife in his own poses.
+
 ## Sizes
 
 Four things can be on the street beside the player, and at most two of them are enemies (a speech bubble counts as one). The size says which fit together:
@@ -278,9 +280,9 @@ _Show and move_
 
 _Act on others and on the world_
 
-- `receiveHit(attacker, hit)` handles an accepted hit and requests the victim's reaction before the new partner is assigned.
+- `receiveHit(attacker, hit, origin?)` handles an accepted hit and requests the victim's reaction before the new partner is assigned.
 - `receiveSignal(sender, signal)` requests a reaction and links the listener to the sender.
-- `strike(hit)`: test the hit's reach from this unit and, if it lands, tell the target which hit struck it; returns whether it did.
+- `strike(hit, origin?)` tests reach from the unit or a weapon and returns whether the hit landed. The fighter remains the attacker.
 - `launch(move)` asks the playfield to place a linked prop or effect and returns `false` if it cannot fit.
 - `broadcast(signal)`: send a signal to every other unit on screen.
 - `loseStamina(damage)`: take health from this unit, never below zero.

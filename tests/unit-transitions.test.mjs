@@ -23,7 +23,7 @@ for (const preset of ['invisible-scalper', 'scalper']) {
         } else if (blocked === 'street') {
           // The street is full: with the carrier, as many others as it holds, none of them in the room's way.
           for (let others = 1; others < GameParameters.street.mostOthers; others++) {
-            standIn(state, undefined, UnitKind.MafiosoBlade).state.actionLockTicks = 2;
+            standIn(state, undefined, UnitKind.Basketball).state.actionLockTicks = 2;
           }
         }
 

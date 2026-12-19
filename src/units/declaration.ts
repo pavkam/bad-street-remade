@@ -64,7 +64,7 @@ interface UnitDeclaration<
 > extends KindDeclaration<Poses> {
   /** The edges of the street it comes in from; `start` is the place a game puts it (the player). */
   readonly enters: Readonly<Partial<Record<From, Entrance>>>;
-  /** The kinds it makes while it fights: the blade it swings, the purse it throws. */
+  /** The kinds it makes while it fights: the purse it throws, the bubble it shows. */
   readonly companions?: readonly Companion[];
 }
 

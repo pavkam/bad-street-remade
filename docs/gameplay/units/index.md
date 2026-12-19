@@ -2,7 +2,7 @@
 
 [Gameplay](../index.md)
 
-A unit is something that acts on the street. Your fighter, a knife blade and a bobbing heart can all move, react and leave independently. Even a speech bubble takes up room until it disappears.
+A unit is something that acts on the street. Your fighter, a flying purse and a bobbing heart can all move, react and leave independently. Even a speech bubble takes up room until it disappears.
 
 | Follow                            | Rules                                                                          |
 | --------------------------------- | ------------------------------------------------------------------------------ |

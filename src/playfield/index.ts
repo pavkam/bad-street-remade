@@ -128,6 +128,8 @@ export interface StreetUnits {
   admit(state: UnitState): Unit;
   /** Check the limit on units besides the single player. */
   hasPlaceFor(role: UnitKind): boolean;
+  /** Whether there is room to begin a held attack. */
+  canUseWeapon(): boolean;
   /** Count active units sharing the two places, including those above the floor. */
   countPlaced(): number;
   /** List live units in arrival order. */

@@ -32,6 +32,6 @@ export function body(
 }
 
 /**
- * No hit lands: the box lies beyond the reach of every hit, a picture only. Blades, balls, props and the like.
+ * No hit lands: the box lies beyond the reach of every hit, a picture only. Balls, props and the like.
  */
 export const UNTOUCHABLE: Hurt = { near: 256, far: 256, floor: 254, ceiling: 254 };

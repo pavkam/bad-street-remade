@@ -6,7 +6,6 @@ export const UnitKind = {
   Player: 'player',
   Mafioso: 'mafioso',
   BasketBaller: 'basket-baller',
-  MafiosoBlade: 'mafioso-blade',
   Granny: 'granny',
   Gorilla: 'gorilla',
   Bulldog: 'bulldog',

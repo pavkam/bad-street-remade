@@ -9,7 +9,7 @@ export const RECORDED_KINDS = [
   UnitKind.Player,
   UnitKind.Mafioso,
   UnitKind.BasketBaller,
-  UnitKind.MafiosoBlade,
+  'mafioso-blade', // Retired. Its number stays reserved in the original recordings.
   UnitKind.Granny,
   UnitKind.Gorilla,
   UnitKind.Bulldog,

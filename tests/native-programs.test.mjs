@@ -10,7 +10,7 @@ test('a street that holds four others is full: nobody else comes in until one le
   const game = createGame();
   const { units } = game.playfield;
   const { playfield } = game;
-  const blade = game.cast.spawns['mafioso-blade'];
+  const ball = game.cast.spawns['basketball'];
 
   bringIn(game, 'player');
   const owner = bringIn(game, 'mafioso-from-right');
@@ -20,12 +20,12 @@ test('a street that holds four others is full: nobody else comes in until one le
   const bomb = bringIn(game, 'bomb').state;
 
   assert.equal(othersOf(game).length, GameParameters.street.mostOthers);
-  assert.equal(units.hasPlaceFor(UnitKind.MafiosoBlade), false);
+  assert.equal(units.hasPlaceFor(UnitKind.Basketball), false);
   // A unit of the street's script waits, a unit makes no other, and bringing one in regardless is an error.
-  assert.equal(playfield.enter(blade), 'retry');
+  assert.equal(playfield.enter(ball), 'retry');
   assert.equal(
     playfield.launch(owner, {
-      kind: blade.role,
+      kind: ball.role,
       behavior: SpawnBehavior.Default,
       xOffset: 0,
       yOffset: 0,
@@ -33,14 +33,14 @@ test('a street that holds four others is full: nobody else comes in until one le
     }),
     false,
   );
-  assert.throws(() => playfield.spawn(blade), /The street is full/);
+  assert.throws(() => playfield.spawn(ball), /The street is full/);
   // The player is in the street once.
   assert.equal(units.hasPlaceFor(UnitKind.Player), false);
   assert.throws(() => playfield.spawn(game.cast.spawns['player']), /The street is full/);
 
   units.leave(bomb);
-  assert.equal(units.hasPlaceFor(UnitKind.MafiosoBlade), true);
-  assert.equal(playfield.spawn(blade), 'spawned');
+  assert.equal(units.hasPlaceFor(UnitKind.Basketball), true);
+  assert.equal(playfield.spawn(ball), 'spawned');
   assert.equal(othersOf(game).length, GameParameters.street.mostOthers);
 });
 

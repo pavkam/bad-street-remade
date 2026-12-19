@@ -6,7 +6,7 @@ Weapons, flying attacks and pickups compete for the same place. While a blade is
 
 ## Attacks that stay with the fighter
 
-The [mafioso's blade](enemies.md#mafioso) reaches ahead of the swing. A crossing slash can cut on the way out and back. The [karate guy's blasts](enemies.md#karate-guy) strike in place and can hit again. Both attacks disappear when their owner changes moves. Even the [gorilla's swinging arms](enemies.md#gorilla) need room to appear.
+The [mafioso's blade](enemies.md#mafioso) stays in his hand and reaches ahead of the swing. It takes the shared weapon space until the cut ends. A crossing slash can cut on the way out and back. The [karate guy's blasts](enemies.md#karate-guy) strike in place and can hit again. Both attacks disappear when their owner changes moves. Even the [gorilla's swinging arms](enemies.md#gorilla) need room to appear.
 
 ## Things that fly free
 
