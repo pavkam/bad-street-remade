@@ -88,7 +88,7 @@ function makeHopper(pictures, artScale) {
   const moves = {
     walk: {
       stride: [
-        step(poses.StepWide, { milliseconds: 111, ground: true, speed: 3.75 }),
+        step(poses.StepWide, { milliseconds: 111, ground: true, unitsPerSecond: 67.5 }),
         step(poses.Stand, { milliseconds: 111 }),
         step(poses.StepNear, { milliseconds: 111 }),
       ],
@@ -107,12 +107,14 @@ function makeHopper(pictures, artScale) {
     },
     jump: {
       crouch: step(poses.Crouch, { milliseconds: 111, ground: true, stop: true }),
-      ascent: [14, 8, 4, 2, 0].map((shift) => step(poses.Jump, { shift, speed: 6 })),
-      descent: [-2, -4, -8, -14].map((shift) => step(poses.StepNear, { shift, speed: 6 })),
+      ascent: [14, 8, 4, 2, 0].map((shift) => step(poses.Jump, { shift, unitsPerSecond: 108 })),
+      descent: [-2, -4, -8, -14].map((shift) =>
+        step(poses.StepNear, { shift, unitsPerSecond: 108 }),
+      ),
       land: step(poses.Crouch, { milliseconds: 111, ground: true, stop: true }),
     },
     spark: {
-      flight: step(sparkSheet.poses.Bright, { speed: 14 }),
+      flight: step(sparkSheet.poses.Bright, { unitsPerSecond: 252 }),
       hit: hit(Impact.Combination, { height: 40, near: 0, far: 20, damage: 1 }),
     },
   };

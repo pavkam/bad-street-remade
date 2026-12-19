@@ -98,7 +98,9 @@ const gorillaUnit = fighter((base) => {
     },
 
     *walk(): UnitSequence {
-      yield actor.presentFrame(step(poses.WalkBent, { milliseconds: 167, shift: 2, speed: 3 }));
+      yield actor.presentFrame(
+        step(poses.WalkBent, { milliseconds: 167, shift: 2, unitsPerSecond: 54 }),
+      );
       yield actor.presentFrame(step(poses.KnuckleStand, { milliseconds: 167, ground: true }));
       yield actor.presentFrame(step(poses.WalkTall, { milliseconds: 167 }));
     },
@@ -210,7 +212,7 @@ const gorillaUnit = fighter((base) => {
     },
 
     *leap(): UnitSequence {
-      yield actor.presentFrame(step(poses.KnuckleStand, { speed: 7.5 }));
+      yield actor.presentFrame(step(poses.KnuckleStand, { unitsPerSecond: 135 }));
       actor.setInterruption(Interruption.ByNothing);
 
       if (actor.changeSize({ size: UnitSize.Tall })) {

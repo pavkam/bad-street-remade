@@ -100,7 +100,7 @@ const flyingHeartUnit: UnitFactory = (game, state) => {
       let collected: boolean;
 
       do {
-        yield actor.presentFrame(step(poses.Winged, { shift: 2, speed: 1.5 }));
+        yield actor.presentFrame(step(poses.Winged, { shift: 2, unitsPerSecond: 27 }));
         collected = actor.touchesPlayer();
 
         if (!collected) {

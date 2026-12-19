@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import * as actions from '../../dist/units/player/actions/index.js';
 import { game as createGame } from '../../dist/game/game.js';
+import { Contact } from '../../dist/units/enemies/index.js';
 import { Interruption } from '../../dist/units/state.js';
 import { useMode } from './session-probe.mjs';
 import { hitName } from './shipped-hits.mjs';
@@ -84,6 +85,20 @@ function plain(game, services) {
       return { voices, entersAfterSteps, pauseSteps };
     }
 
+    // The old call supplied a whole player pose. Only its anchor was ever used.
+    // Leave unexpected distances visible so a changed contact point fails the trace.
+    if (value === Contact.upright && value.anchor === 52) {
+      return 'pose player.Ready';
+    }
+
+    if (value === Contact.low && value.anchor === 48) {
+      return 'pose player.Crouch';
+    }
+
+    if (isStep(value)) {
+      return recordedStep(value);
+    }
+
     if ('impact' in value && 'contactAhead' in value) {
       return `hit ${hitName(value)}`;
     }
@@ -110,14 +125,42 @@ function plain(game, services) {
   };
 }
 
+function isStep(value) {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    'pose' in value &&
+    Object.keys(value).every((key) =>
+      ['pose', 'milliseconds', 'shift', 'ground', 'unitsPerSecond', 'stop'].includes(key),
+    )
+  );
+}
+
+/** Project authored time and speed onto the units stored in the recorded move traces. */
+function recordedStep({ pose, milliseconds, shift, ground, unitsPerSecond, stop }) {
+  const turnsPerSecond = 18;
+
+  return {
+    pose,
+    hold: Math.max(1, Math.round(((milliseconds ?? 0) * turnsPerSecond) / 1000)),
+    verticalStep: ground ? 'ground' : 0 - (shift ?? 0),
+    motion:
+      unitsPerSecond === undefined
+        ? stop
+          ? 'stop'
+          : 'preserve'
+        : { speed: unitsPerSecond / turnsPerSecond },
+  };
+}
+
 /** Steps (a frame of a pose and its hold) carry their pose by name. */
 function stepTerms(value) {
   if (Array.isArray(value)) {
     return value.map(stepTerms);
   }
 
-  return value !== null && typeof value === 'object' && 'pose' in value && 'hold' in value
-    ? { ...value, pose: poseName(value.pose) ?? value.pose }
+  return isStep(value)
+    ? { ...recordedStep(value), pose: poseName(value.pose) ?? value.pose }
     : value;
 }
 

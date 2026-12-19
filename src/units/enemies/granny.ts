@@ -77,15 +77,15 @@ const LIFT = [
   step(poses.PurseRaised, { shift: 5 }),
   step(poses.PurseDrawn, { shift: 5 }),
   step(poses.PurseRaised, { shift: 5 }),
-  step(poses.PurseDrawn, { shift: 5, speed: 1.5 }),
-  step(poses.PurseRaised, { shift: 5, speed: 3 }),
-  step(poses.PurseDrawn, { shift: 5, speed: 6 }),
+  step(poses.PurseDrawn, { shift: 5, unitsPerSecond: 27 }),
+  step(poses.PurseRaised, { shift: 5, unitsPerSecond: 54 }),
+  step(poses.PurseDrawn, { shift: 5, unitsPerSecond: 108 }),
 ] as const;
 
 /** She comes down again, slower and slower sideways. */
 const DESCENT = [
-  step(poses.PurseRaised, { shift: -5, speed: 3 }),
-  step(poses.PurseDrawn, { shift: -5, speed: 1.5 }),
+  step(poses.PurseRaised, { shift: -5, unitsPerSecond: 54 }),
+  step(poses.PurseDrawn, { shift: -5, unitsPerSecond: 27 }),
   step(poses.PurseRaised, { shift: -5, stop: true }),
   step(poses.PurseDrawn, { shift: -5 }),
   step(poses.PurseRaised, { shift: -5 }),
@@ -144,7 +144,7 @@ const grannyUnit = fighter((base) => {
     },
 
     *walk(): UnitSequence {
-      yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 111, speed: 3 }));
+      yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 111, unitsPerSecond: 54 }));
       yield actor.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
     },
 

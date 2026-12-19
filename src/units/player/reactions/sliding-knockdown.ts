@@ -13,10 +13,10 @@ const { poses } = sheet;
 export function* slidingKnockdown(player: PlayerUnit): UnitSequence {
   player.setInterruption(Interruption.ByNothing);
   player.face('attacker');
-  yield player.presentFrame(step(poses.Grounded, { ground: true, speed: 12 }));
-  yield player.presentFrame(step(poses.Grounded, { speed: 9 }));
-  yield player.presentFrame(step(poses.Grounded, { speed: 6 }));
-  yield player.presentFrame(step(poses.Grounded, { speed: 3 }));
+  yield player.presentFrame(step(poses.Grounded, { ground: true, unitsPerSecond: 216 }));
+  yield player.presentFrame(step(poses.Grounded, { unitsPerSecond: 162 }));
+  yield player.presentFrame(step(poses.Grounded, { unitsPerSecond: 108 }));
+  yield player.presentFrame(step(poses.Grounded, { unitsPerSecond: 54 }));
   yield player.presentFrame(step(poses.Grounded, { stop: true }));
   player.loseStamina(player.game.rules.player.knockdownStamina);
 

@@ -97,6 +97,6 @@ export function projectile(game: UnitContext, state: UnitState): Projectile {
 
 /** How the granny's purse and the invisible projectile fly and strike; each shows its own `thrownFirst` pose. */
 export const STRAIGHT_THROW: ProjectileMove = {
-  flight: step('thrownFirst', { speed: 18 }),
+  flight: step('thrownFirst', { unitsPerSecond: 324 }),
   hit: hit(Impact.Combination, { height: 32, near: 10, far: 40, damage: 2 }),
 };

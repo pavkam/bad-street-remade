@@ -95,7 +95,7 @@ const bulldogUnit = fighter((base) => {
 
     *hop(): UnitSequence {
       actor.face('forward');
-      yield actor.presentFrame(step(poses.SitWide, { milliseconds: 111, speed: 4.5 }));
+      yield actor.presentFrame(step(poses.SitWide, { milliseconds: 111, unitsPerSecond: 81 }));
       yield* actor.presentFrames(hop([2, 1]).map((shift) => step(poses.SitUpright, { shift })));
       yield actor.presentFrame(step(poses.SitWide, { milliseconds: 111 }));
     },
@@ -114,7 +114,7 @@ const bulldogUnit = fighter((base) => {
     },
 
     *leapAttack(): UnitSequence {
-      yield actor.presentFrame(step(poses.Leap, { shift: 11, speed: 7.5 }));
+      yield actor.presentFrame(step(poses.Leap, { shift: 11, unitsPerSecond: 135 }));
       actor.biteInFlight();
       yield* actor.presentFrames(LEAP.map((shift) => step(poses.Leap, { shift })));
       actor.stopReaction('interruptible');
@@ -161,7 +161,7 @@ const bulldogUnit = fighter((base) => {
     *standingAttack(): UnitSequence {
       const turn = step(poses.CrouchTurn, { milliseconds: 111, stop: true });
       const scoot = [
-        step(poses.SitWide, { milliseconds: 111, speed: 1.5 }),
+        step(poses.SitWide, { milliseconds: 111, unitsPerSecond: 27 }),
         step(poses.SitUpright, { milliseconds: 111 }),
       ];
 

@@ -7,7 +7,7 @@ const { poses } = sheet;
 
 /** One walk cycle; the order is read again before each pose. */
 const STRIDE = [
-  step(poses.WalkWide, { milliseconds: 167, speed: 3 }),
+  step(poses.WalkWide, { milliseconds: 167, unitsPerSecond: 54 }),
   step(poses.WalkUpright, { milliseconds: 167 }),
   step(poses.WalkFrontFoot, { milliseconds: 167 }),
   step(poses.WalkBent, { milliseconds: 167 }),

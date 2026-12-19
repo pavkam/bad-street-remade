@@ -59,11 +59,11 @@ const pebble = companion({
   unit: ({ poses }) => {
     const moves = {
       pebble: {
-        flight: step(poses.Flying, { speed: 10 }),
+        flight: step(poses.Flying, { unitsPerSecond: 180 }),
         hit: pebbleHit,
       },
       tumblingPebble: {
-        flight: step(poses.Tumbling, { speed: 10 }),
+        flight: step(poses.Tumbling, { unitsPerSecond: 180 }),
         hit: pebbleHit,
       },
     };
@@ -115,7 +115,7 @@ export const lurker = enemy({
     const moves = {
       crawl: {
         stride: [
-          step(poses.CrawlWide, { milliseconds: 111, ground: true, speed: 3 }),
+          step(poses.CrawlWide, { milliseconds: 111, ground: true, unitsPerSecond: 54 }),
           step(poses.CrawlMid, { milliseconds: 111 }),
           step(poses.CrawlLow, { milliseconds: 111 }),
         ],
@@ -135,7 +135,9 @@ export const lurker = enemy({
       pounce: {
         crouch: step(poses.CrawlLow, { milliseconds: 111, ground: true, stop: true }),
         // eslint-disable-next-line names/no-magic-numbers -- the height gained on each update of the leap
-        leap: [10, 6, 2, -2, -6, -10].map((shift) => step(poses.Pounce, { shift, speed: 8 })),
+        leap: [10, 6, 2, -2, -6, -10].map((shift) =>
+          step(poses.Pounce, { shift, unitsPerSecond: 144 }),
+        ),
         land: step(poses.CrawlWide, { milliseconds: 167, ground: true, stop: true }),
       },
       stagger: [step(poses.Stagger, { milliseconds: 333, stop: true })],

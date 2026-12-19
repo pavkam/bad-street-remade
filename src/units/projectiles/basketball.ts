@@ -42,7 +42,7 @@ const basketballUnit: UnitFactory = (game, state) => {
         }
 
         actor.applyRandomHeightOffsetAndResetMotionPhase(phase);
-        yield actor.presentFrame(step(ballSheet.poses.Ball, { speed: 21 }));
+        yield actor.presentFrame(step(ballSheet.poses.Ball, { unitsPerSecond: 378 }));
       } while (!actor.strike(hits.ball));
 
       yield actor.remove();

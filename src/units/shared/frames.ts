@@ -1,17 +1,20 @@
 import { simulationSteps } from '../../timing.js';
+import { validateBoolean, validateInteger, validateNumber, validateObject } from '../../utils.js';
 import type { PoseRef } from './pose-sheet.js';
 
-/** What a frame does to the unit's speed: halts it, leaves it, or sets it (world units per frame). */
-export type UnitMotion = 'stop' | 'preserve' | { readonly speed: number };
-
-/** One frame of a move: the pose it shows, for how long, and what it does to the unit's height and speed. */
+/** One pose in a move. Time and travel are independent of the display resolution and refresh rate. */
 export interface UnitFrame {
-  /** Which pose the frame shows; the unit keeps the pose it resolves to (see UnitDefinition.pose). */
   readonly pose: PoseRef;
-  /** Updates the frame stays on. */
-  readonly hold: number;
-  readonly verticalStep: number | 'ground';
-  readonly motion: UnitMotion;
+  /** How long to show the pose. Omit for one simulation turn. */
+  readonly milliseconds?: number;
+  /** Height gained at the start of this step. Negative values drop the unit. */
+  readonly shift?: number;
+  /** Return directly to ground level. */
+  readonly ground?: boolean;
+  /** Travel along the facing direction at this speed until another step changes it. */
+  readonly unitsPerSecond?: number;
+  /** Halt any movement inherited from a previous pose. */
+  readonly stop?: boolean;
 }
 
 /** A frame, optionally preceded by a horizontal shift in the unit's facing. */
@@ -21,37 +24,41 @@ export interface ShiftedFrame {
   readonly shiftBefore?: number;
 }
 
-/** How a step of a move holds, shifts and moves its pose. */
-interface StepOptions {
-  /** Pose duration in milliseconds, defaulting to one simulation step. */
-  readonly milliseconds?: number;
-  /** Height the unit gains for this step (a negative number is a drop), and it accumulates (see the guide's "Jumping"). */
-  readonly shift?: number;
-  /** Drop the unit back to ground level. */
-  readonly ground?: true;
-  /** Set the unit's sideways speed, in world units per frame. */
-  readonly speed?: number;
-  /** Halt the unit. Without `speed` or `stop` it keeps the speed it has. */
-  readonly stop?: true;
-}
+/** Describe a pose in world units and milliseconds. A unit schedules it when the move plays. */
+export function step(pose: PoseRef, options: Omit<UnitFrame, 'pose'> = {}): UnitFrame {
+  validateObject(options, 'options');
 
-/** One step of a move: show `pose`, holding, shifting and moving it as the options say. */
-export function step(pose: PoseRef, options: StepOptions = {}): UnitFrame {
-  const { milliseconds, shift = 0, ground, speed, stop } = options;
-  const hold = milliseconds === undefined ? 1 : simulationSteps(milliseconds);
-  const motion: UnitMotion =
-    speed !== undefined ? { speed } : stop === undefined ? 'preserve' : 'stop';
+  const { milliseconds, unitsPerSecond, shift, ground, stop } = options;
 
-  return { pose, hold, verticalStep: ground === undefined ? 0 - shift : 'ground', motion };
-}
-
-/** The `speed`/`stop` options that give a step the same motion as `motion`. */
-export function motionOptions(motion: UnitMotion): Pick<StepOptions, 'speed' | 'stop'> {
-  if (motion === 'stop') {
-    return { stop: true };
+  if (milliseconds !== undefined) {
+    validateInteger(milliseconds, 'milliseconds', 1);
   }
 
-  return typeof motion === 'object' ? { speed: motion.speed } : {};
+  if (shift !== undefined) {
+    validateInteger(shift, 'shift', Number.MIN_SAFE_INTEGER);
+  }
+
+  if (unitsPerSecond !== undefined) {
+    validateNumber(unitsPerSecond, 'unitsPerSecond');
+  }
+
+  if (stop !== undefined) {
+    validateBoolean(stop, 'stop');
+  }
+
+  if (ground !== undefined) {
+    validateBoolean(ground, 'ground');
+  }
+
+  if (stop && unitsPerSecond !== undefined) {
+    throw new TypeError('stop excludes unitsPerSecond');
+  }
+
+  if (ground && shift !== undefined) {
+    throw new TypeError('ground excludes shift');
+  }
+
+  return { ...options, pose };
 }
 
 /**

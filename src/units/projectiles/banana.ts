@@ -30,7 +30,7 @@ const bananaUnit: UnitFactory = (game, state) => {
     starts,
     /** It turns over in every frame, up and down at random, until it hits or leaves the play area. */
     *spinBanana(): UnitSequence {
-      const spin = step(sheet.poses.Banana, { speed: 15 });
+      const spin = step(sheet.poses.Banana, { unitsPerSecond: 270 });
       const { banana } = hits;
 
       actor.setInterruption(Interruption.ByNothing);

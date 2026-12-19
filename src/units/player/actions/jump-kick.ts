@@ -25,7 +25,7 @@ export function* jumpKick(player: PlayerUnit): UnitSequence {
 
   player.sound(jump, SoundPriority.jump, 'the player jumps into a kick');
   player.broadcast(UnitSignal.ThrowRelease);
-  yield player.presentFrame(step(poses.JumpRaised, { shift: 24, speed: 3 }));
+  yield player.presentFrame(step(poses.JumpRaised, { shift: 24, unitsPerSecond: 54 }));
   yield player.presentFrame(step(poses.JumpRaised, { shift: 10 }));
   yield player.presentFrame(step(poses.JumpRaised, { shift: 6 }));
   yield player.presentFrame(step(poses.JumpRaised, { shift: 4 }));
