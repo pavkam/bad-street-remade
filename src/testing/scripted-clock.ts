@@ -1,3 +1,4 @@
+import { STEP_MS } from '../timing.js';
 import type { TimingProvider } from '../game/index.js';
 
 /** A clock that moves only when the game waits for it: each wait is one tick later. */
@@ -7,6 +8,18 @@ export class ScriptedClock implements TimingProvider {
     public tick = 0,
     private readonly onWait?: (tick: number) => void,
   ) {}
+
+  readMilliseconds(): number {
+    return this.readTick() * STEP_MS;
+  }
+
+  async waitUntil(deadline: number): Promise<number> {
+    while (this.readMilliseconds() < deadline) {
+      await this.waitForNextTick(this.tick);
+    }
+
+    return this.readMilliseconds();
+  }
 
   readTick(): number {
     return this.tick;

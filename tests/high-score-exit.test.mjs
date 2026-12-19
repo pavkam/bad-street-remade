@@ -145,10 +145,22 @@ test('the browser clock expires at 30,000 milliseconds even with very few input 
   });
   const readings = [1000, 1055, 30999, 31000];
 
-  host.clock.readMilliseconds = () => readings[host.clock.tick];
+  host.clock.readMilliseconds = () =>
+    readings[host.clock.tick] ??
+    readings.at(-1) + (host.clock.tick - readings.length + 1) * STEP_MS;
   const game = createGame({ ...STAND_IN_DISPLAY, ...host });
 
   game.startSession(game.newGame(1));
+  const wait = game.waitFrame;
+
+  game.waitFrame = async () => {
+    if (host.clock.tick < readings.length - 1) {
+      host.clock.tick++;
+    } else {
+      await wait();
+    }
+  };
+
   await game.highScores.show(10000);
   assert.deepEqual(polls, [30999]);
   assert.equal(game.highScores.leader.name, '?  ');

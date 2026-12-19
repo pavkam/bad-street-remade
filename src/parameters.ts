@@ -77,8 +77,6 @@ const parameters = {
   },
 
   clock: {
-    /** Maximum street presentations per second. A new picture requires a simulation update. */
-    framesPerSecond: 18,
     /** Resume in place after a long pause instead of replaying the backlog. */
     maxLagMilliseconds: 500,
   },

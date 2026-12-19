@@ -4,11 +4,11 @@ import { game } from './game/game.js';
 import type { Game, GameArtwork, GameOptions, TimingProvider } from './game/index.js';
 import { validateGame } from './game/validation.js';
 import { DisplayAspectRatio } from './geometry.js';
-import { STEP_MS } from './timing.js';
+import { AUDIO_INTERVAL_MS } from './audio/time.js';
 import { browserRenderer } from './rendering/browser-renderer.js';
 import { canvasFont } from './rendering/canvas-font.js';
 import type { Font, Renderer } from './rendering/index.js';
-import { requiredElement, validateInteger, validateNumber, validateObject } from './utils.js';
+import { requiredElement, validateNumber, validateObject } from './utils.js';
 import shippedArtwork from './compiled-artwork.js';
 import fontUrl from './compiled-font.js';
 
@@ -163,7 +163,7 @@ export function browserGame(
         });
 
         active = current;
-        timer = setInterval(() => current.serviceSoundTimer(), STEP_MS);
+        timer = setInterval(() => current.serviceSoundTimer(), AUDIO_INTERVAL_MS);
         canvas.focus();
         button.hidden = true;
         status.textContent = HELP_TEXT;
@@ -194,22 +194,22 @@ export function browserGame(
     readMilliseconds() {
       return performance.now() - startedAt;
     },
-    readTick() {
-      return Math.floor((performance.now() - startedAt) / STEP_MS);
-    },
-    async waitForNextTick(previous) {
-      validateInteger(previous, 'previous');
+    async waitUntil(deadline) {
+      validateNumber(deadline, 'deadline');
 
-      const due = startedAt + (previous + 1) * STEP_MS;
-      let tick = page.readTick();
-
-      // A browser timer can wake before the tick's deadline.
-      while (tick === previous) {
-        await page.waitMilliseconds(Math.max(1, due - performance.now()));
-        tick = page.readTick();
+      if (deadline < 0) {
+        throw new RangeError('deadline must be non-negative');
       }
 
-      return tick;
+      let now = page.readMilliseconds();
+
+      // Timers can wake early. Recheck the same deadline to avoid cumulative drift.
+      while (now < deadline) {
+        await page.waitMilliseconds(Math.max(1, deadline - now));
+        now = page.readMilliseconds();
+      }
+
+      return now;
     },
     waitMilliseconds(milliseconds) {
       validateNumber(milliseconds, 'milliseconds');

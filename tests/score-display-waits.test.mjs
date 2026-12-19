@@ -1,3 +1,4 @@
+import { ScriptedClock } from '../dist/testing/scripted-clock.js';
 import { withSingleSpeaker } from './adapters/recorded/recorded-sound.mjs';
 import { font } from './adapters/node-font.mjs';
 import assert from 'node:assert/strict';
@@ -22,14 +23,14 @@ async function observe(scenario) {
   const start = Symbol('stage initialized');
   const sound = createHash('sha256');
   let observing = false;
-  let tick = 0;
+  const clock = new ScriptedClock();
   let startTick = 0;
   let waits = 0;
   let presented = 0;
   let tones = 0;
   const notes = (kind, value) => {
     if (observing) {
-      sound.update(JSON.stringify([tick - startTick, kind, value]));
+      sound.update(JSON.stringify([clock.tick - startTick, kind, value]));
       tones += Number(kind === 'tone');
     }
   };
@@ -38,13 +39,7 @@ async function observe(scenario) {
     artwork,
     font,
     randomInteger: () => 0,
-    clock: {
-      async waitMilliseconds(ms) {
-        assert.ok(ms > 0, 'unexpected input wait');
-      },
-      readTick: () => tick,
-      waitForNextTick: async () => ++tick,
-    },
+    clock,
     speaker: {
       playTones: ([hz]) => notes('tone', hz),
       playNoise: ({ milliseconds }) => notes('noise', milliseconds),
@@ -84,7 +79,7 @@ async function observe(scenario) {
   withSingleSpeaker(game);
   await assert.rejects(game.run(), (error) => error === start);
   observing = true;
-  startTick = tick;
+  startTick = clock.tick;
 
   if (scenario.attract) {
     useMode(game, 0);
@@ -126,7 +121,7 @@ async function observe(scenario) {
 
   return {
     presented,
-    elapsed: tick - startTick,
+    elapsed: clock.tick - startTick,
     tones,
     sound: sound.digest('base64'),
     // Only the demo counts its polls.

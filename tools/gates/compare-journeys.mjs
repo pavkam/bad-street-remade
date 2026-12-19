@@ -1250,7 +1250,17 @@ async function play(build, journey, keep) {
   const game = build.newGame(build.artwork, {
     randomInteger: (limit) => Math.floor(random() * limit),
     clock: {
+      // Older builds ask for the tape position directly. New clocks take millisecond deadlines.
       readTick: () => tick,
+      // The browser wakes on the first whole millisecond at or after the recorded deadline.
+      readMilliseconds: () => Math.ceil(tick * (1000 / 18)),
+      async waitUntil(deadline) {
+        while (this.readMilliseconds() < deadline) {
+          await this.waitForNextTick();
+        }
+
+        return this.readMilliseconds();
+      },
       async waitMilliseconds(ms) {
         if (ms === 0) {
           tick++;

@@ -44,9 +44,12 @@ test('the game checks each supplied service independently', async () => {
   const { clock, renderer, speaker } = testHost();
 
   assert.throws(() => game({ clock: null }), /clock must/);
-  assert.throws(() => game({ clock: {} }), /readTick/);
-  assert.throws(() => game({ clock: { readTick() {} } }), /waitForNextTick/);
-  assert.throws(() => game({ clock: { readTick() {}, waitForNextTick() {} } }), /waitMilliseconds/);
+  assert.throws(() => game({ clock: {} }), /readMilliseconds/);
+  assert.throws(() => game({ clock: { readMilliseconds() {} } }), /waitUntil/);
+  assert.throws(
+    () => game({ clock: { readMilliseconds() {}, waitUntil() {} } }),
+    /waitMilliseconds/,
+  );
   assert.throws(
     () => game({ clock: Object.assign(Object.create(clock), { readMilliseconds: 1 }) }),
     /readMilliseconds/,
@@ -114,14 +117,14 @@ test('a clock must report whole ticks, advance after a wait and never run backwa
   const { clock } = host;
   const { startSoundTimer, serviceSoundTimer, showImage } = game(host);
 
-  clock.tick = 0.5;
-  assert.throws(startSoundTimer, /whole tick/);
+  clock.tick = -1;
+  assert.throws(startSoundTimer, /elapsed time/);
   clock.tick = 5;
   startSoundTimer();
   clock.tick = 4;
   assert.throws(serviceSoundTimer, /backwards/);
   clock.tick = 5;
-  clock.waitForNextTick = async (previous) => previous;
+  clock.waitUntil = async () => clock.readMilliseconds();
   await assert.rejects(showImage(STAND_IN_DISPLAY.artwork.splash, 1), /advance/);
 });
 

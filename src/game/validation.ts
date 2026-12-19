@@ -15,11 +15,7 @@ export function validateGame(options: GameOptions): void {
   const { streets, families, randomInteger, artwork, font, clock, renderer } = options;
 
   if (clock !== undefined) {
-    validateMethods(clock, 'clock', 'readTick', 'waitForNextTick', 'waitMilliseconds');
-
-    if (clock.readMilliseconds !== undefined) {
-      validateMethods(clock, 'clock', 'readMilliseconds');
-    }
+    validateMethods(clock, 'clock', 'readMilliseconds', 'waitUntil', 'waitMilliseconds');
   }
 
   if (renderer !== undefined) {

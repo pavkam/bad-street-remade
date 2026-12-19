@@ -1,21 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
-import { GameParameters } from '../dist/parameters.js';
+import { ScriptedClock } from '../dist/testing/scripted-clock.js';
+import { STEP_MS } from '../dist/timing.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
 /** A game on a clock the test moves: `frames(n)` gives the tick each of the next frames was shown on. */
 function pacedGame(startTick = 0) {
-  const clock = {
-    tick: startTick,
-    async waitMilliseconds() {},
-    readTick: () => clock.tick,
-    async waitForNextTick(previous) {
-      assert.equal(previous, clock.tick);
-
-      return ++clock.tick;
-    },
-  };
+  const clock = new ScriptedClock(startTick);
   const shown = [];
   const game = createGame({
     ...STAND_IN_DISPLAY,
@@ -113,11 +105,11 @@ test('a held card advances time and sound without moving the street or redrawing
 
 test('a clock crossing the frame deadline between the check and the wait costs no extra tick', async () => {
   const { game, clock, shown } = pacedGame();
-  const readTick = clock.readTick;
+  const readTime = clock.readMilliseconds.bind(clock);
   let reads = 0;
 
-  clock.readTick = () => {
-    const tick = readTick();
+  clock.readMilliseconds = () => {
+    const tick = readTime();
 
     // The timer is serviced first, then the frame is checked against tick one.
     if (++reads === 2) {
@@ -125,12 +117,6 @@ test('a clock crossing the frame deadline between the check and the wait costs n
     }
 
     return tick;
-  };
-
-  clock.waitForNextTick = async (previous) => {
-    clock.tick = Math.max(clock.tick, previous + 1);
-
-    return clock.tick;
   };
 
   await game.playfield.step();
@@ -148,30 +134,29 @@ test('a stopped game cannot render another picture or restart its loop', async (
   assert.equal(clock.tick, 0);
 });
 
-test('changing display FPS during play leaves simulation and audio on the same timeline', async (t) => {
+test('fractional wake times keep absolute deadlines and the same sound timeline', async (t) => {
   const { game, clock, frames } = pacedGame();
-  const update = t.mock.method(game.playfield, 'step');
   const sound = t.mock.method(game.audio, 'tick');
-  const original = GameParameters.clock.framesPerSecond;
+  const deadlines = [];
+  let time = 0;
 
-  t.after(() => {
-    GameParameters.clock.framesPerSecond = original;
-  });
+  clock.readMilliseconds = () => time;
+  clock.waitUntil = async (deadline) => {
+    deadlines.push(deadline);
+    time = deadline + 0.375;
+
+    return time;
+  };
+
   game.startSoundTimer();
+  await frames(72);
 
-  for (const [fps, pictures] of [
-    [9, 9],
-    [10, 10],
-    [60, 18],
-    [18, 18],
-  ]) {
-    GameParameters.clock.framesPerSecond = fps;
-    assert.equal((await frames(18)).length, pictures);
-    assert.equal(update.mock.callCount(), clock.tick);
-    assert.equal(sound.mock.callCount(), clock.tick);
-  }
-
-  assert.equal(clock.tick, 72);
+  assert.equal(sound.mock.callCount(), 72);
+  assert.equal(deadlines.at(-1), 4000);
+  assert.deepEqual(
+    deadlines,
+    Array.from({ length: 72 }, (_, i) => (i + 1) * STEP_MS),
+  );
 });
 
 test('the demo uses elapsed time from the first visible menu, even across a slow update', async () => {
@@ -179,7 +164,11 @@ test('the demo uses elapsed time from the first visible menu, even across a slow
   const visibleAt = 1350;
   const readings = [visibleAt, visibleAt + 8_999, visibleAt + 9_000];
 
-  clock.readMilliseconds = () => readings[clock.tick - 1];
+  game.waitFrame = async () => {
+    clock.tick++;
+  };
+
+  clock.readMilliseconds = () => readings[Math.max(0, clock.tick - 1)];
   const session = await game.lobby.choose();
 
   assert.ok(session.isDemo);

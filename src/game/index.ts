@@ -83,14 +83,12 @@ export interface GameOptions {
   readonly randomInteger?: RandomInteger | undefined;
 }
 
-/** Monotonic time in whole game ticks, with millisecond waits for audio and input. */
+/** Monotonic time measured from the start of the run. */
 export interface TimingProvider {
-  /** Monotonic elapsed milliseconds when the host has a continuous clock. */
-  readMilliseconds?(): number;
-  /** Current whole tick, including time spent waiting for input. */
-  readTick(): number;
-  /** Resolve with the first tick observed after `previous`. */
-  waitForNextTick(previous: number): Promise<number>;
+  /** Elapsed milliseconds, including fractional milliseconds. */
+  readMilliseconds(): number;
+  /** Resolve with the time actually reached, which can be later than the absolute deadline. */
+  waitUntil(deadline: number): Promise<number>;
   /** Wait for a noise burst, or pass zero to let pending input events run. */
   waitMilliseconds(milliseconds: number): Promise<void>;
 }

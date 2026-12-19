@@ -47,7 +47,7 @@ test('the game parameters keep their original values', () => {
       kickDrop: 32,
       momentumDecay: { normal: 2, fast: 3 },
     },
-    clock: { framesPerSecond: 18, maxLagMilliseconds: 500 },
+    clock: { maxLagMilliseconds: 500 },
   });
 });
 

@@ -1,3 +1,4 @@
+import { ScriptedClock } from '../../dist/testing/scripted-clock.js';
 import { font } from '../adapters/node-font.mjs';
 import { withRecordedSound } from '../adapters/recorded/recorded-sound.mjs';
 import { recordedIdentity } from '../adapters/buttons.mjs';
@@ -13,13 +14,16 @@ export async function playDemo(cause) {
   const sound = createHash('sha256');
   const actions = createHash('sha256');
   const completed = Symbol('returned to menu');
-  let tick = 0;
+  const clock = new ScriptedClock(0, (tick) =>
+    assert.ok(tick < 1000, 'demo returned to the menu on time'),
+  );
   let draws = 0;
   let frames = 0;
   let polls = 0;
   let presentations = 0;
   let expiries = 0;
-  const record = (hash, ...fields) => hash.update(JSON.stringify([tick, ...fields])).update('\n');
+  const record = (hash, ...fields) =>
+    hash.update(JSON.stringify([clock.tick, ...fields])).update('\n');
   const game = recordedGame({
     artwork,
     font,
@@ -30,17 +34,7 @@ export async function playDemo(cause) {
 
       return choice;
     },
-    clock: {
-      async waitMilliseconds(ms) {
-        assert.ok(ms > 0, 'unexpected input wait');
-      },
-      readTick: () => tick,
-      async waitForNextTick() {
-        assert.ok(tick < 1000, 'demo returned to the menu on time');
-
-        return ++tick;
-      },
-    },
+    clock,
     speaker: {
       playTones([hz]) {
         record(sound, 'tone', hz);
@@ -119,7 +113,7 @@ export async function playDemo(cause) {
   return {
     frames,
     polls,
-    tick,
+    tick: clock.tick,
     draws,
     presentations,
     expiries,

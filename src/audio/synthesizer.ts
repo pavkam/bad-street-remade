@@ -11,8 +11,7 @@ import type { AudioSink, NoiseBurst, Track } from './index.js';
 import { mixer } from './mixer.js';
 import { HERTZ_PER_UNIT } from './pitch.js';
 import { validateNoise, validateParts } from './validation.js';
-
-const STEPS_PER_TICK = 2;
+import { STEPS_PER_TICK } from './time.js';
 
 function validateTrack(track: Track): void {
   validateObject(track, 'track');
@@ -48,7 +47,7 @@ function startChannels(track: Track): readonly Channel[] {
 
 /**
  * Play tracks through the supplied sink. Each effect starts with fresh channels while music
- * keeps its place. Call `tick()` once per game tick to advance playback.
+ * keeps its place. Call `tick()` every `AUDIO_INTERVAL_MS` to advance playback.
  */
 export function synthesizer(output: AudioSink): {
   readonly soundEnabled: boolean;

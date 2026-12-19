@@ -1,3 +1,4 @@
+import { ScriptedClock } from '../../../dist/testing/scripted-clock.js';
 // Serves present-frames.json: the pictures presented per scenario, drawn from stand-in artwork.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -24,7 +25,7 @@ function seededDraws() {
 export async function capture(script) {
   const stop = Symbol('scenario complete');
   const hashes = [];
-  let tick = 0;
+  const clock = new ScriptedClock();
   const context = {
     frame: 0,
     menus: 0,
@@ -37,13 +38,7 @@ export async function capture(script) {
   const game = recordedGame({
     ...STAND_IN_DISPLAY,
     randomInteger: seededDraws(),
-    clock: {
-      async waitMilliseconds(ms) {
-        assert.ok(ms > 0, 'unexpected input wait');
-      },
-      readTick: () => tick,
-      waitForNextTick: async () => ++tick,
-    },
+    clock,
     renderer: {
       render(picture) {
         assert.ok(hashes.length < PRESENT_BUDGET, 'presentation budget exhausted');
