@@ -1,19 +1,16 @@
+import { enemy } from '../dist/units/declaration.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FAMILIES } from '../dist/units/families.js';
 import { stomper, thud } from '../dist/examples/stomper/stomper.js';
 import { promenadeStreet } from '../dist/examples/promenade/street.js';
-import { readPictureFolder } from '../tools/build/picture-folder.mjs';
 import { Impact } from '../dist/units/impact.js';
 import { startStreet } from './adapters/play-stage.mjs';
 
 const STOMPER_KIND = stomper.name;
-const pictures = await readPictureFolder('examples/stomper/pictures');
-const families = [...FAMILIES, stomper.family(pictures)];
-const streets = [promenadeStreet(stomper.cast)];
+const streets = [promenadeStreet(stomper)];
 
 test('the stomper walks in, stamps and hurts the player', () => {
-  const play = startStreet({ streets, families, streetIndex: 0 });
+  const play = startStreet({ streets, streetIndex: 0 });
   const entered = play.until(() => play.present(STOMPER_KIND));
   const struck = play.until(() => play.player.blow.by !== undefined);
 
@@ -22,7 +19,7 @@ test('the stomper walks in, stamps and hurts the player', () => {
 });
 
 test('a blow hurts it, and its time running out sends it off', () => {
-  const play = startStreet({ streets, families, streetIndex: 0 });
+  const play = startStreet({ streets, streetIndex: 0 });
 
   play.until(() => play.present(STOMPER_KIND));
   play.blow(STOMPER_KIND, Impact.Low);
@@ -36,10 +33,28 @@ test('a blow hurts it, and its time running out sends it off', () => {
 });
 
 test('its stamp has its own sound', () => {
-  const play = startStreet({ streets, families, streetIndex: 0 });
+  const play = startStreet({ streets, streetIndex: 0 });
 
   assert.notEqual(
     play.until(() => play.game.audio.playing === thud),
     null,
   );
+});
+
+test('a bad unit or street declaration fails before the encounter runs', () => {
+  const definition = { name: 'visitor', poses: {}, unit: () => stomper.kinds.stomper.unit };
+
+  assert.throws(() => enemy({ ...definition, enters: {} }), /at least one entrance/);
+  assert.throws(() => enemy({ ...definition, enters: { north: {} } }), /Unknown entrance side/);
+  assert.throws(
+    () => enemy({ ...definition, enters: { right: { timeoutMilliseconds: -1 } } }),
+    /timeoutMilliseconds/,
+  );
+  assert.throws(() => enemy({ ...definition, enters: { right: { health: 1.5 } } }), /health/);
+  assert.throws(
+    () =>
+      enemy({ ...definition, enters: { left: {} }, companions: [{ name: 'visitor', build() {} }] }),
+    /Duplicate unit name/,
+  );
+  assert.throws(() => promenadeStreet({}), /unit.entries/);
 });

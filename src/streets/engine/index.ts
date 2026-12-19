@@ -8,6 +8,7 @@ import {
 import { panoramaColumns } from '../../geometry.js';
 import type { Image } from '../../rendering/index.js';
 import { SpawnBehavior } from '../../units/action.js';
+import type { DeclaredUnit } from '../../units/declaration.js';
 import type { EnemyCast, EntrySide } from '../../units/entry.js';
 import type { StreetAttacks } from '../../units/player.js';
 
@@ -43,6 +44,8 @@ export interface StreetMark<Mark extends string = string> {
 
 /** A street as its author states it: the fields of `Street`. */
 export interface StreetSpec<Mark extends string = string> {
+  /** Units used by this street. Each brings its entrances, companions, scripts and pictures. */
+  readonly units?: readonly DeclaredUnit[];
   /** Whole seconds on the clock at the opening, from 1 to 999. */
   readonly timeLimitSeconds: number;
   /** How close the player must be, before the margin, for an enemy of this street to act on it, in world units. */
@@ -174,6 +177,8 @@ export const patrolling = { behavior: SpawnBehavior.Patrol } as const;
 
 /** The definition plus the geometry and restart rules derived from its artwork and checkpoints. */
 export interface Street<Mark extends string = string> extends StreetSpec<Mark> {
+  /** The units the game needs to run this street, shared across checkpoints. */
+  readonly units: readonly DeclaredUnit[];
   /** All named places in script order. Empty on a street with no landmarks. */
   readonly marks: readonly StreetMark<Mark>[];
   /** Length of the panorama in world columns. */
@@ -200,7 +205,23 @@ export interface Street<Mark extends string = string> extends StreetSpec<Mark> {
 /** Build a reusable street. Its position and successor belong to the game that plays it. */
 export function street<const Mark extends string = string>(spec: StreetSpec<Mark>): Street<Mark> {
   validateObject(spec, 'spec');
-  const { checkpoints, marks = [], panorama, timeLimitSeconds, unlistedRestartPoint } = spec;
+  const {
+    checkpoints,
+    marks = [],
+    panorama,
+    timeLimitSeconds,
+    unlistedRestartPoint,
+    units = [],
+  } = spec;
+
+  validateArray(units, 'units');
+
+  for (const unit of units) {
+    validateObject(unit, 'unit');
+    validateObject(unit.entries, 'unit.entries');
+    validateObject(unit.kinds, 'unit.kinds');
+    validateObject(unit.spawns, 'unit.spawns');
+  }
 
   validateInteger(timeLimitSeconds, 'timeLimitSeconds', 1, LONGEST_TIME_LIMIT_SECONDS);
   validateInteger(spec.enemyReach, 'spec.enemyReach');
@@ -283,6 +304,7 @@ export function street<const Mark extends string = string>(spec: StreetSpec<Mark
 
   return {
     ...spec,
+    units,
     marks,
     columns,
     restartAt,

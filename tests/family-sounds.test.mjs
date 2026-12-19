@@ -4,13 +4,13 @@ import { FAMILIES } from '../dist/units/families.js';
 import { SoundPriority } from '../dist/units/sound-priority.js';
 import { heldStrike, jump, knockdown, landing, streetTheme } from '../dist/sounds/index.js';
 import { refreshed } from './adapters/audio-cue.mjs';
-import { LURKER_PRESET, lurkers, pounceSound } from './adapters/lurker-family.mjs';
+import { lurker, LURKER_PRESET, pounceSound } from './adapters/lurker-family.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 import { firstOf } from './adapters/street-units.mjs';
 
 // An enemy of an example brings its own sound, a module value like the shipped ones: nothing registers it.
 
-const families = [...FAMILIES, lurkers];
+const families = [...FAMILIES, lurker];
 
 function lurkerAt(x) {
   const stage = startCast({ families, cast: [{ preset: LURKER_PRESET, x }] });

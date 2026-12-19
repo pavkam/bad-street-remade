@@ -72,7 +72,7 @@ export interface GameOptions {
   readonly streets?: readonly Street[] | undefined;
   /** Choose a zero-based successor on completion. Custom lists normally advance in order and loop. */
   readonly nextStreetIndex?: ((index: number) => number) | undefined;
-  /** The families of units, which bring their kinds and spawns; the shipped ones by default. */
+  /** Shared families available alongside each street’s own units. Defaults to the shipped cast. */
   readonly families?: readonly UnitFamily[] | undefined;
   /** The game's pictures; a game without them plays but cannot draw. */
   readonly artwork?: GameArtwork | undefined;

@@ -51,6 +51,7 @@ export async function bundlePage({ entry, outfile, pictureFolders = {} }) {
       : {},
     plugins: [
       pngImport,
+      pictureFolder(),
       ...Object.entries(pictureFolders).map(([name, directory]) => pictureFolder(name, directory)),
       authoredContent,
     ],

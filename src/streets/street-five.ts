@@ -10,6 +10,7 @@ import { fromLeft, fromRight, repeatedFromRight, slowFromRight, street } from '.
 import streetPicture from '../../assets/graphics/panoramas/street-5.png';
 
 export const fifthStreet = street({
+  units: [fatty, mafioso, scalper, granny, bulldog, basketBaller, motorcyclist],
   timeLimitSeconds: 150,
   enemyReach: 64,
   attacks: { up: jumpKick, forward: raisedStrike, back: sweep, upForward: jumpKick },
@@ -24,46 +25,46 @@ export const fifthStreet = street({
   checkpoints: [
     {
       *play(scene) {
-        yield* scene.spawn(fatty.cast, 'Opening fatty');
-        yield* scene.spawn(mafioso.cast, 'Opening mafioso', slowFromRight);
+        yield* scene.spawn(fatty, 'Opening fatty');
+        yield* scene.spawn(mafioso, 'Opening mafioso', slowFromRight);
         yield scene.waitPast('slow-mafioso-wave');
-        scene.triggerEnemyTimeouts(mafioso.cast, fromRight);
+        scene.triggerEnemyTimeouts(mafioso, fromRight);
         do {
-          yield* scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
+          yield* scene.spawn(mafioso, 'Slow mafioso wave', slowFromRight);
         } while (yield scene.repeatThrough('mafioso-checkpoint-fight'));
 
         yield* scene.focus('First checkpoint mafioso', function* (focus) {
-          yield* focus.spawn(mafioso.cast, 'First checkpoint mafioso', repeatedFromRight);
-          yield* focus.spawn(mafioso.cast, 'Second checkpoint mafioso', repeatedFromRight);
-          yield focus.waitForEnemies(mafioso.cast, 'Clear the mafiosi', fromRight);
+          yield* focus.spawn(mafioso, 'First checkpoint mafioso', repeatedFromRight);
+          yield* focus.spawn(mafioso, 'Second checkpoint mafioso', repeatedFromRight);
+          yield focus.waitForEnemies(mafioso, 'Clear the mafiosi', fromRight);
           // The scalper arrives after scrolling resumes, and only then is the checkpoint earned.
         });
-        yield* scene.spawn(scalper.cast, 'Checkpoint scalper');
+        yield* scene.spawn(scalper, 'Checkpoint scalper');
       },
     },
     {
       at: 23.18,
       timePenaltySeconds: 30,
       *play(scene) {
-        yield* scene.spawn(granny.cast, 'Checkpoint granny', fromLeft);
+        yield* scene.spawn(granny, 'Checkpoint granny', fromLeft);
         do {
-          yield* scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
+          yield* scene.spawn(mafioso, 'Slow mafioso wave', slowFromRight);
         } while (yield scene.repeatThrough('bulldog-and-repeated-mafiosi'));
 
         scene.triggerEnemyTimeouts();
-        yield* scene.spawn(bulldog.cast, 'Bulldog');
+        yield* scene.spawn(bulldog, 'Bulldog');
         do {
-          yield* scene.spawn(mafioso.cast, 'Repeated mafioso wave', repeatedFromRight);
+          yield* scene.spawn(mafioso, 'Repeated mafioso wave', repeatedFromRight);
         } while (yield scene.repeatThrough('basket-baller-fight'));
 
         yield* scene.focus('Basket baller checkpoint guard', function* (focus) {
-          const guard = yield* focus.spawn(basketBaller.cast, 'Basket baller checkpoint guard');
+          const guard = yield* focus.spawn(basketBaller, 'Basket baller checkpoint guard');
 
           yield focus.defeated(guard);
         });
         // Stragglers time out and a scalper follows before the checkpoint is earned.
         scene.triggerEnemyTimeouts();
-        yield* scene.spawn(scalper.cast, 'Checkpoint scalper');
+        yield* scene.spawn(scalper, 'Checkpoint scalper');
       },
     },
     {
@@ -72,13 +73,13 @@ export const fifthStreet = street({
       // The last gate holds ten columns early.
       gate: 95.71,
       *play(scene) {
-        yield* scene.spawn(granny.cast, 'Final granny', fromLeft);
+        yield* scene.spawn(granny, 'Final granny', fromLeft);
         do {
-          yield* scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
+          yield* scene.spawn(mafioso, 'Slow mafioso wave', slowFromRight);
         } while (yield scene.repeatThrough('motorcyclist-finale'));
 
         scene.triggerEnemyTimeouts();
-        yield* scene.spawn(motorcyclist.cast, 'Final motorcyclist');
+        yield* scene.spawn(motorcyclist, 'Final motorcyclist');
       },
     },
   ],

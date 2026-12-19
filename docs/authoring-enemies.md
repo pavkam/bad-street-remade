@@ -9,6 +9,7 @@ This is [`examples/stomper/stomper.ts`](../examples/stomper/stomper.ts). It walk
 ```ts
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
+import pictures from 'badstr:pictures:./pictures';
 import { fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
 import { hit } from 'badstr/units/hit.js';
@@ -29,7 +30,9 @@ export const thud = track([
   },
 ]);
 
+/** The stomper brings its own pictures, attacks and moves into any street. */
 export const stomper = enemy({
+  pictures,
   name: 'stomper',
   hits: {
     stomp: hit(Impact.Combination, { height: 40, near: 10, far: STOMP_REACH, damage: 1 }),
@@ -76,10 +79,10 @@ export const stomper = enemy({
 });
 ```
 
-To make your own:
+## Make your own enemy
 
 1. Copy `examples/stomper` and rename the folder, the files and the `name`. The folder of pictures has the enemy's name.
-2. Draw a PNG for each pose in `pictures/<name>/`: the pose `WalkWide` is `walk-wide.png`. It is indexed with the game's palette, 255 is transparent, and it is cropped so that the figure touches all four edges ([assets/README.md](../assets/README.md)).
+2. Put one indexed PNG per pose in `pictures/<name>/`. Name the file for `WalkWide` `walk-wide.png`. Import `badstr:pictures:./pictures` in the unit file. The build resolves the path relative to that file and includes the images in both Node and browser builds.
 3. Copy [`tests/stomper-enemy.test.mjs`](../tests/stomper-enemy.test.mjs), which puts the enemy on a street and plays it, then run `npm run build` and `node --test tests/<name>-enemy.test.mjs`.
 
 A name you did not declare (`poses.Stnad` or `hits.stmop`) does not compile. A missing picture, a name already taken, an invalid timeout and the like stop the game when it is built, with a message that says what to change.
@@ -108,11 +111,12 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 | `enters`         | `right` and `left`, the edges it can come in from: `{}`, or the `health` and `timeoutMilliseconds` it has there when the two edges differ.          |
 | `attributes`     | What differs from an ordinary enemy: its `health`, its `size`, how long it stays, what does not move it. See [Attributes](#attributes).             |
 | `companions`     | What it makes while it fights: a purse, a thrown pebble. See [Throwing something](#throwing-something).                                             |
-| `pictureOptions` | `common`: the `anchor` and `hurt` of every pose that states none. `artScale`: the resolution of the pictures (the renderer draws only 1 for now).   |
+| `pictures`       | A folder imported by the unit. It contains the poses of the unit and its companions.                                                                |
+| `pictureOptions` | `common`: the `anchor` and `hurt` of every pose that states none. `artScale`: the resolution of the pictures (the renderer accepts 1 and 2).        |
 | `hits`           | Named [hits](#hits) used by this kind.                                                                                                              |
-| `unit`           | A function that gets `{ poses }` and returns a factory for each arrival.                                                                            |
+| `unit`           | A function that gets `{ poses, hits }` and returns a factory for each arrival.                                                                      |
 
-It gives a street `stomper.cast` and a game `stomper.family(pictures)`.
+In your [street](authoring-streets.md), set `units: [stomper]`. Inside a checkpoint write `yield* scene.spawn(stomper, 'Stomper')`. A single entrance needs no direction. The playfield chooses when there is space and creates a fresh actor for each arrival.
 
 ## Attributes
 
@@ -364,8 +368,9 @@ An impact of your own is answered only by enemies whose `answerToImpact` knows i
 [`tests/adapters/play-stage.mjs`](../tests/adapters/play-stage.mjs) plays the real game without a page:
 
 ```js
-const families = [...FAMILIES, stomper.family(pictures)];
-const stage = startCast({ families, cast: [{ preset: 'stomper', x: 300 }] }); // or startStreet({ streets, families, streetIndex })
+const streets = [promenadeStreet(stomper)];
+const stage = startStreet({ streets, streetIndex: 0 });
+stage.until(() => stage.present(stomper.name));
 
 stage.update(60); // play 60 frames
 stage.blow('stomper', Impact.Low); // a blow reached it
@@ -381,11 +386,11 @@ Assert on what the game shows: `stage.first(kind).health`, `.x`, `.shownPose?.im
 
 ```sh
 npm run build
-node tools/build/build-page.mjs examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures
+node tools/build/build-page.mjs examples/lurker/page.ts dist/lurker-page.js
 npm start       # then open /dist/lurker-page.html
 ```
 
-A street lets the enemy in with `yield scene.spawn(stomper.cast, 'Stomper', { from: 'right' })`; [Authoring a street](authoring-streets.md) has the rest.
+The [page](../examples/lurker/page.ts) selects the campaign. The [street](../examples/lurker/street.ts) names the Lurker. The [unit](../examples/lurker/lurker.ts) imports its pictures and defines its moves, sound and pebble.
 
 ## Rules
 

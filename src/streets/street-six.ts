@@ -15,6 +15,7 @@ import {
 import streetPicture from '../../assets/graphics/panoramas/street-6.png';
 
 export const sixthStreet = street({
+  units: [mafioso, granny, bulldog, karateGuy],
   timeLimitSeconds: 120,
   enemyReach: 64,
   fastMomentum: true,
@@ -29,15 +30,15 @@ export const sixthStreet = street({
   checkpoints: [
     {
       *play(scene) {
-        yield* scene.spawn(mafioso.cast, 'Margin mafioso', marginFromRight);
-        yield* scene.spawn(mafioso.cast, 'Rushing mafioso', rushFromLeft);
+        yield* scene.spawn(mafioso, 'Margin mafioso', marginFromRight);
+        yield* scene.spawn(mafioso, 'Rushing mafioso', rushFromLeft);
         yield* scene.arriveAt('granny-and-slow-mafiosi');
-        yield* scene.spawn(granny.cast, 'Granny', fromLeft);
+        yield* scene.spawn(granny, 'Granny', fromLeft);
         do {
-          yield* scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
+          yield* scene.spawn(mafioso, 'Slow mafioso wave', slowFromRight);
         } while (yield scene.repeatThrough('repeated-mafioso'));
 
-        yield* scene.spawn(mafioso.cast, 'Repeated mafioso', repeatedFromRight);
+        yield* scene.spawn(mafioso, 'Repeated mafioso', repeatedFromRight);
         // This street has no fight that pauses scrolling; the checkpoint simply follows the wave.
       },
     },
@@ -45,18 +46,18 @@ export const sixthStreet = street({
       at: 34.48,
       timePenaltySeconds: 30,
       *play(scene) {
-        yield* scene.spawn(bulldog.cast, 'Checkpoint bulldog');
-        yield* scene.spawn(granny.cast, 'Checkpoint granny', fromRight);
+        yield* scene.spawn(bulldog, 'Checkpoint bulldog');
+        yield* scene.spawn(granny, 'Checkpoint granny', fromRight);
         yield scene.waitPast('margin-mafioso-wave');
         do {
-          yield* scene.spawn(mafioso.cast, 'Margin mafioso wave', marginFromRight);
+          yield* scene.spawn(mafioso, 'Margin mafioso wave', marginFromRight);
         } while (yield scene.repeatThrough('karate-guy-wave'));
 
-        yield* scene.spawn(karateGuy.cast, 'Karate guy');
+        yield* scene.spawn(karateGuy, 'Karate guy');
         // Mafiosi keep arriving for as long as the karate guy is alive.
         do {
-          yield* scene.spawn(mafioso.cast, 'Mafioso beside the karate guy', repeatedFromRight);
-        } while (yield scene.repeatWhileEnemiesRemain(karateGuy.cast, 'Karate guy reinforcements'));
+          yield* scene.spawn(mafioso, 'Mafioso beside the karate guy', repeatedFromRight);
+        } while (yield scene.repeatWhileEnemiesRemain(karateGuy, 'Karate guy reinforcements'));
 
         scene.triggerEnemyTimeouts();
       },

@@ -17,6 +17,7 @@ import {
 import streetPicture from '../../assets/graphics/panoramas/street-9.png';
 
 export const ninthStreet = street({
+  units: [gorilla, karateGuy, granny, mafioso, scalper, fatty, bulldog],
   timeLimitSeconds: 150,
   enemyReach: 64,
   fastMomentum: true,
@@ -34,25 +35,25 @@ export const ninthStreet = street({
   checkpoints: [
     {
       *play(scene) {
-        yield* scene.spawn(gorilla.cast, 'Opening gorilla');
-        yield* scene.spawn(gorilla.cast, 'Patrolling gorilla', patrolling);
+        yield* scene.spawn(gorilla, 'Opening gorilla');
+        yield* scene.spawn(gorilla, 'Patrolling gorilla', patrolling);
         yield* scene.arriveAt('karate-and-granny');
-        yield* scene.spawn(karateGuy.cast, 'Karate guy');
-        yield* scene.spawn(granny.cast, 'Granny', fromRight);
+        yield* scene.spawn(karateGuy, 'Karate guy');
+        yield* scene.spawn(granny, 'Granny', fromRight);
         yield scene.waitPast('patrolling-karate-guy');
-        scene.triggerEnemyTimeouts(granny.cast, fromRight);
-        yield* scene.spawn(karateGuy.cast, 'Patrolling karate guy', patrolling);
+        scene.triggerEnemyTimeouts(granny, fromRight);
+        yield* scene.spawn(karateGuy, 'Patrolling karate guy', patrolling);
         yield* scene.arriveAt('karate-and-mafioso');
-        yield* scene.spawn(karateGuy.cast, 'Second patrolling karate guy', patrolling);
-        yield* scene.spawn(mafioso.cast, 'Repeated mafioso', repeatedFromRight);
+        yield* scene.spawn(karateGuy, 'Second patrolling karate guy', patrolling);
+        yield* scene.spawn(mafioso, 'Repeated mafioso', repeatedFromRight);
         yield scene.waitPast('gorilla-fight');
         // Unlike most fights, nothing is timed out when scrolling pauses.
         yield* scene.focus('Checkpoint gorilla', function* (focus) {
-          yield* focus.spawn(gorilla.cast, 'Checkpoint gorilla', patrolling);
+          yield* focus.spawn(gorilla, 'Checkpoint gorilla', patrolling);
           // Patrolling karate guys keep arriving for as long as the gorilla is alive.
           do {
-            yield* focus.spawn(karateGuy.cast, 'Reinforcing karate guy', patrolling);
-          } while (yield focus.repeatWhileEnemiesRemain(gorilla.cast, 'Gorilla reinforcements'));
+            yield* focus.spawn(karateGuy, 'Reinforcing karate guy', patrolling);
+          } while (yield focus.repeatWhileEnemiesRemain(gorilla, 'Gorilla reinforcements'));
 
           // Scrolling resumes before the leftovers time out, and the checkpoint is earned last.
         });
@@ -63,23 +64,23 @@ export const ninthStreet = street({
       at: 25.85,
       timePenaltySeconds: 30,
       *play(scene) {
-        yield* scene.spawn(karateGuy.cast, 'Checkpoint karate guy', patrolling);
+        yield* scene.spawn(karateGuy, 'Checkpoint karate guy', patrolling);
         do {
-          yield* scene.spawn(gorilla.cast, 'Gorilla wave', patrolling);
+          yield* scene.spawn(gorilla, 'Gorilla wave', patrolling);
         } while (yield scene.repeatThrough('scalper-and-mafioso'));
 
         scene.triggerEnemyTimeouts();
-        yield* scene.spawn(scalper.cast, 'Scalper');
-        yield* scene.spawn(mafioso.cast, 'Repeated mafioso', repeatedFromRight);
+        yield* scene.spawn(scalper, 'Scalper');
+        yield* scene.spawn(mafioso, 'Repeated mafioso', repeatedFromRight);
         yield* scene.arriveAt('fatty-fight');
         yield* scene.focus('First checkpoint fatty', function* (focus) {
-          yield* focus.spawn(fatty.cast, 'First checkpoint fatty');
-          yield* focus.spawn(fatty.cast, 'Second checkpoint fatty');
-          yield* focus.spawn(gorilla.cast, 'Checkpoint gorilla', patrolling);
+          yield* focus.spawn(fatty, 'First checkpoint fatty');
+          yield* focus.spawn(fatty, 'Second checkpoint fatty');
+          yield* focus.spawn(gorilla, 'Checkpoint gorilla', patrolling);
           // The fatties' wait is reissued for as long as the gorilla survives them.
           do {
-            yield focus.waitForEnemies(fatty.cast, 'Clear the fatties');
-          } while (yield focus.repeatWhileEnemiesRemain(gorilla.cast, 'Gorilla reinforcements'));
+            yield focus.waitForEnemies(fatty, 'Clear the fatties');
+          } while (yield focus.repeatWhileEnemiesRemain(gorilla, 'Gorilla reinforcements'));
         });
       },
     },
@@ -87,17 +88,17 @@ export const ninthStreet = street({
       at: 65.25,
       timePenaltySeconds: 40,
       *play(scene) {
-        yield* scene.spawn(mafioso.cast, 'Final margin mafioso', marginFromRight);
-        yield* scene.spawn(granny.cast, 'Final granny', fromLeft);
-        yield* scene.spawn(bulldog.cast, 'Final bulldog');
-        yield* scene.spawn(scalper.cast, 'Final scalper');
+        yield* scene.spawn(mafioso, 'Final margin mafioso', marginFromRight);
+        yield* scene.spawn(granny, 'Final granny', fromLeft);
+        yield* scene.spawn(bulldog, 'Final bulldog');
+        yield* scene.spawn(scalper, 'Final scalper');
         do {
-          yield* scene.spawn(karateGuy.cast, 'Patrolling karate wave', patrolling);
+          yield* scene.spawn(karateGuy, 'Patrolling karate wave', patrolling);
         } while (yield scene.repeatThrough('closing-karate-guy'));
 
-        yield* scene.spawn(karateGuy.cast, 'Closing karate guy', patrolling);
-        yield* scene.spawn(fatty.cast, 'Closing fatty');
-        yield* scene.spawn(mafioso.cast, 'Closing margin mafioso', marginFromRight);
+        yield* scene.spawn(karateGuy, 'Closing karate guy', patrolling);
+        yield* scene.spawn(fatty, 'Closing fatty');
+        yield* scene.spawn(mafioso, 'Closing margin mafioso', marginFromRight);
       },
     },
   ],

@@ -122,6 +122,8 @@ sky.draw(200, 100, font, 'HELLO', { height: 8, align: 'centre', color: 0xffffff 
 
 ## The playfield
 
+The game passes its street list to [`cast`](../src/playfield/cast.ts) once. A street’s `units` array contains the actual definitions used by its script. The cast collects those definitions, their companions and artwork, checking for conflicts before play starts. Each game owns the resulting lookup tables. A street can be reused without registering an enemy in the page or changing the playfield.
+
 The game drives the simulation clock. Each level or restart gets a fresh playfield bound to a single street and checkpoint. Replacing the playfield cancels its suspended script and disposes its units. The shared timeout pulse, opponent search delay and pending camera effects carry across levels.
 
 A unit decides **when** to strike, throw or change size. The playfield decides **whether** the move reaches a target or has space for a companion. A throw uses the same placement rules as a scripted entrance. If the street is full, a throw fails immediately and a scripted entrance can wait. The playfield records each arrival’s preset so the script can distinguish enemies that entered from opposite sides.

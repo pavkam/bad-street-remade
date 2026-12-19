@@ -5,6 +5,7 @@ import { build } from 'esbuild';
 import { PictureError } from './indexed-png.mjs';
 import { keepImportsExceptPictures, pngImport } from './png-import.mjs';
 import { bundleOptions, bundlePage, GENERATED, inRoot, root } from './page-bundle.mjs';
+import { pictureFolder } from './picture-folder.mjs';
 import { pictureModule } from './picture-pack.mjs';
 import { shippedArtwork } from './shipped-artwork.mjs';
 import { spriteSizes } from './sprite-sizes.mjs';
@@ -33,13 +34,13 @@ async function putPicturesIn() {
   const importing = readdirSync(inRoot('src'), { recursive: true })
     .filter((file) => file.endsWith('.ts') && !file.endsWith('.d.ts'))
     .map((file) => `src/${file}`)
-    .filter((file) => /\.png';/.test(readFileSync(inRoot(file), 'utf8')));
+    .filter((file) => /\.png['"]|badstr:pictures:/.test(readFileSync(inRoot(file), 'utf8')));
 
   const { metafile } = await build({
     ...bundleOptions,
     metafile: true,
     entryPoints: importing,
-    plugins: [pngImport, keepImportsExceptPictures],
+    plugins: [pngImport, pictureFolder(), keepImportsExceptPictures],
     outdir: 'dist',
     outbase: 'src',
     allowOverwrite: true,
@@ -96,7 +97,7 @@ await bundlePage({
 // to dist), so one copy of every game module serves the game, the tests and an example's page.
 await build({
   ...bundleOptions,
-  plugins: [pngImport, keepImportsExceptPictures],
+  plugins: [pngImport, pictureFolder(), keepImportsExceptPictures],
   entryPoints: readdirSync(new URL('../../examples/', import.meta.url), { recursive: true })
     .filter((file) => file.endsWith('.ts'))
     .map((file) => `examples/${file}`),

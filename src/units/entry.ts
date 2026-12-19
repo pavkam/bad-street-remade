@@ -1,3 +1,4 @@
+import { validateInteger, validateObject } from '../utils.js';
 import type { UnitKind } from './kinds.js';
 import { Facing } from './facing.js';
 import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X, type Side, validateWorldX } from '../geometry.js';
@@ -19,6 +20,21 @@ export interface UnitSpawn {
   readonly entry: EntryPosition;
   /** Time before the street sends an inactive unit away. Omit for units without a timer. */
   readonly timeoutMilliseconds?: number;
+}
+
+/** Validate authored entrances and any entry supplied directly to the playfield. */
+export function validateEntry(spawn: UnitSpawn): void {
+  validateObject(spawn, 'spawn');
+  const { health, entry, timeoutMilliseconds } = spawn;
+
+  validateInteger(health, 'health');
+  validateObject(entry, 'entry');
+  validateWorldX(entry.x, 'entry.x');
+  validateInteger(entry.facing, 'entry.facing', Facing.Right, Facing.Left);
+
+  if (timeoutMilliseconds !== undefined) {
+    validateInteger(timeoutMilliseconds, 'timeoutMilliseconds', 1);
+  }
 }
 
 /** Just past the street's right edge: the opponent walks in facing left. */

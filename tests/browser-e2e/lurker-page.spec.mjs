@@ -8,12 +8,7 @@ import { openGame, readFrame } from './page.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const built = spawnSync(
   process.execPath,
-  [
-    'tools/build/build-page.mjs',
-    'examples/lurker/page.ts',
-    'dist/lurker-page.js',
-    'lurker=examples/lurker/pictures',
-  ],
+  ['tools/build/build-page.mjs', 'examples/lurker/page.ts', 'dist/lurker-page.js'],
   { cwd: root, encoding: 'utf8' },
 );
 
