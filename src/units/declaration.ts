@@ -1,4 +1,5 @@
-import { validateArray, validateMethods, validateObject } from '../utils.js';
+import { validateSize } from './unit-size.js';
+import { validateArray, validateBoolean, validateMethods, validateObject } from '../utils.js';
 import type { Hit } from './hit.js';
 import { type Attributes, DEFAULT_ATTRIBUTES } from './enemies/index.js';
 import type { Image } from '../rendering/index.js';
@@ -52,6 +53,8 @@ interface KindDeclaration<Poses extends string, Hits extends string> {
   readonly reactions?: Readonly<Partial<Record<ReactionRole, NoInfer<Poses>>>>;
   /** What most poses have (see `PoseSheetOptions.common`), and the resolution of its pictures. */
   readonly pictureOptions?: Pick<PoseSheetOptions, 'common' | 'artScale'>;
+  /** Other units this one needs during play, such as a thrown purse or a speech bubble. */
+  readonly companions?: readonly DeclaredUnit[];
   /** Named hits shared by every instance of this kind. */
   readonly hits?: Readonly<Record<Hits, Hit>>;
   /** Bind moves to the names declared above once, then build one unit per arrival. */
@@ -69,8 +72,6 @@ interface UnitDeclaration<
 > extends KindDeclaration<Poses, Hits> {
   /** The edges of the street it comes in from; `start` is the place a game puts it (the player). */
   readonly enters: Readonly<Partial<Record<From, Entrance>>>;
-  /** The kinds it makes while it fights: the purse it throws, the bubble it shows. */
-  readonly companions?: readonly DeclaredUnit[];
 }
 
 /** One definition serves as both a street entrance and the complete family it brings into play. */
@@ -151,7 +152,7 @@ function validateDeclaration<Poses extends string, Hits extends string>(
 ): void {
   validateMethods(declaration, 'declaration', 'unit');
 
-  const { name, poses, hits } = declaration;
+  const { name, poses, hits, attributes } = declaration;
 
   if (typeof name !== 'string' || name.trim().length === 0) {
     throw new TypeError('name must be a nonempty string');
@@ -161,6 +162,23 @@ function validateDeclaration<Poses extends string, Hits extends string>(
 
   if (hits !== undefined) {
     validateObject(hits, 'hits');
+  }
+
+  if (attributes !== undefined) {
+    validateObject(attributes, 'attributes');
+    const { size, tooHeavyToLift, unanswered } = attributes;
+
+    if (size !== undefined) {
+      validateSize(size);
+    }
+
+    if (tooHeavyToLift !== undefined) {
+      validateBoolean(tooHeavyToLift, 'tooHeavyToLift');
+    }
+
+    if (unanswered !== undefined) {
+      validateArray(unanswered, 'unanswered');
+    }
   }
 }
 
@@ -173,6 +191,8 @@ export function companion<const Poses extends string, const Hits extends string 
   },
 ): DeclaredUnit {
   validateObject(declaration, 'declaration');
+  validateObject(declaration.attributes, 'declaration.attributes');
+  validateSize(declaration.attributes.size);
 
   return unit({
     ...declaration,
@@ -195,7 +215,6 @@ export function unit<const Poses extends string, const Hits extends string = nev
   validateObject(declaration.enters, 'enters');
 
   const { name, pictures: artwork, companions = [] } = declaration;
-
   let pictures: Readonly<Record<string, Image>> | undefined;
 
   if (artwork !== undefined) {
@@ -211,6 +230,7 @@ export function unit<const Poses extends string, const Hits extends string = nev
   }
 
   validateArray(companions, 'companions');
+
   const entrances = Object.entries(declaration.enters);
   const spawns: Record<string, UnitSpawn> = Object.create(null) as Record<string, UnitSpawn>;
   const entries: Partial<Record<EntrySide, UnitSpawn>> = {};

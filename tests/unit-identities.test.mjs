@@ -6,8 +6,24 @@ import { FLOOR_ROW, OVERHEAD_HEIGHT, STREET_ROW, StreetColumnUnits } from '../di
 import { UnitKind } from './adapters/recorded/kinds.mjs';
 import { unitSpawns } from './adapters/shipped.mjs';
 import { bringIn, standIn } from './adapters/street-units.mjs';
-import { spriteFiles } from '../dist/units/families.js';
+import { existsSync } from 'node:fs';
+import { FAMILIES, spriteFiles } from '../dist/units/families.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
+
+test('each shipped unit has one definition in the file bearing its name', async () => {
+  for (const family of FAMILIES) {
+    const { name, kinds } = family;
+    const files = ['', 'enemies/', 'projectiles/', 'props/']
+      .map((folder) => new URL(`../dist/units/${folder}${name}.js`, import.meta.url))
+      .filter((path) => existsSync(path));
+
+    assert.deepEqual(Object.keys(kinds), [name]);
+    assert.equal(files.length, 1, name);
+    const module = await import(files[0].href);
+
+    assert.ok(Object.values(module).includes(family), name);
+  }
+});
 
 test('each kind creates independent plain objects with one shared definition', () => {
   const game = createGame();

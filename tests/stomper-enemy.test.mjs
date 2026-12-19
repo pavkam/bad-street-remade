@@ -52,9 +52,17 @@ test('a bad unit or street declaration fails before the encounter runs', () => {
   );
   assert.throws(() => enemy({ ...definition, enters: { right: { health: 1.5 } } }), /health/);
   assert.throws(
-    () =>
-      enemy({ ...definition, enters: { left: {} }, companions: [{ name: 'visitor', build() {} }] }),
+    () => enemy({ ...definition, enters: { left: {} }, companions: [{ name: 'visitor' }] }),
     /Duplicate unit name/,
   );
+
+  for (const [attributes, error] of [
+    [{ size: 'unknown' }, /size/],
+    [{ tooHeavyToLift: 1 }, /tooHeavyToLift/],
+    [{ unanswered: 'lift' }, /unanswered/],
+  ]) {
+    assert.throws(() => enemy({ ...definition, enters: { right: {} }, attributes }), error);
+  }
+
   assert.throws(() => promenadeStreet({}), /unit.entries/);
 });
