@@ -30,14 +30,14 @@ Check the art at the game's native size and at the displayed aspect ratio. Can y
 
 This loop uses the game’s HUD with staged hits and a turn change so you can see both reactions.
 
-The [HUD](../src/hud/hud.ts) hangs on a brick wall. The grinning brawler follows the active player. The bulldog is the enemy's mascot, even when the opponent happens to be a gorilla.
+The [HUD](../src/hud/hud.ts) hangs on a brick wall. The grinning brawler follows the active player. Give him eyebrows thick enough to lift weights and a chin with its own biceps. Keep that jaw in place when he blinks or sees stars. The bulldog is the enemy's mascot, even when the opponent happens to be a gorilla.
 
 - Each pair of yellow underpants on the clothesline is a life. The high-score panel hangs a sausage out of the dog's reach.
 - The player has square teeth. The opponent has fangs. Count the remaining teeth to read stamina. An empty mouth still has gums. When the opponent leaves, the whole mouth disappears.
 - On a hit, take away the lost teeth immediately. Pop a star in the gap, cross the eyes, then let the face recover. A different opponent arriving with fewer teeth gets a fresh mouth.
 - The brawler blinks, the dog pants and the dynamite fuse spits sparks. When time runs low, the spark flashes opposite the digits. The fuse is a warning, with no explosion in the street.
 
-The game advances these poses during play. Drawing the same moment twice must give the same picture. Keep the stage cards still and keep every stray tooth inside the panel.
+The stage advances these poses once per running clock update. Use [the same millisecond holds](../src/timing.ts) as the street characters. The browser has no separate animation timer for the HUD. Drawing the same moment twice must give the same picture. Keep the stage cards still and keep every stray tooth inside the panel.
 
 ## Before shipping a joke
 
