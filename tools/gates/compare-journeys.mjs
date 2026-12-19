@@ -884,8 +884,8 @@ function scripted() {
   //
   // Two enemies fought in turn, both alive: one with little stamina left and one with nearly all of
   // it, so that the opponent's gauge has to change when the hit goes from one to the other. The
-  // player is put beside the enemy to be hit and both enemies' stamina is held where it is, the
-  // same way in both builds; the hits are the game's own, and a hit is what moves the panel.
+  // player is put beside the enemy to be hit. Keep both enemies on screen with distinct stamina
+  // in both builds. The game's own hits move the panel between them.
   for (let street = 2; street <= 4; street++) {
     add(
       `two enemies fought in turn on street ${String(street)}`,
@@ -934,6 +934,16 @@ function scripted() {
           throw new Error('the two enemies cannot be told apart by their stamina');
         }
 
+        // A patrolling enemy can leave while we fight the other one. Keep them far enough
+        // apart that one blow cannot reach both, and leave room for the player on the left.
+        const holdPosition = (enemy, index) => {
+          enemy.x = index === 0 ? 108 : 230;
+          enemy.health = stamina[index];
+        };
+        const panel = 'opponent' in units ? units : (hud.gauges ?? hud);
+
+        pair.forEach(holdPosition);
+
         const keys = [
           ['Enter', 'ArrowRight'],
           ['Enter'],
@@ -944,21 +954,14 @@ function scripted() {
           h.step(`street ${String(street)}, hitting enemy ${String(which + 1)}`);
           const target = pair[which];
 
-          for (
-            let attempt = 0;
-            attempt < 120 &&
-            ('opponent' in units ? units : (hud.gauges ?? hud)).opponent !== target;
-            attempt++
-          ) {
+          for (let attempt = 0; attempt < 120 && panel.opponent !== target; attempt++) {
             const held = keys[attempt % keys.length];
 
             for (let frame = 0; frame < 14; frame++) {
               yield* h.boundary('stage.frame.after');
               units.player.health = 10;
               setSecondsRemaining(session, 99);
-              pair.forEach((enemy, index) => {
-                enemy.health = stamina[index];
-              });
+              pair.forEach(holdPosition);
 
               if (frame === 0) {
                 units.player.x = (target.x + 512 - 12 - 6 * (attempt % 5)) % 512;
@@ -976,14 +979,16 @@ function scripted() {
             held.forEach((code) => h.release(code));
           }
 
+          if (panel.opponent !== target || target.role === undefined) {
+            throw new Error(`the gauge never selected enemy ${String(which + 1)}`);
+          }
+
           h.step(`street ${String(street)}, after a hit on enemy ${String(which + 1)}`);
 
           for (let frame = 0; frame < 25; frame++) {
             yield* h.boundary('stage.frame.after');
             units.player.health = 10;
-            pair.forEach((enemy, index) => {
-              enemy.health = stamina[index];
-            });
+            pair.forEach(holdPosition);
           }
         };
 
