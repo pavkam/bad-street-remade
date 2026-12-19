@@ -41,7 +41,7 @@ const UNRECORDED = new Set([
 ]);
 
 /** A value of a call or a step as plain data: units, their records, poses, spawns, hits and functions by name. */
-function plain(game, services) {
+function plain(game) {
   const seen = new WeakSet();
   const name = namesOf(game.playfield.units);
 
@@ -56,12 +56,6 @@ function plain(game, services) {
 
     if (value === null || typeof value !== 'object') {
       return value;
-    }
-
-    // Historical traces include the old release callback in advance() arguments.
-    // Leaving the roster now releases a unit's place automatically.
-    if (value === services) {
-      return { leaveRoom: 'function leaveRoom', redrawLives: value.redrawLives };
     }
 
     if (value === game) {
@@ -190,8 +184,7 @@ export function traceBehavior({
 }) {
   let draws = 0;
   const game = createGame({ randomInteger: random ?? ((limit) => (++draws * 37) % limit) });
-  const services = { redrawLives() {} };
-  const terms = () => plain(game, services);
+  const terms = () => plain(game);
 
   useMode(game, 1);
   game.session.turn = 'first';
@@ -211,7 +204,7 @@ export function traceBehavior({
   const actor = who === 'player' ? playerUnit : unit;
   const name = namesOf(game.playfield.units);
 
-  actor.beforeFrame(services);
+  actor.beforeFrame();
   const log = [];
   const queues = Object.fromEntries(Object.entries(scripted).map(([k, v]) => [k, [...v]]));
   const answer = (name, real) => {
@@ -305,7 +298,15 @@ export function traceBehavior({
         }
       });
 
-      record(name, args, result);
+      if (name === 'advance') {
+        // The recording included two callbacks and a copy of the actor’s removal flag.
+        record(name, [{ leaveRoom: 'function leaveRoom', redrawLives: 'function redrawLives' }], {
+          kind: 'unit',
+          removed: receiver.removed,
+        });
+      } else {
+        record(name, args, result);
+      }
 
       return result;
     };

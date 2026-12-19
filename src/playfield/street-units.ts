@@ -181,9 +181,7 @@ export function streetUnits(
       }
     },
 
-    advanceAnimations(services) {
-      validateMethods(services, 'services', 'redrawLives');
-
+    advanceAnimations() {
       // Resolve an already started swing before its owner can be interrupted this update.
       for (const unit of units.enemies()) {
         if (unit.weapon && !unit.weapon.advance()) {
@@ -192,7 +190,7 @@ export function streetUnits(
       }
 
       for (const unit of units.inPlay()) {
-        advanceAnimation(unit, services);
+        advanceAnimation(unit);
 
         if (unit.state.role !== undefined) {
           unit.afterAnimation?.();

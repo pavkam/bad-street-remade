@@ -261,18 +261,19 @@ export function game(options: GameOptions = {}): Game {
           randomInteger: draw,
           audio,
           forPlayer: instance.session.active.unitProgress,
-          award: (points) => instance.session.award(points),
+          award(points) {
+            const { session } = instance;
+
+            if (session.award(points)) {
+              panel.showPlayer(session.turn, { lives: session.active.lives });
+            }
+          },
           reachCheckpoint(index) {
             instance.session.active.checkpoint = index;
           },
           beginFrame,
           showImpact,
           present,
-          redrawLives() {
-            const { turn, active } = instance.session;
-
-            panel.showPlayer(turn, { lives: active.lives });
-          },
         },
         field ?? previous,
       );

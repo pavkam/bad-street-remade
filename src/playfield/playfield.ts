@@ -37,7 +37,6 @@ export function playfield(
     randomInteger: UnitContext['randomInteger'];
     award: UnitPlay['award'];
     reachCheckpoint: (index: number) => void;
-    redrawLives: () => void;
     beginFrame: () => boolean;
     showImpact: (outgoing?: Image) => Promise<void>;
     present: (active: boolean, outgoing?: Image) => Promise<boolean>;
@@ -48,7 +47,6 @@ export function playfield(
   validateMethods(
     options,
     'options',
-    'redrawLives',
     'beginFrame',
     'showImpact',
     'present',
@@ -56,7 +54,7 @@ export function playfield(
     'award',
     'randomInteger',
   );
-  const { cast, replacements, redrawLives, checkpoint } = options;
+  const { cast, replacements, checkpoint } = options;
 
   validateObject(cast, 'cast');
   validateObject(cast.spawns, 'cast.spawns');
@@ -103,7 +101,6 @@ export function playfield(
 
   const scenery = streetScenery({ camera: view, units, pictures: cast.pictures, replacements });
   const motion = unitMotion(units, view);
-  const services = { redrawLives };
   const script = encounter(
     {
       spawns: cast.spawns,
@@ -118,7 +115,7 @@ export function playfield(
   );
 
   function animate(): void {
-    units.advanceAnimations(services);
+    units.advanceAnimations();
     units.showSelectedPoses();
     units.unitsMovedSincePicture = true;
   }

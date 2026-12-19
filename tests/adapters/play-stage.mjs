@@ -18,7 +18,6 @@ class PlayedStage {
     this.game = game;
     this.updates = 0;
     this.motion = unitMotion(game.playfield.units, game.playfield.camera);
-    this.services = { redrawLives() {} };
     /** Set by startStreet: the street's encounter is advanced before each update. */
     this.streetPlaying = false;
   }
@@ -72,7 +71,7 @@ class PlayedStage {
       }
 
       this.game.playfield.units.prepareActions();
-      this.game.playfield.units.advanceAnimations(this.services);
+      this.game.playfield.units.advanceAnimations();
       this.game.playfield.units.unitsMovedSincePicture = true;
       this.motion.update();
       this.game.playfield.units.showSelectedPoses();

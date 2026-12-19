@@ -16,7 +16,7 @@ import { Interruption } from '../dist/units/state.js';
  * may interrupt it, then its behavior begins (see startSelection), so the lock comes from the selection.
  */
 function victimIn(impact) {
-  const { unit: actor, player: playerUnit, services } = actorFixture('mafioso-from-right');
+  const { unit: actor, player: playerUnit } = actorFixture('mafioso-from-right');
   const player = playerUnit.state;
   const calls = [];
 
@@ -42,21 +42,21 @@ function victimIn(impact) {
 
   // Run the move until it has installed its reaction.
   for (let tick = 0; tick < 12 && !actor.reactions.has('always'); tick++) {
-    actor.advance(services);
+    actor.advance();
   }
 
   assert.ok(actor.reactions.has('always'), 'the move installs its reaction');
   assert.equal(actor.state.actionMode, Interruption.ByNothing, 'the selection locks the reaction');
   calls.length = 0;
 
-  return { actor, player, services, calls };
+  return { actor, player, calls };
 }
 
 /** One update with the player's hold state at `state`: the reaction's test, then the response. */
-function update({ actor, player, services }, state) {
+function update({ actor, player }, state) {
   player.holdState = state;
-  actor.beforeFrame(services);
-  actor.advance(services);
+  actor.beforeFrame();
+  actor.advance();
 }
 
 test('a held strike whose linked attack is over recovers by refreshing, not by finishing the strike', () => {

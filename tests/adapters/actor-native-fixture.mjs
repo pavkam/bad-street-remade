@@ -23,7 +23,6 @@ export function actorFixture(preset, random) {
   emptyStreet(game);
   const player = bringIn(game, 'player', { at: PLAYER_X });
   const unit = preset === 'player' ? player : bringIn(game, preset, { at: UNIT_X });
-  const services = { redrawLives() {} };
 
-  return { game, services, player, unit };
+  return { game, player, unit };
 }

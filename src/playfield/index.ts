@@ -3,7 +3,7 @@ import type { SpawnBehavior } from '../units/action.js';
 import type { UnitSpawn } from '../units/entry.js';
 import type { Street } from '../streets/engine/index.js';
 import type { Encounter } from './encounter.js';
-import type { UnitPlay, UnitServices } from '../units/index.js';
+import type { UnitPlay } from '../units/index.js';
 import type { UnitState } from '../units/state.js';
 import type { Unit } from '../units/unit.js';
 
@@ -136,7 +136,7 @@ export interface StreetUnits {
   /** Visit live non-player units newest first. */
   enemies(): Generator<Unit>;
   /** Run active animations newest first, then decay the player's jump momentum. */
-  advanceAnimations(services: UnitServices): void;
+  advanceAnimations(): void;
   /** Resolve action requests in play order. */
   prepareActions: () => void;
   /** Publish changed poses and clear their change flags. */

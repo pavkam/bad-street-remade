@@ -71,7 +71,7 @@ test('a unit can replace, ignore or inherit an individual response', () => {
 });
 
 test('a unit tests alternatives in priority order and consumes only the first matching decision', () => {
-  const { unit, services } = actorFixture('mafioso-from-right');
+  const { unit } = actorFixture('mafioso-from-right');
   const log = [];
   let ready = false;
   const choice = (move, matches) => ({
@@ -87,12 +87,12 @@ test('a unit tests alternatives in priority order and consumes only the first ma
   });
 
   unit.react('always', choice('retreat', false), choice('dodge', true), choice('attack', true));
-  unit.beforeFrame(services);
+  unit.beforeFrame();
   assert.deepEqual(log, ['retreat', 'dodge', 'attack']);
   assert.ok(unit.reactions.has('always'));
   ready = true;
-  unit.beforeFrame(services);
-  unit.advance(services);
+  unit.beforeFrame();
+  unit.advance();
   assert.deepEqual(log, ['retreat', 'dodge', 'attack', 'retreat', 'dodge', 'play dodge']);
   assert.equal(unit.reactions.has('always'), false);
 });
@@ -114,4 +114,20 @@ test('a replacement decision is atomic and cancelling it leaves the other phase 
   unit.stopReaction('interruptible');
   assert.equal(unit.reactions.fire('interruptible'), undefined);
   assert.equal(unit.reactions.fire('always'), stay);
+});
+
+test('an actor awards points and the game refreshes lives only for an earned life', (t) => {
+  const { unit, game } = actorFixture('mafioso-from-right');
+  const panel = t.mock.method(game.hud, 'showPlayer');
+
+  game.session.active.lives = 4;
+  unit.award(49_999);
+  assert.equal(panel.mock.callCount(), 0);
+  unit.award(1);
+  assert.equal(game.session.active.score, 50_000);
+  assert.equal(game.session.active.lives, 5);
+  assert.deepEqual(
+    panel.mock.calls.map((call) => call.arguments),
+    [['first', { lives: 5 }]],
+  );
 });
