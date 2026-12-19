@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Unit } from '../dist/units/unit.js';
+import { baseUnit } from '../dist/units/unit.js';
 import { UnitDirection } from '../dist/units/facing.js';
 import { isLeftOf } from '../dist/geometry.js';
 
@@ -15,7 +15,7 @@ function headingFrom(actorX, playerX) {
   const player = { seen: { projectedX: playerX }, blow: {} };
   const actor = { state: { seen: { projectedX: actorX } }, game: { units: { player } } };
 
-  Unit.prototype.setPlayerAttackerHeading.call(actor);
+  baseUnit(actor.game, actor.state).setPlayerAttackerHeading();
 
   return player.blow.direction;
 }

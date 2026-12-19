@@ -19,9 +19,9 @@ import {
   turningStrike,
 } from '../../dist/units/player/actions/index.js';
 import { STRAIGHT_THROW } from '../../dist/units/projectiles/projectile.js';
-import { UNIT_CLASSES } from './shipped.mjs';
+import { unitKinds } from './shipped.mjs';
 
-const hitsOf = (kind) => UNIT_CLASSES[kind].hits;
+const hitsOf = (kind) => unitKinds[kind].hits;
 
 /**
  * The player's knockdown, which none of his attacks strikes with (the two punches that did were never

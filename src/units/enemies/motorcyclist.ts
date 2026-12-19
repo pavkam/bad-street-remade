@@ -1,5 +1,6 @@
+import type { UnitFactory } from '../unit.js';
 import { simulationSteps } from '../../timing.js';
-import { Enemy } from './enemy.js';
+import { enemyUnit } from './enemy.js';
 import { fuseImpact, knockback, recovery } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
 import { roamFreely } from '../movement.js';
@@ -57,154 +58,161 @@ const BOUNCE = [
 ] as const;
 
 /** Rides through the street; a light blow throws him off, and he is gone at the edge of the screen. */
-class Motorcyclist extends Enemy {
-  static readonly hits = {
-    /** Struck by the motorcyclist as he rides through. */
-    ride: hit(Impact.Knockdown, { height: 32, near: 60, far: 116, contactAhead: 40 }),
+const hits = {
+  /** Struck by the motorcyclist as he rides through. */
+  ride: hit(Impact.Knockdown, { height: 32, near: 60, far: 116, contactAhead: 40 }),
+};
+const motorcyclistUnit: UnitFactory = (game, state) => {
+  const base = enemyUnit(game, state);
+
+  const starts: Starts = {
+    [SpawnBehavior.Default]: () => actor.beginFixedRecovery(),
   };
+  const originalAnswerToImpact = base.answerToImpact;
+  const actor = Object.assign(base, {
+    starts,
 
-  protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: () => this.beginFixedRecovery(),
-  };
+    answerToImpact(impact: Impact): ActionSelection | undefined {
+      switch (impact) {
+        case Impact.Light:
+          return actor.select(() => actor.impact(), 'impact:Light');
+        default:
+          return originalAnswerToImpact(impact);
+      }
+    },
 
-  override answerToImpact(impact: Impact): ActionSelection | undefined {
-    switch (impact) {
-      case Impact.Light:
-        return this.select(this.impact.bind(this), 'impact:Light');
-      default:
-        return super.answerToImpact(impact);
-    }
-  }
+    // Street ten can end a wave while the rider still holds both places. The shared
+    // landing action would leave him stationary, blocking every following rider.
+    *whenTimedOut(): UnitSequence {
+      yield actor.remove();
+    },
 
-  // Street ten can end a wave while the rider still holds both places. The shared
-  // landing action would leave him stationary, blocking every following rider.
-  protected override *whenTimedOut(): UnitSequence {
-    yield this.remove();
-  }
+    /** He is flung away, slower with every frame. */
+    *impact(): UnitSequence {
+      actor.setInterruption(Interruption.ByNothing);
+      actor.sound(knockback, SoundPriority.blow, 'the motorcyclist is flung away');
+      actor.leaveAtScreenEdge(() => actor.finishMotorcyclistImpact());
+      yield actor.presentFrame(step(poses.ImpactRaised, { speed: 24 }));
+      yield actor.presentFrame(step(poses.ImpactRaised, { speed: 21 }));
+      yield actor.presentFrame(step(poses.ImpactRaised, { speed: 18 }));
+      yield actor.presentFrame(step(poses.ImpactRaised, { speed: 15 }));
 
-  /** He is flung away, slower with every frame. */
-  protected *impact(): UnitSequence {
-    this.setInterruption(Interruption.ByNothing);
-    this.sound(knockback, SoundPriority.blow, 'the motorcyclist is flung away');
-    this.leaveAtScreenEdge(() => this.finishMotorcyclistImpact());
-    yield this.presentFrame(step(poses.ImpactRaised, { speed: 24 }));
-    yield this.presentFrame(step(poses.ImpactRaised, { speed: 21 }));
-    yield this.presentFrame(step(poses.ImpactRaised, { speed: 18 }));
-    yield this.presentFrame(step(poses.ImpactRaised, { speed: 15 }));
+      for (;;) {
+        yield actor.presentFrame(step(poses.ImpactRecoil, { speed: 12 }));
+      }
+    },
 
-    for (;;) {
-      yield this.presentFrame(step(poses.ImpactRecoil, { speed: 12 }));
-    }
-  }
+    *finishMotorcyclistImpact(): UnitSequence {
+      actor.loseStamina(10);
+      actor.sound(fuseImpact, SoundPriority.blast, 'the motorcycle crashes');
+      yield actor.presentFrame(step(poses.ImpactRecoil, { milliseconds: 222, stop: true }));
+      actor.award(SCORE);
+      yield actor.remove();
+    },
 
-  protected *finishMotorcyclistImpact(): UnitSequence {
-    this.loseStamina(10);
-    this.sound(fuseImpact, SoundPriority.blast, 'the motorcycle crashes');
-    yield this.presentFrame(step(poses.ImpactRecoil, { milliseconds: 222, stop: true }));
-    this.award(SCORE);
-    yield this.remove();
-  }
+    *beginFixedRecovery(): UnitSequence {
+      actor.snapshotFacing();
+      actor.saveFixedAction(() => actor.fallingRecovery());
+      actor.beginRecovery();
+      actor.sound(recovery, SoundPriority.blast, 'the motorcyclist recovers');
+      actor.restartRecoveryCountdown();
 
-  protected *beginFixedRecovery(): UnitSequence {
-    this.snapshotFacing();
-    this.saveFixedAction(() => this.fallingRecovery());
-    this.beginRecovery();
-    this.sound(recovery, SoundPriority.blast, 'the motorcyclist recovers');
-    this.restartRecoveryCountdown();
+      do {
+        yield actor.presentFrame(step('recoveryHidden', { stop: true }));
+      } while (actor.advanceRecovery().finished);
 
-    do {
-      yield this.presentFrame(step('recoveryHidden', { stop: true }));
-    } while (this.advanceRecovery().finished);
+      yield actor.presentFrame(step('recoveryRide'));
+      actor.react('interruptible', () => actor.saveWhenFacingChanges(), {
+        create: () => actor.restartFacingRecovery(),
+      });
+      yield actor.resume();
+    },
 
-    yield this.presentFrame(step('recoveryRide'));
-    this.react('interruptible', () => this.saveWhenFacingChanges(), {
-      create: () => this.restartFacingRecovery(),
-    });
-    yield this.resume();
-  }
+    *restartFacingRecovery(): UnitSequence {
+      actor.beginRecovery();
 
-  protected *restartFacingRecovery(): UnitSequence {
-    this.beginRecovery();
+      do {
+        yield actor.presentFrame(step('recoveryHidden', { stop: true }));
+      } while (actor.advanceRecovery().finished);
 
-    do {
-      yield this.presentFrame(step('recoveryHidden', { stop: true }));
-    } while (this.advanceRecovery().finished);
+      actor.sound(recovery, SoundPriority.blast, 'the motorcyclist appears again');
+      actor.restartRecoveryCountdown();
 
-    this.sound(recovery, SoundPriority.blast, 'the motorcyclist appears again');
-    this.restartRecoveryCountdown();
+      do {
+        yield actor.presentFrame(step('recoveryHidden', { stop: true }));
+      } while (actor.advanceRecovery().finished);
 
-    do {
-      yield this.presentFrame(step('recoveryHidden', { stop: true }));
-    } while (this.advanceRecovery().finished);
+      yield actor.presentFrame(step('recoveryRide'));
+      actor.react('interruptible', () => actor.saveWhenFacingChanges(), {
+        create: () => actor.restartFacingRecovery(),
+      });
+      yield actor.resume();
+    },
 
-    yield this.presentFrame(step('recoveryRide'));
-    this.react('interruptible', () => this.saveWhenFacingChanges(), {
-      create: () => this.restartFacingRecovery(),
-    });
-    yield this.resume();
-  }
+    *fallingRecovery(): UnitSequence {
+      const impact = hits.ride;
 
-  protected *fallingRecovery(): UnitSequence {
-    const impact = Motorcyclist.hits.ride;
+      // Rides in until the player is hit, then bounces away, and starts over.
+      for (;;) {
+        yield actor.presentFrame(step('recoveryRide', { speed: 27 }));
 
-    // Rides in until the player is hit, then bounces away, and starts over.
-    for (;;) {
-      yield this.presentFrame(step('recoveryRide', { speed: 27 }));
+        if (!actor.strike(impact)) {
+          yield actor.presentFrame(step('recoveryCrouched', { speed: 27 }));
 
-      if (!this.strike(impact)) {
-        yield this.presentFrame(step('recoveryCrouched', { speed: 27 }));
-
-        if (!this.strike(impact)) {
-          continue;
+          if (!actor.strike(impact)) {
+            continue;
+          }
         }
+
+        yield* actor.presentFrames(BOUNCE);
+      }
+    },
+
+    beginRecovery(): void {
+      actor.game.shared.recovery = {
+        x: actor.state.x,
+        ticksRemaining: simulationSteps(RECOVERY_WAIT_MS),
+      };
+    },
+
+    restartRecoveryCountdown(): void {
+      actor.game.shared.recovery.ticksRemaining = simulationSteps(RECOVERY_RESTART_WAIT_MS);
+    },
+
+    advanceRecovery(): { ticksRemaining: number; finished: boolean } {
+      const wait = actor.game.shared.recovery;
+
+      actor.state.x = wait.x;
+      wait.ticksRemaining = Math.max(0, wait.ticksRemaining - 1);
+
+      return { ticksRemaining: wait.ticksRemaining, finished: wait.ticksRemaining === 0 };
+    },
+
+    saveFixedAction(create: BehaviorFactory): void {
+      actor.script.setAsideBehavior({ create });
+    },
+
+    saveWhenFacingChanges(): boolean {
+      if (actor.state.facing === actor.game.shared.facingSnapshot) {
+        return false;
       }
 
-      yield* this.presentFrames(BOUNCE);
-    }
-  }
+      actor.setAsideAction();
+      actor.snapshotFacing();
 
-  beginRecovery(): void {
-    this.game.shared.recovery = {
-      x: this.state.x,
-      ticksRemaining: simulationSteps(RECOVERY_WAIT_MS),
-    };
-  }
+      return true;
+    },
 
-  restartRecoveryCountdown(): void {
-    this.game.shared.recovery.ticksRemaining = simulationSteps(RECOVERY_RESTART_WAIT_MS);
-  }
+    snapshotFacing(): boolean {
+      actor.game.shared.facingSnapshot = actor.state.facing;
+      roamFreely(actor.state);
 
-  advanceRecovery(): { ticksRemaining: number; finished: boolean } {
-    const wait = this.game.shared.recovery;
+      return true;
+    },
+  });
 
-    this.state.x = wait.x;
-    wait.ticksRemaining = Math.max(0, wait.ticksRemaining - 1);
-
-    return { ticksRemaining: wait.ticksRemaining, finished: wait.ticksRemaining === 0 };
-  }
-
-  saveFixedAction(create: BehaviorFactory): void {
-    this.script.setAsideBehavior({ create });
-  }
-
-  saveWhenFacingChanges(): boolean {
-    if (this.state.facing === this.game.shared.facingSnapshot) {
-      return false;
-    }
-
-    this.setAsideAction();
-    this.snapshotFacing();
-
-    return true;
-  }
-
-  snapshotFacing(): boolean {
-    this.game.shared.facingSnapshot = this.state.facing;
-    roamFreely(this.state);
-
-    return true;
-  }
-}
+  return actor;
+};
 
 /** The motorcyclist rides in from the left edge and through the street. */
 export const motorcyclist = enemy({
@@ -212,5 +220,6 @@ export const motorcyclist = enemy({
   attributes: { size: UnitSize.BothPlaces, health: 10 },
   poses: sheet,
   enters: { left: {} },
-  unit: () => Motorcyclist,
+  hits,
+  unit: () => motorcyclistUnit,
 });

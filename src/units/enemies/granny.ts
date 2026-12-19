@@ -6,7 +6,7 @@ import { grannyProjectile, grannyTurn } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { fourFrameExit } from './walks.js';
-import { Fighter } from './fighter.js';
+import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { requiredAt } from '../../utils.js';
 import { step, type UnitFrame } from '../shared/frames.js';
@@ -94,177 +94,176 @@ const DESCENT = [
 ] as const;
 
 /** Patrols with her purse. The more the player has hit grannies, the likelier she turns and throws it. */
-class Granny extends Fighter {
-  /** Every blow she takes brings her purse nearer. */
-  override whenStruck(): void {
-    this.game.purse.grow();
-  }
-
-  protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: () => this.patrol(),
+const grannyUnit = fighter((base) => {
+  const starts: Starts = {
+    [SpawnBehavior.Default]: () => actor.patrol(),
   };
+  const actor = Object.assign(base, {
+    /** Every blow she takes brings her purse nearer. */
+    whenStruck(): void {
+      actor.game.purse.grow();
+    },
+    starts,
 
-  protected override *whenTimedOut(): UnitSequence {
-    yield* fourFrameExit(this);
-  }
+    *whenTimedOut(): UnitSequence {
+      yield* fourFrameExit(actor);
+    },
 
-  protected *patrol(): UnitSequence {
-    this.face('partner');
-    yield* this.walk();
-    yield* this.walk();
-    this.face('partner-bearing');
-    this.setPurseChanceForAllGrannies();
+    *patrol(): UnitSequence {
+      actor.face('partner');
+      yield* actor.walk();
+      yield* actor.walk();
+      actor.face('partner-bearing');
+      actor.setPurseChanceForAllGrannies();
 
-    do {
-      yield* this.rewardCheck();
+      do {
+        yield* actor.rewardCheck();
 
-      if (this.chance(this.throwChancePercent)) {
-        if (!this.isBeyondEntryLimit()) {
-          yield* this.turn();
-          yield* this.projectileAttack();
+        if (actor.chance(actor.game.shared.throwChancePercent)) {
+          if (!actor.isBeyondEntryLimit()) {
+            yield* actor.turn();
+            yield* actor.projectileAttack();
+          }
+
+          yield actor.refresh();
+
+          return;
         }
 
-        yield this.refresh();
+        yield* actor.walk();
+      } while (actor.carriedCountLeft(PATROL_LAPS));
+
+      yield actor.refresh();
+    },
+
+    *walk(): UnitSequence {
+      yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 111, speed: 3 }));
+      yield actor.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
+    },
+
+    /** A bubble says that the player has earned more of her purse; otherwise she may show it off. */
+    *rewardCheck(): UnitSequence {
+      if (actor.recordBonusProgress()) {
+        actor.say(SpawnBehavior.Default);
 
         return;
       }
 
-      yield* this.walk();
-    } while (this.carriedCountLeft(PATROL_LAPS));
+      if (!actor.chance(SHOW_OFF_PERCENT) || actor.chance(SHOW_OFF_PERCENT)) {
+        return;
+      }
 
-    yield this.refresh();
-  }
+      yield* actor.showOff();
+    },
 
-  protected *walk(): UnitSequence {
-    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 111, speed: 3 }));
-    yield this.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
-  }
+    say(bubble: SpawnBehavior): void {
+      actor.launch({
+        kind: UnitKind.SpeechBubble,
+        behavior: bubble,
+        xOffset: 0,
+        yOffset: -1,
+        inheritFacing: false,
+      });
+    },
 
-  /** A bubble says that the player has earned more of her purse; otherwise she may show it off. */
-  protected *rewardCheck(): UnitSequence {
-    if (this.recordBonusProgress()) {
-      this.say(SpawnBehavior.Default);
+    /** She shakes the purse, faster and faster, and may rise from the ground, until she walks on. */
+    *showOff(): UnitSequence {
+      actor.face('partner');
+      yield actor.presentFrame(step(poses.PurseDrawn, { milliseconds: 222, stop: true }));
+      yield actor.presentFrame(step(poses.PurseRaised, { milliseconds: 222 }));
 
-      return;
-    }
+      if (!actor.isBeyondEntryLimit()) {
+        actor.say(SpawnBehavior.ExclamationBubble);
+      }
 
-    if (!this.chance(SHOW_OFF_PERCENT) || this.chance(SHOW_OFF_PERCENT)) {
-      return;
-    }
+      yield* actor.presentFrames(shake({ milliseconds: 167 }));
+      yield* actor.presentFrames(shake({ milliseconds: 111 }));
 
-    yield* this.showOff();
-  }
+      do {
+        yield* actor.presentFrames(shake({ milliseconds: 56 }));
+      } while (actor.carriedCountLeft(FAST_SHAKES));
 
-  private say(bubble: SpawnBehavior): void {
-    this.launch({
-      kind: UnitKind.SpeechBubble,
-      behavior: bubble,
-      xOffset: 0,
-      yOffset: -1,
-      inheritFacing: false,
-    });
-  }
+      actor.setInterruption(Interruption.ByNothing);
 
-  /** She shakes the purse, faster and faster, and may rise from the ground, until she walks on. */
-  private *showOff(): UnitSequence {
-    this.face('partner');
-    yield this.presentFrame(step(poses.PurseDrawn, { milliseconds: 222, stop: true }));
-    yield this.presentFrame(step(poses.PurseRaised, { milliseconds: 222 }));
+      if (actor.changeSize({ size: UnitSize.Tall })) {
+        yield* actor.liftOff();
+      }
 
-    if (!this.isBeyondEntryLimit()) {
-      this.say(SpawnBehavior.ExclamationBubble);
-    }
+      actor.setInterruption(Interruption.ByAnything);
+      yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 222 }));
+      yield* actor.presentFrames(shake({ milliseconds: 111 }));
+      yield* actor.presentFrames(shake({ milliseconds: 167 }));
+      yield* actor.presentFrames(shake({ milliseconds: 222 }));
+    },
 
-    yield* this.presentFrames(shake({ milliseconds: 167 }));
-    yield* this.presentFrames(shake({ milliseconds: 111 }));
+    *liftOff(): UnitSequence {
+      yield* actor.presentFrames(LIFT);
 
-    do {
-      yield* this.presentFrames(shake({ milliseconds: 56 }));
-    } while (this.carriedCountLeft(FAST_SHAKES));
+      do {
+        yield actor.presentFrame(step(poses.PurseRaised));
+        yield actor.presentFrame(step(poses.PurseDrawn));
+      } while (actor.carriedCountLeft(HOVERS));
 
-    this.setInterruption(Interruption.ByNothing);
+      yield* actor.presentFrames(DESCENT);
 
-    if (this.changeSize({ size: UnitSize.Tall })) {
-      yield* this.liftOff();
-    }
+      actor.changeSize('previous');
+    },
 
-    this.setInterruption(Interruption.ByAnything);
-    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 222 }));
-    yield* this.presentFrames(shake({ milliseconds: 111 }));
-    yield* this.presentFrames(shake({ milliseconds: 167 }));
-    yield* this.presentFrames(shake({ milliseconds: 222 }));
-  }
+    *turn(): UnitSequence {
+      yield actor.presentFrame(step(poses.PurseDrawn, { stop: true }));
+      yield actor.presentFrame(step(poses.PurseRaised, { milliseconds: 111 }));
 
-  private *liftOff(): UnitSequence {
-    yield* this.presentFrames(LIFT);
+      do {
+        actor.sound(grannyTurn, SoundPriority.footfall, 'the granny turns');
+        actor.face('partner');
+        yield* actor.presentFrames(shake({ milliseconds: 111 }));
+      } while (actor.carriedCountLeft(TURNS));
+    },
 
-    do {
-      yield this.presentFrame(step(poses.PurseRaised));
-      yield this.presentFrame(step(poses.PurseDrawn));
-    } while (this.carriedCountLeft(HOVERS));
+    *projectileAttack(): UnitSequence {
+      yield actor.presentFrame(step(poses.PurseDrawn));
 
-    yield* this.presentFrames(DESCENT);
+      const thrown = actor.launch({
+        kind: UnitKind.GrannyPurse,
+        behavior: SpawnBehavior.Default,
+        xOffset: 10,
+        yOffset: 45,
+        inheritFacing: true,
+      });
 
-    this.changeSize('previous');
-  }
+      if (thrown) {
+        actor.sound(grannyProjectile, SoundPriority.award, 'the granny throws her purse');
+        actor.spendBonusProgress();
+      }
 
-  protected *turn(): UnitSequence {
-    yield this.presentFrame(step(poses.PurseDrawn, { stop: true }));
-    yield this.presentFrame(step(poses.PurseRaised, { milliseconds: 111 }));
+      yield actor.presentFrame(step(poses.PurseDrawn));
+    },
 
-    do {
-      this.sound(grannyTurn, SoundPriority.footfall, 'the granny turns');
-      this.face('partner');
-      yield* this.presentFrames(shake({ milliseconds: 111 }));
-    } while (this.carriedCountLeft(TURNS));
-  }
+    /**
+     * The chance of throwing the purse grows with the bonus counter, one step per four counts. It is
+     * one chance for all grannies: the one to start her patrol last sets it, and
+     * every granny rolls against it (tests/granny-shared-chance.test.mjs).
+     */
+    setPurseChanceForAllGrannies(): void {
+      actor.game.shared.throwChancePercent = purseThrowChancePercent(actor.game.purse.chanceSteps);
+    },
 
-  protected *projectileAttack(): UnitSequence {
-    yield this.presentFrame(step(poses.PurseDrawn));
+    /**
+     * The bonus counter is capped at the maximum bonus (27) where it grows and floored at 0 where it
+     * is spent. Remembers it and says whether it grew since the last look.
+     */
+    recordBonusProgress(): boolean {
+      return actor.game.purse.noteGrowth();
+    },
 
-    const thrown = this.launch({
-      kind: UnitKind.GrannyPurse,
-      behavior: SpawnBehavior.Default,
-      xOffset: 10,
-      yOffset: 45,
-      inheritFacing: true,
-    });
+    /** Throwing the purse spends two counts of the bonus counter, down to zero. */
+    spendBonusProgress(): void {
+      actor.game.purse.spend();
+    },
+  });
 
-    if (thrown) {
-      this.sound(grannyProjectile, SoundPriority.award, 'the granny throws her purse');
-      this.spendBonusProgress();
-    }
-
-    yield this.presentFrame(step(poses.PurseDrawn));
-  }
-
-  /** The chance every granny rolls against (see `SharedValues`). */
-  get throwChancePercent(): number {
-    return this.game.shared.throwChancePercent;
-  }
-
-  /**
-   * The chance of throwing the purse grows with the bonus counter, one step per four counts. It is
-   * one chance for all grannies: the one to start her patrol last sets it, and
-   * every granny rolls against it (tests/granny-shared-chance.test.mjs).
-   */
-  setPurseChanceForAllGrannies(): void {
-    this.game.shared.throwChancePercent = purseThrowChancePercent(this.game.purse.chanceSteps);
-  }
-
-  /**
-   * The bonus counter is capped at the maximum bonus (27) where it grows and floored at 0 where it
-   * is spent. Remembers it and says whether it grew since the last look.
-   */
-  private recordBonusProgress(): boolean {
-    return this.game.purse.noteGrowth();
-  }
-
-  /** Throwing the purse spends two counts of the bonus counter, down to zero. */
-  private spendBonusProgress(): void {
-    this.game.purse.spend();
-  }
-}
+  return actor;
+});
 
 /**
  * The chance, in percent, that a granny leaves the patrol, turns and throws her purse each time
@@ -309,60 +308,76 @@ type PurseOwner = 'first' | 'second';
  * the player, so each player has their own and they change hands with the turn; they are
  * the grannies' state, so they live here. Whoever's turn it is, is the player the units see.
  */
-export class PurseBonus {
-  private readonly counts: [PurseCount, PurseCount] = [
+export interface PurseBonus {
+  of(player: PurseOwner | undefined): PurseCount;
+  readonly current: PurseCount;
+  reset(): void;
+  grow(): void;
+  spend(): void;
+  readonly chanceSteps: number;
+  noteGrowth(): boolean;
+}
+
+/** Start an independent pair of purse counters for the current session. */
+export function purseBonus(turn: () => PurseOwner | undefined): PurseBonus {
+  if (typeof turn !== 'function') {
+    throw new TypeError('turn must be a function');
+  }
+
+  const counts: [PurseCount, PurseCount] = [
     { progress: 0, lastSeen: 0 },
     { progress: 0, lastSeen: 0 },
   ];
+  const bonus: PurseBonus = {
+    /** The counts of one player; before a game starts (the demo) they are the first player's. */
+    of(player: PurseOwner | undefined): PurseCount {
+      return counts[player === 'second' ? 1 : 0];
+    },
 
-  constructor(private readonly turn: () => PurseOwner | undefined) {}
+    /** The counts of the player whose turn it is. */
+    get current(): PurseCount {
+      return bonus.of(turn());
+    },
 
-  /** The counts of one player; before a game starts (the demo) they are the first player's. */
-  of(player: PurseOwner | undefined): PurseCount {
-    return this.counts[player === 'second' ? 1 : 0];
-  }
+    /** A new session starts every player from nothing. */
+    reset(): void {
+      for (const count of counts) {
+        count.progress = 0;
+        count.lastSeen = 0;
+      }
+    },
 
-  /** The counts of the player whose turn it is. */
-  get current(): PurseCount {
-    return this.of(this.turn());
-  }
+    /** An interaction with a granny: the counter grows, capped at the maximum. */
+    grow(): void {
+      const count = bonus.current;
 
-  /** A new session starts every player from nothing. */
-  reset(): void {
-    for (const count of this.counts) {
-      count.progress = 0;
-      count.lastSeen = 0;
-    }
-  }
+      count.progress = Math.min(count.progress + INTERACTION_COUNTS, MAXIMUM_PROGRESS);
+    },
 
-  /** An interaction with a granny: the counter grows, capped at the maximum. */
-  grow(): void {
-    const count = this.current;
+    /** Throwing the purse spends counts, down to zero. */
+    spend(): void {
+      const count = bonus.current;
 
-    count.progress = Math.min(count.progress + INTERACTION_COUNTS, MAXIMUM_PROGRESS);
-  }
+      count.progress = Math.max(0, count.progress - PURSE_COST);
+    },
 
-  /** Throwing the purse spends counts, down to zero. */
-  spend(): void {
-    const count = this.current;
+    /** The chance of throwing the purse grows with the counter, one step per four counts. */
+    get chanceSteps(): number {
+      return bonus.current.progress >>> CHANCE_STEP_SHIFT;
+    },
 
-    count.progress = Math.max(0, count.progress - PURSE_COST);
-  }
+    /** Remembers the progress and says whether it grew since the last look. */
+    noteGrowth(): boolean {
+      const count = bonus.current;
+      const previous = count.lastSeen;
 
-  /** The chance of throwing the purse grows with the counter, one step per four counts. */
-  get chanceSteps(): number {
-    return this.current.progress >>> CHANCE_STEP_SHIFT;
-  }
+      count.lastSeen = count.progress;
 
-  /** Remembers the progress and says whether it grew since the last look. */
-  noteGrowth(): boolean {
-    const count = this.current;
-    const previous = count.lastSeen;
+      return previous < count.progress;
+    },
+  };
 
-    count.lastSeen = count.progress;
-
-    return previous < count.progress;
-  }
+  return bonus;
 }
 
 /** The granny: she walks at the player and swings her purse, which she also throws. */
@@ -375,5 +390,5 @@ export const granny = enemy({
     left: { health: 3, timeoutMilliseconds: 17778 },
   },
   companions: [grannyPurse],
-  unit: () => Granny,
+  unit: () => grannyUnit,
 });

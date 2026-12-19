@@ -49,7 +49,7 @@ export function* heldLiftReaction(unit: Fighter): UnitSequence {
       { frame: step('recoil', { milliseconds: 111, shift: -9 }), shiftBefore: 10 },
     ]);
 
-    if (unit.tooHeavyToLift) {
+    if (unit.tooHeavyToLift()) {
       unit.endHeldStrikeSound();
 
       if (unit.changeSize('previous')) {

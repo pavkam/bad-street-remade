@@ -2,28 +2,20 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-// docs/authoring-enemies.md lists what a new enemy can use; this keeps the lists and the classes in
-// step. Unit has parts marked by comments: hooks, verbs, the family checks; the engine side is its base
-// class, UnitEngine. Character (who lives) and Enemy add verbs of their own under the same comment.
+// Compare the guide with the hooks and moves on the unit objects.
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const SOURCE = read('../src/units/unit.ts');
 const DOC = read('../docs/authoring-enemies.md');
 const VERBS = '// ---- The verbs';
-/** The verbs a class adds to its base: what follows the comment, to the end of the file. */
-const addedVerbs = (path) => sourceMembers(read(path).split(VERBS)[1]);
+/** Shared moves follow the marker in each object factory. */
+const addedVerbs = (path) => sourceMembers(read(path).split(VERBS)[1] ?? '');
 
-function sourceMembers(text, modifiers = /(?:protected |abstract (?:override )?)*/) {
-  return [...text.matchAll(new RegExp(`^ {2}${modifiers.source}\\*?([a-zA-Z]+)\\(`, 'gm'))].map(
-    (match) => match[1],
-  );
+function sourceMembers(text) {
+  return [...text.matchAll(/^ {4}\*?([a-zA-Z]+)\(/gm)].map((match) => match[1]);
 }
 
-/** A hook of Unit may be the engine's own, overridden (`initialBehavior` reads `starts`). */
 function actorMembers(from, to) {
-  return sourceMembers(
-    SOURCE.split(from)[1].split(to)[0],
-    /(?:protected |override |abstract (?:override )?)*/,
-  );
+  return sourceMembers(SOURCE.split(from)[1].split(to)[0]);
 }
 
 /** The lower-case names in backticks of a stretch of the guide (calls only, or a bare name too). */
@@ -80,7 +72,16 @@ test('the guide lists what Enemy, Fighter and Projectile add', () => {
   ]) {
     assert.deepEqual(
       sorted(documentedNames(documented)),
-      sorted(sourceMembers(read(path).split('export abstract class')[1].split(VERBS)[0])),
+      sorted(
+        [
+          ...read(path)
+            .split('export interface ')[1]
+            .split('\n}')[0]
+            .matchAll(/^ {2}(\w+)\(/gm),
+        ]
+          .map((match) => match[1])
+          .filter((name) => !addedVerbs(path).includes(name)),
+      ),
       path,
     );
   }

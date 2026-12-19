@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hit } from '../dist/units/hit.js';
 import { Impact } from '../dist/units/impact.js';
-import { UNIT_CLASSES } from './adapters/shipped.mjs';
+import { unitKinds } from './adapters/shipped.mjs';
 import { FAMILIES } from '../dist/units/families.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
 import { game as createGame } from '../dist/game/game.js';
@@ -12,7 +12,7 @@ import { UnitSize } from '../dist/units/unit-size.js';
 
 const spawn = (kind) => ({ role: kind, health: 1, entry: ENTER_FROM_RIGHT });
 const kindEntry = {
-  unit: UNIT_CLASSES[UnitKind.Mafioso],
+  unit: unitKinds[UnitKind.Mafioso].unit,
   size: UnitSize.Ordinary,
   sheet: UnitKind.Mafioso,
 };

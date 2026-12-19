@@ -36,7 +36,6 @@ test('resume sets the last selection before the running action is cancelled', ()
   actor.control.lastSelection = null;
   actor.beginBehavior(waiting(() => (seen = actor.control.lastSelection)));
   actor.advance(services);
-  actor.servicesValue = services;
   actor.resume();
   assert.equal(seen, actor.control.defaultSelection);
 });

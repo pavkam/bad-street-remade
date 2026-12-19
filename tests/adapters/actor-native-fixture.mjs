@@ -1,4 +1,4 @@
-// Shared by the unit action and transition tests (no JSON fixture): drives one unit class as the game does.
+// Shared by the unit action and transition tests (no JSON fixture): drives one unit as the game does.
 import { useMode } from './session-probe.mjs';
 import { game as createGame } from '../../dist/game/game.js';
 import { bringIn, emptyStreet } from './street-units.mjs';

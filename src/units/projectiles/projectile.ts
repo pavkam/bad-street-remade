@@ -1,10 +1,12 @@
+import type { UnitContext } from '../index.js';
+import type { UnitState } from '../state.js';
 import { simulationSteps } from '../../timing.js';
-import { wrapPage } from '../../geometry.js';
+import { PROJECTILE_CEILING_ROW, wrapPage } from '../../geometry.js';
 import { requiredAt } from '../../utils.js';
 import { headingOf } from '../facing.js';
 import { Interruption, partnerOf } from '../state.js';
 import type { ActionSelection } from '../action.js';
-import { Unit } from '../unit.js';
+import { baseUnit, type Unit } from '../unit.js';
 import type { ProjectileMove } from './index.js';
 import { hit } from '../hit.js';
 import { Impact } from '../impact.js';
@@ -21,8 +23,6 @@ const FLYING_PIECE_DROPS: readonly number[] = Object.values({
 
 /** A flying piece keeps moving on its own for this many milliseconds after each vertical step (see `MotionFrames`). */
 const MOTION_AFTER_STEP_MS = 1111;
-/** The top of the play area: a flying piece that has risen above this row is out of play (rows count down the screen). */
-const CEILING_ROW = 20;
 
 /**
  * What an enemy throws or swings: it cannot be hit, strikes by itself and then goes. One that flies
@@ -30,55 +30,69 @@ const CEILING_ROW = 20;
  * `flyFromStart`: a step an update until its hit lands or it leaves the screen. One that drops at
  * random as it flies (the ball, the banana) uses the rows below.
  */
-export abstract class Projectile extends Unit {
-  /** What a plain throw does when it appears: fly until it hits. It has no other start. */
-  protected flyFromStart(move: ProjectileMove): ActionSelection {
-    return this.select(() => this.flyUnbroken(move), 'spawn:default');
-  }
+export interface Projectile extends Unit {
+  flyFromStart(move: ProjectileMove): ActionSelection;
+  flyUntilHit(move: ProjectileMove): UnitSequence;
+  chooseRandomHeightPhase(): number;
+  applyRandomHeightOffsetAndResetMotionPhase(phase: number): void;
+  isAboveHighRowLimit(): boolean;
+  copyPartnerMovementFacing(): void;
+}
 
-  private *flyUnbroken(move: ProjectileMove): UnitSequence {
-    this.setInterruption(Interruption.ByNothing);
-    yield* this.flyUntilHit(move);
-  }
+/** Build the movement of a thrown object. */
+export function projectile(game: UnitContext, state: UnitState): Projectile {
+  const actor = Object.assign(baseUnit(game, state), {
+    /** What a plain throw does when it appears: fly until it hits. It has no other start. */
+    flyFromStart(move: ProjectileMove): ActionSelection {
+      return actor.select(() => actor.flyUnbroken(move), 'spawn:default');
+    },
 
-  protected *flyUntilHit(move: ProjectileMove): UnitSequence {
-    this.leaveAtScreenEdge();
+    *flyUnbroken(move: ProjectileMove): UnitSequence {
+      actor.setInterruption(Interruption.ByNothing);
+      yield* actor.flyUntilHit(move);
+    },
 
-    do {
-      yield this.presentFrame(move.flight);
-    } while (!this.strike(move.hit));
+    *flyUntilHit(move: ProjectileMove): UnitSequence {
+      actor.leaveAtScreenEdge();
 
-    yield this.remove();
-  }
+      do {
+        yield actor.presentFrame(move.flight);
+      } while (!actor.strike(move.hit));
 
-  /**
-   * Chooses, at random, which of the vertical steps a thrown piece takes each update; the piece
-   * keeps it. No other piece can read it: two thrown pieces are never alive together (the room for
-   * a piece holds one, tests/effect-shared-values.test.mjs).
-   */
-  chooseRandomHeightPhase(): number {
-    return this.game.randomInteger(FLYING_PIECE_DROPS.length);
-  }
+      yield actor.remove();
+    },
 
-  /** Moves the unit by the current vertical motion step (wrapping within a page) and restarts its motion phase. */
-  applyRandomHeightOffsetAndResetMotionPhase(phase: number): void {
-    const unit = this.state;
+    /**
+     * Chooses, at random, which of the vertical steps a thrown piece takes each update; the piece
+     * keeps it. No other piece can read it: two thrown pieces are never alive together (the room for
+     * a piece holds one, tests/effect-shared-values.test.mjs).
+     */
+    chooseRandomHeightPhase(): number {
+      return actor.game.randomInteger(FLYING_PIECE_DROPS.length);
+    },
 
-    // A ball that drops past the page's bottom row comes back at its top.
-    unit.y = wrapPage(requiredAt(FLYING_PIECE_DROPS, phase) + unit.y);
-    unit.motion.framesLeft = simulationSteps(MOTION_AFTER_STEP_MS);
-  }
+    /** Moves the unit by the current vertical motion step (wrapping within a page) and restarts its motion phase. */
+    applyRandomHeightOffsetAndResetMotionPhase(phase: number): void {
+      const unit = actor.state;
 
-  /** Whether the unit has risen above the ceiling row (rows count down the screen, so smaller is higher). */
-  isAboveHighRowLimit(): boolean {
-    return this.state.y < CEILING_ROW;
-  }
+      // A ball that drops past the page's bottom row comes back at its top.
+      unit.y = wrapPage(requiredAt(FLYING_PIECE_DROPS, phase) + unit.y);
+      unit.motion.framesLeft = simulationSteps(MOTION_AFTER_STEP_MS);
+    },
 
-  /** The motion heads the way the partner faces. */
-  copyPartnerMovementFacing(): void {
-    this.state.motion.speed =
-      Math.abs(this.state.motion.speed) * headingOf(partnerOf(this.state).facing);
-  }
+    /** Whether the unit has risen above the ceiling row (rows count down the screen, so smaller is higher). */
+    isAboveHighRowLimit(): boolean {
+      return actor.state.y < PROJECTILE_CEILING_ROW;
+    },
+
+    /** The motion heads the way the partner faces. */
+    copyPartnerMovementFacing(): void {
+      actor.state.motion.speed =
+        Math.abs(actor.state.motion.speed) * headingOf(partnerOf(actor.state).facing);
+    },
+  });
+
+  return actor;
 }
 
 /** How the granny's purse and the invisible projectile fly and strike; each shows its own `thrownFirst` pose. */

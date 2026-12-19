@@ -5,12 +5,12 @@ import { Impact } from '../dist/units/impact.js';
 import { advanceAnimation } from '../dist/units/action-cycle.js';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Facing } from '../dist/units/facing.js';
-import { PlayerUnit } from '../dist/units/player/player.js';
-import { Enemy } from '../dist/units/enemies/enemy.js';
+import { playerUnit } from '../dist/units/player/player.js';
+import { enemyUnit } from '../dist/units/enemies/enemy.js';
 import { standingOf } from '../dist/units/unit-size.js';
 import { Interruption } from '../dist/units/state.js';
 import { HoldState } from '../dist/units/hold.js';
-import { Unit } from '../dist/units/unit.js';
+import { baseUnit } from '../dist/units/unit.js';
 import { UnitBeat } from '../dist/units/unit-script.js';
 
 // A unit knows the game only by the interfaces of src/units/index.ts, so it plays in a world a test
@@ -20,17 +20,22 @@ const REACH = 40;
 const PUSH = hit(Impact.Knockdown, { height: 40, near: 0, far: REACH });
 
 /** An enemy that waits for the player to come within reach, strikes him, shakes the picture and leaves. */
-class Guard extends Enemy {
-  *begin() {
-    while (this.horizontalPlayerDistance() >= this.game.play.street.enemyReach) {
-      yield UnitBeat.Pause;
-    }
+const guardUnit = (game, state) => {
+  const base = enemyUnit(game, state);
+  const actor = Object.assign(base, {
+    *begin() {
+      while (actor.horizontalPlayerDistance() >= actor.game.play.street.enemyReach) {
+        yield UnitBeat.Pause;
+      }
 
-    this.strike(PUSH);
-    this.game.camera.requestShake();
-    yield this.remove();
-  }
-}
+      actor.strike(PUSH);
+      actor.game.camera.requestShake();
+      yield actor.remove();
+    },
+  });
+
+  return actor;
+};
 
 /** What a unit's state holds, as far as a guard and the cycle of an update read it. */
 function stateAt(projectedX) {
@@ -57,14 +62,14 @@ test('a unit plays in a world a test makes, without a game or a street', () => {
   const player = stateAt(100);
   const guarding = stateAt(100 + REACH);
   const called = (state) => (state === guarding ? 'the guard' : 'the player');
-  const target = new PlayerUnit(
+  const target = playerUnit(
     {
       units: { player },
       play: { onHit: (attacker) => happened.push(`${called(attacker)} strikes`) },
     },
     player,
   );
-  const guard = new Guard(
+  const guard = guardUnit(
     {
       play: { street: { enemyReach: REACH } },
       units: {
@@ -104,8 +109,8 @@ test('a strike delivers the hit unchanged to the first eligible target before li
     },
   );
   const units = [];
-  const target = new Unit({}, {});
-  const attacker = new Unit({ units: { inPlay: () => units, unitOf: () => target } }, {});
+  const target = baseUnit({}, {});
+  const attacker = baseUnit({ units: { inPlay: () => units, unitOf: () => target } }, {});
   const ally = {};
   const guarded = { acceptsHit: () => false };
   const distant = { acceptsHit: () => true };
@@ -138,7 +143,7 @@ test('a broadcast reaches only other listeners and preserves their order', () =>
     receiveSignal: (from, signal) => heard.push([name, from, signal]),
   });
   const units = [];
-  const sender = new Unit({ units: { inPlay: () => units } }, {});
+  const sender = baseUnit({ units: { inPlay: () => units } }, {});
 
   units.push(listener('first'), sender, { hearsSignals: false }, listener('last'));
   sender.broadcast('alarm');

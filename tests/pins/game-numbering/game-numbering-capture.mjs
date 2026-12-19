@@ -2,9 +2,8 @@
 // Serves game-numbering.json. The poses are in pose-tables.json.
 import { simulationSteps } from '../../../dist/timing.js';
 import { FAMILIES } from '../../../dist/units/families.js';
-import { rolesOf } from '../../../dist/units/cast.js';
 import { UnitKind } from '../../../dist/units/kinds.js';
-import { unitSpawns } from '../../adapters/shipped.mjs';
+import { rolesOf, unitSpawns } from '../../adapters/shipped.mjs';
 import { recordedHit, SHIPPED_HITS } from '../../adapters/shipped-hits.mjs';
 
 // The recording names each authored timeout by its duration in simulation steps.

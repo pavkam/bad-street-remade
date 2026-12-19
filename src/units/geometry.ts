@@ -1,29 +1,21 @@
-import { isSize, SIZE_MEASURES, type Standing, UnitSize } from './unit-size.js';
+import { isSize, SIZE_MEASURES, UnitSize } from './unit-size.js';
 import { Facing } from './facing.js';
 import {
   FLOOR_ROW,
   gridPosition,
+  type PoseGeometry,
+  PROP_ANCHOR_ABOVE_ROW,
   RULE_GRID_UNITS,
   STREET_LEFT_EDGE,
   STREET_ROW,
   StreetColumnUnits,
+  UNINITIALIZED_POSE_GEOMETRY,
   UNITS_PER_ART_PIXEL,
   worldCoordinate,
   wrapPage,
 } from '../geometry.js';
-import type { Pose, PoseGeometry } from './shared/pose-sheet.js';
+import type { Pose } from './shared/pose-sheet.js';
 import { hasActed, heldStanding, heldWidth, type UnitState } from './state.js';
-
-/**
- * What a unit with no pose is measured by (it has none while its artwork changes). These are
- * fixed values for that case.
- */
-export const UNINITIALIZED_POSE_GEOMETRY: PoseGeometry = {
-  anchor: 384,
-  // The box it is hit by.
-  hurt: { near: 10, far: 34, floor: 24, ceiling: 80 },
-  drawn: { bearing: 48, width: 0, bottomInset: 38, height: 25 },
-};
 
 /** What a unit is measured by; one with no pose, by `UNINITIALIZED_POSE_GEOMETRY`. */
 export function geometryOf(pose: Pose | undefined): PoseGeometry {
@@ -31,15 +23,15 @@ export function geometryOf(pose: Pose | undefined): PoseGeometry {
 }
 
 /** World units between a pose's two origins: facing right at its anchor, facing left at the far edge. */
-function mirrorOffset(standing: Standing, pose: Pose | undefined): number {
-  return SIZE_MEASURES[standing.size].width - geometryOf(pose).anchor;
+function mirrorOffset(state: UnitState, pose: Pose | undefined): number {
+  return heldWidth(state) - geometryOf(pose).anchor;
 }
 
 /** The same offset wrapped to the page. */
-function mirrorShift(standing: Standing, pose: Pose | undefined): number {
+function mirrorShift(state: UnitState, pose: Pose | undefined): number {
   // A negative offset is stored as a byte (-4 is 252), and the sums that follow rely on that: a mirrored
   // unit's anchors come out on the other side of its picture.
-  return wrapPage(mirrorOffset(standing, pose));
+  return wrapPage(mirrorOffset(state, pose));
 }
 
 /**
@@ -48,8 +40,7 @@ function mirrorShift(standing: Standing, pose: Pose | undefined): number {
  */
 export function project(state: UnitState): number {
   const x = gridPosition(state.x, RULE_GRID_UNITS);
-  const offset =
-    state.seen.facing === Facing.Left ? mirrorOffset(heldStanding(state), state.seen.pose) : 0;
+  const offset = state.seen.facing === Facing.Left ? mirrorOffset(state, state.seen.pose) : 0;
 
   // Every picture is placed on the ring: one that starts left of the world's start appears at its far end.
   return worldCoordinate(x + offset);
@@ -61,15 +52,12 @@ export function measureNearAnchor(state: UnitState, pose: Pose | undefined): num
     return 0;
   }
 
-  return mirrorShift(heldStanding(state), pose);
+  return mirrorShift(state, pose);
 }
 
 /** Offset to the far street boundary of the displayed pose. */
 export function measureFarAnchor(state: UnitState, pose: Pose | undefined): number {
-  const width =
-    state.seen.facing === Facing.Left
-      ? SIZE_MEASURES[heldStanding(state).size].width
-      : geometryOf(pose).anchor;
+  const width = state.seen.facing === Facing.Left ? heldWidth(state) : geometryOf(pose).anchor;
 
   // A byte: a unit with no pose has anchor 384, which reads as 128.
   return wrapPage(width);
@@ -100,7 +88,7 @@ export function snapshotPose(state: UnitState): void {
 
   if (facing !== seen.facing) {
     seen.facing = facing;
-    const correction = mirrorShift(heldStanding(state), seen.pose);
+    const correction = mirrorShift(state, seen.pose);
 
     state.x = worldCoordinate(state.x + (facing === Facing.Left ? -correction : correction));
   }
@@ -111,22 +99,26 @@ export function playerAnchor(state: UnitState): number {
   return state.seen.facing === Facing.Right ? 0 : STREET_LEFT_EDGE;
 }
 
-const PLAYER_POSE_ORIGIN_CORRECTION = 8;
-
-/** The player's standing pose shifts the origin when the pose first appears. */
-export function playerPoseOffset(state: UnitState): number {
-  return state.onFloorRow ? PLAYER_POSE_ORIGIN_CORRECTION : 0;
-}
-
-/** A prop is visible only after its first action and away from the zero column and anchor row. */
-const PROP_ANCHOR_ABOVE_ROW = 42;
-
 /** Project the sprite onto the artwork grid. A prop may be hidden or drawn at half height. */
 export function spritePlacement(
   state: UnitState,
-  pose: Pose,
-  offset: number,
-): { left: number; top: number; verticalScale: number; mirrored: boolean } | undefined {
+  offset = 0,
+):
+  | {
+      image: string;
+      artScale: number;
+      left: number;
+      top: number;
+      verticalScale: number;
+      mirrored: boolean;
+    }
+  | undefined {
+  const pose = state.shownPose;
+
+  if (pose?.image === undefined) {
+    return undefined;
+  }
+
   const prop = isSize(state.standing, UnitSize.Prop);
   const x = gridPosition(state.x, StreetColumnUnits);
   let y = gridPosition(state.y, UNITS_PER_ART_PIXEL);
@@ -152,6 +144,8 @@ export function spritePlacement(
   );
 
   return {
+    image: pose.image,
+    artScale,
     left: right - drawn.width,
     top: wrapPage(y - drawn.bottomInset - offset - drawn.height),
     verticalScale: prop && !state.doubledLines ? artScale * 2 : artScale,

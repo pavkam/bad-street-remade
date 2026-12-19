@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FAMILIES } from '../dist/units/families.js';
-import { rolesOf, spawnsOf } from '../dist/units/cast.js';
+import { rolesOf, unitSpawns } from './adapters/shipped.mjs';
 import { bulldog } from '../dist/units/enemies/bulldog.js';
 import { fatty } from '../dist/units/enemies/fatty.js';
 import { gorilla } from '../dist/units/enemies/gorilla.js';
@@ -222,7 +222,7 @@ test('a wait between two spawns starts a new wave', () => {
 
 test('a cast the game does not have is named with its street and label', () => {
   const stranger = { entries: { right: {} } };
-  const spawns = spawnsOf(FAMILIES);
+  const spawns = unitSpawns;
   const strangerStreet = street(function* (scene) {
     yield* scene.spawn(mafioso.cast, 'Margin mafioso', { from: 'right' });
     yield* scene.spawn(stranger, 'Unregistered visitor');

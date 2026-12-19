@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SHIPPED_SHEETS, unitPoses } from '../dist/units/families.js';
-import { poseOf } from '../dist/units/pose-of.js';
+import { unitPoses } from '../dist/units/families.js';
+import { unitKinds } from './adapters/shipped.mjs';
 import { UnitKind } from '../dist/units/kinds.js';
 
 // Every sheet that takes part in the shared hit reactions (data/actor-animations/combat.ts) must
@@ -91,11 +91,11 @@ test('each reacting sheet declares the named pose for every reaction role it has
 
     for (const [role, poseName] of Object.entries(expected)) {
       assert.equal(reactions[role], poses[poseName], `${kind}: ${role} is ${poseName}`);
-      assert.equal(poseOf(role, kind, SHIPPED_SHEETS), poses[poseName], `${kind}: ${role}`);
+      assert.equal(unitKinds[kind].pose(role), poses[poseName], `${kind}: ${role}`);
     }
   }
 });
 
 test('a sheet without a reaction role refuses it', () => {
-  assert.throws(() => poseOf('walkFourth', UnitKind.Mafioso, SHIPPED_SHEETS), /no walkFourth pose/);
+  assert.throws(() => unitKinds[UnitKind.Mafioso].pose('walkFourth'), /no walkFourth pose/);
 });

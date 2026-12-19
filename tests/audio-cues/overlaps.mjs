@@ -13,7 +13,7 @@ export async function captureOverlaps(root) {
 
   const soundFor = await soundsOf(root);
   const createGame = await cueGameFactory(module);
-  const { PlayerUnit } = await module('units/player/player.js');
+  const { playerUnit } = await module('units/player/player.js');
   const rows = [];
 
   for (let lead = 1; lead <= 23; lead++) {
@@ -33,7 +33,7 @@ export async function captureOverlaps(root) {
       };
       const game = createGame(() => tick, speaker);
       const audio = game.audio;
-      const actor = new PlayerUnit(game, game.units.player);
+      const actor = playerUnit(game, game.units.player);
 
       game.startSoundTimer();
       withRecordedSound(game);

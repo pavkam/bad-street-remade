@@ -1,7 +1,8 @@
+import type { UnitFactory } from '../unit.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { poseSheet } from '../shared/pose-sheet.js';
-import { Projectile, STRAIGHT_THROW } from './projectile.js';
+import { projectile, STRAIGHT_THROW } from './projectile.js';
 import type { ActionSelection } from '../action.js';
 import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../entry.js';
@@ -31,11 +32,16 @@ const invisibleSheet = poseSheet(
 );
 
 /** The projectile with no visible picture. Nothing in the shipped game throws it; it flies like the purse. */
-class InvisibleProjectile extends Projectile {
-  override initialBehavior(): ActionSelection {
-    return this.flyFromStart(STRAIGHT_THROW);
-  }
-}
+const invisibleProjectileUnit: UnitFactory = (game, state) => {
+  const base = projectile(game, state);
+  const actor = Object.assign(base, {
+    initialBehavior(): ActionSelection {
+      return actor.flyFromStart(STRAIGHT_THROW);
+    },
+  });
+
+  return actor;
+};
 
 /** The projectile nobody sees. */
 export const invisibleProjectile = unit({
@@ -43,5 +49,5 @@ export const invisibleProjectile = unit({
   attributes: { size: UnitSize.Prop },
   poses: invisibleSheet,
   enters: { start: { entry: ENTER_AT_OWNER } },
-  unit: () => InvisibleProjectile,
+  unit: () => invisibleProjectileUnit,
 });

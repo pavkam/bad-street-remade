@@ -18,7 +18,7 @@ export async function cueRecorder(root, replaced = {}, prepare = withRecordedSou
   const shipped = await soundsOf(root);
   const soundFor = (selector) => replaced[selector] ?? shipped(selector);
   const createGame = await cueGameFactory(module);
-  const { PlayerUnit } = await module('units/player/player.js');
+  const { playerUnit } = await module('units/player/player.js');
   const { impact } = await module('sounds/impact.js');
 
   return function replay(cue, length, actions = {}) {
@@ -39,7 +39,7 @@ export async function cueRecorder(root, replaced = {}, prepare = withRecordedSou
       },
     };
     const game = createGame(() => tick, speaker);
-    const actor = new PlayerUnit(game, game.units.player);
+    const actor = playerUnit(game, game.units.player);
 
     // Enter just after the title's timer installation, using the shipped startup track cursors.
     game.startSoundTimer();

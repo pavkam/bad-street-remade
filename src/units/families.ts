@@ -1,12 +1,12 @@
+import type { Hit } from './hit.js';
 import type { Attributes } from './enemies/index.js';
 import type { UnitSize } from './unit-size.js';
-import { sheetsOf, type UnitSheets } from './cast.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { UnitSpawn } from './entry.js';
 import type { Image } from '../rendering/index.js';
 import type { UnitKind } from './kinds.js';
 import type { Pose, PoseSheet } from './shared/pose-sheet.js';
-import type { UnitClass } from './unit.js';
+import type { UnitFactory } from './unit.js';
 import { basketBaller } from './enemies/basket-baller.js';
 import { bomb, flyingHeart, speechBubble } from './props/index.js';
 import { bulldog } from './enemies/bulldog.js';
@@ -20,9 +20,10 @@ import { player } from './player/player.js';
 import { invisibleProjectile } from './projectiles/invisible-projectile.js';
 import { scalper } from './enemies/scalper.js';
 
-/** One kind of unit: the class that plays it and the size its pictures need in the street. */
+/** One kind of unit: the factory that builds it and the size its pictures need in the street. */
 export type FamilyKind = {
-  readonly unit: UnitClass;
+  readonly hits?: Readonly<Record<string, Hit>>;
+  readonly unit: UnitFactory;
   readonly size: UnitSize;
   /** What differs from `DEFAULT_ATTRIBUTES`, besides the size. */
   readonly attributes?: Partial<Attributes>;
@@ -78,11 +79,12 @@ export const FAMILIES: readonly UnitFamily[] = [
   bomb,
 ].map((one) => one.family());
 
-/** The sheets of the shipped game: what a game with no family of its own plays. */
-export const SHIPPED_SHEETS: UnitSheets = sheetsOf(FAMILIES);
-
-/** Every shipped unit's pose sheet by unit kind; each stands with its family. */
-export const unitPoses = SHIPPED_SHEETS.poses;
+// The artwork build reads only the sheets supplied by each kind.
+export const unitPoses: Readonly<Record<UnitKind, PoseSheet<string>>> = Object.fromEntries(
+  FAMILIES.flatMap(({ kinds }) =>
+    Object.entries(kinds).flatMap(([name, { poses }]) => (poses ? [[name, poses] as const] : [])),
+  ),
+);
 
 /** Pose sheets that belong to no kind: any unit may show their poses. */
 export const sharedSheets = { fightCloud: fightCloudSheet } as const;

@@ -1,10 +1,20 @@
 // What the game used to export for its own tables and tests, derived from the built-in families and
 // streets: no part of the game reads these; tests do.
 import { FAMILIES } from '../../dist/units/families.js';
-import { spawnsOf, unitClassesOf } from '../../dist/units/cast.js';
+import { cast } from '../../dist/units/cast.js';
 
-/** The built-in class of every kind of unit. */
-export const UNIT_CLASSES = unitClassesOf(FAMILIES);
+const shipped = cast(FAMILIES);
 
-/** The built-in spawn presets, by preset name. */
-export const unitSpawns = spawnsOf(FAMILIES);
+/** Built-in definitions and presets by name. */
+export const unitKinds = shipped.kinds;
+export const unitSpawns = shipped.spawns;
+
+/** The recorded role table predates the combined unit definition. */
+export function rolesOf(families) {
+  return Object.fromEntries(
+    Object.entries(cast(families).kinds).map(([name, { attributes, appearance }]) => [
+      name,
+      { size: attributes.size, sheet: appearance, attributes },
+    ]),
+  );
+}

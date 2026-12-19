@@ -7,7 +7,7 @@ import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
 import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
 import { fourFrameExit } from './walks.js';
-import { Fighter } from './fighter.js';
+import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
@@ -53,91 +53,97 @@ const THROW_AT_ONCE_PERCENT = 90;
 const THROW_MS = 389;
 
 /** Dribbles up to the player, throws the ball and turns away. */
-class BasketBaller extends Fighter {
-  protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: () => this.patrol(),
+const basketBallerUnit = fighter((base) => {
+  const starts: Starts = {
+    [SpawnBehavior.Default]: () => actor.patrol(),
   };
+  const originalAnswerToSignal = base.answerToSignal;
+  const actor = Object.assign(base, {
+    starts,
 
-  override answerToSignal(signal: UnitSignal): ActionSelection | undefined {
-    switch (signal) {
-      case UnitSignal.ThrowRelease:
-        return this.select(this.retreat.bind(this), 'signal:ThrowRelease');
-      default:
-        return super.answerToSignal(signal);
-    }
-  }
+    answerToSignal(signal: UnitSignal): ActionSelection | undefined {
+      switch (signal) {
+        case UnitSignal.ThrowRelease:
+          return actor.select(() => actor.retreat(), 'signal:ThrowRelease');
+        default:
+          return originalAnswerToSignal(signal);
+      }
+    },
 
-  protected override *whenTimedOut(): UnitSequence {
-    yield* fourFrameExit(this);
-  }
+    *whenTimedOut(): UnitSequence {
+      yield* fourFrameExit(actor);
+    },
 
-  protected *patrol(): UnitSequence {
-    for (;;) {
-      if (this.isBeyondEntryLimit()) {
-        do {
-          this.face('partner');
-          yield* this.walk();
-        } while (this.isBeyondEntryLimit());
+    *patrol(): UnitSequence {
+      for (;;) {
+        if (actor.isBeyondEntryLimit()) {
+          do {
+            actor.face('partner');
+            yield* actor.walk();
+          } while (actor.isBeyondEntryLimit());
 
-        if (!this.chance(THROW_AT_ONCE_PERCENT)) {
-          this.face('partner');
-          yield* this.walk();
-          yield* this.walk();
+          if (!actor.chance(THROW_AT_ONCE_PERCENT)) {
+            actor.face('partner');
+            yield* actor.walk();
+            yield* actor.walk();
+          }
         }
+
+        if (actor.isBeyondEntryLimit()) {
+          continue;
+        }
+
+        actor.face('partner');
+        yield actor.presentFrame(step(poses.DribbleAtHip, { milliseconds: 111, stop: true }));
+        yield actor.presentFrame(step(poses.BallRaised, { milliseconds: 167 }));
+
+        if (actor.launchBall()) {
+          const throwFrames = actor.countedPasses(simulationSteps(THROW_MS));
+
+          do {
+            yield actor.presentFrame(step(poses.RaisedKnee));
+          } while (throwFrames.another());
+        }
+
+        actor.face('reverse');
+        yield* actor.walk();
+        yield actor.refresh();
+
+        return;
       }
+    },
 
-      if (this.isBeyondEntryLimit()) {
-        continue;
-      }
+    launchBall(): boolean {
+      return actor.launch({
+        kind: UnitKind.Basketball,
+        behavior: SpawnBehavior.Default,
+        xOffset: 48,
+        yOffset: 41,
+        inheritFacing: true,
+      });
+    },
 
-      this.face('partner');
-      yield this.presentFrame(step(poses.DribbleAtHip, { milliseconds: 111, stop: true }));
-      yield this.presentFrame(step(poses.BallRaised, { milliseconds: 167 }));
+    *walk(): UnitSequence {
+      yield actor.presentFrame(
+        step(poses.DribbleAtHip, { milliseconds: 111, ground: true, speed: 3 }),
+      );
+      yield actor.presentFrame(step(poses.DribbleRaised, { milliseconds: 111 }));
+      yield actor.presentFrame(step(poses.DribbleMid, { milliseconds: 111 }));
+      yield actor.presentFrame(step(poses.DribbleLow, { milliseconds: 111 }));
+    },
 
-      if (this.launchBall()) {
-        const throwFrames = this.countedPasses(simulationSteps(THROW_MS));
+    *retreat(): UnitSequence {
+      actor.setInterruption(Interruption.ByHitsOnly);
+      actor.face('partner');
+      actor.face('reverse');
+      yield* actor.walk();
+      yield* actor.walk();
+      yield actor.refresh();
+    },
+  });
 
-        do {
-          yield this.presentFrame(step(poses.RaisedKnee));
-        } while (throwFrames.another());
-      }
-
-      this.face('reverse');
-      yield* this.walk();
-      yield this.refresh();
-
-      return;
-    }
-  }
-
-  private launchBall(): boolean {
-    return this.launch({
-      kind: UnitKind.Basketball,
-      behavior: SpawnBehavior.Default,
-      xOffset: 48,
-      yOffset: 41,
-      inheritFacing: true,
-    });
-  }
-
-  protected *walk(): UnitSequence {
-    yield this.presentFrame(
-      step(poses.DribbleAtHip, { milliseconds: 111, ground: true, speed: 3 }),
-    );
-    yield this.presentFrame(step(poses.DribbleRaised, { milliseconds: 111 }));
-    yield this.presentFrame(step(poses.DribbleMid, { milliseconds: 111 }));
-    yield this.presentFrame(step(poses.DribbleLow, { milliseconds: 111 }));
-  }
-
-  protected *retreat(): UnitSequence {
-    this.setInterruption(Interruption.ByHitsOnly);
-    this.face('partner');
-    this.face('reverse');
-    yield* this.walk();
-    yield* this.walk();
-    yield this.refresh();
-  }
-}
+  return actor;
+});
 
 /** The basket baller comes in from the right edge, dribbling. */
 export const basketBaller = enemy({
@@ -147,5 +153,5 @@ export const basketBaller = enemy({
   poses: sheet,
   enters: { right: {} },
   companions: [basketball],
-  unit: () => BasketBaller,
+  unit: () => basketBallerUnit,
 });

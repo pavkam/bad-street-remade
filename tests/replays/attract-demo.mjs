@@ -4,7 +4,6 @@ import { recordedIdentity } from '../adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { recordedGame } from '../adapters/visible-frames.mjs';
-import { PlayerUnit } from '../../dist/units/player/player.js';
 import { loadRuntimeArtwork } from '../adapters/artwork.mjs';
 
 const artwork = loadRuntimeArtwork();
@@ -21,17 +20,6 @@ export async function playDemo(cause) {
   let presentations = 0;
   let expiries = 0;
   const record = (hash, ...fields) => hash.update(JSON.stringify([tick, ...fields])).update('\n');
-  const select = PlayerUnit.prototype.readSelection;
-
-  PlayerUnit.prototype.readSelection = function () {
-    const action = select.call(this);
-
-    record(actions, 'input', recordedIdentity(action.identity));
-    polls++;
-
-    return action;
-  };
-
   const game = recordedGame({
     artwork,
     font,
@@ -98,11 +86,28 @@ export async function playDemo(cause) {
 
   withRecordedSound(game);
 
-  try {
-    await assert.rejects(game.run(), (error) => error === completed);
-  } finally {
-    PlayerUnit.prototype.readSelection = select;
-  }
+  const { admit } = game.units;
+
+  game.units.admit = (state) => {
+    const unit = admit(state);
+
+    if (state === game.units.player) {
+      const select = unit.readSelection;
+
+      unit.readSelection = () => {
+        const action = select();
+
+        record(actions, 'input', recordedIdentity(action.identity));
+        polls++;
+
+        return action;
+      };
+    }
+
+    return unit;
+  };
+
+  await assert.rejects(game.run(), (error) => error === completed);
 
   return {
     frames,

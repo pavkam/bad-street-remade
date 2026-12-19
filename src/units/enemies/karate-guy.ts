@@ -3,7 +3,7 @@ import { UnitKind } from '../kinds.js';
 import { Interruption, partnerOf } from '../state.js';
 import { Impact } from '../impact.js';
 import { SpawnBehavior, type Starts } from '../action.js';
-import { Fighter } from './fighter.js';
+import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { hit } from '../hit.js';
 import { Band, body, Span } from '../shared/bodies.js';
@@ -46,157 +46,161 @@ const { poses } = sheet;
 const ROLL_INSTEAD_PERCENT = 5;
 
 /** Rolls at the player, then stands up and fires two pairs of blasts from his hands. */
-class KarateGuy extends Fighter {
-  static readonly hits = {
-    /** Bumped by his rolling walk. */
-    roll: hit(Impact.Lift, { height: 30, near: 10, far: 40, damage: 2 }),
+const hits = {
+  /** Bumped by his rolling walk. */
+  roll: hit(Impact.Lift, { height: 30, near: 10, far: 40, damage: 2 }),
+};
+const karateGuyUnit = fighter((base) => {
+  const starts: Starts = {
+    [SpawnBehavior.Default]: () => actor.approach(),
+    [SpawnBehavior.Patrol]: () => actor.patrol(),
   };
+  const actor = Object.assign(base, {
+    starts,
 
-  protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: () => this.approach(),
-    [SpawnBehavior.Patrol]: () => this.patrol(),
-  };
-
-  protected *approach(): UnitSequence {
-    this.react('always', () => this.isPlayerWithinMarginalReach(), {
-      create: () => this.nearAttack(),
-    });
-
-    for (;;) {
-      yield* this.walk();
-    }
-  }
-
-  protected *nearAttack(): UnitSequence {
-    if (this.chance(ROLL_INSTEAD_PERCENT)) {
-      yield* this.patrol();
-
-      return;
-    }
-
-    this.face('forward');
-    yield this.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
-    yield this.presentFrame(step(poses.ThrowCrouch, { stop: true }));
-    yield this.presentFrame(step(poses.Standing, { milliseconds: 111 }));
-    yield* this.firstProjectile();
-    yield* this.secondProjectile();
-    yield this.presentFrame(step(poses.Standing, { milliseconds: 222 }));
-    yield* this.firstProjectile();
-    yield* this.secondProjectile();
-    yield this.presentFrame(step(poses.Standing, { milliseconds: 111 }));
-    yield this.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
-    yield* this.walk();
-    yield* this.walk();
-    yield this.refresh();
-  }
-
-  protected *patrol(): UnitSequence {
-    for (;;) {
-      this.face('partner');
-      yield* this.walk();
-      yield* this.walk();
-      yield* this.walk();
-      this.react('always', () => this.isPlayerWithinMarginalReach(), {
-        create: () => this.linkedAttack(),
-      });
-    }
-  }
-
-  protected *linkedAttack(): UnitSequence {
-    if (this.partnerAllowsFollowup()) {
-      this.face('forward');
-      yield this.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
-      yield this.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111, stop: true }));
-      yield* this.firstProjectile();
-      yield* this.secondProjectile();
-      yield* this.firstProjectile();
-      yield* this.secondProjectile();
-      yield this.presentFrame(step(poses.Standing, { milliseconds: 111 }));
-      yield this.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
-      this.face('reverse');
-    }
-
-    this.face('partner');
-    yield* this.walk();
-    this.face('partner');
-    yield* this.walk();
-    yield this.refresh();
-  }
-
-  /** One roll, which bumps whoever is in its way. */
-  protected *walk(): UnitSequence {
-    const bump = KarateGuy.hits.roll;
-
-    this.face('forward');
-    yield this.presentFrame(step(poses.RollSide, { milliseconds: 111, speed: 9 }));
-    yield this.presentFrame(step(poses.RollTucked, { milliseconds: 111 }));
-    this.strike(bump);
-    this.face('backward');
-    yield this.presentFrame(step(poses.RollSide, { milliseconds: 111 }));
-    this.strike(bump);
-    yield this.presentFrame(step(poses.RollFront, { milliseconds: 111 }));
-    this.strike(bump);
-  }
-
-  protected *firstProjectile(): UnitSequence {
-    yield* this.fireBlast(SpawnBehavior.Default, poses.Block);
-  }
-
-  protected *secondProjectile(): UnitSequence {
-    yield* this.fireBlast(SpawnBehavior.SecondaryImpact, poses.Strike);
-  }
-
-  /** A blast that cannot spawn leaves the fighter rolling at the player until a reaction takes over. */
-  private *fireBlast(behavior: SpawnBehavior, followThrough: Pose): UnitSequence {
-    yield this.presentFrame(step(poses.Standing));
-
-    const launched = this.launch({
-      kind: UnitKind.KarateHands,
-      behavior,
-      xOffset: 48,
-      yOffset: 41,
-      inheritFacing: true,
-    });
-
-    if (!launched) {
-      this.react('always', () => this.isPlayerWithinMarginalReach(), {
-        create: () => this.nearAttack(),
+    *approach(): UnitSequence {
+      actor.react('always', () => actor.isPlayerWithinMarginalReach(), {
+        create: () => actor.nearAttack(),
       });
 
       for (;;) {
-        yield* this.walk();
+        yield* actor.walk();
       }
-    }
+    },
 
-    yield this.presentFrame(step(poses.Standing));
-    yield this.presentFrame(step(followThrough, { milliseconds: 111 }));
-  }
-
-  protected override *whenTimedOut(): UnitSequence {
-    for (;;) {
-      this.setInterruption(Interruption.ByNothing);
-      this.face('left');
-
-      this.roamFreely();
-
-      if (this.isInExitBand()) {
-        yield this.remove();
+    *nearAttack(): UnitSequence {
+      if (actor.chance(ROLL_INSTEAD_PERCENT)) {
+        yield* actor.patrol();
 
         return;
       }
 
-      yield* this.walk();
-    }
-  }
+      actor.face('forward');
+      yield actor.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
+      yield actor.presentFrame(step(poses.ThrowCrouch, { stop: true }));
+      yield actor.presentFrame(step(poses.Standing, { milliseconds: 111 }));
+      yield* actor.firstProjectile();
+      yield* actor.secondProjectile();
+      yield actor.presentFrame(step(poses.Standing, { milliseconds: 222 }));
+      yield* actor.firstProjectile();
+      yield* actor.secondProjectile();
+      yield actor.presentFrame(step(poses.Standing, { milliseconds: 111 }));
+      yield actor.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
+      yield* actor.walk();
+      yield* actor.walk();
+      yield actor.refresh();
+    },
 
-  /** Use the target’s last selected action, even while a new request is pending. */
-  partnerAllowsFollowup(): boolean {
-    return (
-      this.game.units.unitOf(partnerOf(this.state))?.control.lastSelection?.allowsLinkedFollowup ??
-      true
-    );
-  }
-}
+    *patrol(): UnitSequence {
+      for (;;) {
+        actor.face('partner');
+        yield* actor.walk();
+        yield* actor.walk();
+        yield* actor.walk();
+        actor.react('always', () => actor.isPlayerWithinMarginalReach(), {
+          create: () => actor.linkedAttack(),
+        });
+      }
+    },
+
+    *linkedAttack(): UnitSequence {
+      if (actor.partnerAllowsFollowup()) {
+        actor.face('forward');
+        yield actor.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
+        yield actor.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111, stop: true }));
+        yield* actor.firstProjectile();
+        yield* actor.secondProjectile();
+        yield* actor.firstProjectile();
+        yield* actor.secondProjectile();
+        yield actor.presentFrame(step(poses.Standing, { milliseconds: 111 }));
+        yield actor.presentFrame(step(poses.ThrowCrouch, { milliseconds: 111 }));
+        actor.face('reverse');
+      }
+
+      actor.face('partner');
+      yield* actor.walk();
+      actor.face('partner');
+      yield* actor.walk();
+      yield actor.refresh();
+    },
+
+    /** One roll, which bumps whoever is in its way. */
+    *walk(): UnitSequence {
+      const bump = hits.roll;
+
+      actor.face('forward');
+      yield actor.presentFrame(step(poses.RollSide, { milliseconds: 111, speed: 9 }));
+      yield actor.presentFrame(step(poses.RollTucked, { milliseconds: 111 }));
+      actor.strike(bump);
+      actor.face('backward');
+      yield actor.presentFrame(step(poses.RollSide, { milliseconds: 111 }));
+      actor.strike(bump);
+      yield actor.presentFrame(step(poses.RollFront, { milliseconds: 111 }));
+      actor.strike(bump);
+    },
+
+    *firstProjectile(): UnitSequence {
+      yield* actor.fireBlast(SpawnBehavior.Default, poses.Block);
+    },
+
+    *secondProjectile(): UnitSequence {
+      yield* actor.fireBlast(SpawnBehavior.SecondaryImpact, poses.Strike);
+    },
+
+    /** A blast that cannot spawn leaves the fighter rolling at the player until a reaction takes over. */
+    *fireBlast(behavior: SpawnBehavior, followThrough: Pose): UnitSequence {
+      yield actor.presentFrame(step(poses.Standing));
+
+      const launched = actor.launch({
+        kind: UnitKind.KarateHands,
+        behavior,
+        xOffset: 48,
+        yOffset: 41,
+        inheritFacing: true,
+      });
+
+      if (!launched) {
+        actor.react('always', () => actor.isPlayerWithinMarginalReach(), {
+          create: () => actor.nearAttack(),
+        });
+
+        for (;;) {
+          yield* actor.walk();
+        }
+      }
+
+      yield actor.presentFrame(step(poses.Standing));
+      yield actor.presentFrame(step(followThrough, { milliseconds: 111 }));
+    },
+
+    *whenTimedOut(): UnitSequence {
+      for (;;) {
+        actor.setInterruption(Interruption.ByNothing);
+        actor.face('left');
+
+        actor.roamFreely();
+
+        if (actor.isInExitBand()) {
+          yield actor.remove();
+
+          return;
+        }
+
+        yield* actor.walk();
+      }
+    },
+
+    /** Use the target’s last selected action, even while a new request is pending. */
+    partnerAllowsFollowup(): boolean {
+      return (
+        actor.game.units.unitOf(partnerOf(actor.state))?.control.lastSelection
+          ?.allowsLinkedFollowup ?? true
+      );
+    },
+  });
+
+  return actor;
+});
 
 /** The karate guy rolls in from the right edge. */
 export const karateGuy = enemy({
@@ -210,5 +214,6 @@ export const karateGuy = enemy({
   poses: sheet,
   enters: { right: {} },
   companions: [karateHands],
-  unit: () => KarateGuy,
+  hits,
+  unit: () => karateGuyUnit,
 });

@@ -1,7 +1,5 @@
-import type { UnitState } from '../units/state.js';
+import type { Unit } from '../units/unit.js';
 import type { Camera, StreetScenery, StreetUnits } from './index.js';
-import { playerPoseOffset, spritePlacement } from '../units/geometry.js';
-import type { Pose } from '../units/shared/pose-sheet.js';
 import type { Area, Image, Surface } from '../rendering/index.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import {
@@ -35,8 +33,6 @@ export function streetScenery(options: {
   }
 
   let entry: StreetScenery['entry'];
-  let correctedPose: Pose | undefined;
-  let correction = 0;
 
   return {
     get entry() {
@@ -69,27 +65,19 @@ export function streetScenery(options: {
 
       background(screen, view, outgoing);
       const surface = screen.view({ ...WorldView, top: WorldView.top + view.top });
-      const { player } = units;
+      let foreground: Unit | undefined;
 
-      for (const { state } of units.present()) {
-        if (state !== player) {
-          sprite(surface, state, 0);
+      for (const unit of units.present()) {
+        if (unit.state === units.player) {
+          foreground = unit;
+        } else {
+          sprite(surface, unit);
         }
       }
 
-      if (player.role === undefined) {
-        correctedPose = undefined;
-
-        return;
+      if (foreground) {
+        sprite(surface, foreground);
       }
-
-      // Take the floor correction only on a pose change, after this update's geometry is ready.
-      if (correctedPose !== player.shownPose) {
-        correctedPose = player.shownPose;
-        correction = playerPoseOffset(player);
-      }
-
-      sprite(surface, player, correction);
     },
   };
 
@@ -132,27 +120,21 @@ export function streetScenery(options: {
     }
   }
 
-  function sprite(surface: Surface, state: UnitState, offset: number): void {
-    const pose = state.shownPose;
-
-    if (pose?.image === undefined) {
-      return;
-    }
-
-    const placement = spritePlacement(state, pose, offset);
+  function sprite(surface: Surface, unit: Unit): void {
+    const placement = unit.sprite();
 
     if (!placement) {
       return;
     }
 
-    const picture = pictures.get(pose.image);
+    const picture = pictures.get(placement.image);
 
     if (picture === undefined) {
-      throw new RangeError(`No picture for sprite ${pose.image}`);
+      throw new RangeError(`No picture for sprite ${placement.image}`);
     }
 
     surface.draw(placement.left, placement.top, picture, {
-      width: artUnits(picture.width, pose.artScale),
+      width: artUnits(picture.width, placement.artScale),
       height: artUnits(picture.height, placement.verticalScale),
       mirrored: placement.mirrored,
     });

@@ -5,7 +5,7 @@
  * numbers; a body that looks alike is not a reason to share it unless the picture shows the same
  * thing.
  */
-import type { PoseGeometry } from './pose-sheet.js';
+import type { PoseGeometry } from '../../geometry.js';
 
 type Hurt = PoseGeometry['hurt'];
 

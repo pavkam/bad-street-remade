@@ -18,7 +18,7 @@ export const SpawnBehavior = {
   Collectable: 'collectable',
   Bomb: 'bomb',
 } as const;
-/** A way of entering: one of these, or a name a family adds to `FamilyBehaviors` (as `FamilyImpacts`) and its own unit class reads. */
+/** A way of entering: one of these, or a name a family adds to `FamilyBehaviors` (as `FamilyImpacts`) and its own unit reads. */
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- the shipped names, and open so that a family's declaration merges into it
 export interface FamilyBehaviors extends Record<
   (typeof SpawnBehavior)[keyof typeof SpawnBehavior],
@@ -89,7 +89,7 @@ export interface UnitControl {
   resumeSelection: ActionSelection | null;
   partnerIdentity: ActionIdentity | null;
 }
-export function createUnitControl(): UnitControl {
+export function unitControl(): UnitControl {
   return {
     defaultSelection: null,
     lastSelection: null,

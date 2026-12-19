@@ -1,7 +1,8 @@
-import { Enemy } from './enemy.js';
+import type { UnitFactory } from '../unit.js';
+import { enemyUnit } from './enemy.js';
 import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
-import { ENTER_FROM_RIGHT_X } from '../../geometry.js';
+import { CenterBand, ENTER_FROM_RIGHT_X } from '../../geometry.js';
 import { Facing } from '../facing.js';
 import { Interruption, type UnitState } from '../state.js';
 import { type ActionSelection, SpawnBehavior, type Starts } from '../action.js';
@@ -56,11 +57,6 @@ const invisibleSheet = poseSheet(
   { stance: 'WalkUpright', walkSecond: 'WalkWide', walkThird: 'WalkForward', openCoat: 'OpenCoat' },
 );
 
-/** He stands in the middle of the screen from this place up to (not including) the end. */
-const CENTER_BAND_START_X = 80;
-const CENTER_BAND_END_X = 242;
-/** The player is left of the middle below this. */
-const CENTER_SIDE_X = 158;
 /** Where he comes in again on the right. */
 const RIGHT_ENTRY_X = 479;
 /** The player is near him within this many world units. */
@@ -74,196 +70,205 @@ const RUNS = 3;
  * Walks about until he meets the player, opens his coat and drops a bomb or a heart, then runs off.
  * The invisible one does the same without a picture, so a step names a part of the sheet, not a pose.
  */
-class Scalper extends Enemy {
-  protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: () => this.patrol(),
-    [SpawnBehavior.Patrol]: () => this.patrol(),
+const scalperUnit: UnitFactory = (game, state) => {
+  const base = enemyUnit(game, state);
+
+  const starts: Starts = {
+    [SpawnBehavior.Default]: () => actor.patrol(),
+    [SpawnBehavior.Patrol]: () => actor.patrol(),
   };
+  const originalTakePartner = base.takePartner;
+  const originalAnswerToImpact = base.answerToImpact;
+  const actor = Object.assign(base, {
+    starts,
 
-  override answerToImpact(impact: Impact): ActionSelection | undefined {
-    switch (impact) {
-      case Impact.Knockdown:
-        return this.select(this.patrol.bind(this), 'impact:Knockdown', {
-          facingOnRefresh: Facing.Left,
-        });
-      default:
-        return super.answerToImpact(impact);
-    }
-  }
+    answerToImpact(impact: Impact): ActionSelection | undefined {
+      switch (impact) {
+        case Impact.Knockdown:
+          return actor.select(() => actor.patrol(), 'impact:Knockdown', {
+            facingOnRefresh: Facing.Left,
+          });
+        default:
+          return originalAnswerToImpact(impact);
+      }
+    },
 
-  protected override *whenTimedOut(): UnitSequence {
-    yield* this.patrol();
-  }
+    *whenTimedOut(): UnitSequence {
+      yield* actor.patrol();
+    },
 
-  protected watchForPlayer(): void {
-    this.react('always', () => this.playerEncounterTriggered(), {
-      create: () => this.playerEncounter(),
-    });
-  }
+    watchForPlayer(): void {
+      actor.react('always', () => actor.playerEncounterTriggered(), {
+        create: () => actor.playerEncounter(),
+      });
+    },
 
-  protected *pauseAndPatrol(): UnitSequence {
-    for (;;) {
-      yield this.presentFrame(step('stance', { milliseconds: 222, stop: true }));
-      yield this.presentFrame(step('stance', { milliseconds: 222 }));
+    *pauseAndPatrol(): UnitSequence {
+      for (;;) {
+        yield actor.presentFrame(step('stance', { milliseconds: 222, stop: true }));
+        yield actor.presentFrame(step('stance', { milliseconds: 222 }));
+
+        do {
+          yield* actor.walk();
+        } while (actor.carriedCountLeft(WALKS));
+      }
+    },
+
+    *patrol(): UnitSequence {
+      actor.setInterruption(Interruption.ByNothing);
+      actor.clearLinkAndPlaceOnRight();
+      actor.face('partner');
+      actor.watchForPlayer();
 
       do {
-        yield* this.walk();
-      } while (this.carriedCountLeft(WALKS));
-    }
-  }
+        yield* actor.walk();
+      } while (actor.carriedCountLeft(WALKS));
 
-  protected *patrol(): UnitSequence {
-    this.setInterruption(Interruption.ByNothing);
-    this.clearLinkAndPlaceOnRight();
-    this.face('partner');
-    this.watchForPlayer();
+      yield* actor.pauseAndPatrol();
+    },
 
-    do {
-      yield* this.walk();
-    } while (this.carriedCountLeft(WALKS));
+    *leaveScene(): UnitSequence {
+      actor.leaveAtScreenEdge();
 
-    yield* this.pauseAndPatrol();
-  }
+      for (;;) {
+        actor.face('partner');
+        actor.face('reverse');
+        yield* actor.run();
+      }
+    },
 
-  protected *leaveScene(): UnitSequence {
-    this.leaveAtScreenEdge();
+    *playerEncounter(): UnitSequence {
+      if (!actor.hasTimeoutEvent()) {
+        if (actor.forgetEncounter()) {
+          do {
+            actor.face('partner');
+            actor.face('reverse');
+            yield* actor.run();
+          } while (actor.carriedCountLeft(RUNS));
 
-    for (;;) {
-      this.face('partner');
-      this.face('reverse');
-      yield* this.run();
-    }
-  }
+          actor.watchForPlayer();
+          actor.face('partner');
+          yield* actor.pauseAndPatrol();
 
-  protected *playerEncounter(): UnitSequence {
-    if (!this.hasTimeoutEvent()) {
-      if (this.forgetEncounter()) {
-        do {
-          this.face('partner');
-          this.face('reverse');
-          yield* this.run();
-        } while (this.carriedCountLeft(RUNS));
+          return;
+        }
 
-        this.watchForPlayer();
-        this.face('partner');
-        yield* this.pauseAndPatrol();
+        yield actor.presentFrame(step('openCoat', { milliseconds: 111, stop: true }));
 
-        return;
+        // Both are tried, and the street has room for one of them: that is what keeps him from dropping both.
+        if (!actor.chance(SKIP_BOMB_PERCENT) && !actor.launchBomb()) {
+          yield actor.presentFrame(step('openCoat', { milliseconds: 222, stop: true }));
+          yield* actor.leaveScene();
+
+          return;
+        }
+
+        actor.launchHeart();
+        yield actor.presentFrame(step('openCoat', { milliseconds: 222, stop: true }));
       }
 
-      yield this.presentFrame(step('openCoat', { milliseconds: 111, stop: true }));
+      yield* actor.leaveScene();
+    },
 
-      // Both are tried, and the street has room for one of them: that is what keeps him from dropping both.
-      if (!this.chance(SKIP_BOMB_PERCENT) && !this.launchBomb()) {
-        yield this.presentFrame(step('openCoat', { milliseconds: 222, stop: true }));
-        yield* this.leaveScene();
+    launchBomb(): boolean {
+      return actor.launch({
+        kind: UnitKind.Bomb,
+        behavior: SpawnBehavior.Bomb,
+        xOffset: 34,
+        yOffset: -1,
+        inheritFacing: true,
+      });
+    },
 
-        return;
+    launchHeart(): boolean {
+      return actor.launch({
+        kind: UnitKind.FlyingHeart,
+        behavior: SpawnBehavior.Collectable,
+        xOffset: 34,
+        yOffset: -11,
+        inheritFacing: true,
+      });
+    },
+
+    *walk(): UnitSequence {
+      yield actor.presentFrame(step('stance', { milliseconds: 111, speed: 3 }));
+      yield actor.presentFrame(step('walkSecond', { milliseconds: 111 }));
+      yield actor.presentFrame(step('walkThird', { milliseconds: 111 }));
+    },
+
+    *run(): UnitSequence {
+      yield actor.presentFrame(step('stance', { speed: 6 }));
+      yield actor.presentFrame(step('walkSecond'));
+      yield actor.presentFrame(step('walkThird'));
+    },
+
+    /**
+     * RULE (pinned by tests/scalper-link.test.mjs): the link and a scalper's encounter count
+     * share one value, so linking a scalper to anyone but the player leaves
+     * it as having had an encounter (a bomb's blast, for one), and linking it to the player
+     * clears it. Every writer of a link goes through here. (The count itself is a yes or no here: play
+     * cannot count to 256.)
+     */
+    takePartner(other: UnitState): void {
+      originalTakePartner(other);
+      actor.hadEncounter = other !== actor.game.units.player;
+    },
+
+    /**
+     * Whether he has met the player. The spawn links him to the player before anything reads it, so it
+     * belongs to the unit.
+     */
+    hadEncounter: false,
+
+    /** Forgets the encounter and says whether there had been one near the player. */
+    forgetEncounter(): boolean {
+      const hadEncounter = actor.hadEncounter;
+
+      actor.takePartner(actor.game.units.player);
+
+      return hadEncounter;
+    },
+
+    hasTimeoutEvent(): boolean {
+      return actor.state.timeout.passed;
+    },
+
+    /**
+     * Whether he turns to the player: at once when his time is up or he stands in the middle of the
+     * screen; otherwise only when the player is close, and then he remembers it.
+     */
+    playerEncounterTriggered(): boolean {
+      if (actor.hasTimeoutEvent()) {
+        return true;
       }
 
-      this.launchHeart();
-      yield this.presentFrame(step('openCoat', { milliseconds: 222, stop: true }));
-    }
+      const x = actor.state.seen.projectedX;
 
-    yield* this.leaveScene();
-  }
+      if (x >= CenterBand.start && x < CenterBand.end) {
+        return true;
+      }
 
-  private launchBomb(): boolean {
-    return this.launch({
-      kind: UnitKind.Bomb,
-      behavior: SpawnBehavior.Bomb,
-      xOffset: 34,
-      yOffset: -1,
-      inheritFacing: true,
-    });
-  }
+      const near = actor.horizontalPlayerDistance() < NEAR_RANGE;
 
-  private launchHeart(): boolean {
-    return this.launch({
-      kind: UnitKind.FlyingHeart,
-      behavior: SpawnBehavior.Collectable,
-      xOffset: 34,
-      yOffset: -11,
-      inheritFacing: true,
-    });
-  }
+      if (near) {
+        actor.hadEncounter = true;
+      }
 
-  protected *walk(): UnitSequence {
-    yield this.presentFrame(step('stance', { milliseconds: 111, speed: 3 }));
-    yield this.presentFrame(step('walkSecond', { milliseconds: 111 }));
-    yield this.presentFrame(step('walkThird', { milliseconds: 111 }));
-  }
+      return near;
+    },
 
-  protected *run(): UnitSequence {
-    yield this.presentFrame(step('stance', { speed: 6 }));
-    yield this.presentFrame(step('walkSecond'));
-    yield this.presentFrame(step('walkThird'));
-  }
+    /** He starts over on the right, unless the player is on the left. */
+    clearLinkAndPlaceOnRight(): void {
+      actor.takePartner(actor.game.units.player);
 
-  /**
-   * RULE (pinned by tests/scalper-link.test.mjs): the link and a scalper's encounter count
-   * share one value, so linking a scalper to anyone but the player leaves
-   * it as having had an encounter (a bomb's blast, for one), and linking it to the player
-   * clears it. Every writer of a link goes through here. (The count itself is a yes or no here: play
-   * cannot count to 256.)
-   */
-  override takePartner(other: UnitState): void {
-    super.takePartner(other);
-    this.hadEncounter = other !== this.game.units.player;
-  }
+      if (actor.game.units.player.seen.projectedX >= CenterBand.divide) {
+        actor.state.x = RIGHT_ENTRY_X;
+      }
+    },
+  });
 
-  /**
-   * Whether he has met the player. The spawn links him to the player before anything reads it, so it
-   * belongs to the unit.
-   */
-  private hadEncounter = false;
-
-  /** Forgets the encounter and says whether there had been one near the player. */
-  forgetEncounter(): boolean {
-    const hadEncounter = this.hadEncounter;
-
-    this.takePartner(this.game.units.player);
-
-    return hadEncounter;
-  }
-
-  private hasTimeoutEvent(): boolean {
-    return this.state.timeout.passed;
-  }
-
-  /**
-   * Whether he turns to the player: at once when his time is up or he stands in the middle of the
-   * screen; otherwise only when the player is close, and then he remembers it.
-   */
-  playerEncounterTriggered(): boolean {
-    if (this.hasTimeoutEvent()) {
-      return true;
-    }
-
-    const x = this.state.seen.projectedX;
-
-    if (x >= CENTER_BAND_START_X && x < CENTER_BAND_END_X) {
-      return true;
-    }
-
-    const near = this.horizontalPlayerDistance() < NEAR_RANGE;
-
-    if (near) {
-      this.hadEncounter = true;
-    }
-
-    return near;
-  }
-
-  /** He starts over on the right, unless the player is on the left. */
-  private clearLinkAndPlaceOnRight(): void {
-    this.takePartner(this.game.units.player);
-
-    if (this.game.units.player.seen.projectedX >= CENTER_SIDE_X) {
-      this.state.x = RIGHT_ENTRY_X;
-    }
-  }
-}
+  return actor;
+};
 
 /** He enters this far nearer the street than the usual entry from the right. */
 const ENTRY_NEARER_UNITS = 40;
@@ -282,8 +287,8 @@ export const scalper = enemy({
       attributes: { size: UnitSize.Ordinary },
       poses: invisibleSheet,
       entry: ENTER_FROM_LEFT,
-      unit: () => Scalper,
+      unit: () => scalperUnit,
     }),
   ],
-  unit: () => Scalper,
+  unit: () => scalperUnit,
 });

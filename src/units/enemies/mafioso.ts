@@ -10,7 +10,7 @@ import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
 import { standardWalk } from './walks.js';
 import { sheet as playerSheet } from '../player/poses.js';
-import { Fighter } from './fighter.js';
+import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { hit } from '../hit.js';
 import { Band } from '../shared/bodies.js';
@@ -72,348 +72,356 @@ const SLOW_SLASHES = 5;
 const RETREAT_WALKS = 3;
 
 /** Walks at the player with a knife, in one of six ways, and strikes with the sequence of cuts that goes with it. */
-class Mafioso extends Fighter {
-  static readonly hits = {
-    /** The swing over his head and the slashes; what his blade does is the blade's. */
-    outerStrike: hit(Impact.Combination, { height: 86, near: 30, far: 60, damage: 1 }),
-  };
-
-  protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: () => this.approach(),
-    [SpawnBehavior.Patrol]: () => this.patrol(),
+const hits = {
+  /** The swing over his head and the slashes; what his blade does is the blade's. */
+  outerStrike: hit(Impact.Combination, { height: 86, near: 30, far: 60, damage: 1 }),
+};
+const mafiosoUnit = fighter((base) => {
+  const starts: Starts = {
+    [SpawnBehavior.Default]: () => actor.approach(),
+    [SpawnBehavior.Patrol]: () => actor.patrol(),
     [SpawnBehavior.FastApproach]: {
-      play: () => this.fastApproach(),
+      play: () => actor.fastApproach(),
       policy: { allowsLinkedFollowup: false },
     },
     [SpawnBehavior.MarginApproach]: {
-      play: () => this.enterBladeUp(),
+      play: () => actor.enterBladeUp(),
       policy: { facingOnRefresh: Facing.Left },
     },
     [SpawnBehavior.SlowApproach]: {
-      play: () => this.slowApproach(),
+      play: () => actor.slowApproach(),
       policy: { facingOnRefresh: Facing.Left },
     },
     [SpawnBehavior.RepeatedApproach]: {
-      play: () => this.repeatedApproach(),
+      play: () => actor.repeatedApproach(),
       policy: { facingOnRefresh: Facing.Right },
     },
   };
+  const originalAnswerToSignal = base.answerToSignal;
+  const originalAnswerToImpact = base.answerToImpact;
+  const actor = Object.assign(base, {
+    starts,
 
-  override answerToImpact(impact: Impact): ActionSelection | undefined {
-    switch (impact) {
-      case Impact.Stagger:
-        return this.reaction(this.staggerReaction.bind(this), 'impact:Stagger');
-      default:
-        return super.answerToImpact(impact);
-    }
-  }
+    answerToImpact(impact: Impact): ActionSelection | undefined {
+      switch (impact) {
+        case Impact.Stagger:
+          return actor.reaction(() => actor.staggerReaction(), 'impact:Stagger');
+        default:
+          return originalAnswerToImpact(impact);
+      }
+    },
 
-  override answerToSignal(signal: UnitSignal): ActionSelection | undefined {
-    switch (signal) {
-      case UnitSignal.Jump:
-        return this.select(this.briefInterruption.bind(this), 'signal:Jump', {
-          facingOnRefresh: Facing.Right,
-        });
-      default:
-        return super.answerToSignal(signal);
-    }
-  }
+    answerToSignal(signal: UnitSignal): ActionSelection | undefined {
+      switch (signal) {
+        case UnitSignal.Jump:
+          return actor.select(() => actor.briefInterruption(), 'signal:Jump', {
+            facingOnRefresh: Facing.Right,
+          });
+        default:
+          return originalAnswerToSignal(signal);
+      }
+    },
 
-  protected *staggerReaction(): UnitSequence {
-    this.react('always', () => !this.partnerCommandMatches(), {
-      create: () => this.refreshInput(),
-    });
-    this.face('attacker');
-    this.payBlow(STAGGER);
-    this.alignPartnerAnchor(playerSheet.poses.StrikeExtended);
-    yield this.presentFrame(step(poses.KnifeLow, { ground: true }));
-    yield* this.playSteps([
-      { frame: step(poses.WalkWide, { milliseconds: 111 }), shiftBefore: 14 },
-      { frame: step(poses.KnifeLow, { milliseconds: 167 }), shiftBefore: -14 },
-      { frame: step(poses.WalkWide, { milliseconds: 167 }), shiftBefore: 14 },
-      { frame: step(poses.WalkWide, { milliseconds: 167 }), shiftBefore: 5 },
-    ]);
-    yield this.refresh();
-  }
+    *staggerReaction(): UnitSequence {
+      actor.react('always', () => !actor.partnerCommandMatches(), {
+        create: () => actor.refreshInput(),
+      });
+      actor.face('attacker');
+      actor.payBlow(STAGGER);
+      actor.alignPartnerAnchor(playerSheet.poses.StrikeExtended);
+      yield actor.presentFrame(step(poses.KnifeLow, { ground: true }));
+      yield* actor.playSteps([
+        { frame: step(poses.WalkWide, { milliseconds: 111 }), shiftBefore: 14 },
+        { frame: step(poses.KnifeLow, { milliseconds: 167 }), shiftBefore: -14 },
+        { frame: step(poses.WalkWide, { milliseconds: 167 }), shiftBefore: 14 },
+        { frame: step(poses.WalkWide, { milliseconds: 167 }), shiftBefore: 5 },
+      ]);
+      yield actor.refresh();
+    },
 
-  protected *refreshInput(): UnitSequence {
-    yield this.refresh();
-  }
+    *refreshInput(): UnitSequence {
+      yield actor.refresh();
+    },
 
-  protected *approach(): UnitSequence {
-    this.face('partner');
-    this.face('reverse');
-    yield* standardWalk(this);
-    yield* standardWalk(this);
-    this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      create: () => this.nearAttack(),
-    });
+    *approach(): UnitSequence {
+      actor.face('partner');
+      actor.face('reverse');
+      yield* standardWalk(actor);
+      yield* standardWalk(actor);
+      actor.react('interruptible', () => actor.isPlayerWithinStageReach(), {
+        create: () => actor.nearAttack(),
+      });
 
-    for (;;) {
-      this.face('partner');
-      yield* standardWalk(this);
-    }
-  }
+      for (;;) {
+        actor.face('partner');
+        yield* standardWalk(actor);
+      }
+    },
 
-  protected *nearAttack(): UnitSequence {
-    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 111, stop: true }));
+    *nearAttack(): UnitSequence {
+      yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 111, stop: true }));
 
-    if (!this.chance(DECLINE_PERCENT)) {
-      yield this.presentFrame(step(poses.WalkWide, { milliseconds: 222 }));
-      yield* this.upperThrust();
-      yield this.presentFrame(step(poses.WalkWide, { milliseconds: 111 }));
-    }
-
-    yield this.refresh();
-  }
-
-  protected *patrol(): UnitSequence {
-    this.face('partner');
-
-    for (;;) {
-      yield* standardWalk(this);
-      yield* standardWalk(this);
-
-      if (!this.chance(KEEP_HEADING_PERCENT)) {
-        this.face('reverse');
+      if (!actor.chance(DECLINE_PERCENT)) {
+        yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 222 }));
+        yield* actor.upperThrust();
+        yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 111 }));
       }
 
-      if (this.chance(ATTACK_PERCENT)) {
-        yield this.presentFrame(step(poses.WalkWide, { milliseconds: 167, stop: true }));
-        yield* this.overheadSwing();
-        yield this.presentFrame(step(poses.WalkWide, { milliseconds: 111 }));
+      yield actor.refresh();
+    },
 
-        if (!this.chance(SKIP_SECOND_STRIKE_PERCENT)) {
-          yield* this.upperThrust();
+    *patrol(): UnitSequence {
+      actor.face('partner');
+
+      for (;;) {
+        yield* standardWalk(actor);
+        yield* standardWalk(actor);
+
+        if (!actor.chance(KEEP_HEADING_PERCENT)) {
+          actor.face('reverse');
         }
-      } else if (!this.carriedCountLeft(PATROL_LAPS)) {
-        yield this.refresh();
 
-        return;
+        if (actor.chance(ATTACK_PERCENT)) {
+          yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 167, stop: true }));
+          yield* actor.overheadSwing();
+          yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 111 }));
+
+          if (!actor.chance(SKIP_SECOND_STRIKE_PERCENT)) {
+            yield* actor.upperThrust();
+          }
+        } else if (!actor.carriedCountLeft(PATROL_LAPS)) {
+          yield actor.refresh();
+
+          return;
+        }
       }
-    }
-  }
+    },
 
-  protected *enterBladeUp(): UnitSequence {
-    this.react('interruptible', () => this.isPlayerWithinMarginalReach(), {
-      create: () => this.marginAttack(),
-    });
+    *enterBladeUp(): UnitSequence {
+      actor.react('interruptible', () => actor.isPlayerWithinMarginalReach(), {
+        create: () => actor.marginAttack(),
+      });
 
-    const beyondEntryLimit = this.isBeyondEntryLimit();
+      const beyondEntryLimit = actor.isBeyondEntryLimit();
 
-    this.face('partner');
+      actor.face('partner');
 
-    if (beyondEntryLimit) {
-      yield* this.fastWalk();
-    } else {
-      yield this.presentFrame(step(poses.BladeOverhead, { milliseconds: 222, stop: true }));
-    }
+      if (beyondEntryLimit) {
+        yield* actor.fastWalk();
+      } else {
+        yield actor.presentFrame(step(poses.BladeOverhead, { milliseconds: 222, stop: true }));
+      }
 
-    yield this.refresh();
-  }
+      yield actor.refresh();
+    },
 
-  protected *marginAttack(): UnitSequence {
-    this.face('partner');
-    yield this.presentFrame(step(poses.BladeRaised, { stop: true }));
-    yield this.presentFrame(step(poses.WalkWide, { stop: true }));
-    yield* this.upperThrust();
-    yield this.presentFrame(step(poses.WalkWide));
-    yield* this.overheadSwing();
-    yield this.presentFrame(step(poses.WalkWide));
-    this.face('partner');
-    yield* this.lowerThrust();
+    *marginAttack(): UnitSequence {
+      actor.face('partner');
+      yield actor.presentFrame(step(poses.BladeRaised, { stop: true }));
+      yield actor.presentFrame(step(poses.WalkWide, { stop: true }));
+      yield* actor.upperThrust();
+      yield actor.presentFrame(step(poses.WalkWide));
+      yield* actor.overheadSwing();
+      yield actor.presentFrame(step(poses.WalkWide));
+      actor.face('partner');
+      yield* actor.lowerThrust();
 
-    do {
-      yield* this.crossSlash();
-    } while (this.carriedCountLeft(SLASHES));
-
-    yield this.refresh();
-  }
-
-  protected *fastApproach(): UnitSequence {
-    yield* this.chase(() => this.fastAttack());
-  }
-
-  /** Walks fast towards the player, facing it before every stride, and strikes with `attack` once in reach. */
-  protected *chase(attack: BehaviorFactory): UnitSequence {
-    this.react('interruptible', () => this.isPlayerWithinStageReach(), { create: attack });
-
-    for (;;) {
-      this.face('partner');
-      yield* this.fastWalk();
-    }
-  }
-
-  protected *fastAttack(): UnitSequence {
-    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 167, stop: true }));
-    yield* this.upperThrust();
-    yield* this.overheadSwing();
-    this.face('reverse');
-    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 222, stop: true }));
-    yield* this.lowerThrust();
-    yield* this.upperThrust();
-    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 167 }));
-    this.face('partner');
-    this.face('reverse');
-
-    do {
-      yield* this.fastWalk();
-    } while (this.carriedCountLeft(RETREAT_WALKS));
-
-    yield this.refresh();
-  }
-
-  protected *slowApproach(): UnitSequence {
-    this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      create: () => this.slowAttack(),
-    });
-
-    for (;;) {
-      yield* this.fastWalk();
-      this.face('partner');
-    }
-  }
-
-  protected *slowAttack(): UnitSequence {
-    yield this.presentFrame(step(poses.WalkWide, { stop: true }));
-    yield* this.upperThrust();
-    yield this.presentFrame(step(poses.WalkWide));
-    yield* this.overheadSwing();
-    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 111 }));
-    yield* this.upperThrust();
-
-    if (!this.chance(SKIP_SLASHES_PERCENT)) {
       do {
-        yield* this.crossSlash();
-      } while (this.carriedCountLeft(SLOW_SLASHES));
-    }
+        yield* actor.crossSlash();
+      } while (actor.carriedCountLeft(SLASHES));
 
-    this.face('partner');
-    this.face('reverse');
+      yield actor.refresh();
+    },
 
-    do {
-      yield* this.fastWalk();
-    } while (this.carriedCountLeft(RETREAT_WALKS));
+    *fastApproach(): UnitSequence {
+      yield* actor.chase(() => actor.fastAttack());
+    },
 
-    yield this.refresh();
-  }
+    /** Walks fast towards the player, facing it before every stride, and strikes with `attack` once in reach. */
+    *chase(attack: BehaviorFactory): UnitSequence {
+      actor.react('interruptible', () => actor.isPlayerWithinStageReach(), { create: attack });
 
-  protected *repeatedApproach(): UnitSequence {
-    yield* this.chase(() => this.repeatedAttack());
-  }
+      for (;;) {
+        actor.face('partner');
+        yield* actor.fastWalk();
+      }
+    },
 
-  protected *repeatedAttack(): UnitSequence {
-    yield this.presentFrame(step(poses.WalkWide, { stop: true }));
-    yield* this.upperThrust();
-    yield this.presentFrame(step(poses.WalkWide));
-    yield* this.overheadSwing();
-    yield this.presentFrame(step(poses.WalkWide));
-    this.face('partner');
-    yield* this.lowerThrust();
+    *fastAttack(): UnitSequence {
+      yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 167, stop: true }));
+      yield* actor.upperThrust();
+      yield* actor.overheadSwing();
+      actor.face('reverse');
+      yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 222, stop: true }));
+      yield* actor.lowerThrust();
+      yield* actor.upperThrust();
+      yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 167 }));
+      actor.face('partner');
+      actor.face('reverse');
 
-    do {
-      yield* this.crossSlash();
-    } while (this.carriedCountLeft(SLASHES));
+      do {
+        yield* actor.fastWalk();
+      } while (actor.carriedCountLeft(RETREAT_WALKS));
 
-    yield this.refresh();
-  }
+      yield actor.refresh();
+    },
 
-  /** A jump startles him; then he goes on with what he was doing. */
-  protected *briefInterruption(): UnitSequence {
-    this.setInterruption(Interruption.ByNothing);
+    *slowApproach(): UnitSequence {
+      actor.react('interruptible', () => actor.isPlayerWithinStageReach(), {
+        create: () => actor.slowAttack(),
+      });
 
-    if (!this.chance(SKIP_FLINCH_PERCENT)) {
-      this.face('partner');
-      yield this.presentFrame(step(poses.KnifeLow, { milliseconds: 222 }));
-      yield this.presentFrame(step(poses.KnifeLow, { milliseconds: 222 }));
-    }
+      for (;;) {
+        yield* actor.fastWalk();
+        actor.face('partner');
+      }
+    },
 
-    yield this.presentFrame(step(poses.WalkWide));
-    this.setInterruption(Interruption.ByAnything);
-    yield this.resume();
-  }
+    *slowAttack(): UnitSequence {
+      yield actor.presentFrame(step(poses.WalkWide, { stop: true }));
+      yield* actor.upperThrust();
+      yield actor.presentFrame(step(poses.WalkWide));
+      yield* actor.overheadSwing();
+      yield actor.presentFrame(step(poses.WalkWide, { milliseconds: 111 }));
+      yield* actor.upperThrust();
 
-  /** Throws the blade of a strike out ahead of him; it cuts by itself (MafiosoBlade). */
-  private launchBlade(cut: SpawnBehavior): boolean {
-    return this.launch({
-      kind: UnitKind.MafiosoBlade,
-      behavior: cut,
-      xOffset: 48,
-      yOffset: -1,
-      inheritFacing: true,
-    });
-  }
+      if (!actor.chance(SKIP_SLASHES_PERCENT)) {
+        do {
+          yield* actor.crossSlash();
+        } while (actor.carriedCountLeft(SLOW_SLASHES));
+      }
 
-  /** The blade is thrown once the swing is under way. */
-  protected *overheadSwing(): UnitSequence {
-    this.sound(mafiosoOuterStrike, SoundPriority.mafiosoStrike, 'the mafioso swings');
-    this.setInterruption(Interruption.ByHitsOnly);
-    yield this.presentFrame(step(poses.BladeOverhead, { milliseconds: 111, stop: true }));
-    this.strike(Mafioso.hits.outerStrike);
-    yield this.presentFrame(step(poses.BladeRaised));
+      actor.face('partner');
+      actor.face('reverse');
 
-    if (this.launchBlade(SpawnBehavior.Default)) {
-      yield this.presentFrame(step(poses.BladeRaised));
-      yield this.presentFrame(step(poses.KnifeRetracted, { milliseconds: 111 }));
-      yield this.presentFrame(step(poses.StrikeRecover, { milliseconds: 111 }));
-    }
+      do {
+        yield* actor.fastWalk();
+      } while (actor.carriedCountLeft(RETREAT_WALKS));
 
-    this.setInterruption(Interruption.ByAnything);
-  }
+      yield actor.refresh();
+    },
 
-  protected *upperThrust(): UnitSequence {
-    yield* this.thrust(SpawnBehavior.UpperImpact, poses.KnifeRetracted);
-  }
+    *repeatedApproach(): UnitSequence {
+      yield* actor.chase(() => actor.repeatedAttack());
+    },
 
-  protected *lowerThrust(): UnitSequence {
-    yield* this.thrust(SpawnBehavior.LowerImpact, poses.StrikeRecover);
-  }
+    *repeatedAttack(): UnitSequence {
+      yield actor.presentFrame(step(poses.WalkWide, { stop: true }));
+      yield* actor.upperThrust();
+      yield actor.presentFrame(step(poses.WalkWide));
+      yield* actor.overheadSwing();
+      yield actor.presentFrame(step(poses.WalkWide));
+      actor.face('partner');
+      yield* actor.lowerThrust();
 
-  private *thrust(cut: SpawnBehavior, closing: Pose): UnitSequence {
-    this.sound(mafiosoMiddleStrike, SoundPriority.mafiosoStrike, 'the mafioso thrusts');
-    this.setInterruption(Interruption.ByHitsOnly);
-    yield this.presentFrame(step(poses.KnifeForward, { stop: true }));
+      do {
+        yield* actor.crossSlash();
+      } while (actor.carriedCountLeft(SLASHES));
 
-    if (this.launchBlade(cut)) {
-      yield this.presentFrame(step(poses.KnifeForward));
-      yield this.presentFrame(step(closing, { milliseconds: 111 }));
-    }
+      yield actor.refresh();
+    },
 
-    this.setInterruption(Interruption.ByAnything);
-  }
+    /** A jump startles him; then he goes on with what he was doing. */
+    *briefInterruption(): UnitSequence {
+      actor.setInterruption(Interruption.ByNothing);
 
-  /** Slashes out, turns around and slashes back. */
-  protected *crossSlash(): UnitSequence {
-    const slash = Mafioso.hits.outerStrike;
+      if (!actor.chance(SKIP_FLINCH_PERCENT)) {
+        actor.face('partner');
+        yield actor.presentFrame(step(poses.KnifeLow, { milliseconds: 222 }));
+        yield actor.presentFrame(step(poses.KnifeLow, { milliseconds: 222 }));
+      }
 
-    this.sound(mafiosoOuterStrike, SoundPriority.mafiosoStrike, 'the mafioso slashes');
-    this.setInterruption(Interruption.ByHitsOnly);
-    this.face('partner');
-    yield this.presentFrame(step(poses.BladeOverhead, { stop: true }));
+      yield actor.presentFrame(step(poses.WalkWide));
+      actor.setInterruption(Interruption.ByAnything);
+      yield actor.resume();
+    },
 
-    if (this.launchBlade(SpawnBehavior.CrossingImpact)) {
-      this.strike(slash);
-      yield this.presentFrame(step(poses.BladeRaised));
-      yield this.presentFrame(step(poses.KnifeRetracted));
-      yield this.presentFrame(step(poses.StrikeRecover));
-      this.face('partner');
-      this.face('reverse');
-      yield this.presentFrame(step(poses.StrikeRecover));
-      yield this.presentFrame(step(poses.KnifeRetracted));
-      this.strike(slash);
-      yield this.presentFrame(step(poses.BladeRaised));
-      yield this.presentFrame(step(poses.BladeOverhead));
-    }
+    /** Throws the blade of a strike out ahead of him; it cuts by itself (MafiosoBlade). */
+    launchBlade(cut: SpawnBehavior): boolean {
+      return actor.launch({
+        kind: UnitKind.MafiosoBlade,
+        behavior: cut,
+        xOffset: 48,
+        yOffset: -1,
+        inheritFacing: true,
+      });
+    },
 
-    this.setInterruption(Interruption.ByAnything);
-  }
+    /** The blade is thrown once the swing is under way. */
+    *overheadSwing(): UnitSequence {
+      actor.sound(mafiosoOuterStrike, SoundPriority.mafiosoStrike, 'the mafioso swings');
+      actor.setInterruption(Interruption.ByHitsOnly);
+      yield actor.presentFrame(step(poses.BladeOverhead, { milliseconds: 111, stop: true }));
+      actor.strike(hits.outerStrike);
+      yield actor.presentFrame(step(poses.BladeRaised));
 
-  protected *fastWalk(): UnitSequence {
-    yield this.presentFrame(step(poses.WalkWide, { milliseconds: 111, ground: true, speed: 4.5 }));
-    yield this.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
-    yield this.presentFrame(step(poses.WalkStep, { milliseconds: 111 }));
-  }
-}
+      if (actor.launchBlade(SpawnBehavior.Default)) {
+        yield actor.presentFrame(step(poses.BladeRaised));
+        yield actor.presentFrame(step(poses.KnifeRetracted, { milliseconds: 111 }));
+        yield actor.presentFrame(step(poses.StrikeRecover, { milliseconds: 111 }));
+      }
+
+      actor.setInterruption(Interruption.ByAnything);
+    },
+
+    *upperThrust(): UnitSequence {
+      yield* actor.thrust(SpawnBehavior.UpperImpact, poses.KnifeRetracted);
+    },
+
+    *lowerThrust(): UnitSequence {
+      yield* actor.thrust(SpawnBehavior.LowerImpact, poses.StrikeRecover);
+    },
+
+    *thrust(cut: SpawnBehavior, closing: Pose): UnitSequence {
+      actor.sound(mafiosoMiddleStrike, SoundPriority.mafiosoStrike, 'the mafioso thrusts');
+      actor.setInterruption(Interruption.ByHitsOnly);
+      yield actor.presentFrame(step(poses.KnifeForward, { stop: true }));
+
+      if (actor.launchBlade(cut)) {
+        yield actor.presentFrame(step(poses.KnifeForward));
+        yield actor.presentFrame(step(closing, { milliseconds: 111 }));
+      }
+
+      actor.setInterruption(Interruption.ByAnything);
+    },
+
+    /** Slashes out, turns around and slashes back. */
+    *crossSlash(): UnitSequence {
+      const slash = hits.outerStrike;
+
+      actor.sound(mafiosoOuterStrike, SoundPriority.mafiosoStrike, 'the mafioso slashes');
+      actor.setInterruption(Interruption.ByHitsOnly);
+      actor.face('partner');
+      yield actor.presentFrame(step(poses.BladeOverhead, { stop: true }));
+
+      if (actor.launchBlade(SpawnBehavior.CrossingImpact)) {
+        actor.strike(slash);
+        yield actor.presentFrame(step(poses.BladeRaised));
+        yield actor.presentFrame(step(poses.KnifeRetracted));
+        yield actor.presentFrame(step(poses.StrikeRecover));
+        actor.face('partner');
+        actor.face('reverse');
+        yield actor.presentFrame(step(poses.StrikeRecover));
+        yield actor.presentFrame(step(poses.KnifeRetracted));
+        actor.strike(slash);
+        yield actor.presentFrame(step(poses.BladeRaised));
+        yield actor.presentFrame(step(poses.BladeOverhead));
+      }
+
+      actor.setInterruption(Interruption.ByAnything);
+    },
+
+    *fastWalk(): UnitSequence {
+      yield actor.presentFrame(
+        step(poses.WalkWide, { milliseconds: 111, ground: true, speed: 4.5 }),
+      );
+      yield actor.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
+      yield actor.presentFrame(step(poses.WalkStep, { milliseconds: 111 }));
+    },
+  });
+
+  return actor;
+});
 
 /** The mafioso: it walks at the player and strikes with a knife, whose blade is a kind of its own. */
 export const mafioso = enemy({
@@ -425,5 +433,6 @@ export const mafioso = enemy({
     left: { health: 4, timeoutMilliseconds: 26667 },
   },
   companions: [mafiosoBlade],
-  unit: () => Mafioso,
+  hits,
+  unit: () => mafiosoUnit,
 });

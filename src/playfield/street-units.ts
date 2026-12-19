@@ -1,14 +1,13 @@
 import { GameParameters } from '../parameters.js';
 import { simulationSteps } from '../timing.js';
-import { PlayerUnit } from '../units/player/player.js';
+import type { Cast } from '../units/cast.js';
 import { advanceAnimation, prepareAction } from '../units/action-cycle.js';
 import { TIMEOUT_INTERVAL_MS } from '../units/entry.js';
 import type { UnitContext } from '../units/index.js';
 import { UnitKind } from '../units/kinds.js';
-import { standingRow } from '../geometry.js';
 import { newUnitState, type UnitState } from '../units/state.js';
-import type { Unit, UnitClass, UnitClasses } from '../units/unit.js';
-import { isSize, sharesPlaces, SIZE_MEASURES, UnitSize } from '../units/unit-size.js';
+import type { Unit, UnitFactory } from '../units/unit.js';
+import { isSize, sharesPlaces, UnitSize } from '../units/unit-size.js';
 import { ok, validateMethods, validateObject } from '../utils.js';
 import type { StreetUnits } from './index.js';
 
@@ -16,12 +15,8 @@ const TIMEOUT_STEPS = simulationSteps(TIMEOUT_INTERVAL_MS);
 const OPPONENT_SEARCH_DELAY_MS = 500;
 
 /** Keep arrivals in order, including departed units that may still have a partner. */
-export function streetUnits(unitClasses: UnitClasses, fastMomentum: () => boolean): StreetUnits {
-  validateObject(unitClasses, 'unitClasses');
-
-  if (typeof fastMomentum !== 'function') {
-    throw new TypeError('fastMomentum must be a function');
-  }
+export function streetUnits(kinds: Cast['kinds']): StreetUnits {
+  validateObject(kinds, 'kinds');
 
   const arrived = new Map<UnitState, Unit>();
   let context: UnitContext | undefined;
@@ -29,15 +24,15 @@ export function streetUnits(unitClasses: UnitClasses, fastMomentum: () => boolea
 
   player.partner = player;
 
-  function classFor(role: UnitKind | undefined): UnitClass {
+  function factoryFor(role: UnitKind | undefined): UnitFactory {
     if (typeof role !== 'string') {
       throw new TypeError('role must be a string');
     }
 
-    const registered = Object.hasOwn(unitClasses, role) && unitClasses[role];
+    const registered = Object.hasOwn(kinds, role) && kinds[role]?.unit;
 
     if (typeof registered !== 'function') {
-      throw new RangeError(`No unit class is registered for unit kind ${role}`);
+      throw new RangeError(`No unit factory is registered for unit kind ${role}`);
     }
 
     return registered;
@@ -92,7 +87,7 @@ export function streetUnits(unitClasses: UnitClasses, fastMomentum: () => boolea
     admit(state) {
       validateObject(state, 'state');
 
-      const UnitClass = classFor(state.role);
+      const makeUnit = factoryFor(state.role);
 
       if (arrived.has(state)) {
         throw new RangeError('This state already belongs to a unit');
@@ -100,11 +95,17 @@ export function streetUnits(unitClasses: UnitClasses, fastMomentum: () => boolea
 
       ok(context, 'The street has no unit context yet');
 
+      const unit = makeUnit(context, state);
+
+      validateObject(unit, 'unit');
+
+      if (unit.state !== state) {
+        throw new TypeError('The unit factory must return a unit with the supplied state');
+      }
+
       if (state.role === UnitKind.Player) {
         player = state;
       }
-
-      const unit = new UnitClass(context, state);
 
       arrived.set(state, unit);
 
@@ -118,7 +119,7 @@ export function streetUnits(unitClasses: UnitClasses, fastMomentum: () => boolea
     },
 
     hasPlaceFor(role) {
-      classFor(role);
+      factoryFor(role);
 
       return role === UnitKind.Player
         ? player.role === undefined
@@ -129,16 +130,6 @@ export function streetUnits(unitClasses: UnitClasses, fastMomentum: () => boolea
       return units
         .present()
         .filter(({ state }) => state.standing && sharesPlaces(state.standing.size)).length;
-    },
-
-    groundRowOf(standing) {
-      validateObject(standing, 'standing');
-
-      if (!Object.hasOwn(SIZE_MEASURES, standing.size)) {
-        throw new RangeError('Unknown standing size');
-      }
-
-      return standingRow(SIZE_MEASURES[standing.size].hangsAbove);
     },
 
     present() {
@@ -175,18 +166,10 @@ export function streetUnits(unitClasses: UnitClasses, fastMomentum: () => boolea
 
       for (const unit of units.inPlay()) {
         advanceAnimation(unit, services);
-      }
 
-      const hero = units.unitOf(units.player);
-
-      if (hero instanceof PlayerUnit && hero.state.role !== undefined) {
-        const fast = fastMomentum();
-
-        ok(typeof fast === 'boolean', 'Expected the street momentum flag');
-
-        const { momentumDecay } = GameParameters.jump;
-
-        hero.loseJumpMomentum(fast ? momentumDecay.fast : momentumDecay.normal);
+        if (unit.state.role !== undefined) {
+          unit.afterAnimation?.();
+        }
       }
     },
 

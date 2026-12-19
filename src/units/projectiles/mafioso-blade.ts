@@ -1,4 +1,5 @@
-import { Projectile } from './projectile.js';
+import type { UnitFactory } from '../unit.js';
+import { projectile } from './projectile.js';
 import { Impact } from '../impact.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { UnitKind } from '../kinds.js';
@@ -24,91 +25,98 @@ const bladeSheet = poseSheet('mafioso-blade', {
 const CROSSING_SHIFT = -80;
 
 /** The blade of one strike. It is gone as soon as the mafioso does something else. */
-class MafiosoBlade extends Projectile {
-  static readonly hits = {
-    /** The horizontal cut. */
-    upperCut: hit(Impact.Combination, { height: 40, near: -20, far: 30, damage: 1 }),
-    /** The diagonal cut. */
-    lowerCut: hit(Impact.Combination, { height: 32, near: -20, far: 30, damage: 2 }),
-  };
+const hits = {
+  /** The horizontal cut. */
+  upperCut: hit(Impact.Combination, { height: 40, near: -20, far: 30, damage: 1 }),
+  /** The diagonal cut. */
+  lowerCut: hit(Impact.Combination, { height: 32, near: -20, far: 30, damage: 2 }),
+};
+const mafiosoBladeUnit: UnitFactory = (game, state) => {
+  const base = projectile(game, state);
 
-  protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: () => this.doubleLinkedImpact(),
-    [SpawnBehavior.UpperImpact]: () => this.upperLinkedImpact(),
+  const starts: Starts = {
+    [SpawnBehavior.Default]: () => actor.doubleLinkedImpact(),
+    [SpawnBehavior.UpperImpact]: () => actor.upperLinkedImpact(),
     [SpawnBehavior.LowerImpact]: {
-      play: () => this.lowerLinkedImpact(),
+      play: () => actor.lowerLinkedImpact(),
       policy: { allowsLinkedFollowup: false },
     },
-    [SpawnBehavior.CrossingImpact]: () => this.crossingLinkedImpact(),
+    [SpawnBehavior.CrossingImpact]: () => actor.crossingLinkedImpact(),
   };
+  const actor = Object.assign(base, {
+    starts,
 
-  protected override *whenDead(): UnitSequence {
-    yield* this.crossingLinkedImpact();
-  }
+    *whenDead(): UnitSequence {
+      yield* actor.crossingLinkedImpact();
+    },
 
-  /** The blade vanishes as soon as the swing that spawned it is no longer the owner's command. */
-  private beginLinkedImpact(): void {
-    this.react('always', () => !this.partnerCommandMatches(), {
-      create: () => this.vanish(),
-    });
-  }
+    /** The blade vanishes as soon as the swing that spawned it is no longer the owner's command. */
+    beginLinkedImpact(): void {
+      actor.react('always', () => !actor.partnerCommandMatches(), {
+        create: () => actor.vanish(),
+      });
+    },
 
-  protected *doubleLinkedImpact(): UnitSequence {
-    this.setInterruption(Interruption.ByNothing);
-    this.beginLinkedImpact();
-    yield* this.upperCut();
-    yield* this.lowerCut();
-    yield this.remove();
-  }
+    *doubleLinkedImpact(): UnitSequence {
+      actor.setInterruption(Interruption.ByNothing);
+      actor.beginLinkedImpact();
+      yield* actor.upperCut();
+      yield* actor.lowerCut();
+      yield actor.remove();
+    },
 
-  protected *upperLinkedImpact(): UnitSequence {
-    this.setInterruption(Interruption.ByNothing);
-    this.beginLinkedImpact();
-    yield* this.upperCut();
-    yield this.remove();
-  }
+    *upperLinkedImpact(): UnitSequence {
+      actor.setInterruption(Interruption.ByNothing);
+      actor.beginLinkedImpact();
+      yield* actor.upperCut();
+      yield actor.remove();
+    },
 
-  protected *lowerLinkedImpact(): UnitSequence {
-    this.setInterruption(Interruption.ByNothing);
-    this.beginLinkedImpact();
-    yield* this.lowerCut();
-    yield this.remove();
-  }
+    *lowerLinkedImpact(): UnitSequence {
+      actor.setInterruption(Interruption.ByNothing);
+      actor.beginLinkedImpact();
+      yield* actor.lowerCut();
+      yield actor.remove();
+    },
 
-  private *upperCut(): UnitSequence {
-    this.strike(MafiosoBlade.hits.upperCut);
-    yield this.presentFrame(step(bladeSheet.poses.Horizontal));
-    yield this.presentFrame(step(bladeSheet.poses.Horizontal));
-  }
+    *upperCut(): UnitSequence {
+      actor.strike(hits.upperCut);
+      yield actor.presentFrame(step(bladeSheet.poses.Horizontal));
+      yield actor.presentFrame(step(bladeSheet.poses.Horizontal));
+    },
 
-  private *lowerCut(): UnitSequence {
-    this.strike(MafiosoBlade.hits.lowerCut);
-    yield this.presentFrame(step(bladeSheet.poses.Diagonal));
-    yield this.presentFrame(step(bladeSheet.poses.Diagonal));
-  }
+    *lowerCut(): UnitSequence {
+      actor.strike(hits.lowerCut);
+      yield actor.presentFrame(step(bladeSheet.poses.Diagonal));
+      yield actor.presentFrame(step(bladeSheet.poses.Diagonal));
+    },
 
-  /** Cuts across the player, jumps back, turns round and cuts again. */
-  protected *crossingLinkedImpact(): UnitSequence {
-    this.setInterruption(Interruption.ByNothing);
-    this.beginLinkedImpact();
-    this.strike(MafiosoBlade.hits.upperCut);
-    yield this.presentFrame(step(bladeSheet.poses.Horizontal));
-    this.strike(MafiosoBlade.hits.lowerCut);
-    yield this.presentFrame(step(bladeSheet.poses.Diagonal));
-    this.nudge(CROSSING_SHIFT);
-    this.face('reverse');
-    this.strike(MafiosoBlade.hits.lowerCut);
-    yield this.presentFrame(step(bladeSheet.poses.Diagonal));
-    this.strike(MafiosoBlade.hits.upperCut);
-    yield this.presentFrame(step(bladeSheet.poses.Horizontal));
-    yield this.remove();
-  }
-}
+    /** Cuts across the player, jumps back, turns round and cuts again. */
+    *crossingLinkedImpact(): UnitSequence {
+      actor.setInterruption(Interruption.ByNothing);
+      actor.beginLinkedImpact();
+      actor.strike(hits.upperCut);
+      yield actor.presentFrame(step(bladeSheet.poses.Horizontal));
+      actor.strike(hits.lowerCut);
+      yield actor.presentFrame(step(bladeSheet.poses.Diagonal));
+      actor.nudge(CROSSING_SHIFT);
+      actor.face('reverse');
+      actor.strike(hits.lowerCut);
+      yield actor.presentFrame(step(bladeSheet.poses.Diagonal));
+      actor.strike(hits.upperCut);
+      yield actor.presentFrame(step(bladeSheet.poses.Horizontal));
+      yield actor.remove();
+    },
+  });
+
+  return actor;
+};
 
 /** The blade of the mafioso, thrown out ahead of him with every strike. */
 export const mafiosoBlade = companion({
   name: UnitKind.MafiosoBlade,
   attributes: { size: UnitSize.Prop },
   poses: bladeSheet,
-  unit: () => MafiosoBlade,
+  hits,
+  unit: () => mafiosoBladeUnit,
 });

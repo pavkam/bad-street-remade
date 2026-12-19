@@ -51,7 +51,7 @@ export function targetIs(player: PlayerUnit, trait: TargetTrait): boolean {
 
   const { role } = state.target;
 
-  return role !== undefined && requiredNamed(game.roles, role).attributes[trait];
+  return role !== undefined && requiredNamed(game.kinds, role).attributes[trait];
 }
 
 /**

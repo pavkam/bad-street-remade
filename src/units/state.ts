@@ -120,7 +120,7 @@ export enum Interruption {
 }
 
 /**
- * Everything the game knows of one unit in the street: the state its class works on. A unit that has
+ * Everything the game knows of one unit in the street: the state its moves update. A unit that has
  * left keeps it, without a role: whoever still holds it as a partner or a target sees what it left.
  */
 export interface UnitState {
