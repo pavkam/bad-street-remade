@@ -4,20 +4,6 @@
 import { hit } from '../../dist/units/hit.js';
 import { Impact } from '../../dist/units/impact.js';
 import { UnitKind } from '../../dist/units/kinds.js';
-import {
-  combinationStrike,
-  extendedStrike,
-  forwardStrike,
-  forwardThrow,
-  heldLinkedStrike,
-  jumpKick,
-  liftStrike,
-  raisedStrike,
-  repeatedStrike,
-  risingStrike,
-  sweep,
-  turningStrike,
-} from '../../dist/units/player/actions/index.js';
 import { STRAIGHT_THROW } from '../../dist/units/projectiles/projectile.js';
 import { unitKinds } from './shipped.mjs';
 
@@ -31,18 +17,18 @@ export const UNPLAYED_KNOCKDOWN = hit(Impact.Knockdown, { height: 56, near: 48, 
 
 export const SHIPPED_HITS = {
   knockdown: UNPLAYED_KNOCKDOWN,
-  linked: forwardStrike.hit,
-  airborne: turningStrike.hit,
-  lift: raisedStrike.hit,
-  combination: liftStrike.hit,
-  light: jumpKick.hit,
-  stagger: combinationStrike.hit,
-  knockback: forwardThrow.hit,
-  forward: extendedStrike.hit,
-  upper: sweep.hit,
-  'held-strike': repeatedStrike.hit,
-  low: risingStrike.hit,
-  transform: heldLinkedStrike.hit,
+  linked: hitsOf(UnitKind.Player).forwardStrike,
+  airborne: hitsOf(UnitKind.Player).turningStrike,
+  lift: hitsOf(UnitKind.Player).raisedStrike,
+  combination: hitsOf(UnitKind.Player).liftStrike,
+  light: hitsOf(UnitKind.Player).jumpKick,
+  stagger: hitsOf(UnitKind.Player).combinationStrike,
+  knockback: hitsOf(UnitKind.Player).forwardThrow,
+  forward: hitsOf(UnitKind.Player).extendedStrike,
+  upper: hitsOf(UnitKind.Player).sweep,
+  'held-strike': hitsOf(UnitKind.Player).repeatedStrike,
+  low: hitsOf(UnitKind.Player).risingStrike,
+  transform: hitsOf(UnitKind.Player).heldLinkedStrike,
   'outer-strike': hitsOf(UnitKind.Mafioso).outerStrike,
   'blade-upper-cut': hitsOf(UnitKind.Mafioso).upperCut,
   'blade-lower-cut': hitsOf(UnitKind.Mafioso).lowerCut,

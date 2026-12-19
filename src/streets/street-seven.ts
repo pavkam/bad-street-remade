@@ -1,4 +1,4 @@
-import { liftStrike, repeatedStrike } from '../units/player/actions/index.js';
+import { liftStrike, repeatedStrike } from '../units/player.js';
 import { fatty } from '../units/enemies/fatty.js';
 import { gorilla } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { selectJumpArc } from '../dist/units/player/actions/jump.js';
+import { selectJumpArc } from '../dist/units/player.js';
 import { GameParameters } from '../dist/parameters.js';
 
 // The arc a jump takes for every momentum the player can hold when he jumps, against the

@@ -4,7 +4,7 @@
 // transparent (yield* delegation shows only as the yields), so a split into named sub-generators keeps
 // the trace.
 import { createHash } from 'node:crypto';
-import * as actions from '../../dist/units/player/actions/index.js';
+import * as actions from '../../dist/units/player.js';
 import { game as createGame } from '../../dist/game/game.js';
 import { Contact } from '../../dist/units/enemies/index.js';
 import { Interruption } from '../../dist/units/state.js';

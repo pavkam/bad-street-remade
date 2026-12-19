@@ -10,7 +10,7 @@ Each checkpoint supplies a generator that receives an `EncounterScene`. Use the 
 
 ```ts
 import { mafioso } from '../units/enemies/mafioso.js';
-import { CombinationStrike, ForwardStrike, Sweep } from '../units/player/actions/index.js';
+import { CombinationStrike, ForwardStrike, Sweep } from '../units/player.js';
 import { fromRight, street } from './engine/index.js';
 import streetPicture from '../../assets/graphics/panoramas/street-1.png';
 
@@ -51,7 +51,7 @@ export const firstStreet = street({
 ```
 
 - **timeLimitSeconds** is the countdown when the street is entered, a whole number of seconds from 1 to 999; the `street()` factory throws a `RangeError` for any other.
-- **enemyReach** is how near the player must be, in world units, before the shipped enemies act. **fastMomentum** is about the player: the running-jump momentum fades faster (`GameParameters.jump.momentumDecay`). **attacks** are the player's attacks here, what the attack button does with a direction held: `up` and `forward`, and, where the street has them, `back` and `upForward`. Each is an action of [`src/units/player/actions`](../src/units/player/actions/index.ts), one file each, so a street can bring an attack of its own (a class that extends `Attack`). Down throws on every street, and moving is the same on all of them.
+- **enemyReach** is how near the player must be, in world units, before the shipped enemies act. **fastMomentum** is about the player: the running-jump momentum fades faster (`GameParameters.jump.momentumDecay`). **attacks** are the player's attacks here, what the attack button does with a direction held: `up` and `forward`, and, where the street has them, `back` and `upForward`. Use a generator from [the player](../src/units/player.ts) or supply your own `PlayerAction`.
 - **marks** are the places the script names, each declared once with its percent: `arriveAt('reinforcements')`. The ids are a type the street infers from this list, so a mistyped id does not compile.
 - **panorama** is the picture, imported from its file under [`assets/graphics/panoramas`](../assets/graphics/panoramas); the engine measures its length in world columns (`street.columns`).
 - **checkpoints** are the restart points in the order the player earns them. `at` says where one lies along the street, in percent of its length like every mark (left out at the opening, which lies at 0); `timePenaltySeconds` is taken off the time limit when a stage starts there (left out: 0); `gate` says where the end gate holds the picture when it is not the street's end. A stage that starts at checkpoint _n_ plays the stretches from _n_ on; the engine earns the next restart point when a stretch ends (the last stretch earns none), so a stretch holds no call for it.

@@ -18,7 +18,7 @@ export async function cueRecorder(root, replaced = {}, prepare = withRecordedSou
   const shipped = await soundsOf(root);
   const soundFor = (selector) => replaced[selector] ?? shipped(selector);
   const createGame = await cueGameFactory(module);
-  const { playerUnit } = await module('units/player/player.js');
+  const { playerUnit } = await module('units/player.js');
   const { impact } = await module('sounds/impact.js');
 
   return function replay(cue, length, actions = {}) {
