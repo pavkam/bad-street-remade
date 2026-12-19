@@ -9,7 +9,7 @@ import { game as createGame } from '../dist/game/game.js';
 import { granny } from '../dist/units/enemies/granny.js';
 import { mafioso } from '../dist/units/enemies/mafioso.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
-import { UnitKind } from '../dist/units/kinds.js';
+import { UnitKind } from './adapters/recorded/kinds.mjs';
 import { statesOf } from './adapters/street-units.mjs';
 
 // A street authored as one value. It borrows the sixth street's panorama and cast, follows the

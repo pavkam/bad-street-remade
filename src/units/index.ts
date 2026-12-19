@@ -4,7 +4,6 @@ import type { GameParameters } from '../parameters.js';
 import type { Attributes } from './enemies/index.js';
 import type { Hit, StrikeOrigin } from './hit.js';
 import type { UnitSignal } from './signal.js';
-import type { UnitKind } from './kinds.js';
 import type { Track } from '../audio/index.js';
 import type { RandomInteger } from '../utils.js';
 import type { PlayerOrders } from './player.js';
@@ -14,13 +13,16 @@ import type { UnitState } from './state.js';
 import type { Unit, UnitFactory } from './unit.js';
 import type { Pose, PoseRef, PoseSheet } from './shared/pose-sheet.js';
 
+/** The single controlled slot. All other roles are named by their own declarations. */
+export const PLAYER_KIND = 'player';
+
 /** The behavior and pictures of one kind, shared by every live instance. */
 export interface UnitDefinition {
   readonly unit: UnitFactory;
   readonly attributes: Attributes;
   readonly hits: Readonly<Record<string, Hit>>;
   /** A custom enemy may borrow a different kind's artwork. */
-  readonly appearance: UnitKind;
+  readonly appearance: string;
   readonly poses: PoseSheet<string> | undefined;
   /** Resolve a reaction or check a specific pose belongs to this kind. */
   pose(ref: PoseRef): Pose;
@@ -45,7 +47,7 @@ export interface UnitPlay {
   launch(
     owner: Unit,
     move: {
-      readonly kind: UnitKind;
+      readonly kind: string;
       readonly behavior: SpawnBehavior;
       readonly xOffset: number;
       readonly yOffset: number;

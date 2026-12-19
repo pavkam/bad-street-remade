@@ -5,7 +5,7 @@ import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 // throw, each with the positions, pose, sounds, score and health it shows. First taken on 948b6ea, before
 // the thrown objects were split into one class each. The sound is still the cue's recorded number.
 import { holdButtons } from '../../adapters/buttons.mjs';
-import { UnitKind } from '../../../dist/units/kinds.js';
+import { UnitKind } from '../../adapters/recorded/kinds.mjs';
 import { startCast } from '../../adapters/play-stage.mjs';
 
 const BUTTONS = { up: 1, down: 2, left: 4, right: 8, attack: 16 };

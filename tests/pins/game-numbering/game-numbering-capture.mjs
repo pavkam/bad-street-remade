@@ -2,7 +2,7 @@
 // Serves game-numbering.json. The poses are in pose-tables.json.
 import { simulationSteps } from '../../../dist/timing.js';
 import { FAMILIES } from '../../../dist/units/families.js';
-import { UnitKind } from '../../../dist/units/kinds.js';
+import { UnitKind } from '../../adapters/recorded/kinds.mjs';
 import { rolesOf, unitSpawns } from '../../adapters/shipped.mjs';
 import { recordedHit, SHIPPED_HITS } from '../../adapters/shipped-hits.mjs';
 

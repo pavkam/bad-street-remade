@@ -1,7 +1,4 @@
-/**
- * The kinds of the shipped cast: identified characters, linked attacks and effects. A kind is its
- * name; a game's own family brings another name (`UnitKind` is any name).
- */
+/** The names used by the recorded scenarios, independent of the runtime definitions. */
 export const UnitKind = {
   Player: 'player',
   Mafioso: 'mafioso',
@@ -21,5 +18,4 @@ export const UnitKind = {
   InvisibleProjectile: 'invisible-projectile',
   Scalper: 'scalper',
   Bomb: 'bomb',
-} as const;
-export type UnitKind = string;
+};

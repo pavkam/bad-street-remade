@@ -1,9 +1,9 @@
+import { PLAYER_KIND } from '../units/index.js';
 import type { SpawnBehavior } from '../units/action.js';
 import type { Cast } from './cast.js';
 import { timeoutSteps } from './street-units.js';
 import { type UnitSpawn, validateEntry } from '../units/entry.js';
 import { BoundaryMode, Facing, headingOf } from '../units/facing.js';
-import { UnitKind } from '../units/kinds.js';
 import { firstPoseOf } from '../units/shared/pose-sheet.js';
 import {
   ActionLock,
@@ -197,7 +197,7 @@ export function bring(
   state.actionLockTicks = isSize(standing, UnitSize.Prop, UnitSize.Bubble)
     ? ActionLock.Prop
     : ActionLock.None;
-  state.partner = role === UnitKind.Player ? state : units.player;
+  state.partner = role === PLAYER_KIND ? state : units.player;
 
   const unit = units.admit(state);
 

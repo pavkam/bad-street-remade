@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { game as createGame } from '../dist/game/game.js';
-import { UnitKind } from '../dist/units/kinds.js';
+import { UnitKind } from './adapters/recorded/kinds.mjs';
 import { replay } from './replays/controller.mjs';
 import { bringIn, statesOf } from './adapters/street-units.mjs';
 

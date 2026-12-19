@@ -1,5 +1,5 @@
+import { PLAYER_KIND } from './index.js';
 import type { Image } from '../rendering/index.js';
-import { UnitKind } from './kinds.js';
 import { SIZE_MEASURES } from './unit-size.js';
 import type { Pose } from './shared/pose-sheet.js';
 import { type FamilyKind, spriteFiles, type UnitFamily, unitPoses } from './families.js';
@@ -16,9 +16,9 @@ const FIGHTER_ROLES = ['stance', 'walkSecond', 'walkThird', 'recoil', 'grounded'
  * lacks them still fails by name when the reaction that shows them runs.
  */
 function checkFighterRoles(
-  kind: UnitKind,
+  kind: string,
   { unit, sheet }: FamilyKind,
-  kinds: Readonly<Record<UnitKind, FamilyKind>>,
+  kinds: Readonly<Record<string, FamilyKind>>,
 ): void {
   // A sheet number a family invents has no sheet here yet; its poses are checked where they load.
   const wearing = kinds[sheet ?? kind]?.poses;
@@ -26,7 +26,7 @@ function checkFighterRoles(
   const missing = FIGHTER_ROLES.filter((role) => declared[role] === undefined);
 
   // The player answers blows with moves of its own, not the shared reactions.
-  if (kind !== UnitKind.Player && unit.fighter && missing.length > 0) {
+  if (kind !== PLAYER_KIND && unit.fighter && missing.length > 0) {
     throw new RangeError(
       `Kind ${kind} is a fighter, whose shared reactions show the ${missing.join(', ')} poses of its sheet: state them as the third argument of poseSheet, or the three of its \`fighter\``,
     );
@@ -39,7 +39,7 @@ function checkFighterRoles(
  */
 export function checkFamilies(families: readonly UnitFamily[]): void {
   const definitions = Object.fromEntries(families.flatMap(({ kinds }) => Object.entries(kinds)));
-  const kinds = new Set<UnitKind>();
+  const kinds = new Set<string>();
   const spawnNames = new Set<string>();
 
   for (const { kinds: own, spawns, pictures = {} } of families) {
@@ -98,7 +98,7 @@ const shippedSheets: ReadonlySet<unknown> = new Set(Object.values(unitPoses));
  * which sheet and which file.
  */
 function checkPictures(
-  kinds: Readonly<Record<UnitKind, FamilyKind>>,
+  kinds: Readonly<Record<string, FamilyKind>>,
   pictures: Readonly<Record<string, Image>>,
 ): void {
   const named = new Map<string, string>();

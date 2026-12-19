@@ -4,7 +4,7 @@ import { placeUnit } from '../../../dist/playfield/placement.js';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
 import { GameParameters } from '../../../dist/parameters.js';
-import { UnitKind } from '../../../dist/units/kinds.js';
+import { UnitKind } from '../../adapters/recorded/kinds.mjs';
 import { SIZE_MEASURES, standingOf } from '../../../dist/units/unit-size.js';
 import { emptyStreet, namesOf, standIn } from '../../adapters/street-units.mjs';
 

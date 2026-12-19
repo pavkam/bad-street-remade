@@ -6,9 +6,7 @@ import { Interruption } from '../state.js';
 import { fuseImpact } from '../../sounds/index.js';
 import { SoundPriority } from '../sound-priority.js';
 import { baseUnit } from '../unit.js';
-import { unit } from '../declaration.js';
-import { ENTER_AT_OWNER } from '../entry.js';
-import { UnitKind } from '../kinds.js';
+import { companion } from '../declaration.js';
 import { hop, step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
 
@@ -19,8 +17,8 @@ const SPUTTERS = 27;
 const GRAB_SCORE = 500;
 
 /** The bomb the scalper drops. */
-export const bomb = unit({
-  name: UnitKind.Bomb,
+export const bomb = companion({
+  name: 'bomb',
   attributes: { size: UnitSize.Prop },
   poses: {
     FuseFirst: {
@@ -42,7 +40,6 @@ export const bomb = unit({
       height: 22,
     },
   },
-  enters: { start: { entry: ENTER_AT_OWNER } },
   /**
    * The scalper's bomb. It fuses and explodes where it lands, and when the player's grab reaches it
    * while it fuses it bounces away for points. Nothing lowers its health,

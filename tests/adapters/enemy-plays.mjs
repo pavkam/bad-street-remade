@@ -5,7 +5,7 @@ import { startCast } from './play-stage.mjs';
 import { UnitSignal } from '../../dist/units/signal.js';
 import { Impact } from '../../dist/units/impact.js';
 import { SpawnBehavior } from '../../dist/units/action.js';
-import { UnitKind } from '../../dist/units/kinds.js';
+import { UnitKind } from './recorded/kinds.mjs';
 import { holdButtons, maskOf } from './buttons.mjs';
 import { bringIn } from './street-units.mjs';
 

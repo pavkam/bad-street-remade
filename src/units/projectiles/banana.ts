@@ -1,7 +1,6 @@
 import { projectile } from './projectile.js';
 import { Impact } from '../impact.js';
 import { SpawnBehavior, type Starts } from '../action.js';
-import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { Interruption } from '../state.js';
@@ -12,7 +11,7 @@ import type { UnitSequence } from '../unit-script.js';
 
 /** The banana travels independently after the gorilla throws it. */
 export const banana = companion({
-  name: UnitKind.Banana,
+  name: 'banana',
   attributes: { size: UnitSize.Prop },
   poses: {
     Banana: {

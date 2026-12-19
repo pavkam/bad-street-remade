@@ -3,7 +3,7 @@
 // 2026-12-17, by which the pins and the recordings know them.
 import { hit } from '../../dist/units/hit.js';
 import { Impact } from '../../dist/units/impact.js';
-import { UnitKind } from '../../dist/units/kinds.js';
+import { UnitKind } from './recorded/kinds.mjs';
 import { STRAIGHT_THROW } from '../../dist/units/projectiles/projectile.js';
 import { unitKinds } from './shipped.mjs';
 

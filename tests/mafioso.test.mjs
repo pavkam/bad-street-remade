@@ -3,7 +3,7 @@ import test from 'node:test';
 import { startCast } from './adapters/play-stage.mjs';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Impact } from '../dist/units/impact.js';
-import { UnitKind } from '../dist/units/kinds.js';
+import { UnitKind } from './adapters/recorded/kinds.mjs';
 
 function fight(move, side = 'right') {
   const stage = startCast({

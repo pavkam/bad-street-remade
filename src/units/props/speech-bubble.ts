@@ -2,9 +2,7 @@ import { groundRowOf, UnitSize } from '../unit-size.js';
 import { heldStanding, Interruption } from '../state.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { baseUnit } from '../unit.js';
-import { unit } from '../declaration.js';
-import { ENTER_AT_OWNER } from '../entry.js';
-import { UnitKind } from '../kinds.js';
+import { companion } from '../declaration.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { step, type UnitFrame } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
@@ -16,8 +14,8 @@ const DRIFT_STEPS = 9;
 const OFFSET_UNITS = 24;
 
 /** The bubble the granny and the bulldog speak with. */
-export const speechBubble = unit({
-  name: UnitKind.SpeechBubble,
+export const speechBubble = companion({
+  name: 'speech-bubble',
   attributes: { size: UnitSize.Bubble, timeoutMilliseconds: 2667 },
   poses: {
     Exclamation: { anchor: 48, hurt: UNTOUCHABLE },
@@ -35,7 +33,6 @@ export const speechBubble = unit({
     recoveryRide: 'Exclamation',
     recoveryCrouched: 'NiceDog',
   },
-  enters: { start: { entry: ENTER_AT_OWNER } },
   /**
    * What a unit says: the bubble appears over the street, rises a little and is gone. Nothing lowers
    * its health, so it has no death of its own.

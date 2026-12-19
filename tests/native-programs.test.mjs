@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SpawnBehavior } from '../dist/units/action.js';
-import { UnitKind } from '../dist/units/kinds.js';
+import { UnitKind } from './adapters/recorded/kinds.mjs';
 import { game as createGame } from '../dist/game/game.js';
 import { GameParameters } from '../dist/parameters.js';
 import { bringIn, othersOf } from './adapters/street-units.mjs';

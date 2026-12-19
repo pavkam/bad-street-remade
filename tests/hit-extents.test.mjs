@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { SHIPPED_HITS } from './adapters/shipped-hits.mjs';
 import { createHash } from 'node:crypto';
-import { UnitKind } from '../dist/units/kinds.js';
+import { UnitKind } from './adapters/recorded/kinds.mjs';
 import test from 'node:test';
 import { unitPoses } from '../dist/units/families.js';
 import { reachesInHeight } from '../dist/playfield/combat.js';

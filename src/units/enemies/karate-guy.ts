@@ -1,5 +1,4 @@
 import { startSwing } from './swing.js';
-import { UnitKind } from '../kinds.js';
 import { Interruption, partnerOf } from '../state.js';
 import { Impact } from '../impact.js';
 import { SpawnBehavior, type Starts } from '../action.js';
@@ -16,7 +15,7 @@ const ROLL_INSTEAD_PERCENT = 5;
 
 /** The karate guy rolls in from the right edge. */
 export const karateGuy = enemy({
-  name: UnitKind.KarateGuy,
+  name: 'karate-guy',
   // He is not lifted, staggered or knocked back.
   attributes: {
     health: 4,

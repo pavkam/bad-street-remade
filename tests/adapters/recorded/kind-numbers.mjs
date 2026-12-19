@@ -1,7 +1,7 @@
 // The numbers the recordings hold for entity kinds and spawn presets. The game names both; the
 // original numbered the kinds 0 to 19 in the order of its cast table and the presets 0 to 21. The
 // order below is that numbering, so a recorded role byte or preset number is a place in these lists.
-import { UnitKind } from '../../../dist/units/kinds.js';
+import { UnitKind } from './kinds.mjs';
 import { selectorOfCue } from './cue-numbers.mjs';
 import { hitNumber } from './hit-numbers.mjs';
 

@@ -13,7 +13,7 @@ import { cast } from '../dist/playfield/cast.js';
 import { step } from '../dist/units/shared/frames.js';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
 import { street } from '../dist/streets/engine/index.js';
-import { UnitKind } from '../dist/units/kinds.js';
+import { UnitKind } from './adapters/recorded/kinds.mjs';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { statesOf } from './adapters/street-units.mjs';

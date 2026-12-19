@@ -27,7 +27,7 @@ Start from a copy of [`examples/stomper`](../examples/stomper) (an enemy: `stomp
 2. Name the pose in the enemy: `poses: { Pounce: { anchor: 20, hurt: BODY } }` in CamelCase; `anchor` and `hurt` only where the figure differs from its picture ([the poses](../docs/authoring-enemies.md#poses)).
 3. Hand the folder to the game: `readPictureFolder('examples/lurker/pictures')` in a test, or `node tools/build/build-page.mjs <page.ts> <out.js> <name>=<folder>` for the page ([a page of your own](../docs/authoring-enemies.md#a-page-of-your-own)).
 
-To put a sprite in the shipped set, add the file under `graphics/sprites/<family>/` and the pose in the enemy's file, `src/units/enemies/<enemy>.ts`; a new enemy also needs its kind in `src/units/kinds.ts` and its place in `FAMILIES` (`families.ts`).
+For a shipped sprite, put the PNG under `graphics/sprites/<family>/` and declare the pose in the unit’s file. A custom unit can import its own picture folder directly. See [Authoring an enemy](../docs/authoring-enemies.md).
 
 ## Add a sound
 

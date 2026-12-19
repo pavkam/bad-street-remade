@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { unitPoses } from '../dist/units/families.js';
 import { unitKinds } from './adapters/shipped.mjs';
-import { UnitKind } from '../dist/units/kinds.js';
+import { UnitKind } from './adapters/recorded/kinds.mjs';
 
 // Every sheet that takes part in the shared hit reactions (data/actor-animations/combat.ts) must
 // draw the named reaction pose at the slot the reaction uses. A slot is named for the part it plays

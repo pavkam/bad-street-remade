@@ -1,9 +1,9 @@
+import { PLAYER_KIND } from '../units/index.js';
 import { GameParameters } from '../parameters.js';
 import { simulationSteps } from '../timing.js';
 import { advanceAnimation, prepareAction } from '../units/action-cycle.js';
 import type { UnitSpawn } from '../units/entry.js';
 import type { UnitContext, UnitDefinition } from '../units/index.js';
-import { UnitKind } from '../units/kinds.js';
 import { newUnitState, type UnitState } from '../units/state.js';
 import type { Unit } from '../units/unit.js';
 import { isSize, sharesPlaces, UnitSize } from '../units/unit-size.js';
@@ -25,7 +25,7 @@ const OPPONENT_SEARCH_DELAY_MS = 500;
 
 /** Keep arrivals in order, including departed units that may still have a partner. */
 export function streetUnits(
-  kinds: Readonly<Record<UnitKind, UnitDefinition>>,
+  kinds: Readonly<Record<string, UnitDefinition>>,
   context: Omit<UnitContext, 'definition'>,
 ): StreetUnits {
   validateMethods(context, 'context', 'randomInteger');
@@ -36,7 +36,7 @@ export function streetUnits(
 
   player.partner = player;
 
-  function definitionFor(role: UnitKind | undefined): UnitDefinition {
+  function definitionFor(role: string | undefined): UnitDefinition {
     if (typeof role !== 'string') {
       throw new TypeError('role must be a string');
     }
@@ -107,7 +107,7 @@ export function streetUnits(
         throw new TypeError('The unit factory must return a unit with the supplied state');
       }
 
-      if (state.role === UnitKind.Player) {
+      if (state.role === PLAYER_KIND) {
         player = state;
       }
 
@@ -125,7 +125,7 @@ export function streetUnits(
     hasPlaceFor(role) {
       definitionFor(role);
 
-      if (role === UnitKind.Player) {
+      if (role === PLAYER_KIND) {
         return player.role === undefined;
       }
 

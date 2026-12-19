@@ -3,7 +3,7 @@ import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { groundRowOf, standingOf, UnitSize } from '../dist/units/unit-size.js';
 import { FLOOR_ROW, OVERHEAD_HEIGHT, STREET_ROW, StreetColumnUnits } from '../dist/geometry.js';
-import { UnitKind } from '../dist/units/kinds.js';
+import { UnitKind } from './adapters/recorded/kinds.mjs';
 import { unitSpawns } from './adapters/shipped.mjs';
 import { bringIn, standIn } from './adapters/street-units.mjs';
 import { spriteFiles } from '../dist/units/families.js';

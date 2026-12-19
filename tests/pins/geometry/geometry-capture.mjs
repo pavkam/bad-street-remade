@@ -17,7 +17,7 @@ import { poolFields, poseName, SHIPPED_POSES, unitRecord } from '../../adapters/
 import { emptyStreet, standIn } from '../../adapters/street-units.mjs';
 import { GameParameters } from '../../../dist/parameters.js';
 import { newUnitState } from '../../../dist/units/state.js';
-import { UnitKind } from '../../../dist/units/kinds.js';
+import { UnitKind } from '../../adapters/recorded/kinds.mjs';
 
 const HITS = Object.entries(SHIPPED_HITS);
 /** Every shipped kind but the player's: what the others in a street can be. */

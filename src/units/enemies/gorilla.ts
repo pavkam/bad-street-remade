@@ -1,7 +1,6 @@
 import { banana } from '../projectiles/banana.js';
 import { hit } from '../hit.js';
 import { startSwing } from './swing.js';
-import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { ENTER_FROM_RIGHT_X } from '../../geometry.js';
 import { Interruption } from '../state.js';
@@ -43,7 +42,7 @@ const ENTRY_NEARER_UNITS = 20;
 
 /** The gorilla comes in from the right edge. */
 export const gorilla = enemy({
-  name: UnitKind.Gorilla,
+  name: 'gorilla',
   // He is not lifted.
   attributes: { health: 5, timeoutMilliseconds: 80000, unanswered: [Impact.Lift] },
   poses: {
@@ -212,7 +211,7 @@ export const gorilla = enemy({
             actor.setInterruption(Interruption.ByNothing);
             yield* actor.rise();
             actor.launch({
-              kind: UnitKind.Banana,
+              kind: banana.name,
               behavior: SpawnBehavior.Default,
               xOffset: 24,
               yOffset: 49,

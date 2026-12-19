@@ -1,7 +1,6 @@
 import { projectile } from './projectile.js';
 import { Impact } from '../impact.js';
 import { SpawnBehavior, type Starts } from '../action.js';
-import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { Interruption } from '../state.js';
@@ -12,7 +11,7 @@ import type { UnitSequence } from '../unit-script.js';
 
 /** The ball the basket baller throws. */
 export const basketball = companion({
-  name: UnitKind.Basketball,
+  name: 'basketball',
   attributes: { size: UnitSize.Prop },
   poses: {
     Ball: { anchor: 24, hurt: UNTOUCHABLE, bearing: 8 },

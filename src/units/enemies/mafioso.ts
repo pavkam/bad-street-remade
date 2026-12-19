@@ -6,7 +6,6 @@ import {
   REENTRY_FROM_RIGHT_X,
   worldCoordinate,
 } from '../../geometry.js';
-import { UnitKind } from '../kinds.js';
 import { Facing, headingOf } from '../facing.js';
 import { Interruption } from '../state.js';
 import { mafiosoMiddleStrike, mafiosoOuterStrike } from '../../sounds/index.js';
@@ -77,7 +76,7 @@ function returnStrokeX(x: number, facing: Facing): number {
 
 /** The mafioso carries his knife in the same picture as his body. */
 export const mafioso = enemy({
-  name: UnitKind.Mafioso,
+  name: 'mafioso',
   poses: {
     WalkWide: { hurt: { near: 12, far: 26, ...Band.standing } },
     WalkUpright: { bearing: 2 },

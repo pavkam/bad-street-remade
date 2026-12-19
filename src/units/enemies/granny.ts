@@ -1,5 +1,5 @@
+import { speechBubble } from '../props/speech-bubble.js';
 import { grannyPurse } from '../projectiles/granny-purse.js';
-import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
 import { grannyProjectile, grannyTurn } from '../../sounds/index.js';
@@ -68,7 +68,7 @@ export function purseProgress(): { progress: number; lastSeen: number } {
 
 /** The granny: she walks at the player and swings her purse, which she also throws. */
 export const granny = enemy({
-  name: UnitKind.Granny,
+  name: 'granny',
   poses: {
     WalkWide: { hurt: { near: 16, far: 36, floor: 10, ceiling: 64 }, bearing: 8 },
     WalkUpright: { hurt: { near: 18, far: 36, floor: 10, ceiling: 64 }, bearing: 12 },
@@ -209,7 +209,7 @@ export const granny = enemy({
 
         say(bubble: SpawnBehavior): void {
           actor.launch({
-            kind: UnitKind.SpeechBubble,
+            kind: speechBubble.name,
             behavior: bubble,
             xOffset: 0,
             yOffset: -1,
@@ -275,7 +275,7 @@ export const granny = enemy({
           yield actor.presentFrame(step(poses.PurseDrawn));
 
           const thrown = actor.launch({
-            kind: UnitKind.GrannyPurse,
+            kind: grannyPurse.name,
             behavior: SpawnBehavior.Default,
             xOffset: 10,
             yOffset: 45,

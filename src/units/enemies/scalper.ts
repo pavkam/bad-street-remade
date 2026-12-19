@@ -1,12 +1,13 @@
 import type { UnitFactory } from '../unit.js';
 import { enemyUnit } from './enemy.js';
-import { UnitKind } from '../kinds.js';
 import { UnitSize } from '../unit-size.js';
 import { CenterBand, ENTER_FROM_RIGHT_X } from '../../geometry.js';
 import { Facing } from '../facing.js';
 import { Interruption, type UnitState } from '../state.js';
 import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
+import { bomb } from '../props/bomb.js';
+import { flyingHeart } from '../props/flying-heart.js';
 import { companion, enemy } from '../declaration.js';
 import { ENTER_FROM_LEFT, enterFacingLeftAt } from '../entry.js';
 import { Band, body, Span } from '../shared/bodies.js';
@@ -128,7 +129,7 @@ const scalperUnit: UnitFactory = (game, state) => {
 
     launchBomb(): boolean {
       return actor.launch({
-        kind: UnitKind.Bomb,
+        kind: bomb.name,
         behavior: SpawnBehavior.Bomb,
         xOffset: 34,
         yOffset: -1,
@@ -138,7 +139,7 @@ const scalperUnit: UnitFactory = (game, state) => {
 
     launchHeart(): boolean {
       return actor.launch({
-        kind: UnitKind.FlyingHeart,
+        kind: flyingHeart.name,
         behavior: SpawnBehavior.Collectable,
         xOffset: 34,
         yOffset: -11,
@@ -231,7 +232,7 @@ const ENTRY_NEARER_UNITS = 40;
 
 /** The ticket scalper, and the one nobody sees, who drops a bomb or a heart all the same. */
 export const scalper = enemy({
-  name: UnitKind.Scalper,
+  name: 'scalper',
   attributes: { health: 10, timeoutMilliseconds: 7111 },
   // The hurt box of a pose numbered 128 or more is the box of the player's pose 128 lower: the
   // original doubles the number in one byte before indexing the table, and the game really hits
@@ -253,8 +254,10 @@ export const scalper = enemy({
     right: { entry: enterFacingLeftAt(ENTER_FROM_RIGHT_X - ENTRY_NEARER_UNITS) },
   },
   companions: [
+    bomb,
+    flyingHeart,
     companion({
-      name: UnitKind.InvisibleScalper,
+      name: 'invisible-scalper',
       attributes: { size: UnitSize.Ordinary },
       poses: {
         WalkUpright: {
