@@ -82,14 +82,13 @@ export function lobby(game: Game): Lobby {
       // Only the first menu starts with a fresh one-player panel.
       game.audio.playMusic();
       game.beginScreen();
-      game.response.holdStreetEdge();
+      game.playfield.stop();
       game.hud.reset();
       game.startSession(game.newGame(1));
     },
     async choose() {
-      game.response.clear();
       game.beginScreen();
-      game.response.holdStreetEdge();
+      game.playfield.stop();
       game.audio.playMusic();
       game.boundary('menu.enter');
 

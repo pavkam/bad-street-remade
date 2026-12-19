@@ -1,18 +1,16 @@
 import { playerAnchor, project, snapshotPose } from '../units/geometry.js';
 import { moveUnit, scrollUnitLeft } from '../units/movement.js';
-import type { StreetShake, StreetUnits, UnitMotion } from './index.js';
-import { validateInteger, validateMethods } from '../utils.js';
+import type { Camera, StreetUnits, UnitMotion } from './index.js';
+import { validateBoolean, validateInteger, validateMethods } from '../utils.js';
 
 /** Moves every unit each update and keeps it inside the street. */
-export function unitMotion(
-  units: StreetUnits,
-  response: Pick<StreetShake, 'requestShakeAtStreetEdge'>,
-): UnitMotion {
+export function unitMotion(units: StreetUnits, camera: Camera): UnitMotion {
   validateMethods(units, 'units', 'inPlay');
-  validateMethods(response, 'response', 'requestShakeAtStreetEdge');
+  validateMethods(camera, 'camera', 'requestShakeAtStreetEdge', 'advance');
 
   return {
     update,
+    scroll,
     scrollUnitsLeft,
     advanceHorizontalMotionAndFacing,
     snapshotGeometryAndFacing,
@@ -30,6 +28,18 @@ export function unitMotion(
     projectPositions();
   }
 
+  function scroll(scrolling: boolean): void {
+    validateBoolean(scrolling, 'scrolling');
+
+    if (scrolling) {
+      const distance = camera.advance();
+
+      if (distance > 0) {
+        scrollUnitsLeft(distance);
+      }
+    }
+  }
+
   function scrollUnitsLeft(distance: number): void {
     validateInteger(distance, 'distance');
 
@@ -42,7 +52,7 @@ export function unitMotion(
     for (const { state } of units.inPlay()) {
       const anchor = state === units.player ? units.playerAnchorAtSnapshot : undefined;
 
-      moveUnit(state, units.unitsMovedSincePicture, anchor, response);
+      moveUnit(state, units.unitsMovedSincePicture, anchor, camera);
     }
   }
 

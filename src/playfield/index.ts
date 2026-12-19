@@ -1,42 +1,39 @@
 import type { Area, Image, Surface } from '../rendering/index.js';
 import type { SpawnBehavior } from '../units/action.js';
 import type { UnitSpawn } from '../units/entry.js';
-import type {
-  RoomKeeper,
-  Shake,
-  SpawnResult,
-  UnitContext,
-  UnitServices,
-  UnitsInStreet,
-} from '../units/index.js';
+import type { SpawnResult, UnitContext, UnitServices, UnitsInStreet } from '../units/index.js';
 import type { UnitKind } from '../units/kinds.js';
 import type { UnitState } from '../units/state.js';
 import type { Unit } from '../units/unit.js';
-import type { RoomRequest, Standing, WhenDenied } from '../units/unit-size.js';
 
-/** The live street. Actions run newest first, with the player last. */
+/**
+ * The street script supplies arrivals and controls scrolling. Its end gate is independent
+ * of whether the current wave is still fighting.
+ */
+export interface StreetProgress {
+  readonly scrolling: boolean;
+  advanceEncounters(): void;
+  holdAtStreetEnd(worldColumn: number): void;
+}
+
+/** One live street. The game checks for exits after arrivals and before movement. */
 export interface Playfield {
-  readonly units: StreetUnits;
-  readonly spawner: UnitSpawner;
-  readonly motion: UnitMotion;
-  /** Admit a scripted arrival or return the street's retry or drop decision. */
-  enter: UnitSpawner['enter'];
-  /** Advance the actions and publish their chosen poses. */
-  act(): void;
-  /** Run one update of each action and decay the player's jump momentum. */
-  advanceAnimations(services?: UnitServices): void;
-  /** Resolve requests for the next action. */
-  chooseActions(): void;
-  /** Apply motion and project the units for drawing. */
-  move(): void;
-  /** Carry every active unit left by a distance in world units. */
-  scrollLeft(distance: number): void;
-  /** Hide everyone, retaining action state until the stage clears. */
-  empty: () => void;
-  /** Dispose of the previous stage's units. */
-  clear: () => void;
-  /** End any remaining glides when play stops. */
-  stopGliding(): void;
+  /** The panorama and checkpoint currently visible. */
+  readonly entry: StreetScenery['entry'];
+  /** True while the opening picture is replacing the previous screen. */
+  readonly entering: boolean;
+  /** Dispose of the previous cast, start the encounter and scroll in its panorama. */
+  open(panorama: Image, firstColumn: number, progress: StreetProgress): void;
+  /** Run one turn. A result other than 'continue' ends it before movement or presentation. */
+  playTurn<T extends string>(check: () => Promise<T>): Promise<T>;
+  /** Advance the moving picture without playing a turn during the opening scroll. */
+  step(outgoing?: Image): Promise<void>;
+  /** Draw the current street without changing the simulation. */
+  draw(target: Surface, outgoing?: Image): void;
+  /** Hide the street while keeping departed units available until the next opening. */
+  hide(): void;
+  /** End movement and suppress further impact shakes between stages. */
+  stop(): void;
 }
 
 /** Camera position includes the opening panorama prefill. Partial steps accumulate in phaseUnits. */
@@ -44,33 +41,39 @@ export interface Camera {
   worldColumn: number;
   phaseUnits: number;
   stepUnits: number;
-  shaken: boolean;
+  /** Whether the opening panorama is still scrolling into view. */
+  isEntering(): boolean;
+  /** True only while presenting the displaced picture. */
+  readonly shaken: boolean;
   /** Still, walking or running. */
   readonly follow: 0 | 1 | 2;
   /** Visible rectangle in world units, including shake displacement. */
   readonly view: Area;
   /** Return to the start and stop following the player. */
   atRest(): void;
-  /** Start scrolling at a checkpoint and return the first playable column. */
-  beginPrefill(entryColumn: number): number;
+  /** Scroll one view from the checkpoint before following the player. */
+  beginPrefill(entryColumn: number): void;
   /** True only after crossing the landmark. */
   hasPassedColumn(landmark: number): boolean;
   /** Choose the next scroll step from the player's world coordinate. */
   followPlayer(playerX: number): void;
   /** Apply one step and return the distance travelled. */
   advance(): number;
-}
-
-/** Coalesce requests for the next picture while suppressing repeated edge impacts. */
-export interface StreetShake extends Shake {
+  /** Pending impacts coalesce before presentation. */
   readonly shakeRequested: boolean;
   readonly streetEdgeHeld: boolean;
+  /** Request a displaced picture on the next step. */
+  requestShake(): void;
+  /** Suppress further shakes until a skid releases the edge. */
+  holdStreetEdge(): void;
+  /** Allow the next edge impact to shake the view. */
+  releaseStreetEdge(): void;
   /** Request a shake once per edge crossing until released. */
   requestShakeAtStreetEdge(): void;
-  /** Consume the pending shake exactly once. */
-  takeShake(): boolean;
+  /** Present one displaced picture and restore the view even if presentation fails. */
+  shake(show: () => Promise<void>): Promise<void>;
   /** Cancel a request without changing the edge hold. */
-  clear: () => void;
+  cancelShake(): void;
 }
 
 /** The panorama and the sprites that appear above it. */
@@ -101,12 +104,14 @@ export interface StreetUnits extends UnitsInStreet {
   admit(state: UnitState): Unit;
   /** Check the limit on units besides the single player. */
   hasPlaceFor(role: UnitKind): boolean;
-  /** Count units that occupy the street's shared room. */
-  roomHolders(): number;
+  /** Count active units sharing the two places, including those above the floor. */
+  countPlaced(): number;
   /** List live units in arrival order. */
   present(): Unit[];
   /** Visit live non-player units newest first. */
   enemies(): Generator<Unit>;
+  /** Run active animations newest first, then decay the player's jump momentum. */
+  advanceAnimations(services: UnitServices): void;
   /** Resolve action requests in play order. */
   prepareActions: () => void;
   /** Publish changed poses and clear their change flags. */
@@ -126,18 +131,11 @@ export interface StreetUnits extends UnitsInStreet {
 }
 
 /** Placement and entry for the encounter and for units that create other units. */
-export interface UnitSpawner extends RoomKeeper {
-  /** Release a unit's current standing. */
-  leaveRoom: (state: UnitState) => void;
-  /** Remove a conflicting bubble before checking the requested space. */
-  askForRoom(
-    request: RoomRequest,
-    replacing?: UnitState,
-  ): {
-    standing: Standing | undefined;
-    blockers: UnitState[];
-    whenDenied: WhenDenied;
-  };
+export interface UnitSpawner {
+  /** A unit launches a prop or a partner directly. */
+  launch: UnitContext['spawner']['launch'];
+  /** Change a standing while keeping its previous size for restoration. */
+  changeSize: UnitContext['spawner']['changeSize'];
   /** Try a scripted arrival, waiting if the street is full. */
   enter(spawn: UnitSpawn, behavior?: SpawnBehavior): SpawnResult;
   /** Spawn when capacity has been reserved, rejecting a full street. */
@@ -148,6 +146,8 @@ export interface UnitSpawner extends RoomKeeper {
 export interface UnitMotion {
   /** Run the motion phases in order. */
   update: () => void;
+  /** Advance the camera and carry all live units unless scrolling is paused. */
+  scroll(scrolling: boolean): void;
   /** Carry units and attack anchors along with the camera. */
   scrollUnitsLeft: (distance: number) => void;
   /** Capture the displayed pose and correct the origin when a unit turns. */

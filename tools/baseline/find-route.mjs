@@ -214,7 +214,7 @@ async function harnessOf(root) {
 }
 
 /** What the search and the reports read of a frame. */
-function factsOf(frame, { session, units, camera, stage }) {
+function factsOf(frame, { session, units, playfield: { camera }, stage }) {
   const player = session.active;
 
   return {

@@ -1,5 +1,5 @@
-import { SIZE_MEASURES } from '../../dist/units/unit-size.js';
-import { findRoom } from '../../dist/playfield/spawner.js';
+import { sharesPlaces } from '../../dist/units/unit-size.js';
+import { findStanding } from '../../dist/playfield/spawner.js';
 import { castEntry } from '../../dist/units/entry.js';
 import { PLACES } from '../../dist/geometry.js';
 import { GameParameters } from '../../dist/parameters.js';
@@ -174,9 +174,9 @@ export function checkStreetEntry(street, entry, artworkOf, spawns, streetIndex =
       const describe = `${spawn.label} (${kindName(spawn.kind)})`;
 
       // The engine's first test: two holders of shared artwork are all that may exist.
-      const holders = held.filter((other) => SIZE_MEASURES[other.standing.size].usesRoom);
+      const holders = held.filter((other) => sharesPlaces(other.standing.size));
 
-      if (SIZE_MEASURES[spawn.size].usesRoom && holders.length >= PLACES.length) {
+      if (sharesPlaces(spawn.size) && holders.length >= PLACES.length) {
         findings.push({
           kind: 'enemy-limit',
           streetIndex,
@@ -209,7 +209,7 @@ export function checkStreetEntry(street, entry, artworkOf, spawns, streetIndex =
         continue;
       }
 
-      const { standing, blockers: blocking } = findRoom(held, { size: spawn.size });
+      const { standing, blockers: blocking } = findStanding(held, { size: spawn.size });
       const blockers = blocking.map(({ label }) => label);
 
       if (standing === undefined) {

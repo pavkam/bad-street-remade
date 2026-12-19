@@ -1,5 +1,6 @@
 // Serves asset-allocation.json: every decision of the street's room for unit pictures (sizes and the
 // places they stand in), in the game's terms, swept over every mix of units a street holds.
+import { placeUnit } from '../../../dist/playfield/spawner.js';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
 import { GameParameters } from '../../../dist/parameters.js';
@@ -52,7 +53,7 @@ function occupy(game, standings) {
 
 /** The street's answer to a request: the standing granted or "denied", what a denied request does, and what those in the way hold. */
 function ask(game, request, replacing) {
-  const { standing, blockers, whenDenied } = game.playfield.spawner.askForRoom(request, replacing);
+  const { standing, blockers, whenDenied } = placeUnit(game.units, request, replacing);
 
   return standing === undefined
     ? `denied:${whenDenied}:${blockers.map((blocker) => nameOf(blocker.standing)).join(',')}`
@@ -209,7 +210,7 @@ export function captureAssetAllocation() {
 
     capacity.push(
       [
-        game.units.roomHolders(),
+        game.units.countPlaced(),
         game.units.hasPlaceFor(UnitKind.Mafioso),
         game.units.hasPlaceFor(UnitKind.Player),
       ].join(','),
@@ -230,7 +231,6 @@ export function captureAssetAllocation() {
     const [{ state: earlier }] = fresh.units.present();
     const b = spawner.spawn(fresh.cast.spawns[second]);
 
-    spawner.leaveRoom(earlier);
     fresh.units.leave(earlier);
     const c = spawner.spawn(fresh.cast.spawns[second]);
 

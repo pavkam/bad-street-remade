@@ -38,12 +38,12 @@ export function defineCameraReplays(shard, shards) {
 
     for (const expected of scrollRequests) {
       player.x = expected.x;
-      game.camera.followPlayer(player.x);
+      game.playfield.camera.followPlayer(player.x);
       assert.deepEqual(
         {
           x: player.x,
-          request: game.camera.follow,
-          step: game.camera.stepUnits,
+          request: game.playfield.camera.follow,
+          step: game.playfield.camera.stepUnits,
         },
         expected,
         `player x ${player.x}: scroll request and applied step`,

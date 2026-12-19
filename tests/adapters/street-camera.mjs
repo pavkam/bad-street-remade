@@ -11,7 +11,7 @@ const random = JSON.parse(readFileSync(new URL('../replays/random.json', import.
 const { tapes } = JSON.parse(readFileSync(new URL('../replays/baseline.json', import.meta.url)));
 
 function cameraSample(game) {
-  const camera = game.camera;
+  const camera = game.playfield.camera;
 
   return [
     camera.worldColumn,
@@ -42,11 +42,11 @@ export async function prefill(level) {
       game.keyboard.press('Digit3', '3');
     } else if (name === 'stage.setup') {
       assignPlayerState(game.session.active, entryState(scenario));
-    } else if (name === 'frame.after' && game.camera.stepUnits === 8) {
+    } else if (name === 'frame.after' && game.playfield.camera.stepUnits === 8) {
       const sample = cameraSample(game);
 
       seen.push(sample[0]);
-      assert.equal(game.camera.view.left, (sample[0] - 40) * 8);
+      assert.equal(game.playfield.camera.view.left, (sample[0] - 40) * 8);
       writeSample(hash, sample);
     }
 

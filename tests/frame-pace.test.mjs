@@ -32,7 +32,7 @@ function pacedGame(startTick = 0) {
       const first = shown.length;
 
       for (let frame = 0; frame < count; frame++) {
-        await game.stepStreet();
+        await game.playfield.step();
       }
 
       return shown.slice(first);
@@ -77,7 +77,7 @@ test('the opening pictures stay three seconds each, or until a key', async () =>
 test('the game holds a still picture without composing frames or advancing the stage', async (t) => {
   const { game, shown, clock } = pacedGame();
   const draw = t.mock.method(game, 'drawFrame');
-  const update = t.mock.method(game.stage, 'update');
+  const update = t.mock.method(game.playfield, 'step');
   const passClock = t.mock.method(game.session, 'passClockFrame');
 
   await game.showImage(game.assets.splash, 1000);
@@ -91,7 +91,7 @@ test('the game holds a still picture without composing frames or advancing the s
 test('a held card advances time and sound without moving the street or redrawing the HUD', async (t) => {
   const { game, clock, shown } = pacedGame();
   const hud = t.mock.method(game.hud, 'draw');
-  const update = t.mock.method(game.stage, 'update');
+  const update = t.mock.method(game.playfield, 'step');
   const passClock = t.mock.method(game.session, 'passClockFrame');
   const sound = t.mock.method(game.audio, 'tick');
 
@@ -133,7 +133,7 @@ test('a clock crossing the frame deadline between the check and the wait costs n
     return clock.tick;
   };
 
-  await game.stepStreet();
+  await game.playfield.step();
   assert.deepEqual(shown, [1]);
 });
 
@@ -142,7 +142,7 @@ test('a stopped game cannot render another picture or restart its loop', async (
 
   game.stop();
   await game.showImage(game.assets.title, 1000);
-  await game.stepStreet();
+  await game.playfield.step();
   await game.run();
   assert.deepEqual(shown, []);
   assert.equal(clock.tick, 0);
@@ -150,7 +150,7 @@ test('a stopped game cannot render another picture or restart its loop', async (
 
 test('changing display FPS during play leaves simulation and audio on the same timeline', async (t) => {
   const { game, clock, frames } = pacedGame();
-  const update = t.mock.method(game.stage, 'update');
+  const update = t.mock.method(game.playfield, 'step');
   const sound = t.mock.method(game.audio, 'tick');
   const original = GameParameters.clock.framesPerSecond;
 

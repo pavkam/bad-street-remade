@@ -1,4 +1,5 @@
 import { font } from './adapters/node-font.mjs';
+import { showPanorama } from './adapters/street-units.mjs';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -31,10 +32,10 @@ function shakesOf(request, frames, soundEnabled = true) {
   }
 
   return (async () => {
-    request(game.response);
+    request(game.playfield.camera);
 
     for (let frame = 0; frame < frames; frame++) {
-      await game.stepStreet();
+      await game.playfield.step();
     }
 
     return noises.length;
@@ -42,18 +43,18 @@ function shakesOf(request, frames, soundEnabled = true) {
 }
 
 test('a request shakes the next frame once, however many frames follow', async () => {
-  assert.equal(await shakesOf((response) => response.requestShake(), 5), 1);
+  assert.equal(await shakesOf((camera) => camera.requestShake(), 5), 1);
 });
 
 test('with the sound off a shake makes no noise', async () => {
-  assert.equal(await shakesOf((response) => response.requestShake(), 3, false), 0);
+  assert.equal(await shakesOf((camera) => camera.requestShake(), 3, false), 0);
 });
 
 test('two requests before a frame are one shake', async () => {
   assert.equal(
-    await shakesOf((response) => {
-      response.requestShake();
-      response.requestShake();
+    await shakesOf((camera) => {
+      camera.requestShake();
+      camera.requestShake();
     }, 3),
     1,
   );
@@ -61,9 +62,9 @@ test('two requests before a frame are one shake', async () => {
 
 test('the street edge asks once while it is held', async () => {
   assert.equal(
-    await shakesOf((response) => {
-      response.requestShakeAtStreetEdge();
-      response.requestShakeAtStreetEdge();
+    await shakesOf((camera) => {
+      camera.requestShakeAtStreetEdge();
+      camera.requestShakeAtStreetEdge();
     }, 3),
     1,
   );
@@ -72,8 +73,8 @@ test('the street edge asks once while it is held', async () => {
 test('a new session starts with no shake', async () => {
   assert.equal(await shakesOf(() => {}, 3), 0);
   assert.equal(
-    await shakesOf((response) => {
-      assert.equal(response.shakeRequested, false);
+    await shakesOf((camera) => {
+      assert.equal(camera.shakeRequested, false);
     }, 3),
     0,
   );
@@ -87,21 +88,24 @@ test('a shake shows the street four rows lower under the panel for one frame, th
     randomInteger: () => 0,
     renderer: { render: ({ pixels }) => shown.push(standInNumbers(pixels)) },
   });
-  const { scenery, response, screen, camera } = game;
+  const {
+    screen,
+    playfield: { camera },
+  } = game;
 
-  scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);
+  showPanorama(game, SHIPPED_PICTURES.get('street-1'));
   // At rest the camera looks at what lies before the street's first column, which is plain ground, and
   // nobody is in the street: a shift of that shows nothing. Here the screen is full of the street.
   camera.worldColumn = PREFILL_COLUMNS;
-  await game.stepStreet();
+  await game.playfield.step();
   const still = shown.at(-1);
   const { width } = screen;
   const street = width * 32;
   const lower = width * 4;
 
   shown.length = 0;
-  response.requestShake();
-  await game.stepStreet();
+  camera.requestShake();
+  await game.playfield.step();
 
   const shaken = shown.filter((pixels) => !Buffer.from(pixels).equals(still));
 

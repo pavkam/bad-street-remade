@@ -32,7 +32,6 @@ for (const [preset, descriptor] of Object.entries(unitSpawns)) {
         } else {
           // Everyone but the player leaves, so the street has room for any kind.
           for (const { state } of [...units.enemies()]) {
-            game.playfield.spawner.leaveRoom(state);
             units.leave(state);
           }
 

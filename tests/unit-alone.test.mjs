@@ -27,7 +27,7 @@ class Guard extends Enemy {
     }
 
     this.strike(PUSH);
-    this.game.response.requestShake();
+    this.game.camera.requestShake();
     yield this.remove();
   }
 }
@@ -73,12 +73,12 @@ test('a unit plays in a world a test makes, without a game or a street', () => {
         unitOf: () => target,
         leave: (left) => happened.push(`${called(left)} leaves the street`),
       },
-      response: { requestShake: () => happened.push('shake') },
+      camera: { requestShake: () => happened.push('shake') },
     },
     guarding,
   );
   const services = {
-    leaveRoom: (state) => happened.push(`${called(state)} leaves its room`),
+    redrawLives() {},
   };
 
   guard.state.seen.facing = Facing.Left;
@@ -88,12 +88,7 @@ test('a unit plays in a world a test makes, without a game or a street', () => {
 
   player.seen.projectedX += 1;
   advanceAnimation(guard, services);
-  assert.deepEqual(happened, [
-    'the guard strikes',
-    'shake',
-    'the guard leaves its room',
-    'the guard leaves the street',
-  ]);
+  assert.deepEqual(happened, ['the guard strikes', 'shake', 'the guard leaves the street']);
   assert.equal(player.blow.by, PUSH);
   assert.equal(player.blow.strikerAnchorX, 100 + REACH);
   assert.equal(guard.removed, true);

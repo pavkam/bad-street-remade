@@ -21,7 +21,6 @@ import { GameResolution } from '../geometry.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateImage } from '../rendering/validation.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
-import { streetScenery } from '../playfield/drawing.js';
 import { FAMILIES, spritesWithPictures } from '../units/families.js';
 import { StageDirector } from './stage-director.js';
 import type { Street } from '../streets/engine/index.js';
@@ -36,7 +35,6 @@ import { PurseBonus } from '../units/enemies/granny.js';
 import { NO_OUTPUT } from '../audio/index.js';
 import { synthesizer } from '../audio/synthesizer.js';
 import { extraLife, impact, streetTheme } from '../sounds/index.js';
-import { camera, streetShake } from '../playfield/camera.js';
 import { hud } from '../hud/hud.js';
 import { session as createSession, demoButtons } from './session.js';
 import type { HighScores, Lobby } from '../lobby/index.js';
@@ -73,13 +71,15 @@ export function game(options: GameOptions = {}): Game {
 
   const audio = synthesizer(speaker);
   const cast = new Cast(families);
-  const view = camera();
-  const response = streetShake();
   const panel = hud({ font, pictures: artwork?.hud });
   const field = playfield({
     kinds: cast,
     fastMomentum: () => instance.street.fastMomentum ?? false,
-    shake: response,
+    pictures: spritesWithPictures(artwork?.sprites ?? new Map(), families),
+    replacements: artwork?.panoramas,
+    beginFrame,
+    showImpact,
+    present,
     redrawLives: () => {
       const { turn, active } = instance.session;
 
@@ -87,12 +87,6 @@ export function game(options: GameOptions = {}): Game {
     },
   });
   const { units } = field;
-  const scenery = streetScenery({
-    camera: view,
-    units,
-    pictures: spritesWithPictures(artwork?.sprites ?? new Map(), families),
-    replacements: artwork?.panoramas,
-  });
   const demo = demoButtons(draw);
   const purse: PurseBonus = new PurseBonus(() => instance.session.turn);
 
@@ -198,9 +192,15 @@ export function game(options: GameOptions = {}): Game {
     return screen;
   }
 
-  function beginFrame(): void {
+  function beginFrame(): boolean {
+    if (stopRequested) {
+      return false;
+    }
+
     instance.serviceSoundTimer();
     instance.boundary('frame.before');
+
+    return true;
   }
 
   /** Even a held picture consumes a tick, with the same sound and input timing as a moving one. */
@@ -222,21 +222,36 @@ export function game(options: GameOptions = {}): Game {
   }
 
   /** Show the displaced street for the impact burst, or one tick with sound disabled. */
-  async function shake(outgoing?: Image): Promise<void> {
-    view.shaken = true;
+  async function showImpact(outgoing?: Image): Promise<void> {
+    render(instance.drawFrame(screen, outgoing));
 
-    try {
-      render(instance.drawFrame(screen, outgoing));
-
-      if (audio.soundEnabled) {
-        audio.playNoise(impact);
-        await instance.clock.waitMilliseconds(impact.milliseconds);
-      } else {
-        await waitTick(readTick());
-      }
-    } finally {
-      view.shaken = false;
+    if (audio.soundEnabled) {
+      audio.playNoise(impact);
+      await instance.clock.waitMilliseconds(impact.milliseconds);
+    } else {
+      await waitTick(readTick());
     }
+  }
+
+  async function present(active: boolean, outgoing?: Image): Promise<boolean> {
+    if (stopRequested) {
+      return false;
+    }
+
+    // Composition records pose and facing even when the display skips this tick.
+    const picture = instance.drawFrame(screen, outgoing);
+
+    await finishFrame(streetPictureDue() ? picture : undefined);
+
+    if (instance.isStopped()) {
+      return false;
+    }
+
+    if (active) {
+      instance.boundary('stage.frame.after');
+    }
+
+    return true;
   }
 
   const instance = {
@@ -247,9 +262,6 @@ export function game(options: GameOptions = {}): Game {
     playfield: field,
     cast,
     units,
-    camera: view,
-    response,
-    scenery,
     screen,
     hud: panel,
     purse,
@@ -318,10 +330,8 @@ export function game(options: GameOptions = {}): Game {
 
     beginScreen(): void {
       pendingCard = undefined;
-      field.empty();
-      view.atRest();
+      field.hide();
       stage.encounter.scrollGate = 'scrolling';
-      scenery.leave();
     },
 
     get clock(): TimingProvider {
@@ -397,31 +407,9 @@ export function game(options: GameOptions = {}): Game {
 
     drawFrame(target: Surface = screen, outgoing?: Image): Surface {
       panel.draw(target);
-      scenery.draw(target, outgoing);
+      field.draw(target, outgoing);
 
       return target;
-    },
-
-    async stepStreet(outgoing?: Image): Promise<void> {
-      if (stopRequested) {
-        return;
-      }
-
-      beginFrame();
-      stage.update();
-
-      if (response.takeShake()) {
-        await shake(outgoing);
-
-        if (instance.isStopped()) {
-          return;
-        }
-      }
-
-      // Composition also records pose and facing for the following update.
-      const picture = instance.drawFrame(screen, outgoing);
-
-      await finishFrame(streetPictureDue() ? picture : undefined);
     },
 
     showCard(lines): void {
@@ -430,11 +418,9 @@ export function game(options: GameOptions = {}): Game {
     },
 
     async waitFrame(): Promise<void> {
-      if (stopRequested) {
+      if (!beginFrame()) {
         return;
       }
-
-      beginFrame();
 
       if (!pendingCard) {
         return finishFrame();
@@ -519,9 +505,18 @@ export function game(options: GameOptions = {}): Game {
     },
   } satisfies Game;
 
-  units.supply(unitContext(instance));
+  units.supply(unitContext(instance, field));
   const titles = lobby(instance);
-  const stage = new StageDirector(instance);
+  const stage = new StageDirector(instance, {
+    spawns: cast.spawns,
+    enter: (spawn, behavior) => field.spawner.enter(spawn, behavior),
+    hasAnyOf: (spawn) => units.hasAnyOf(spawn),
+    triggerEnemyTimeouts: (spawn) => units.triggerEnemyTimeouts(spawn),
+    hasPassedColumn: (column) => field.camera.hasPassedColumn(column),
+    reachCheckpoint(index) {
+      instance.session.active.checkpoint = index;
+    },
+  });
   const nextStreetIndex =
     options.nextStreetIndex ??
     (streets === SHIPPED_STREETS
@@ -534,8 +529,8 @@ export function game(options: GameOptions = {}): Game {
 }
 
 /** Units read the current street and controls through these hooks across session changes. */
-function unitContext(game: Game): UnitContext {
-  const { units, spawner } = game.playfield;
+function unitContext(game: Game, field: ReturnType<typeof playfield>): UnitContext {
+  const { units, spawner, camera } = field;
 
   const play: UnitPlay = {
     get street() {
@@ -571,7 +566,7 @@ function unitContext(game: Game): UnitContext {
     purse: game.purse,
     play,
     orders,
-    response: game.response,
+    camera,
     randomInteger: game.randomInteger,
   };
 }

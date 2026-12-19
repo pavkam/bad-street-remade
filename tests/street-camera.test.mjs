@@ -1,3 +1,4 @@
+import { unitMotion } from '../dist/playfield/motion.js';
 import assert from 'node:assert/strict';
 import { setScrollGate } from './adapters/engine-views.mjs';
 import { readFileSync } from 'node:fs';
@@ -47,8 +48,8 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
 
   for (const x of [187, 188, 189, 190, 190, 204, 205, 205, 203, 202, 188, 187, 255, 256, 0, 0]) {
     player.x = x;
-    game.camera.followPlayer(player.x);
-    observed.push([game.camera.follow, game.camera.stepUnits]);
+    game.playfield.camera.followPlayer(player.x);
+    observed.push([game.playfield.camera.follow, game.playfield.camera.stepUnits]);
   }
 
   assert.deepEqual(observed, [
@@ -73,10 +74,10 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
 
 test('partial camera steps preserve columns and actor positions through a pause at the last pixel', () => {
   const game = createGame();
-  const world = game.stage;
+  const motion = unitMotion(game.units, game.playfield.camera);
 
-  game.camera.phaseUnits = 7;
-  game.response.clear();
+  game.playfield.camera.phaseUnits = 7;
+  game.playfield.camera.cancelShake();
 
   // Three in the street and one that has left it: the camera carries only those who are there.
   const gone = bringIn(game, 'bomb').state;
@@ -120,11 +121,11 @@ test('partial camera steps preserve columns and actor positions through a pause 
     [0, 'scrolling'],
   ]) {
     setScrollGate(game.stage.encounter, gate);
-    game.camera.stepUnits = step;
-    world.advanceCamera();
+    game.playfield.camera.stepUnits = step;
+    motion.scroll(game.stage.scrolling);
     events.push([
-      game.camera.worldColumn,
-      game.camera.phaseUnits,
+      game.playfield.camera.worldColumn,
+      game.playfield.camera.phaseUnits,
       states.map((state) => [state.x, state.blow.strikerAnchorX]),
     ]);
   }

@@ -16,9 +16,19 @@ const KIND_OF_SIZE = {
   player: UnitKind.Player,
 };
 
+/** Display an empty street at rest so drawing tests can position the camera directly. */
+export function showPanorama({ playfield }, panorama) {
+  playfield.open(panorama, 0, {
+    scrolling: false,
+    holdAtStreetEnd() {},
+    advanceEncounters() {},
+  });
+  playfield.camera.atRest();
+}
+
 /** Empties the street, as the start of a stage does. */
 export function emptyStreet(game) {
-  game.playfield.clear();
+  game.units.clear();
 }
 
 /**

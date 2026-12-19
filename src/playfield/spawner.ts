@@ -4,16 +4,18 @@ import { timeoutSteps, type UnitSpawn } from '../units/entry.js';
 import { BoundaryMode, Facing, headingOf } from '../units/facing.js';
 import { UnitKind } from '../units/kinds.js';
 import { firstPoseOf } from '../units/shared/pose-sheet.js';
-import { ActionLock, newUnitState } from '../units/state.js';
+import { ActionLock, newUnitState, type UnitState } from '../units/state.js';
 import type { Unit } from '../units/unit.js';
 import {
   isSize,
   type Place,
-  type RoomRequest,
+  sharesPlaces,
   SIZE_MEASURES,
+  type SizeRequest,
   type Standing,
   standingOf,
   UnitSize,
+  type WhenDenied,
 } from '../units/unit-size.js';
 import { PLACES, validateWorldX } from '../geometry.js';
 import {
@@ -27,9 +29,9 @@ import {
 import type { StreetUnits, UnitSpawner } from './index.js';
 
 /** Try the preferred place first. Return the standing or the distinct holders blocking both attempts. */
-export function findRoom<T extends { readonly standing: Standing | undefined }>(
+export function findStanding<T extends { readonly standing: Standing | undefined }>(
   holders: readonly T[],
-  request: RoomRequest,
+  request: SizeRequest,
   replacing?: T,
 ): { standing: Standing | undefined; blockers: T[] } {
   validateArray(holders, 'holders');
@@ -80,6 +82,32 @@ export function findRoom<T extends { readonly standing: Standing | undefined }>(
   return { standing: undefined, blockers: [...blockers] };
 }
 
+/**
+ * Determine a unit's standing. The first bubble gives way to a tall or wide arrival
+ * even if another unit ultimately blocks it.
+ */
+export function placeUnit(
+  units: Pick<StreetUnits, 'inPlay' | 'leave'>,
+  request: SizeRequest,
+  replacing?: UnitState,
+): { standing: Standing | undefined; blockers: UnitState[]; whenDenied: WhenDenied } {
+  validateMethods(units, 'units', 'inPlay', 'leave');
+  validateRequest(request, replacing);
+
+  const { topRow, whenDenied } = SIZE_MEASURES[request.size];
+  const holders = [...units.inPlay()].map(({ state }) => state);
+
+  if (topRow !== 'none') {
+    const bubble = holders.find(({ standing }) => isSize(standing, UnitSize.Bubble));
+
+    if (bubble) {
+      units.leave(bubble);
+    }
+  }
+
+  return { ...findStanding(holders, request, replacing), whenDenied };
+}
+
 /** Place arrivals and give them fresh state, a partner and their initial action. */
 export function unitSpawner(
   units: StreetUnits,
@@ -91,7 +119,7 @@ export function unitSpawner(
     'admit',
     'inPlay',
     'hasPlaceFor',
-    'roomHolders',
+    'countPlaced',
     'leave',
     'groundRowOf',
   );
@@ -101,16 +129,6 @@ export function unitSpawner(
   validateObject(kinds.sheets.poses, 'kinds.sheets.poses');
 
   const spawner: UnitSpawner = {
-    leaveRoom(state) {
-      validateObject(state, 'state');
-
-      if (!state.standing) {
-        throw new RangeError('The unit holds no standing');
-      }
-
-      state.standing = undefined;
-    },
-
     changeSize(state, request) {
       validateObject(state, 'state');
 
@@ -118,12 +136,8 @@ export function unitSpawner(
         throw new RangeError('No size was requested');
       }
 
-      if (!state.standing) {
-        throw new RangeError('The unit holds no standing');
-      }
-
-      const previous = state.standing;
-      const { standing } = spawner.askForRoom(request, state);
+      const previous = currentStanding(state);
+      const { standing } = placeUnit(units, request, state);
 
       // Even a refused change remembers which standing to restore.
       state.previousStanding = previous;
@@ -133,7 +147,7 @@ export function unitSpawner(
       }
 
       // A bubble may have surrendered its own standing during the request.
-      spawner.leaveRoom(state);
+      currentStanding(state);
       state.standing = standing;
       ok(
         SIZE_MEASURES[standing.size].hangsAbove !== undefined,
@@ -146,28 +160,10 @@ export function unitSpawner(
       return true;
     },
 
-    askForRoom(request, replacing) {
-      validateRequest(request, replacing);
-
-      const { usesRoom, topRow, whenDenied } = SIZE_MEASURES[request.size];
-      const holders = [...units.inPlay()].map(({ state }) => state);
-
-      // The first bubble gives way even when a different holder blocks the request.
-      if (usesRoom && topRow !== 'none') {
-        const bubble = holders.find(({ standing }) => isSize(standing, UnitSize.Bubble));
-
-        if (bubble) {
-          units.leave(bubble);
-        }
-      }
-
-      return { ...findRoom(holders, request, replacing), whenDenied };
-    },
-
     enter(spawn, behavior = SpawnBehavior.Default) {
       validateSpawn(spawn, behavior);
 
-      if (!units.hasPlaceFor(spawn.role) || units.roomHolders() >= PLACES.length) {
+      if (!units.hasPlaceFor(spawn.role) || units.countPlaced() >= PLACES.length) {
         return 'retry';
       }
 
@@ -202,7 +198,7 @@ export function unitSpawner(
   function bring(spawn: UnitSpawn, behavior: SpawnBehavior): Unit | 'dropped' | 'retry' {
     const { role, entry, timeoutMilliseconds } = spawn;
     const { size, sheet } = requiredNamed(kinds.roles, role);
-    const { standing, whenDenied } = spawner.askForRoom({ size });
+    const { standing, whenDenied } = placeUnit(units, { size });
 
     if (!standing) {
       return whenDenied === 'waits' ? 'retry' : 'dropped';
@@ -244,7 +240,7 @@ function overlap(first: Standing, second: Standing): boolean {
   const a = SIZE_MEASURES[first.size];
   const b = SIZE_MEASURES[second.size];
 
-  if (!a.usesRoom || !b.usesRoom) {
+  if (!sharesPlaces(first.size) || !sharesPlaces(second.size)) {
     return first.size === second.size;
   }
 
@@ -261,7 +257,7 @@ function overlap(first: Standing, second: Standing): boolean {
   return floor || top;
 }
 
-function validateRequest(request: RoomRequest, replacing?: object): void {
+function validateRequest(request: SizeRequest, replacing?: object): void {
   validateObject(request, 'request');
 
   if (replacing !== undefined) {
@@ -281,7 +277,7 @@ function validateSize(size: UnitSize): void {
   }
 
   if (!Object.hasOwn(SIZE_MEASURES, size)) {
-    throw new RangeError('Unknown room size');
+    throw new RangeError('Unknown unit size');
   }
 }
 
@@ -301,4 +297,12 @@ function validateSpawn(spawn: UnitSpawn, behavior: unknown): void {
   if (typeof behavior !== 'string' || behavior.length === 0) {
     throw new TypeError('behavior must name a starting action');
   }
+}
+
+function currentStanding(state: UnitState): Standing {
+  if (!state.standing) {
+    throw new RangeError('The unit holds no standing');
+  }
+
+  return state.standing;
 }

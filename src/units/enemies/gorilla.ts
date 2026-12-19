@@ -245,7 +245,7 @@ class Gorilla extends Fighter {
   }
 
   private requestBlowResponse(): void {
-    this.game.response.requestShake();
+    this.game.camera.requestShake();
   }
 
   keepArmsSwinging(): void {

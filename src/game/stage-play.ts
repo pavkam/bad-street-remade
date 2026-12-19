@@ -1,4 +1,3 @@
-import type { Street } from '../streets/engine/index.js';
 import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from './index.js';
 import { UnitKind } from '../units/kinds.js';
 import { knockdown } from '../sounds/index.js';
@@ -95,9 +94,7 @@ export class StagePlay {
       session.startClock(this.game.street.secondsFrom(session.active.checkpoint));
     }
 
-    const street = this.resetStageState();
-
-    if ((await this.setUpStageScene(street)) === 'to-menu') {
+    if ((await this.setUpStageScene()) === 'to-menu') {
       return 'to-menu';
     }
 
@@ -146,71 +143,55 @@ export class StagePlay {
     lobby.offerStreet(next);
   }
 
-  /** Empty the street, reset the attack progress and the spawn stream; returns the stage's street. */
-  private resetStageState(): Street {
-    this.game.playfield.clear();
-    this.game.stage.startActiveStreet();
-
-    return this.game.street;
-  }
-
-  /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
-  private async setUpStageScene(street: Street): Promise<FlowStep> {
+  /** Let the playfield bring the checkpoint into view while the game handles input and exits. */
+  private async setUpStageScene(): Promise<FlowStep> {
     this.game.beginScreen();
-    const entryColumn = this.game.stage.enterStreet(street);
-
-    this.game.stage.advanceEncounters();
-    this.game.playfield.act();
-    const firstPlayableColumn = this.game.camera.beginPrefill(entryColumn);
+    this.game.stage.open();
 
     // The street replaces the stage card, or the menu when the demo starts.
     const { width, height, pixels } = this.game.screen;
     const outgoing = image({ width, height, pixels: pixels.slice() });
 
     do {
-      this.game.stage.holdAtStreetEnd();
-
       if (this.game.pollKey() === LEAVE_KEY) {
         return 'to-menu';
       }
 
-      await this.game.stepStreet(outgoing);
+      await this.game.playfield.step(outgoing);
 
       if (this.game.isStopped() || (await this.game.lobby.checkDemoExit()) === 'to-menu') {
         return 'to-menu';
       }
-    } while (this.game.camera.worldColumn < firstPlayableColumn);
-
-    this.game.camera.stepUnits = 0;
+    } while (this.game.playfield.entering);
 
     return 'continue';
   }
 
   private async runStageFrames(): Promise<LifecycleOutcome> {
     while (!this.game.isStopped()) {
-      this.followPlayer();
+      const { session, hud, playfield } = this.game;
 
-      if ((await this.game.lobby.checkDemoExit()) === 'to-menu') {
-        return 'to-menu';
+      if (!session.isDemo) {
+        hud.showPlayer(session.turn, { score: session.active.score });
       }
 
-      const outcome = await this.outcomeAfterCheck();
+      const outcome = await playfield.playTurn(async () => {
+        if ((await this.game.lobby.checkDemoExit()) === 'to-menu') {
+          return 'to-menu';
+        }
+
+        const result = await this.outcomeAfterCheck();
+
+        if (result === 'continue') {
+          this.updateStatusPanels();
+        }
+
+        return result;
+      });
 
       if (outcome !== 'continue') {
         return outcome;
       }
-
-      this.updateStatusPanels();
-
-      // One picture: preparing it clears the flag the actions set, so it is never shown twice.
-      await this.game.stepStreet();
-
-      if (this.game.isStopped()) {
-        return 'to-menu';
-      }
-
-      this.game.boundary('stage.frame.after');
-      this.prepareNextFrame();
     }
 
     return 'to-menu';
@@ -301,25 +282,8 @@ export class StagePlay {
 
   /** A stage is over: its flying pieces stop, the street's edge holds, the clock shows lit. */
   private resetStageScreen(): void {
-    this.game.playfield.stopGliding();
-    this.game.response.clear();
-    this.game.response.holdStreetEdge();
+    this.game.playfield.stop();
     this.game.hud.showTime(this.game.session.secondsRemaining);
-  }
-
-  /** Start of a frame: the score, the street cues, the camera and the encounter follow the player. */
-  private followPlayer(): void {
-    const { session, hud } = this.game;
-
-    if (!session.isDemo) {
-      hud.showPlayer(session.turn, { score: session.active.score });
-    }
-
-    this.game.stage.holdAtStreetEnd();
-    const { player } = this.game.units;
-
-    this.game.camera.followPlayer(player.x);
-    this.game.stage.advanceEncounters();
   }
 
   /** The timer, the low-time blink and the stamina panels. */
@@ -344,12 +308,6 @@ export class StagePlay {
     if (session.updateClock() && units.player.health > 0) {
       units.player.health--;
     }
-  }
-
-  /** After a frame is shown: the units advance and choose their next actions. */
-  private prepareNextFrame(): void {
-    this.game.playfield.act();
-    this.game.playfield.chooseActions();
   }
 
   /** Show the stage-complete banner and the time bonus; 'to-menu' when a key skips the wait. */

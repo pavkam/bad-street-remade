@@ -4,6 +4,7 @@ import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { colorOf, SCREEN_COLORS } from '../dist/rendering/color.js';
 import { surface } from '../dist/rendering/surface.js';
+import { showPanorama } from './adapters/street-units.mjs';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
@@ -175,10 +176,10 @@ test('past its end a street shows the scenery 230 columns earlier', () => {
   const columns = 240;
   const colorAt = (column) => colorOf(0x000100 + column);
   const game = createGame(STAND_IN_DISPLAY);
-  const { camera, scenery } = game;
+  const { camera } = game.playfield;
 
-  scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);
-  scenery.enter(
+  showPanorama(
+    game,
     image({
       width: columns * COLUMN,
       height: 168,
@@ -186,7 +187,6 @@ test('past its end a street shows the scenery 230 columns earlier', () => {
         colorAt(Math.floor((at % (columns * COLUMN)) / COLUMN)),
       ),
     }),
-    0,
   );
   camera.worldColumn = columns + 1;
 
@@ -204,25 +204,27 @@ test('the game is the same picture at twice the pixels: nothing that is drawn kn
 
   game.hud.reset();
   game.startSession(game.newGame(2));
-  game.scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);
-  game.camera.worldColumn = 52;
-  game.camera.shaken = true;
-  Object.assign(game.units.player, { x: 100, y: 180, role: 'player' });
+  showPanorama(game, SHIPPED_PICTURES.get('street-1'));
+  game.playfield.camera.worldColumn = 52;
+  game.playfield.camera.requestShake();
+  await game.playfield.camera.shake(async () => {
+    Object.assign(game.units.player, { x: 100, y: 180, role: 'player' });
 
-  const small = game.drawFrame();
-  const large = surface({ width: small.width * 2, height: small.height * 2 });
+    const small = game.drawFrame();
+    const large = surface({ width: small.width * 2, height: small.height * 2 });
 
-  assert.equal(small, game.screen);
-  assert.equal(game.drawFrame(large), large);
-  assert.ok(new Set(small.pixels).size > 50, 'there is something to see');
-  assert.deepEqual(
-    Uint32Array.from(
+    assert.equal(small, game.screen);
+    assert.equal(game.drawFrame(large), large);
+    assert.ok(new Set(small.pixels).size > 50, 'there is something to see');
+    assert.deepEqual(
+      Uint32Array.from(
+        small.pixels,
+        (_, at) =>
+          large.pixels[Math.floor(at / small.width) * 2 * large.width + (at % small.width) * 2],
+      ),
       small.pixels,
-      (_, at) =>
-        large.pixels[Math.floor(at / small.width) * 2 * large.width + (at % small.width) * 2],
-    ),
-    small.pixels,
-  );
+    );
+  });
 });
 
 test('views can move between draws without reallocating the screen', () => {
@@ -271,8 +273,9 @@ test('invalid screen dimensions and truncated picture buffers fail before drawin
   assert.throws(() => screen.draw(0, 0, truncated, { height: 100 }), /dimensions/);
 });
 
-test('ordinary street frames draw the panorama once and shakes also fill the exposed strip', () => {
-  const { camera, scenery } = createGame(STAND_IN_DISPLAY);
+test('ordinary street frames draw the panorama once and shakes also fill the exposed strip', async () => {
+  const game = createGame(STAND_IN_DISPLAY);
+  const { camera } = game.playfield;
   const pictures = [];
   const surface = {
     view() {
@@ -282,14 +285,16 @@ test('ordinary street frames draw the panorama once and shakes also fill the exp
     draw: (_, y) => pictures.push(y),
   };
 
-  scenery.enter(SHIPPED_PICTURES.get('street-1'), 0);
+  showPanorama(game, SHIPPED_PICTURES.get('street-1'));
   camera.worldColumn = 52;
-  scenery.draw(surface);
+  game.playfield.draw(surface);
   assert.deepEqual(pictures, [0]);
   pictures.length = 0;
-  camera.shaken = true;
-  scenery.draw(surface);
-  assert.deepEqual(pictures, [camera.view.top, 0]);
+  camera.requestShake();
+  await camera.shake(async () => {
+    game.playfield.draw(surface);
+    assert.deepEqual(pictures, [camera.view.top, 0]);
+  });
 });
 
 test('the surface checks view and frame coordinates before drawing', () => {

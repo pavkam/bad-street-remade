@@ -1,8 +1,8 @@
 import { PLACES, UnitWidth } from '../geometry.js';
 
 /**
- * The street has room for two. Every unit has a size, and a unit with a size that uses the room
- * stands in one of its two places (the first or the second) for as long as it exists:
+ * Two places share the floor and the space above it.
+ * A unit's standing records its size and, for single-place sizes, its place.
  *
  * - an ordinary walker takes one place;
  * - a tall one takes one place and also fills the top row above it;
@@ -13,7 +13,7 @@ import { PLACES, UnitWidth } from '../geometry.js';
  *   does not give way;
  * - a prop (a thrown thing) and the player are drawn on their own: at most one of each.
  *
- * `findRoom` (playfield/spawner.ts) answers whether there is room for a size and where.
+ * `findStanding` (playfield/spawner.ts) checks both rows.
  * `tests/street-room-rule.test.mjs`
  * holds the rule as stated here against every set of holders a play can reach.
  */
@@ -43,8 +43,6 @@ interface SizeMeasures {
    * props, which stand on the floor row or where their unit puts them.
    */
   readonly hangsAbove: number | undefined;
-  /** Whether the size uses the room of the street (the player and the props are drawn on their own). */
-  readonly usesRoom: boolean;
   /** How many places a unit of this size takes. */
   readonly places: 0 | 1 | 2;
   /** Whether it needs the top row above its place, above both places, or not at all. */
@@ -59,7 +57,6 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
   [UnitSize.Ordinary]: {
     width: UnitWidth.onePlace,
     hangsAbove: ON_THE_STREET,
-    usesRoom: true,
     places: 1,
     topRow: 'none',
     // A walker that arrives when both places are taken is not missed: the encounter goes on without it.
@@ -68,7 +65,6 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
   [UnitSize.Tall]: {
     width: UnitWidth.onePlace,
     hangsAbove: ON_THE_STREET,
-    usesRoom: true,
     places: 1,
     topRow: 'its place',
     // A walker that arrives when both places are taken is not missed: the encounter goes on without it.
@@ -77,7 +73,6 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
   [UnitSize.Wide]: {
     width: UnitWidth.bothPlaces,
     hangsAbove: SPEECH_BUBBLE_HANGS_ABOVE,
-    usesRoom: true,
     places: 0,
     topRow: 'both places',
     // A transformed unit asks again when something leaves.
@@ -86,7 +81,6 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
   [UnitSize.Bubble]: {
     width: UnitWidth.bothPlaces,
     hangsAbove: SPEECH_BUBBLE_HANGS_ABOVE,
-    usesRoom: true,
     places: 0,
     topRow: 'both places',
     // A bubble has no use without its speaker: the encounter holds it back until the top row is free.
@@ -95,7 +89,6 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
   [UnitSize.BothPlaces]: {
     width: UnitWidth.bothPlaces,
     hangsAbove: ON_THE_STREET,
-    usesRoom: true,
     places: PLACES.length,
     topRow: 'both places',
     // The encounter holds it back until the street has room for it.
@@ -104,7 +97,6 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
   [UnitSize.Prop]: {
     width: UnitWidth.prop,
     hangsAbove: undefined,
-    usesRoom: false,
     places: 0,
     topRow: 'none',
     // There is one prop at a time: the next waits for the one in the air.
@@ -113,7 +105,6 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
   [UnitSize.Player]: {
     width: UnitWidth.player,
     hangsAbove: undefined,
-    usesRoom: false,
     places: 0,
     topRow: 'none',
     // There is one player.
@@ -121,14 +112,21 @@ export const SIZE_MEASURES: Readonly<Record<UnitSize, SizeMeasures>> = {
   },
 };
 
+/** Only units occupying the floor or the top row count toward the shared limit. */
+export function sharesPlaces(size: UnitSize): boolean {
+  const { places, topRow } = SIZE_MEASURES[size];
+
+  return places > 0 || topRow !== 'none';
+}
+
 /** What a unit holds: its size and, for a size that takes one place, which place. */
 export interface Standing {
   readonly size: UnitSize;
   readonly place: Place | undefined;
 }
 
-/** A request for room: a size, and the place to try first (the first place unless a unit goes back to its own). */
-export interface RoomRequest {
+/** The requested size and the place to try first when restoring an earlier standing. */
+export interface SizeRequest {
   readonly size: UnitSize;
   readonly prefer?: Place | undefined;
 }

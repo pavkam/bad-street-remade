@@ -6,13 +6,7 @@ import type { HighScores, Lobby } from '../lobby/index.js';
 import type { Street } from '../streets/engine/index.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger } from '../utils.js';
-import type {
-  Camera,
-  Playfield,
-  StreetScenery,
-  StreetShake,
-  StreetUnits,
-} from '../playfield/index.js';
+import type { Playfield, StreetUnits } from '../playfield/index.js';
 import type { StageDirector } from './stage-director.js';
 import type { Cast } from '../units/cast.js';
 import type { PurseBonus } from '../units/enemies/granny.js';
@@ -229,10 +223,7 @@ export interface Game {
   readonly playfield: Playfield;
   readonly cast: Cast;
   /** Everyone in the street (the playfield's). */
-  readonly units: StreetUnits;
-  readonly camera: Camera;
-  readonly response: StreetShake;
-  readonly scenery: StreetScenery;
+  readonly units: Pick<StreetUnits, 'player' | 'unitOf' | 'countEnemies' | 'updateOpponent'>;
   readonly screen: Surface;
   readonly hud: Hud;
   readonly stage: StageDirector;
@@ -268,8 +259,6 @@ export interface Game {
   stop(): void;
   /** Compose the street without advancing the simulation or presenting it. */
   drawFrame(target?: Surface, outgoing?: Image): Surface;
-  /** Advance the moving street by one frame, optionally scrolling the previous picture away. */
-  stepStreet(outgoing?: Image): Promise<void>;
   /** Replace the menu, score table or stage message on the next tick. */
   showCard(lines: readonly ScreenLine[]): void;
   /** Wait one frame without advancing the street. Only changed cards need drawing. */

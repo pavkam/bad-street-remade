@@ -45,7 +45,7 @@ export function moveUnit(
   state: UnitState,
   movedSincePicture: boolean,
   playerAnchor: number | undefined,
-  response: { requestShakeAtStreetEdge(): void },
+  camera: { requestShakeAtStreetEdge(): void },
 ): void {
   const previousX = state.x;
   const { horizontalDelta, motion, shownFrame } = state;
@@ -89,7 +89,7 @@ export function moveUnit(
     );
 
     if (edge) {
-      response.requestShakeAtStreetEdge();
+      camera.requestShakeAtStreetEdge();
       face(state, edge === 'right' ? Facing.Left : Facing.Right);
     }
   }

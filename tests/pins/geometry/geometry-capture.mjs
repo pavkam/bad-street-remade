@@ -1,5 +1,6 @@
 // Serves geometry.json: the reach tests, anchors, floor standing and the movement and projection of the
 // playfield over a fixed pseudo-random sequence of streets, in the game's terms.
+import { unitMotion } from '../../../dist/playfield/motion.js';
 import { createHash } from 'node:crypto';
 import { hurtExtentOf, reachesAcross, reachesInHeight } from '../../../dist/units/reach.js';
 import { game as createGame } from '../../../dist/game/game.js';
@@ -133,7 +134,7 @@ function state(game, records) {
   return JSON.stringify([
     records.map((record) => unitRecord(record, name)),
     poolFields(game.units),
-    game.response?.streetEdgeHeld,
+    game.playfield.camera?.streetEdgeHeld,
   ]);
 }
 
@@ -163,11 +164,14 @@ const ACTIONS = {
   farAnchor: (game, random, records) =>
     measureFarAnchor(pickPresent(random, records), pose(random)),
   floorStanding: (game, random, records) => updateFloorStanding(pickPresent(random, records)),
-  scrollLeft: (game, random) => game.playfield.motion.scrollUnitsLeft(random(60)),
-  advanceMotion: (game) => game.playfield.motion.advanceHorizontalMotionAndFacing(),
-  snapshotGeometry: (game) => game.playfield.motion.snapshotGeometryAndFacing(),
-  projectPositions: (game) => game.playfield.motion.projectPositions(),
-  update: (game) => game.playfield.motion.update(),
+  scrollLeft: (game, random) =>
+    unitMotion(game.units, game.playfield.camera).scrollUnitsLeft(random(60)),
+  advanceMotion: (game) =>
+    unitMotion(game.units, game.playfield.camera).advanceHorizontalMotionAndFacing(),
+  snapshotGeometry: (game) =>
+    unitMotion(game.units, game.playfield.camera).snapshotGeometryAndFacing(),
+  projectPositions: (game) => unitMotion(game.units, game.playfield.camera).projectPositions(),
+  update: (game) => unitMotion(game.units, game.playfield.camera).update(),
 };
 
 /** The hurt extent and the heights the first hit reaches, for eight poses of the candidate, both at the origin facing right. */

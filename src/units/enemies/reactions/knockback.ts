@@ -22,12 +22,12 @@ const STOP_SHIFT = 7;
  */
 export function* skidAway(unit: Fighter): UnitSequence {
   unit.keepInsideStreet();
-  unit.game.response.releaseStreetEdge();
+  unit.game.camera.releaseStreetEdge();
   unit.nudge(LAUNCH_SHIFT);
   yield unit.presentFrame(step('reel', { milliseconds: 111 }));
   unit.nudge(GLIDE_SHIFT);
   yield unit.presentFrame(step('reel', { milliseconds: 111 }));
-  unit.game.response.holdStreetEdge();
+  unit.game.camera.holdStreetEdge();
   unit.nudge(STOP_SHIFT);
   yield unit.presentFrame(step('reel', { milliseconds: 111 }));
   unit.roamAndReturn();

@@ -8,7 +8,7 @@ import type { UnitKind } from './kinds.js';
 import type { RandomInteger } from '../utils.js';
 import type { PlayerOrders } from './player/index.js';
 import type { SpawnBehavior } from './action.js';
-import type { RoomRequest, Standing } from './unit-size.js';
+import type { SizeRequest, Standing } from './unit-size.js';
 import type { UnitState } from './state.js';
 import type { Unit } from './unit.js';
 import type { PurseBonus } from './enemies/granny.js';
@@ -81,25 +81,8 @@ export interface UnitsInStreet {
  */
 export type SpawnResult = 'spawned' | 'dropped' | 'retry';
 
-/** Who gives units their room in the street. */
-export interface RoomKeeper {
-  /** A unit makes another; none when the street is full or has no room for it. */
-  launch(spawn: UnitSpawn, behavior: SpawnBehavior): Unit | undefined;
-  /** The unit takes another size; false when there is no room for it. */
-  changeSize(state: UnitState, request: RoomRequest | undefined): boolean;
-}
-
-/** The shake of the picture, which a blow asks for. */
-export interface Shake {
-  requestShake(): void;
-  holdStreetEdge(): void;
-  releaseStreetEdge(): void;
-}
-
 /** What a unit may ask for while its update runs. */
 export interface UnitServices {
-  /** The unit gives back the room it holds in the street. */
-  leaveRoom(unit: UnitState): void;
   /** The lives the panel shows changed. */
   redrawLives(): void;
 }
@@ -128,7 +111,10 @@ export interface UnitContext {
   /** Everyone in the street. */
   readonly units: UnitsInStreet;
   /** Spawning, and changing a unit's size. */
-  readonly spawner: RoomKeeper;
+  readonly spawner: {
+    launch(spawn: UnitSpawn, behavior: SpawnBehavior): Unit | undefined;
+    changeSize(state: UnitState, request: SizeRequest | undefined): boolean;
+  };
   readonly rules: UnitRules;
   /** What plays the units' sounds (see `Unit.sound`). */
   readonly audio: {
@@ -142,7 +128,11 @@ export interface UnitContext {
   /** Who tells the player what to do. */
   readonly orders: PlayerOrders;
   /** The shake of the next frame, which a blow asks for. */
-  readonly response: Shake;
+  readonly camera: {
+    requestShake(): void;
+    holdStreetEdge(): void;
+    releaseStreetEdge(): void;
+  };
   /** The game's random source (injectable in tests). */
   readonly randomInteger: RandomInteger;
 }

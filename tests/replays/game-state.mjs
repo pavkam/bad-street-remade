@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { ordinalOfTurn } from '../adapters/session-probe.mjs';
 
 /** The state of one frame of play, as plain data. */
-export function frameState({ session, units, camera }) {
+export function frameState({ session, units, playfield: { camera } }) {
   const { active } = session;
 
   return {

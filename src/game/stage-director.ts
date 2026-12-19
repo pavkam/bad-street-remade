@@ -1,32 +1,21 @@
 import { encounter, encounterState } from '../streets/engine/encounter.js';
-import type { Encounter, EncounterHost, EncounterState, Street } from '../streets/engine/index.js';
+import type { Encounter, EncounterHost, EncounterState } from '../streets/engine/index.js';
+import { validateInteger } from '../utils.js';
 import type { Game } from './index.js';
 
 /**
  * Runs the stage the active player is on: assembles the street's encounter and exposes its state, enters
- * the street's picture at the checkpoint, holds the end gate and moves the camera and the units on.
+ * the street's picture at the checkpoint, and holds the end gate.
  */
 export class StageDirector {
   private running: Encounter | null = null;
   private dormantEncounter = encounterState();
   private endColumn: number | undefined;
-  private readonly host: EncounterHost;
 
-  constructor(private readonly game: Game) {
-    const { camera, playfield, units, cast } = game;
-
-    this.host = {
-      spawns: cast.spawns,
-      enter: (spawn, behavior) => playfield.enter(spawn, behavior),
-      hasAnyOf: (spawn) => units.hasAnyOf(spawn),
-      triggerEnemyTimeouts: (spawn) => units.triggerEnemyTimeouts(spawn),
-      hasPassedColumn: (column) => camera.hasPassedColumn(column),
-      reachCheckpoint(index) {
-        // The menu can start a new session and a lost life can change the active player.
-        game.session.active.checkpoint = index;
-      },
-    };
-  }
+  constructor(
+    private readonly game: Game,
+    private readonly host: EncounterHost,
+  ) {}
 
   get encounter(): EncounterState {
     return this.running?.state ?? this.dormantEncounter;
@@ -74,8 +63,6 @@ export class StageDirector {
   }
 
   advanceEncounters(): void {
-    this.game.units.advanceTimeouts();
-
     if (!this.running) {
       throw new Error('No encounter has been started');
     }
@@ -83,8 +70,10 @@ export class StageDirector {
     this.running.advance();
   }
 
-  /** Enter the street at the active checkpoint; the column its first visible column is. */
-  enterStreet(street: Street): number {
+  /** Open the active checkpoint and start the street's opening scroll. */
+  open(): void {
+    this.startActiveStreet();
+    const { street } = this.game;
     const { streetIndex, checkpoint } = this.game.session.active;
     const restart = street.restartAt(checkpoint);
 
@@ -98,41 +87,24 @@ export class StageDirector {
     const firstColumn = street.columnAt(opens.at ?? 0);
 
     this.endColumn = street.columnAt(opens.gate ?? 100);
-    this.game.scenery.enter(opens.panorama ?? street.panorama, firstColumn);
-
-    return firstColumn;
+    this.game.playfield.open(opens.panorama ?? street.panorama, firstColumn, this);
   }
 
   /** The end gate: once the camera reaches the street's last column the background is held. */
-  holdAtStreetEnd(): void {
+  holdAtStreetEnd(worldColumn: number): void {
+    validateInteger(worldColumn, 'worldColumn');
+
     if (this.endColumn === undefined) {
       throw new Error('Street progress checked before entry');
     }
 
-    if (this.game.camera.worldColumn >= this.endColumn) {
+    if (worldColumn >= this.endColumn) {
       this.encounter.scrollGate = 'background-held';
     }
   }
 
-  /**
-   * One frame's update, before the picture is drawn: the camera moves on, then the units. It also runs
-   * on frames that show no street (a card, the menu).
-   */
-  update(): void {
-    this.advanceCamera();
-    this.game.playfield.move();
-  }
-
-  /** The camera follows as far as the encounter lets it; what it scrolls by carries the units left. */
-  advanceCamera(): void {
-    if (this.encounter.scrollGate !== 'scrolling') {
-      return;
-    }
-
-    const distance = this.game.camera.advance();
-
-    if (distance > 0) {
-      this.game.playfield.scrollLeft(distance);
-    }
+  /** The encounter can hold the camera during a fight or at the end of the street. */
+  get scrolling(): boolean {
+    return this.encounter.scrollGate === 'scrolling';
   }
 }

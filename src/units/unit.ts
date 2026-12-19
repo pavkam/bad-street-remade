@@ -4,7 +4,7 @@ import type { Hit } from './hit.js';
 import { HoldState } from './hold.js';
 import { reaches } from './reach.js';
 import { requiredNamed } from '../utils.js';
-import { isSize, type RoomRequest, UnitSize } from './unit-size.js';
+import { isSize, type SizeRequest, UnitSize } from './unit-size.js';
 import { inExitBand, toFractions, wrapPage, wrapStep } from '../geometry.js';
 import { Interruption, partnerOf, type UnitState } from './state.js';
 import { Facing, MotionFrames, UnitDirection } from './facing.js';
@@ -299,7 +299,7 @@ export abstract class Unit extends UnitEngine {
    * Takes another size, or goes back to the size and place held before the last change
    * (`'previous'`: the place it stood in is tried first).
    */
-  changeSize(size: RoomRequest | 'previous'): boolean {
+  changeSize(size: SizeRequest | 'previous'): boolean {
     const { previousStanding } = this.state;
 
     return this.game.spawner.changeSize(
@@ -429,7 +429,6 @@ export abstract class Unit extends UnitEngine {
   }
 
   remove(): UnitBeat {
-    this.services.leaveRoom(this.state);
     this.game.units.leave(this.state);
     this.removed = true;
 

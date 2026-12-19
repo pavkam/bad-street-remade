@@ -35,7 +35,7 @@ const UNRECORDED = new Set([
 ]);
 
 /** A value of a call or a step as plain data: units, their records, poses, spawns, hits and functions by name. */
-function plain(game) {
+function plain(game, services) {
   const seen = new WeakSet();
   const name = namesOf(game.units);
 
@@ -50,6 +50,12 @@ function plain(game) {
 
     if (value === null || typeof value !== 'object') {
       return value;
+    }
+
+    // Historical traces include the old release callback in advance() arguments.
+    // Leaving the roster now releases a unit's place automatically.
+    if (value === services) {
+      return { leaveRoom: 'function leaveRoom', redrawLives: value.redrawLives };
     }
 
     if (value === game) {
@@ -136,7 +142,8 @@ export function traceBehavior({
 }) {
   let draws = 0;
   const game = createGame({ randomInteger: random ?? ((limit) => (++draws * 37) % limit) });
-  const terms = () => plain(game);
+  const services = { redrawLives() {} };
+  const terms = () => plain(game, services);
 
   useMode(game, 1);
   game.session.turn = 'first';
@@ -151,7 +158,6 @@ export function traceBehavior({
 
   setup?.(game, { player: playerUnit, unit });
 
-  const services = { leaveRoom: game.playfield.spawner.leaveRoom, redrawLives() {} };
   const actor = who === 'player' ? playerUnit : unit;
   const name = namesOf(game.units);
 
