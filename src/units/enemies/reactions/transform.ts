@@ -134,7 +134,7 @@ function* leaveTransformedHit(unit: Fighter, untransformed: Standing): UnitSeque
   unit.leaveAtScreenEdge(() => restoreTransformedAsset(unit, untransformed));
 
   for (;;) {
-    yield unit.presentFrame(step(LimbLeft, { speed: 45 }));
+    yield unit.presentFrame(step(LimbLeft, { unitsPerSecond: 810 }));
     yield unit.presentFrame(step(LimbBelow));
     yield unit.presentFrame(step(LimbRight));
     yield unit.presentFrame(step(LimbTop));

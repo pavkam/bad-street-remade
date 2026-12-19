@@ -93,7 +93,7 @@ export function* airborneHitReaction(unit: Fighter): UnitSequence {
   yield unit.presentFrame(step('recoil', { milliseconds: 167, shift: -10 }));
   unit.sound(lowHit, SoundPriority.heavyHit, 'a blow lands in the air');
   yield unit.presentFrame(step('recoil', { shift: 10 }));
-  yield unit.presentFrame(step('recoil', { shift: 10, speed: 15 }));
+  yield unit.presentFrame(step('recoil', { shift: 10, unitsPerSecond: 270 }));
   yield unit.presentFrame(step('recoil', { shift: 5 }));
   yield unit.presentFrame(step('reel', { shift: 1 }));
   yield unit.presentFrame(step('reel', { shift: -6 }));

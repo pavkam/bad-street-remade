@@ -419,7 +419,7 @@ const mafiosoUnit = fighter((base) => {
 
     *fastWalk(): UnitSequence {
       yield actor.presentFrame(
-        step(poses.WalkWide, { milliseconds: 111, ground: true, speed: 4.5 }),
+        step(poses.WalkWide, { milliseconds: 111, ground: true, unitsPerSecond: 81 }),
       );
       yield actor.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
       yield actor.presentFrame(step(poses.WalkStep, { milliseconds: 111 }));

@@ -9,7 +9,7 @@ import { baseUnit, type UnitFactory } from '../unit.js';
 import { unit } from '../declaration.js';
 import { ENTER_AT_OWNER } from '../entry.js';
 import { UnitKind } from '../kinds.js';
-import { hop, motionOptions, step } from '../shared/frames.js';
+import { hop, step } from '../shared/frames.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 import type { UnitSequence } from '../unit-script.js';
 
@@ -46,7 +46,7 @@ const GRAB_SCORE = 500;
 const BOUNCE = hop([16, 9, 4, 2, 1], 111).map((shift, index) =>
   step(index % 2 === 0 ? poses.FuseFirst : poses.FuseSecond, {
     shift,
-    ...motionOptions(index === 0 ? { speed: 9 } : 'preserve'),
+    ...(index === 0 && { unitsPerSecond: 162 }),
   }),
 );
 

@@ -186,13 +186,13 @@ const scalperUnit: UnitFactory = (game, state) => {
     },
 
     *walk(): UnitSequence {
-      yield actor.presentFrame(step('stance', { milliseconds: 111, speed: 3 }));
+      yield actor.presentFrame(step('stance', { milliseconds: 111, unitsPerSecond: 54 }));
       yield actor.presentFrame(step('walkSecond', { milliseconds: 111 }));
       yield actor.presentFrame(step('walkThird', { milliseconds: 111 }));
     },
 
     *run(): UnitSequence {
-      yield actor.presentFrame(step('stance', { speed: 6 }));
+      yield actor.presentFrame(step('stance', { unitsPerSecond: 108 }));
       yield actor.presentFrame(step('walkSecond'));
       yield actor.presentFrame(step('walkThird'));
     },

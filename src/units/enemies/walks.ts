@@ -19,7 +19,7 @@ export function* timedRemoval(unit: Fighter): UnitSequence {
 
 /** One stride of the standard walk. Many kinds share it, so it names parts of a sheet, not poses. */
 export const STRIDE = [
-  step('stance', { milliseconds: 111, ground: true, speed: 3.75 }),
+  step('stance', { milliseconds: 111, ground: true, unitsPerSecond: 67.5 }),
   step('walkSecond', { milliseconds: 111 }),
   step('walkThird', { milliseconds: 111 }),
 ] as const;
@@ -29,7 +29,7 @@ export function* standardWalk(unit: Fighter): UnitSequence {
 }
 
 export function* fourFrameWalk(unit: Fighter): UnitSequence {
-  yield unit.presentFrame(step('stance', { milliseconds: 111, speed: 6 }));
+  yield unit.presentFrame(step('stance', { milliseconds: 111, unitsPerSecond: 108 }));
   yield unit.presentFrame(step('walkSecond', { milliseconds: 111 }));
   yield unit.presentFrame(step('walkThird', { milliseconds: 111 }));
   yield unit.presentFrame(step('walkFourth', { milliseconds: 111 }));

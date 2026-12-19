@@ -1,7 +1,7 @@
 import { jump, landing } from '../../../sounds/index.js';
 import { SoundPriority } from '../../sound-priority.js';
 import { sheet } from '../poses.js';
-import { hop, motionOptions, step, type UnitFrame, type UnitMotion } from '../../shared/frames.js';
+import { hop, step, type UnitFrame } from '../../shared/frames.js';
 import type { PlayerUnit } from '../player.js';
 import { UnitSignal } from '../../signal.js';
 import type { UnitSequence } from '../../unit-script.js';
@@ -26,15 +26,15 @@ export interface JumpArcs {
 function jumpArc(
   pose: (typeof poses)['JumpTucked'],
   climb: readonly number[],
-  launch: UnitMotion,
+  unitsPerSecond?: number,
 ): readonly UnitFrame[] {
   return hop(climb).map((shift, index) =>
-    step(pose, { shift, ...motionOptions(index === 0 ? launch : 'preserve') }),
+    step(pose, { shift, ...(index === 0 && unitsPerSecond !== undefined && { unitsPerSecond }) }),
   );
 }
 
-/** The three jumps, each taking off with `launch`. */
-function jumpArcs({ tucked, raised }: { tucked: UnitMotion; raised: UnitMotion }): JumpArcs {
+/** The three jumps, optionally starting with a running speed in world units per second. */
+function jumpArcs({ tucked, raised }: { tucked?: number; raised?: number } = {}): JumpArcs {
   return {
     lowTuck: jumpArc(poses.JumpTucked, LOW_TUCKED_CLIMB, tucked),
     highRaised: jumpArc(poses.JumpRaised, HIGH_RAISED_CLIMB, raised),
@@ -42,8 +42,8 @@ function jumpArcs({ tucked, raised }: { tucked: UnitMotion; raised: UnitMotion }
   };
 }
 
-const standing = jumpArcs({ tucked: 'preserve', raised: 'preserve' });
-const running = jumpArcs({ tucked: { speed: 6 }, raised: { speed: 3 } });
+const standing = jumpArcs();
+const running = jumpArcs({ tucked: 108, raised: 54 });
 
 /** A standing jump keeps the current speed and alerts nearby enemies. */
 export function* standingJump(player: PlayerUnit): UnitSequence {

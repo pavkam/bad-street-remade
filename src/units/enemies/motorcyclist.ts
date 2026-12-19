@@ -43,8 +43,8 @@ const RECOVERY_RESTART_WAIT_MS = 611;
 
 /** The rider bounces away: the two drawings take turns, the first one crouched. */
 const BOUNCE = [
-  step('recoveryCrouched', { shift: 8, speed: 15 }),
-  step('recoveryRide', { shift: 6, speed: 12 }),
+  step('recoveryCrouched', { shift: 8, unitsPerSecond: 270 }),
+  step('recoveryRide', { shift: 6, unitsPerSecond: 216 }),
   step('recoveryCrouched', { shift: -3 }),
   step('recoveryRide', { shift: 4 }),
   step('recoveryCrouched', { shift: -3 }),
@@ -97,13 +97,13 @@ const motorcyclistUnit: UnitFactory = (game, state) => {
       actor.setInterruption(Interruption.ByNothing);
       actor.sound(knockback, SoundPriority.blow, 'the motorcyclist is flung away');
       actor.leaveAtScreenEdge(() => actor.finishMotorcyclistImpact());
-      yield actor.presentFrame(step(poses.ImpactRaised, { speed: 24 }));
-      yield actor.presentFrame(step(poses.ImpactRaised, { speed: 21 }));
-      yield actor.presentFrame(step(poses.ImpactRaised, { speed: 18 }));
-      yield actor.presentFrame(step(poses.ImpactRaised, { speed: 15 }));
+      yield actor.presentFrame(step(poses.ImpactRaised, { unitsPerSecond: 432 }));
+      yield actor.presentFrame(step(poses.ImpactRaised, { unitsPerSecond: 378 }));
+      yield actor.presentFrame(step(poses.ImpactRaised, { unitsPerSecond: 324 }));
+      yield actor.presentFrame(step(poses.ImpactRaised, { unitsPerSecond: 270 }));
 
       for (;;) {
-        yield actor.presentFrame(step(poses.ImpactRecoil, { speed: 12 }));
+        yield actor.presentFrame(step(poses.ImpactRecoil, { unitsPerSecond: 216 }));
       }
     },
 
@@ -159,10 +159,10 @@ const motorcyclistUnit: UnitFactory = (game, state) => {
 
       // Rides in until the player is hit, then bounces away, and starts over.
       for (;;) {
-        yield actor.presentFrame(step('recoveryRide', { speed: 27 }));
+        yield actor.presentFrame(step('recoveryRide', { unitsPerSecond: 486 }));
 
         if (!actor.strike(impact)) {
-          yield actor.presentFrame(step('recoveryCrouched', { speed: 27 }));
+          yield actor.presentFrame(step('recoveryCrouched', { unitsPerSecond: 486 }));
 
           if (!actor.strike(impact)) {
             continue;

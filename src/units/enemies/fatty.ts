@@ -64,7 +64,7 @@ export const fatty = enemy({
 
         *walk(): UnitSequence {
           yield actor.presentFrame(
-            step(poses.WalkWide, { milliseconds: 111, ground: true, speed: 4.5 }),
+            step(poses.WalkWide, { milliseconds: 111, ground: true, unitsPerSecond: 81 }),
           );
           yield actor.presentFrame(step(poses.WalkUpright, { milliseconds: 111 }));
           yield actor.presentFrame(step(poses.WalkForward, { milliseconds: 111 }));
@@ -72,7 +72,9 @@ export const fatty = enemy({
         },
 
         *bump(): UnitSequence {
-          yield actor.presentFrame(step(poses.StrikeReady, { milliseconds: 222, speed: 6 }));
+          yield actor.presentFrame(
+            step(poses.StrikeReady, { milliseconds: 222, unitsPerSecond: 108 }),
+          );
           actor.setInterruption(Interruption.ByHitsOnly);
 
           const bumps = actor.countedPasses(BUMPS);

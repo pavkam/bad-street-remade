@@ -25,7 +25,7 @@ const CHARGER_PRESET = 'charger';
 const MAFIOSO = cast(FAMILIES).kinds[UnitKind.Mafioso];
 const poses = unitPoses[UnitKind.Mafioso].poses;
 const RUN = [
-  step(poses.WalkWide, { milliseconds: 56, ground: true, speed: 7 }),
+  step(poses.WalkWide, { milliseconds: 56, ground: true, unitsPerSecond: 126 }),
   step(poses.WalkUpright, { milliseconds: 56 }),
   step(poses.WalkStep, { milliseconds: 56 }),
 ];

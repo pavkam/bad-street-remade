@@ -120,7 +120,7 @@ const basketBallerUnit = fighter((base) => {
 
     *walk(): UnitSequence {
       yield actor.presentFrame(
-        step(poses.DribbleAtHip, { milliseconds: 111, ground: true, speed: 3 }),
+        step(poses.DribbleAtHip, { milliseconds: 111, ground: true, unitsPerSecond: 54 }),
       );
       yield actor.presentFrame(step(poses.DribbleRaised, { milliseconds: 111 }));
       yield actor.presentFrame(step(poses.DribbleMid, { milliseconds: 111 }));

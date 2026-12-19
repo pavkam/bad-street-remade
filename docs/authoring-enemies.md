@@ -42,7 +42,7 @@ export const stomper = enemy({
 
   unit: ({ poses, hits }) => {
     const stride = [
-      step(poses.Stand, { milliseconds: 167, ground: true, speed: 3 }),
+      step(poses.Stand, { milliseconds: 167, ground: true, unitsPerSecond: 54 }),
       step(poses.Walk, { milliseconds: 167 }),
     ];
 
@@ -91,7 +91,7 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Distance, height, size                | World units, whatever resolution the pictures are drawn at. Up is positive.                                        |
 | Ahead and behind                      | Along the way the unit faces: positive is ahead, negative is behind.                                               |
-| `speed`                               | World units per frame. 3 to 4 is a walk, 6 to 14 a rush or a thrown thing.                                         |
+| `unitsPerSecond`                      | World units per second. A walk covers 54 to 72, a rush or throw covers 108 to 252.                                 |
 | `milliseconds`, `timeoutMilliseconds` | Pose durations use the nearest simulation step. Enemy timeouts use the nearest shared street pulse (about 889 ms). |
 | Chances                               | Percent.                                                                                                           |
 | `near` and `far` of a hit             | World units, even numbers (an odd one is refused).                                                                 |
@@ -159,7 +159,7 @@ A move is a generator. It shows one step after the other, and what it does betwe
 `step(pose, { ... })` takes:
 
 - `milliseconds` sets the pose duration. Omit it for a single simulation step.
-- `speed`: the speed from here on. It stays until another step sets one or says `stop: true`.
+- `unitsPerSecond`: sets a speed along the current heading. It lasts until another step changes it or uses `stop: true`.
 - `shift`: the height gained in this step, negative for a drop. It adds up: a jump's shifts come back to zero, or its last step says `ground: true`.
 - `ground: true`: puts the unit on the ground.
 

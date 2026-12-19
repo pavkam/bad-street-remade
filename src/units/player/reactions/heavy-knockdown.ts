@@ -21,7 +21,7 @@ export function* heavyKnockdown(player: PlayerUnit): UnitSequence {
   player.setInterruption(Interruption.ByNothing);
   player.face('attacker-direction');
   player.loseStamina(player.game.rules.player.knockdownStamina);
-  yield player.presentFrame(step(poses.FallingBack, { ground: true, speed: 4.5 }));
+  yield player.presentFrame(step(poses.FallingBack, { ground: true, unitsPerSecond: 81 }));
   yield* player.presentFrames(BACK_RISE.map((shift) => step(poses.FallingBack, { shift })));
   yield* player.presentFrames(
     SEATED_ARC.map((shift, index) =>

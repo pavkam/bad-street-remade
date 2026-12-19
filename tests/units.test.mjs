@@ -28,13 +28,17 @@ test('timeouts accept positive milliseconds and round to the nearest street puls
   assert.throws(() => timeoutSteps('5'), TypeError);
 });
 
-test('pose durations round to the nearest update and last at least one update', () => {
+test('a pose preserves the authored duration and speed until the move plays', () => {
   const pose = {};
 
-  assert.equal(step(pose).hold, 1);
-  assert.equal(step(pose, { milliseconds: 1 }).hold, 1);
-  assert.equal(step(pose, { milliseconds: 111 }).hold, 2);
-  assert.equal(step(pose, { milliseconds: 1000 }).hold, 18);
+  assert.deepEqual(step(pose), { pose });
+  const move = { milliseconds: 139, unitsPerSecond: 67.5, shift: -4 };
+
+  assert.deepEqual(step(pose, move), { ...move, pose });
+  assert.throws(() => step(pose, { unitsPerSecond: Infinity }), RangeError);
+  assert.throws(() => step(pose, { unitsPerSecond: 60, stop: true }), /stop/);
+  assert.throws(() => step(pose, { shift: 2, ground: true }), /ground/);
+  assert.throws(() => step(pose, { shift: 0.1 }), RangeError);
   assert.throws(() => step(pose, { milliseconds: 0 }), RangeError);
   assert.throws(() => step(pose, { milliseconds: '1' }), TypeError);
 });

@@ -33,7 +33,7 @@ export const stomper = enemy({
 
   unit: ({ poses, hits }) => {
     const stride = [
-      step(poses.Stand, { milliseconds: 167, ground: true, speed: 3 }),
+      step(poses.Stand, { milliseconds: 167, ground: true, unitsPerSecond: 54 }),
       step(poses.Walk, { milliseconds: 167 }),
     ];
 

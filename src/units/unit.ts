@@ -1,3 +1,4 @@
+import { simulationSteps, STEP_MS } from '../timing.js';
 import { project, spritePlacement } from './geometry.js';
 import type { UnitContext, UnitDefinition, UnitServices, UnitUpdate } from './index.js';
 import type { Hit, StrikeOrigin } from './hit.js';
@@ -355,13 +356,6 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     // ---- The verbs its moves use -------------------------------------------------------------------
 
     presentFrame(frame: UnitFrame): UnitBeat {
-      if (frame.motion === 'stop') {
-        actor.state.motion.framesLeft = undefined;
-      } else if (frame.motion !== 'preserve') {
-        actor.state.motion.speed = toFractions(frame.motion.speed) * actor.state.direction;
-        actor.state.motion.framesLeft = MotionFrames.Continuous;
-      }
-
       const { role } = actor.state;
 
       if (role === undefined) {
@@ -375,13 +369,24 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
         actor.state.poseChanged = true;
       }
 
-      actor.state.shownFrame.framesLeft = frame.hold;
+      // Resolve authored time only at the boundary where collisions and movement are ordered.
+      if (frame.stop) {
+        actor.state.motion.framesLeft = undefined;
+      } else if (frame.unitsPerSecond !== undefined) {
+        const distance = (frame.unitsPerSecond * STEP_MS) / 1000;
+
+        actor.state.motion.speed = toFractions(distance) * actor.state.direction;
+        actor.state.motion.framesLeft = MotionFrames.Continuous;
+      }
+
+      actor.state.shownFrame.framesLeft =
+        frame.milliseconds === undefined ? 1 : simulationSteps(frame.milliseconds);
       actor.state.shownFrame.justStarted = true;
 
-      if (frame.verticalStep === 'ground') {
+      if (frame.ground) {
         actor.state.y = groundRowOf(heldStanding(state));
       } else {
-        actor.state.y = wrapPage(actor.state.y + frame.verticalStep);
+        actor.state.y = wrapPage(actor.state.y - (frame.shift ?? 0));
       }
 
       actor.script.notePresented(frame);

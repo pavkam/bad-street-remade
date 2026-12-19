@@ -133,7 +133,7 @@ const karateGuyUnit = fighter((base) => {
       const bump = hits.roll;
 
       actor.face('forward');
-      yield actor.presentFrame(step(poses.RollSide, { milliseconds: 111, speed: 9 }));
+      yield actor.presentFrame(step(poses.RollSide, { milliseconds: 111, unitsPerSecond: 162 }));
       yield actor.presentFrame(step(poses.RollTucked, { milliseconds: 111 }));
       actor.strike(bump);
       actor.face('backward');
