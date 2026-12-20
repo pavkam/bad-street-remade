@@ -58,7 +58,7 @@ Street 9 has a useful ordering case. The second checkpoint fight waits first for
 
 ## Camera and shake
 
-[Camera tests](../tests/gameplay/camera.test.mjs) instantiate the camera alone. They check prefill, partial steps, follow and release thresholds, alternating travel, edge contact, cancellation, overlapping requests and recovery after a failed presentation. A shake shifts the view up four world units while the callback is pending and leaves horizontal progress unchanged. [Frame tests](../tests/frame-shake.test.mjs) check that the HUD stays fixed and the four rows it reveals come from the same panorama. [Panorama tests](../tests/panorama-surface.test.mjs) check every column as the street appears below the panel and behind the actors.
+[Camera tests](../tests/gameplay/camera.test.mjs) exercise both the camera alone and standing jumps, running jumps and jump kicks in a live street. They check prefill, partial steps, follow and release thresholds, alternating travel, edge contact, cancellation, overlapping requests and recovery after a failed presentation. A shake shifts the view up four world units while the callback is pending and leaves horizontal progress unchanged. [Frame tests](../tests/frame-shake.test.mjs) check that the HUD stays fixed, that four newly revealed rows come from the same panorama and that a jump moves scenery and opponents together between turns at two resolutions. [Panorama tests](../tests/panorama-surface.test.mjs) check every column as the street appears below the panel and behind the actors.
 
 ## Review a change
 

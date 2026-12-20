@@ -23,6 +23,6 @@ Start with a section of similar width. Keep the two outside columns on each side
 
 Use an opaque indexed PNG with up to 256 colors, 200 pixels high and a multiple of eight pixels wide. Each section can have its own palette. For a repaint, preserve its width. For an extension, [assemble a longer panorama](../../../docs/authoring-streets.md#the-picture) and check where the encounters and restarts now fall.
 
-Paint all 200 rows. The HUD covers the first 32 at rest. A shake moves the camera up four rows and brings rows 28–31 into view. Continue roofs, pipes, cables and sky through that edge. Keep the pavement and the actors’ ground line at the same height when changing a block.
+Paint all 200 rows. The HUD covers the first 32 at rest. A jump reveals up to 16 rows behind the HUD. A simultaneous impact reveals four more, bringing rows 12–31 into view. Continue roofs, pipes, cables and sky through that edge. Keep the pavement and the actors’ ground line at the same height when changing a block.
 
 Inspect each join with the camera at rest and raised, including the last screen at each gate. The [section tests](../../../tests/street-pictures.test.mjs) check the edges, order, gate views and scrolling across joins. The [size test](../../../tests/panorama-sizes.test.mjs) checks the assembled dimensions against the [original layouts](../../../tests/assets/street-layouts/). See also the [art direction guide](../../../docs/art-direction.md).

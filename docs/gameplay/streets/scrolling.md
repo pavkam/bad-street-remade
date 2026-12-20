@@ -47,6 +47,10 @@ The player stays inside the play area. Enemies can turn at the edge, travel out 
 
 The game advances in regular steps. The camera checks the player's position and the encounter checks its landmarks before the view moves. Each fighter carries out a move through [a sequence of poses](../units/index.md#who-acts-first). The pose you see gives the next blow its reach. A fighter can turn or start a new action after that pose has been shown. Skipping a picture leaves the pace of play unchanged.
 
+## Following a jump
+
+Jumping reveals more of the roofs and sky behind the status panel. The camera rises half as far as the player, up to 16 rows, and returns with the landing. During a jump kick it stays up while the leg extends. The whole street moves together, including opponents and projectiles. Distances between fighters and the landmarks that start encounters stay the same.
+
 ## Shaking the view
 
 Landed headbutts, hard landings, blasts and some collisions at an edge can shake the view and trigger [impact noise](../music/effects.md#the-sound-of-a-shake). The scenery and fighters move together under the steady panel. A repeated push against the edge must release before it can trigger another edge shake.

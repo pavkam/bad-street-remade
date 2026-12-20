@@ -10,7 +10,7 @@ Run `npm run lab` from the repository root and open [Punch Lab](http://127.0.0.1
 
 If the fighter keeps moving after you release a key, click the ring. This clears all held controls without ending your run. The game also releases the controls when you leave the ring to change a setting or switch tabs.
 
-The camera stays put and an empty ring stays open. The ordinary rules for fighting, space, lives and the clock still apply. Invisible Shorty really is invisible. Watch for the drop.
+The ring stays on one screen. The camera follows jumps vertically and the ring stays open when empty. The ordinary rules for fighting, space, lives and the clock still apply. Invisible Shorty really is invisible. Watch for the drop.
 
 ## Hear a move take over the music
 
