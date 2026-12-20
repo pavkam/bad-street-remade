@@ -212,6 +212,30 @@ test('a planted stride holds each drawing where it appeared and keeps a quarter 
   assert.equal(paint(3 * STEP_MS)[0].left, start + offsetX + 3 * distance - 0.75 * 4.5);
 });
 
+test('a shove backwards trails the rules and eases in, a shove towards the attacker or a stride does not', () => {
+  const run = (facing, distance) => {
+    const { actor, paint } = stage('thug-from-left');
+    const { state } = actor;
+
+    state.facing = facing;
+    state.shownPose = unitPoses.thug.poses.KnockbackSeated;
+    const start = paint(0)[0].left;
+
+    state.x += distance;
+
+    return { start, first: paint(STEP_MS)[0].left, second: paint(2 * STEP_MS)[0].left };
+  };
+
+  // Facing left, being pushed right is backwards: 32 units at most behind the rules, easing up.
+  const back = run(Facing.Left, 40);
+
+  assert.equal(back.first, back.start + 40 - 32);
+  assert.ok(Math.abs(back.second - (back.start + 40 - 32 * Math.exp(-STEP_MS / 60))) < 1e-9);
+  assert.equal(run(Facing.Right, 40).first, back.start + 40, 'forward is shown as ruled');
+  assert.equal(run(Facing.Left, 6).first, back.start + 6, 'a stride-sized step is not eased');
+  assert.equal(run(Facing.Left, 200).first, back.start + 200, 'a teleport is not eased');
+});
+
 test('a stride that does not plant its feet slides with the body, and planting needs a drawing to hold', () => {
   assert.equal(unitPoses.player.poses.FightingStance.plantFeet, undefined);
   assert.throws(

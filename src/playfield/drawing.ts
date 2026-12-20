@@ -27,7 +27,21 @@ const FOOT_LOCK = 0.75;
 /** Two times computed from the same deadline can differ in the last bits. */
 const TIME_TOLERANCE_MS = 1e-6;
 
+/**
+ * A fighter shoved by a blow is moved by the rules in one turn (a knockback is a few nudges of 12 to
+ * 67 units). The picture trails the rules' place by the part of a shove that is over this many
+ * units and eases up to it with this time constant, so it slides and settles instead of jumping. Hit
+ * boxes stay where the rules put them; the picture is never drawn more than `SHOVE_TRAIL_UNITS` behind.
+ */
+const SHOVE_TRAIL_UNITS = 32;
+const SHOVE_EASE_MS = 60;
+/** A nudge this small is a step of the stride; one over 128 is a teleport such as a re-entry. */
+const SHOVE_MIN_UNITS = 10;
+const SHOVE_MAX_UNITS = 128;
+
 type Sprite = NonNullable<ReturnType<Unit['sprite']>> & {
+  /** How far the picture trails the rules' place along x when sampled (negative behind a push to the right). */
+  trail?: number;
   sequence?: {
     animation: NonNullable<Pose['animation']>;
     startMs: number;
@@ -132,7 +146,9 @@ export function streetScenery(options: {
       background(screen, view, outgoing);
 
       for (const placement of sprites.values()) {
-        sprite(surface, plant(placement, next.timeMs, placement, placement), next.timeMs);
+        const eased = { ...placement, left: placement.left + (placement.trail ?? 0) };
+
+        sprite(surface, plant(eased, next.timeMs, placement, placement), next.timeMs);
       }
 
       if (progress === 1) {
@@ -152,7 +168,7 @@ export function streetScenery(options: {
     let foreground: Unit | undefined;
 
     function capture(unit: Unit): void {
-      const placement = unit.sprite();
+      const placement: Sprite | undefined = unit.sprite();
 
       if (!placement) {
         return;
@@ -161,6 +177,15 @@ export function streetScenery(options: {
       const prior = previous?.sprites.get(unit);
       const { motion, shownFrame, shownPose } = unit.state;
       const animation = shownPose?.animation;
+
+      if (unit.state !== units.player && prior && previous) {
+        placement.trail = shoveTrail(placement, prior, previous.timeMs, timeMs, {
+          scroll: view.left - previous.view.left,
+          moving: motion.framesLeft !== undefined && motion.speed !== 0,
+          speed: fromFractions(motion.speed),
+          framesLeft: shownFrame.framesLeft,
+        });
+      }
 
       // The rules move a whole stride on its first turn. Leave the unplayed
       // part for later turns, keeping the camera's own movement immediate.
@@ -296,6 +321,48 @@ function pictureAt({ image, sequence }: Sprite, timeMs: number): Drawing {
   return frames[Math.min(frame, frames.length - 1)] ?? { image };
 }
 
+/** Where the picture trails the rules' place after the shove of this turn, if there was one. */
+function shoveTrail(
+  placement: Sprite,
+  prior: Sprite,
+  previousMs: number,
+  timeMs: number,
+  travel: { scroll: number; moving: boolean; speed: number; framesLeft: number },
+): number {
+  const decayed =
+    (prior.trail ?? 0) *
+    (timeMs > previousMs ? Math.exp((previousMs - timeMs) / SHOVE_EASE_MS) : 1);
+
+  if (timeMs <= previousMs) {
+    return prior.trail ?? 0;
+  }
+
+  const planned = travel.moving
+    ? travel.speed * Math.max(0, travel.framesLeft - 1) + travel.speed
+    : 0;
+  const extra = placement.x - prior.x + travel.scroll - planned;
+
+  // Only a shove backwards is eased. A victim drawn short of the fist as it lands would look like a miss.
+  const forward = placement.mirrored ? -1 : 1;
+
+  if (
+    Math.abs(extra) < SHOVE_MIN_UNITS ||
+    Math.abs(extra) > SHOVE_MAX_UNITS ||
+    extra * forward > 0
+  ) {
+    return decayed;
+  }
+
+  return Math.max(-SHOVE_TRAIL_UNITS, Math.min(SHOVE_TRAIL_UNITS, decayed - extra));
+}
+
+/** The trail eased from one turn's value to the next's. */
+function trailBetween(from: Sprite, to: Sprite, progress: number): number {
+  const start = from.trail ?? 0;
+
+  return start + ((to.trail ?? 0) - start) * progress;
+}
+
 /** When the drawing shown at a time began, counting from the start of the pose. */
 function drawingStart(
   { animation: { frames, loop }, startMs, durationMs }: NonNullable<Sprite['sequence']>,
@@ -389,7 +456,7 @@ function between(from: Sprite, to: Sprite | undefined, progress: number): Sprite
     ...from,
     x: from.x + dx * progress,
     bottom: from.bottom + dy * progress,
-    left: from.left + dx * progress,
+    left: from.left + dx * progress + trailBetween(from, to, progress),
     top: from.top + dy * progress,
   };
 }
