@@ -598,9 +598,41 @@ test('the music gives each slot its own pulse width and lifts the narrow ones', 
     oscillators.map(({ type }) => type),
     ['custom', 'square', 'custom'],
   );
-  const [thin, full, reedy] = gains.slice(2).map(({ gain }) => gain.events.at(-1)[0] * 3);
+  const [thin, full, reedy] = gains
+    .slice(2)
+    .map(({ gain }) => gain.events.filter(([first]) => typeof first === 'number').at(-1)[0] * 3);
 
   assert.ok(thin > reedy && reedy > full && full === 1, 'a narrower pulse is lifted more');
+  await close();
+});
+
+test('the accompaniment plucks each note once and sinks while it sounds', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, playTones, close } = browser.speaker;
+
+  await activate();
+  const [context] = contexts;
+
+  playTones([220, 330]);
+  const [pluck, held] = context.gains.slice(2).map(({ gain }) => gain.events);
+  const first = pluck.length;
+
+  assert.equal(pluck.at(-1)[0], 'ramp');
+  const start = pluck.filter(([kind]) => typeof kind === 'number').at(-1)[0];
+
+  assert.ok(Math.abs(pluck.at(-1)[1] - start * 0.45) < 1e-9, 'sinks to 45% of its start');
+  assert.equal(
+    held.some(([kind]) => kind === 'ramp'),
+    false,
+    'the bass is not plucked',
+  );
+  context.currentTime = 2.03;
+  playTones([221, 331]);
+  assert.equal(pluck.length, first, 'a sounding note is not struck again');
+  playTones([0, 331]);
+  context.currentTime = 2.06;
+  playTones([220, 331]);
+  assert.ok(pluck.length > first, 'a note after a rest is a new pluck');
   await close();
 });
 

@@ -66,6 +66,11 @@ const HALF = 0.5;
 const MUSIC_DUTY = [PULSE_NARROW, PULSE_SQUARE, PULSE_REEDY] as const;
 /** A narrow pulse carries less energy than a square. This lifts it back part of the way. */
 const NARROW_PULSE_LIFT = 1;
+/** The slot that plucks its notes: the accompaniment. */
+const PLUCK_SLOT = 0;
+/** Level a plucked note sinks to, as a fraction of its start, and the time it takes. */
+const PLUCK_FLOOR = 0.45;
+const PLUCK_SECONDS = 0.2;
 /** Harmonics of a pulse wave: far more than any note of the game can use below the low-pass. */
 const PULSE_HARMONICS = 64;
 
@@ -92,6 +97,8 @@ interface Voice {
   bendingUntil: number;
   /** The duty of the pulse the oscillator plays, or zero for a native wave. */
   duty: number;
+  /** True while a pluck's ramp is scheduled on the gain. */
+  shaped: boolean;
   /** Level multiplier that evens out the loudness of different waves. */
   lift: number;
 }
@@ -232,7 +239,7 @@ export function browserAudioSink(): AudioSink {
     gain.gain.value = 0;
     oscillator.connect(gain).connect(toneGain);
     oscillator.start();
-    tones.push({ oscillator, gain, hz: 0, bendingUntil: 0, duty: 0, lift: 1 });
+    tones.push({ oscillator, gain, hz: 0, bendingUntil: 0, duty: 0, lift: 1, shaped: false });
   }
 
   function playTones(frequenciesHz: readonly number[], voicing?: Voicing): void {
@@ -278,19 +285,29 @@ export function browserAudioSink(): AudioSink {
       const decay = (voicing?.decayMs?.[index] ?? 0) / 1000;
 
       // A repeated pitch or a vibrato update must not strike the same hit again.
-      if (decay && hz && !strike) {
+      // The accompaniment's notes are plucked: they start at full level and sink while they sound.
+      const pluck = !voicing && index === PLUCK_SLOT && hz > 0;
+
+      if ((decay || pluck) && hz && !strike) {
         continue;
       }
 
       const gain = voice.gain.gain;
       const level = hz > 0 ? voice.lift / count : 0;
 
-      if (previousVoicing?.decayMs?.[index]) {
+      if (previousVoicing?.decayMs?.[index] || voice.shaped) {
         gain.cancelScheduledValues(at);
+        voice.shaped = false;
       }
 
       // Fade into each new level so that a part starting or stopping mid-wave cannot click.
       gain.setTargetAtTime(level, at, FADE_SECONDS);
+
+      if (pluck) {
+        gain.setValueAtTime(level, at + FADE_SETTLED_SECONDS);
+        gain.linearRampToValueAtTime(level * PLUCK_FLOOR, at + PLUCK_SECONDS);
+        voice.shaped = true;
+      }
 
       if (decay && hz) {
         const settled = at + FADE_SETTLED_SECONDS;
