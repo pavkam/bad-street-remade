@@ -67,9 +67,9 @@ function observeWebAudio() {
           return bend(cents, end);
         };
 
-        oscillator.frequency.setValueAtTime = (frequency, at) => {
+        const observe = (frequency, at) => {
           if (part === undefined) {
-            return setPitch(frequency, at);
+            return;
           }
 
           bookmark(at);
@@ -81,8 +81,21 @@ function observeWebAudio() {
           }
 
           session.events.at(-1).tones[part] = frequency;
+        };
+
+        oscillator.frequency.setValueAtTime = (frequency, at) => {
+          observe(frequency, at);
 
           return setPitch(frequency, at);
+        };
+
+        // Small pitch moves ease in, but the pitch the sink asked for is what the score says.
+        const easePitch = oscillator.frequency.setTargetAtTime.bind(oscillator.frequency);
+
+        oscillator.frequency.setTargetAtTime = (frequency, at, constant) => {
+          observe(frequency, at);
+
+          return easePitch(frequency, at, constant);
         };
 
         return oscillator;

@@ -72,6 +72,16 @@ export async function capture(scenario, seconds) {
       const log = [];
       const t0 = performance.now();
       const mark = (what) => log.push([Math.round(performance.now() - t0), what]);
+      if (scenario === 'sweep') {
+        // A rising sine in 96-cent steps, one per tick, like a sampled glide or fall.
+        audio.playMusic = () => undefined;
+        clearInterval(timer);
+        const voicing = { waves: ['sine'], bendMs: 0 };
+        for (let i = 0; i < 24; i++) {
+          setTimeout(() => sink.playTones([300 * 2 ** ((i * 96) / 1200)], voicing), 200 + i * 27.8);
+        }
+        setTimeout(() => sink.silence(), 200 + 24 * 27.8);
+      }
       if (scenario === 'gate') {
         // Sine on/off at unrelated phases: the cleanest probe of gate clicks.
         audio.playMusic = () => undefined;

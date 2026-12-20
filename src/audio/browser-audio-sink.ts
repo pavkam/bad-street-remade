@@ -41,6 +41,10 @@ const HIGH_PASS_HERTZ = 30;
 const FADE_SECONDS = 0.0007;
 /** Time after which a fade has effectively reached its target. */
 const FADE_SETTLED_SECONDS = 0.0035;
+/** Time constant of the glide that joins successive small pitch steps, in seconds. */
+const PITCH_SMOOTH_SECONDS = 0.012;
+/** Larger moves in one tick are separate notes and keep a sharp change. */
+const SMOOTH_MAX_CENTS = 400;
 
 interface Voice {
   readonly oscillator: OscillatorNode;
@@ -51,7 +55,7 @@ interface Voice {
 
 /** Reuse the sounding oscillator. Its detune starts at the old pitch and reaches
  * the requested pitch inside the first tick. A catch-up tick can end a bend early. */
-function tune(voice: Voice, hz: number, at: number, bendMs: number): void {
+function tune(voice: Voice, hz: number, at: number, bendMs: number, smooth: boolean): void {
   const { frequency, detune } = voice.oscillator;
 
   if (voice.bendingUntil > at) {
@@ -61,7 +65,15 @@ function tune(voice: Voice, hz: number, at: number, bendMs: number): void {
   }
 
   if (hz > 0) {
-    frequency.setValueAtTime(hz, at);
+    // A small move inside a sounding note (vibrato, a fall, a sampled glide) is eased in over the
+    // tick, so it does not step. A new note, a rest or a leap stays sharp.
+    const cents = voice.hz > 0 ? Math.abs(CENTS_PER_OCTAVE * Math.log2(hz / voice.hz)) : Infinity;
+
+    if (smooth && bendMs === 0 && cents > 0 && cents <= SMOOTH_MAX_CENTS) {
+      frequency.setTargetAtTime(hz, at, PITCH_SMOOTH_SECONDS);
+    } else {
+      frequency.setValueAtTime(hz, at);
+    }
 
     if (bendMs > 0 && voice.hz > 0 && voice.hz !== hz) {
       voice.bendingUntil = at + bendMs / 1000;
@@ -196,7 +208,7 @@ export function browserAudioSink(): AudioSink {
 
       const strike = entering || !voice.hz;
 
-      tune(voice, hz, at, bendMs);
+      tune(voice, hz, at, bendMs, tonePlays && !activeNoise && !entering);
       const decay = (voicing?.decayMs?.[index] ?? 0) / 1000;
 
       // A repeated pitch or a vibrato update must not strike the same hit again.
