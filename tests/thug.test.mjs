@@ -4,6 +4,9 @@ import { startCast } from './adapters/play-stage.mjs';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Impact } from '../dist/units/impact.js';
 import { UnitKind } from './adapters/recorded/kinds.mjs';
+import { NO_OUTPUT } from '../dist/audio/index.js';
+import { spinningHit, thugMiddleStrike, thugOuterStrike } from '../dist/sounds/index.js';
+import { STEP_MS } from '../dist/timing.js';
 
 function fight(move, side = 'right') {
   const stage = startCast({
@@ -69,6 +72,60 @@ for (const [move, loss, cuts] of [
     });
   }
 }
+
+test('the knife sweeps through repeated cuts and yields to contact, then the tune', () => {
+  function listen(move, x, updates) {
+    const heard = [];
+    const stage = startCast({
+      cast: [{ preset: 'thug-from-right', x }],
+      speaker: {
+        ...NO_OUTPUT,
+        playTones(hz, voicing) {
+          assert.ok(hz.some((pitch) => pitch > 0));
+
+          if (heard.at(-1) !== voicing) {
+            heard.push(voicing);
+          }
+        },
+        silence() {
+          heard.push(null);
+        },
+      },
+    });
+    const fighter = stage.game.playfield.units.present()[1];
+    const { audio } = stage.game;
+    const advance = audio.timer(0);
+
+    audio.playMusic();
+    advance(2000);
+    heard.length = 0;
+    fighter.beginBehavior({ create: () => fighter[move]() });
+
+    for (let count = 1; count <= updates; count++) {
+      stage.update();
+      advance(2000 + count * STEP_MS);
+    }
+
+    return heard;
+  }
+
+  const thrust = thugMiddleStrike.voicing;
+  const swing = thugOuterStrike.voicing;
+  const theme = undefined;
+
+  assert.deepEqual(listen('upperThrust', 152, 12), [thrust, spinningHit.voicing, theme]);
+  assert.deepEqual(listen('crossSlash', 152, 12), [swing, spinningHit.voicing, theme]);
+  // Just outside reach, each stroke is heard. The last two are back to back.
+  assert.deepEqual(listen('repeatedAttack', 220, 25), [
+    thrust,
+    theme,
+    swing,
+    theme,
+    thrust,
+    swing,
+    theme,
+  ]);
+});
 
 test('a held knife and a thrown object exclude each other until the cut ends', () => {
   const { stage, fighter } = fight('upperThrust');

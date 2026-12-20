@@ -19,8 +19,7 @@ flowchart TD
     Lead[Upper melody and fanfare] --> Mix
     Mix --> Theme[Street theme]
     Theme -->|Effect takes over| Hold[Keep the place of every part]
-    Hold -->|Effect ends| Pause[Brief pause]
-    Pause -->|Resume together| Mix
+    Hold -->|Last part falls quiet, resume together| Mix
 ```
 
 Listen for the accompaniment and melody playing the same walking pattern. The bass keeps its pulse as the melody branches off into the fanfare. The parts can overlap within the theme. A [pitched effect](effects.md) takes over from the whole theme. Listen for the notes sliding into the hit. The same voices can change from a square wave to a softer triangle or a raspy sawtooth as they bend. A part coming out of silence starts directly on its first note.
@@ -40,7 +39,7 @@ sequenceDiagram
     P->>E: Land while jump still sounds
     E->>E: Ignore the lower priority landing
     E-->>M: Last part finishes
-    M->>M: Pause briefly and continue the phrase
+    M->>M: Continue the phrase immediately
 ```
 
 If the jump has already finished when you land, the landing can sound. A [shake](effects.md#the-sound-of-a-shake) can briefly cover either sound.

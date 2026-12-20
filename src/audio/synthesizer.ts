@@ -87,6 +87,40 @@ export function synthesizer(output: AudioSink): {
   let reason: string | undefined;
   // A request can be cancelled between steps. Keep the last track we actually started.
   let started: Track | undefined;
+  let musicMixer = mixer();
+  const soundingMs: number[] = [];
+  let endsBeforeNextTick = false;
+
+  // Follow the same attacks as the sink. A pitch change carries the envelope
+  // forward, while a rest leaves room for a later entrance. Empty parts are done.
+  function fadesBeforeNextTick(track: Track, pitches: readonly number[]): boolean {
+    const { decayMs, sustainMs = 0 } = track.voicing ?? {};
+
+    if (!decayMs) {
+      return false;
+    }
+
+    let finished = true;
+
+    for (const [index, channel] of audio.effects.entries()) {
+      if (!channel.playing) {
+        continue;
+      }
+
+      const elapsed = pitches[index] ? (soundingMs[index] ?? 0) + AUDIO_INTERVAL_MS : 0;
+      const decay = decayMs[index];
+
+      // An explicit rest can precede a fresh attack. A released pitch that
+      // the mixer no longer offers (such as the knife harmony) is already quiet.
+      if (!decay || !channel.heard.pitch || (elapsed && elapsed < sustainMs + decay)) {
+        finished = false;
+      }
+
+      soundingMs[index] = elapsed;
+    }
+
+    return finished;
+  }
 
   const empty: readonly Channel[] = [];
   const audio = {
@@ -161,6 +195,7 @@ export function synthesizer(output: AudioSink): {
       }
 
       theme = track;
+      musicMixer = mixer();
       musicInterval = AUDIO_INTERVAL_MS / rate;
       audio.pause = track.pauseSteps;
       audio.music = music;
@@ -174,6 +209,7 @@ export function synthesizer(output: AudioSink): {
       playing = track;
       priority = rank;
       reason = why;
+      endsBeforeNextTick = false;
     },
 
     playMusic(): void {
@@ -189,7 +225,7 @@ export function synthesizer(output: AudioSink): {
         throw new TypeError('An effect needs a non-empty reason');
       }
 
-      if (rank <= priority) {
+      if (rank <= priority && !endsBeforeNextTick) {
         return;
       }
 
@@ -230,7 +266,36 @@ export function synthesizer(output: AudioSink): {
         return;
       }
 
-      if (playing === theme && !audio.musicEnabled) {
+      if (endsBeforeNextTick) {
+        audio.playMusic();
+      }
+
+      const effect = playing;
+
+      if (effect && effect !== theme) {
+        if (
+          audio.restartPending &&
+          effect.voicing?.decayMs &&
+          started?.voicing === effect.voicing
+        ) {
+          // A repeat with no intervening music must strike a fresh envelope.
+          audio.silence();
+        }
+
+        for (let count = 0; count < STEPS_PER_TICK && playing === effect; count++) {
+          audio.step();
+        }
+
+        if (playing === effect) {
+          audio.refresh();
+
+          return;
+        }
+      }
+
+      // Hand the entire tick back to the suspended music, even when a score
+      // ran out halfway through the batch. Keep its own mixer and note phase.
+      if (!theme || playing !== theme || !audio.musicEnabled) {
         audio.silence();
 
         return;
@@ -263,13 +328,12 @@ export function synthesizer(output: AudioSink): {
         return;
       }
 
-      audio.pause = theme?.pauseSteps ?? 0;
-
       if (starts) {
         // The first step prepares the effect. The next one sounds its first note.
         const effects = startChannels(track);
 
         audio.begin(track);
+        soundingMs.length = 0;
         audio.effects = effects;
         audio.mixer = mixer();
         audio.audible = audio.effects;
@@ -311,16 +375,20 @@ export function synthesizer(output: AudioSink): {
     },
 
     refresh(): void {
-      // The theme can be waiting to resume while the channels still belong to a stopped effect.
       if (started !== playing) {
         audio.silence();
 
         return;
       }
 
-      const pitches = audio.mixer.next(audio.audible);
+      const current = playing === theme ? musicMixer : audio.mixer;
+      const pitches = current.next(audio.audible);
 
       ok(pitches.length === audio.audible.length, 'The mixer must preserve every channel slot');
+
+      if (playing && playing !== theme) {
+        endsBeforeNextTick = fadesBeforeNextTick(playing, pitches);
+      }
 
       if (pitches.some((pitch) => pitch > 0)) {
         audio.output.playTones(

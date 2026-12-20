@@ -2,7 +2,7 @@
 
 [Gameplay](../index.md) › [Music and effects](index.md)
 
-A pitched effect takes over from the [music](index.md). The theme waits at its current place. Only a higher-priority effect can take over from another effect. Equal or lower requests are discarded. Each effect starts fresh. An interrupted effect is lost. After the last part of the winning effect finishes, the theme resumes after a short pause.
+A pitched effect takes over from the [music](index.md). The theme waits at its current place. Only a higher-priority effect can take over from another effect. Equal or lower requests are discarded. Each effect starts fresh. An interrupted effect is lost. The first audio update after the last audible part returns to the next notes of the theme. A silent tail leaves the speaker free for the next request.
 
 ## Priority order
 
@@ -28,7 +28,11 @@ High and low parts rise together while another changes pitch in a step. The land
 
 ## Impact sounds
 
-A low grab or spin kick triggers [knockback](../../../src/sounds/effects/knockback.json). The higher note fades in 54 ms, leaving a short bass thump. Other punches and kicks use their own [decay times](../../../src/sounds/README.md#how-a-hit-takes-over-the-tune). Pitches, priorities and the moment the theme returns still follow the score.
+A low grab or spin kick triggers [knockback](../../../src/sounds/effects/knockback.json). The higher note fades in 54 ms, leaving a short bass thump. Other punches and kicks use their own [decay times](../../../src/sounds/README.md#how-a-hit-takes-over-the-tune). The tune resumes when the bass fades, about 220 ms after the grab.
+
+## The Thug’s knife
+
+The [thrust](../../../src/sounds/effects/thug-middle-strike.json) and [slash](../../../src/sounds/effects/thug-outer-strike.json) keep the moving blade at full volume for 155 ms. The sweep fades by 220 ms, in time for the next cut. A heavy hit can take over when the blade connects.
 
 ## A hold and throw
 
@@ -36,12 +40,12 @@ A high accent and a sliding part fade as a changing lower pattern takes over. As
 
 Follow the [hold and release](../units/combat.md#holds-and-releases) across the sound parts.
 
-| Part         | At the catch         | While you hold             | When you throw                             |
-| ------------ | -------------------- | -------------------------- | ------------------------------------------ |
-| High notes   | A high note starts   | The accent fades away      | The phrase dips, rises and fades           |
-| Middle part  | A lower note answers | A short pattern repeats    | A sliding tone fades out                   |
-| Sliding part | A brief rest         | A glide joins in and fades | The last slide dies away                   |
-| Theme        | Pauses in place      | Waits                      | Resumes after the finish and a short pause |
+| Part         | At the catch         | While you hold             | When you throw                            |
+| ------------ | -------------------- | -------------------------- | ----------------------------------------- |
+| High notes   | A high note starts   | The accent fades away      | The phrase dips, rises and fades          |
+| Middle part  | A lower note answers | A short pattern repeats    | A sliding tone fades out                  |
+| Sliding part | A brief rest         | A glide joins in and fades | The last slide dies away                  |
+| Theme        | Pauses in place      | Waits                      | Resumes as the finishing phrase fades out |
 
 A blast can interrupt the loop. Requests to repeat the loop during the blast are discarded. The finishing phrase has enough priority to cut across either sound.
 

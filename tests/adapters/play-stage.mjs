@@ -93,8 +93,8 @@ class PlayedStage {
   }
 }
 
-function newGame({ streets, families, random, streetIndex }) {
-  const game = createGame({ randomInteger: random ?? (() => 0), streets, families });
+function newGame({ streets, families, random, streetIndex, speaker }) {
+  const game = createGame({ randomInteger: random ?? (() => 0), streets, families, speaker });
 
   game.startSession(game.newGame(1, streetIndex));
   emptyStreet(game);
@@ -119,14 +119,14 @@ export function startStreet({ streets, families, streetIndex, checkpoint = 0, ra
  * A player at `playerX` and the given enemies, with no street: `cast` lists `{ preset, x? }` in the order
  * they come in after him (so the last of them plays first). One with an `x` stands and is seen there.
  */
-export function startCast({ families, cast, playerX = 100, streetIndex = 0, random }) {
+export function startCast({ families, cast, playerX = 100, streetIndex = 0, random, speaker }) {
   if (cast.length > GameParameters.street.mostOthers) {
     throw new RangeError(
       `A street holds the player and ${GameParameters.street.mostOthers} others at once`,
     );
   }
 
-  const game = newGame({ families, random, streetIndex });
+  const game = newGame({ families, random, streetIndex, speaker });
 
   bringIn(game, 'player', { at: playerX });
 

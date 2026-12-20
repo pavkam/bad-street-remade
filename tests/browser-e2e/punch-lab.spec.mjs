@@ -50,6 +50,7 @@ test('Sound Check borrows the theme, releases a held note and exports a playable
   await trigger.click();
   await expect(playing).toHaveText('Low hit');
   await page.clock.runFor(300);
+  await expect(playing).toHaveText('Street theme');
   await page.locator('#impact').click();
   await page.clock.runFor(1100);
   await expect(playing).toHaveText('Street theme');
@@ -59,7 +60,7 @@ test('Sound Check borrows the theme, releases a held note and exports a playable
   await expect(playing).toHaveText('Held strike');
   await expect(trigger).toHaveText('Release');
   await trigger.click();
-  await page.clock.runFor(1200);
+  await page.clock.runFor(100);
   await expect(playing).toHaveText('Street theme');
   await choice.selectOption('lowHit');
   await expect(wave).toHaveValue('sine');

@@ -22,17 +22,19 @@ The [punch](effects/punch.json) has one part.
 }
 ```
 
-All parts start together. Read each part from top to bottom. In the [jump](effects/jump.json), the first part glides up from D2, the second from D5, and the third jumps straight from D1 to G2. Add as many parts as needed. Empty notes preserve a silent part. The last part to finish ends the effect.
+All parts start together. Read each part from top to bottom. In the [jump](effects/jump.json), the first part glides up from D2, the second from D5, and the third jumps straight from D1 to G2. Add as many parts as needed. Empty notes preserve a silent part. The last sounding part determines when the effect ends.
 
-The game and Sound Check use [the same music rate](../parameters.ts) to play the street theme at 128 BPM. The score is written at 135 BPM. The [synthesizer timer](../audio/synthesizer.ts) changes pace only while the music plays. The entry position, 417 ms pause and effect durations still use the written time.
+The game and Sound Check use [the same music rate](../parameters.ts) to play the street theme at 128 BPM. The score is written at 135 BPM. The [synthesizer timer](../audio/synthesizer.ts) changes pace only while the music plays. The entry position, 417 ms opening pause and effect durations use the written time.
 
 ## How a hit takes over the tune
 
 A hit borrows the oscillators already playing the [street theme](street-theme.ts). Each part can choose a `square`, `triangle`, `sawtooth` or `sine` wave. The effect's `bendMs` sets how quickly the previous pitches slide into its first chord. Use zero for an immediate attack. A bend must fit in one audio tick (about 55.56 ms). A silent part has no pitch to bend from.
 
-Give a part a positive integer `decayMs` for a percussive sound. Its volume falls to a quarter in the first quarter of that time, then fades to zero. A pitch change carries the fade forward. A new effect or a return from a rest starts it again. Omit the field or use zero to sustain the part. In [knockback](effects/knockback.json) the high accent fades in 54 ms while the bass lasts 230 ms.
+Give a part a positive integer `decayMs` for a percussive sound. Its volume falls to a quarter in the first quarter of that time, then fades to zero. A pitch change carries the fade forward. A new effect or a return from a rest starts it again. Omit the field or use zero to sustain the part. In [knockback](effects/knockback.json) the high accent fades in 54 ms while the bass lasts 220 ms.
 
-The theme holds its place while an effect plays. A higher [priority](../units/sound-priority.ts) interrupts a lower one. Once the score ends, the theme waits its usual 417 ms and carries on where it left off. Decay leaves that timing intact. The [80 ms impact](effects/impact.json) that accompanies a screen shake briefly takes over the output while the score continues.
+For a moving sound, set `sustainMs` on the score to keep the attack at full volume before each part fades. In the [Thug’s thrust](effects/thug-middle-strike.json), the square wave climbs and falls at full level for 155 ms, then decays over 65 ms. A second slash can take over on the next audio tick.
+
+The theme holds its place while an effect plays. A higher [priority](../units/sound-priority.ts) interrupts a lower one. Once the last sounding part ends or fades out, the next audio tick continues the suspended phrase. A silent tail releases priority too. The opening pause only applies when queuing music. The [80 ms impact](effects/impact.json) that accompanies a screen shake briefly takes over the output while the score continues.
 
 The player starts the [headbutt](effects/headbutt.json) at contact and releases it when the impact pose ends, even if the move is interrupted.
 

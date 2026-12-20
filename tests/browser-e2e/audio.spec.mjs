@@ -212,9 +212,9 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
   expect(contact.time).toBeCloseTo(15_777_778, -3);
   const edge = recovery.findIndex((event) => event.impact);
 
-  expect(edge).toBe(3);
+  expect(edge).toBe(5);
   expect(recovery[edge].impact).toBe(80);
-  const rumble = recovery.slice(0, edge);
+  const rumble = recovery.slice(0, 3);
 
   expect(rumble.map(({ tones }) => tones)).toEqual([
     [66.08478650287495, 391.00674789305106, 392.229408142873],
@@ -222,9 +222,17 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
     [64.98439227803522, 391.00674789305106, 392.229408142873],
   ]);
   expect(rumble.at(-1).time - contact.time).toBeLessThan(167_000);
-  expect(recovery[edge + 1].time - contact.time).toBeLessThan(650_000);
+  // The next two chords of the uninterrupted phrase fit before the street-edge
+  // impact. Its noise covers the third while the music continues to advance.
+  const resume = rumble.length;
+
+  expect(recovery[resume].time - contact.time).toBeLessThan(230_000);
+  expect(recovery.slice(resume, edge).map(({ tones }) => tones)).toEqual([
+    [110.28395453393748, 130.15218359354373],
+    [110.28395453393748, 130.15218359354373, 329.6292033519905],
+  ]);
   expect(recovery[edge + 1].tones).toEqual([
-    110.28395453393748, 130.45784865599921, 329.6292033519905,
+    110.28395453393748, 130.7635137184547, 329.6292033519905,
   ]);
   // The noise owns the speaker at contact, so the rumble starts without bending the theme.
   expect(performance.bends).toEqual([]);
@@ -338,7 +346,9 @@ test('the impact sounds through its last pulse then falls quiet at both common s
   }
 });
 
-test('contact sounds fade while the written notes are still playing', async ({ page }) => {
+test('hits decay, knife sweeps stay audible and the music returns immediately', async ({
+  page,
+}) => {
   await page.goto(process.env.BADSTR_URL);
   const levels = await page.evaluate(async () => {
     const { browserAudioSink } = await import('/dist/audio/browser-audio-sink.js');
@@ -363,23 +373,21 @@ test('contact sounds fade while the written notes are still playing', async ({ p
       async close() {}
     };
 
-    const result = [];
-
-    for (const name of [
-      'knockback',
-      'lowHit',
-      'punch',
-      'headbutt',
-      'spinningHit',
-      'kneeDrive',
-      'thugMiddleStrike',
-      'thugOuterStrike',
-      'heldStrikeFinale',
-    ]) {
+    async function render(name, { music = false, repeat = false } = {}) {
       const speaker = browserAudioSink();
       const audio = synthesizer(speaker);
 
       await speaker.activate();
+
+      if (music) {
+        audio.enqueue(sounds.streetTheme);
+        audio.playMusic();
+
+        for (let tick = 0; tick < 80; tick++) {
+          audio.tick();
+        }
+      }
+
       audio.play(sounds[name], 1, 'contact');
       audio.tick();
 
@@ -393,8 +401,13 @@ test('contact sounds fade while the written notes are still playing', async ({ p
 
       const rendering = graph.startRendering();
 
-      for (const stop of stops) {
+      for (const [index, stop] of stops.entries()) {
         await stop;
+
+        if (repeat && index === 3) {
+          audio.play(sounds[name], 1, 'second slash');
+        }
+
         audio.tick();
         await graph.resume();
       }
@@ -403,26 +416,59 @@ test('contact sounds fade while the written notes are still playing', async ({ p
 
       await speaker.close();
 
-      const rms = (from, to) => {
+      return (from, to) => {
         const window = samples.subarray(rate * from, rate * to);
 
         return Math.sqrt(window.reduce((sum, v) => sum + v * v, 0) / window.length);
       };
-
-      result.push([
-        name,
-        rms(0, 0.05),
-        rms(0.15, 0.2),
-        rms(name === 'heldStrikeFinale' ? 0.6 : 0.3, 1),
-      ]);
     }
 
-    return result;
+    const result = [];
+
+    for (const name of [
+      'knockback',
+      'lowHit',
+      'punch',
+      'headbutt',
+      'spinningHit',
+      'kneeDrive',
+      'thugMiddleStrike',
+      'thugOuterStrike',
+      'heldStrikeFinale',
+    ]) {
+      const alone = await render(name);
+      const mix = await render(name, { music: true });
+      // Sample the very first chord after each envelope runs out.
+      const resume = name === 'heldStrikeFinale' ? 0.57 : name === 'punch' ? 0.13 : 0.24;
+
+      result.push({
+        name,
+        onset: alone(0, 0.05),
+        sweep: mix(0.08, 0.15),
+        tail: alone(0.15, 0.2),
+        quiet: alone(resume, 1),
+        music: mix(resume, resume + 0.04),
+      });
+    }
+
+    const repeat = await render('thugOuterStrike', { music: true, repeat: true });
+
+    return { result, secondSwing: repeat(0.3, 0.37) };
   });
 
-  for (const [name, onset, tail, quiet] of levels) {
+  for (const { name, onset, sweep, tail, quiet, music } of levels.result) {
     expect(onset, name).toBeGreaterThan(0.01);
-    expect(tail, name).toBeLessThan(onset * 0.4);
+
+    if (name.startsWith('thug')) {
+      expect(sweep, name).toBeGreaterThan(0.04);
+      expect(tail, name).toBeGreaterThan(0.02);
+    } else {
+      expect(tail, name).toBeLessThan(onset * 0.4);
+    }
+
     expect(quiet, name).toBeLessThan(0.001);
+    expect(music, name).toBeGreaterThan(0.04);
   }
+
+  expect(levels.secondSwing).toBeGreaterThan(0.04);
 });

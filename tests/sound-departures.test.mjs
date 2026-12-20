@@ -4,7 +4,7 @@ import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { SoundPriority } from '../dist/units/sound-priority.js';
 import { extraLife, heldStrike, knockdown, streetTheme } from '../dist/sounds/index.js';
-import { soundsOf, startedCue } from './adapters/audio-cue.mjs';
+import { soundsOf } from './adapters/audio-cue.mjs';
 import { priorityOf, RECORDED_CUES } from './adapters/recorded/cue-numbers.mjs';
 import { withRecordedSound, withSingleSpeaker } from './adapters/recorded/recorded-sound.mjs';
 import { cueRecorder } from './audio-cues/capture.mjs';
@@ -182,51 +182,31 @@ test('an effect called off before it is heard leaves the theme as it was', () =>
   );
 });
 
-test('stopping a held strike silences all its parts while the theme waits to resume', () => {
-  const ticks = themeTicks(asItIs, {
-    count: 108,
-    at: 100,
-    act(audio) {
-      audio.play(heldStrike, SoundPriority.heldStrike, 'a hold');
-      audio.tick();
-      audio.stop(heldStrike);
-    },
+for (const [name, cue] of [
+  ['held strike', heldStrike],
+  ['knockdown', knockdown],
+]) {
+  test(`stopping a ${name} immediately continues the same phrase`, () => {
+    const run = { count: 160, at: 100 };
+    const continuous = themeTicks(asItIs, { ...run, act() {} });
+    const interrupted = themeTicks(asItIs, {
+      ...run,
+      act(audio) {
+        audio.play(cue, priorityOf(cue), name);
+
+        for (let tick = 0; tick < 4; tick++) {
+          audio.tick();
+          assert.equal(audio.playing, cue);
+        }
+
+        audio.stop(cue);
+      },
+    });
+
+    assert.ok(continuous[run.at]?.some((hz) => hz > 0));
+    assert.deepEqual(interrupted, continuous);
   });
-
-  assert.deepEqual(ticks.slice(100, 107), Array(7).fill(undefined));
-  assert.ok(
-    ticks[107]?.some((hz) => hz > 0),
-    'the theme resumes after its 15-step pause',
-  );
-});
-
-test('after an effect that was heard the theme is silent for its whole pause', () => {
-  const at = 100;
-  const played = 4;
-  const { audio } = createGame();
-
-  audio.playMusic();
-
-  for (let tick = 0; tick < at; tick++) {
-    audio.tick();
-  }
-
-  audio.play(knockdown, SoundPriority.finish, 'a test');
-
-  for (let tick = 0; tick < played; tick++) {
-    audio.tick();
-  }
-
-  audio.stop(knockdown);
-
-  for (let step = 0; step < streetTheme.pauseSteps; step++) {
-    audio.step();
-    assert.equal(startedCue(audio), knockdown, 'the theme waits');
-  }
-
-  audio.step();
-  assert.equal(startedCue(audio), streetTheme);
-});
+}
 
 test('an extra life won when the fanfare has just ended starts it again; while it plays, it goes on', () => {
   const selector = RECORDED_CUES.indexOf('extra-life');

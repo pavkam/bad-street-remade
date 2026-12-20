@@ -48,6 +48,10 @@ export function validateVoicing(voicing: Voicing, parts: number): void {
     throw new RangeError('Each part needs one waveform');
   }
 
+  if (voicing.sustainMs !== undefined) {
+    validateInteger(voicing.sustainMs, 'sustainMs');
+  }
+
   if (voicing.decayMs !== undefined) {
     validateArray(voicing.decayMs, 'decayMs');
 

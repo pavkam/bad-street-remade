@@ -3,7 +3,7 @@
   "parts": [
     {
       "wave": "triangle",
-      "decayMs": 170,
+      "decayMs": 85,
       "notes": [
         { "note": "hold", "ms": 83 },
         { "note": "C0", "ms": 667 },

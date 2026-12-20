@@ -77,6 +77,7 @@ export function soundCheck(): void {
 
     value.value = `${String(bendMs)} ms`;
     edits.set(choice.value, {
+      ...score(),
       bendMs,
       parts: score().parts.map((part, index) => ({ ...part, wave: waves.item(index).value })),
     });
@@ -138,7 +139,7 @@ export function soundCheck(): void {
       playTones(frequencies, voicing) {
         sink.playTones(frequencies, voicing);
 
-        // Wait for the first actual note, including the pause on the way back.
+        // Show the theme when its first note actually reaches the speaker.
         if (!voicing && (trigger.disabled || playing.textContent !== 'Street theme')) {
           trigger.disabled = false;
           impact.disabled = false;

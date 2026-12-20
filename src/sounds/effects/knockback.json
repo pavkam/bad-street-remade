@@ -4,7 +4,7 @@
     { "wave": "square", "notes": [] },
     {
       "wave": "square",
-      "decayMs": 230,
+      "decayMs": 220,
       "notes": [{ "note": "C1", "ms": 667, "vibrato": "wobble" }]
     },
     { "wave": "triangle", "decayMs": 54, "notes": [{ "note": "C4", "ms": 667 }] }

@@ -87,6 +87,8 @@ export type Part = () => Iterable<Instruction>;
 export interface Voicing {
   readonly waves: readonly Exclude<OscillatorType, 'custom'>[];
   readonly bendMs: number;
+  /** Full-volume time before the decaying parts start to fade. */
+  readonly sustainMs?: number;
   /** Time for each sounding part to fade to silence. Zero or omitted sustains the part. */
   readonly decayMs?: readonly number[];
 }
@@ -94,7 +96,7 @@ export interface Voicing {
 interface TrackOptions {
   /** Start this far into the music. */
   readonly entersAfterMs?: number;
-  /** Silence before the music starts or resumes. */
+  /** Silence before the first entrance of the music. */
   readonly pauseMs?: number;
   /** Omit for a straight attack on square waves. */
   readonly voicing?: Voicing;
@@ -106,7 +108,7 @@ export interface Track {
   readonly parts: readonly Part[];
   /** Steps to advance silently when queuing this track as music. */
   readonly entersAfterSteps: number;
-  /** Steps to wait before music starts or resumes. */
+  /** Steps to wait before music first starts. */
   readonly pauseSteps: number;
   readonly voicing?: Voicing;
   /** Start one independent channel per part. Each call starts from the beginning. */

@@ -3,7 +3,16 @@ import test from 'node:test';
 import { glideTo, hold, NO_OUTPUT, play, rest } from '../dist/audio/index.js';
 import { synthesizer } from '../dist/audio/synthesizer.js';
 import { effect } from '../dist/sounds/effects/index.js';
-import { heldStrike, heldStrikeFinale, jump, streetTheme } from '../dist/sounds/index.js';
+import {
+  heldStrike,
+  heldStrikeFinale,
+  jump,
+  knockback,
+  punch,
+  streetTheme,
+  thugMiddleStrike,
+  thugOuterStrike,
+} from '../dist/sounds/index.js';
 
 const note = { note: 'G4', ms: 56 };
 const voice = { wave: 'square', notes: [note] };
@@ -61,6 +70,10 @@ test('bad effect data fails before a fight, including notes in the loop', () => 
 
   assert.throws(() => effect({ ...score, bendMs: 1000 }), /bend/);
   assert.throws(() => effect({ ...score, bendMs: -1 }), /bend/);
+
+  for (const sustainMs of [null, '70', -1, 0.5]) {
+    assert.throws(() => effect({ ...score, sustainMs }), /sustain/);
+  }
 });
 
 test('the same voices take the jump, grip and throw, then resume the suspended music', () => {
@@ -90,21 +103,16 @@ test('the same voices take the jump, grip and throw, then resume the suspended m
     assert.deepEqual(position(), before);
   }
 
-  for (let tick = 0; tick < 100 && audio.playing !== streetTheme; tick++) {
+  // The longest fade ends at 535 ms. All ten audible batches belong to
+  // the throw. The next output must be the next full chord of the theme.
+  for (let tick = 1; tick < 10; tick++) {
     audio.tick();
-  }
-
-  assert.equal(audio.playing, streetTheme);
-  assert.deepEqual(position(), before);
-
-  // The throw ends on the first half of a tick. The other half starts the 15-step pause.
-  for (let tick = 0; tick < 7; tick++) {
-    audio.tick();
-    assert.equal(heard.at(-1), null);
+    assert.equal(heard.at(-1).voicing, heldStrikeFinale.voicing);
     assert.deepEqual(position(), before);
   }
 
   audio.tick();
+  assert.equal(audio.playing, streetTheme);
   const continuous = synthesizer(NO_OUTPUT);
 
   continuous.enqueue(streetTheme);
@@ -119,4 +127,90 @@ test('the same voices take the jump, grip and throw, then resume the suspended m
     continuous.music.map(({ pitch, stepsLeft }) => [pitch, stepsLeft]),
   );
   assert.equal(heard.at(-1).voicing, undefined);
+});
+
+test('a rest, a late entrance and a sustained part survive a shorter fade', () => {
+  const cue = effect({
+    ...score,
+    parts: [
+      { ...voice, decayMs: 40, notes: [{ ...note, ms: 500 }] },
+      {
+        ...voice,
+        decayMs: 60,
+        notes: [
+          { note: 'rest', ms: 111 },
+          { ...note, ms: 500 },
+        ],
+      },
+    ],
+  });
+  const requests = [];
+  const audio = synthesizer({
+    ...NO_OUTPUT,
+    playTones: (hz) => requests.push(hz),
+  });
+
+  audio.play(cue, 1, 'staggered voices');
+  audio.tick();
+  audio.tick();
+  audio.tick();
+  assert.equal(requests[0][1], 0);
+  assert.ok(requests[2][1] > 0);
+  audio.tick();
+  assert.equal(audio.playing, cue);
+  audio.tick();
+  assert.equal(audio.playing, undefined);
+
+  audio.play(heldStrike, 1, 'continuous grip');
+
+  for (let tick = 0; tick < 100; tick++) {
+    audio.tick();
+  }
+
+  assert.equal(audio.playing, heldStrike);
+});
+
+test('a fading hit releases priority by its last audible batch, even with music muted', () => {
+  const heard = [];
+  const audio = synthesizer({
+    ...NO_OUTPUT,
+    playTones: (hz, voicing) => heard.push(voicing),
+    silence: () => heard.push(null),
+  });
+
+  audio.enqueue(streetTheme);
+  audio.playMusic();
+
+  for (let tick = 0; tick < 35; tick++) {
+    audio.tick();
+  }
+
+  audio.toggleMusic();
+  const position = () => audio.music.map(({ pitch, stepsLeft }) => [pitch, stepsLeft]);
+  const before = position();
+
+  for (const cue of [thugMiddleStrike, thugOuterStrike, knockback]) {
+    audio.play(cue, 3, 'take over');
+    audio.tick();
+    audio.play(punch, 0, 'too early');
+    assert.equal(audio.playing, cue);
+
+    for (let tick = 1; tick < 4; tick++) {
+      audio.tick();
+      assert.equal(heard.at(-1), cue.voicing);
+    }
+  }
+
+  audio.play(punch, 0, 'the last hit has faded');
+  audio.tick();
+  assert.equal(heard.at(-1), punch.voicing);
+  audio.tick();
+  audio.tick();
+  assert.equal(audio.playing, streetTheme);
+  assert.equal(heard.at(-1), null);
+  assert.deepEqual(position(), before);
+  audio.toggleMusic();
+  audio.tick();
+  assert.equal(heard.at(-1), undefined);
+  assert.notDeepEqual(position(), before);
 });

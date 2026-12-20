@@ -175,8 +175,14 @@ export function browserAudioSink(): AudioSink {
       gain.setValueAtTime(level, at);
 
       if (decay && hz) {
-        gain.linearRampToValueAtTime(level * ATTACK_FRACTION, at + decay * ATTACK_FRACTION);
-        gain.linearRampToValueAtTime(0, at + decay);
+        const release = at + (voicing?.sustainMs ?? 0) / 1000;
+
+        if (release > at) {
+          gain.setValueAtTime(level, release);
+        }
+
+        gain.linearRampToValueAtTime(level * ATTACK_FRACTION, release + decay * ATTACK_FRACTION);
+        gain.linearRampToValueAtTime(0, release + decay);
       }
     }
 

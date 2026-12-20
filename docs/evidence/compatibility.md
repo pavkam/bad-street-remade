@@ -33,12 +33,14 @@ The [sound departure tests](../../tests/sound-departures.test.mjs) isolate four 
 
 1. Punch, headbutt and knockback can interrupt the theme. Their original priority left them inaudible during music.
 2. Each effect starts with its own pitch and vibrato. A preceding knockdown no longer leaves a tone in the lift, purse or recovery.
-3. Cancelling an effect before its first step leaves the theme uninterrupted. An audible effect still delays the return to the theme.
+3. Cancelling an effect before its first step leaves the theme uninterrupted.
 4. An extra life can start the fanfare again after it ends. Earning another life during the fanfare leaves the current one playing.
 
 Since December 18, all supplied parts play together. The original PC speaker alternated the outer parts and skipped the middle one. The remake restores 18 middle parts, supports low pitches such as C1 in knockback and silences each finished part. See [the score tests](../../tests/audio-effects.test.mjs) and [music rules](../gameplay/music/index.md).
 
-The street theme plays at 128 BPM in the game and Punch Lab. The [clock setting](../../src/parameters.ts) scales the 135 BPM score while preserving its pitches, the pause before music returns and the written duration of effects. The speaker comparisons still use the recorded tempo. The [browser checks](../../tests/browser-e2e/audio.spec.mjs) compare the same pre-impact notes at the new speed.
+The street theme plays at 128 BPM in the game and Punch Lab. The [clock setting](../../src/parameters.ts) scales the 135 BPM score while preserving its pitches. Effects play at their written tempo. The speaker comparisons still use the recorded tempo. The [browser checks](../../tests/browser-e2e/audio.spec.mjs) compare the same pre-impact notes at the new speed.
+
+The 417 ms opening delay applies only once. The browser continues the saved phrase as soon as the last effect part ends or fades. The [single-speaker adapter](../../tests/adapters/recorded/recorded-sound.mjs) retains the full written notes and the historical delay after effects for the archived comparisons. The [live score tests](../../tests/effect-scores.test.mjs) check the immediate return and the [Thug tests](../../tests/thug.test.mjs) check hits and repeated swipes.
 
 A successful headbutt now requests a shake and an impact burst on the frame the player's head moves forward. The player releases the sustained cue when that pose ends or is cancelled. These timing and feedback choices are adjustments for this remake.
 

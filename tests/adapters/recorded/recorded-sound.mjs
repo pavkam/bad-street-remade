@@ -12,7 +12,7 @@ import {
 } from '../../../dist/sounds/index.js';
 
 /**
- * The sound the recordings were made with. The game departs from it in five ways
+ * The sound the recordings were made with. The game departs from it in several ways
  * (docs/evidence/compatibility.md, tests/sound-departures.test.mjs); `withRecordedSound` takes them back
  * for one game, so that everything else of its sound is compared with the original.
  */
@@ -42,6 +42,34 @@ export function withSingleSpeaker(game) {
 
   // The speaker captures use the written tempo, one batch every 1/18 second.
   audio.enqueue(streetTheme);
+
+  // The speaker played every written step without Web Audio envelopes. It
+  // counted the theme's pause again after an effect, even halfway through a tick.
+  const step = audio.step;
+
+  audio.step = () => {
+    if (audio.playing && audio.playing !== streetTheme) {
+      audio.pause = streetTheme.pauseSteps;
+    }
+
+    step();
+  };
+
+  audio.tick = () => {
+    if (!audio.soundEnabled) {
+      return;
+    }
+
+    if (audio.playing === streetTheme && !audio.musicEnabled) {
+      audio.silence();
+
+      return;
+    }
+
+    audio.step();
+    audio.step();
+    audio.refresh();
+  };
 
   audio.refresh = () => {
     if (previousMixer !== audio.mixer) {
