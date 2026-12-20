@@ -127,3 +127,32 @@ test('a biker crashes, awards the bonus once and frees both places', () => {
   stage.update(simulationSteps(1000));
   assert.equal(stage.game.session.active.score, 500);
 });
+
+// A bomb that goes off tells every fighter and becomes their partner, then leaves the street while its
+// hold is still marked active. A fighter held down by the player's low grab at that moment must still get
+// up once the grab ends. Otherwise it lies there for good and the street's guard fight never ends.
+test('a fighter held down by a low grab gets up after the bomb that took over as its partner is gone', () => {
+  const stage = startCast({
+    cast: [
+      { preset: 'thug-from-right', x: 136 },
+      { preset: 'bomb', x: 230 },
+    ],
+    playerX: 96,
+    random: (limit) => limit - 1,
+  });
+  const [, thug, bomb] = stage.game.playfield.units.present();
+  const buttons = new Set(['attack', 'down']);
+
+  stage.game.keyboard.heldButtons = () => buttons;
+  stage.until(() => bomb.removed, simulationSteps(5000));
+  assert.ok(bomb.removed, 'the bomb went off');
+  assert.equal(thug.state.shownPose.image, 'thug/knockdown-face-down', 'held down while it fuses');
+  buttons.clear();
+  stage.update(simulationSteps(3000));
+  assert.notEqual(
+    thug.state.shownPose.image,
+    'thug/knockdown-face-down',
+    'got up after the release',
+  );
+  assert.equal(thug.state.health, 3);
+});
