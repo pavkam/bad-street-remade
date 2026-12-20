@@ -9,6 +9,8 @@ original files, the recordings and the tools.
 
 ## What is checked
 
+Use the [focused gameplay tests](../verifying-gameplay.md) for changes to a move, matchup, street or camera. `npm run test:recordings` retains the historical full pictures, actor lifecycles, fights, props and allocation traces as a separate comparison. Their inputs and recorded expectations are unchanged.
+
 - **Gameplay tapes**: all 46 tapes of the [coverage matrix](replay-coverage-matrix.md) have a baseline
   (998 intervals of 32 frames, 31,294 gameplay frames). A tape is a starting state, key presses at
   given frames and the random draws the game is fed (`tests/replays/random.json`). For every 32 frames

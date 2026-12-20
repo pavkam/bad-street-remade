@@ -38,12 +38,16 @@ Preserve update order, facing at refresh, linked follow-ups, suspended generator
 
 - Use [authoring-units](.agents/skills/authoring-units/SKILL.md) for unit declarations, moves, reactions, companions and sprite work. [Capture motion](docs/authoring-units.md) before and after an edit. Read the CLI's JSON report, compare both facings and inspect the contact sheets and samples around each suspect transition. Keep generated reviews under `test-results`.
 - Use [authoring-streets](.agents/skills/authoring-streets/SKILL.md) for street scripts, encounters, checkpoints, reusable scenery blocks and transitions. Check the joins, entrance limits, restart views and exit for the actual route.
+- Use [authoring-ui](.agents/skills/authoring-ui/SKILL.md) for menus, controls, score entry, cards, the HUD and browser input. Check keyboard and pointer behavior together with the displayed pixels.
+- Use [verifying-gameplay](.agents/skills/verifying-gameplay/SKILL.md) for animation, combat, street and camera changes. Add a focused case for each new unit, hit or stretch of street. Keep expectations in terms of intended behavior.
 
 ## Verification
 
 Run `npm run verify` after changes. ESLint and Prettier must report zero problems. Use braces for every control-flow body, explicit return types, type-only imports, named rules and explanatory comments for exceptional behavior.
 
 Run `npm run test:e2e:browser` for browser changes (resource decoding included). The test runner needs Playwright Chromium installed with `npx playwright install chromium --only-shell`. Run `npm run check:rules` after every change of play and `npm run check:tools` for changes of `tools/` or `tests/adapters/`.
+
+Run `npm run test:gameplay` to check [individual moves, fights, encounters and camera behavior](docs/verifying-gameplay.md). These cases also run in `npm run verify`. The detailed frame recordings in `tests/recordings/` are available separately with `npm run test:recordings` for historical comparisons. Keep those fixtures out of routine expectation updates.
 
 The baselines are the game's own: `tests/replays/baseline.json`, `tests/replays/camera-baseline.json` and the fixtures in `tests/fixtures/`. A baseline changes only for an approved change of play, in a commit of its own, through `node tools/baseline/write-baseline.mjs --replace`; never regenerate one to make a test pass. The tapes' inputs (`tests/replays/random.json`, the scenarios and their keys) stay. Every registered tape appears in the generated [coverage matrix](docs/evidence/replay-coverage-matrix.md), and `tests/coverage-matrix.test.mjs` fails on drift. Approved departures are listed in [compatibility](docs/evidence/compatibility.md).
 

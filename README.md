@@ -39,16 +39,20 @@ For longer streets, browse the [scenery catalogue](assets/graphics/panoramas/REA
 
 The [unit skill](.agents/skills/authoring-units/SKILL.md) covers declarations, moves and [sprite checks](docs/authoring-units.md). Run `npm run --silent motion -- --unit player --move walk --at 500` for JSON measurements, contact sheets and the drawings around the heel plant. The [street skill](.agents/skills/authoring-streets/SKILL.md) covers encounter scripts, restart points and assembling scenery blocks.
 
+The [UI skill](.agents/skills/authoring-ui/SKILL.md) covers menus, HUD, input and visual tests. The [gameplay skill](.agents/skills/verifying-gameplay/SKILL.md) and [test guide](docs/verifying-gameplay.md) show how to isolate one animation, fight, street or camera movement.
+
 ## Check it
 
 Run `npm run verify` before every commit. The browser suite needs Chromium once: `npx playwright install chromium --only-shell`.
 
-| Command                    | When                                                 | What it compares                                                                                      | Time        |
-| -------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------- |
-| `npm run check:rules`      | after every edit of the game                         | every tape, once, against its baseline: state, random requests, clock, speaker, sound; no pixels      | 3 s         |
-| `npm run verify`           | before every commit                                  | types, lint, format and all tests; the drawing on stand-in pictures, so a repaint breaks none         | about 1 min |
-| `npm run test:e2e:browser` | changes the browser sees: the page, resources, input | the shipped page in Chromium against the same game in Node ([the suite](tests/browser-e2e/README.md)) | about 1 min |
-| `npm run check:tools`      | changes of `tools/` or `tests/adapters`              | comparison gates, route search and the motion studio                                                  | about 1 min |
+| Command                    | When                                                 | What it compares                                                                                      | Time          |
+| -------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------- |
+| `npm run test:gameplay`    | changing how the game plays                          | individual movements, attacks, street progress, camera and shake                                      | a few seconds |
+| `npm run test:recordings`  | optional historical comparison                       | detailed old pictures and traces of actors, fights, props and schedules                               | about 10 s    |
+| `npm run check:rules`      | after every edit of the game                         | every tape, once, against its baseline: state, random requests, clock, speaker, sound; no pixels      | 3 s           |
+| `npm run verify`           | before every commit                                  | types, lint, format, gameplay, rules and standard tests including sprite alignment                    | about 1 min   |
+| `npm run test:e2e:browser` | changes the browser sees: the page, resources, input | the shipped page in Chromium against the same game in Node ([the suite](tests/browser-e2e/README.md)) | about 1 min   |
+| `npm run check:tools`      | changes of `tools/` or `tests/adapters`              | comparison gates, route search and the motion studio                                                  | about 1 min   |
 
 GitHub Actions runs `verify` and the Chromium suite on every push and pull request.
 

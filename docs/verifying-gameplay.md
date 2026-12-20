@@ -1,0 +1,60 @@
+# Verify gameplay
+
+Use `npm run test:gameplay` for the working checks. It builds the game and runs the focused cases together with tests for street capacity, input bindings, attached attacks, animation sampling and the displayed shake. The same cases run in `npm test` and `npm run verify`. The [agent skill](../.agents/skills/verifying-gameplay/SKILL.md) gives the short workflow.
+
+After a build, select the smallest case with Node. The names printed by the test runner are searchable.
+
+```sh
+node --test --test-name-pattern='player walk' tests/gameplay/animations.test.mjs
+node --test --test-name-pattern='jumpKick against biker' tests/gameplay/player-attacks.test.mjs
+node --test --test-name-pattern='gorilla launches' tests/gameplay/enemy-attacks.test.mjs
+node --test --test-name-pattern='street 9 from checkpoint 1' tests/gameplay/streets.test.mjs
+node --test tests/gameplay/camera.test.mjs tests/frame-shake.test.mjs
+```
+
+## Animations
+
+[Movement cases](../tests/gameplay/animations.test.mjs) follow the [motion capture tool](../tools/motion/capture.mjs). Each row specifies the unit, move, duration in milliseconds, distance in world units and drawing changes. The times are the first visible samples, rounded to milliseconds. The optional third field on a drawing is true when it faces against travel. Preserve intentional blank poses. The capture includes the first drawing of the next cycle, so an error at the join is visible.
+
+Both facings are checked. The opaque silhouette catches a planted foot rising, a sudden jump of the body or a backward step even when the filename stays the same. The normal limits are two world units of backward movement or rise between adjacent samples and no change of ground contact. The Gorilla, Bulldog and flying heart have their own vertical motion. These limits flag changes for review. They do not measure the quality of a drawing.
+
+Use [the motion workflow](authoring-units.md) for before and after sheets and exact samples. Check the suspect transition, the following landing and the seam at game size. Keep new art consistent across directions. Flight previews isolate the drawing cycle and speed. Use a real owner launch to verify aim, height, collision and removal.
+
+## Attacks
+
+[Player attacks](../tests/gameplay/player-attacks.test.mjs) use a fresh stage and a real street binding. Hold the target in one named pose until impact, then let its own response play. At 48 world units check every attempt, successful contact, damage, points and retaliation. At 140 check for a clean miss. The player faces right. Every attack is tried against every other shipped unit, including props and normally invisible ones. Black Belt is tested rolling and upright. These are controlled geometry cases. They do not imply that every pairing occurs in the campaign.
+
+The same button press also checks the player's primary pose sequence on contact with a Thug and on a miss. A failed grab returns to stance early. A successful grab can still deal no damage. The time the hit is attempted, the time the target reacts and the time points are awarded can all differ.
+
+[Enemy attacks](../tests/gameplay/enemy-attacks.test.mjs) go the other way. Observe attempts through the real strike function. Check the player's resulting pose and health independently. A combination can land twice before the player finishes a single reaction. For projectiles, run the real owner with fixed random choices and check the arrival, removal and result. For a held follow-up, test interruption and resumption. Use [startCast](../tests/adapters/play-stage.mjs) with the smallest cast that exercises the rule.
+
+## Streets
+
+[The itinerary](../tests/gameplay/streets.json) is in shipped street order. Each street lists its stretches starting at checkpoint zero. A stretch stores its restart column, seconds left on restart, end gate and the waves before the next checkpoint. Write these facts from the [intended play](gameplay/streets/index.md). A change near the exit belongs in one stretch even though the earlier starts all play through it.
+
+Each line lists events in order up to a wait, a repeated wave, a checkpoint or the end. A checkpoint separates stretches even when the script continues immediately. The [controlled encounter](../tests/gameplay/streets.test.mjs) admits every requested unit. It holds each obstacle for one update, then advances the camera past the mark or clears the requested group. This exercises the repeat and its release with no dependency on fighting speed.
+
+| Event                                            | Meaning                                                                         |
+| ------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `thug-from-left patrol`                          | Admit that preset with the patrol behavior. An omitted behavior is the default. |
+| `pass 80`                                        | Block until the camera goes beyond column 80.                                   |
+| `retire all` or `retire bulldog`                 | Request timeouts for everyone or for one preset.                                |
+| `encounter-paused`, `clear bruiser`, `scrolling` | Stop the camera, wait for the Bruisers to leave, then allow scrolling.          |
+| `repeat until clear gorilla`                     | Admit reinforcements while the Gorilla remains.                                 |
+| `repeat until pass 150`                          | Repeat while the camera has yet to cross column 150.                            |
+| `checkpoint 1`                                   | Save the second stretch as the next restart.                                    |
+
+Street 9 has a useful ordering case. The second checkpoint fight waits first for the Bruisers and then for the surviving Gorilla. The camera must stay locked for both. Check the [actual capacity and retry cases](../tests/streets.test.mjs) separately, then the [stage loop](../tests/streets-game.test.mjs). For an authored change follow [the street guide](authoring-streets.md).
+
+## Camera and shake
+
+[Camera tests](../tests/gameplay/camera.test.mjs) instantiate the camera alone. They check prefill, partial steps, follow and release thresholds, alternating travel, edge contact, cancellation, overlapping requests and recovery after a failed presentation. A shake shifts the view up four world units while the callback is pending and leaves horizontal progress unchanged. [Frame tests](../tests/frame-shake.test.mjs) cover the visible effect in the game. [Camera routes](../tests/replays/camera-suite.mjs) exercise real street starts and gates.
+
+## Review a change
+
+1. Reproduce the smallest failure on a clean build. Keep inputs, initial position, random choices and clock fixed.
+2. Compare the first differing drawing, hit, wave or camera position. Check what follows, including recovery, points and the next checkpoint. Keep temporary screenshots and reports under `test-results`.
+3. If the behavior is intentional, update only those named expectations and explain the change. Confirm the previous expectation failed for the intended reason and nearby cases still pass.
+4. Run `npm run test:gameplay` again, then the [project checks](../AGENTS.md#verification). Use the [Chromium suite](../tests/browser-e2e/README.md) for changes visible in the browser.
+
+The optional `npm run test:recordings` replays the old complete pictures and detailed actor, prop and schedule traces. Its fixtures stay available for historical investigation. The everyday [rules checks](evidence/compatibility.md) still verify campaign milestones, deterministic inputs, state, time and sound. Keep their evidence intact unless a baseline change has been approved.

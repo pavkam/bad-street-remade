@@ -17,7 +17,11 @@ const checks = [
   { name: 'types (examples)', command: 'npx', args: ['tsc', '-p', 'examples/tsconfig.json'] },
   { name: 'lint', command: 'npx', args: ['eslint', '.', '--max-warnings', '0'] },
   { name: 'format', command: 'npx', args: ['prettier', '--check', '.'] },
-  { name: 'tests', command: 'node', args: ['--test', testFilesAtOnce(), 'tests/*.test.mjs'] },
+  {
+    name: 'tests',
+    command: 'node',
+    args: ['--test', testFilesAtOnce(), 'tests/*.test.mjs', 'tests/gameplay/*.test.mjs'],
+  },
 ];
 
 /** Run one command to the end and collect its output. */

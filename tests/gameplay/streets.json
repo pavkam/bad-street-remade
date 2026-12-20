@@ -1,0 +1,319 @@
+[
+  [
+    {
+      "start": 0,
+      "seconds": 160,
+      "gate": 116,
+      "waves": [
+        "thug-from-right, pass 50",
+        "thug-from-right, pass 60",
+        "retire all, thug-from-right, granny-from-right, pass 70",
+        "retire all, thug-from-right patrol, pass 80",
+        "retire all, encounter-paused, thug-from-right fast-approach, clear thug-from-right",
+        "scrolling, checkpoint 1"
+      ]
+    },
+    {
+      "start": 40,
+      "seconds": 130,
+      "gate": 116,
+      "waves": [
+        "thug-from-right, pass 90",
+        "thug-from-left patrol, pass 100",
+        "retire all, granny-from-left, thug-from-right, bulldog, clear bulldog",
+        "thug-from-right slow-approach"
+      ]
+    }
+  ],
+  [
+    {
+      "start": 0,
+      "seconds": 150,
+      "gate": 148,
+      "waves": [
+        "thug-from-right, granny-from-right, pass 50",
+        "retire all, thug-from-right patrol, repeat until pass 60",
+        "thug-from-right patrol, retire all, thug-from-right fast-approach, pass 70",
+        "retire all, thug-from-right fast-approach, shorty patrol, pass 80",
+        "retire thug-from-right, thug-from-right patrol, pass 90",
+        "retire all, thug-from-right fast-approach, pass 102",
+        "retire all, encounter-paused, gorilla, clear gorilla",
+        "scrolling, checkpoint 1"
+      ]
+    },
+    {
+      "start": 62,
+      "seconds": 120,
+      "gate": 148,
+      "waves": [
+        "retire all, thug-from-right fast-approach, thug-from-left patrol, pass 110",
+        "retire all, thug-from-left, thug-from-right fast-approach, pass 125",
+        "retire all, shorty, thug-from-right fast-approach, repeat until pass 140",
+        "thug-from-right fast-approach, retire all, thug-from-right fast-approach, gorilla, clear gorilla",
+        "retire all"
+      ]
+    }
+  ],
+  [
+    {
+      "start": 0,
+      "seconds": 150,
+      "gate": 174,
+      "waves": [
+        "thug-from-right fast-approach, thug-from-left fast-approach, pass 50",
+        "retire all, shorty, thug-from-right fast-approach, pass 60",
+        "retire all, thug-from-right patrol, granny-from-right, pass 70",
+        "retire all, granny-from-left, thug-from-right, pass 80",
+        "retire all, encounter-paused, thug-from-right fast-approach, thug-from-left fast-approach, clear thug-from-right",
+        "scrolling, checkpoint 1"
+      ]
+    },
+    {
+      "start": 40,
+      "seconds": 120,
+      "gate": 174,
+      "waves": [
+        "thug-from-right fast-approach, bulldog, pass 100",
+        "retire all, thug-from-right patrol, bulldog, pass 110",
+        "retire bulldog, thug-from-right slow-approach, pass 120",
+        "retire all, granny-from-right, thug-from-right patrol, pass 130",
+        "retire all, shorty, bulldog, pass 140",
+        "retire bulldog, encounter-paused, black-belt, clear black-belt",
+        "scrolling, checkpoint 2"
+      ]
+    },
+    {
+      "start": 100,
+      "seconds": 110,
+      "gate": 174,
+      "waves": [
+        "retire all, thug-from-right, thug-from-left slow-approach, granny-from-left, thug-from-right fast-approach, repeat until pass 160",
+        "thug-from-right fast-approach, retire all, granny-from-left, black-belt"
+      ]
+    }
+  ],
+  [
+    {
+      "start": 0,
+      "seconds": 150,
+      "gate": 236,
+      "waves": [
+        "thug-from-left fast-approach, gorilla, pass 50",
+        "retire all, granny-from-right, gorilla, pass 60",
+        "retire all, gorilla, pass 70",
+        "bulldog, pass 80",
+        "retire all, granny-from-right, gorilla, pass 90",
+        "retire all, gorilla, pass 101",
+        "retire all, encounter-paused, black-belt, clear black-belt",
+        "scrolling, shorty patrol, checkpoint 1"
+      ]
+    },
+    {
+      "start": 61,
+      "seconds": 120,
+      "gate": 236,
+      "waves": [
+        "granny-from-left, gorilla, repeat until pass 150",
+        "gorilla, retire all, bulldog, granny-from-left, pass 160",
+        "retire all, thug-from-right margin-approach, thug-from-right fast-approach, repeat until pass 185",
+        "thug-from-right fast-approach, retire all, bulldog, thug-from-right slow-approach, pass 194",
+        "retire all, encounter-paused, gorilla, bruiser, clear bruiser",
+        "scrolling, checkpoint 2"
+      ]
+    },
+    {
+      "start": 154,
+      "seconds": 110,
+      "gate": 236,
+      "waves": [
+        "shorty, thug-from-right fast-approach, pass 210",
+        "granny-from-right, pass 220",
+        "thug-from-right slow-approach, repeat until pass 225",
+        "thug-from-right slow-approach, thug-from-right margin-approach, pass 230",
+        "bruiser"
+      ]
+    }
+  ],
+  [
+    {
+      "start": 0,
+      "seconds": 150,
+      "gate": 233,
+      "waves": [
+        "bruiser, thug-from-right slow-approach, pass 55",
+        "retire thug-from-right, thug-from-right slow-approach, repeat until pass 94",
+        "thug-from-right slow-approach, encounter-paused, thug-from-right repeated-approach, thug-from-right repeated-approach, clear thug-from-right",
+        "scrolling, shorty, checkpoint 1"
+      ]
+    },
+    {
+      "start": 54,
+      "seconds": 120,
+      "gate": 233,
+      "waves": [
+        "granny-from-left, thug-from-right slow-approach, repeat until pass 150",
+        "thug-from-right slow-approach, retire all, bulldog, thug-from-right repeated-approach, repeat until pass 172",
+        "thug-from-right repeated-approach, encounter-paused, dribbler, clear dribbler",
+        "scrolling, retire all, shorty, checkpoint 2"
+      ]
+    },
+    {
+      "start": 132,
+      "seconds": 110,
+      "gate": 223,
+      "waves": [
+        "granny-from-left, thug-from-right slow-approach, repeat until pass 220",
+        "thug-from-right slow-approach, retire all, biker"
+      ]
+    }
+  ],
+  [
+    {
+      "start": 0,
+      "seconds": 120,
+      "gate": 116,
+      "waves": [
+        "thug-from-right margin-approach, thug-from-left fast-approach, pass 55",
+        "retire all, granny-from-left, thug-from-right slow-approach, repeat until pass 80",
+        "thug-from-right slow-approach, thug-from-right repeated-approach, checkpoint 1"
+      ]
+    },
+    {
+      "start": 40,
+      "seconds": 90,
+      "gate": 116,
+      "waves": [
+        "bulldog, granny-from-right, pass 90",
+        "thug-from-right margin-approach, repeat until pass 114",
+        "thug-from-right margin-approach, black-belt, thug-from-right repeated-approach, repeat until clear black-belt",
+        "thug-from-right repeated-approach, retire all"
+      ]
+    }
+  ],
+  [
+    {
+      "start": 0,
+      "seconds": 130,
+      "gate": 148,
+      "waves": [
+        "granny-from-right, granny-from-left, pass 60",
+        "retire all, thug-from-right slow-approach, repeat until pass 102",
+        "thug-from-right slow-approach, encounter-paused, gorilla patrol, thug-from-right margin-approach, repeat until clear gorilla",
+        "thug-from-right margin-approach, retire all, scrolling, checkpoint 1"
+      ]
+    },
+    {
+      "start": 62,
+      "seconds": 100,
+      "gate": 148,
+      "waves": [
+        "shorty, granny-from-right, pass 120",
+        "retire all, thug-from-right slow-approach, repeat until pass 144",
+        "thug-from-right slow-approach, retire all, gorilla patrol, bruiser, granny-from-left"
+      ]
+    }
+  ],
+  [
+    {
+      "start": 0,
+      "seconds": 140,
+      "gate": 174,
+      "waves": [
+        "black-belt, thug-from-right margin-approach, pass 55",
+        "retire thug-from-right, bulldog, pass 65",
+        "retire all, granny-from-left, thug-from-right repeated-approach, repeat until pass 80",
+        "thug-from-right repeated-approach, encounter-paused, black-belt patrol, granny-from-right, repeat until clear black-belt",
+        "granny-from-right, retire all, scrolling, checkpoint 1"
+      ]
+    },
+    {
+      "start": 40,
+      "seconds": 110,
+      "gate": 174,
+      "waves": [
+        "black-belt, repeat until pass 120",
+        "black-belt, retire all, thug-from-right repeated-approach, black-belt, repeat until pass 140",
+        "black-belt, retire all, encounter-paused, black-belt patrol, black-belt, clear black-belt",
+        "scrolling, checkpoint 2"
+      ]
+    },
+    {
+      "start": 100,
+      "seconds": 100,
+      "gate": 174,
+      "waves": [
+        "shorty, thug-from-right repeated-approach, repeat until pass 165",
+        "thug-from-right repeated-approach, retire all, black-belt patrol, black-belt patrol, black-belt patrol"
+      ]
+    }
+  ],
+  [
+    {
+      "start": 0,
+      "seconds": 150,
+      "gate": 236,
+      "waves": [
+        "gorilla, gorilla patrol, pass 55",
+        "retire all, black-belt, granny-from-right, pass 65",
+        "retire granny-from-right, black-belt patrol, pass 80",
+        "retire all, black-belt patrol, thug-from-right repeated-approach, pass 101",
+        "encounter-paused, gorilla patrol, black-belt patrol, repeat until clear gorilla",
+        "black-belt patrol, scrolling, retire all, checkpoint 1"
+      ]
+    },
+    {
+      "start": 61,
+      "seconds": 120,
+      "gate": 236,
+      "waves": [
+        "black-belt patrol, gorilla patrol, repeat until pass 175",
+        "gorilla patrol, retire all, shorty, thug-from-right repeated-approach, pass 194",
+        "retire all, encounter-paused, bruiser, bruiser, gorilla patrol, clear bruiser",
+        "repeat until clear gorilla",
+        "scrolling, checkpoint 2"
+      ]
+    },
+    {
+      "start": 154,
+      "seconds": 110,
+      "gate": 236,
+      "waves": [
+        "thug-from-right margin-approach, granny-from-left, bulldog, shorty, black-belt patrol, repeat until pass 234",
+        "black-belt patrol, black-belt patrol, bruiser, thug-from-right margin-approach"
+      ]
+    }
+  ],
+  [
+    {
+      "start": 0,
+      "seconds": 150,
+      "gate": 233,
+      "waves": [
+        "thug-from-right repeated-approach, granny-from-right, pass 50",
+        "retire all, dribbler, thug-from-right margin-approach, repeat until pass 94",
+        "thug-from-right margin-approach, encounter-paused, biker, clear biker",
+        "scrolling, shorty, checkpoint 1"
+      ]
+    },
+    {
+      "start": 54,
+      "seconds": 120,
+      "gate": 233,
+      "waves": [
+        "pass 99",
+        "retire all, biker, repeat until pass 172",
+        "biker, encounter-paused, thug-from-right margin-approach, thug-from-right repeated-approach, dribbler, clear dribbler",
+        "scrolling, retire all, checkpoint 2"
+      ]
+    },
+    {
+      "start": 132,
+      "seconds": 110,
+      "gate": 223,
+      "waves": [
+        "thug-from-right repeated-approach, granny-from-right, biker, repeat until pass 218",
+        "biker, dribbler, bruiser, thug-from-right repeated-approach, thug-from-right margin-approach, biker, biker"
+      ]
+    }
+  ]
+]

@@ -129,7 +129,7 @@ function holdWithoutPicture(hold) {
 /**
  * What a test compares of a record: the renders, the cells of every interval, and the screens that stay:
  * when each comes, how many renders it stays and its cells. What the screens look like is the game's own
- * affair (the artwork is repainted): tests/present-frames.test.mjs checks the drawing on stand-in pictures.
+ * affair (the artwork is repainted): tests/recordings/present-frames.test.mjs checks the drawing on stand-in pictures.
  */
 export function compared({ renders, intervals, holds }) {
   return {

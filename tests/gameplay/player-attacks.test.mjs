@@ -1,0 +1,376 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { simulationSteps, STEP_MS } from '../../dist/timing.js';
+import { Facing } from '../../dist/units/facing.js';
+import { step } from '../../dist/units/shared/frames.js';
+import { startCast } from '../adapters/play-stage.mjs';
+import { unitKinds, unitSpawns } from '../adapters/shipped.mjs';
+
+// Hold one known hurt box until impact. Black Belt can roll under a hit that catches
+// him standing. Projectiles and non-combatants also have to survive the full matrix.
+const stances = {
+  thug: 'WalkLongStride',
+  dribbler: 'DribbleBallByKnee',
+  basketball: 'ThrownBasketball',
+  granny: 'WalkLongStride',
+  'granny-purse': 'ThrownPurse',
+  gorilla: 'WalkKnucklesDown',
+  banana: 'ThrownBanana',
+  bulldog: 'HopCrouched',
+  'black-belt': 'RollSideways',
+  bruiser: 'WalkLongStride',
+  biker: 'RideLeaningForward',
+  shorty: 'WalkFeetTogether',
+  'invisible-shorty': 'WalkFeetTogether',
+  'speech-bubble': 'BubbleExclamation',
+  'flying-heart': 'HeartWingsUp',
+  'invisible-projectile': 'Hidden',
+  bomb: 'BombFuseLong',
+};
+
+const standing = ['thug', 'dribbler', 'granny', 'gorilla', 'bruiser', 'guard'];
+const counter = { damage: 0, points: 0, playerDamage: 1 };
+
+// The player faces right. Each attack uses an actual street binding. Attempts and
+// successful contacts are distinct, including grabs with no damage or points.
+const attacks = {
+  punchCombo: {
+    street: 1,
+    button: 'up',
+    attempts: [56],
+    damage: 2,
+    points: 150,
+    targets: ['thug', 'dribbler', 'granny', 'gorilla', 'bruiser'],
+  },
+  headbutt: {
+    street: 1,
+    button: 'right',
+    attempts: [111],
+    damage: 1,
+    points: 225,
+    targets: ['thug', 'granny', 'gorilla', 'bruiser', 'guard'],
+  },
+  spinKick: {
+    street: 1,
+    button: 'left',
+    attempts: [389],
+    damage: 2,
+    points: 150,
+    targets: standing,
+  },
+  lowGrab: {
+    street: 1,
+    button: 'down',
+    attempts: [56],
+    damage: 0,
+    points: 0,
+    targets: ['thug', 'dribbler', 'granny', 'gorilla', 'bruiser', 'bulldog', 'bomb'],
+    exceptions: { bulldog: { damage: 3, points: 50 }, bomb: { points: 500 } },
+  },
+  swingOpponent: {
+    street: 2,
+    button: 'up',
+    attempts: [56],
+    damage: 4,
+    points: 575,
+    targets: standing,
+    exceptions: { thug: { damage: 3 } },
+  },
+  kneeDrive: {
+    street: 2,
+    button: 'right',
+    attempts: [56],
+    damage: 1,
+    points: 25,
+    targets: standing,
+    exceptions: { bruiser: { playerDamage: 5 } },
+  },
+  risingLowBlow: {
+    street: 3,
+    button: 'up',
+    attempts: [167, 222, 278, 333, 389, 444, 500],
+    damage: 2,
+    points: 175,
+    targets: standing,
+    exceptions: { thug: { contact: 222 }, dribbler: { contact: 278 } },
+  },
+  turningKnee: {
+    street: 3,
+    button: 'right',
+    attempts: [111],
+    damage: 2,
+    points: 220,
+    targets: standing,
+  },
+  overheadThrow: {
+    street: 4,
+    button: 'up',
+    attempts: [56],
+    damage: 1,
+    points: 20,
+    targets: standing,
+    exceptions: { bruiser: counter },
+  },
+  twoHandedPunch: {
+    street: 4,
+    button: 'right',
+    attempts: [222],
+    damage: 2,
+    points: 350,
+    targets: standing,
+  },
+  jumpKick: {
+    street: 5,
+    button: 'up',
+    attempts: [278, 333, 389, 444],
+    damage: 1,
+    points: 25,
+    targets: [...standing, 'biker'],
+    exceptions: { biker: { damage: 10, points: 0 } },
+  },
+  bodySlam: {
+    street: 5,
+    button: 'right',
+    attempts: [56],
+    damage: 2,
+    points: 425,
+    targets: ['thug', 'dribbler', 'granny', 'bruiser'],
+    exceptions: { bruiser: counter },
+  },
+};
+
+test('the attack matrix covers every player hit and every other shipped unit', () => {
+  assert.deepEqual(Object.keys(attacks).sort(), Object.keys(unitKinds.player.hits).sort());
+  assert.deepEqual(['player', ...Object.keys(stances)].sort(), Object.keys(unitKinds).sort());
+});
+
+// Primary poses and recovery times. Extra drawings within a pose are checked separately.
+const ready = 'fighting-stance';
+const grab = 'grab-arms-extended';
+const lean = 'grab-lean-back';
+const poses = {
+  punchCombo: [
+    [0, 'combo-first-punch'],
+    [167, ready],
+    [278, 'combo-second-punch'],
+    [444, ready],
+  ],
+  headbutt: [
+    [0, grab],
+    [333, lean],
+    [500, 'headbutt-impact'],
+    [667, lean],
+    [833, ready],
+  ],
+  spinKick: [
+    [0, 'spin-kick-windup'],
+    [111, 'spin-kick-knee-raised'],
+    [222, 'spin-kick-turn'],
+    [333, 'spin-kick-leg-extended'],
+    [556, ready],
+  ],
+  lowGrab: [
+    [0, 'low-grab-hands-open'],
+    [56, 'low-grab-hands-closed'],
+    [222, 'low-grab-hands-open'],
+    [389, ready],
+  ],
+  swingOpponent: [
+    [0, grab],
+    [56, lean],
+    [278, 'turn-back-to-camera'],
+    [500, lean],
+    [944, ready],
+  ],
+  kneeDrive: [
+    [0, grab],
+    [167, 'knee-drive-arms-bent'],
+    [278, ready],
+  ],
+  risingLowBlow: [
+    [0, ready],
+    [111, 'rising-low-blow-knee-bent'],
+    [500, ready],
+  ],
+  turningKnee: [
+    [0, grab],
+    [278, lean],
+    [444, 'turning-knee-strike'],
+    [611, ready],
+  ],
+  overheadThrow: [
+    [0, grab],
+    [167, lean],
+    [278, 'overhead-lift-bent-arms'],
+    [444, 'overhead-lift-straight-arms'],
+    [611, 'overhead-lift-bent-arms'],
+    [722, grab],
+    [833, ready],
+  ],
+  twoHandedPunch: [
+    [0, 'two-handed-punch-windup'],
+    [111, 'two-handed-punch-lunge'],
+    [333, ready],
+  ],
+  jumpKick: [
+    [0, 'jump-knees-tucked'],
+    [222, 'jump-kick-leg-extended'],
+    [444, 'jump-knees-tucked'],
+    [667, 'walk-rear-foot-raised'],
+    [778, ready],
+  ],
+  bodySlam: [
+    [0, grab],
+    [167, lean],
+    [278, 'overhead-lift-straight-arms'],
+    [500, 'jump-knees-tucked'],
+    [611, 'slam-crouch'],
+    [667, ready],
+  ],
+};
+
+for (const [name, move] of Object.entries(attacks)) {
+  test(`${name} animation through contact, recovery and a missed attack`, () => {
+    const hit = attack(name, move, 'thug', stances.thug, 48);
+    const miss = attack(name, move, 'thug', stances.thug, 140);
+
+    assert.deepEqual(hit.animation, poses[name], 'on contact');
+    let missed = poses[name];
+
+    if (missed[0][1] === grab) {
+      missed = [
+        [0, grab],
+        [move.attempts[0], ready],
+      ];
+    } else if (name === 'twoHandedPunch') {
+      missed = [
+        [0, 'two-handed-punch-windup'],
+        [111, 'two-handed-punch-lunge'],
+        [222, ready],
+      ];
+    }
+
+    assert.deepEqual(miss.animation, missed, 'out of reach');
+  });
+
+  for (const [target, pose] of Object.entries({ ...stances, guard: 'GuardFistsRaised' })) {
+    const kind = target === 'guard' ? 'black-belt' : target;
+
+    test(`${name} against ${kind} in ${pose} at close range and out of reach`, () => {
+      const close = attack(name, move, kind, pose, 48).result;
+      const lands = move.targets.includes(target);
+      const expected = move.exceptions?.[target];
+
+      assert.deepEqual(
+        close.contacts,
+        lands ? [expected?.contact ?? move.attempts[0]] : [],
+        'contact times (ms)',
+      );
+      assert.equal(close.damage, lands ? (expected?.damage ?? move.damage) : 0, 'target damage');
+      assert.equal(close.points, lands ? (expected?.points ?? move.points) : 0, 'points');
+
+      assert.equal(close.playerDamage, expected?.playerDamage ?? 0, 'counter damage');
+
+      const far = attack(name, move, kind, pose, 140).result;
+
+      assert.deepEqual(
+        far,
+        { contacts: [], damage: 0, points: 0, playerDamage: 0 },
+        'out of reach',
+      );
+    });
+  }
+}
+
+function attack(name, move, kind, stance, distance) {
+  const preset = Object.keys(unitSpawns).find((key) => unitSpawns[key].role === kind);
+  const x = 96 + distance;
+  const stage = startCast({ cast: [{ preset, x }], playerX: 96, streetIndex: move.street - 1 });
+  const { game } = stage;
+  const [player, target] = game.playfield.units.present();
+  const pose = unitKinds[kind].poses.poses[stance];
+
+  assert.ok(pose, stance);
+  target.appearAt({ x, y: target.state.y, facing: Facing.Left });
+  target.beginBehavior({
+    *create() {
+      for (;;) {
+        yield target.presentFrame(step(pose, { stop: true }));
+      }
+    },
+  });
+  stage.update(simulationSteps(167));
+  const health = target.state.health;
+  const playerHealth = stage.player.health;
+  const buttons = new Set(['attack', move.button]);
+
+  game.keyboard.heldButtons = () => buttons;
+
+  const attempts = [];
+  const contacts = [];
+  const start = stage.updates;
+  const strike = player.strike;
+
+  player.strike = (hit, origin) => {
+    assert.equal(hit, unitKinds.player.hits[name], 'button selected a different move');
+    const ms = Math.round((stage.updates - start) * STEP_MS);
+
+    attempts.push(ms);
+    const landed = strike(hit, origin);
+
+    if (landed) {
+      contacts.push(ms);
+    }
+
+    return landed;
+  };
+
+  // Release before a second move can start. The biker finishes his crash after
+  // the kick has ended, while a thrown opponent takes damage on landing.
+  const animation = [];
+
+  for (let i = 0; i < simulationSteps(kind === 'biker' ? 1333 : 1000); i++) {
+    if (i === simulationSteps(167)) {
+      buttons.clear();
+    }
+
+    stage.update();
+    const pose = stage.player.shownPose?.image?.split('/').at(-1);
+
+    if (pose !== animation.at(-1)?.[1]) {
+      animation.push([Math.round(i * STEP_MS), pose]);
+    }
+  }
+
+  assert.deepEqual(attempts, move.attempts, 'active attack times (ms)');
+
+  return {
+    animation,
+    result: {
+      contacts,
+      damage: health - target.state.health,
+      points: game.session.active.score,
+      playerDamage: playerHealth - stage.player.health,
+    },
+  };
+}
+
+for (const delay of [444, 1333, 2778]) {
+  test(`low grab at ${delay} ms throws Shorty's live bomb clear before the blast`, () => {
+    const stage = startCast({ cast: [{ preset: 'shorty', x: 150 }], playerX: 100 });
+
+    stage.update(simulationSteps(delay));
+    assert.ok(stage.present('bomb'));
+    const buttons = new Set(['attack', 'down']);
+
+    stage.game.keyboard.heldButtons = () => buttons;
+    stage.update(simulationSteps(167));
+    buttons.clear();
+    assert.equal(stage.game.session.active.score, 500);
+    assert.ok(stage.present('bomb'), 'the bomb is still bouncing');
+    stage.update(simulationSteps(4000));
+    assert.equal(stage.present('bomb'), false);
+    assert.equal(stage.player.health, 10);
+    assert.equal(stage.game.playfield.camera.shakeRequested, false);
+  });
+}

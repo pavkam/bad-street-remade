@@ -1042,7 +1042,7 @@ const everything = [
  * ThrownObjectActor served the bomb, the heart, the granny's purse and the invisible projectile alike;
  * each is now its own class that accepts only the one start the game gives it (Shorty's drop, the
  * granny's throw), and a death response the game never reaches was removed. Provenance, the writer
- * traces and the pin of the real plays (tests/props-play.test.mjs): the entry "The thrown objects'
+ * traces and the pin of the real plays (tests/recordings/props-play.test.mjs): the entry "The thrown objects'
  * shared death, signal and timeout" in docs/evidence/removed-actor-routines.md.
  */
 const THROWN_OBJECT_STARTS = {

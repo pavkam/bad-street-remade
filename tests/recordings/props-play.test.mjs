@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { captureProps } from './pins/props-play/props-play-capture.mjs';
+import { captureProps } from '../pins/props-play/props-play-capture.mjs';
 
 // The baseline (tools/baseline/write-baseline.mjs) of the bomb, the heart and the purse as the game plays
 // them, update by update (positions, picture, mode, the player's position and health, score, sound): the
 // shorty's real launch, the player's real forward throw, the granny's real throw.
 const recorded = JSON.parse(
-  readFileSync(new URL('./fixtures/props-play.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../fixtures/props-play.json', import.meta.url), 'utf8'),
 );
 const actual = captureProps();
 
