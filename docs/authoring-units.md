@@ -2,15 +2,17 @@
 
 Start with [Stomper](../examples/stomper/stomper.ts) for a fighter or [Lurker](../examples/lurker/lurker.ts) for one that throws a [companion](../examples/lurker/pebble.ts). Copy the example and its pictures. You can try the unit before it appears on any street.
 
-## See a stride
+## Capture a stride
 
-Run these commands from the repository root.
+Run from the repository root. Build once, then call the CLI directly to keep stdout as one JSON document. The [unit skill](../.agents/skills/authoring-units/SKILL.md) summarizes the TypeScript used to declare a fighter and play its moves. The [enemy guide](authoring-enemies.md#the-declaration) gives the full vocabulary.
 
 ```sh
-npm run motion
+npm run build
+node tools/motion/index.mjs --list --unit player
+node tools/motion/index.mjs --unit player --move walk --at 500 --out test-results/before
 ```
 
-Open the generated _test-results/motion/index.html_. Choose **Player → Walk**, press **Play** and switch between **1×** and **¼×**. The strip below shows every change of drawing. Click one and step through the surrounding samples with the arrow keys. The last sample shows the transition back to the first drawing.
+The report points to both contact sheets. The `context` of each clip identifies the samples just before, at and after the requested moment, including the editable PNGs. File paths in a report are relative to its `out` directory. For a build and capture in one command use `npm run --silent motion -- --unit player --move walk`. Rebuild after changing shipped source or art. Local families passed with `--family` are loaded on every invocation.
 
 ![The eight drawings in the player's stride, aligned to the same moving origin.](player-stride.png)
 
@@ -60,56 +62,57 @@ WalkLongStride: {
 
 These adjustments affect only the named drawing. If a correction distorts the proportions or masks a missing transition, redraw that part of the movement. When working on a jump, leave the arc in the move script. When working on a roll, follow the center of the body and the point touching the floor.
 
-## Try a new family or a specific move
+## Discover a unit and select a move
 
 ```sh
-# Load local TypeScript and its pictures without editing the shipped cast.
-npm run motion -- --family examples/stomper/stomper.ts --poses Stand,Walk --hold 167 --speed 54 --extract --out test-results/stomper
-
-# Use a unit's finite, zero-argument generator.
-npm run motion -- --unit thug --move fastWalk --out test-results/thug
-
-# Check an individual drawing sequence, including the return to guard.
-npm run motion -- --unit player --poses FightingStance,ComboFirstPunch,FightingStance --hold 222 --out test-results/punch
+node tools/motion/index.mjs --list
+node tools/motion/index.mjs --family examples/lurker/lurker.ts --list
+node tools/motion/index.mjs --family examples/lurker/lurker.ts --unit pebble --list
+node tools/motion/index.mjs --family examples/stomper/stomper.ts --move stomp --at 333 --out test-results/stomp
+node tools/motion/index.mjs --family examples/stomper/stomper.ts --poses Stand,Walk --hold 167 --speed 54 --extract --out test-results/stomper
 ```
 
-Use a trusted local module for `--family`. The tool executes its exports with the game's PNG loaders. Choose `--unit` when the module exports multiple families. After building, `node tools/motion/index.mjs` accepts the same options for quick iterations on an external family. Rebuild after editing shipped pictures or code.
+- `--list` reports available units, preview moves and pose keys without writing files. Add `--unit` for the PNGs behind each pose and the actor's zero-argument generators. A blank pose has an empty image list.
+- `--family` executes a trusted local TypeScript module using the game's PNG loaders. Choose an exported family with `--unit` if several are exported. A single owner also exposes its companions for inspection.
+- `--move` runs a named preview, such as `walk`, or a finite zero-argument generator, such as `stomp`. A named preview takes precedence. Generator discovery describes the function signature. Some generators loop, need a partner or depend on an encounter. Use `--poses` for those drawings.
+- `--poses` accepts comma-separated pose keys in order, including repeated keys. The optional `--hold` in milliseconds and `--speed` in world units per second apply to this sequence only.
+- Omitting a move and pose list captures the named previews and a pose sheet in declaration order. The sheet includes blank poses and shared drawings. Omitting the unit as well captures the whole shipped cast and the fight cloud.
 
-**Pose sheet** shows every declared pose in declaration order. It includes blank poses and shared pictures. Use **Walk**, **Hop**, **Roll** or a named move to check actual timing. The player uses its stride steps, and the fighters use their movement generators. The previews of rides, props and projectiles isolate the drawings and forward speed. A selected pose list applies one hold and speed to the sequence. Use [Punch Lab](../examples/punch-lab/README.md) or a test street to check the owner's release, random flight, real impacts, interruptions and decisions that need a target.
+Each clip runs a fresh actor with the game's random integer source fixed at zero. The player uses its stride steps. Fighters run their movement generators. The previews of rides, props and projectiles isolate their drawings and speed. The bubble's drift ends when it disappears. A move that hands control to another action ends the capture at that transition. Check releases, flight, impacts, sound and interruption timing on a test street or in [Punch Lab](../examples/punch-lab/README.md).
 
-The bubble's **Drift** runs through its last visible drawing and disappearance. Its lettering stays readable on both sides. A move that removes the unit or hands control to another action ends the capture there.
+## Compare two runs
 
-## Review a change
-
-1. Save a run with `--out test-results/before`. Repeat with the same options and `--out test-results/after`. Check both directions and the last-to-first transition.
-2. Switch **Follow travel** off to see the full displacement. With it on, the viewer removes the average travel over the clip. This leaves sudden movement visible. Toggle **Previous drawing** to compare poses against the same grid.
-3. Check the mint line and yellow marks. They show the lowest point of the clip and every opaque run on the current drawing's lowest row. Two feet can make two marks. During a plant, follow the same shoe. A hand, ball or weapon can become the lowest point instead.
-4. The dashed guide follows the mean horizontal position of the top fifth of opaque pixels. For a walking figure, watch the head against the shoulders. The reported backward step measures the change in the center of all visible pixels against the travel direction. Rise measures the highest visible row. Both readings are maxima between adjacent samples. Use the images to distinguish intentional motion from an alignment mistake.
-5. Watch again at normal speed on a light street and a dark one. Try starting, stopping, turning, taking a hit mid-step and moving with the camera. Check the release of a thrown object from both sides.
-
-## Extract evidence
-
-Each run writes a viewer, `<output>/motion.json` and one aligned contact sheet per sequence and direction. The viewer works offline. Keep the output directory together for linked downloads. Add `--extract` when an agent needs individual PNGs.
-
-| File                             | Use                                                                                                                                                                                                                                                  |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `drawings/<owner>/<picture>.png` | Editable indexed PNG at source resolution. Shipped files are copied byte for byte. An external family's palette is reconstructed from its decoded pixels.                                                                                            |
-| `<clip-id>/<sample>.png`         | Transparent samples with the same crop for the entire clip. These include scale, mirroring, registration and travel.                                                                                                                                 |
-| `<clip-id>.png`                  | The drawings in order, aligned after subtracting average travel.                                                                                                                                                                                     |
-| `<output>/motion.json`           | `clips[]` holds the unit, direction, bounds, travel, drawing-change indices and a timestamped `frames[]` list. A blank sample omits the image. Visible samples include the logical image path, placement, center, top, bottom and contact intervals. |
-
-For a specific moment, select the closest `ms` and read its `file` and `image`. This example reads the player walk after an extraction.
+After an edit to the shipped player, rebuild and repeat the same selection in a new directory.
 
 ```sh
-npm run motion -- --unit player --extract --out test-results/player-motion
-node --input-type=module <<'JS'
-import { readFileSync } from 'node:fs'
-const { clips } = JSON.parse(readFileSync('test-results/player-motion/motion.json'))
-const clip = clips.find(c => c.id === 'player-walk-right')
-const i = clip.frames.findIndex(frame => frame.ms >= 500)
-console.table(clip.frames.slice(i - 1, i + 2).map(({ ms, image, file, center, contacts }) =>
-  ({ ms, image, file, center, contacts: JSON.stringify(contacts) })))
-JS
+npm run build
+node tools/motion/index.mjs --unit player --move walk --at 500 --compare test-results/before --out test-results/after
 ```
 
-Keep generated reviews under `test-results`. Test timing and placement with controlled actors and stand-in art. Compare playback, game state and audio before refreshing any approved visual recording. Follow [the project checks](../README.md#check-it) and keep the original inputs.
+The CLI reports errors on stderr and exits nonzero for invalid requests and incompatible comparisons. Compare the same unit, move or pose list, speed and hold. `--at` and `--extract` only select the output files. The full motion is measured in each run.
+
+1. Read both clips' `delta` fields. Values are current minus earlier. For a registration fix, confirm `durationMs` and signed `travel` stayed consistent with the intended move. Travel uses the center of the visible pixels at the two ends of the clip. Inspect the move itself if it ends in a turn, blank or different pose.
+2. Inspect `peaks`. Each positive maximum includes the destination sample index, milliseconds and the two logical image names. `reverse` measures movement of the visible center against travel, `rise` measures the top edge moving upward and `floorChange` measures absolute movement of the bottom edge. All are in world units between adjacent visible samples. The measurements can also describe an intentional crouch, jump or turn.
+3. Inspect the contact sheets for both facings and check the loop boundary. Request the time of a suspicious peak with `--at`. Compare the same shoe across samples. `contacts` holds every opaque interval on the lowest row. A hand, ball or weapon can be lower than the feet. `crown` tracks the mean horizontal position of the top fifth of opaque pixels.
+4. Verify the changed motion at normal speed on light and dark streets. Include starts, stops, turns, camera movement, mid-step hits and the owner's release of any projectile.
+
+For example, locate the worst backward step of the right-facing stride and extract the surrounding samples without reading the full trace into the agent context.
+
+```sh
+ms=$(node -p "require('./test-results/after/summary.json').clips.find(c => c.id === 'player-walk-right').peaks.reverse.ms ?? 0")
+node tools/motion/index.mjs --unit player --move walk --at "$ms" --out test-results/detail
+```
+
+## Output files
+
+| Output                           | Contents                                                                                                                                                                                           |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<out>/summary.json`             | Same JSON as stdout. The selection, clip IDs, contact sheet paths, duration, signed travel, peak transitions and optional comparison deltas and context.                                           |
+| `<out>/motion.json`              | Full `clips[]` with bounds, drawing-change indices and every timestamped frame. Visible frames record the logical image, placement, center, top, bottom and contacts. Blank frames omit the image. |
+| `<clip-id>.png`                  | Drawing changes in reading order with average travel removed. The last sample of a loop is in the trace and repeats the first drawing.                                                             |
+| `drawings/<owner>/<picture>.png` | Editable indexed artwork for exported samples. Shipped files are copied byte for byte. An external family's palette is reconstructed from decoded pixels.                                          |
+| `<clip-id>/<index>.png`          | Transparent samples with the same crop for the entire clip. These include scale, mirroring, alignment and travel.                                                                                  |
+
+Use `--at` with one move or pose sequence for the nearest sample and its available neighbors, or `--extract` for all samples. Add `--viewer` only for an offline HTML preview. No browser is needed for capture or comparison.
+
+Keep generated reviews under `test-results`. Use stand-in pictures for tests of the renderer. Compare gameplay, sound and displayed frames before changing any approved recording. Follow [the project checks](../README.md#check-it) and keep the original inputs.

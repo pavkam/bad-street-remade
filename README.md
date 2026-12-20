@@ -35,9 +35,9 @@ Run `npm run lab` to open a separate [one-screen test street](examples/punch-lab
 
 For longer streets, browse the [scenery catalogue](assets/graphics/panoramas/README.md) and [join sections in a street definition](docs/authoring-streets.md#the-picture).
 
-## Inspect a unit
+## Author units and streets
 
-Run `npm run motion` and open the generated _test-results/motion/index.html_. Scrub a stride in either direction, overlay the previous drawing or export individual PNGs. [Authoring a unit in motion](docs/authoring-units.md) covers sprite alignment, loading an unpublished family and reviewing a change.
+The [unit skill](.agents/skills/authoring-units/SKILL.md) covers declarations, moves and [sprite checks](docs/authoring-units.md). Run `npm run --silent motion -- --unit player --move walk --at 500` for JSON measurements, contact sheets and the drawings around the heel plant. The [street skill](.agents/skills/authoring-streets/SKILL.md) covers encounter scripts, restart points and assembling scenery blocks.
 
 ## Check it
 

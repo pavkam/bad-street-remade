@@ -40,7 +40,7 @@ For shipped actors use `graphics/sprites/<actor>/`. Keep thrown objects, drops a
 
 [Animate a pose](../docs/authoring-enemies.md#animate-a-pose) by listing its extra drawings in `frames`. Shipped sprites use one pixel per world unit at `artScale: 2`. Keep the base drawing tightly cropped. Leave transparent room for movement in the additional PNGs, especially around a retracting fist or rising heel. Check the sequence facing both ways against a light street and a dark one.
 
-Use the [motion studio](../docs/authoring-units.md) to inspect each change of drawing. Run `npm run motion -- --unit player --extract` for editable indexed PNGs, a contact sheet and transparent playback samples.
+Use the [motion CLI](../docs/authoring-units.md) to inspect changes of drawing. Run `npm run --silent motion -- --unit player --move walk --at 500` for the indexed PNGs and playback samples around one transition. Use `--extract` to export the entire move.
 
 ## Add a sound
 

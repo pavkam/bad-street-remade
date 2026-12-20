@@ -148,7 +148,7 @@ The width and height come from the picture. Name each frame after the visible ac
 
 ### Animate a pose
 
-Follow [Authoring a unit in motion](authoring-units.md) to check alignment, run a move in either direction and extract individual drawings with `npm run motion`.
+Follow [Authoring a unit in motion](authoring-units.md) to check alignment, run a move in both directions and extract individual drawings with `--at` or `--extract`.
 
 Keep the same pose while only the drawing changes. The [player](../src/units/player.ts) uses four walking poses, each with a second drawing halfway through its 167 ms hold. All eight drawings keep the original stride length. Give the pose its own PNG first, then list the other file names in order without their folder or extension.
 

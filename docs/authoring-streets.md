@@ -2,6 +2,8 @@
 
 A street is one file. It names its units, picture, time limit and player attacks, then describes what happens from each checkpoint. The same definition can appear anywhere in a campaign. The game supplies the clock and input. The [playfield](../src/playfield/playfield.ts) runs the script and resolves arrivals, movement, combat and departures.
 
+The [street skill](../.agents/skills/authoring-streets/SKILL.md) gives a short script, the scenery rules and focused checks. For an enemy's own behavior use the [unit skill](../.agents/skills/authoring-units/SKILL.md).
+
 ## The street
 
 Start with [the first street](../src/streets/street-one.ts) or the [Lurker example](../examples/lurker/street.ts). Import each enemy from its own file. Include it once in `units` and pass it directly to `scene.spawn`. A unit brings its own entrances, companions and pictures. Two streets can share the same definition. Two different definitions claiming the same name cause an error when the game starts.
@@ -100,17 +102,20 @@ Each checkpoint runs a generator. Use `yield*` to run a sequence, `yield` to wai
 
 Use `yield* scene.arriveAt(mark, leaving?)` to wait for a mark and let what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling` (from [`src/streets/engine/index.ts`](../src/streets/engine/index.ts)). The player enters before the first stretch; the engine does it.
 
-A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five units (the player among them) and the street has room for two enemies at once (a biker takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/gates/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped. Given the game's spawns it also refuses a spawn, wait or repeat that names a cast the game does not have (by street and label, as play would), and a stretch that makes no end in 10,000 calls (a loop that waits for a yes the check never gives). Run it on every new street:
+A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five units (the player among them) and the street has room for two enemies at once (a biker takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/gates/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped. Given the game's spawns it also refuses a spawn, wait or repeat that names a cast the game does not have (by street and label, as play would), and a stretch that makes no end in 10,000 calls (a loop that waits for a yes the check never gives). Run it for each new street.
 
-```js
+After `npm run build`, run the check from the repository root. Replace the first import with the street being authored. Each finding identifies the checkpoint, wave and blocked arrival.
+
+```sh
+node --input-type=module <<'JS'
+import { firstStreet as myStreet } from './dist/streets/street-one.js';
 import { checkStreetArtwork } from './tools/gates/artwork-check.mjs';
 import { cast } from './dist/playfield/cast.js';
 
 const { kinds, spawns } = cast([], [myStreet]);
-
-for (const finding of checkStreetArtwork(myStreet, (kind) => kinds[kind]?.attributes, spawns)) {
-  console.log(finding.message);
-}
+const findings = checkStreetArtwork(myStreet, (kind) => kinds[kind]?.attributes, spawns);
+console.log(JSON.stringify({ columns: myStreet.columns, findings }));
+JS
 ```
 
 [tests/artwork-check.test.mjs](../tests/artwork-check.test.mjs) lists the findings of the shipped ten. Look at [src/streets/street-five.ts](../src/streets/street-five.ts) for fights that pause scrolling.
@@ -118,6 +123,8 @@ for (const finding of checkStreetArtwork(myStreet, (kind) => kinds[kind]?.attrib
 ## The picture
 
 Choose [scenery](../assets/graphics/panoramas/README.md) from left to right. Give the assembled panorama a unique name so tests can substitute scenery of the same size. Each section must be opaque, share a height and span whole columns. The engine joins them once before play. The camera can scroll across any join without starting an encounter or resetting the clock.
+
+For a new shipped block, copy the edge strips from a compatible section. Preserve the first two and last two pixel columns on every row so the drainpipe and sidewalk meet. Match the curb height, perspective, light direction and scale of neighboring doors. Give the block one landmark. Keep the walking surface readable. The [section catalogue](../assets/graphics/panoramas/README.md#paint-a-section) specifies the indexed PNG format and dimensions.
 
 Reuse a section or a whole stretch to extend a street. For example, give the landlord a second block of laundry to deal with.
 
