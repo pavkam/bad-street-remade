@@ -6,6 +6,8 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 
 const root = resolve(import.meta.dirname, '../..');
+// Capture another build (for example a checkout of an older revision) by pointing DIST at its dist folder.
+const dist = process.env.DIST ?? join(root, 'dist');
 const types = { '.js': 'text/javascript', '.json': 'application/json', '.html': 'text/html' };
 const server = createServer(async (request, response) => {
   const path = request.url === '/' ? '/harness.html' : request.url.split('?')[0];
@@ -13,7 +15,7 @@ const server = createServer(async (request, response) => {
     const body =
       path === '/harness.html'
         ? '<!doctype html><title>capture</title>'
-        : await readFile(join(root, 'dist', path));
+        : await readFile(join(dist, path));
     response.writeHead(200, { 'content-type': types[extname(path)] ?? 'text/html' });
     response.end(body);
   } catch {
@@ -104,7 +106,11 @@ export async function capture(scenario, seconds) {
           const [id, rank = '5', gap = '2000'] = name.split('@');
           setTimeout(() => {
             mark(id);
-            audio.play(sounds[id], Number(rank), 'capture');
+            if (id === 'impact') {
+              audio.playNoise(sounds.impact);
+            } else {
+              audio.play(sounds[id], Number(rank), 'capture');
+            }
           }, at);
           at += Number(gap);
         }
