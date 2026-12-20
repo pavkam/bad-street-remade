@@ -1,5 +1,10 @@
+import { DefaultResolution } from '../geometry.js';
 import type { Image, Renderer, Size } from './index.js';
 import { validateSize } from './validation.js';
+
+// The CPU paints every pixel on every refresh. Let the browser scale the finished
+// picture beyond three times the artwork width, even on a high-density display.
+const MAX_RENDER_WIDTH = 3 * DefaultResolution.width;
 
 /** Render on demand. A resize changes only the displayed size and never advances the game. */
 export function browserRenderer(
@@ -94,7 +99,16 @@ function watchViewport(
     canvas.style.height = `${String(size.height)}px`;
 
     if (size.width > 0 && size.height > 0) {
-      resize({ width: Math.round(size.width * ratio), height: Math.round(size.height * ratio) });
+      const width = Math.round(size.width * ratio);
+
+      resize(
+        width > MAX_RENDER_WIDTH
+          ? {
+              width: MAX_RENDER_WIDTH,
+              height: Math.round((MAX_RENDER_WIDTH * aspect.height) / aspect.width),
+            }
+          : { width, height: Math.round(size.height * ratio) },
+      );
     }
 
     density?.removeEventListener('change', fitCanvas);

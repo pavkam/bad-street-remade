@@ -8,7 +8,7 @@ const cases = [
   // name, area, ratio, width, height
   ['exactly 4:3 at 3x', { width: 960, height: 720 }, 1, 960, 720],
   ['uses the whole height', { width: 1000, height: 700 }, 1, 933, 700],
-  ['at ratio 2 rounds to a device pixel', { width: 1000, height: 700 }, 2, 933.5, 700],
+  ['at ratio 2 rounds to a device pixel', { width: 500, height: 350 }, 2, 466.5, 350],
   ['no room draws nothing', { width: 0, height: 0 }, 1, 0, 0],
 ];
 
@@ -23,6 +23,16 @@ for (const [name, area, ratio, width, height] of cases) {
     assert.deepEqual(style, { width: `${width}px`, height: `${height}px` });
   });
 }
+
+test('high density enlarges the display without making the CPU repaint millions of pixels', (t) => {
+  const { style, renderer, stage, window } = viewport(t, { width: 1920, height: 1440 }, 2);
+
+  assert.deepEqual(style, { width: '1920px', height: '1440px' });
+  assert.deepEqual(renderer.resolution, { width: 960, height: 720 });
+  stage.clientWidth = 400;
+  window.dispatchEvent(new Event('resize'));
+  assert.deepEqual(renderer.resolution, { width: 800, height: 600 });
+});
 
 test('the renderer uses the display proportions supplied by the page', (t) => {
   const { style } = viewport(t, { width: 800, height: 600 }, 1, { width: 16, height: 9 });

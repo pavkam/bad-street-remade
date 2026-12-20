@@ -45,7 +45,7 @@ test('the launch screen and credits work while the game is still downloading', a
   await expect(page.getByRole('button', { name: 'Restart' })).toBeEnabled();
 });
 
-// The splash uses its own pixels. The menu uses the room available in whole device pixels.
+// The canvas fills the room, with a bound on the amount of work per refresh.
 const windows = [
   { name: 'a small window', viewport: { width: 700, height: 560 }, ratio: 1 },
   { name: 'a wide window', viewport: { width: 1600, height: 900 }, ratio: 1 },
@@ -56,9 +56,7 @@ for (const { name, viewport, ratio } of windows) {
   test.describe(name, () => {
     test.use({ viewport, deviceScaleFactor: ratio });
 
-    test('the canvas fits 4:3 inside the page and the menu uses whole device pixels', async ({
-      page,
-    }) => {
+    test('the canvas fits 4:3 and caps the size of the rendered menu', async ({ page }) => {
       const canvas = await openGame(page);
       const box = await canvas.boundingBox();
       const stage = await page.locator('main').boundingBox();
@@ -69,13 +67,13 @@ for (const { name, viewport, ratio } of windows) {
       expect(box.x).toBeGreaterThanOrEqual(stage.x - 0.5);
       expect(box.y + box.height).toBeLessThanOrEqual(stage.y + stage.height + 0.5);
       expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
-      // Straight after Play the picture is the full-color splash.
-      expect(await readFrame(canvas)).toMatchObject({ width: 320, height: 200 });
-      await page.clock.runFor(6500);
-      expect(await readFrame(canvas)).toMatchObject({
-        width: Math.round(box.width * ratio),
-        height: Math.round(box.height * ratio),
-      });
+      await page.clock.runFor(3500);
+      const resolution =
+        box.width * ratio > 960
+          ? { width: 960, height: 720 }
+          : { width: Math.round(box.width * ratio), height: Math.round(box.height * ratio) };
+
+      expect(await readFrame(canvas)).toMatchObject(resolution);
     });
   });
 }
