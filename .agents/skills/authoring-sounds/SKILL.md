@@ -61,7 +61,7 @@ Write pitched effects in [effects/](../../../src/sounds/effects/). This hit answ
 
 - Match voices by position. The [browser](../../../src/audio/browser-audio-sink.ts) reuses the oscillator in each slot. On entry, `bendMs` slides each sounding pitch into its new note within one tick (about 55.56 ms). Zero gives a straight attack. A silent or new slot starts directly. Try the hit during the example's rest and during its climb.
 - Use `glideTo` for movement inside the effect. The entry bend changes the sound without adding a score step. Choose `square`, `triangle`, `sawtooth` or `sine` per part. Leave `notes: []` for a silent slot when a later part needs to keep its place. See [notes, repeats and vibrato](../../../src/sounds/README.md#notes-and-timing). Let Web Audio generate and mix the waves.
-- For a new effect, pair `effects/alley-hit.json` with `src/sounds/alley-hit.ts` following [jump.ts](../../../src/sounds/jump.ts). Export `alleyHit = effect(score)` once and re-export it through [the sound index](../../../src/sounds/index.ts). Keep the score independent of who requests it.
+- Create `src/sounds/effects/<effect>.json` and `src/sounds/<effect>.ts` with the same base name. For this example use `alley-hit` and follow [jump.ts](../../../src/sounds/jump.ts). Export `alleyHit = effect(score)` once and re-export it through [the sound index](../../../src/sounds/index.ts). Keep the score independent of who requests it.
 
 ## Let the fight take over
 
@@ -73,7 +73,7 @@ Call `actor.sound(alleyHit, SoundPriority.blow, 'the glove connects')` where the
 
 ## Listen and verify
 
-Run `npm run lab` and open [Sound Check](http://127.0.0.1:8088/#sound). It lists exported pitched effects and starts with the street theme. To audition the example pair in a scratch worktree, export `alleyTheme` from `src/sounds/alley-theme.ts` through the same index and enqueue `sounds.alleyTheme` in [Sound Check](../../../examples/punch-lab/sound-check.ts) before building the lab.
+Run `npm run lab` and open [Sound Check](http://127.0.0.1:8088/#sound). It lists exported pitched effects and starts with the street theme. To audition the example pair in a scratch worktree, create `src/sounds/<theme>.ts` using `alley-theme` as the base name, export `alleyTheme` through the same index and enqueue `sounds.alleyTheme` in [Sound Check](../../../examples/punch-lab/sound-check.ts) before building the lab.
 
 Play the theme, trigger the effect at several points and compare the bend with zero. Try **Impact** during a move and **Release** during a held strike. **Save JSON** downloads the selected score. Replace the matching file and rebuild to use the edit. The [lab](../../../examples/punch-lab/README.md#hear-a-move-take-over-the-music) allows retriggering for audition. Check real priorities in play.
 
@@ -82,4 +82,4 @@ npm run build
 node --test tests/effect-scores.test.mjs tests/audio*.test.mjs tests/sound*.test.mjs
 ```
 
-Compare the same input, clock and random choices before and after. Check [pitch, silence and song position](../../../tests/effect-scores.test.mjs) separately from [audible bends and noise](../../../tests/browser-e2e/audio.spec.mjs). Try **F2** with effects still playing and **F1** for all sound. Cover new sounds in the [catalog](../../../tests/sound-cue-catalog.test.mjs) and [lab](../../../tests/browser-e2e/punch-lab.spec.mjs) without rewriting historical recordings. Follow the [project checks](../../../AGENTS.md#verification).
+Compare the same input, clock and random choices before and after. Check [pitch, silence and song position](../../../tests/effect-scores.test.mjs) separately from [audible bends and noise](../../../tests/browser-e2e/audio.spec.mjs). Try **F2** with effects still playing and **F1** for all sound. Cover new sounds in the [catalog](../../../tests/sound-cue-catalog.test.mjs) and [lab](../../../tests/browser-e2e/punch-lab.spec.mjs) without rewriting the [independent audio evidence](../../../tests/audio-cues/README.md). Follow the [project checks](../../../AGENTS.md#verification).

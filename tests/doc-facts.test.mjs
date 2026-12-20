@@ -4,15 +4,10 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 // What tests/doc-paths.test.mjs cannot see in the guides: the facts a name or a number states.
-// Four kinds are held to the code: the tape and recording counts, the npm scripts, the names in the
-// guides' import tables and the CAPS names. Prose is not tested.
+// Check package scripts, exports in the import tables and named constants.
 const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
 const HISTORICAL_LOG = 'docs/evidence/removed-actor-routines.md';
-const docs = tracked.filter(
-  (file) =>
-    (file === 'README.md' || (file.startsWith('docs/') && file.endsWith('.md'))) &&
-    file !== HISTORICAL_LOG,
-);
+const docs = tracked.filter((file) => file.endsWith('.md') && file !== HISTORICAL_LOG);
 const text = (file) => readFileSync(file, 'utf8');
 const code = tracked
   .filter(
@@ -22,16 +17,13 @@ const code = tracked
   .map(text)
   .join('\n');
 
-// Scripts the docs run in a separate checkout, not in this package.
-const SCRIPTS_RUN_ELSEWHERE = new Set(['build:reference']);
-
 test('the npm scripts the docs run exist', () => {
   const scripts = new Set(Object.keys(JSON.parse(text('package.json')).scripts));
   const missing = [];
 
   for (const doc of docs) {
     for (const [, name] of text(doc).matchAll(/npm run ([a-z][a-z0-9:-]*)/g)) {
-      if (!scripts.has(name) && !SCRIPTS_RUN_ELSEWHERE.has(name)) {
+      if (!scripts.has(name)) {
         missing.push(`${doc}: npm run ${name}`);
       }
     }
@@ -80,18 +72,4 @@ test('the CAPS names the docs put in backticks exist in the code', () => {
   }
 
   assert.deepEqual(missing, []);
-});
-
-test('compatibility.md counts the tapes and intervals the baseline holds', () => {
-  const tapes = Object.values(JSON.parse(text('tests/replays/baseline.json')).tapes);
-  const intervals = tapes.reduce((sum, tape) => sum + tape.intervals.length, 0);
-  const frames = tapes.reduce((sum, tape) => sum + tape.intervals.at(-1).frame, 0);
-  const number = (digits) => Number(digits.replace(/,/g, ''));
-  const page = text('docs/evidence/compatibility.md').replace(/\s+/g, ' ');
-  const stated = page.match(
-    /all (\d+) tapes .*?\(([\d,]+) intervals of 32 frames, ([\d,]+) gameplay frames\)/,
-  );
-
-  assert.ok(stated, 'compatibility.md states the tape, interval and frame counts');
-  assert.deepEqual(stated.slice(1).map(number), [tapes.length, intervals, frames]);
 });

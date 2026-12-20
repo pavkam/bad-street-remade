@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
+import { startCast } from './adapters/play-stage.mjs';
 import { UnitKind } from './adapters/recorded/kinds.mjs';
 import { UnitSignal } from '../dist/units/signal.js';
 import { GameParameters } from '../dist/parameters.js';
@@ -60,4 +61,44 @@ test('a jump signal interrupts the active Thug routine on the next update', () =
   }
 
   assert.equal(actor.control.lastSelection.identity.name, 'signal:Jump');
+});
+
+test('a startled Thug finishes the interrupted stride and takes two more before returning to patrol', () => {
+  const stage = startCast({ cast: [{ preset: 'thug-from-right', x: 152 }] });
+  const [, thug] = stage.game.playfield.units.present();
+  const pose = () => thug.state.shownPose.image;
+  const forward = 'thug/walk-long-stride';
+  const together = 'thug/walk-feet-together';
+  const raised = 'thug/walk-front-foot-raised';
+  const stride = [forward, together, raised];
+
+  thug.beginBehavior({ create: () => thug.fastAttack() });
+
+  // Interrupt the second of the three retreat strides with the feet together.
+  for (const image of [together, raised, together]) {
+    assert.notEqual(
+      stage.until(() => pose() === image, 60),
+      null,
+      image,
+    );
+  }
+
+  thug.requestSignal(UnitSignal.Jump);
+  stage.update();
+  assert.equal(pose(), 'thug/flinch-knife-at-hip');
+  const reaction = thug.control.lastSelection;
+  const changes = [];
+
+  for (let turn = 0; turn < 40 && thug.control.lastSelection === reaction; turn++) {
+    if (pose() !== changes.at(-1)) {
+      changes.push(pose());
+    }
+
+    stage.update();
+  }
+
+  assert.equal(thug.control.lastSelection, thug.control.defaultSelection);
+  // The pending movement resumes at the raised foot. Starting the reaction
+  // reset the shared repeat count, so this is followed by two full strides.
+  assert.deepEqual(changes, ['thug/flinch-knife-at-hip', forward, raised, ...stride, ...stride]);
 });

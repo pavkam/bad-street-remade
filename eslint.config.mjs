@@ -85,9 +85,8 @@ export default tseslint.config(
     rules: { 'files/one-public-class': 'error' },
   },
   {
-    // A game draws every random number from the source it is given, in the order the original does, and
-    // the replays rely on that order: only the source itself (randomInteger in utils.ts) and the output's noise, which
-    // no replay compares, call Math.random.
+    // Preserve the order of game decisions in deterministic tests. Only the default random
+    // source and the independent Web Audio noise generator may call Math.random.
     files: ['src/**/*.ts', 'examples/**/*.ts'],
     ignores: ['src/audio/browser-audio-sink.ts', 'src/utils.ts'],
     rules: {

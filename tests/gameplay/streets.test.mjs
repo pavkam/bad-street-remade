@@ -40,6 +40,38 @@ for (const [streetIndex, route] of routes.entries()) {
   }
 }
 
+test('the first street needs the gate, the finished script and the last opponent gone', () => {
+  const { game } = startStreet({ streetIndex: 0, checkpoint: 1 });
+  const field = game.playfield;
+  const { camera, encounter, units } = field;
+  const { gate } = routes[0][1];
+
+  field.open();
+  camera.worldColumn = gate;
+  field.holdAtStreetEnd();
+  assert.equal(field.cleared, false, 'the last wave is still due');
+
+  // Defeat each wave at the gate and keep the last opponent in sight.
+  for (let turn = 0; turn < 10 && !encounter.state.finished; turn++) {
+    for (const { state } of units.enemies()) {
+      units.leave(state);
+    }
+
+    encounter.advance();
+  }
+
+  assert.equal(encounter.state.finished, true);
+  assert.deepEqual(
+    [...units.enemies()].map(({ state }) => state.role),
+    ['thug'],
+  );
+  assert.equal(field.cleared, false, 'the last Thug is still present');
+  const [last] = units.enemies();
+
+  units.leave(last.state);
+  assert.equal(field.cleared, true);
+});
+
 const names = new Map(Object.entries(unitSpawns).map(([name, spawn]) => [spawn, name]));
 
 // Keep each obstacle in place for one update. This distinguishes a blocked wait from a

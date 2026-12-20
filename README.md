@@ -1,12 +1,12 @@
 # Bad Street Brawler Remade
 
-A browser remake of **Bad Street Brawler** (© 1987 Beam Software), programmed by Andrew Davie and David Pentecost with art by Russel Comte. This edition has a new illustrated opening, lobby, high-score table and HUD. All ten streets run with their artwork, music, encounters and controls. A Canvas presents the frames and Web Audio plays the tones and impact sounds. The game is checked against baselines of its own: every recorded tape is replayed and compared, frame by frame, with what the game did when the baseline was written.
+A browser remake of **Bad Street Brawler** (© 1987 Beam Software), programmed by Andrew Davie and David Pentecost with art by Russel Comte. This edition has a new illustrated opening, lobby, high-score table and HUD. All ten streets run with their artwork, music, encounters and controls. A Canvas presents the frames and Web Audio plays the tones and impact sounds.
 
 **Everything has to be ridiculous.** See the [art direction](docs/art-direction.md) for the slapstick, pixel art and the reason your spare lives are hanging on a clothesline.
 
 ## Play
 
-Use Node.js 22.18 or later in the 22.x series.
+Use Node.js 22.18 or a newer 22.x release.
 
 ```sh
 npm ci
@@ -35,30 +35,23 @@ Run `npm run lab` to open a separate [one-screen test street](examples/punch-lab
 
 For longer streets, browse the [scenery catalogue](assets/graphics/panoramas/README.md) and [join sections in a street definition](docs/authoring-streets.md#the-picture).
 
-## Author units and streets
+## Change the game
 
-The [unit skill](.agents/skills/authoring-units/SKILL.md) covers declarations, moves and [sprite checks](docs/authoring-units.md). Run `npm run --silent motion -- --unit player --move walk --at 500` for JSON measurements, contact sheets and the drawings around the heel plant. The [street skill](.agents/skills/authoring-streets/SKILL.md) covers encounter scripts, restart points and assembling scenery blocks.
+Use the [documentation index](docs/README.md) to find the guide and agent skill for your change. The [architecture tour](docs/architecture.md) explains how the game, playfield, units and streets work together.
 
-The [UI skill](.agents/skills/authoring-ui/SKILL.md) covers menus, HUD, input and visual tests. The [gameplay skill](.agents/skills/verifying-gameplay/SKILL.md) and [test guide](docs/verifying-gameplay.md) show how to isolate one animation, fight, street or camera movement.
+- [Create a unit](docs/authoring-enemies.md) and [inspect its motion](docs/authoring-units.md). Try `npm run --silent motion -- --unit player --move walk --at 500` for the drawings around the heel plant, a contact sheet and measurements in JSON.
+- [Write a street](docs/authoring-streets.md) with its own cast, script, checkpoints and scenery.
+- [Work on the UI](.agents/skills/authoring-ui/SKILL.md) or [write music and effects](src/sounds/README.md). Listen to changes in [Punch Lab](examples/punch-lab/README.md#hear-a-move-take-over-the-music).
 
 ## Check it
 
-Run `npm run verify` before every commit. The browser suite needs Chromium once: `npx playwright install chromium --only-shell`.
+| Command                    | Scope                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| `npm run test:gameplay`    | [Movement, combat, street progression, camera and shake](docs/verifying-gameplay.md)       |
+| `npm run verify`           | Build, types, lint, formatting and the full Node test suite, including gameplay            |
+| `npm run test:e2e:browser` | [Chromium checks](tests/browser-e2e/README.md) for the page, controls, rendering and audio |
+| `npm run check:tools`      | [Motion Studio](tools/README.md#motion-studio) and its command-line output                 |
 
-| Command                    | When                                                 | What it compares                                                                                      | Time          |
-| -------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------- |
-| `npm run test:gameplay`    | changing how the game plays                          | individual movements, attacks, street progress, camera and shake                                      | a few seconds |
-| `npm run test:recordings`  | optional historical comparison                       | detailed old pictures and traces of actors, fights, props and schedules                               | about 10 s    |
-| `npm run check:rules`      | after every edit of the game                         | every tape, once, against its baseline: state, random requests, clock, speaker, sound; no pixels      | 3 s           |
-| `npm run verify`           | before every commit                                  | types, lint, format, gameplay, rules and standard tests including sprite alignment                    | about 1 min   |
-| `npm run test:e2e:browser` | changes the browser sees: the page, resources, input | the shipped page in Chromium against the same game in Node ([the suite](tests/browser-e2e/README.md)) | about 1 min   |
-| `npm run check:tools`      | changes of `tools/` or `tests/adapters`              | comparison gates, route search and the motion studio                                                  | about 1 min   |
+Install Chromium once with `npx playwright install chromium --only-shell`. Run build and test commands one at a time in each checkout because they share `dist/`. GitHub Actions runs verification and Chromium on pushes and pull requests.
 
-GitHub Actions runs `verify` and the Chromium suite on every push and pull request.
-
-## Where to go next
-
-- **Change or add content** (a picture, a sound, a street, an enemy): [docs/README.md](docs/README.md) gives the reading order; [assets/README.md](assets/README.md) says where each file lives and how to add one.
-- **Find your way in `src/`**: [the architecture tour](docs/architecture.md).
-- **The scripts in `tools/`**: [tools/README.md](tools/README.md), including the baseline writer and the comparison between two builds.
-- **What is replayed, and the approved departures**: the [coverage matrix](docs/evidence/replay-coverage-matrix.md) and [compatibility](docs/evidence/compatibility.md). The DOS original and the research that rebuilt it stay in the Git tag `dos-verification-v1`.
+The [test guide](tests/README.md) explains how to narrow failures. The [compatibility notes](docs/evidence/compatibility.md) describe the differences from the original and where to find historical evidence.

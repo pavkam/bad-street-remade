@@ -28,6 +28,8 @@ The same button press also checks the player's primary pose sequence on contact 
 
 [Enemy attacks](../tests/gameplay/enemy-attacks.test.mjs) go the other way. Observe attempts through the real strike function. Check the player's resulting pose and health independently. A combination can land twice before the player finishes a single reaction. For projectiles, run the real owner with fixed random choices and check the arrival, removal and result. For a held follow-up, test interruption and resumption. Use [startCast](../tests/adapters/play-stage.mjs) with the smallest cast that exercises the rule.
 
+[Reaction cases](../tests/gameplay/reactions.test.mjs) isolate a delivered hit. They check recovery time, a key drawing, health and points, including fatal blows, the Bruiser breaking free and a Biker crash. [Interruptions](../tests/unit-transitions.test.mjs) check that a startled Thug resumes the unfinished stride and takes two more before returning to patrol. [Departures](../tests/gameplay/departures.test.mjs) cover knockdown holds, timeouts, missed projectiles, an uncollected heart and the delay before the HUD follows another opponent.
+
 ## Streets
 
 [The itinerary](../tests/gameplay/streets.json) is in shipped street order. Each street lists its stretches starting at checkpoint zero. A stretch stores its restart column, seconds left on restart, end gate and the waves before the next checkpoint. Write these facts from the [intended play](gameplay/streets/index.md). A change near the exit belongs in one stretch even though the earlier starts all play through it.
@@ -46,9 +48,17 @@ Each line lists events in order up to a wait, a repeated wave, a checkpoint or t
 
 Street 9 has a useful ordering case. The second checkpoint fight waits first for the Bruisers and then for the surviving Gorilla. The camera must stay locked for both. Check the [actual capacity and retry cases](../tests/streets.test.mjs) separately, then the [stage loop](../tests/streets-game.test.mjs). For an authored change follow [the street guide](authoring-streets.md).
 
+### What each street test proves
+
+- [Script tests](../tests/gameplay/streets.test.mjs) advance to each mark and control whether a guard is still present. They verify the written sequence of waves, pauses, reinforcements, timeouts and checkpoint awards. The final fight on street one checks that the stage stays active at the gate until the script has finished and the last Thug leaves.
+- [Capacity tests](../tests/streets.test.mjs) run each entry with normal placement, forced stalls and a mixture of refusals and retries.
+- [Stage tests](../tests/streets-game.test.mjs) walk right through all ten streets from all 26 starting points. At each saved checkpoint they first lose a life and check the restart. They leave guards in place for several turns, then remove opponents directly to isolate scrolling, clear delay, bonus and the next street. On street ten the last Biker can occupy both places when the second guard is due. With no Dribbler to defeat the camera continues.
+- [Menu starts](../tests/gameplay/menu-streets.test.mjs) play the three initial street choices with keyboard input alone. They react to nearby enemies, fight through the gate and check the bonus and successor. The later streets have separate combat and progression coverage.
+- [Session tests](../tests/session-lifecycle.test.mjs) check alternating players, lost lives during a clear, time bonuses and demo exits. [Initials](../tests/name-entry.test.mjs) follow both players through the table and into a fresh game.
+
 ## Camera and shake
 
-[Camera tests](../tests/gameplay/camera.test.mjs) instantiate the camera alone. They check prefill, partial steps, follow and release thresholds, alternating travel, edge contact, cancellation, overlapping requests and recovery after a failed presentation. A shake shifts the view up four world units while the callback is pending and leaves horizontal progress unchanged. [Frame tests](../tests/frame-shake.test.mjs) cover the visible effect in the game. [Camera routes](../tests/replays/camera-suite.mjs) exercise real street starts and gates.
+[Camera tests](../tests/gameplay/camera.test.mjs) instantiate the camera alone. They check prefill, partial steps, follow and release thresholds, alternating travel, edge contact, cancellation, overlapping requests and recovery after a failed presentation. A shake shifts the view up four world units while the callback is pending and leaves horizontal progress unchanged. [Frame tests](../tests/frame-shake.test.mjs) cover the visible effect in the game. [Panorama tests](../tests/panorama-surface.test.mjs) check every column as the street appears below the panel and behind the actors.
 
 ## Review a change
 
@@ -56,5 +66,3 @@ Street 9 has a useful ordering case. The second checkpoint fight waits first for
 2. Compare the first differing drawing, hit, wave or camera position. Check what follows, including recovery, points and the next checkpoint. Keep temporary screenshots and reports under `test-results`.
 3. If the behavior is intentional, update only those named expectations and explain the change. Confirm the previous expectation failed for the intended reason and nearby cases still pass.
 4. Run `npm run test:gameplay` again, then the [project checks](../AGENTS.md#verification). Use the [Chromium suite](../tests/browser-e2e/README.md) for changes visible in the browser.
-
-The optional `npm run test:recordings` replays the old complete pictures and detailed actor, prop and schedule traces. Its fixtures stay available for historical investigation. The everyday [rules checks](evidence/compatibility.md) still verify campaign milestones, deterministic inputs, state, time and sound. Keep their evidence intact unless a baseline change has been approved.

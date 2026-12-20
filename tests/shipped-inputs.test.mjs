@@ -8,8 +8,6 @@ import test from 'node:test';
 // checkout. Everything the default suite reads must therefore be shipped
 // authoring input or generated output.
 const SHIPPED_ROOTS = ['assets/', 'src/', 'tests/', 'tools/', 'dist/', 'docs/'];
-// Pure pixel hashing the replays share; it reads no file.
-const PURE_REFERENCE_HELPERS = ['tests/replays/projection.mjs'];
 const IMPORT = /(?:from|import\()\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 
 function closureOf(entries) {
@@ -33,9 +31,11 @@ function closureOf(entries) {
   return [...seen].sort();
 }
 
-const entries = readdirSync('tests')
-  .filter((name) => name.endsWith('.test.mjs'))
-  .map((name) => `tests/${name}`);
+const entries = ['tests', 'tests/gameplay'].flatMap((directory) =>
+  readdirSync(directory)
+    .filter((name) => name.endsWith('.test.mjs'))
+    .map((name) => `${directory}/${name}`),
+);
 const closure = closureOf([...entries, 'tools/build/build.mjs', 'tools/build/serve.mjs']);
 
 test('the default suite imports only shipped inputs', () => {
@@ -55,12 +55,6 @@ test('nothing the default suite runs asks for the evidence checkout or binary ga
 
     assert.doesNotMatch(source, /--archive|evidence checkout/i, file);
     assert.doesNotMatch(source, /readFileSync\([^)]*\.(exe|com|dat|cga|ega)['"`]/i, file);
-  }
-});
-
-test('the reference helpers the suite shares touch no file or process', () => {
-  for (const file of PURE_REFERENCE_HELPERS) {
-    assert.doesNotMatch(readFileSync(file, 'utf8'), /node:(fs|child_process|os)|process\./, file);
   }
 });
 

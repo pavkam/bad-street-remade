@@ -6,8 +6,7 @@ import { layoutPictureOf, STREET_LAYOUTS } from './adapters/street-layouts.mjs';
 
 const originals = readdirSync(STREET_LAYOUTS).filter((file) => file.endsWith('.json'));
 
-// A shipped background may be repainted, but the tapes and the scenarios rely on the size of the
-// street layout it stands for.
+// Street dimensions determine camera travel even after a repaint.
 test('every street picture keeps the size of the layout it stands for', () => {
   for (const [name, picture] of SHIPPED_PICTURES) {
     const filename = `${layoutPictureOf(name)}.json`;

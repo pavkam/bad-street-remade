@@ -1,18 +1,32 @@
 # Tests
 
-The regular suites are the top-level test files and [gameplay](gameplay/). Run `npm run test:gameplay` for [focused motion, combat, street and camera checks](../docs/verifying-gameplay.md). The expectations belong to the rules being tested. Edit the affected case when an intended rule changes.
+Run commands from the repository root. Start with `npm ci`. Each suite builds the game in `dist/`, so finish one command before starting the next.
 
-[Recordings](recordings/) holds the optional historical comparisons of complete presented pictures, actor updates, enemy and player actions, prop movement and encounter schedules. Run `npm run test:recordings` when investigating a difference against those traces. State, clock and sound replays still run in the standard suite.
+| Command                    | What it runs                                                                                  |
+| -------------------------- | --------------------------------------------------------------------------------------------- |
+| `npm run test:gameplay`    | [Focused gameplay checks](../docs/verifying-gameplay.md) and their integration cases          |
+| `npm test`                 | All top-level Node tests and [gameplay](gameplay/)                                            |
+| `npm run verify`           | The same tests, TypeScript for the game and examples, ESLint and Prettier                     |
+| `npm run test:e2e:browser` | [Playwright in Chromium](browser-e2e/README.md), including Canvas, audio, input and Punch Lab |
+| `npm run check:tools`      | The [Motion Studio tests](tools/motion.test.mjs)                                              |
 
-## Support files
+## Run one case
 
-- `adapters/`: shared test adapters: records of the game's state in its own terms (`unit-record.mjs`, `session-probe.mjs`, `artwork.mjs`) and harnesses several suites share (`street-fixture.mjs`, `street-game-fixture.mjs`, `actor-native-fixture.mjs`). What still reads the recordings' numbering is in [`recorded/`](adapters/recorded/README.md).
-- `adapters/stand-in-artwork.mjs`: the shipped pictures' names and sizes with made-up pixels. Use these for isolated drawing and layout checks. Motion tests inspect the real sprite silhouettes. Chromium checks the shipped pictures.
-- `pins/<fixture>/`: the capture and scenario modules for one pinned fixture in `fixtures/`. `tools/baseline/write-baseline.mjs --replace` writes every fixture from its capture; never re-record one to make a test pass.
-- `fixtures/`: pinned expectation data. Never edited or regenerated.
-- `replays/`: controller replay tapes, the random draws they are fed (`random.json`) and the game's baselines (`baseline.json` for the tapes, `camera-baseline.json` for the camera; the screens' baselines are in `fixtures/`), all written by `tools/baseline/write-baseline.mjs`.
-- `audio-cues/`, `browser-e2e/`: the cue comparison and the Chromium suite.
+After a build, pass file names and an optional name filter to Node. Rebuild whenever the source or assets change.
 
-A pin is three files: a test in this directory or `recordings/` (compares the capture with the fixture), `pins/<name>/<name>-capture.mjs` (plays the game and returns what it did) and `fixtures/<name>.json` (what the earlier code did). Add it to the list of pins in `tools/baseline/write-baseline.mjs`, which writes each fixture as the whole output of its capture. A fixture changes only for an approved change of play, in its own commit, through that writer.
+```sh
+npm run build
+node --test --test-name-pattern='jumpKick against biker' tests/gameplay/player-attacks.test.mjs
+node --test tests/gameplay/camera.test.mjs tests/frame-shake.test.mjs
+node --test tests/menu.test.mjs tests/name-entry.test.mjs tests/session-lifecycle.test.mjs
+```
 
-Each support module starts with a comment naming the fixture it serves.
+## Choose the smallest useful test
+
+- Use [a cast or a single street](adapters/play-stage.mjs) for movement, contacts, reaction timing and encounter logic. The [gameplay guide](../docs/verifying-gameplay.md) explains the expectations.
+- Use [a bounded game session](adapters/street-game-fixture.mjs) to test a change across screens. Examples include [two players entering initials](name-entry.test.mjs), [menu-to-street play](gameplay/menu-streets.test.mjs) and [all checkpoint restarts](streets-game.test.mjs).
+- Use [stand-in art](adapters/stand-in-artwork.mjs) for clipping, layering, scrolling and [HUD pixels](hud-visual.test.mjs). Check the shipped art in [Chromium](browser-e2e/README.md). The browser and Node render the current build under matching conditions.
+- Use [sound scores](effect-scores.test.mjs), [cue requests](sound-cue-catalog.test.mjs) and [Web Audio](browser-e2e/audio.spec.mjs) for different parts of playback. The [historical audio evidence](audio-cues/README.md) is independent of street play.
+- The [fixture tables](fixtures/) cover data such as pose geometry, placement and scoring. Their readers live under [pins](pins/) and [adapters](adapters/). Keep a focused assertion beside each new rule. Change expectations only after explaining the intended difference.
+
+For project-wide checks see [AGENTS.md](../AGENTS.md#verification). For the historical reconstruction see [compatibility](../docs/evidence/compatibility.md).

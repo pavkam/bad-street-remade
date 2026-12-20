@@ -30,16 +30,6 @@ export function packedFromPoints(points) {
   return Number.parseInt(String(points).padStart(6, '0'), 16);
 }
 
-/** The six places of a packed score, most significant first. */
-export function placesOfPacked(packed) {
-  return Array.from({ length: 6 }, (_, place) => (packed >>> ((5 - place) * 4)) & NIBBLE_MASK);
-}
-
-/** A packed score from six places, most significant first. */
-export function packedFromPlaces(places) {
-  return places.reduce((packed, place) => packed * 16 + place, 0);
-}
-
 /** The score and lives bar cell of the lives redraw: the tile left of the new bar. */
 const BAR_CELL = { 1: 0x50, 2: 109 };
 const MAX_LIVES = 5;

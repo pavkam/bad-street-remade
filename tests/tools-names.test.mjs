@@ -5,15 +5,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-// The tools and the replay scripts that npm test does not start name files by text, so a rename can leave such a name behind unnoticed. This test reads them, it does not run them (importing a
-// tool runs it): every script parses, every relative import resolves, and every path written as a
-// literal exists in this tree or is listed in ARCHIVE_ONLY.
-//
-// What it cannot see: a name put together from parts or a field read by text.
+// Inspect paths in tools without executing their command-line entry points.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-
-/** Paths outside this tree that the scripts read through the prepared archive. */
-const ARCHIVE_ONLY = new Set([]);
 
 function scriptsUnder(directory) {
   const found = [];
@@ -31,12 +24,7 @@ function scriptsUnder(directory) {
   return found;
 }
 
-const scripts = [
-  ...scriptsUnder('tools'),
-  ...readdirSync(join(root, 'tests/replays'))
-    .filter((name) => name.endsWith('.mjs'))
-    .map((name) => `tests/replays/${name}`),
-];
+const scripts = scriptsUnder('tools');
 
 // A specifier with a ${} in it names a file the script makes itself (tools/build/build-page.mjs): not checked.
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*)['"](\.{1,2}\/[^'"$]+)['"]/g;
@@ -44,12 +32,17 @@ const PATH_LITERAL =
   /['"`]((?:assets|tests|tools|src|docs)\/[A-Za-z0-9_\-./]+\.[A-Za-z0-9]+)['"`]/g;
 
 test('the scripts are found', () => {
-  assert.ok(scripts.length > 40, `${scripts.length} scripts`);
-  assert.ok(scripts.includes('tools/baseline/write-baseline.mjs'));
-  assert.ok(scripts.includes('tests/replays/camera-suite.mjs'));
+  for (const script of [
+    'build/build.mjs',
+    'gates/verify.mjs',
+    'gates/artwork-check.mjs',
+    'motion/index.mjs',
+  ]) {
+    assert.ok(scripts.includes(`tools/${script}`), script);
+  }
 });
 
-test('every tool and replay script parses', () => {
+test('every tool parses', () => {
   for (const script of scripts) {
     try {
       execFileSync(process.execPath, ['--check', script], { cwd: root, stdio: 'pipe' });
@@ -74,33 +67,12 @@ test('every relative import of the scripts resolves', () => {
   }
 });
 
-test('every path a script writes as a literal exists, or is one the archive holds', () => {
-  const used = new Set();
-
+test('every project path a tool names as a literal exists', () => {
   for (const script of scripts) {
     const text = readFileSync(join(root, script), 'utf8');
 
     for (const [, path] of text.matchAll(PATH_LITERAL)) {
-      if (ARCHIVE_ONLY.has(path)) {
-        used.add(path);
-        continue;
-      }
-
       assert.ok(existsSync(join(root, path)), `${script} names ${path}, which is missing`);
     }
-  }
-
-  // An exemption nobody uses any more is a name that was renamed away: drop it from the list.
-  assert.deepEqual(
-    [...ARCHIVE_ONLY].filter((path) => !used.has(path)),
-    [],
-  );
-
-  for (const path of ARCHIVE_ONLY) {
-    assert.equal(
-      existsSync(join(root, path)),
-      false,
-      `${path} exists here: it is not archive-only`,
-    );
   }
 });

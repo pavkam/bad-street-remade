@@ -3,7 +3,7 @@ import test from 'node:test';
 import { step } from '../dist/units/shared/frames.js';
 import { timeoutSteps } from '../dist/playfield/street-units.js';
 
-test('the shipped timeouts, written in milliseconds, match the step counts of the tapes', () => {
+test('the shipped timeouts convert to their expected number of street pulses', () => {
   const recorded = {
     2667: 3,
     7111: 8,

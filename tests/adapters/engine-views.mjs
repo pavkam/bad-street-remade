@@ -1,7 +1,3 @@
-// Reads of engine state that no part of the game reads, for tests: the street the playfield is
-// playing, an actor's script, and a panorama's visible pixel.
-import { paletteNumber } from './palette-numbers.mjs';
-
 /** Whether the actor has a script running. */
 export const isRunning = (actor) => actor.script.running;
 
@@ -17,11 +13,6 @@ export function colorAt(panorama, x, y) {
   }
 
   return ink;
-}
-
-/** The palette number of the color at a pixel of a panorama (see `colorAt`). */
-export function pixelAt(panorama, x, y) {
-  return paletteNumber(colorAt(panorama, x, y));
 }
 
 /** Puts an encounter's scroll gate at `gate`, as the street's script, the camera or the end of the street does. */

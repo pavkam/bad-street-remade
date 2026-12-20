@@ -1,15 +1,8 @@
-// Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
-import { STEP_MS } from '../../dist/timing.js';
+// Helpers for the small rule tables that still use packed scores and turn numbers.
 import { StagePlay } from '../../dist/game/stage-play.js';
 import { nextShippedStreetIndex } from '../../dist/streets/shipped-streets.js';
-import { opposing } from '../../dist/units/player.js';
-import { buttonsOf, holdButtons, maskOf } from './buttons.mjs';
 import { packedFromPoints } from './bcd-score.mjs';
-import { menuChoices, watchCards } from './recording-surface.mjs';
-import { completionOfByte } from './stage-completion.mjs';
 
-// The only place that knows how a score and the stage clock are stored. Scenarios and
-// expectations speak in packed decimal scores (0x123456 is 123,456 points) and whole seconds.
 export function scoreOf(player) {
   return packedFromPoints(player.score);
 }
@@ -23,113 +16,10 @@ export function pointsOfPacked(packed) {
   return Number(packed.toString(16));
 }
 
-/** The points of an award given as two packed decimal bytes. */
-export function additionOf({ low, middle }) {
-  return pointsOfPacked((middle << 8) | low);
-}
-
-export function secondsOf(session) {
-  return session.secondsRemaining;
-}
-
-export function setSeconds(session, seconds) {
-  session.startClock(seconds);
-}
-
-export function entryScoreOf(entry) {
-  return packedFromPoints(entry.score);
-}
-
-// A stage number counts the stages passed; the panel shows it as two decimal digits.
-export function setStageNumber(player, number) {
-  player.stageNumber = number;
-}
-
-// A recorded game starts on the street before the first one played and advanced at the first
-// stage entry, so the recordings hold one less than the game does for a player who has not started.
-export function stageNumberOf(player) {
-  return player.stageNumber;
-}
-
-export function recordedStageNumberOf(player) {
-  return player.stage === 'not-started' && player.streetIndex >= 0
-    ? player.stageNumber - 1
-    : player.stageNumber;
-}
-
 export function recordedStreetOf(player) {
   return player.stage === 'not-started' && player.streetIndex >= 0
     ? player.streetIndex
     : player.streetIndex + 1;
-}
-
-// Recorded entry states hold the displayed ASCII digits.
-// Recorded entry states and fixtures name the street `variant` (and `level`); the game uses a zero-based list position.
-// Every name in an entry is either translated here or a field of the player: any other name throws, so
-// a field renamed in the game can never be dropped silently (the tapes hand over `completionCountdown`,
-// `variant`, `difficulty`, `stageTens`, `stageOnes` and `progress`).
-export function assignPlayerState(
-  player,
-  { stageTens, stageOnes, progress, variant, difficulty, completionCountdown, ...rest },
-) {
-  for (const name of Object.keys(rest)) {
-    if (!(name in player)) {
-      throw new RangeError(
-        `A recorded entry names ${name}, which neither this adapter nor the player knows`,
-      );
-    }
-  }
-
-  Object.assign(player, rest);
-
-  // An entry that names a street and no completion names the street before the one to play, as a
-  // recorded game starts: that street is won and left, and the stage entry goes on from it.
-  if (variant !== undefined && completionCountdown === undefined) {
-    if (player.stage === 'not-started') {
-      player.stage = 'cleared';
-    }
-  }
-
-  // The tapes keep the stage's completion as one byte (250 while the street is played). An entry
-  // is read before a stage starts, where 0 is a street that is won and left.
-  if (completionCountdown !== undefined) {
-    Object.assign(
-      player,
-      completionCountdown === 0 ? { stage: 'cleared' } : completionOfByte(completionCountdown),
-    );
-  }
-
-  // The tapes call the restart point of the street its difficulty.
-  if (difficulty !== undefined) {
-    player.checkpoint = difficulty;
-  }
-
-  if (variant !== undefined) {
-    player.streetIndex = variant - 1;
-  }
-
-  if (progress !== undefined) {
-    setProgress(player, progress);
-  }
-
-  if (stageTens !== undefined || stageOnes !== undefined) {
-    player.stageNumber = (stageTens - 48) * 10 + (stageOnes - 48);
-  }
-}
-
-/** What the stage loop did when a stage started: the clock is set, then its panel marked and drawn. */
-export function initializeStageTimerDigitsOf({ session, street }, markDirty, drawDigits) {
-  session.startClock(street.secondsFrom(session.active.checkpoint));
-  markDirty();
-  drawDigits();
-}
-
-/** One update of the clock as the stage loop runs it, not in the demo: the panel is drawn after it. */
-export function updateStageClockOf(game, redraw) {
-  if (!game.session.isDemo) {
-    game.stagePlay.runClock();
-    redraw();
-  }
 }
 
 /**
@@ -283,66 +173,6 @@ function trackProgress(session) {
   return session;
 }
 
-// The recordings have one set of player records and one clock for a whole run. Their demo started with the
-// lives, the turn and the clock the last game left, and the menu showed them with the number of players it
-// offered. The game gives every playthrough a session of its own (approved by Alex, 2026-12-17), and the
-// pictures are the same; the recordings hold those values, so this adapter remembers them.
-const left = new WeakMap();
-const choices = new WeakMap();
-
-/** Observe only the replay being measured. A demo remembers the session that preceded it. */
-export function watchSessions(game) {
-  watchCards(game);
-  const { startSession, lobby, boundary } = game;
-
-  game.boundary = (name) => {
-    if (name === 'menu.ready') {
-      choices.set(lobby, { ...menuChoices(game), open: true });
-    }
-
-    boundary(name);
-  };
-
-  game.startSession = (session) => {
-    const menu = choices.get(lobby);
-
-    if (menu) {
-      menu.open = false;
-    }
-
-    if (session.isDemo) {
-      left.set(session, recordedSessionOf(game));
-    }
-
-    startSession(session);
-  };
-}
-
-/** The session's values as the recordings hold them: its demo and its menu keep what the last game left. */
-export function recordedSessionOf({ session, lobby }) {
-  const menu = choices.get(lobby);
-  const { lives, alternateLives, ordinal, seconds } = left.get(session) ?? {
-    lives: session.active.lives,
-    alternateLives: session.alternate.lives,
-    ordinal: ordinalOfTurn(session.turn),
-    seconds: session.secondsRemaining,
-  };
-
-  return {
-    playerCount: menu?.open ? menu.players : playerCountOf(session),
-    // The menu set the stage number to the street it offers, which the demo kept.
-    stageNumber: recordedStageNumberOf(
-      menu?.open
-        ? { stage: 'not-started', streetIndex: menu.street - 1, stageNumber: menu.street }
-        : { ...session.active, ...(session.isDemo && menu && { stageNumber: menu.street }) },
-    ),
-    lives,
-    alternateLives,
-    ordinal,
-    seconds,
-  };
-}
-
 export function progressOf(player) {
   return (passedRecords.get(player) ?? false) ? 49 + (passedDigits.get(player) ?? 0) : 0;
 }
@@ -354,97 +184,10 @@ export function setProgress(player, progress) {
   player.earnsTimeBonus = progress !== 0;
 }
 
-// The recordings keep a positive mask and a byte of the last eight fire samples for each player
-// (shifted right once per poll). Both copies always held the
-// same values, so the game keeps one set of buttons and no history; this adapter makes the polls and
-// keeps the mask and the byte itself, for the pins that record them, and shows the one set as two players.
-const polls = new WeakMap();
-const lastPollOf = (game) => polls.get(game) ?? { controls: 0, fire: 0 };
-
-export const fireByteOf = (game) => lastPollOf(game).fire;
-
-/** The two players' controls as the recordings store them: the same mask and fire byte twice. */
-export function playerControlsOf(game) {
-  const { controls, fire } = lastPollOf(game);
-
-  return [0, 1].map(() => ({ controls, fire }));
-}
-
-/** One poll that finds the buttons of `source`, a control source in the recorded stored form. */
-function pollFrom(game, source) {
-  holdButtons(game, maskOf(source.readHeldButtons('keyboard')));
-  polls.set(game, {
-    controls: maskOf(game.keyboard.heldButtons()),
-    fire: (fireByteOf(game) >> 1) | (game.readFire() ? 0x80 : 0),
-  });
-}
-
-// Polling used to return both players' history bytes together (a button held by either counts).
-export function readFireHistoryOf(game, source) {
-  pollFrom(game, source);
-  const history = fireByteOf(game);
-
-  return { history, pressed: (history & 0x80) !== 0 };
-}
-
-// Polling used to return also the mask with whether Attack is down and the fire sample
-// being shifted out of player one's history; the captures still record that triple.
-export function pollControls(game, source) {
-  const previousFireBit = (fireByteOf(game) & 1) !== 0;
-
-  pollFrom(game, source);
-  const mask = lastPollOf(game).controls;
-
-  return { mask, firePressed: (mask & 16) !== 0, previousFireBit };
-}
-
-// A control source that speaks the old stored form: each read returns the raw active-low byte a
-// control port gives (a clear bit is a pressed button). The game now sees the pressed mask; the
-// adapter keeps the last raw byte, which the fixtures recorded as `activeLowControls`.
-export function activeLowSource(readRaw) {
-  let last = 0;
-
-  return {
-    readHeldButtons: (device) => {
-      last = readRaw(device);
-
-      return buttonsOf(~last & 0xff);
-    },
-    activeLow: () => last,
-  };
-}
-
-// The direction conflict table: 255 where opposite directions are held together, else 0.
-export function directionConflictOf(controls) {
-  const value = opposing(buttonsOf(controls & 15)) ? 255 : 0;
-
-  return { value, conflicting: value !== 0 };
-}
-
-export function directionConflictTable() {
-  return Array.from({ length: 16 }, (_, mask) => directionConflictOf(mask).value);
-}
-
-// The name-entry timer was a 16-bit word counting up from 57568 to its wrap at zero.
-export function entryTimeoutOf(entry) {
-  return entry === undefined ? 0 : (57568 + Math.round(entry.idleMilliseconds / STEP_MS)) & 0xffff;
-}
-
 // High-score initials were font tile numbers; blanks are 0.
 export function nameTilesOf(name) {
   return Array.from(
     name,
     (character) => ({ ' ': 0, '?': 16 })[character] ?? character.charCodeAt(0) - 47,
   );
-}
-
-// The ASCII digits the stage panel shows for a player's stage number.
-export function displayedDigitsOf(player) {
-  return [48 + (Math.floor(player.stageNumber / 10) % 10), 48 + (player.stageNumber % 10)];
-}
-
-// How the game holds its boundary-response latch and the prop's line count. The captures speak
-// in 0/1 outcomes: whether a boundary response is held, and whether the prop draws doubled lines.
-export function boundaryResponseHeldOf({ playfield: { camera } }) {
-  return Number(camera.streetEdgeHeld);
 }

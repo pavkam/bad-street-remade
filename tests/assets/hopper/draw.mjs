@@ -5,10 +5,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodeIndexedPng } from '../../../tools/build/indexed-png.mjs';
-import { SPRITE_INKS } from '../../adapters/sprite-palette.mjs';
 import { PALETTE } from '../../adapters/palette-numbers.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
+const SPRITE_INKS = [0, 6, 5, 0, 2, 4, 9, 12, 11, 14, 13, 15, 10, 8, 7, 1];
 /** The number that draws nothing: the one after the game's sixteen colors. */
 const TRANSPARENT_INDEX = PALETTE.length;
 const palette = [...PALETTE, 0x000000];

@@ -10,7 +10,7 @@ import { standingOf } from '../dist/units/unit-size.js';
 import { image } from '../dist/rendering/index.js';
 import { PREFILL_COLUMNS } from '../dist/geometry.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
-import { replayClock } from './replays/clock.mjs';
+import { ScriptedClock } from '../dist/testing/scripted-clock.js';
 import { bringIn } from './adapters/street-units.mjs';
 
 test('a detached playfield method acts on its own street', () => {
@@ -157,7 +157,7 @@ test('one turn handles arrivals, session checks, presentation and the next actio
   const events = [];
   const current = game({
     ...STAND_IN_DISPLAY,
-    clock: replayClock(),
+    clock: new ScriptedClock(),
     renderer: {
       render() {
         events.push('present');

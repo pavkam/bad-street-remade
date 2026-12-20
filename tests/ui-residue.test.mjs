@@ -10,9 +10,7 @@ const withRankedPriorities = (residue) => ({
   audio: { ...residue.audio, priorities: priorityRanks(residue.audio.priorities) },
 });
 
-// The baseline (tools/baseline/write-baseline.mjs) of the sound cues, the streets walked from the first and
-// the high-score entry.
-test('the sound cues, the streets walked and the high-score entry keep their baseline', async () => {
+test('sound cues, street progression and initials agree with the rule tables', async () => {
   assert.deepEqual(
     withRankedPriorities(await captureUiResidue()),
     withRankedPriorities(JSON.parse(readFileSync('tests/fixtures/ui-residue.json', 'utf8'))),

@@ -37,7 +37,7 @@ export function poseName(pose) {
 }
 
 /** A spawn by its name; one the shipped families do not hold, as its values. */
-export function spawnName(spawn) {
+function spawnName(spawn) {
   return spawn === undefined ? undefined : (SPAWN_NAMES.get(spawn) ?? spawn);
 }
 
@@ -46,7 +46,7 @@ const isHit = (value) =>
   value !== null && typeof value === 'object' && 'impact' in value && 'contactAhead' in value;
 
 /** Whether a value is a unit's record. */
-export const isUnitState = (value) =>
+const isUnitState = (value) =>
   value !== null && typeof value === 'object' && 'seen' in value && 'actionLockTicks' in value;
 
 /** Without a naming, a record says only whether it refers to itself. */
@@ -86,7 +86,7 @@ export function poolFields({ timeoutPrescaler, unitsMovedSincePicture, playerAnc
 }
 
 /** Project family-owned values into the order and names of the original recording. */
-export function recordedCounters(shared) {
+function recordedCounters(shared) {
   return { ...shared(gorillaState), ...shared(grannyState), ...shared(riderState) };
 }
 
@@ -101,22 +101,4 @@ export function poolRecord(units, shared = {}) {
     ),
     units: units.present().map(({ state }) => unitRecord(state, name)),
   };
-}
-
-/** A unit's record as one flat row of scalars, nested parts by dotted key: what compare-builds compares. */
-export function unitRow(state, name) {
-  const row = {};
-  const add = (value, path) => {
-    if (value !== null && typeof value === 'object') {
-      for (const [key, inner] of Object.entries(value)) {
-        add(inner, path ? `${path}.${key}` : key);
-      }
-    } else {
-      row[path] = value;
-    }
-  };
-
-  add(unitRecord(state, name), '');
-
-  return row;
 }

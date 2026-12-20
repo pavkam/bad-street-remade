@@ -176,13 +176,9 @@ export function actionScript(): ActionScript {
      * gorilla's throws leave their count to its retreat walks; Shorty's player encounter, which a
      * reaction starts, finishes the walks its patrol had begun.
      *
-     * A stretch that an interruption can set aside and take up again also needs it, because the
-     * interrupting selection starts the count again and the resumed stretch then counts from its start
-     * (more passes than it had left): the thug's strikes and retreat walks, which the player's jump
-     * sets aside (`briefInterruption`, which resumes). A count local to the stretch would carry on where
-     * it was. The trace over the tapes found none of these stretches taken up again, so it missed
-     * it; the pins that play it do (unit lifecycle street 4 entry 0 seed 5 and the two-player
-     * alternation digest).
+     * A player's jump can interrupt a Thug in mid-retreat. The new selection resets the count.
+     * When the retreat resumes, the Thug finishes the interrupted stride and takes two more,
+     * even if he was halfway through the second stride. See tests/unit-transitions.test.mjs.
      * A stretch that starts fresh and that nothing takes up again counts with `countedPasses`.
      */
     carriedCountLeft(passes: number): boolean {

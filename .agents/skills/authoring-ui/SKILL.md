@@ -35,7 +35,7 @@ Use queued presses for menu actions and held buttons for play. Confirm hover, ac
 
 ```sh
 npm run build
-node tools/gates/test-files.mjs tests/menu.test.mjs tests/pause-menu.test.mjs "tests/hud-*.test.mjs" tests/name-entry.test.mjs tests/high-score-exit.test.mjs tests/stage-cards.test.mjs
+node tools/gates/test-files.mjs tests/menu.test.mjs tests/pause-menu.test.mjs "tests/hud-*.test.mjs" tests/name-entry.test.mjs tests/high-score-exit.test.mjs tests/session-lifecycle.test.mjs
 npx playwright test --config tests/browser-e2e/playwright.config.mjs menu.spec.mjs hud.spec.mjs viewport.spec.mjs
 ```
 

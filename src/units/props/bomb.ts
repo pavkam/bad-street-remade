@@ -112,8 +112,7 @@ export const bomb = companion({
         },
 
         copyPlayerMotionDirection(): void {
-          // The bomb takes the player's heading without turning; a `face` mode for it would add a step to the
-          // yield traces the replays pin, so this stays the one write of the heading outside the base.
+          // Copy the player's heading without turning the drawing or adding another script step.
           // eslint-disable-next-line no-restricted-syntax
           actor.state.direction = actor.game.play.player.direction;
         },

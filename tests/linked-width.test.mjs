@@ -1,7 +1,6 @@
 // A blow's anchor correction reads the width the partner holds. A broadcast links every actor to
 // its sender, which can leave (a bomb after its blast): the width is then the last it held, which the
-// partnership remembers, since one that has left holds no size. (Over the compare-builds interventions,
-// 30 reads of a link to one that had left threw before this: "The actor holds no size".)
+// partnership remembers, since one that has left holds no size.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { UnitKind } from './adapters/recorded/kinds.mjs';

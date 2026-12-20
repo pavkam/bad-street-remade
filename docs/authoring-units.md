@@ -115,4 +115,4 @@ node tools/motion/index.mjs --unit player --move walk --at "$ms" --out test-resu
 
 Use `--at` with one move or pose sequence for the nearest sample and its available neighbors, or `--extract` for all samples. Add `--viewer` only for an offline HTML preview. No browser is needed for capture or comparison.
 
-Keep generated reviews under `test-results`. Use stand-in pictures for tests of the renderer. Compare gameplay, sound and displayed frames before changing any approved recording. Follow [the project checks](../README.md#check-it) and keep the original inputs.
+Keep generated reviews under `test-results`. Use stand-in pictures for tests of the renderer. Check [the movement and combat cases](verifying-gameplay.md) after changing a pose. Explain changes to contact, timing or travel before updating an expectation. Follow [the project checks](../README.md#check-it).

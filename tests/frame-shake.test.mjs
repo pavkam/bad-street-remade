@@ -7,7 +7,7 @@ import { game as createGame } from '../dist/game/game.js';
 import { PREFILL_COLUMNS } from '../dist/geometry.js';
 import artwork from '../dist/compiled-artwork.js';
 import { STAND_IN_DISPLAY, standInNumbers } from './adapters/stand-in-artwork.mjs';
-import { replayClock } from './replays/clock.mjs';
+import { ScriptedClock } from '../dist/testing/scripted-clock.js';
 
 // A shake countdown (20, 5 or 10 updates) shook the frame once for any request above zero,
 // and not at all for the zero a new session starts with. A request is one shake at the next frame.
@@ -17,7 +17,7 @@ function shakesOf(request, frames, soundEnabled = true) {
   const game = createGame({
     artwork,
     font,
-    clock: replayClock(),
+    clock: new ScriptedClock(),
     randomInteger: () => 0,
     speaker: {
       playTones() {},
@@ -84,7 +84,7 @@ test('a shake shows the street four rows lower under the panel for one frame, th
   const shown = [];
   const game = createGame({
     ...STAND_IN_DISPLAY,
-    clock: replayClock(),
+    clock: new ScriptedClock(),
     randomInteger: () => 0,
     renderer: { render: ({ pixels }) => shown.push(standInNumbers(pixels)) },
   });

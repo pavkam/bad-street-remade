@@ -62,7 +62,7 @@ Use opaque indexed PNGs 168 pixels high and a multiple of eight pixels wide. Pre
 Run `npm run build` and the [wave check](../../../docs/authoring-streets.md#the-scene). Start from each checkpoint with [startStreet](../../../tests/adapters/play-stage.mjs). Verify the first wave, focus release, repeated arrivals, restart penalty and clear. Check scrolling across every join and the view at each gate. Use the [street test recipes](../../../docs/authoring-streets.md#testing-it) and [project checks](../../../AGENTS.md#verification).
 
 ```sh
-node --test tests/artwork-check.test.mjs tests/gameplay/streets.test.mjs tests/streets.test.mjs tests/street-pictures.test.mjs tests/panorama-sizes.test.mjs tests/street-configuration.test.mjs
+node --test tests/artwork-check.test.mjs tests/gameplay/streets.test.mjs tests/streets.test.mjs tests/streets-game.test.mjs tests/street-pictures.test.mjs tests/panorama-sizes.test.mjs tests/street-configuration.test.mjs
 ```
 
 For a shipped street add one [itinerary](../../../docs/verifying-gameplay.md#streets) per stretch. Exercise every restart and the exit with [verifying-gameplay](../verifying-gameplay/SKILL.md).

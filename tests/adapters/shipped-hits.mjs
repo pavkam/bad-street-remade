@@ -51,17 +51,6 @@ for (const [name, shipped] of Object.entries(SHIPPED_HITS)) {
   }
 }
 
-/** The name of a shipped hit. */
-export function hitName(struckWith) {
-  const name = Object.keys(SHIPPED_HITS).find((each) => SHIPPED_HITS[each] === struckWith);
-
-  if (name === undefined) {
-    throw new RangeError('The hit is not one of the shipped hits');
-  }
-
-  return name;
-}
-
 /** A hit as the pins hold it: its heights as rows from the attacker's ground, down the page. */
 export function recordedHit({ impact, near, far, top, bottom, damage }) {
   return { height: 0 - top, heightBottom: 0 - bottom, near, far, action: impact, damage };

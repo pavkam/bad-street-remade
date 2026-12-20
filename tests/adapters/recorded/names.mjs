@@ -1,5 +1,4 @@
-// Frozen recordings used these spellings in identifiers, scenario titles and image seeds.
-// Only translate names at a recording boundary. The game has one name for each unit.
+// Original spellings used in the fixture tables and audio cue catalog.
 const identifiers = {
   thug: 'mafioso',
   shorty: 'scalper',
@@ -46,15 +45,6 @@ export function currentName(name) {
   return after.get(name) ?? name;
 }
 
-/** Present the recorded scenarios under their current titles, preserving order and values. */
-export function scenarios(records) {
-  const pattern = new RegExp(`\\b(${[...after.keys()].join('|')})\\b`, 'g');
-
-  return Object.fromEntries(
-    Object.entries(records).map(([label, record]) => [label.replace(pattern, currentName), record]),
-  );
-}
-
 /** Store a table with the same keys that its recording used. */
 export function recordedKeys(values) {
   return Object.fromEntries(
@@ -77,7 +67,7 @@ const playerActions = new Map([
 ]);
 
 /** The cue catalog and the traces name player actions by the old move names. */
-export function recordedPlayerAction(action) {
+function recordedPlayerAction(action) {
   return playerActions.get(action) ?? action;
 }
 

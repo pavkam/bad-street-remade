@@ -421,4 +421,4 @@ The [page](../examples/lurker/page.ts) selects the campaign. The [street](../exa
 - Keep a move's progress in its own variables: a move that was set aside carries on with them.
 - Chance comes from `actor.chance(percent)`, never from `Math.random`. Moving a draw or a sound to another moment changes the recorded plays of a shipped enemy.
 - Link units with `takePartner`, never by writing `linked`.
-- A change to a shipped enemy must keep every gameplay tape on its baseline (`npm run check:rules`).
+- For a shipped enemy, check [movement and attacks](verifying-gameplay.md) in both directions. Add cases for the new target, incoming hits, launches and departures. Run `npm run test:gameplay`.

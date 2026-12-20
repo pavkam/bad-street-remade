@@ -102,7 +102,7 @@ Each checkpoint runs a generator. Use `yield*` to run a sequence, `yield` to wai
 
 Use `yield* scene.arriveAt(mark, leaving?)` to wait for a mark and let what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling` (from [`src/streets/engine/index.ts`](../src/streets/engine/index.ts)). The player enters before the first stretch; the engine does it.
 
-A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five units (the player among them) and the street has room for two enemies at once (a biker takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/gates/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped. Given the game's spawns it also refuses a spawn, wait or repeat that names a cast the game does not have (by street and label, as play would), and a stretch that makes no end in 10,000 calls (a loop that waits for a yes the check never gives). Run it for each new street.
+A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five units (the player among them) and the street has room for two enemies at once (a biker takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/gates/artwork-check.mjs) runs a street with a test scene and names every spawn that will wait or be skipped. Given the game's spawns it also refuses a spawn, wait or repeat that names a cast the game does not have (by street and label, as play would), and a stretch that makes no end in 10,000 calls (a loop that waits for a yes the check never gives). Run it for each new street.
 
 After `npm run build`, run the check from the repository root. Replace the first import with the street being authored. Each finding identifies the checkpoint, wave and blocked arrival.
 
@@ -167,15 +167,14 @@ const instance = game({
 instance.startSession(instance.newGame(1, extra));
 ```
 
-The [title menu](../src/lobby/lobby.ts) shows index plus one. It initially offers up to three streets and remembers progress through street seven. The displayed stage number advances after each clear, independently of the route. Recordings use one-based street numbers.
+The [title menu](../src/lobby/lobby.ts) shows index plus one. It initially offers up to three streets and remembers progress through street seven. The displayed stage number advances after each clear, independently of the route.
 
 ## Testing it
 
 The [Lurker street test](../tests/lurker-enemy.test.mjs) supplies only the player as a shared unit. The street brings the Lurker and its escort. The Lurker brings its pebble. The test checks that the projectile appears during play and that another game never receives those custom units or their pictures.
 
-1. **Component level.** [`startStreet({ streets, streetIndex, checkpoint })`](../tests/adapters/play-stage.mjs) enters a street without the menu; [tests/authoring-trial.test.mjs](../tests/authoring-trial.test.mjs) is a worked example.
-2. **Through the controller.** [tests/synthetic-street.test.mjs](../tests/synthetic-street.test.mjs) enters the street at each checkpoint, lets frames run and asserts the cast spawned, then clears the street or kills the player.
-3. **Progression.** Check the sequence of visited indices and the stage counter as in [the route tests](../tests/street-configuration.test.mjs).
-4. **A tape.** For a street with no DOS original, record from the candidate, review the frames and check in the observations as a new fixture. Never edit the observations of the original streets (README, "Check gameplay").
-5. **A browser.** [tests/browser-e2e/promenade-page.spec.mjs](../tests/browser-e2e/promenade-page.spec.mjs) plays the promenade page from the menu to the end gate.
-6. **The gates.** `npm run verify` and `npm run test:e2e:browser`; the gameplay tapes of the shipped ten must stay on their baseline.
+1. Run the script from each checkpoint with [`startStreet`](../tests/adapters/play-stage.mjs). Check the first wave, a blocked spawn, a repeated wave and the exit. See the [authoring trial](../tests/authoring-trial.test.mjs).
+2. Exercise the street through the controller. [The synthetic street](../tests/synthetic-street.test.mjs) verifies arrivals, a clear and a lost life. Check [the route](../tests/street-configuration.test.mjs) and the displayed stage number separately.
+3. For a shipped street, write the expected guard, wave and checkpoint sequence in [the itinerary](../tests/gameplay/streets.json). Each stretch describes one part of the street. Check [the game loop](../tests/streets-game.test.mjs) from every entry. Include the intended successor, columns held by live guards and any special end gate. See [the testing guide](verifying-gameplay.md#streets).
+4. Review the joins and gate in the browser. The [promenade test](../tests/browser-e2e/promenade-page.spec.mjs) plays a custom street from the menu to the exit.
+5. Run `npm run test:gameplay`, then follow [project verification](../AGENTS.md#verification).

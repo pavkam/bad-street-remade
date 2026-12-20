@@ -1,14 +1,9 @@
-# Adapters for the recorded numbering
+# Historical names and audio formats
 
-What is left of the adapters that read the game in the recordings' numbering. Each file starts with a comment
-saying what it maps:
+The small rule tables and [audio evidence](../../audio-cues/README.md) predate several renames. These adapters translate at the test boundary.
 
-- `names.mjs` and `sprites.mjs` translate current unit names, poses and PNG paths to the
-  spellings used in saved rows and image seeds. This keeps the original recordings readable
-  when an actor or a picture moves.
-- `cue-numbers.mjs`, `cue-priorities.mjs`, `ladder-rungs.mjs`, `recorded-sound.mjs`, `score.mjs`, `legacy-names.mjs`: the
-  sound cues by their recorded numbers (worked on with the sound code).
-- `kind-numbers.mjs`, `hit-numbers.mjs`: kinds and hits by recorded number.
+- [kinds.mjs](kinds.mjs) names the shipped unit kinds used in tests. [names.mjs](names.mjs) and [sprites.mjs](sprites.mjs) map names for fixture tables, the sound catalog and stand-in artwork.
+- [cue-numbers.mjs](cue-numbers.mjs), [cue-priorities.mjs](cue-priorities.mjs) and [legacy-names.mjs](legacy-names.mjs) identify the original cues and priorities.
+- [score.mjs](score.mjs) and [ladder-rungs.mjs](ladder-rungs.mjs) interpret the old pitch and score data. [recorded-sound.mjs](recorded-sound.mjs) isolates the historical speaker behavior for [sound comparisons](../../sound-departures.test.mjs).
 
-A harness that plays or probes the game (`play-stage.mjs`, `street-game-fixture.mjs`, the traces and probes)
-stays in `tests/adapters/`.
+Use the current unit and move names in [new gameplay tests](../../../docs/verifying-gameplay.md).

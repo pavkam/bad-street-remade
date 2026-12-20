@@ -34,10 +34,7 @@ const LAYOUT_PICTURES = [
   'poster-walls',
 ];
 
-/**
- * The layout picture a shipped one stands for: the game draws a picture of its own for each street
- * (`street-<n>`, a restart point `street-<n>-<entry>`; once `dusk-<layout>`), the tapes the layout's.
- */
+/** Map street and checkpoint artwork names to the five underlying layout specifications. */
 export function layoutPictureOf(name) {
   const street = /^street-(\d+)(-.+)?$/.exec(name);
 
