@@ -1,24 +1,55 @@
 import { ok } from '../utils.js';
+import { CENTS_PER_OCTAVE } from './pitch.js';
 import { validateFrequencies, validateNoise } from './validation.js';
-import type { AudioSink, NoiseBurst } from './index.js';
+import type { AudioSink, NoiseBurst, Voicing } from './index.js';
 
 /** The gain of the output, which the tone and the noise share (1 is full scale). */
 const OUTPUT_VOLUME = 0.1;
 /** The high-pass filter attenuates lower frequencies. */
 const HIGH_PASS_HERTZ = 80;
-/** Web Audio takes an unsigned 32-bit sample count. */
-const MAX_BUFFER_SAMPLES = 0xffff_ffff;
+
+interface Voice {
+  readonly oscillator: OscillatorNode;
+  readonly gain: GainNode;
+  hz: number;
+  bendingUntil: number;
+}
+
+/** Reuse the sounding oscillator. Its detune starts at the old pitch and reaches
+ * the requested pitch inside the first tick. A catch-up tick can end a bend early. */
+function tune(voice: Voice, hz: number, at: number, bendMs: number): void {
+  const { frequency, detune } = voice.oscillator;
+
+  if (voice.bendingUntil > at) {
+    detune.cancelScheduledValues(at);
+    detune.setValueAtTime(0, at);
+    voice.bendingUntil = 0;
+  }
+
+  if (hz > 0) {
+    frequency.setValueAtTime(hz, at);
+
+    if (bendMs > 0 && voice.hz > 0 && voice.hz !== hz) {
+      voice.bendingUntil = at + bendMs / 1000;
+      detune.setValueAtTime(CENTS_PER_OCTAVE * Math.log2(voice.hz / hz), at);
+      detune.linearRampToValueAtTime(0, voice.bendingUntil);
+    }
+  }
+
+  voice.hz = hz;
+}
 
 /**
- * Play each part through its own square-wave oscillator. Impact noise temporarily mutes the mix.
+ * Play each part through its own oscillator. Impact noise temporarily mutes the mix.
  * Call `activate()` to open the Web Audio context and `close()` to release it.
  */
 export function browserAudioSink(): AudioSink {
   let context: AudioContext | undefined;
-  const tones: { oscillator: OscillatorNode; gain: GainNode }[] = [];
+  const tones: Voice[] = [];
+  let previousVoicing: Voicing | undefined;
   let toneGain: GainNode | undefined;
   let outputGain: GainNode | undefined;
-  let activeNoise: AudioBufferSourceNode | undefined;
+  let activeNoise: OscillatorNode | undefined;
   let tonePlays = false;
 
   /** Without browser audio the sink stays silent. */
@@ -60,6 +91,7 @@ export function browserAudioSink(): AudioSink {
     }
 
     tones.length = 0;
+    previousVoicing = undefined;
     toneGain = undefined;
     outputGain = undefined;
     context = undefined;
@@ -91,11 +123,11 @@ export function browserAudioSink(): AudioSink {
     gain.gain.value = 0;
     oscillator.connect(gain).connect(toneGain);
     oscillator.start();
-    tones.push({ oscillator, gain });
+    tones.push({ oscillator, gain, hz: 0, bendingUntil: 0 });
   }
 
-  function playTones(frequenciesHz: readonly number[]): void {
-    validateFrequencies(frequenciesHz);
+  function playTones(frequenciesHz: readonly number[], voicing?: Voicing): void {
+    validateFrequencies(frequenciesHz, voicing);
 
     if (!context) {
       return;
@@ -110,16 +142,22 @@ export function browserAudioSink(): AudioSink {
     const count = frequenciesHz.filter((hz) => hz > 0).length;
     const at = context.currentTime;
 
-    for (const [index, { oscillator, gain }] of tones.entries()) {
-      const hz = frequenciesHz[index] ?? 0;
+    const bendMs =
+      tonePlays && !activeNoise && voicing && voicing !== previousVoicing ? voicing.bendMs : 0;
 
-      if (hz > 0) {
-        oscillator.frequency.setValueAtTime(hz, at);
+    for (const [index, voice] of tones.entries()) {
+      const hz = frequenciesHz[index] ?? 0;
+      const wave = voicing?.waves[index] ?? 'square';
+
+      if (voice.oscillator.type !== wave) {
+        voice.oscillator.type = wave;
       }
 
-      gain.gain.setValueAtTime(hz > 0 ? 1 / count : 0, at);
+      tune(voice, hz, at, bendMs);
+      voice.gain.gain.setValueAtTime(hz > 0 ? 1 / count : 0, at);
     }
 
+    previousVoicing = voicing;
     tonePlays = count > 0;
     updateToneGain();
   }
@@ -137,17 +175,11 @@ export function browserAudioSink(): AudioSink {
     }
 
     ok(outputGain, 'An active audio sink needs an output gain');
-    const length = Math.ceil((context.sampleRate * noise.milliseconds) / 1000);
+    const duration = noise.milliseconds / 1000;
+    const periods = pulsePeriods(noise, duration);
+    const source = context.createOscillator();
 
-    if (!Number.isSafeInteger(length) || length < 1 || length > MAX_BUFFER_SAMPLES) {
-      throw new RangeError('Noise duration exceeds the Web Audio buffer range');
-    }
-
-    const buffer = context.createBuffer(1, length, context.sampleRate);
-    const source = context.createBufferSource();
-
-    fillWithPulses(buffer.getChannelData(0), noise);
-    source.buffer = buffer;
+    source.type = 'square';
     source.connect(outputGain);
     source.onended = () => {
       if (activeNoise === source) {
@@ -156,20 +188,29 @@ export function browserAudioSink(): AudioSink {
       }
     };
 
+    const at = context.currentTime;
+    let start = at;
+
+    for (const seconds of periods) {
+      source.frequency.setValueAtTime(1 / seconds, start);
+      start += seconds;
+    }
+
     activeNoise?.stop();
     activeNoise = source;
     updateToneGain();
-    source.start();
+    source.start(at);
+    source.stop(at + duration);
   }
 
   return { activate, close, playTones, playNoise, silence };
 }
 
 /**
- * Fills `samples` with pulses of irregular length, stretched together to fill it. They keep full strength to
- * the end: an early fade turns a rough impact into a short, bright click.
+ * Each irregular period lasts one cycle of the native oscillator. Preserve the
+ * number and order of random draws because the page shares them with gameplay.
  */
-function fillWithPulses(samples: Float32Array, noise: NoiseBurst): void {
+function pulsePeriods(noise: NoiseBurst, duration: number): number[] {
   const { pulses, shortestPulseMilliseconds, longestPulseMilliseconds } = noise;
   const lengths = Array.from(
     { length: pulses },
@@ -180,18 +221,6 @@ function fillWithPulses(samples: Float32Array, noise: NoiseBurst): void {
   const total = lengths.reduce((sum, length) => sum + length, 0);
 
   ok(total > 0 && Number.isFinite(total), 'Pulse lengths must have a finite positive sum');
-  let elapsed = 0;
-  let start = 0;
 
-  for (const length of lengths) {
-    elapsed += length;
-    const end = Math.round((elapsed / total) * samples.length);
-    const middle = Math.round((start + end) / 2);
-
-    samples.fill(1, start, middle);
-    samples.fill(-1, middle, end);
-    start = end;
-  }
-
-  ok(start === samples.length, 'The pulses must fill the entire noise buffer');
+  return lengths.map((length) => (length / total) * duration);
 }

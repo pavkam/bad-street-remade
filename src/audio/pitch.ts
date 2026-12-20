@@ -2,7 +2,8 @@ import type { Note, Pitch } from './index.js';
 import { validateInteger, validateNumber } from '../utils.js';
 
 const HIGHEST_OCTAVE = 15;
-const CENTS_PER_OCTAVE = 1200;
+
+export const CENTS_PER_OCTAVE = 1200;
 
 /** Number of distinct pitch units before a sweep wraps back to zero. */
 export const PITCH_RANGE = 65536;

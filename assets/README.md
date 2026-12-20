@@ -1,6 +1,6 @@
 # Assets
 
-Every picture of the game lives here; its sounds are modules in [`src/sounds/`](../src/sounds/README.md). These files are the game's content. The pictures and panoramas of the original are held by name by pinned tests: replace one in place (same name, same size) and the tests that hold it fail, as they should; add a file beside them and nothing of the original is touched, so no pin fails. A folder of your own, as the examples do ([`examples/`](../examples)), keeps new content out of the shipped set; the guides for an [enemy](../docs/authoring-enemies.md) and a [street](../docs/authoring-streets.md) say how to wire it in.
+Every picture of the game lives here; its music and effects live in [`src/sounds/`](../src/sounds/README.md). These files are the game's content. The pictures and panoramas of the original are held by name by pinned tests: replace one in place (same name, same size) and the tests that hold it fail, as they should; add a file beside them and nothing of the original is touched, so no pin fails. A folder of your own, as the examples do ([`examples/`](../examples)), keeps new content out of the shipped set; the guides for an [enemy](../docs/authoring-enemies.md) and a [street](../docs/authoring-streets.md) say how to wire it in.
 
 ## Where each kind of file is
 
@@ -42,7 +42,7 @@ For shipped actors use `graphics/sprites/<actor>/`. Keep thrown objects, drops a
 
 ## Add a sound
 
-A sound is no file here but a value in TypeScript: `export const thud: GameSound = { name, strength, voices }`, in the enemy's own file ([`examples/stomper/stomper.ts`](../examples/stomper/stomper.ts)) or, for the shipped set, in a file of its name in [`src/sounds/`](../src/sounds/README.md), which has the notation. Play it from a move or behaviour: `this.sound(thud)`.
+Edit a shipped effect in [`src/sounds/effects/`](../src/sounds/effects/). The [sound guide](../src/sounds/README.md) explains the notes, waveforms and timing. For a new effect, follow [the jump](../src/sounds/jump.ts) and its [score](../src/sounds/effects/jump.json). A unit can also declare its own track, as [Stomper](../examples/stomper/stomper.ts) does.
 
 ## Add a panorama
 
