@@ -18,11 +18,11 @@ What `npm run build` and the page bundles read and produce.
 
 ## Motion studio (motion/)
 
-Run `npm run motion` and open the generated _test-results/motion/index.html_. The [authoring guide](../docs/authoring-units.md) gives examples for an external family, a custom sequence and frame extraction.
+Use `npm run --silent motion -- --list` for discovery. After a build, `node tools/motion/index.mjs --unit player --move walk --at 500` emits JSON and writes both contact sheets and the samples around the heel plant. The [authoring guide](../docs/authoring-units.md) covers families, comparison and PNG extraction.
 
 - `motion/capture.mjs` runs unit steps through the game and samples the visible drawings in both directions.
-- `motion/index.mjs` writes the viewer, JSON, contact sheets and optional PNG exports. Run `node tools/motion/index.mjs --help` after building.
-- `motion/viewer.html` and `motion/viewer.js` provide playback, stepping, overlays and downloads. They run offline.
+- `motion/index.mjs` emits peak transitions and optional comparison deltas on stdout and saves the full trace to disk. Use `--help` for all options.
+- `motion/viewer.html` and `motion/viewer.js` provide optional offline playback with `--viewer`.
 
 ## The gates and comparisons (gates/)
 

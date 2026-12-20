@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -9,6 +9,20 @@ import { capture, landmarks } from '../../tools/motion/capture.mjs';
 import { decodeIndexedPng } from '../../tools/build/indexed-png.mjs';
 import { spriteFiles, unitPoses } from '../../dist/units/families.js';
 import { playerStride } from '../../dist/units/player.js';
+
+function motion(...args) {
+  return JSON.parse(
+    execFileSync(process.execPath, ['tools/motion/index.mjs', ...args], { stdio: 'pipe' }),
+  );
+}
+
+function output(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'badstr-motion-'));
+
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+
+  return dir;
+}
 
 test('contact runs separate two boots and ignore clear padding on all four sides', () => {
   const pixels = Uint32Array.from([
@@ -95,11 +109,9 @@ test('both player strides keep uniform body travel through every drawing and the
 });
 
 test('an unpublished family exports aligned samples, editable indexed drawings and a portable viewer', (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'badstr-motion-'));
+  const dir = output(t);
 
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  execFileSync(process.execPath, [
-    'tools/motion/index.mjs',
+  motion(
     '--family',
     'examples/stomper/stomper.ts',
     '--poses',
@@ -109,9 +121,10 @@ test('an unpublished family exports aligned samples, editable indexed drawings a
     '--hold',
     '167',
     '--extract',
+    '--viewer',
     '--out',
     dir,
-  ]);
+  );
   const { clips } = JSON.parse(readFileSync(join(dir, 'motion.json')));
 
   assert.deepEqual(
@@ -133,6 +146,89 @@ test('an unpublished family exports aligned samples, editable indexed drawings a
 
   assert.ok(source.transparent !== undefined);
   assert.match(readFileSync(join(dir, 'index.html'), 'utf8'), /stomper\/walk/);
+});
+
+test('discovery identifies a local companion and its owner’s PNGs without producing a capture', (t) => {
+  const dir = output(t);
+  const family = ['--family', 'examples/lurker/lurker.ts', '--out', dir];
+  const { units } = motion(...family, '--list');
+
+  assert.deepEqual(
+    units.map((u) => u.unit),
+    ['lurker', 'pebble'],
+  );
+  const [pebble] = motion(...family, '--unit', 'pebble', '--list').units;
+
+  assert.deepEqual(pebble.drawings.PebbleFlying, ['lurker/pebble-flying']);
+  assert.deepEqual(readdirSync(dir), []);
+
+  const report = motion(...family, '--unit', 'pebble', '--poses', pebble.poses.join(','));
+  const { clips } = JSON.parse(readFileSync(join(dir, report.manifest)));
+
+  assert.equal(clips[0].frames[0].image, pebble.drawings.PebbleFlying[0]);
+});
+
+test('a timestamp selects the adjoining PNGs, not an entire pose sheet or a browser page', (t) => {
+  const dir = output(t);
+  const args = ['--unit', 'player', '--move', 'walk'];
+  const report = motion(...args, '--at', '500', '--out', dir);
+  const { clips } = JSON.parse(readFileSync(join(dir, report.manifest)));
+
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'summary.json'))), report);
+  assert.equal(existsSync(join(dir, 'index.html')), false);
+  assert.equal(clips.length, 2);
+
+  for (const [i, { id, context, peaks }] of report.clips.entries()) {
+    const { frames } = clips[i];
+
+    assert.equal(context[1].ms, 500);
+    assert.equal(context.length, 3);
+    assert.equal(readdirSync(join(dir, id)).length, 3);
+
+    for (const { index, image, drawing, file } of context) {
+      assert.equal(frames[index].image, image);
+      assert.ok(existsSync(join(dir, file)));
+      assert.deepEqual(
+        readFileSync(join(dir, drawing)),
+        readFileSync(`assets/graphics/sprites/${image}.png`),
+      );
+    }
+
+    for (const peak of Object.values(peaks)) {
+      if (peak.value > 0) {
+        assert.equal(peak.from, frames[peak.index - 1].image);
+        assert.equal(peak.to, frames[peak.index].image);
+        assert.equal(peak.ms, frames[peak.index].ms);
+      }
+    }
+  }
+});
+
+test('comparisons reproduce a move and reject an unrelated sequence before writing', (t) => {
+  const earlier = output(t);
+  const later = output(t);
+  const args = ['--family', 'examples/stomper/stomper.ts'];
+  const [unit] = motion(...args, '--unit', 'stomper', '--list').units;
+
+  assert.ok(unit.generators.includes('stomp'));
+  motion(...args, '--move', 'stomp', '--out', earlier);
+  const comparison = ['--compare', earlier, '--out', later];
+
+  assert.throws(
+    () => motion(...args, '--poses', 'Stand,Stomp', ...comparison),
+    (error) => {
+      assert.equal(error.status, 1);
+      assert.match(JSON.parse(error.stderr).error, /same unit/);
+
+      return true;
+    },
+  );
+  assert.deepEqual(readdirSync(later), []);
+  const { clips } = motion(...args, '--move', 'stomp', ...comparison);
+
+  for (const { delta } of clips) {
+    assert.deepEqual(delta, { travel: 0, durationMs: 0, reverse: 0, rise: 0, floorChange: 0 });
+  }
 });
 
 test('invalid requests fail before writing previews', () => {

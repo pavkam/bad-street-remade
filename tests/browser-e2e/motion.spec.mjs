@@ -17,6 +17,7 @@ test('motion studio scrubs a stride offline and exposes the selected drawing and
     '--speed',
     '54',
     '--extract',
+    '--viewer',
     '--out',
     out,
   ]);

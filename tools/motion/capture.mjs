@@ -9,6 +9,7 @@ import { Facing, headingOf } from '../../dist/units/facing.js';
 import { FAMILIES, sharedSheets } from '../../dist/units/families.js';
 import { playerStride } from '../../dist/units/player.js';
 import { step } from '../../dist/units/shared/frames.js';
+import { posePictures } from '../../dist/units/shared/pose-sheet.js';
 import { ActionLock } from '../../dist/units/state.js';
 
 // Inspect the real locomotion scripts. A preview of a thrown object isolates its
@@ -139,7 +140,15 @@ function record(current, actor, poses, direction, move) {
   const names = new Map([...pictures].map(([name, picture]) => [picture, name]));
   const keys = new Map(Object.entries(poses).map(([name, pose]) => [pose, name]));
   const landmarksByImage = new Map();
-  const scenery = streetScenery({ units, camera, pictures });
+  // An attack can bring a projectile into play. Its picture belongs in its own clip.
+  const scenery = streetScenery({
+    units: {
+      player: units.player,
+      present: () => units.present().filter((unit) => unit === actor),
+    },
+    camera,
+    pictures,
+  });
   const motion = unitMotion(units, camera);
   const { state } = actor;
   const facing = direction === 'left' ? Facing.Left : Facing.Right;
@@ -214,52 +223,93 @@ function record(current, actor, poses, direction, move) {
   );
 }
 
+function subject(family, unit) {
+  const families = family ? [...FAMILIES, family] : FAMILIES;
+  const options = { artwork, families, randomInteger: () => 0 };
+  const { cast } = game(options);
+  const kinds = family ? new Set([family]) : new Set(FAMILIES);
+  for (const owner of kinds) {
+    for (const companion of owner.companions ?? []) {
+      kinds.add(companion);
+    }
+  }
+  const names = [...kinds].flatMap((f) => Object.keys(f.kinds));
+  if (!family) {
+    names.push('fight-cloud');
+  }
+  if (unit && !names.includes(unit)) {
+    throw new RangeError(`Unknown unit ${unit}. Choose from ${names.join(', ')}`);
+  }
+  const sheets = (unit ? [unit] : names).map((name) => {
+    const shared = name === 'fight-cloud';
+    const sheet = shared ? sharedSheets.fightCloud : cast.kinds[name].poses;
+    const role = shared ? 'player' : name;
+    const spawn = Object.values(cast.spawns).find((entry) => entry.role === role);
+    function arrive() {
+      const current = game(options);
+      current.startSession(current.newGame(1));
+      if (!spawn || current.playfield.spawn(spawn) !== 'spawned') {
+        throw new Error(`No usable spawn for ${name}`);
+      }
+      return { current, actor: current.playfield.units.present().at(-1) };
+    }
+    return { name, poses: sheet.poses, arrive };
+  });
+  return { sheets, pictures: cast.pictures };
+}
+
+function isMove(actor, name) {
+  const method = Object.getOwnPropertyDescriptor(actor, name)?.value;
+  return method?.constructor?.name === 'GeneratorFunction' && method.length === 0;
+}
+
+/** Discover preview names without executing moves. Ask for one unit to see its drawings and generators. */
+export function catalogue({ family, unit } = {}) {
+  const { sheets } = subject(family, unit);
+  return sheets.map(({ name, poses, arrive }) => {
+    const entry = { unit: name, moves: Object.keys(moves[name] ?? {}), poses: Object.keys(poses) };
+    if (unit) {
+      entry.drawings = Object.fromEntries(
+        entry.poses.map((key) => [key, posePictures(poses[key])]),
+      );
+      if (name !== 'fight-cloud') {
+        const { actor } = arrive();
+        entry.generators = Object.keys(actor).filter((key) => isMove(actor, key));
+      }
+    }
+    return entry;
+  });
+}
+
 /** Capture both facings from fresh actors. A family can be supplied before it ships on a street. */
 export function capture({ family, unit, poses, hold, speed = 0, method } = {}) {
   validateNumber(speed, 'speed');
   if (hold !== undefined) {
     validateInteger(hold, 'hold', 1);
   }
-  const families = family ? [...FAMILIES, family] : FAMILIES;
-  const { cast } = game({ artwork, families });
-  const sheets = Object.fromEntries(
-    Object.entries(cast.kinds).map(([name, kind]) => [name, kind.poses]),
-  );
-  sheets['fight-cloud'] = sharedSheets.fightCloud;
-  if (unit && !Object.hasOwn(sheets, unit)) {
-    throw new RangeError(`Unknown unit ${unit}. Choose from ${Object.keys(sheets).join(', ')}`);
-  }
+  const { sheets, pictures } = subject(family, unit);
   const clips = [];
-  for (const kind of unit ? [unit] : Object.keys(sheets)) {
-    const sheet = sheets[kind];
-    const role = kind === 'fight-cloud' ? 'player' : kind;
-    const spawn = Object.values(cast.spawns).find((entry) => entry.role === role);
+  for (const { name, poses: sheet, arrive } of sheets) {
+    const presets = moves[name] ?? {};
+    const preset = Object.hasOwn(presets, method) ? presets[method] : undefined;
     const previews = poses
       ? { sequence: sequence(poses, hold, speed) }
       : method
-        ? { [method]: (actor) => actor[method]() }
-        : { ...moves[kind], 'pose sheet': sequence(Object.keys(sheet.poses), hold, speed) };
+        ? { [method]: preset ?? ((actor) => actor[method]()) }
+        : { ...presets, 'pose sheet': sequence(Object.keys(sheet), hold, speed) };
 
     for (const [label, move] of Object.entries(previews)) {
       for (const direction of ['right', 'left']) {
-        const current = game({ artwork, families });
-        current.startSession(current.newGame(1));
-        if (!spawn || current.playfield.spawn(spawn) !== 'spawned') {
-          throw new Error(`No usable spawn for ${kind}`);
+        const { current, actor } = arrive();
+        if (method && !preset && (name === 'fight-cloud' || !isMove(actor, method))) {
+          throw new RangeError(
+            `${name} has no zero-argument move named ${method}. Use --list --unit ${name}`,
+          );
         }
-        const actor = current.playfield.units.present().at(-1);
-        if (
-          method &&
-          (!Object.hasOwn(actor, method) ||
-            actor[method]?.constructor.name !== 'GeneratorFunction' ||
-            actor[method].length !== 0)
-        ) {
-          throw new RangeError(`${kind} has no zero-argument move named ${method}`);
-        }
-        const frames = record(current, actor, sheet.poses, direction, move);
-        clips.push({ unit: kind, label, direction, frames });
+        const frames = record(current, actor, sheet, direction, move);
+        clips.push({ unit: name, label, direction, frames });
       }
     }
   }
-  return { clips, pictures: cast.pictures };
+  return { clips, pictures };
 }
