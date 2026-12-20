@@ -1,6 +1,7 @@
 {
   "bendMs": 13,
   "portamentoMs": 50,
+  "gainDb": 1,
   "sustainMs": 60,
   "parts": [
     { "wave": "square", "notes": [] },

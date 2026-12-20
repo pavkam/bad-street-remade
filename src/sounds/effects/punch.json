@@ -1,5 +1,6 @@
 {
   "bendMs": 18,
+  "gainDb": 3,
   "parts": [
     {
       "wave": "triangle",

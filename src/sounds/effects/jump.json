@@ -1,5 +1,6 @@
 {
   "bendMs": 24,
+  "gainDb": 1.5,
   "parts": [
     {
       "wave": "square",

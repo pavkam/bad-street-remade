@@ -1,5 +1,6 @@
 {
   "bendMs": 23,
+  "gainDb": 0.5,
   "parts": [
     { "wave": "triangle", "decayMs": 98, "notes": [], "loop": [{ "note": "G5", "ms": 56 }] },
     {
