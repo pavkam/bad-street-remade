@@ -35,6 +35,10 @@ Run `npm run lab` to open a separate [one-screen test street](examples/punch-lab
 
 For longer streets, browse the [scenery catalogue](assets/graphics/panoramas/README.md) and [join sections in a street definition](docs/authoring-streets.md#the-picture).
 
+## Inspect a unit
+
+Run `npm run motion` and open the generated _test-results/motion/index.html_. Scrub a stride in either direction, overlay the previous drawing or export individual PNGs. [Authoring a unit in motion](docs/authoring-units.md) covers sprite alignment, loading an unpublished family and reviewing a change.
+
 ## Check it
 
 Run `npm run verify` before every commit. The browser suite needs Chromium once: `npx playwright install chromium --only-shell`.
@@ -44,7 +48,7 @@ Run `npm run verify` before every commit. The browser suite needs Chromium once:
 | `npm run check:rules`      | after every edit of the game                         | every tape, once, against its baseline: state, random requests, clock, speaker, sound; no pixels      | 3 s         |
 | `npm run verify`           | before every commit                                  | types, lint, format and all tests; the drawing on stand-in pictures, so a repaint breaks none         | about 1 min |
 | `npm run test:e2e:browser` | changes the browser sees: the page, resources, input | the shipped page in Chromium against the same game in Node ([the suite](tests/browser-e2e/README.md)) | about 1 min |
-| `npm run check:tools`      | changes of `tools/` or `tests/adapters`              | the tests of `tools/gates/compare-builds.mjs`                                                         | about 1 min |
+| `npm run check:tools`      | changes of `tools/` or `tests/adapters`              | comparison gates, route search and the motion studio                                                  | about 1 min |
 
 GitHub Actions runs `verify` and the Chromium suite on every push and pull request.
 

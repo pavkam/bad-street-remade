@@ -40,6 +40,8 @@ For shipped actors use `graphics/sprites/<actor>/`. Keep thrown objects, drops a
 
 [Animate a pose](../docs/authoring-enemies.md#animate-a-pose) by listing its extra drawings in `frames`. Shipped sprites use one pixel per world unit at `artScale: 2`. Keep the base drawing tightly cropped. Leave transparent room for movement in the additional PNGs, especially around a retracting fist or rising heel. Check the sequence facing both ways against a light street and a dark one.
 
+Use the [motion studio](../docs/authoring-units.md) to inspect each change of drawing. Run `npm run motion -- --unit player --extract` for editable indexed PNGs, a contact sheet and transparent playback samples.
+
 ## Add a sound
 
 A sound is no file here but a value in TypeScript: `export const thud: GameSound = { name, strength, voices }`, in the enemy's own file ([`examples/stomper/stomper.ts`](../examples/stomper/stomper.ts)) or, for the shipped set, in a file of its name in [`src/sounds/`](../src/sounds/README.md), which has the notation. Play it from a move or behaviour: `this.sound(thud)`.

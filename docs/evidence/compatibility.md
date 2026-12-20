@@ -32,6 +32,13 @@ Where the game shows or scores something other than the original on purpose, it 
 date of the approval; every other difference is a bug. A departure has its own test table, and the rest
 of what it touches stays pinned.
 
+- **Sprite movement** (requested 2026-12-20). A held drawing now travels with the unit's origin
+  and foot line until its own deadline. [Motion Studio](../authoring-units.md) samples both
+  directions, including the player's heel plant at 500 ms. Compared with `5298406a`, 24,109 of
+  45,321 displayed frames changed across 84 journeys. All matched outside the street area.
+  The updated pose tables keep the same anchors, dimensions, hurt boxes and drawing order.
+  The screen recordings keep the inputs, frame counts and game state intervals.
+
 - **Title and pause menus** (requested 2026-12-19). Arrows, Enter and pointer input operate
   the [menus](../gameplay/modes.md). Escape suspends play until the player resumes or leaves.
   [Pause tests](../../tests/pause-menu.test.mjs) compare every frame with uninterrupted

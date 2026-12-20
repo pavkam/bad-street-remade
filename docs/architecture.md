@@ -107,6 +107,8 @@ A unit’s pose normally takes its PNG from the actor’s folder. The frame `Jum
 
 Each pose can [name extra drawings](authoring-enemies.md#animate-a-pose). The playfield advances their clock with the actors. [Street scenery](../src/playfield/drawing.ts) records when each unit first showed its pose and divides the hold or loop among its PNGs. Between turns it samples the earlier pose at the display time, then switches to the new pose at the deadline. Hit pauses and repeated paints freeze the drawing. Combat uses the same pose geometry throughout.
 
+The rules apply a stride on the first update. The renderer spreads its travel over the hold, carrying the old picture by the movement of the unit's origin and foot line. This keeps changes of width, height and bearing local to the picture change. A roll can flip without changing the origin. A turn that relocates the origin or a wrap skips interpolation. The [motion studio](authoring-units.md) records those same drawing calls for review.
+
 An [`Image`](../src/rendering/index.ts) holds a width, a height and packed pixels. The `image({ width, height, pixels })` factory wraps a pixel buffer without copying it. Its `rgbaBytes()` method returns a live view of exactly those bytes. Imported PNGs also carry a `name` for artwork replacements. Sprites, panoramas and the masks returned by `Font.print(text)` are images. A [`Surface`](../src/rendering/surface.ts) extends `Image` with drawing methods. The game reuses one surface across frames. The renderer accepts the surface directly, or a still image for the splash and title. Recorders copy the pixels of any frame they keep.
 
 ```ts

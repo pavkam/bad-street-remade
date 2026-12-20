@@ -16,6 +16,14 @@ What `npm run build` and the page bundles read and produce.
 - `build/sprite-sizes.mjs`: the size of every sprite bitmap, which the shipped pose sheets read while they load.
 - `build/png-import.mjs`: lets a source import a picture file (a street imports its panorama) and puts the picture inside the sources that import one, in `dist/`.
 
+## Motion studio (motion/)
+
+Run `npm run motion` and open the generated _test-results/motion/index.html_. The [authoring guide](../docs/authoring-units.md) gives examples for an external family, a custom sequence and frame extraction.
+
+- `motion/capture.mjs` runs unit steps through the game and samples the visible drawings in both directions.
+- `motion/index.mjs` writes the viewer, JSON, contact sheets and optional PNG exports. Run `node tools/motion/index.mjs --help` after building.
+- `motion/viewer.html` and `motion/viewer.js` provide playback, stepping, overlays and downloads. They run offline.
+
 ## The gates and comparisons (gates/)
 
 - `gates/verify.mjs` (`npm run verify`): build, type check, lint, format check and every test file side by side; the whole output of a run is written to a log file whose path a failure prints.
