@@ -636,6 +636,28 @@ test('the accompaniment plucks each note once and sinks while it sounds', async 
   await close();
 });
 
+test('an effect level in decibels scales every part of that cue only', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, playTones, close } = browser.speaker;
+  const voicing = { waves: ['square', 'square'], bendMs: 0 };
+
+  await activate();
+  const { gains } = contexts[0];
+  const level = () =>
+    gains
+      .at(2)
+      .gain.events.filter(([kind]) => typeof kind === 'number')
+      .at(-1)[0];
+
+  playTones([220, 330], voicing);
+  assert.equal(level(), 0.5);
+  playTones([220, 330], { ...voicing, gainDb: 6.0206 });
+  assert.ok(Math.abs(level() - 1) < 1e-4, 'six decibels double the level');
+  playTones([220, 330], { ...voicing, gainDb: -6.0206 });
+  assert.ok(Math.abs(level() - 0.25) < 1e-4);
+  await close();
+});
+
 test('audio sink methods work independently of their receiver and activation requires a closed sink', async (t) => {
   const { browser, contexts } = harness(t);
   const { activate, close, playTones, silence } = browser.speaker;

@@ -28,7 +28,7 @@ The game and Sound Check use [the same music rate](../parameters.ts) to play the
 
 ## How a hit takes over the tune
 
-A hit borrows the oscillators already playing the [street theme](street-theme.ts). Each part can choose a `square`, `triangle`, `sawtooth` or `sine` wave. The effect's `bendMs` sets how quickly the previous pitches slide into its first chord. Use zero for an immediate attack. Set `portamentoMs` to smooth later pitch changes on a sounding part. Each transition must fit in one audio tick (about 56 ms). A part entering after a rest starts directly on its new pitch.
+A hit borrows the oscillators already playing the [street theme](street-theme.ts). Each part can choose a `square`, `triangle`, `sawtooth` or `sine` wave. The effect's `bendMs` sets how quickly the previous pitches slide into its first chord. Use zero for an immediate attack. Set `portamentoMs` to smooth later pitch changes on a sounding part. Each transition must fit in one audio tick (about 56 ms). Set `gainDb` (within 12 dB) to balance the whole effect against the others and the tune; measure it with `node tools/audio/balance.mjs`. A part entering after a rest starts directly on its new pitch.
 
 Give a part a positive integer `decayMs` for a percussive sound. Its gain falls linearly to zero. A pitch change carries the fade forward. A new effect or a return from a rest starts it again. Omit the field or use zero to sustain the part.
 

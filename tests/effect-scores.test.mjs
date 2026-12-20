@@ -77,6 +77,10 @@ test('bad effect data fails before a fight, including notes in the loop', () => 
     assert.throws(() => effect({ ...score, sustainMs }), /sustain/);
   }
 
+  for (const gainDb of [null, '3', NaN, 13, -13]) {
+    assert.throws(() => effect({ ...score, gainDb }), /gainDb|decibels/);
+  }
+
   for (const portamentoMs of [null, '35', -1, 56, NaN]) {
     assert.throws(() => effect({ ...score, portamentoMs }), /portamento/);
   }

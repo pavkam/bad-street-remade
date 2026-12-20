@@ -34,6 +34,9 @@ export function validateFrequencies(frequencies: readonly number[], voicing?: Vo
   }
 }
 
+/** The most an effect can be raised or lowered against the others. */
+const MAX_GAIN_DB = 12;
+
 /** A bend must settle before the next chord. Every part keeps its own oscillator. */
 export function validateVoicing(voicing: Voicing, parts: number): void {
   validateObject(voicing, 'voicing');
@@ -54,6 +57,14 @@ export function validateVoicing(voicing: Voicing, parts: number): void {
 
   if (voicing.waves.length !== parts) {
     throw new RangeError('Each part needs one waveform');
+  }
+
+  if (voicing.gainDb !== undefined) {
+    validateNumber(voicing.gainDb, 'gainDb');
+
+    if (Math.abs(voicing.gainDb) > MAX_GAIN_DB) {
+      throw new RangeError('gainDb must stay within 12 decibels of the music');
+    }
   }
 
   if (voicing.sustainMs !== undefined) {

@@ -66,6 +66,8 @@ const HALF = 0.5;
 const MUSIC_DUTY = [PULSE_NARROW, PULSE_SQUARE, PULSE_REEDY] as const;
 /** A narrow pulse carries less energy than a square. This lifts it back part of the way. */
 const NARROW_PULSE_LIFT = 1;
+/** Decibels for a tenfold change in amplitude. */
+const DECIBELS_PER_TEN_FOLD = 20;
 /** The slot that plucks its notes: the accompaniment. */
 const PLUCK_SLOT = 0;
 /** Level a plucked note sinks to, as a fraction of its start, and the time it takes. */
@@ -326,6 +328,8 @@ export function browserAudioSink(): AudioSink {
     const count = frequenciesHz.filter((hz) => hz > 0).length;
     const at = context.currentTime;
 
+    // A cue's own level against the others.
+    const volume = 10 ** ((voicing?.gainDb ?? 0) / DECIBELS_PER_TEN_FOLD);
     const entering = !tonePlays || voicing !== previousVoicing;
     const glide = entering ? voicing?.bendMs : voicing?.portamentoMs;
     const bendMs = tonePlays && !activeNoise ? (glide ?? 0) : 0;
@@ -361,7 +365,7 @@ export function browserAudioSink(): AudioSink {
       }
 
       const gain = voice.gain.gain;
-      const level = hz > 0 ? voice.lift / count : 0;
+      const level = hz > 0 ? (voice.lift * volume) / count : 0;
 
       if (previousVoicing?.decayMs?.[index] || voice.shaped) {
         gain.cancelScheduledValues(at);

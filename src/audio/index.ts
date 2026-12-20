@@ -89,6 +89,8 @@ export interface Voicing {
   readonly bendMs: number;
   /** Smooth later pitch changes within a sounding part over this many milliseconds. */
   readonly portamentoMs?: number;
+  /** Level of the whole cue against the others, in decibels. Omitted means zero. */
+  readonly gainDb?: number;
   /** Full-volume time before the decaying parts start to fade. */
   readonly sustainMs?: number;
   /** Time for each sounding part to fade to silence. Zero or omitted sustains the part. */
