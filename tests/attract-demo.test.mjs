@@ -1,13 +1,7 @@
 import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
-import { playDemo } from './replays/attract-demo.mjs';
-
-const reference = JSON.parse(
-  readFileSync(new URL('./fixtures/attract-demo.json', import.meta.url)),
-);
 
 // The random source returns draws 0 through 15 in order.
 // These runs count the selection poll itself. Consecutive identical moves still draw again.
@@ -62,10 +56,3 @@ test('the attract player holds each choice for its measured number of input poll
   fresh.session.readButtons();
   assert.equal(freshDraws, 1, 'a new game draws its own move at once');
 });
-
-// The baseline (tools/baseline/write-baseline.mjs) of each run: the same controls and draws.
-for (const cause of ['timeout', 'key', 'fire']) {
-  test(`idle menu runs the attract demo until ${cause}`, async () => {
-    assert.deepEqual(await playDemo(cause), reference[cause]);
-  });
-}

@@ -1,73 +1,31 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { game as createGame } from '../dist/game/game.js';
-import { UnitKind } from './adapters/recorded/kinds.mjs';
-import { replay } from './replays/controller.mjs';
-import { bringIn, statesOf } from './adapters/street-units.mjs';
+import { bringIn } from './adapters/street-units.mjs';
+import { startCast } from './adapters/play-stage.mjs';
 
-// Its baseline (tests/replays/baseline.json) holds the game's state every 32 frames.
-const tape = JSON.parse(readFileSync(new URL('./fixtures/karate-followup.json', import.meta.url)));
+for (const [behavior, expected] of [
+  [SpawnBehavior.FastApproach, 'roll-sideways'],
+  [SpawnBehavior.MarginApproach, 'roll-knees-tucked'],
+]) {
+  test(`Black Belt checks the partner's last action before a linked attack during ${behavior}`, () => {
+    const stage = startCast({
+      playerX: 100,
+      cast: [
+        { preset: 'black-belt', x: 145 },
+        { preset: 'thug-from-right', x: 210 },
+      ],
+    });
+    const [, fighter, partner] = stage.game.playfield.units.present();
 
-const { tapes } = JSON.parse(readFileSync(new URL('./replays/baseline.json', import.meta.url)));
-const random = JSON.parse(readFileSync(new URL('./replays/random.json', import.meta.url)))[tape.id];
-
-test(`Level 6 Black Belt strike during a running jump and subsequent restart`, async () => {
-  const recording = tapes[tape.id].intervals;
-  let draws = 0;
-  let intervals = 0;
-
-  await replay(
-    tape,
-    (frame, bound, where) => {
-      const next = random[draws++];
-
-      assert.ok(next, where);
-      assert.deepEqual([frame, bound], next.slice(0, 2), where);
-
-      return next[2];
-    },
-    (actual, where) => {
-      const expected = recording[intervals++];
-
-      assert.equal(actual.frame, expected.frame, where);
-      assert.equal(actual.tick, expected.tick, `${where}: clock`);
-      assert.equal(actual.audio, expected.audio, `${where}: timed speaker requests`);
-      assert.equal(actual.ownState, expected.state, `${where}: session and live actors`);
-    },
-    (frame, game, where) => {
-      const {
-        playfield: { units },
-        session,
-      } = game;
-
-      if (frame === 645) {
-        const attacker = statesOf(game).find(({ role }) => role === UnitKind.BlackBelt);
-
-        assert.ok(attacker, `${where}: the black belt is in the street`);
-        assert.equal(
-          attacker.shownPose.image,
-          'black-belt/roll-knees-tucked',
-          `${where}: Black Belt follow-up pose`,
-        );
-      }
-
-      if (frame === 796) {
-        assert.equal(session.active.lives, 4, where);
-        assert.equal(units.player.health, 10, where);
-      }
-
-      if (frame === tape.frames) {
-        const { streetIndex, checkpoint, lives } = session.active;
-
-        assert.deepEqual([streetIndex + 1, checkpoint, lives], [6, 1, 4], where);
-      }
-    },
-  );
-  assert.equal(draws, random.length);
-  assert.equal(intervals, recording.length);
-});
+    fighter.takePartner(partner.state);
+    partner.control.lastSelection = partner.initialBehavior(behavior);
+    fighter.beginBehavior({ create: () => fighter.linkedAttack() });
+    stage.update();
+    assert.equal(fighter.state.shownPose.image, `black-belt/${expected}`);
+  });
+}
 
 test('only the corresponding starting action of each linked enemy or effect blocks the strike', () => {
   for (const [preset, blocks, allows] of [

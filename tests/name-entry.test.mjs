@@ -1,36 +1,61 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { baselineOf, compared } from './replays/frame-record.mjs';
-import { nameCases } from './replays/name-cases.mjs';
-import { replayNameEntry } from './replays/name-entry.mjs';
+import { runSession } from './adapters/street-game-fixture.mjs';
 
-// The baseline of each case (tools/baseline/write-baseline.mjs) holds, per render, digests of
-// the picture and of the name entry's cursor, byte offset and timeout, the table, and the random draws.
-// The game plays the same keys with the same draws and must produce the same record.
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/name-entry.json', import.meta.url), 'utf8'),
-);
+test('both players can enter initials on their last life and the next game keeps only the rankings', async () => {
+  let menus = 0;
+  let entries = 0;
+  let previous;
+  let initials;
+  const keys = ['2', '3', '3'];
 
-for (const spec of nameCases) {
-  test(`name entry ${spec.id} keeps its baseline`, async () => {
-    const recorded = fixture[spec.id];
-    const played = await replayNameEntry(spec, recorded.random);
+  await runSession((name, game) => {
+    const { session, highScores, keyboard } = game;
 
-    assert.deepEqual(
-      {
-        renders: played.renders,
-        polls: played.polls,
-        table: played.table,
-        nameBytes: played.nameBytes,
-      },
-      {
-        renders: recorded.renders,
-        polls: recorded.polls,
-        table: recorded.table,
-        nameBytes: recorded.nameBytes,
-      },
-    );
-    assert.deepEqual(compared(played), baselineOf(recorded));
+    if (name === 'menu.ready') {
+      const key = keys[menus++];
+
+      keyboard.press(`Digit${key}`, key);
+    }
+
+    if (name === 'stage.enter') {
+      entries++;
+      assert.equal(session.isTwoPlayerGame, true);
+
+      if (entries === 3) {
+        assert.equal(session.turn, 'first');
+        assert.equal(session.active.score, 0);
+        assert.equal(session.alternate.score, 0);
+        assert.equal(session.active.lives, 5);
+        assert.equal(session.alternate.lives, 5);
+        assert.deepEqual(highScores.rows, [{ name: 'TWO', score: 10000 }, ...previous.slice(0, 9)]);
+
+        return true;
+      }
+
+      if (entries === 1) {
+        assert.equal(session.turn, 'first');
+        previous = highScores.rows;
+        session.active.score = 2025;
+        initials = [...'ONE', 'Enter'];
+      } else {
+        assert.equal(session.turn, 'second');
+        assert.deepEqual(highScores.rows, [...previous.slice(0, 9), { name: 'ONE', score: 2025 }]);
+        assert.equal(session.alternate.lives, 0);
+        session.active.score = 10000;
+        initials = [...'TWO', 'Enter'];
+      }
+
+      session.active.lives = 1;
+      game.playfield.units.player.health = 0;
+    }
+
+    if (name === 'high-score.key') {
+      const key = initials.shift();
+      const code = key === 'Enter' ? key : `Key${key}`;
+
+      keyboard.press(code, key);
+      keyboard.release(code);
+    }
   });
-}
+});

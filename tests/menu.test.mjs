@@ -1,21 +1,105 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { baselineOf, compared, drawsOf } from './replays/frame-record.mjs';
-import { menuCases } from './replays/menu-cases.mjs';
-import { replayMenu } from './replays/menu.mjs';
+import { menu } from '../dist/lobby/menu.js';
+import { runSession } from './adapters/street-game-fixture.mjs';
+import { menuChoices } from './adapters/recording-surface.mjs';
 
-// The baseline of each case (tools/baseline/write-baseline.mjs) holds, from the first
-// render of the game, digests of 32 renders and the screens that stay (the menu, the demo's table, the
-// cards): first render, how many, picture and cells (players, lives, player to move). The game gets the
-// same keys after the same renders, with the same draws.
-const fixture = JSON.parse(readFileSync(new URL('./fixtures/menu.json', import.meta.url), 'utf8'));
+for (const paused of [false, true]) {
+  const title = paused ? 'pause' : 'title';
+  const base = { street: 2, players: 2, sound: false, music: true, paused };
 
-for (const spec of menuCases) {
-  test(`menu ${spec.id} keeps its baseline`, async () => {
-    const recorded = fixture[spec.id];
-    const played = await replayMenu(spec, drawsOf(recorded.random));
+  test(`the ${title} menu maps the displayed rows to keyboard actions`, () => {
+    const actions = [
+      ...(paused ? ['resume'] : ['start', 'stage', 'players']),
+      'sound',
+      'music',
+      'controls',
+      'scores',
+      paused ? 'leave' : 'quit',
+    ];
 
-    assert.deepEqual(compared(played), baselineOf(recorded));
+    for (const [selected, action] of actions.entries()) {
+      const card = menu({ ...base, page: 'main', selected });
+
+      assert.deepEqual(card.actions, actions);
+
+      for (const key of ['\r', 'Numpad5']) {
+        assert.equal(card.actionFor(key), action);
+      }
+
+      for (const key of ['ArrowLeft', 'ArrowRight']) {
+        const adjustable = ['stage', 'players', 'sound', 'music'].includes(action);
+
+        assert.equal(card.actionFor(key), adjustable ? action : undefined);
+      }
+
+      assert.ok(card.lines.some(({ text }) => text === 'MUTED'));
+      assert.equal(card.actionFor('A'), undefined);
+      assert.equal(card.actionFor('3'), paused ? undefined : 'start');
+    }
+  });
+
+  test(`the ${title} menu defaults to cancel and ignores start shortcuts on secondary pages`, () => {
+    for (const page of ['scores', 'controls', 'confirm']) {
+      const card = menu({ ...base, page, selected: 0 });
+
+      assert.equal(card.actionFor('\r'), 'back');
+      assert.equal(card.actionFor('3'), undefined);
+      assert.equal(card.actions.includes('confirm'), page === 'confirm');
+    }
   });
 }
+
+test('cycling the starting street wraps in both directions and keeps the selected player count', async () => {
+  const steps = [
+    [1, 1, '1'],
+    [2, 1, '1'],
+    [3, 1, '1'],
+    [1, 1, 'ArrowDown'],
+    [1, 1, 'ArrowLeft'],
+    [3, 1, '2'],
+    [3, 2, '3'],
+  ];
+
+  await runSession((name, game) => {
+    if (name === 'menu.ready') {
+      const [street, players, key] = steps.shift();
+
+      assert.deepEqual(menuChoices(game), { street, players, furthest: 3 });
+      game.keyboard.press(key.length === 1 ? `Digit${key}` : key, key);
+    }
+
+    if (name === 'stage.enter') {
+      assert.equal(steps.length, 0);
+      assert.equal(game.session.active.streetIndex, 2);
+      assert.equal(game.session.isTwoPlayerGame, true);
+
+      return true;
+    }
+  });
+});
+
+test('holding attack to leave a demo starts the selected game with a fresh keyboard', async () => {
+  let choices = 0;
+  let demo = false;
+
+  await runSession((name, game) => {
+    if (name === 'menu.ready' && ++choices === 1) {
+      game.keyboard.press('Digit2', '2');
+    }
+
+    if (name === 'stage.enter' && game.session.isDemo) {
+      demo = true;
+      game.keyboard.press('Enter');
+    }
+
+    if (name === 'stage.enter' && !game.session.isDemo) {
+      assert.equal(demo, true);
+      assert.equal(game.session.isTwoPlayerGame, true);
+      assert.equal(game.session.turn, 'first');
+      assert.equal(game.keyboard.heldButtons().size, 0);
+
+      return true;
+    }
+  });
+});

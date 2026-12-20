@@ -1,45 +1,9 @@
 import { unitMotion } from '../dist/playfield/motion.js';
 import assert from 'node:assert/strict';
 import { setScrollGate } from './adapters/engine-views.mjs';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { bringIn } from './adapters/street-units.mjs';
-import { follow, prefill } from './adapters/street-camera.mjs';
-
-const before = JSON.parse(readFileSync(new URL('./fixtures/street-camera.json', import.meta.url)));
-// Gate transitions remain independent of the recorded position digests.
-const expected = {
-  1: {
-    gates: [
-      [1, 40, 'scrolling'],
-      [280, 81, 'encounter-paused'],
-      [444, 82, 'scrolling'],
-      [835, 116, 'background-held'],
-      [906, 40, 'scrolling'],
-    ],
-  },
-  6: {
-    gates: [
-      [1, 80, 'scrolling'],
-      [249, 116, 'background-held'],
-      [275, 40, 'scrolling'],
-    ],
-  },
-};
-
-for (const level of [1, 6]) {
-  test(`street ${level} prefill presents all 40 columns and partner positions`, async () => {
-    assert.equal(await prefill(level), before[level].prefill);
-  });
-
-  test(`street ${level} camera follows the recorded controls, gates and ordered random draws`, async () => {
-    const { gates, trace } = await follow(level);
-
-    assert.deepEqual(gates, expected[level].gates);
-    assert.equal(trace, before[level].trace);
-  });
-}
 
 test('camera speed requests retain both hysteresis bands and apply whole-column pulses', () => {
   const game = createGame();

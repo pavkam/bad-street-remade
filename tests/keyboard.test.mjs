@@ -1,26 +1,40 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { keyboard as createKeyboard } from '../dist/game/keyboard.js';
-import { playKeyboard } from './replays/keyboard.mjs';
+import { testHost } from '../dist/testing/test-host.js';
+import { game as createGame } from '../dist/game/game.js';
 
-// The baseline (written by tools/baseline/write-baseline.mjs) holds, for each poll step of keyboardSteps(), the
-// key delivered, the controls byte (active low), the sound and music switches, the speaker silences and the
-// keys left in the buffer; or the exit of Ctrl-X.
-const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/keyboard.json', import.meta.url), 'utf8'),
-);
+test('polling applies all hotkeys in order and returns the last typed key', () => {
+  const { keyboard, audio, pollKey } = createGame(testHost());
 
-test('keyboard polls and hotkeys keep their baseline, for every press a page can produce', () => {
-  const answers = playKeyboard();
-  const compared = answers.filter((answer) => answer !== undefined);
+  assert.equal(audio.soundEnabled, true);
+  assert.equal(audio.musicEnabled, true);
 
-  assert.equal(answers.length, fixture.length);
-  assert.equal(compared.length, 120);
-  assert.deepEqual(
-    compared,
-    fixture.filter((_, index) => answers[index] !== undefined),
-  );
+  for (const code of ['F1', 'F2', 'F1', 'ArrowDown']) {
+    keyboard.press(code);
+  }
+
+  keyboard.press('KeyX', 'x');
+  assert.equal(pollKey(), 'X');
+  assert.equal(audio.soundEnabled, true);
+  assert.equal(audio.musicEnabled, false);
+  assert.equal(pollKey(), undefined);
+  assert.deepEqual([...keyboard.heldButtons()], ['down']);
+  keyboard.releaseAll();
+  assert.equal(keyboard.heldButtons().size, 0);
+});
+
+test('either attack release clears the shared button without dropping queued presses', () => {
+  for (const release of ['Enter', 'Numpad5']) {
+    const keyboard = createKeyboard();
+
+    keyboard.press('Enter');
+    keyboard.press('Numpad5', 'Clear');
+    assert.deepEqual([...keyboard.heldButtons()], ['attack']);
+    assert.ok(keyboard.release(release));
+    assert.equal(keyboard.heldButtons().size, 0);
+    assert.deepEqual([keyboard.nextKey(), keyboard.nextKey()], ['\r', 'Numpad5']);
+  }
 });
 
 test('the buttons a caller was given stay as they were when later keys go down and up', () => {

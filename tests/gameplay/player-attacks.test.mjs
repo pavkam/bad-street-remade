@@ -374,3 +374,26 @@ for (const delay of [444, 1333, 2778]) {
     assert.equal(stage.game.playfield.camera.shakeRequested, false);
   });
 }
+
+for (const street of [3, 5]) {
+  test(`street ${street} reads held attacks relative to facing and keeps the last order on conflicting keys`, () => {
+    const stage = startCast({ streetIndex: street - 1, cast: [] });
+    const hero = stage.game.playfield.units.unitOf(stage.player);
+    const { keyboard } = stage.game;
+
+    stage.player.facing = Facing.Right;
+    keyboard.press('Enter');
+    keyboard.press('ArrowRight');
+    hero.control.lastSelection = hero.readSelection();
+    assert.equal(hero.commandUnchanged(), true);
+
+    stage.player.facing = Facing.Left;
+    assert.equal(hero.commandUnchanged(), false, 'right is now a backward attack');
+    keyboard.press('ArrowLeft');
+    assert.equal(hero.commandUnchanged(), true, 'opposing directions keep the previous attack');
+    keyboard.release('ArrowRight');
+    assert.equal(hero.commandUnchanged(), true, 'left now means forward');
+    keyboard.release('Enter');
+    assert.equal(hero.commandUnchanged(), false, 'release ends the hold');
+  });
+}

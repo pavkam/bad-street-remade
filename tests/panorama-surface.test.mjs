@@ -2,11 +2,9 @@ import { image } from '../dist/rendering/index.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { colorOf } from '../dist/rendering/color.js';
-import { runSession } from './adapters/street-game-fixture.mjs';
-import { assignPlayerState } from './adapters/session-probe.mjs';
+import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 import { TEN_STREETS } from './adapters/ten-streets.mjs';
-import { tapeInputOf } from './replays/controller.mjs';
 
 // Mark the first visible pixel column of each restart with a color outside the stand-in palette.
 const EDGE = colorOf(0x1234c9);
@@ -21,7 +19,6 @@ for (const [streetIndex, street] of TEN_STREETS.entries()) {
 
   for (const [checkpoint, start] of street.checkpoints.entries()) {
     test(`street ${level}/${checkpoint} comes in from the right, a column a frame, below the panel and behind the actors`, async () => {
-      const { menuKeys, firstEntry } = await tapeInputOf({ level, checkpoint });
       const firstColumn = street.columnAt(start.at ?? 0);
       const pixels = new Uint32Array(width * height).fill(STREET);
 
@@ -36,13 +33,9 @@ for (const [streetIndex, street] of TEN_STREETS.entries()) {
         (boundary, game) => {
           const { screen, playfield } = game;
 
-          if (boundary === 'menu.ready') {
-            const code = menuKeys.shift();
+          enterAuthoredStreet(boundary, game, { streetIndex, checkpoint });
 
-            game.keyboard.press(code, code.replace('Digit', ''));
-          } else if (boundary === 'stage.setup') {
-            assignPlayerState(game.session.active, firstEntry);
-          } else if (boundary === 'frame.after' && playfield.entry) {
+          if (boundary === 'frame.after' && playfield.entry) {
             assert.equal(playfield.entry.firstColumn, firstColumn);
             frames++;
 

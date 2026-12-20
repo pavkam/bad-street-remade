@@ -1,57 +1,148 @@
-import { completionOfByte } from './adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { PREFILL_COLUMNS } from '../dist/geometry.js';
+import { screenLines } from './adapters/recording-surface.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
 
-// The displayed eighth and ninth stages use content variants nine and eight.
-const successors = [2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
+const routes = JSON.parse(readFileSync(new URL('./gameplay/streets.json', import.meta.url)));
+// Street nine is displayed eighth, street eight ninth. The tenth loops back to six.
+const progression = [1, 2, 3, 4, 5, 6, 7, 9, 8, 10, 6];
 
-for (const [index, next] of successors.entries()) {
-  const level = index + 1;
-  const lastCheckpoint = [1, 2, 6, 7].includes(level) ? 1 : 2;
+// A stationary column for each guarded checkpoint. Six has a rolling checkpoint.
+// On ten the last biker occupies both places when the Dribbler is requested, so
+// that missing guard cannot hold the camera. The script test covers an open slot.
+const guardedColumns = [
+  [81],
+  [103],
+  [81, 141],
+  [102, 195],
+  [95, 173],
+  [],
+  [103],
+  [81, 141],
+  [102, 195],
+  [95],
+];
 
-  for (let checkpoint = 0; checkpoint <= lastCheckpoint; checkpoint++) {
-    const advance = checkpoint === 0;
+for (const [streetIndex, route] of routes.entries()) {
+  const level = streetIndex + 1;
+  const displayed = progression.indexOf(level) + 1;
+  const next = progression[displayed];
 
-    test(`street ${level} checkpoint ${checkpoint} ${advance ? 'enters its successor' : 'restarts after death'}`, async () => {
+  for (const [checkpoint, start] of route.entries()) {
+    test(`street ${level} from checkpoint ${checkpoint} ${checkpoint ? 'restarts after death and ' : ''}reaches street ${next}`, async () => {
+      const checkpoints = [];
+      const pauses = [];
+      const expected = route.slice(checkpoint);
       let entries = 0;
-      let frame = 0;
+      let waiting = 0;
+      let clearing = 0;
+      let bonus = false;
+      let previousColumn;
 
       await runSession((name, game) => {
-        const { session, playfield } = game;
-        const { units } = playfield;
+        const { session, playfield, keyboard } = game;
+        const { active } = session;
+        const { units, camera, encounter } = playfield;
 
         if (name === 'menu.ready') {
-          game.keyboard.press('Digit3', '3');
+          keyboard.press('Digit3', '3');
         }
 
-        if (name === 'stage.setup' && entries === 0) {
-          const displayed = level === 9 ? 8 : level === 8 ? 9 : level;
+        if (name === 'stage.setup' && !entries) {
+          Object.assign(active, { streetIndex, checkpoint, stageNumber: displayed });
+        }
 
-          Object.assign(session.active, {
-            streetIndex: level - 1,
-            checkpoint,
-            ...completionOfByte(250),
-            stageNumber: displayed,
-          });
+        if (name === 'frame.after' && clearing && !bonus) {
+          const lines = screenLines(game).map(({ text }) => text);
+
+          if (lines.includes('STAGE COMPLETE')) {
+            assert.ok(
+              lines.includes(
+                `TIME BONUS 10 × ${String(session.secondsRemaining).padStart(3, ' ')}`,
+              ),
+            );
+            bonus = true;
+          }
         }
 
         if (name === 'stage.enter') {
           entries++;
-          const variant = entries === 2 && advance ? next : level;
+          const restart = checkpoint > 0 && entries === 2;
+          const advanced = entries > 1 && !restart;
+          const opening = advanced ? routes[next - 1][0] : start;
 
-          assert.equal(session.active.streetIndex, variant - 1);
-          assert.equal(playfield.encounter.street, game.streets[variant - 1]);
-          assert.equal(session.active.checkpoint, checkpoint);
+          assert.equal(active.streetIndex, advanced ? next - 1 : streetIndex);
+          assert.equal(playfield.encounter.street, game.streets[active.streetIndex]);
+          assert.equal(active.stageNumber, advanced ? displayed + 1 : displayed);
+          assert.equal(active.checkpoint, advanced ? 0 : checkpoint);
+          assert.equal(active.lives, checkpoint && entries > 1 ? 4 : 5);
+          assert.equal(units.player.health, 10);
+          assert.equal(session.secondsRemaining, opening.seconds);
+          assert.equal(camera.worldColumn, opening.start + PREFILL_COLUMNS);
 
-          return entries === 2;
+          if (advanced) {
+            assert.ok(clearing > 1, 'a clear delay precedes the bonus');
+            assert.ok(bonus, 'completion and remaining time shown before the next stage');
+            assert.deepEqual(
+              checkpoints,
+              expected.map((_, offset) => checkpoint + offset),
+            );
+            assert.deepEqual(pauses, guardedColumns[streetIndex].slice(checkpoint));
+
+            return true;
+          }
+
+          if (checkpoint && !restart) {
+            units.player.health = 0;
+          } else {
+            keyboard.press('ArrowRight');
+          }
         }
 
-        if (name === 'stage.frame.after' && ++frame === 5) {
-          if (advance) {
-            Object.assign(session.active, completionOfByte(0));
-          } else {
-            units.player.health = 0;
+        if (name !== 'stage.frame.after' || (checkpoint && entries === 1)) {
+          return;
+        }
+
+        if (checkpoints.at(-1) !== active.checkpoint) {
+          checkpoints.push(active.checkpoint);
+        }
+
+        const column = camera.worldColumn;
+
+        assert.ok(
+          column >= (previousColumn ?? 0) && column <= start.gate,
+          `scroll to column ${column}`,
+        );
+        previousColumn = column;
+
+        if (active.stage === 'clearing') {
+          assert.equal(column, start.gate);
+          assert.equal(playfield.cleared, true);
+          clearing++;
+        }
+
+        // Combat is exercised separately. Let guards block real movement for three turns
+        // before clearing the roster. The script, camera and session advance themselves.
+        if (encounter.state.scrollGate === 'encounter-paused') {
+          if (!waiting) {
+            assert.ok(units.countEnemies() > 0, 'a guard holds the street');
+            pauses.push(column);
+          }
+
+          assert.equal(column, pauses.at(-1), 'the camera waits for the guard');
+
+          if (++waiting <= 3) {
+            return;
+          }
+        } else {
+          waiting = 0;
+        }
+
+        for (const { state } of units.present()) {
+          if (state !== units.player) {
+            units.leave(state);
           }
         }
       });

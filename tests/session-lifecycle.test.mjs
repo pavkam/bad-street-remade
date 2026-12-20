@@ -200,3 +200,52 @@ for (const bonus of bonusCases) {
     });
   });
 }
+
+for (const winner of ['first', 'second']) {
+  test(`${winner} player keeps a cleared street across a lost life and another player's turn`, async () => {
+    let chosePlayers = false;
+    let cleared = false;
+    let passed = false;
+
+    await runSession((name, game) => {
+      const { session, keyboard } = game;
+
+      if (name === 'menu.ready') {
+        const key = chosePlayers ? '3' : '2';
+
+        keyboard.press(`Digit${key}`, key);
+        chosePlayers = true;
+      }
+
+      if (name !== 'stage.enter') {
+        return;
+      }
+
+      if (session.turn === winner && cleared) {
+        assert.ok(passed);
+        assert.equal(session.active.streetIndex, 1);
+        assert.equal(session.active.stageNumber, 2);
+        assert.equal(session.active.lives, 4);
+        assert.equal(session.active.score, 0, 'no time bonus after losing the life');
+        assert.equal(session.alternate.streetIndex, 0);
+
+        return true;
+      }
+
+      if (session.turn === winner) {
+        // The player leaves on the same turn that the final guard falls.
+        session.active.startClearing();
+        game.playfield.units.leave(game.playfield.units.player);
+        cleared = true;
+
+        return;
+      } else if (cleared) {
+        assert.equal(session.active.streetIndex, 0);
+        assert.equal(session.alternate.stage, 'cleared');
+        passed = true;
+      }
+
+      game.playfield.units.player.health = 0;
+    });
+  });
+}
