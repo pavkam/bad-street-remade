@@ -13,7 +13,7 @@ import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 import { promenadeStreet } from '../dist/examples/promenade/street.js';
 import { panorama, street } from '../dist/streets/engine/index.js';
 import { nextShippedStreetIndex, SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
-import { StreetColumnUnits, StreetHeight } from '../dist/geometry.js';
+import { StreetColumnUnits, WorldView } from '../dist/geometry.js';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
 const pictures = new Map(
@@ -99,7 +99,7 @@ test('each section ends and begins with the same two joining strips, including t
   const first = pictures.get('pizza-shop');
 
   for (const [name, part] of pictures) {
-    assert.equal(part.height, StreetHeight, name);
+    assert.equal(part.height, WorldView.height, name);
     assert.equal(part.width % StreetColumnUnits, 0, name);
     assert.ok(!part.pixels.includes(SCREEN_COLORS.Transparent), name);
 
@@ -113,7 +113,7 @@ test('each section ends and begins with the same two joining strips, including t
   }
 });
 
-function block(width, color, height = StreetHeight) {
+function block(width, color, height = WorldView.height) {
   return image({ width, height, pixels: new Uint32Array(width * height).fill(color) });
 }
 
@@ -132,7 +132,7 @@ test('repeating and rearranging scenery preserves every row and does not change 
     );
   }
 
-  assert.equal(panorama('large', block(32, colorOf(1), 336)).width, 32);
+  assert.equal(panorama('large', block(32, colorOf(1), 400)).width, 32);
 });
 
 test('bad seams fail while defining the street', () => {
@@ -141,7 +141,7 @@ test('bad seams fail while defining the street', () => {
   assert.throws(() => panorama(''), TypeError);
   assert.throws(() => panorama('empty'), /section/);
   assert.throws(() => panorama('hole', solid, block(8, 0)), /opaque/);
-  assert.throws(() => panorama('height', solid, block(16, colorOf(0), 336)), /height/);
+  assert.throws(() => panorama('height', solid, block(16, colorOf(0), 400)), /height/);
   assert.throws(() => panorama('fraction', block(7, colorOf(0))), /columns/);
   assert.throws(() => panorama('broken', solid, { ...solid, width: 16 }), /dimensions/);
 });
@@ -158,8 +158,8 @@ test('the camera crosses joins, interpolates and restarts beyond the original st
   const screen = surface({ width: 320, height: 200 });
 
   function check(left) {
-    for (let row = 0; row < StreetHeight; row++) {
-      const target = (row + 32) * 320;
+    for (let row = 0; row < WorldView.height; row++) {
+      const target = row * 320;
       const source = row * long.width + left;
 
       assert.deepEqual(

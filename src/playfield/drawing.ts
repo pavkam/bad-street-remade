@@ -9,7 +9,6 @@ import {
   fromFractions,
   PanoramaRepeatX,
   StreetColumnUnits,
-  StreetFrame,
   WORLD_WIDTH,
   WorldView,
 } from '../geometry.js';
@@ -195,7 +194,7 @@ export function streetScenery(options: {
   }
 
   function background(screen: Surface, view: Area, outgoing?: Image): void {
-    const surface = screen.view(view, StreetFrame);
+    const surface = screen.view(view);
 
     if (entry === undefined) {
       surface.fill(SCREEN_COLORS.ground);
@@ -205,21 +204,19 @@ export function streetScenery(options: {
 
     const { panorama, firstColumn } = entry;
     const width = (panorama.width * view.height) / panorama.height;
-    const draw = (left: number, top: number): void => {
-      surface.draw(left, top, panorama, { width, height: view.height });
-    };
+    const size = { width, height: view.height };
 
-    // What lies past the end of the street, and what a shake uncovers above it.
+    // The HUD covers the top of the panorama. A shake exposes the art just behind it.
+    if (view.top < 0) {
+      surface.fill(SCREEN_COLORS.ground, { ...view, height: -view.top });
+    }
+
     // Longer streets still have real scenery beyond the original repeat point.
     if (view.left + view.width > width && view.left + view.width > PanoramaRepeatX) {
-      draw(PanoramaRepeatX, view.top);
+      surface.draw(PanoramaRepeatX, 0, panorama, size);
     }
 
-    if (view.top !== 0) {
-      draw(0, view.top);
-    }
-
-    draw(0, 0);
+    surface.draw(0, 0, panorama, size);
 
     // The previous picture slides out below the fixed HUD as the first column moves left.
     const remaining = firstColumn * StreetColumnUnits - view.left;
@@ -228,7 +225,7 @@ export function streetScenery(options: {
       if (outgoing) {
         const left = (remaining / view.width - 1) * 100;
 
-        screen.view(StreetFrame, StreetFrame).draw(left, 0, outgoing, { width: 100, height: 100 });
+        screen.draw(left, 0, outgoing, { width: 100, height: 100 });
       } else {
         surface.fill(SCREEN_COLORS.ground, { ...view, width: remaining });
       }

@@ -55,7 +55,7 @@ export const guardStreet = street({
 
 Pick a recognizable landmark per section. Follow [street art direction](../../../docs/art-direction.md#ten-bad-neighborhoods) and [the block catalogue](../../../assets/graphics/panoramas/README.md#paint-a-section). Reuse blocks across streets. For new shipped art, start from a compatible section and preserve the first two and last two pixel columns on every row. Align the pipe, sidewalk, curb, perspective and lighting. Keep litter out of the fighters' silhouettes.
 
-Use opaque indexed PNGs 168 pixels high and a multiple of eight pixels wide. Preserve width for repaints. Import each block and pass it in left-to-right order to `panorama(name, ...sections)` at definition time. Give the composite a unique name. After changing length, recheck every mark, restart, time limit and gate. Choose the exit sign from the [actual route](../../../src/streets/shipped-streets.ts), including early gates and loops. See [assembling a picture](../../../docs/authoring-streets.md#the-picture).
+Use opaque indexed PNGs 200 pixels high and a multiple of eight pixels wide. Paint the entire height. The HUD covers rows 0–31 at rest. A shake exposes rows 28–31, so continue the skyline above the panel edge and inspect every join with the camera raised. Preserve width for repaints. Import each block and pass it in left-to-right order to `panorama(name, ...sections)` at definition time. Give the composite a unique name. After changing length, recheck every mark, restart, time limit and gate. Choose the exit sign from the [actual route](../../../src/streets/shipped-streets.ts), including early gates and loops. See [assembling a picture](../../../docs/authoring-streets.md#the-picture).
 
 ## Check the result
 

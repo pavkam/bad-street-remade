@@ -171,10 +171,10 @@ test('text begins at its place, is centred on it or ends at it, over its backgro
   assert.deepEqual(written(''), ['......', '......']);
 });
 
-test('past its end a street shows the scenery 230 columns earlier', () => {
+test('the horizontal repeat past the street end follows the same camera shake', async () => {
   const COLUMN = 8;
   const columns = 240;
-  const colorAt = (column) => colorOf(0x000100 + column);
+  const colorAt = (column, row) => colorOf(0x010000 + row * 256 + column);
   const game = createGame(STAND_IN_DISPLAY);
   const { camera } = game.playfield;
 
@@ -182,21 +182,31 @@ test('past its end a street shows the scenery 230 columns earlier', () => {
     game,
     image({
       width: columns * COLUMN,
-      height: 168,
-      pixels: Uint32Array.from({ length: columns * COLUMN * 168 }, (_, at) =>
-        colorAt(Math.floor((at % (columns * COLUMN)) / COLUMN)),
+      height: 200,
+      pixels: Uint32Array.from({ length: columns * COLUMN * 200 }, (_, at) =>
+        colorAt(Math.floor(at / COLUMN) % columns, Math.floor(at / (columns * COLUMN))),
       ),
     }),
   );
   camera.worldColumn = columns + 1;
 
-  const { pixels, width } = game.drawFrame();
-  const line = pixels.subarray(100 * width, 101 * width);
+  function checkRow(y, source) {
+    const { pixels, width } = game.drawFrame();
+    const line = pixels.subarray(y * width, (y + 1) * width);
 
-  // The camera's column is the one past the right edge: the last column on the screen is column 240.
-  assert.equal(line[width - COLUMN - 1], colorAt(columns - 1));
-  assert.equal(line[width - COLUMN], colorAt(10));
-  assert.equal(line[width - 1], colorAt(10));
+    // Column 240 wraps to column 10 on the same row.
+    assert.equal(line[width - COLUMN - 1], colorAt(columns - 1, source));
+    assert.equal(line[width - COLUMN], colorAt(10, source));
+    assert.equal(line[width - 1], colorAt(10, source));
+  }
+
+  checkRow(100, 100);
+  camera.requestShake();
+  await camera.shake(async () => {
+    checkRow(32, 28);
+    checkRow(100, 96);
+  });
+  checkRow(32, 32);
 });
 
 test('the game is the same picture at twice the pixels: nothing that is drawn knows how many there are', async () => {
@@ -305,27 +315,28 @@ test('invalid screen dimensions and truncated picture buffers fail before drawin
   assert.throws(() => screen.draw(0, 0, truncated, { height: 100 }), /dimensions/);
 });
 
-test('ordinary street frames draw the panorama once and shakes also fill the exposed strip', async () => {
+test('the camera moves on a shake and draws the full panorama once in both positions', async () => {
   const game = createGame(STAND_IN_DISPLAY);
   const { camera } = game.playfield;
   const pictures = [];
   const surface = {
-    view() {
-      return this;
+    view({ top }) {
+      return {
+        fill() {},
+        draw: (x, y, _source, { height }) => pictures.push({ top, x, y, height }),
+      };
     },
-    fill() {},
-    draw: (_, y) => pictures.push(y),
   };
 
   showPanorama(game, SHIPPED_PICTURES.get('street-1'));
   camera.worldColumn = 52;
   game.playfield.draw(surface);
-  assert.deepEqual(pictures, [0]);
+  assert.deepEqual(pictures, [{ top: 0, x: 0, y: 0, height: 200 }]);
   pictures.length = 0;
   camera.requestShake();
   await camera.shake(async () => {
     game.playfield.draw(surface);
-    assert.deepEqual(pictures, [camera.view.top, 0]);
+    assert.deepEqual(pictures, [{ top: -4, x: 0, y: 0, height: 200 }]);
   });
 });
 

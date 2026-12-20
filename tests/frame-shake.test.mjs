@@ -118,3 +118,34 @@ test('a shake shows the street four rows lower under the panel for one frame, th
   );
   assert.deepEqual(shown.at(-1), still, 'and back');
 });
+
+test('shaking every street reveals four rows of its own scenery behind the fixed HUD', async () => {
+  const game = createGame({ artwork, font });
+  const { camera } = game.playfield;
+  const { width } = game.screen;
+  const panel = 32 * width;
+
+  for (const [name, panorama] of SHIPPED_PICTURES) {
+    showPanorama(game, panorama);
+    camera.worldColumn = PREFILL_COLUMNS;
+    const still = game.drawFrame().pixels.slice();
+
+    camera.requestShake();
+    await camera.shake(async () => {
+      const { pixels } = game.drawFrame();
+
+      assert.deepEqual(pixels.subarray(0, panel), still.subarray(0, panel), name);
+
+      for (let y = 32; y < 36; y++) {
+        const source = (y - 4) * panorama.width;
+
+        assert.deepEqual(
+          pixels.subarray(y * width, (y + 1) * width),
+          panorama.pixels.subarray(source, source + width),
+          `${name} row ${y} comes from behind the HUD`,
+        );
+      }
+    });
+    assert.deepEqual(game.drawFrame().pixels, still, name);
+  }
+});

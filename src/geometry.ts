@@ -33,17 +33,8 @@ export const WorldView = {
 /** Character cells in screen percentages. A line fits forty columns and the screen fits 25 rows. */
 export const TextCell = { width: 2.5, height: 4 } as const;
 
-/** Percentage of the screen reserved for the status panel and spacer. */
+/** The HUD overlays the top of the full-height street, in screen percentages. */
 export const HUD_HEIGHT = 16;
-/** Destination rectangle of the scrolling panorama in screen percentages. */
-export const StreetFrame = {
-  left: 0,
-  top: HUD_HEIGHT,
-  width: 100,
-  height: 100 - HUD_HEIGHT,
-} as const;
-/** Visible height of a panorama in world units. */
-export const StreetHeight = (WorldView.height * StreetFrame.height) / 100;
 
 /** Street five can scroll past the art. Column 233 repeats column 3 on the original panorama. */
 const PANORAMA_LOOP_COLUMNS = 230;
@@ -186,13 +177,13 @@ export function validateWorldX(x: number, name: string): void {
   validateInteger(x, name, 0, WORLD_WIDTH - 1);
 }
 
-/** Width of a panorama in columns when scaled to the street's height. */
+/** Width of a panorama in columns when scaled to the full camera height. */
 export function panoramaColumns(panorama: { width: number; height: number }): number {
   validateObject(panorama, 'panorama');
   validateInteger(panorama.width, 'panorama.width', 1);
   validateInteger(panorama.height, 'panorama.height', 1);
 
-  return (panorama.width * StreetHeight) / panorama.height / StreetColumnUnits;
+  return (panorama.width * WorldView.height) / panorama.height / StreetColumnUnits;
 }
 
 const SHAKE_ROWS = 4;
@@ -209,7 +200,7 @@ export function streetView(
     left: (worldColumn - PREFILL_COLUMNS) * StreetColumnUnits,
     top: shaken ? -SHAKE_ROWS : 0,
     width: WorldView.width,
-    height: StreetHeight,
+    height: WorldView.height,
   };
 }
 

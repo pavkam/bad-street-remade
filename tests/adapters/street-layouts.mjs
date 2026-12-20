@@ -17,10 +17,11 @@ export function layoutPictures() {
 
       return {
         name: filename.replace(/\.json$/, ''),
-        opening: street.size,
+        // The layout measures the area below the panel. The art reaches the top of the screen.
+        opening: { width: street.size.width, height: street.origin.y + street.size.height },
         patches: Object.entries(street.entries)
           .filter(([, entry]) => entry.patch)
-          .map(([entry, { patch }]) => ({ entry, ...patch })),
+          .map(([entry, { patch }]) => ({ entry, ...patch, y: street.origin.y + patch.y })),
       };
     });
 }

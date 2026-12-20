@@ -7,13 +7,13 @@ import { layoutPictureOf, STREET_LAYOUTS } from './adapters/street-layouts.mjs';
 const originals = readdirSync(STREET_LAYOUTS).filter((file) => file.endsWith('.json'));
 
 // Street dimensions determine camera travel even after a repaint.
-test('every street picture keeps the size of the layout it stands for', () => {
+test('every street keeps its layout width and extends behind the HUD', () => {
   for (const [name, picture] of SHIPPED_PICTURES) {
     const filename = `${layoutPictureOf(name)}.json`;
 
     assert.ok(originals.includes(filename), name);
-    const { size } = JSON.parse(readFileSync(new URL(filename, STREET_LAYOUTS)));
+    const { size, origin } = JSON.parse(readFileSync(new URL(filename, STREET_LAYOUTS)));
 
-    assert.deepEqual([picture.width, picture.height], [size.width, size.height], name);
+    assert.deepEqual([picture.width, picture.height], [size.width, origin.y + size.height], name);
   }
 });

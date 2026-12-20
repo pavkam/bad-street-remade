@@ -117,7 +117,7 @@ import { surface } from '../src/rendering/surface.js';
 
 const screen = surface(DefaultResolution);
 const sky = screen.view(
-  { left: 0, top: 0, width: 320, height: 168 },
+  { left: 0, top: 0, width: 320, height: 200 },
   { left: 0, top: 0, width: 100, height: 50 },
 );
 
@@ -142,7 +142,7 @@ Every shipped unit has a file named after it. The player’s controls, moves, po
 
 A unit decides **when** to strike, throw or change size. The playfield decides **whether** the move reaches a target or has space for a companion. A throw uses the same placement rules as a scripted entrance. If the street is full, a throw fails immediately and a scripted entrance can wait. The playfield records each arrival’s preset so the script can distinguish enemies that entered from opposite sides.
 
-[`geometry.ts`](../src/geometry.ts) defines the logical view independently of the output resolution. The HUD and street share the same screen split. The camera and street definitions share a column width. [Street definitions](authoring-streets.md#the-picture) join reusable scenery once at load time. The camera draws one continuous image, even across a join at a fractional scroll position. `panoramaColumns` scales the picture to the visible street height before measuring its width, so doubling both image dimensions leaves every checkpoint in place.
+[`geometry.ts`](../src/geometry.ts) defines the logical view independently of the output resolution. Scenery and sprites fill the same 320 × 200 world view. The HUD overlays the top 16% after the playfield draws. Raising the camera four units exposes the scenery normally hidden just behind the panel. The camera and street definitions share a column width. [Street definitions](authoring-streets.md#the-picture) join reusable scenery once at load time. The camera draws one continuous image, even across a join at a fractional scroll position. `panoramaColumns` scales the picture to the full world view height before measuring its width, so doubling both image dimensions leaves every checkpoint in place.
 
 Horizontal positions wrap around a ring of 512 units. Rows and stored attack anchors wrap at 256. The second page tracks units outside the active area. Facing compares positions from the midpoint of the two return points. Hit tests use a separate seam at the middle of the second page. Exit actions use a unit’s last projected position, while movement uses its current position.
 

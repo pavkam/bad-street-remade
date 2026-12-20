@@ -48,12 +48,12 @@ test('the player clamps by the displayed anchor and opponents check the near edg
 });
 
 test('doubling the artwork dimensions leaves the street and sprite measurements unchanged', () => {
-  assert.equal(panoramaColumns({ width: 928, height: 168 }), 116);
-  assert.equal(panoramaColumns({ width: 1856, height: 336 }), 116);
+  assert.equal(panoramaColumns({ width: 928, height: 200 }), 116);
+  assert.equal(panoramaColumns({ width: 1856, height: 400 }), 116);
   assert.equal(artUnits(24, 1), 48);
   assert.equal(artUnits(48, 2), 48);
-  assert.deepEqual(streetView(40, false), { left: 0, top: 0, width: 320, height: 168 });
-  assert.deepEqual(streetView(41, true), { left: 8, top: -4, width: 320, height: 168 });
+  assert.deepEqual(streetView(40, false), { left: 0, top: 0, width: 320, height: 200 });
+  assert.deepEqual(streetView(41, true), { left: 8, top: -4, width: 320, height: 200 });
 });
 
 test('invalid coordinates, image dimensions and grid steps fail before arithmetic', () => {
