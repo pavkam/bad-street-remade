@@ -45,6 +45,10 @@ function harness(t) {
     setValueAtTime(value, time) {
       this.events.push([value, time]);
     },
+    // A fade to a target counts as the new level: the tests follow the level the sink asked for.
+    setTargetAtTime(value, time) {
+      this.events.push([value, time]);
+    },
     linearRampToValueAtTime(value, time) {
       this.events.push(['ramp', value, time]);
     },

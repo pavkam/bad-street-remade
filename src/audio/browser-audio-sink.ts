@@ -7,6 +7,14 @@ import type { AudioSink, NoiseBurst, Voicing } from './index.js';
 const OUTPUT_VOLUME = 0.1;
 /** The high-pass filter attenuates lower frequencies. */
 const HIGH_PASS_HERTZ = 80;
+/**
+ * Time constant of the short fade that every gain change uses, in seconds. A hard step in
+ * level clicks, because an oscillator rarely sits at zero when a part starts or stops. About
+ * four constants (3 ms) settle the change, a fraction of the 27.8 ms tick, so rhythm stays sharp.
+ */
+const FADE_SECONDS = 0.0007;
+/** Time after which a fade has effectively reached its target. */
+const FADE_SETTLED_SECONDS = 0.0035;
 
 interface Voice {
   readonly oscillator: OscillatorNode;
@@ -111,7 +119,11 @@ export function browserAudioSink(): AudioSink {
     }
 
     ok(toneGain, 'An active audio sink needs a tone gain');
-    toneGain.gain.setValueAtTime(tonePlays && !activeNoise ? 1 : 0, context.currentTime);
+    toneGain.gain.setTargetAtTime(
+      tonePlays && !activeNoise ? 1 : 0,
+      context.currentTime,
+      FADE_SECONDS,
+    );
   }
 
   function addTone(): void {
@@ -171,16 +183,21 @@ export function browserAudioSink(): AudioSink {
         gain.cancelScheduledValues(at);
       }
 
-      gain.setValueAtTime(level, at);
+      // Fade into each new level so that a part starting or stopping mid-wave cannot click.
+      gain.setTargetAtTime(level, at, FADE_SECONDS);
 
       if (decay && hz) {
-        const release = at + (voicing?.sustainMs ?? 0) / 1000;
+        const settled = at + FADE_SETTLED_SECONDS;
+        const release = Math.max(settled, at + (voicing?.sustainMs ?? 0) / 1000);
 
-        if (release > at) {
+        gain.setValueAtTime(level, settled);
+
+        if (release > settled) {
           gain.setValueAtTime(level, release);
         }
 
-        gain.linearRampToValueAtTime(0, release + decay);
+        // The fade-in uses the first few milliseconds; the fade-out still ends on time.
+        gain.linearRampToValueAtTime(0, at + (voicing?.sustainMs ?? 0) / 1000 + decay);
       }
     }
 

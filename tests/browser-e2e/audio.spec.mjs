@@ -103,6 +103,16 @@ function observeWebAudio() {
 
             return setGain(gain, at);
           };
+
+          // The sink fades the gate to its target, so a step in level never clicks.
+          const fadeGain = node.gain.setTargetAtTime.bind(node.gain);
+
+          node.gain.setTargetAtTime = (gain, at, constant) => {
+            bookmark(at);
+            session.gains.push(gain);
+
+            return fadeGain(gain, at, constant);
+          };
         }
 
         return node;
