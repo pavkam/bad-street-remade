@@ -311,47 +311,60 @@ export function browserGame(
     { signal },
   );
 
-  canvas.addEventListener(
+  function press(event: KeyboardEvent): void {
+    if (!active) {
+      return;
+    }
+
+    const { key, ctrlKey, metaKey } = event;
+    const code = controlCode(event);
+
+    // Browser shortcuts can consume the release of a key that was down already.
+    if (ctrlKey || metaKey) {
+      releaseControls();
+
+      if (ctrlKey && code === 'KeyX') {
+        event.preventDefault();
+        active.stop();
+      }
+
+      return;
+    }
+
+    // Held buttons drive the game until release. A repeat after focus returns
+    // must not restart movement or confirm another menu choice.
+    if (
+      event.repeat &&
+      (code === 'Escape' || code === 'Enter' || code === 'Numpad5' || code.startsWith('Arrow'))
+    ) {
+      event.preventDefault();
+
+      return;
+    }
+
+    if (active.keyboard.press(code, key)) {
+      if (event.target !== canvas) {
+        canvas.focus();
+      }
+
+      event.preventDefault();
+    }
+  }
+
+  canvas.addEventListener('keydown', press, { signal });
+  // Clicking the margin or returning to the tab can leave focus on the page.
+  // Never capture input from another control, such as the Punch Lab selector.
+  window.addEventListener(
     'keydown',
     (event) => {
-      if (!active) {
-        return;
-      }
-
-      const { key, ctrlKey, metaKey } = event;
-      const code = controlCode(event);
-
-      // Browser shortcuts can consume the release of a key that was down already.
-      if (ctrlKey || metaKey) {
-        releaseControls();
-
-        if (ctrlKey && code === 'KeyX') {
-          event.preventDefault();
-          active.stop();
-        }
-
-        return;
-      }
-
-      // Held buttons drive the game until release. A repeat after focus returns
-      // must not restart movement or confirm another menu choice.
-      if (
-        event.repeat &&
-        (code === 'Escape' || code === 'Enter' || code === 'Numpad5' || code.startsWith('Arrow'))
-      ) {
-        event.preventDefault();
-
-        return;
-      }
-
-      if (active.keyboard.press(code, key)) {
-        event.preventDefault();
+      if (event.target === document.body && !event.defaultPrevented) {
+        press(event);
       }
     },
     { signal },
   );
 
-  // Only the canvas accepts presses. A release can be delivered to a different target.
+  // A release can be delivered to a different target.
   window.addEventListener(
     'keyup',
     (event) => {

@@ -14,7 +14,7 @@ import type { Lobby } from './index.js';
 /** Time from the first visible menu picture to the demo, in milliseconds. */
 export const DEMO_IDLE_MS = 9_000;
 
-const OPENING_IMAGE_MS = 3000;
+const TITLE_MS = 3000;
 const DEMO_EXIT_MS = 5556;
 // The original menu offers the first three streets and remembers progress only below street eight.
 const INITIAL_STREETS = 3;
@@ -50,9 +50,6 @@ export function lobby(game: Game): Lobby {
     let parent = 0;
     const { audio, keyboard } = game;
 
-    // Holding Attack to leave the demo also starts the highlighted game.
-    const startFromDemo = !paused && game.session.isDemo && game.readFire();
-
     keyboard.releaseAll();
     game.pollKey();
 
@@ -73,10 +70,6 @@ export function lobby(game: Game): Lobby {
 
         if (!paused && page === 'main') {
           game.boundary('menu.ready');
-
-          if (startFromDemo) {
-            return 'start';
-          }
         }
 
         let visibleSince: number | undefined;
@@ -114,7 +107,7 @@ export function lobby(game: Game): Lobby {
             }
           }
 
-          if (key === 'Escape' || key === '\b' || (page === 'scores' && key === '1')) {
+          if (key === 'Escape' || key === '\b' || (page === 'scores' && key !== undefined)) {
             if (page !== 'main') {
               page = 'main';
               selected = parent;
@@ -216,17 +209,9 @@ export function lobby(game: Game): Lobby {
       }
     },
     async open() {
-      const { assets } = game;
-
-      await game.showImage(assets.splash, OPENING_IMAGE_MS);
-
-      if (game.isStopped()) {
-        return;
-      }
-
       game.startSoundTimer();
       game.audio.playMusic();
-      await game.showImage(assets.title, OPENING_IMAGE_MS, CREDITS);
+      await game.showImage(game.assets.title, TITLE_MS, CREDITS);
 
       if (game.isStopped()) {
         return;

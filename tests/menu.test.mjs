@@ -79,7 +79,7 @@ test('cycling the starting street wraps in both directions and keeps the selecte
   });
 });
 
-test('holding attack to leave a demo starts the selected game with a fresh keyboard', async () => {
+test('holding attack to leave a demo returns to the selected menu and requires a fresh press', async () => {
   let choices = 0;
   let demo = false;
 
@@ -90,6 +90,16 @@ test('holding attack to leave a demo starts the selected game with a fresh keybo
 
     if (name === 'stage.enter' && game.session.isDemo) {
       demo = true;
+      game.keyboard.press('Enter');
+    }
+
+    if (demo && name === 'menu.ready') {
+      assert.equal(game.keyboard.heldButtons().size, 0);
+      assert.equal(game.keyboard.pendingCount, 0);
+      assert.deepEqual(menuChoices(game), { street: 1, players: 2, furthest: 3 });
+    }
+
+    if (demo && name === 'frame.after' && game.session.isDemo && choices > 2) {
       game.keyboard.press('Enter');
     }
 

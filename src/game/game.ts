@@ -543,9 +543,9 @@ export function game(options: GameOptions = {}): Game {
         const key = instance.pollKey();
 
         if (
+          (milliseconds === undefined && key !== undefined) ||
           key === LEAVE_KEY ||
-          (key === 'Escape' &&
-            (milliseconds === undefined || (await instance.pause()) === 'to-menu'))
+          (key === 'Escape' && (await instance.pause()) === 'to-menu')
         ) {
           return 'to-menu';
         }
@@ -570,7 +570,7 @@ export function game(options: GameOptions = {}): Game {
       ok(clock, 'Running a game requires a clock');
       ok(renderer, 'Running a game requires a renderer');
 
-      ok(splash, 'The opening needs a splash picture');
+      ok(splash, 'The stage card needs a splash picture');
       ok(title, 'The opening needs a title picture');
       ok(scores, 'The high scores need a backdrop');
       ok(menu, 'The title menu needs a backdrop');

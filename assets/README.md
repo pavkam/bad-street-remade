@@ -20,7 +20,7 @@ Every picture is an 8-bit indexed PNG with its own palette of up to 256 colors: 
 
 ## Remade artwork
 
-The launch page and the opening credits share the title illustration. Keep the lower left clear for Play and credits. The [menu](../src/lobby/menu.ts) draws the choices and highlights beside the brawler. The boombox belongs on the main menu and the crushed trash can on the pause screen. Leave the left 44% of both pictures black. The splash and stage cards show the brawler crashing through the brick wall. The left side of the picture of Granny and her trophy holds the live standings and initials. The game places controls and text in screen percentages so they scale with the picture.
+The launch page and the opening credits share the title illustration. Keep the lower left clear for Play and credits. The [menu](../src/lobby/menu.ts) draws the choices and highlights beside the brawler. The boombox belongs on the main menu and the crushed trash can on the pause screen. Leave the left 44% of both pictures black. The stage cards use `splash.png` to show the brawler crashing through the brick wall. The left side of the picture of Granny and her trophy holds the live standings and initials. The game places controls and text in screen percentages so they scale with the picture.
 
 The [HUD](../src/hud/hud.ts) imports each piece directly. Keep the brick wall opaque and the moving parts on transparent backgrounds. Use the same anchor for all poses of a face. Check the [art direction](../docs/art-direction.md) before adding anything. Everything has to be ridiculous.
 

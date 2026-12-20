@@ -153,7 +153,7 @@ export class PlayedPage {
       after: await shownFrames(this.page),
       action,
       code,
-      character: CHARACTERS[code] ?? /^Digit(\d)$/.exec(code)?.[1],
+      character: CHARACTERS[code] ?? /^(?:Digit|Key)([0-9A-Z])$/.exec(code)?.[1],
     });
   }
 

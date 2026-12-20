@@ -16,7 +16,7 @@ On a Linux host that also needs Chromium's system libraries, use `npx playwright
 
 [punch-lab.spec.mjs](punch-lab.spec.mjs) compares the complete canvas during a jump and after landing. Clicking the ring when a key release goes missing must produce the same pictures as releasing Up. A player who keeps holding Up jumps again. The test also checks spawns, attack changes and restarts. Sound Check plays a hit and a held strike over the same theme, releases the loop and saves the edited bend and waveform with the original notes.
 
-[game.spec.mjs](game.spec.mjs) checks the splash, title, menu and return from high scores, then plays stage 1 up to a scored strike, quits and restarts. It also selects stages 2 and 3 in the menu, walks and attacks. The same moments without the arrow key and without Enter must look different. [panorama.spec.mjs](panorama.spec.mjs) reads the composited screenshot instead of the canvas while the street scrolls.
+[game.spec.mjs](game.spec.mjs) checks the title, menu and keyboard return from the demo and high scores, then plays stage 1 up to a scored strike, quits and restarts. It also selects stages 2 and 3 in the menu, walks and attacks. The same moments without the arrow key and without Enter must look different. [panorama.spec.mjs](panorama.spec.mjs) reads the composited screenshot instead of the canvas while the street scrolls.
 
 Independent [gameplay checks](../../docs/verifying-gameplay.md) exercise the underlying rules. For a new browser case, also assert a visible result such as a highlight, a changed score or a stationary HUD during a shake.
 

@@ -4,20 +4,18 @@ import { playInNode } from './node-game.mjs';
 
 const SECOND = 1000;
 
-/** From Play to the menu, through the splash and the title. */
+/** From Play to the menu, through the title credits. */
 async function openMenu(page) {
   const played = await PlayedPage.open(page);
 
-  expect(await played.see('brick wall splash')).toMatchObject({ width: 320, height: 200 });
+  const title = await played.see('title');
   await page.clock.runFor(3.25 * SECOND);
-  await played.see('title');
-  await page.clock.runFor(3.25 * SECOND);
-  await played.see('menu');
+  expect(await played.see('menu')).not.toEqual(title);
 
   return played;
 }
 
-test('the score table waits for Back and keeps the selected menu options', async ({ page }) => {
+test('the score table waits for a key and keeps the selected menu options', async ({ page }) => {
   const played = await openMenu(page);
 
   await played.press('Digit1');
@@ -33,22 +31,56 @@ test('the score table waits for Back and keeps the selected menu options', async
 
   await page.clock.runFor(10 * SECOND);
   expect(await shownFrames(page)).toBe(shown);
-  await played.press('Digit1');
+  await played.press('KeyX');
   await page.clock.runFor(250);
   expect(await played.see('back to menu')).toEqual(menu);
   await played.expectSameInNode();
 });
 
 test('the demo starts after nine seconds on the menu', async ({ page }) => {
-  await openMenu(page);
+  const played = await openMenu(page);
   const menu = await shownFrames(page);
 
-  // The two opening pictures took six seconds. The menu has been visible for half a second.
-  await page.clock.runFor(8_499);
+  // Play shows three seconds of credits. The menu has been visible for a quarter second.
+  await page.clock.runFor(8_749);
   expect(await shownFrames(page)).toBe(menu);
 
   await page.clock.runFor(150);
   expect(await shownFrames(page)).toBeGreaterThan(menu);
+
+  await page.keyboard.down('Enter');
+  await page.clock.runFor(400);
+  expect(await played.see('menu after holding Enter during the demo')).toEqual(played.seen[1].frame);
+  const returned = await shownFrames(page);
+
+  await page.keyboard.up('Enter');
+  await page.clock.runFor(500);
+  expect(await shownFrames(page)).toBe(returned);
+});
+
+test('a fresh press leaves either half of the demo score display and the menu takes the next key', async ({
+  page,
+}) => {
+  const played = await openMenu(page);
+  const menu = played.seen.at(-1).frame;
+
+  for (const [delay, key] of [[10_000, 'Enter'], [14_000, 'a']]) {
+    await page.clock.runFor(9000 + delay);
+    const scores = await played.see('automatic scores');
+
+    expect(scores).not.toEqual(menu);
+    await page.clock.runFor(200);
+    expect(await played.see('table is still visible')).toEqual(scores);
+    await page.keyboard.press(key);
+    await page.clock.runFor(250);
+    expect(await played.see('menu after automatic scores')).toEqual(menu);
+  }
+
+  await page.mouse.click(1, 1);
+  await page.keyboard.press('ArrowDown');
+  await page.clock.runFor(200);
+  await expect(played.canvas).toBeFocused();
+  expect(await played.see('next row after clicking outside the canvas')).not.toEqual(menu);
 });
 
 test('the menu and stage card stay on Canvas without repeated writes', async ({ page }) => {
@@ -123,7 +155,7 @@ test('the first street: menu, walk, attack, score, quit and restart', async ({ p
   await expect(restart).toBeEnabled();
   await restart.click();
   await expect(played.canvas).toBeFocused();
-  expect(await played.see('splash after Restart')).toEqual(played.seen[0].frame);
+  expect(await played.see('title after Restart')).toEqual(played.seen[0].frame);
   expect(await page.pageErrors()).toEqual([]);
 });
 

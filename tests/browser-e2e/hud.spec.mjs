@@ -33,7 +33,7 @@ test('the one-player card shows the leader next to the first player', async ({ p
 
   await page.addStyleTag({ content: 'main { flex: none; width: 960px; height: 720px; }' });
   await expect.poll(async () => (await played.canvas.boundingBox()).height).toBe(720);
-  await page.clock.runFor(6500);
+  await page.clock.runFor(3500);
   await played.press('Digit3');
   await page.clock.runFor(500);
   const { pixels: card, frame } = await screenshotPixels(played.canvas);
@@ -59,7 +59,7 @@ test('the second player replaces the leader and the clock waits for street entry
     return pixels;
   }
 
-  await page.clock.runFor(6500);
+  await page.clock.runFor(3500);
   await see('menu');
   const blankHeader = new Uint32Array(56 * 8);
 

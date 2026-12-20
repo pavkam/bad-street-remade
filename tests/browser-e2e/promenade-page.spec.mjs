@@ -27,7 +27,7 @@ test(`the promenade is played from the menu to its end gate and hands on`, async
   const url = new URL('dist/promenade-page.html', process.env.BADSTR_URL).href;
 
   await openGame(page, url);
-  await page.clock.runFor(6.5 * SECOND);
+  await page.clock.runFor(3.5 * SECOND);
   await page.keyboard.press('Digit3');
   await page.clock.runFor(6 * SECOND);
 

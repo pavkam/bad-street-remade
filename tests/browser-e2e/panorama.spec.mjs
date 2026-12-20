@@ -24,7 +24,7 @@ test('the street scrolls on the composited page as it does in the game', async (
       return frameOf({ width, height, pixels: data });
     });
 
-  await page.clock.runFor(6500);
+  await page.clock.runFor(3500);
   await played.press('Digit3');
   await page.clock.runFor(6000);
   await played.down('ArrowRight');

@@ -36,7 +36,7 @@ test('the title and pause menus match the game in Node, including selection, set
     }
   }
 
-  await page.clock.runFor(6500);
+  await page.clock.runFor(3500);
   await see('start', 36);
   await press('ArrowDown', 'ArrowRight', 'ArrowDown', 'Enter');
   await see('two players on street two', 70);
@@ -89,7 +89,7 @@ test('clicking the displayed rows works after resizing, including both stage arr
     await page.clock.runFor(150);
   }
 
-  await page.clock.runFor(6500);
+  await page.clock.runFor(3500);
   await click(39, 28);
   const second = await readFrame(canvas);
 

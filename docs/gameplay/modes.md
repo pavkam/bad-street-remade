@@ -2,7 +2,7 @@
 
 [Gameplay](index.md)
 
-Click **Play**. After the opening, click or tap an item, or use **Up** and **Down** to move the yellow bar. **Enter** selects the highlighted item. **Left** and **Right** change the stage, player count or audio setting. Choose **Start Game** when you're ready.
+Click **Play** to see the title credits. Press a key to skip them or wait three seconds for the main menu. Click or tap an item, or use **Up** and **Down** to move the yellow bar. **Enter** selects the highlighted item. **Left** and **Right** change the stage, player count or audio setting. Choose **Start Game** when you're ready.
 
 The first three streets are available at the start. Following the [street route](streets/index.md) expands the choice through Street Seven. Returning to the menu keeps your selection and the streets you've unlocked.
 
@@ -39,7 +39,7 @@ In this example the first player returns with fresh stamina and a [shorter clock
 
 ## Demo
 
-Leave the main menu idle for nine seconds and a demonstration starts on the opening street. The game chooses gestures at random, favoring some moves and holding some longer than others. An unfinished gesture can carry into the next demonstration. The demo skips the stage card and the normal player countdown. A key press or Attack can return you to the menu. If the demo runs its course or the fighter dies, it shows the [score table](scoring.md#high-scores) without entering a score.
+Leave the main menu idle for nine seconds and a demonstration starts on the opening street. The game chooses gestures at random, favoring some moves and holding some longer than others. An unfinished gesture can carry into the next demonstration. The demo skips the stage card and the normal player countdown. If the demo runs its course or the fighter dies, it shows the [score table](scoring.md#high-scores) without entering a score. Press any game key during the demo or the standings to return to the menu. Press **Enter** again to start playing.
 
 ## Leaving and restarting
 

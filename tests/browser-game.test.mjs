@@ -1,3 +1,4 @@
+import { createCanvas } from '@napi-rs/canvas';
 import { image } from '../dist/rendering/index.js';
 import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
@@ -103,9 +104,7 @@ function harness(t) {
   }
 
   install('window', window);
-  const textCanvas = {
-    getContext: () => ({ canvas: textCanvas, fillText() {}, getImageData() {} }),
-  };
+  const textCanvas = createCanvas(1, 1);
 
   install(
     'document',
@@ -189,7 +188,7 @@ test('detached page methods share one session and cannot restart after disposal'
   assert.equal(games.length, 1);
 });
 
-test('one browser owner loads artwork, reuses pixels and shows the picture and the splash', async (t) => {
+test('one browser owner loads artwork, reuses pixels and shows the picture', async (t) => {
   const h = harness(t);
 
   await h.browser.initialize();
@@ -282,7 +281,7 @@ test('browser timing rejects invalid deadlines and non-finite waits', async (t) 
   assert.throws(() => browser.waitMilliseconds('1'), TypeError);
 });
 
-// Let the real loop show its splash and pause at the first clock wait.
+// Let the real loop show its title and pause at the first clock wait.
 function pauseOpening(t, browser) {
   let resume;
 
@@ -564,7 +563,7 @@ test('unavailable audio and cleanup errors still leave the game restartable', as
 
   await h.browser.initialize(embedded);
   await h.browser.start();
-  assert.equal(h.frames.length, 1, 'the splash can run silently');
+  assert.equal(h.frames.length, 1, 'the title can run silently');
   assert.equal(h.contexts[0].oscillator.stopped, true);
   assert.equal(warnings.mock.callCount(), 2);
   assert.equal(h.intervals.size, 0);

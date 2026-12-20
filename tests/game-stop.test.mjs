@@ -5,16 +5,11 @@ import { game as createGame } from '../dist/game/game.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
-for (const screen of ['splash', 'title', 'menu', 'stage card', 'street', 'demo', 'name entry']) {
+for (const screen of ['title', 'menu', 'stage card', 'street', 'demo', 'name entry']) {
   test(`stopping during a clock wait on the ${screen} ends the run without another picture`, async () => {
-    let current = 'splash';
+    let current = 'title';
     let atStop;
     const host = testHost({
-      onPicture(picture) {
-        if (current === 'splash' && picture !== STAND_IN_DISPLAY.artwork.splash) {
-          current = 'title';
-        }
-      },
       onBoundary(name, game) {
         assert.equal(game.isStopped(), false, name);
 

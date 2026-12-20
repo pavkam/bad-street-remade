@@ -24,11 +24,14 @@ export async function playInNode(keys, count, resolution, refreshTimes = {}) {
   const random = seededRandom();
   const pictures = [];
   let next = 0;
+  let waits = 0;
 
   const host = testHost({
     randomInteger: (bound) => Math.floor(random() * bound),
     presentationBudget: Number.MAX_SAFE_INTEGER,
     onWait: () => {
+      assert.ok(++waits < count + 1_000, 'page inputs should reach the requested picture');
+
       if (pictures.length >= count) {
         throw ended;
       }
