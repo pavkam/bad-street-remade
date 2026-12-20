@@ -6,14 +6,16 @@ A browser remake of **Bad Street Brawler** (© 1987 Beam Software), programmed b
 
 ## Play
 
-Use Node.js 22.18 or a newer 22.x release.
+[Play Bad Street Brawler Remade in your browser](https://pavkam.dev/bad-street-remade/).
+
+To run it locally, use Node.js 22.18 or a newer 22.x release.
 
 ```sh
 npm ci
 npm start
 ```
 
-Open [the local game](http://127.0.0.1:8088) and click **Play**. Click or tap a menu item, or move with **↑ ↓** and press **Enter** to select. Use **← →** to change the stage, player count and audio settings. **Controls** shows the moves and **High Scores** opens the standings.
+Open [the local game](http://127.0.0.1:8088) or the hosted version and click **Play**. Click or tap a menu item, or move with **↑ ↓** and press **Enter** to select. Use **← →** to change the stage, player count and audio settings. **Controls** shows the moves and **High Scores** opens the standings.
 
 Move with the arrows. Hold a direction and press **Enter** to attack. Press **Esc** for the pause menu. Change **All Sound** or **Music**, look up the controls or check the standings. Press **Esc** to go back and **Esc** again to resume. Choose **Main Menu** and confirm to leave the current game.
 
@@ -55,3 +57,7 @@ Use the [documentation index](docs/README.md) to find the guide and agent skill 
 Install Chromium once with `npx playwright install chromium --only-shell`. Run build and test commands one at a time in each checkout because they share `dist/`. GitHub Actions runs verification and Chromium on pushes and pull requests.
 
 The [test guide](tests/README.md) explains how to narrow failures. The [compatibility notes](docs/evidence/compatibility.md) describe the differences from the original and where to find historical evidence.
+
+## Publish
+
+[Game verification](.github/workflows/verify.yml) publishes the game to GitHub Pages after both the standard checks and Chromium pass on `main`. To republish the current version, choose **Actions → Game verification → Run workflow** and select `main`. Keep asset paths relative to the document so they work locally and under [the project URL](https://pavkam.dev/bad-street-remade/).

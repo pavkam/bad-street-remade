@@ -1,6 +1,6 @@
 name: Game verification
 
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 
 permissions:
   contents: read
@@ -16,6 +16,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
+      - name: Prepare the verified game for Pages
+        if: github.ref == 'refs/heads/main'
+        run: |
+          site="$RUNNER_TEMP/site"
+          mkdir -p "$site/dist"
+          cp index.html "$site/"
+          cp dist/{title.png,arcade.woff2,OFL.txt} "$site/dist/"
+          sed '/^\/\/# sourceMappingURL=/d' dist/browser-bundle.js > "$site/dist/browser-bundle.js"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: ${{ runner.temp }}/site
 
   browser:
     runs-on: ubuntu-latest
@@ -34,3 +46,19 @@ jobs:
           name: browser-failures
           path: test-results/browser
           if-no-files-found: ignore
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: [game, browser]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the game
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
