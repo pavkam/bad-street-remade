@@ -30,7 +30,8 @@
                 "extraHeight": 1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "WalkUpright": {
           "image": "player/walk-upright",
@@ -57,7 +58,8 @@
                 "image": "player/walk-foot-passing"
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "WalkFrontFoot": {
           "image": "player/walk-front-foot",
@@ -86,7 +88,8 @@
                 "extraHeight": 1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "WalkBent": {
           "image": "player/walk-bent",
@@ -114,7 +117,8 @@
                 "offsetX": -2
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "Ready": {
           "image": "player/ready",
@@ -943,7 +947,8 @@
                 "extraHeight": 2
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "WalkUpright": {
           "image": "mafioso/walk-upright",
@@ -971,7 +976,8 @@
                 "offsetX": -2
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "WalkStep": {
           "image": "mafioso/walk-step",
@@ -999,7 +1005,8 @@
                 "offsetX": -2
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "KnifeForward": {
           "image": "mafioso/knife-forward",
@@ -1300,7 +1307,8 @@
                 "extraHeight": 2
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "walkSecond": {
           "image": "mafioso/walk-upright",
@@ -1328,7 +1336,8 @@
                 "offsetX": -2
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "walkThird": {
           "image": "mafioso/walk-step",
@@ -1356,7 +1365,8 @@
                 "offsetX": -2
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "recoil": {
           "image": "mafioso/knee-raised",
@@ -1524,7 +1534,8 @@
                 "offsetX": 1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "DribbleRaised": {
           "image": "basket-baller/dribble-raised",
@@ -1552,7 +1563,8 @@
                 "offsetX": 2
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "DribbleMid": {
           "image": "basket-baller/dribble-mid",
@@ -1580,7 +1592,8 @@
                 "offsetX": 2
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "DribbleLow": {
           "image": "basket-baller/dribble-low",
@@ -1608,7 +1621,8 @@
                 "offsetX": 2
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "Upright": {
           "image": "basket-baller/upright",
@@ -1800,7 +1814,8 @@
                 "offsetX": 1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "walkSecond": {
           "image": "basket-baller/dribble-raised",
@@ -1828,7 +1843,8 @@
                 "offsetX": 2
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "walkThird": {
           "image": "basket-baller/dribble-mid",
@@ -1856,7 +1872,8 @@
                 "offsetX": 2
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "walkFourth": {
           "image": "basket-baller/dribble-low",
@@ -1884,7 +1901,8 @@
                 "offsetX": 2
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "recoil": {
           "image": "basket-baller/upright",
@@ -2090,7 +2108,8 @@
                 "offsetX": -1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "WalkUpright": {
           "image": "granny/walk-upright",
@@ -2118,7 +2137,8 @@
                 "offsetX": -1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "StepForward": {
           "image": "granny/walk-wide",
@@ -2146,7 +2166,8 @@
                 "offsetX": -1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "FeetTogether": {
           "image": "granny/walk-upright",
@@ -2174,7 +2195,8 @@
                 "offsetX": -1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "LeanForward": {
           "image": "granny/lean-forward",
@@ -2382,7 +2404,8 @@
                 "offsetX": -1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "walkSecond": {
           "image": "granny/walk-upright",
@@ -2410,7 +2433,8 @@
                 "offsetX": -1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "walkThird": {
           "image": "granny/walk-wide",
@@ -2438,7 +2462,8 @@
                 "offsetX": -1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "walkFourth": {
           "image": "granny/walk-upright",
@@ -2466,7 +2491,8 @@
                 "offsetX": -1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "recoil": {
           "image": "granny/lean-forward",
@@ -2701,7 +2727,8 @@
                 "offsetX": -2
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "WalkBent": {
           "image": "gorilla/walk-bent",
@@ -2730,7 +2757,8 @@
                 "extraHeight": 3
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "WalkTall": {
           "image": "gorilla/walk-tall",
@@ -2759,7 +2787,8 @@
                 "extraHeight": 1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "LeapTucked": {
           "image": "gorilla/knuckle-stand",
@@ -2978,7 +3007,8 @@
                 "offsetX": -2
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "walkSecond": {
           "image": "gorilla/walk-bent",
@@ -3007,7 +3037,8 @@
                 "extraHeight": 3
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "walkThird": {
           "image": "gorilla/walk-tall",
@@ -3036,7 +3067,8 @@
                 "extraHeight": 1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "recoil": {
           "image": "gorilla/leap-extended",
@@ -4166,7 +4198,8 @@
                 "extraHeight": 1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "WalkUpright": {
           "image": "fatty/walk-upright",
@@ -4193,7 +4226,8 @@
                 "image": "bruiser/walk-foot-passing"
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "WalkForward": {
           "image": "fatty/walk-forward",
@@ -4221,7 +4255,8 @@
                 "offsetX": 1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "WalkBent": {
           "image": "fatty/walk-bent",
@@ -4249,7 +4284,8 @@
                 "offsetX": 1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "StrikeReady": {
           "image": "fatty/strike-ready",
@@ -4361,7 +4397,8 @@
                 "extraHeight": 1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "walkSecond": {
           "image": "fatty/walk-upright",
@@ -4388,7 +4425,8 @@
                 "image": "bruiser/walk-foot-passing"
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "walkThird": {
           "image": "fatty/walk-forward",
@@ -4416,7 +4454,8 @@
                 "offsetX": 1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "recoil": {
           "image": "fatty/strike-ready",
@@ -4731,7 +4770,8 @@
                 "offsetX": -1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "WalkWide": {
           "image": "scalper/walk-wide",
@@ -4759,7 +4799,8 @@
                 "offsetX": -1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "WalkForward": {
           "image": "scalper/walk-forward",
@@ -4787,7 +4828,8 @@
                 "offsetX": -1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "OpenCoat": {
           "image": "scalper/open-coat",
@@ -4844,7 +4886,8 @@
                 "offsetX": -1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "walkSecond": {
           "image": "scalper/walk-wide",
@@ -4872,7 +4915,8 @@
                 "offsetX": -1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "walkThird": {
           "image": "scalper/walk-forward",
@@ -4900,7 +4944,8 @@
                 "offsetX": -1
               }
             ]
-          }
+          },
+          "plantFeet": true
         },
         "openCoat": {
           "image": "scalper/open-coat",

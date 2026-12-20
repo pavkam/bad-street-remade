@@ -40,6 +40,12 @@ export interface Pose extends PoseGeometry {
    * rules count in world units whatever the resolution.
    */
   readonly artScale: number;
+  /**
+   * The unit's feet are on the ground while it travels: the renderer holds each drawing of the
+   * stride still where it first appeared, so the planted foot is not dragged along with the body.
+   * Only the picture moves; the rules' position, speed and hurt box are unchanged.
+   */
+  readonly plantFeet?: true;
 }
 
 /**
@@ -174,6 +180,8 @@ export interface PoseDraft {
   readonly durationMs?: number;
   /** Repeat the drawings while this pose remains visible, as for a spinning ball. */
   readonly loop?: boolean;
+  /** A stride on the ground: draw each of its drawings planted where it appears (see `Pose.plantFeet`). */
+  readonly plantFeet?: boolean;
 }
 
 // Each pose name is also its bitmap: `player/combo-first-punch` holds the player's ComboFirstPunch.
@@ -202,8 +210,18 @@ export function poseSheet<const Name extends string>(
       const image = pictureOf(folder, name, draft, poses);
       const geometry = geometryOf(image, draft);
       const animation = animationOf(image, draft, sizeOf);
+      const plantFeet = plantFeetOf(name, draft, animation);
 
-      return [name, { image, artScale, ...geometry, ...(animation && { animation }) }];
+      return [
+        name,
+        {
+          image,
+          artScale,
+          ...geometry,
+          ...(animation && { animation }),
+          ...(plantFeet && { plantFeet }),
+        },
+      ];
     }),
   ) as Record<Name, Pose>;
 
@@ -299,6 +317,25 @@ function animationOf(
     ...(durationMs !== undefined && { durationMs }),
     ...(loop && { loop }),
   };
+}
+
+/** Planting needs a drawing sequence to hold, so a stride without extra drawings cannot state it. */
+function plantFeetOf(
+  name: string,
+  draft: PoseGeometry | PoseDraft,
+  animation: Pose['animation'],
+): true | undefined {
+  if ('drawn' in draft || draft.plantFeet === undefined) {
+    return undefined;
+  }
+
+  validateBoolean(draft.plantFeet, 'plantFeet');
+
+  if (draft.plantFeet && animation === undefined) {
+    throw new RangeError(`Pose ${name} plants its feet, so it needs extra drawings`);
+  }
+
+  return draft.plantFeet ? true : undefined;
 }
 
 function checkArtScale(folder: string, artScale: number): void {

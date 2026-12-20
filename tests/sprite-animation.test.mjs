@@ -181,6 +181,49 @@ test('one rules step travels evenly through a held drawing, a repaint and camera
   }
 });
 
+test('a planted stride holds each drawing where it appeared and keeps a quarter of the travel', () => {
+  const { actor, paint } = stage();
+  const { state } = actor;
+  const distance = 3;
+
+  state.facing = Facing.Right;
+  state.shownPose = unitPoses.player.poses.WalkLongStride;
+  state.shownFrame.framesLeft = 3;
+  assert.ok(state.shownPose.plantFeet);
+  const start = paint(0)[0].left;
+
+  state.motion.framesLeft = MotionFrames.Continuous;
+  state.motion.speed = toFractions(distance);
+  state.x += distance * 3;
+
+  // Only a quarter of the body's travel through the first drawing shows.
+  assert.equal(paint(STEP_MS, 0.5)[0].left, start + 0.25 * (distance / 2));
+  assert.equal(paint(STEP_MS)[0].left, start + 0.25 * distance);
+  assert.equal(paint(STEP_MS)[0].left, start + 0.25 * distance);
+  assert.equal(state.x, 100 + distance * 3);
+
+  // The second drawing appears halfway through the second turn and holds from that place.
+  const { offsetX } = state.shownPose.animation.frames[1];
+
+  state.shownFrame.framesLeft--;
+  assert.equal(paint(2 * STEP_MS)[0].left, start + offsetX + 2 * distance - 0.75 * 1.5);
+  state.shownFrame.framesLeft--;
+  assert.equal(paint(3 * STEP_MS)[0].left, start + offsetX + 3 * distance - 0.75 * 4.5);
+  assert.equal(paint(3 * STEP_MS)[0].left, start + offsetX + 3 * distance - 0.75 * 4.5);
+});
+
+test('a stride that does not plant its feet slides with the body, and planting needs a drawing to hold', () => {
+  assert.equal(unitPoses.player.poses.FightingStance.plantFeet, undefined);
+  assert.throws(
+    () => poseSheet('player', { WalkLongStride: { plantFeet: true } }).poses.WalkLongStride,
+    /needs extra drawings/,
+  );
+  assert.throws(
+    () => poseSheet('player', { WalkLongStride: { plantFeet: 'yes', frames: ['walk-heel-lift'] } }),
+    TypeError,
+  );
+});
+
 test('a blocked step stays still and a turn across the world seam never sweeps the screen', () => {
   const { actor, paint } = stage();
   const { state } = actor;

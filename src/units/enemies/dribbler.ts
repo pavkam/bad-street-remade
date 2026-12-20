@@ -24,21 +24,25 @@ export const dribbler = enemy({
   attributes: { size: UnitSize.Tall, health: 6, unanswered: [Impact.Linked] },
   poses: {
     DribbleBallByKnee: {
+      plantFeet: true,
       frames: [{ picture: 'dribble-ball-rising', offsetX: 1 }],
       hurt: { near: 12, far: 22, floor: 20, ceiling: 124 },
       bearing: -1,
     },
     DribbleBallAtWaist: {
+      plantFeet: true,
       bearing: 3,
       frames: [{ picture: 'dribble-ball-falling', offsetX: 2 }],
       hurt: { near: 8, far: 20, floor: 20, ceiling: 124 },
     },
     DribbleBallByShin: {
+      plantFeet: true,
       bearing: -3,
       frames: [{ picture: 'dribble-ball-near-ground', offsetX: 2 }],
       hurt: { near: 8, far: 24, floor: 20, ceiling: 124 },
     },
     DribbleBallOnGround: {
+      plantFeet: true,
       frames: [{ picture: 'dribble-ball-rebound', offsetX: 2 }],
       hurt: { near: 10, far: 22, floor: 20, ceiling: 124 },
     },

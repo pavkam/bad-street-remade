@@ -46,12 +46,20 @@ export const gorilla = enemy({
   // He is not lifted.
   attributes: { health: 5, timeoutMilliseconds: 80000, unanswered: [Impact.Lift] },
   poses: {
-    WalkKnucklesDown: { bearing: 2, frames: [{ picture: 'walk-knuckles-lift', offsetX: -2 }] },
+    WalkKnucklesDown: {
+      plantFeet: true,
+      bearing: 2,
+      frames: [{ picture: 'walk-knuckles-lift', offsetX: -2 }],
+    },
     WalkFrontArmDown: {
+      plantFeet: true,
       bearing: -1,
       frames: [{ picture: 'walk-front-arm-bent', offsetX: -1, extraHeight: 3 }],
     },
-    WalkRearArmDown: { frames: [{ picture: 'walk-rear-arm-bent', offsetX: -4, extraHeight: 1 }] },
+    WalkRearArmDown: {
+      plantFeet: true,
+      frames: [{ picture: 'walk-rear-arm-bent', offsetX: -4, extraHeight: 1 }],
+    },
     JumpKneesTucked: {
       frames: ['walk-knuckles-lift'],
       anchor: 48,

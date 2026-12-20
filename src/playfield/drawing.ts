@@ -15,11 +15,25 @@ import {
 import { validateImage } from '../rendering/validation.js';
 import { validateInteger, validateMethods, validateNumber, validateObject } from '../utils.js';
 
+/**
+ * How much of the body's travel within one drawing of a planted stride is kept off the picture, so a
+ * foot on the ground stays where it came down. Both ends are presentation: 0 slides each drawing with
+ * the body (the planted foot skates), 1 steps the whole picture with every drawing, as the original
+ * did. A quarter of the travel is still shown, which keeps a slow stride smooth while the foot
+ * slides less than a pixel of the shipped art.
+ */
+const FOOT_LOCK = 0.75;
+
+/** Two times computed from the same deadline can differ in the last bits. */
+const TIME_TOLERANCE_MS = 1e-6;
+
 type Sprite = NonNullable<ReturnType<Unit['sprite']>> & {
   sequence?: {
     animation: NonNullable<Pose['animation']>;
     startMs: number;
     durationMs: number;
+    /** Where a planted stride's current drawing first appeared, when the pose plants its feet. */
+    planted?: { drawingStartMs: number; x: number; bottom: number };
   };
 };
 
@@ -105,7 +119,9 @@ export function streetScenery(options: {
         background(screen, { ...view, left, top }, outgoing);
 
         for (const [unit, from] of previous.sprites) {
-          sprite(surface, between(from, sprites.get(unit), progress), at);
+          const to = sprites.get(unit);
+
+          sprite(surface, plant(between(from, to, progress), at, from, to), at);
         }
 
         return;
@@ -116,7 +132,7 @@ export function streetScenery(options: {
       background(screen, view, outgoing);
 
       for (const placement of sprites.values()) {
-        sprite(surface, placement, next.timeMs);
+        sprite(surface, plant(placement, next.timeMs, placement, placement), next.timeMs);
       }
 
       if (progress === 1) {
@@ -173,13 +189,17 @@ export function streetScenery(options: {
       const last = prior?.sequence;
       const sequence =
         last?.animation === animation
-          ? last
+          ? { ...last }
           : {
               animation,
               startMs: timeMs,
               durationMs:
                 animation.durationMs ?? Math.max(1, unit.state.shownFrame.framesLeft) * STEP_MS,
             };
+
+      if (shownPose.plantFeet) {
+        sequence.planted = plantedAt(sequence, placement, timeMs, previous, prior);
+      }
 
       sprites.set(unit, { ...placement, sequence });
     }
@@ -276,6 +296,81 @@ function pictureAt({ image, sequence }: Sprite, timeMs: number): Drawing {
   return frames[Math.min(frame, frames.length - 1)] ?? { image };
 }
 
+/** When the drawing shown at a time began, counting from the start of the pose. */
+function drawingStart(
+  { animation: { frames, loop }, startMs, durationMs }: NonNullable<Sprite['sequence']>,
+  timeMs: number,
+): number {
+  const elapsed = Math.max(0, timeMs - startMs + Number.EPSILON * timeMs);
+  const cycle = loop ? Math.floor(elapsed / durationMs) * durationMs : 0;
+  const position = loop ? elapsed % durationMs : elapsed;
+  const frame = Math.min(Math.floor((position * frames.length) / durationMs), frames.length - 1);
+
+  return startMs + cycle + (frame * durationMs) / frames.length;
+}
+
+/** The body's place when the drawing on show appeared, found between two turns' positions. */
+function plantedAt(
+  sequence: NonNullable<Sprite['sequence']>,
+  placement: Sprite,
+  timeMs: number,
+  previous: { timeMs: number } | undefined,
+  prior: Sprite | undefined,
+): NonNullable<NonNullable<Sprite['sequence']>['planted']> {
+  const drawingStartMs = drawingStart(sequence, timeMs);
+  const held = prior?.sequence?.planted;
+
+  if (held && Math.abs(held.drawingStartMs - drawingStartMs) < TIME_TOLERANCE_MS) {
+    return held;
+  }
+
+  if (!prior || !previous || timeMs <= previous.timeMs) {
+    return { drawingStartMs, x: placement.x, bottom: placement.bottom };
+  }
+
+  const share = Math.min(
+    1,
+    Math.max(0, (drawingStartMs - previous.timeMs) / (timeMs - previous.timeMs)),
+  );
+
+  return {
+    drawingStartMs,
+    x: prior.x + (placement.x - prior.x) * share,
+    bottom: prior.bottom + (placement.bottom - prior.bottom) * share,
+  };
+}
+
+/** Hold a planted stride's drawing where it appeared, apart from the share of travel left in. */
+function plant(placement: Sprite, timeMs: number, from: Sprite, to: Sprite | undefined): Sprite {
+  const { sequence } = placement;
+
+  if (!sequence?.planted) {
+    return placement;
+  }
+
+  const start = drawingStart(sequence, timeMs);
+  const planted = [from, to]
+    .map((sprite) => sprite?.sequence?.planted)
+    .find((held) => held && Math.abs(held.drawingStartMs - start) < TIME_TOLERANCE_MS);
+
+  if (!planted) {
+    return placement;
+  }
+
+  const dx = placement.x - planted.x;
+  const dy = placement.bottom - planted.bottom;
+
+  if (Math.abs(dx) > WorldView.width / 2 || Math.abs(dy) > WorldView.height / 2) {
+    return placement;
+  }
+
+  return {
+    ...placement,
+    left: placement.left - FOOT_LOCK * dx,
+    top: placement.top - FOOT_LOCK * dy,
+  };
+}
+
 /** Move the old drawing by the body's travel. Its own bearing and height last until the swap. */
 function between(from: Sprite, to: Sprite | undefined, progress: number): Sprite {
   // A roll can flip the picture without moving the origin. A real turn can relocate it.
@@ -290,5 +385,11 @@ function between(from: Sprite, to: Sprite | undefined, progress: number): Sprite
     return from;
   }
 
-  return { ...from, left: from.left + dx * progress, top: from.top + dy * progress };
+  return {
+    ...from,
+    x: from.x + dx * progress,
+    bottom: from.bottom + dy * progress,
+    left: from.left + dx * progress,
+    top: from.top + dy * progress,
+  };
 }
