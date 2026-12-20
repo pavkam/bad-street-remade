@@ -16,6 +16,7 @@ export function camera(): Camera {
   let requested = false;
   let held = false;
   let shaken = false;
+  let jumpHeight = 0;
   let firstPlayableColumn: number | undefined;
   let follow: Camera['follow'] = Follow.Still;
   const position: Camera = {
@@ -32,10 +33,11 @@ export function camera(): Camera {
       return follow;
     },
     get view() {
-      return streetView(position.worldColumn, position.shaken);
+      return streetView(position.worldColumn, position.shaken, jumpHeight);
     },
     atRest() {
       firstPlayableColumn = undefined;
+      jumpHeight = 0;
       position.worldColumn = 0;
       position.stepUnits = 0;
       position.phaseUnits = StreetColumnUnits - 1;
@@ -53,8 +55,11 @@ export function camera(): Camera {
 
       return position.worldColumn > landmark;
     },
-    followPlayer(playerX) {
+    followPlayer(playerX, height = 0) {
       validateWorldX(playerX, 'playerX');
+      validateInteger(height, 'height');
+
+      jumpHeight = height;
 
       // A player on the second page of the world is always followed at running speed.
       if (isOffscreen(playerX)) {

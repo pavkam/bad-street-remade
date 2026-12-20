@@ -187,18 +187,28 @@ export function panoramaColumns(panorama: { width: number; height: number }): nu
 }
 
 const SHAKE_ROWS = 4;
+// Reveal at most half the art behind the HUD. A simultaneous impact must
+// still leave room at the bottom of the screen for a standing opponent.
+const JUMP_PAN_LIMIT = Math.min(
+  (WorldView.height * HUD_HEIGHT) / 100 / 2,
+  WorldView.top + WorldView.height - STREET_ROW - SHAKE_ROWS,
+);
 
 /** Visible part of the panorama. The camera tracks the column just beyond its right edge. */
 export function streetView(
   worldColumn: number,
   shaken: boolean,
+  jumpHeight = 0,
 ): { left: number; top: number; width: number; height: number } {
   validateInteger(worldColumn, 'worldColumn');
   validateBoolean(shaken, 'shaken');
+  validateInteger(jumpHeight, 'jumpHeight');
+
+  const rise = Math.min(JUMP_PAN_LIMIT, Math.round(jumpHeight / 2));
 
   return {
     left: (worldColumn - PREFILL_COLUMNS) * StreetColumnUnits,
-    top: shaken ? -SHAKE_ROWS : 0,
+    top: (shaken ? -SHAKE_ROWS : 0) - rise,
     width: WorldView.width,
     height: WorldView.height,
   };

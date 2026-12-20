@@ -2,6 +2,7 @@ import { PLAYER_KIND } from '../units/index.js';
 import type { Cast } from './cast.js';
 import type { UnitContext, UnitPlay } from '../units/index.js';
 import { SpawnBehavior } from '../units/action.js';
+import { jumpHeight } from '../units/player.js';
 import type { Street } from '../streets/engine/index.js';
 import type { Image } from '../rendering/index.js';
 import { PLACES } from '../geometry.js';
@@ -251,7 +252,7 @@ export function playfield(
       ok(scenery.entry, 'No street is open');
       ok(!view.isEntering(), 'The opening must finish before the first turn');
       field.holdAtStreetEnd();
-      view.followPlayer(units.player.x);
+      view.followPlayer(units.player.x, jumpHeight(units.player));
       units.advanceTimeouts();
       script.advance();
 

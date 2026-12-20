@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { camera } from '../../dist/playfield/camera.js';
+import { game } from '../../dist/game/game.js';
+import { STAND_IN_DISPLAY } from '../adapters/stand-in-artwork.mjs';
+import { testHost } from '../../dist/testing/test-host.js';
 
 test('prefill reveals one whole view before following the player from the restart column', () => {
   const view = camera();
@@ -74,6 +77,57 @@ test('follow alternates travel and rest and releases each speed below its own th
 
   assert.equal(view.worldColumn, 4);
 });
+
+test('a jump leaves room for an impact and resets with the street', async () => {
+  const view = camera();
+
+  view.followPlayer(100, 24);
+  assert.equal(view.view.top, -12);
+  assert.throws(() => view.followPlayer(100, -1), RangeError);
+  assert.equal(view.view.top, -12);
+  view.followPlayer(100, 42);
+  assert.equal(view.view.top, -16);
+  view.requestShake();
+  await view.shake(() => assert.equal(view.view.top, -20));
+  assert.equal(view.view.top, -16);
+  view.atRest();
+  assert.equal(view.view.top, 0);
+});
+
+for (const [move, keys, expected] of [
+  ['standing jump', ['ArrowUp'], [0, 1, 8, 12, 13, 14, 14, 13, 12, 8, 1, 0]],
+  ['running jump', ['ArrowUp', 'ArrowRight'], [0, 1, 8, 12, 13, 14, 14, 13, 12, 8, 1, 0]],
+  // The collision origin drops during the kick. The camera should stay up.
+  ['jump kick', ['ArrowUp', 'Enter'], [0, 12, 16, 16, 16, 16, 16, 16, 16, 16, 16, 12, 0]],
+]) {
+  test(`the camera follows a ${move} through landing`, async () => {
+    const current = game({ ...testHost(), ...STAND_IN_DISPLAY });
+
+    current.startSession(current.newGame(1, 4));
+    const field = current.loadStreet();
+    const turn = () => field.playTurn(async () => 'continue');
+
+    field.open();
+
+    while (field.entering) {
+      await field.step();
+    }
+
+    await turn();
+    const start = field.units.player.x;
+
+    for (const key of keys) {
+      current.keyboard.press(key);
+    }
+
+    for (const [step, rows] of expected.entries()) {
+      await turn();
+      assert.equal(field.camera.view.top, 0 - rows, `step ${step}`);
+    }
+
+    assert.equal(field.units.player.x > start, move !== 'standing jump');
+  });
+}
 
 test('multiple requests shake one presentation without changing scroll or losing the next request', async () => {
   const view = camera();

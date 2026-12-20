@@ -91,14 +91,18 @@ export function streetScenery(options: {
 
       next ??= snapshot(timeMs);
       const { view, sprites } = next;
-      const surface = screen.view({ ...WorldView, top: WorldView.top + view.top });
 
       if (progress < 1 && previous) {
         const left = previous.view.left + (view.left - previous.view.left) * progress;
-
+        // A shake shows an extra picture at the same instant. Release it immediately.
+        const top =
+          previous.timeMs === next.timeMs
+            ? view.top
+            : previous.view.top + (view.top - previous.view.top) * progress;
         const at = previous.timeMs + (next.timeMs - previous.timeMs) * progress;
+        const surface = screen.view({ ...WorldView, top: WorldView.top + top });
 
-        background(screen, { ...view, left }, outgoing);
+        background(screen, { ...view, left, top }, outgoing);
 
         for (const [unit, from] of previous.sprites) {
           sprite(surface, between(from, sprites.get(unit), progress), at);
@@ -106,6 +110,8 @@ export function streetScenery(options: {
 
         return;
       }
+
+      const surface = screen.view({ ...WorldView, top: WorldView.top + view.top });
 
       background(screen, view, outgoing);
 
@@ -206,7 +212,7 @@ export function streetScenery(options: {
     const width = (panorama.width * view.height) / panorama.height;
     const size = { width, height: view.height };
 
-    // The HUD covers the top of the panorama. A shake exposes the art just behind it.
+    // The HUD covers the top of the panorama. Jumps and impacts reveal the art behind it.
     if (view.top < 0) {
       surface.fill(SCREEN_COLORS.ground, { ...view, height: -view.top });
     }

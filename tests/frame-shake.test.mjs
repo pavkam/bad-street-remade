@@ -1,5 +1,5 @@
 import { font } from './adapters/node-font.mjs';
-import { showPanorama } from './adapters/street-units.mjs';
+import { bringIn, showPanorama } from './adapters/street-units.mjs';
 import { SHIPPED_PICTURES } from './adapters/shipped-panoramas.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -8,6 +8,9 @@ import { PREFILL_COLUMNS } from '../dist/geometry.js';
 import artwork from '../dist/compiled-artwork.js';
 import { STAND_IN_DISPLAY, standInNumbers } from './adapters/stand-in-artwork.mjs';
 import { ScriptedClock } from '../dist/testing/scripted-clock.js';
+import { surface } from '../dist/rendering/surface.js';
+import { simulationSteps } from '../dist/timing.js';
+import { unitPoses } from '../dist/units/families.js';
 
 // A shake countdown (20, 5 or 10 updates) shook the frame once for any request above zero,
 // and not at all for the zero a new session starts with. A request is one shake at the next frame.
@@ -147,5 +150,52 @@ test('shaking every street reveals four rows of its own scenery behind the fixed
       }
     });
     assert.deepEqual(game.drawFrame().pixels, still, name);
+  }
+});
+
+test('a jump pans the scenery and a grounded opponent together under a fixed HUD', () => {
+  for (const scale of [1, 2]) {
+    const game = createGame({ artwork, font });
+    const { camera } = game.playfield;
+    const target = surface({ width: 320 * scale, height: 200 * scale });
+    const panorama = game.playfield.street.panorama;
+
+    showPanorama(game, panorama);
+    camera.worldColumn = PREFILL_COLUMNS;
+    const granny = bringIn(game, 'granny-from-right', { at: 160 });
+
+    granny.state.shownPose = unitPoses.granny.poses.WalkLongStride;
+    // Hold the first drawing through the pan so only camera motion changes the pixels.
+    granny.state.shownFrame.framesLeft = simulationSteps(333);
+    const draw = (progress, time) => {
+      game.playfield.draw(target, undefined, progress, time);
+      game.hud.draw(target);
+
+      return target.pixels.slice();
+    };
+
+    const grounded = draw(1, 0);
+    const line = target.width * scale;
+    const panel = 32 * line;
+
+    camera.followPlayer(100, 24);
+
+    for (const [progress, rows] of [
+      [0.5, 6],
+      [1, 12],
+    ]) {
+      const pixels = draw(progress, 56);
+      const offset = rows * line;
+
+      assert.deepEqual(pixels.subarray(0, panel), grounded.subarray(0, panel));
+      assert.deepEqual(pixels.subarray(panel + offset), grounded.subarray(panel, -offset));
+      assert.notDeepEqual(
+        pixels.subarray(panel, panel + offset),
+        grounded.subarray(panel, panel + offset),
+      );
+    }
+
+    camera.followPlayer(100);
+    assert.deepEqual(draw(1, 112), grounded);
   }
 });

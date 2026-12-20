@@ -73,8 +73,8 @@ export interface Camera {
   beginPrefill(entryColumn: number): void;
   /** True only after crossing the landmark. */
   hasPassedColumn(landmark: number): boolean;
-  /** Choose the next scroll step from the player's world coordinate. */
-  followPlayer(playerX: number): void;
+  /** Track the player's world position and the rise of the current jump in rows. */
+  followPlayer(playerX: number, jumpHeight?: number): void;
   /** Apply one step and return the distance travelled. */
   advance(): number;
   /** Pending impacts coalesce before presentation. */

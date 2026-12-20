@@ -1,5 +1,5 @@
 import { PLAYER_KIND } from './index.js';
-import { PLAYER_START_X, StreetColumnUnits } from '../geometry.js';
+import { FLOOR_ROW, PLAYER_START_X, StreetColumnUnits } from '../geometry.js';
 import { GameParameters } from '../parameters.js';
 import {
   headbutt as headbuttSound,
@@ -268,6 +268,19 @@ const sheet = poseSheet(
 );
 
 const { poses } = sheet;
+
+/** Height of the displayed jump. Extending a kick lowers the hit origin while the body stays aloft. */
+export function jumpHeight(player: UnitState): number {
+  validateObject(player, 'player');
+
+  const { shownPose, y } = player;
+
+  if (shownPose === poses.JumpKickLegExtended) {
+    return FLOOR_ROW - y + GameParameters.jump.kickDrop;
+  }
+
+  return shownPose === poses.JumpKneesTucked || shownPose === poses.JumpTakeoff ? FLOOR_ROW - y : 0;
+}
 
 /** Contact geometry of the player's attacks, measured from the displayed pose. */
 const hits = {
