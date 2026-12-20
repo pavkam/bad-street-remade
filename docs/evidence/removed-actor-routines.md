@@ -1114,3 +1114,18 @@ The starting point is `85e54c56`. All selectable actions, impacts, starts and re
 - `0c8eef41` checks the module and definition for each shipped kind and plays a custom street with only a shared player. The comparison tool can read both the old service arguments and the new game inputs.
 
 The original pose and entrance order matters to the geometry and placement scenarios. The shipped list keeps that order independently of when a script requests a companion. The recorded fixtures and gameplay tapes are unchanged.
+
+## Browser impact waveform
+
+At `5298406a`, the only caller of the private `fillWithPulses` was `playNoise` in
+`src/audio/browser-audio-sink.ts`. Only that method read `MAX_BUFFER_SAMPLES`, the size limit
+for the old sample buffer. Neither symbol was selectable by an actor, a score or an original
+callback. The game requests `impact` on a shaking frame through the synthesizer and waits its
+duration. The recording speaker reads that duration. The browser now schedules the same number
+of random periods on a native oscillator and needs no sample buffer. The seeded page replay
+in `tests/browser-e2e/node-game.mjs` still consumes one random draw per pulse.
+
+The 19 pitched effects at the same commit are still exported under the same names. Their
+individual part generators moved to JSON scores and the shared part reader in `e53d1ad6`.
+The synthesizer starts them through `track.channels()` as before. No actor, priority, sound
+request or music position was removed.

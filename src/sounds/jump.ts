@@ -1,17 +1,5 @@
-import { glideTo, play, track } from '../audio/index.js';
+import { effect } from './effects/index.js';
+import score from './effects/jump.json' with { type: 'json' };
 
 /** The player leaves the ground. */
-export const jump = track([
-  function* () {
-    yield play('D2', 28);
-    yield glideTo('E3', 1000, { cents: -34 });
-  },
-  function* () {
-    yield play('D5', 28, { legato: true });
-    yield glideTo('B5', 1000, { cents: 37.2 });
-  },
-  function* () {
-    yield play('D1', 28);
-    yield play('G2', 1000);
-  },
-]);
+export const jump = effect(score);

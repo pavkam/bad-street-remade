@@ -23,7 +23,7 @@ flowchart TD
     Pause -->|Resume together| Mix
 ```
 
-Listen for the accompaniment and melody playing the same walking pattern. The bass keeps its pulse as the melody branches off into the fanfare. The parts can overlap within the theme. A [pitched effect](effects.md) takes over from the whole theme.
+Listen for the accompaniment and melody playing the same walking pattern. The bass keeps its pulse as the melody branches off into the fanfare. The parts can overlap within the theme. A [pitched effect](effects.md) takes over from the whole theme. Listen for the notes sliding into the hit. The same voices can change from a square wave to a softer triangle or a raspy sawtooth as they bend. A part coming out of silence starts directly on its first note.
 
 ## What happens during a fight
 

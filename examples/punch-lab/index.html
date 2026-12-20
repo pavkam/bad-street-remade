@@ -49,13 +49,18 @@
     canvas:focus {
       outline: 3px solid #55ffff;
     }
-    #start {
+    .launch {
       grid-area: 1 / 1;
       place-self: center;
       position: relative;
       top: 28%;
     }
-    h1 {
+    .launch:has(#start[hidden]) {
+      display: none;
+    }
+    h1,
+    #sound-title {
+      background: #101126;
       font:
         1.6rem/1.4 Arcade,
         monospace;
@@ -64,6 +69,7 @@
       text-shadow: 3px 3px #aa3340;
     }
     h2 {
+      background: #101126;
       font:
         0.85rem/1.5 Arcade,
         monospace;
@@ -121,6 +127,144 @@
       gap: 0.75rem;
       margin: 0.9rem 0;
     }
+    #check,
+    #trigger {
+      background: #55ffff;
+      box-shadow: 0 4px #247ba1;
+    }
+    #check:enabled:hover,
+    #trigger:enabled:hover {
+      background: white;
+    }
+    #sound {
+      width: min(32rem, 94vw);
+      max-width: none;
+      padding: 1.75rem;
+      background: #101126;
+      color: white;
+      border: 3px solid #7f80b9;
+      color-scheme: dark;
+    }
+    #sound::backdrop {
+      background: #050516c9;
+    }
+    #sound-title {
+      font-size: clamp(0.95rem, 4vw, 1.35rem);
+    }
+    #sound header,
+    #sound footer,
+    #sound .bend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #sound footer {
+      border-top: 2px solid #414377;
+      margin-top: 1.4rem;
+      padding-top: 1rem;
+    }
+    #sound .secondary {
+      font: inherit;
+      background: #282951;
+      color: white;
+      padding: 0.45rem 0.8rem;
+      border: 2px solid #6267a5;
+      box-shadow: none;
+    }
+    #sound .secondary:enabled:hover {
+      border-color: #55ffff;
+    }
+    #sound .buttons {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+    }
+    #sound .buttons button {
+      padding-inline: 0.25rem;
+    }
+    #sound :focus-visible,
+    .launch :focus-visible {
+      outline: 3px solid white;
+      outline-offset: 3px;
+    }
+    #playing {
+      color: #ffff95;
+      margin: 0 0 1.25rem;
+    }
+    #bend {
+      width: 100%;
+      margin: 0;
+      accent-color: #55ffff;
+      cursor: pointer;
+    }
+    #bend-value {
+      background: #101126;
+      color: #55ffff;
+      font-variant-numeric: tabular-nums;
+    }
+    #voices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    #voices label {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.35rem;
+      margin: 0;
+    }
+    #voices select {
+      width: 100%;
+    }
+    @media (max-width: 530px) {
+      #sound {
+        padding: 1rem;
+      }
+      .launch button,
+      #sound button {
+        padding-inline: 0.55rem;
+        font-size: 0.72rem;
+      }
+      #sound .buttons {
+        gap: 0.4rem;
+      }
+      #voices {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+      }
+      #voices label {
+        display: grid;
+        grid-template-columns: 35% 65%;
+        gap: 0;
+        align-items: center;
+      }
+    }
+    @media (max-height: 640px) {
+      #sound {
+        max-height: 98dvh;
+        padding: 0.75rem;
+      }
+      #sound footer,
+      #voices {
+        margin-top: 0.6rem;
+      }
+      #sound footer {
+        padding-top: 0.6rem;
+      }
+      #playing {
+        margin-bottom: 0.5rem;
+      }
+      #sound .buttons {
+        margin-block: 0.5rem;
+      }
+    }
+    @container (width < 380px) {
+      .launch button {
+        padding-inline: 0.4rem;
+        font-size: 0.72rem;
+      }
+    }
     @media (max-width: 800px) {
       main {
         grid-template-columns: 1fr;
@@ -135,7 +279,10 @@
   <main>
     <div class="ring">
       <canvas id="game" tabindex="0" aria-label="Punch Lab ring"></canvas>
-      <button id="start" disabled>Start lab</button>
+      <div class="buttons launch">
+        <button id="start" disabled>Start lab</button>
+        <button id="check" aria-haspopup="dialog" disabled>Sound check</button>
+      </div>
     </div>
     <aside aria-label="Practice settings">
       <h1>PUNCH LAB</h1>
@@ -176,5 +323,29 @@
       <p>Use the arrows to move. Click the ring to clear stuck keys and return to the fight.</p>
     </aside>
   </main>
+  <dialog id="sound" aria-labelledby="sound-title">
+    <header>
+      <h2 id="sound-title">SOUND CHECK</h2>
+      <form method="dialog"><button class="secondary">Close</button></form>
+    </header>
+    <p>Play the theme, then trigger a hit to hear the tune bend into it.</p>
+    <div class="buttons">
+      <button id="theme" autofocus>Play theme</button>
+      <button id="trigger" disabled>Trigger</button>
+      <button id="impact" class="secondary" disabled>Impact</button>
+    </div>
+    <p id="playing" role="status">Ready</p>
+    <label
+      >Effect
+      <select id="effect"></select
+    ></label>
+    <label class="bend" for="bend">Pitch bend <output id="bend-value" for="bend"></output></label>
+    <input type="range" min="0" id="bend" />
+    <div id="voices" role="group" aria-label="Waveforms"></div>
+    <footer>
+      <button id="reset-sound" class="secondary">Reset effect</button>
+      <button id="save-sound">Save JSON</button>
+    </footer>
+  </dialog>
   <script type="module" src="/dist/punch-lab.js"></script>
 </html>

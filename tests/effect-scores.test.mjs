@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { glideTo, hold, NO_OUTPUT, play, rest } from '../dist/audio/index.js';
+import { synthesizer } from '../dist/audio/synthesizer.js';
+import { effect } from '../dist/sounds/effects/index.js';
+import { heldStrike, heldStrikeFinale, jump, streetTheme } from '../dist/sounds/index.js';
+
+const note = { note: 'G4', ms: 56 };
+const voice = { wave: 'square', notes: [note] };
+const score = { bendMs: 16, parts: [voice] };
+
+test('a JSON part plays an introduction once and loops independently on every start', () => {
+  const cue = effect({
+    ...score,
+    parts: [
+      {
+        wave: 'triangle',
+        notes: [
+          { note: 'rest', ms: 28 },
+          { ...note, times: 2 },
+        ],
+        loop: [
+          { glideTo: 'A4', ms: 250, cents: -5, overMs: 175 },
+          { note: 'hold', ms: 56, on: 'G4' },
+        ],
+      },
+    ],
+  });
+  const a = cue.parts[0]();
+  const b = cue.parts[0]();
+  const loop = [glideTo('A4', 250, { cents: -5, overMs: 175 }), hold(56, { on: 'G4' })];
+
+  assert.deepEqual(cue.voicing, { waves: ['triangle'], bendMs: 16 });
+  assert.deepEqual(
+    Array.from({ length: 7 }, () => a.next().value),
+    [rest(28), play('G4', 56), play('G4', 56), ...loop, ...loop],
+  );
+  assert.deepEqual(b.next().value, rest(28));
+});
+
+test('bad effect data fails before a fight, including notes in the loop', () => {
+  for (const invalid of [
+    { wave: 'brass' },
+    { loop: [] },
+    { loop: [{ ...note, note: 'H3' }] },
+    { notes: [{ ...note, times: 0 }] },
+    { notes: [{ ...note, glideTo: 'A4' }] },
+    { notes: [{ ...note, note: 'rest', legato: true }] },
+    { notes: [{ ...note, vibrato: 'missing' }] },
+    { notes: [{ ...note, vibrato: 'constructor' }] },
+    { notes: [{ ...note, legatto: true }] },
+    { notes: [{ ...note, ms: -50 }] },
+    { notes: [{ ...note, on: 'A4' }] },
+  ]) {
+    assert.throws(() => effect({ ...score, parts: [{ ...voice, ...invalid }] }), /./);
+  }
+
+  assert.throws(() => effect({ ...score, bendMs: 1000 }), /bend/);
+  assert.throws(() => effect({ ...score, bendMs: -1 }), /bend/);
+});
+
+test('the same voices take the jump, grip and throw, then resume the suspended music', () => {
+  const heard = [];
+  const audio = synthesizer({
+    ...NO_OUTPUT,
+    playTones: (hz, voicing) => heard.push({ hz, voicing }),
+    silence: () => heard.push(null),
+  });
+
+  audio.enqueue(streetTheme);
+  audio.playMusic();
+
+  for (let tick = 0; tick < 35; tick++) {
+    audio.tick();
+  }
+
+  assert.equal(heard.at(-1).voicing, undefined);
+  const position = () => audio.music.map(({ pitch, stepsLeft }) => [pitch, stepsLeft]);
+  const before = position();
+
+  for (const [rank, cue] of [jump, heldStrike, heldStrikeFinale].entries()) {
+    audio.play(cue, rank, 'fight');
+    audio.tick();
+    assert.equal(heard.at(-1).voicing, cue.voicing);
+    assert.equal(heard.at(-1).hz.length, cue.parts.length);
+    assert.deepEqual(position(), before);
+  }
+
+  for (let tick = 0; tick < 100 && audio.playing !== streetTheme; tick++) {
+    audio.tick();
+  }
+
+  assert.equal(audio.playing, streetTheme);
+  assert.deepEqual(position(), before);
+
+  // The throw ends on the first half of a tick. The other half starts the 15-step pause.
+  for (let tick = 0; tick < 7; tick++) {
+    audio.tick();
+    assert.equal(heard.at(-1), null);
+    assert.deepEqual(position(), before);
+  }
+
+  audio.tick();
+  const continuous = synthesizer(NO_OUTPUT);
+
+  continuous.enqueue(streetTheme);
+  continuous.playMusic();
+
+  for (let tick = 0; tick < 36; tick++) {
+    continuous.tick();
+  }
+
+  assert.deepEqual(
+    position(),
+    continuous.music.map(({ pitch, stepsLeft }) => [pitch, stepsLeft]),
+  );
+  assert.equal(heard.at(-1).voicing, undefined);
+});

@@ -3,6 +3,7 @@ import { requiredElement } from 'badstr/utils.js';
 import type { EntrySide } from 'badstr/units/entry.js';
 import type { Game } from 'badstr/game/index.js';
 import { moves, opponents, settings } from './settings.js';
+import { soundCheck } from './sound-check.js';
 import { punchLab } from './street.js';
 
 const canvas = requiredElement('#game', HTMLCanvasElement);
@@ -31,6 +32,7 @@ function showEntrances(): void {
   entrance.disabled = entrance.length === 1;
 }
 
+soundCheck();
 showEntrances();
 opponent.addEventListener('change', showEntrances);
 spawn.addEventListener('click', () => {

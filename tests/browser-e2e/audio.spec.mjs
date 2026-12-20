@@ -20,7 +20,7 @@ function observeWebAudio() {
       super(...args);
       const start = performance.now();
       const stamp = () => Math.round((performance.now() - start) * 1000);
-      const session = { context: this, events: [], gains: [], noise: [], lookahead: 0 };
+      const session = { context: this, events: [], gains: [], noise: [], bends: [], lookahead: 0 };
       const bookmark = (at) => {
         session.lookahead = Math.max(session.lookahead, at - this.currentTime);
       };
@@ -30,11 +30,49 @@ function observeWebAudio() {
       const createOscillator = this.createOscillator.bind(this);
 
       this.createOscillator = () => {
-        const part = nextPart++;
         const oscillator = createOscillator();
         const setPitch = oscillator.frequency.setValueAtTime.bind(oscillator.frequency);
+        const bend = oscillator.detune.linearRampToValueAtTime.bind(oscillator.detune);
+        const startSource = oscillator.start.bind(oscillator);
+        let part;
+
+        // A persistent voice starts before its first note. An impact has its
+        // whole sequence of pulses scheduled before it starts and a timed stop.
+        oscillator.start = (...when) => {
+          if (when.length === 0) {
+            part = nextPart++;
+          } else {
+            const stopSource = oscillator.stop.bind(oscillator);
+
+            session.noise.push({
+              toneGainAtStart: session.gains.at(-1),
+              ended: new Promise((resolve) => {
+                oscillator.addEventListener('ended', resolve, { once: true });
+              }),
+            });
+            oscillator.stop = (end) => {
+              if (end !== undefined) {
+                session.events.push({ time: stamp(), impact: Math.round((end - when[0]) * 1000) });
+              }
+
+              return stopSource(end);
+            };
+          }
+
+          return startSource(...when);
+        };
+
+        oscillator.detune.linearRampToValueAtTime = (cents, end) => {
+          session.bends.push({ time: stamp(), part, wave: oscillator.type, cents });
+
+          return bend(cents, end);
+        };
 
         oscillator.frequency.setValueAtTime = (frequency, at) => {
+          if (part === undefined) {
+            return setPitch(frequency, at);
+          }
+
           bookmark(at);
           const time = stamp();
           const last = session.events.at(-1);
@@ -69,29 +107,6 @@ function observeWebAudio() {
         }
 
         return node;
-      };
-
-      const createSource = this.createBufferSource.bind(this);
-
-      this.createBufferSource = () => {
-        const source = createSource();
-        const startSource = source.start.bind(source);
-
-        source.start = (...when) => {
-          const duration = source.buffer.duration * 1000;
-
-          session.events.push({ time: stamp(), impact: duration });
-          session.noise.push({
-            toneGainAtStart: session.gains.at(-1),
-            ended: new Promise((resolve) => {
-              source.addEventListener('ended', resolve, { once: true });
-            }),
-          });
-
-          return startSource(...when);
-        };
-
-        return source;
       };
     }
   };
@@ -166,7 +181,7 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
     return [noise.toneGainAtStart, audio.gains.at(-1)];
   });
 
-  expect(impact, 'tone is muted for the real noise buffer, then restored').toEqual([0, 1]);
+  expect(impact, 'tone is muted for the impact oscillator, then restored').toEqual([0, 1]);
   // Ctrl-X ends the game at once, so it is pressed just after the last note of the reference.
   await page.clock.runFor(80);
   await page.keyboard.press('Control+x');
@@ -175,14 +190,20 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
 
   await expect(restart).toBeEnabled();
   const performance = await page.evaluate(() => {
-    const { events, lookahead, context, gains } = globalThis.playbackSessions[0];
+    const { events, bends, lookahead, context, gains } = globalThis.playbackSessions[0];
 
-    return { events, lookahead, state: context.state, lastGain: gains.at(-1) };
+    return { events, bends, lookahead, state: context.state, lastGain: gains.at(-1) };
   });
 
   expect(performance.events[0].tones).toEqual([
     77.76119188867432, 130.7635137184547, 526.1107054983736,
   ]);
+  expect(performance.bends).toContainEqual({
+    time: strikeOnThePage[0].at,
+    part: 0,
+    wave: 'triangle',
+    cents: 0,
+  });
   expect(singleSpeaker(performance.events)).toEqual(afterDeparture(reference));
   expect([performance.lookahead, performance.state, performance.lastGain]).toEqual([
     0,
@@ -238,4 +259,58 @@ test('the sound and music rows control live Web Audio before and during play', a
   await press('Escape');
   expect(await audible()).toBe(false);
   expect(await page.pageErrors()).toEqual([]);
+});
+
+test('the impact sounds through its last pulse then falls quiet at both common sample rates', async ({
+  page,
+}) => {
+  await page.goto(process.env.BADSTR_URL);
+  const levels = await page.evaluate(async () => {
+    const { browserAudioSink } = await import('/dist/audio/browser-audio-sink.js');
+    const { impact } = await import('/dist/sounds/impact.js');
+    const result = [];
+    let randomIndex = 0;
+
+    Math.random = () => ((randomIndex++ * 37) % 251) / 251;
+
+    for (const rate of [44100, 48000]) {
+      let rendering;
+
+      // Render the actual Web Audio graph to memory.
+      globalThis.AudioContext = class extends globalThis.OfflineAudioContext {
+        constructor() {
+          super(1, rate / 5, rate);
+          rendering = this;
+        }
+
+        async resume() {}
+
+        async close() {}
+      };
+      const speaker = browserAudioSink();
+
+      await speaker.activate();
+      speaker.playNoise(impact);
+      const samples = (await rendering.startRendering()).getChannelData(0);
+
+      await speaker.close();
+
+      const rms = (start, end) => {
+        const window = samples.slice(rate * start, rate * end);
+        const energy = window.reduce((sum, value) => sum + value * value, 0);
+
+        return Math.sqrt(energy / window.length);
+      };
+
+      result.push([rms(0, 0.02), rms(0.06, 0.08), rms(0.14, 0.2)]);
+    }
+
+    return result;
+  });
+
+  for (const [attack, tail, quiet] of levels) {
+    expect(attack).toBeGreaterThan(0.05);
+    expect(tail).toBeGreaterThan(attack * 0.75);
+    expect(quiet).toBeLessThan(0.001);
+  }
 });

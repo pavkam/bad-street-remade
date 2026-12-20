@@ -282,7 +282,10 @@ export function synthesizer(output: AudioSink): {
       ok(pitches.length === audio.audible.length, 'The mixer must preserve every channel slot');
 
       if (pitches.some((pitch) => pitch > 0)) {
-        audio.output.playTones(pitches.map((pitch) => pitch * HERTZ_PER_UNIT));
+        audio.output.playTones(
+          pitches.map((pitch) => pitch * HERTZ_PER_UNIT),
+          playing?.voicing,
+        );
       } else {
         audio.silence();
       }

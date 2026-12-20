@@ -44,30 +44,37 @@ function harness(t) {
     setValueAtTime(value, time) {
       this.events.push([value, time]);
     },
+    linearRampToValueAtTime(value, time) {
+      this.events.push(['ramp', value, time]);
+    },
+    cancelScheduledValues(time) {
+      this.events.push(['cancel', time]);
+    },
   });
   const node = () => ({
     connect(target) {
       return target;
     },
-    start() {},
-    stop() {
-      this.stopped = true;
+    start(at) {
+      this.startedAt = at;
+    },
+    stop(at) {
+      this.stopAt = at;
+      this.stopped = at === undefined;
     },
   });
 
   class Audio {
     currentTime = 2;
-    sampleRate = 1000;
     destination = {};
     gains = [];
     oscillators = [];
-    sources = [];
     constructor() {
       contexts.push(this);
     }
 
     createOscillator() {
-      this.oscillator = { ...node(), frequency: param() };
+      this.oscillator = { ...node(), frequency: param(), detune: param() };
 
       this.oscillators.push(this.oscillator);
 
@@ -84,21 +91,6 @@ function harness(t) {
 
     createBiquadFilter() {
       return { ...node(), frequency: param() };
-    }
-
-    createBuffer(channels, count) {
-      assert.equal(channels, 1);
-      const samples = new Float32Array(count);
-
-      return { getChannelData: () => samples };
-    }
-
-    createBufferSource() {
-      const source = node();
-
-      this.sources.push(source);
-
-      return source;
     }
 
     async resume() {
@@ -336,18 +328,20 @@ test('sessions own input, native audio and timers, then release everything befor
     h.browser.speaker.silence();
     assert.deepEqual(audio.gains[0].gain.events.at(-1), [0, 2]);
     h.browser.speaker.playNoise(impact);
-    assert.equal(audio.sources[0].buffer.getChannelData(0).length, 80);
+    const first = audio.oscillators.at(-1);
+
+    assert.equal(first.stopAt, 2.08);
     h.browser.speaker.playTones([220]);
     assert.deepEqual(audio.gains[0].gain.events.at(-1), [0, 2], 'impact owns the speaker');
     h.browser.speaker.playNoise(impact);
-    assert.equal(audio.sources[0].stopped, true);
-    audio.sources[0].onended();
+    assert.equal(first.stopped, true);
+    first.onended();
     assert.deepEqual(
       audio.gains[0].gain.events.at(-1),
       [0, 2],
       'an old burst cannot unmute a new one',
     );
-    audio.sources[1].onended();
+    audio.oscillators.at(-1).onended();
     assert.deepEqual(audio.gains[0].gain.events.at(-1), [1, 2], 'latest tone resumes after impact');
     h.browser.speaker.playNoise(impact);
     const down = Object.assign(new Event('keydown', { cancelable: true }), {
@@ -367,7 +361,7 @@ test('sessions own input, native audio and timers, then release everything befor
     resume();
     await session;
     assert.equal(audio.closed, true);
-    assert.equal(audio.sources[2].stopped, true);
+    assert.equal(audio.oscillators.at(-1).stopped, true);
     assert.equal(h.intervals.size, 0);
     assert.equal(h.elements.start.disabled, false);
     assert.equal(h.elements.start.hidden, false);
@@ -413,37 +407,67 @@ test('disposed pages cannot start a session', async (t) => {
   assert.equal(start.disabled, true);
 });
 
-test('impact noise retains the original pulse count, low-frequency body and full-strength tail', async (t) => {
+test('one native impact oscillator schedules 75 irregular cycles across the full 80 ms', async (t) => {
   const { browser, contexts } = harness(t);
   const { activate, playNoise } = browser.speaker;
 
   await activate();
   const [audio] = contexts;
 
-  audio.sampleRate = 48000;
   let randomIndex = 0;
 
   // A repeatable distribution spans the pulse lengths without a production RNG seed.
   t.mock.method(Math, 'random', () => ((randomIndex++ * 37) % 251) / 251);
   playNoise(impact);
-  const samples = audio.sources[0].buffer.getChannelData(0);
-  let transitions = 0;
+  const burst = audio.oscillators.at(-1);
+  const pulses = burst.frequency.events;
 
-  for (let index = 1; index < samples.length; index++) {
-    if (samples[index] !== samples[index - 1]) {
-      transitions++;
-    }
+  assert.equal(randomIndex, 75, 'preserve the next random draw for gameplay');
+  assert.equal(burst.type, 'square');
+  assert.equal(pulses.length, 75);
+  assert.equal(pulses[0][1], burst.startedAt);
+  assert.equal(burst.stopAt, burst.startedAt + 0.08);
+  assert.equal(new Set(pulses.map(([hz]) => hz)).size, 75);
+
+  for (const [index, [hz, start]] of pulses.entries()) {
+    const end = pulses[index + 1]?.[1] ?? burst.stopAt;
+
+    assert.ok(Math.abs((end - start) * hz - 1) < 1e-9, 'one cycle at this pitch');
   }
+});
 
-  assert.equal(samples.length / 48000, 0.08, '80 ms body, calibrated to original burst traces');
-  assert.equal(transitions, 149, '75 complete pulses rather than a new random value per sample');
-  const roughness = transitions / samples.length;
+test('an effect bends only live parts, once, and a catch-up tick clears any unfinished bend', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, playTones, silence, playNoise } = browser.speaker;
+  const voicing = { waves: ['triangle', 'sawtooth'], bendMs: 18 };
 
-  assert.ok(roughness < 0.05, 'adjacent samples stay correlated instead of producing white hiss');
-  assert.ok(
-    samples.every((sample) => Math.abs(sample) === 1),
-    'no premature fade of the impact',
-  );
+  await activate();
+  playTones([220, 0]);
+  playTones([440, 660], voicing);
+  const [bass, high] = contexts[0].oscillators;
+
+  assert.deepEqual([bass.type, high.type], voicing.waves);
+  assert.deepEqual(bass.detune.events, [
+    [-1200, 2],
+    ['ramp', 0, 2.018],
+  ]);
+  assert.deepEqual(high.detune.events, []);
+  contexts[0].currentTime = 2.01;
+  playTones([500, 880], voicing);
+  assert.deepEqual(bass.detune.events.slice(2), [
+    ['cancel', 2.01],
+    [0, 2.01],
+  ]);
+  assert.deepEqual(high.detune.events, []);
+  playTones([220, 330]);
+  assert.deepEqual([bass.type, high.type], ['square', 'square']);
+  silence();
+  playTones([440, 660], voicing);
+  playTones([220, 330]);
+  playNoise(impact);
+  playTones([440, 660], voicing);
+  assert.equal(bass.detune.events.length, 4, 'no bend out of silence or an impact');
+  assert.deepEqual(high.detune.events, []);
 });
 
 test('invalid frequencies and noise leave the active browser mix untouched', async (t) => {
@@ -454,11 +478,11 @@ test('invalid frequencies and noise leave the active browser mix untouched', asy
   playTones([220]);
   assert.throws(() => playTones([440, NaN]), RangeError);
   assert.throws(() => playNoise({ ...impact, pulses: -1 }), RangeError);
-  const { oscillators, sources } = contexts[0];
+  assert.throws(() => playTones([440], { waves: ['unknown'], bendMs: 12 }), RangeError);
+  const { oscillators } = contexts[0];
 
   assert.equal(oscillators.length, 1);
   assert.deepEqual(oscillators[0].frequency.events, [[220, 2]]);
-  assert.equal(sources.length, 0);
   await close();
 });
 
@@ -519,7 +543,7 @@ test('a failed node setup releases its context and leaves silent playback availa
   playTones([440]);
   playNoise(impact);
   silence();
-  assert.equal(contexts[0].sources.length, 0);
+  assert.equal(contexts[0].oscillators.length, 0);
 });
 
 test('unavailable audio and cleanup errors still leave the game restartable', async (t) => {

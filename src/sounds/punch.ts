@@ -1,9 +1,5 @@
-import { glideTo, play, track } from '../audio/index.js';
+import { effect } from './effects/index.js';
+import score from './effects/punch.json' with { type: 'json' };
 
 /** The player punches. */
-export const punch = track([
-  function* () {
-    yield play('G6', 56, { legato: true });
-    yield glideTo('G6', 222, { cents: -45.94 });
-  },
-]);
+export const punch = effect(score);

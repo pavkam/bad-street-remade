@@ -1,65 +1,48 @@
 # Writing a sound
 
-Each file describes one sound. Here is [the jump](jump.ts).
+Run `npm run lab` and open [Sound check](http://127.0.0.1:8088/#sound) in [Punch Lab](../../examples/punch-lab/README.md#hear-a-move-take-over-the-music). Trigger a move during the theme, tune the pitch bend and waveforms, then save the score. Replace the matching file in [effects/](effects/) or edit the notes there directly. Rebuild with `npm run build`. The game and tests import the same JSON.
 
-```ts
-import { glideTo, play, track } from '../audio/index.js';
+The [punch](effects/punch.json) has one part.
 
-export const jump = track([
-  function* () {
-    yield play('D2', 28);
-    yield glideTo('E3', 1000, { cents: -34 });
-  },
-  function* () {
-    yield play('D5', 28, { legato: true });
-    yield glideTo('B5', 1000, { cents: 37.2 });
-  },
-  function* () {
-    yield play('D1', 28);
-    yield play('G2', 1000);
-  },
-]);
+```json
+{
+  "bendMs": 18,
+  "parts": [
+    {
+      "wave": "square",
+      "notes": [
+        { "note": "G6", "ms": 56, "legato": true },
+        { "glideTo": "G6", "ms": 222, "cents": -45.94 }
+      ]
+    }
+  ]
+}
 ```
 
-Read each part from top to bottom. The first plays D2 for 28 milliseconds, then glides for one second to a pitch 34 cents below E3. The second glides from D5 to just above B5. The third jumps straight from D1 to G2. All three start together.
+All parts start together. Read each part from top to bottom. In the [jump](effects/jump.json), the first part glides up from D2, the second from D5, and the third jumps straight from D1 to G2. Add as many parts as needed. Empty notes preserve a silent part. The last part to finish ends the effect.
 
-Each function is a `Part`. Its `Channel` keeps track of the current pitch and the time remaining. The synthesizer starts each part afresh whenever the effect starts. Each `yield` gives it the next instruction and waits for that instruction to finish. Use a loop for a repeated phrase, or `for (;;)` for a sound that continues until the game stops it. A track needs at least one part. Add as many as you need. The last part to finish determines when the track ends.
+## How a hit takes over the tune
 
-The browser gives each part its own oscillator. A rest silences just that part. The parts you hear share the available volume equally. In a few original effects, `() => []` preserves an empty first part so the other parts keep their positions in the score.
+A hit borrows the oscillators already playing the [street theme](street-theme.ts). Each part can choose a `square`, `triangle`, `sawtooth` or `sine` wave. The effect's `bendMs` sets how quickly the previous pitches slide into its first chord. Use zero for an immediate attack. A bend must fit in one audio tick (about 55.56 ms). A silent part has no pitch to bend from.
+
+The theme holds its place during the fight. A higher [priority](../units/sound-priority.ts) interrupts a lower one. Once the effect ends, the theme waits its usual 417 ms and carries on where it left off. The [80 ms impact](effects/impact.json) that accompanies a screen shake briefly takes over the output while the score continues.
 
 ## Notes and timing
 
-| Instruction                | What it does                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------ |
-| `yield play('C#4', 250)`   | Play C sharp in octave 4 for a quarter second.                                 |
-| `yield glideTo('G4', 500)` | Move from the current pitch to G4 over half a second.                          |
-| `yield rest(100)`          | Start a silence lasting 100 ms.                                                |
-| `yield hold(100)`          | Continue the previous sound or silence for 100 ms without striking a new note. |
+| Event                            | What it does                                                 |
+| -------------------------------- | ------------------------------------------------------------ |
+| `{ "note": "C#4", "ms": 250 }`   | Play C sharp for a quarter second.                           |
+| `{ "glideTo": "G4", "ms": 500 }` | Slide from the current pitch to G4 over half a second.       |
+| `{ "note": "rest", "ms": 100 }`  | Silence this part for 100 ms.                                |
+| `{ "note": "hold", "ms": 100 }`  | Continue the preceding note or silence without a new attack. |
 
-Write durations in milliseconds. The game takes 36 musical steps per second, so it rounds each duration to the nearest step, with a minimum of one. Both 20 ms and 28 ms take one step. A longer note releases on its last step. Use `{ legato: true }` to keep it sounding through that step.
+- Durations round to the nearest of 36 musical steps per second, with a minimum of one step. Longer notes release on their last step. Use `"legato": true` to sound through that step.
+- `cents` tunes the target pitch. A semitone is 100 cents. Negative values lower the pitch. Use `overMs` to end a glide early and sustain its target. The [turn](effects/granny-turn.json) preserves a high sweep that folds through the pitch range three times with `wraps`. Its hold uses `on` to settle on a new pitch.
+- `times` repeats a note a fixed number of times, as in the [knockdown](effects/knockdown.json). A part with a `loop` plays its `notes` once and repeats the loop until interrupted. The three parts of the [held strike](effects/held-strike.json) loop at different rates.
+- `vibrato` names a [preset](effects/vibrato.json). `stepHz` is the pitch change each step and `periodMs` is the duration of a full swing. `begins` can set its initial direction to `rising` or `falling`. `stepped` publishes changes halfway through and at the end of each half cycle. `pullHz` draws the pitch back toward the note each step, doubling for each octave above zero.
 
-A glide names the pitch it reaches. The original jump ran out of time on the way to G3. Its last pitch was 34 cents below E3 on the game's scale, so we write `glideTo('E3', 1000, { cents: -34 })`. A semitone is 100 cents. Positive values raise a note and negative values lower it.
+## Adding and checking a sound
 
-## Special effects
+For a new effect, copy [jump.ts](jump.ts) and its JSON under new names. Export it from [index.ts](index.ts). A unit can request it with `this.sound(jump, SoundPriority.jump, 'the player jumps')`. Priorities and reasons belong to callers.
 
-Import `play`, `glideTo`, `hold` and `rest` as needed from [the audio module](../audio/index.ts). Each returns one `Instruction`. Options apply to that instruction alone. To reuse a vibrato, give it a name and pass it to each note that needs it.
-
-```ts
-const vibrato = { depth: 48, periodMs: 167 };
-
-yield play('F4', 333, { vibrato });
-yield play('E4', 333, { vibrato });
-yield play('D4', 333);
-```
-
-- `periodMs` is the duration of a full swing. `depth` is the pitch change per step in the original speaker's units. `begins` sets the initial direction, `stepped` makes the wave jump between pitches, and `pull` draws it back toward the note between steps. A wave can carry its phase across notes.
-- `glideTo('G2', 1333, { overMs: 655.2 })` reaches G2 after about 655 ms and stays there for the rest of the 1333 ms. Fractional milliseconds preserve the slope of the original glide.
-- High pitches fold around the speaker's range. The falling sweep in [granny-turn.ts](granny-turn.ts) crosses the bottom three times with `wraps: -3`. Its following hold uses `on` to settle on a different pitch without a new attack.
-
-## Playing and checking a sound
-
-Export the sound from [index.ts](index.ts). A unit can request it with `this.sound(jump, SoundPriority.jump, 'the player jumps')`. The caller supplies the [priority](../units/sound-priority.ts) and reason. A higher priority interrupts a lower one.
-
-[Street music](street-theme.ts) uses `entersAfterMs` to start partway through the score and `pauseMs` for the silence before it starts or resumes. [Impact noise](impact.ts) uses a `NoiseBurst` to specify the duration and pulses of a single impact.
-
-Run `npm run build`, then `node --test tests/audio-effects.test.mjs tests/audio-cues.test.mjs tests/sound-cue-catalog.test.mjs`. These checks compare the shipped sounds with the [recordings](../../tests/audio-cues/README.md), including pitch, timing, loops and interruptions. [Sound departures](../../tests/sound-departures.test.mjs) checks the game's intentional differences from the recordings.
+The [score reader](effects/index.ts) checks both the introduction and the loop and uses the same `play`, `glideTo`, `rest` and `hold` instructions as the theme. Each performance has fresh channels. After building, run `node --test tests/effect-scores.test.mjs tests/audio*.test.mjs tests/sound*.test.mjs` to check the [recordings](../../tests/audio-cues/README.md), timing, looping and interruptions. Run `npm run test:e2e:browser` to check playback in Chromium.

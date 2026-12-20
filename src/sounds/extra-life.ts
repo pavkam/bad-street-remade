@@ -1,11 +1,5 @@
-import { play, track } from '../audio/index.js';
+import { effect } from './effects/index.js';
+import score from './effects/extra-life.json' with { type: 'json' };
 
 /** The player earns a life, or collects a heart. */
-export const extraLife = track([
-  function* () {
-    yield play('C5', 2000);
-  },
-  function* () {
-    yield play('G3', 2000);
-  },
-]);
+export const extraLife = effect(score);

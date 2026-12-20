@@ -1,0 +1,23 @@
+{
+  "bendMs": 13,
+  "parts": [
+    { "wave": "square", "notes": [] },
+    {
+      "wave": "triangle",
+      "notes": [
+        { "note": "G5", "ms": 83 },
+        { "note": "hold", "ms": 333 },
+        { "note": "hold", "ms": 56 }
+      ]
+    },
+    {
+      "wave": "square",
+      "notes": [
+        { "note": "A#5", "ms": 56, "vibrato": "swipe", "legato": true },
+        { "glideTo": "G6", "ms": 83, "cents": -28.3, "vibrato": "swipe", "legato": true },
+        { "glideTo": "D#6", "ms": 83, "cents": -8.2, "vibrato": "swipe", "legato": true },
+        { "glideTo": "A#5", "ms": 250, "overMs": 83.333, "vibrato": "swipe" }
+      ]
+    }
+  ]
+}

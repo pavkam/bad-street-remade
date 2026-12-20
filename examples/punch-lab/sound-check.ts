@@ -1,0 +1,197 @@
+import { browserAudioSink } from 'badstr/audio/browser-audio-sink.js';
+import { synthesizer } from 'badstr/audio/synthesizer.js';
+import { AUDIO_INTERVAL_MS } from 'badstr/audio/time.js';
+import { effect, type Score } from 'badstr/sounds/effects/index.js';
+import * as sounds from 'badstr/sounds/index.js';
+import { ok, requiredElement } from 'badstr/utils.js';
+
+function save(name: string, score: Score): void {
+  const link = document.createElement('a');
+  const json = new Blob([`${JSON.stringify(score, null, 2)}\n`], { type: 'application/json' });
+  const file = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+
+  link.href = URL.createObjectURL(json);
+  link.download = `${file}.json`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function waveSelector(wave: string, index: number): HTMLLabelElement {
+  const label = document.createElement('label');
+  const select = document.createElement('select');
+
+  for (const shape of ['Square', 'Triangle', 'Sine', 'Sawtooth']) {
+    select.add(new Option(shape, shape.toLowerCase()));
+  }
+
+  select.value = wave;
+  label.append(`Part ${String(index + 1)}`, select);
+
+  return label;
+}
+
+/** Audition a copy of a score between runs. Leave the game's tracks untouched. */
+export function soundCheck(): void {
+  const check = requiredElement('#check', HTMLButtonElement);
+  const dialog = requiredElement('#sound', HTMLDialogElement);
+  const choice = requiredElement('#effect', HTMLSelectElement);
+  const parts = requiredElement('#voices', HTMLDivElement);
+  const bend = requiredElement('#bend', HTMLInputElement);
+  const value = requiredElement('#bend-value', HTMLOutputElement);
+  const theme = requiredElement('#theme', HTMLButtonElement);
+  const trigger = requiredElement('#trigger', HTMLButtonElement);
+  const impact = requiredElement('#impact', HTMLButtonElement);
+  const playing = requiredElement('#playing', HTMLElement);
+  const originals = new Map<string, Score>();
+  const edits = new Map<string, Score>();
+
+  for (const [name, sound] of Object.entries(sounds)) {
+    if ('score' in sound) {
+      const title = name.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`);
+
+      originals.set(name, sound.score);
+      choice.add(new Option(title.charAt(0).toUpperCase() + title.slice(1), name));
+    }
+  }
+
+  function score(): Score {
+    const current = edits.get(choice.value) ?? originals.get(choice.value);
+
+    ok(current, 'Choose an effect');
+
+    return current;
+  }
+
+  function show(): void {
+    const { bendMs, parts: voices } = score();
+
+    bend.value = String(bendMs);
+    value.value = `${String(bendMs)} ms`;
+    parts.replaceChildren(...voices.map(({ wave }, index) => waveSelector(wave, index)));
+  }
+
+  function edit(): void {
+    const waves = parts.querySelectorAll('select');
+    const bendMs = bend.valueAsNumber;
+
+    value.value = `${String(bendMs)} ms`;
+    edits.set(choice.value, {
+      bendMs,
+      parts: score().parts.map((part, index) => ({ ...part, wave: waves.item(index).value })),
+    });
+  }
+
+  choice.value = 'lowHit';
+  bend.max = String(Math.floor(AUDIO_INTERVAL_MS));
+  show();
+  choice.addEventListener('change', show);
+  bend.addEventListener('input', edit);
+  parts.addEventListener('change', edit);
+  requiredElement('#reset-sound', HTMLButtonElement).addEventListener('click', () => {
+    edits.delete(choice.value);
+    show();
+  });
+  requiredElement('#save-sound', HTMLButtonElement).addEventListener('click', () => {
+    save(choice.value, score());
+  });
+
+  const sink = browserAudioSink();
+  let audio: ReturnType<typeof synthesizer> | undefined;
+  let timer: number | undefined;
+
+  function release(): void {
+    audio?.playMusic();
+    trigger.textContent = 'Trigger';
+  }
+
+  function stop(): void {
+    window.clearInterval(timer);
+    audio = undefined;
+    void sink.close();
+    release();
+    theme.textContent = 'Play theme';
+    trigger.disabled = true;
+    impact.disabled = true;
+    playing.textContent = theme.disabled ? 'This browser needs Web Audio to listen.' : 'Ready';
+  }
+
+  async function toggleTheme(): Promise<void> {
+    if (audio) {
+      stop();
+
+      return;
+    }
+
+    theme.disabled = true;
+    await sink.activate();
+    theme.disabled = false;
+
+    if (!dialog.open) {
+      stop();
+
+      return;
+    }
+
+    const player = synthesizer({
+      ...sink,
+      playTones(frequencies, voicing) {
+        sink.playTones(frequencies, voicing);
+
+        // Wait for the first actual note, including the pause on the way back.
+        if (!voicing && (trigger.disabled || playing.textContent !== 'Street theme')) {
+          trigger.disabled = false;
+          impact.disabled = false;
+          playing.textContent = 'Street theme';
+        }
+      },
+    });
+
+    player.enqueue(sounds.streetTheme);
+    player.playMusic();
+    audio = player;
+    theme.textContent = 'Stop';
+    playing.textContent = 'Starting…';
+    timer = window.setInterval(() => player.tick(), AUDIO_INTERVAL_MS);
+  }
+
+  theme.addEventListener('click', () => void toggleTheme());
+  trigger.addEventListener('click', () => {
+    if (!audio) {
+      return;
+    }
+
+    const current = score();
+    const loops = current.parts.some((part) => part.loop);
+
+    if (loops && audio.reason === choice.value) {
+      release();
+
+      return;
+    }
+
+    // Allow a new audition to interrupt even another copy of the same effect.
+    release();
+    audio.play(effect(current), 0, choice.value);
+    playing.textContent = choice.selectedOptions.item(0)?.text ?? choice.value;
+
+    if (loops) {
+      trigger.textContent = 'Release';
+    }
+  });
+  choice.addEventListener('change', release);
+  impact.addEventListener('click', () => audio?.playNoise(sounds.impact));
+
+  if (typeof AudioContext === 'undefined') {
+    theme.disabled = true;
+    playing.textContent = 'This browser needs Web Audio to listen.';
+  }
+
+  dialog.addEventListener('close', stop);
+  window.addEventListener('pagehide', stop);
+  check.addEventListener('click', () => dialog.showModal());
+  check.disabled = false;
+
+  if (location.hash === '#sound') {
+    dialog.showModal();
+  }
+}
