@@ -1,0 +1,8 @@
+{
+  "bendMs": 12,
+  "parts": [
+    { "wave": "square", "notes": [{ "note": "C2", "ms": 667, "vibrato": "growl" }] },
+    { "wave": "triangle", "notes": [{ "note": "C8", "ms": 667, "vibrato": "buzz" }] },
+    { "wave": "square", "notes": [{ "note": "G4", "ms": 667 }] }
+  ]
+}

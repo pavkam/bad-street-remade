@@ -1,12 +1,5 @@
-import { play, track } from '../audio/index.js';
+import { effect } from './effects/index.js';
+import score from './effects/knockback.json' with { type: 'json' };
 
 /** A blow pushes someone back. */
-export const knockback = track([
-  () => [],
-  function* () {
-    yield play('C1', 667, { vibrato: { depth: 79, periodMs: 222 } });
-  },
-  function* () {
-    yield play('C4', 667);
-  },
-]);
+export const knockback = effect(score);

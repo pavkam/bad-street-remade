@@ -7,7 +7,12 @@
 import { channel, type Channel } from './channel.js';
 import { stepsFor } from './time.js';
 import { validateObject } from '../utils.js';
-import { validateFrequencies, validateNoise, validateParts } from './validation.js';
+import {
+  validateFrequencies,
+  validateNoise,
+  validateParts,
+  validateVoicing,
+} from './validation.js';
 
 /** Instructions for writing a part. Durations are in milliseconds. */
 export { glideTo, hold, play, rest } from './instruction.js';
@@ -78,12 +83,19 @@ export interface Instruction {
 /** One musical part. Each call starts a fresh sequence of instructions. */
 export type Part = () => Iterable<Instruction>;
 
-/** Where the theme starts and how long it waits before playing. */
-interface MusicOptions {
+/** Native oscillator shapes in part order and the bend into the first chord of a cue. */
+export interface Voicing {
+  readonly waves: readonly Exclude<OscillatorType, 'custom'>[];
+  readonly bendMs: number;
+}
+
+interface TrackOptions {
   /** Start this far into the music. */
   readonly entersAfterMs?: number;
   /** Silence before the music starts or resumes. */
   readonly pauseMs?: number;
+  /** Omit for a straight attack on square waves. */
+  readonly voicing?: Voicing;
 }
 
 /** Parts play together. The track ends when the last part finishes. */
@@ -94,19 +106,25 @@ export interface Track {
   readonly entersAfterSteps: number;
   /** Steps to wait before music starts or resumes. */
   readonly pauseSteps: number;
+  readonly voicing?: Voicing;
   /** Start one independent channel per part. Each call starts from the beginning. */
   channels(): readonly Channel[];
 }
 
 /** Combine one or more simultaneous parts and set optional timing for use as music. */
-export function track(parts: Track['parts'], options: MusicOptions = {}): Track {
+export function track(parts: Track['parts'], options: TrackOptions = {}): Track {
   validateParts(parts);
   validateObject(options, 'options');
 
-  const { entersAfterMs = 0, pauseMs = 0 } = options;
+  const { entersAfterMs = 0, pauseMs = 0, voicing } = options;
+
+  if (voicing !== undefined) {
+    validateVoicing(voicing, parts.length);
+  }
 
   return {
     parts,
+    ...(voicing && { voicing }),
     channels: () => parts.map(channel),
     entersAfterSteps: entersAfterMs === 0 ? 0 : stepsFor(entersAfterMs),
     pauseSteps: pauseMs === 0 ? 0 : stepsFor(pauseMs),
@@ -132,7 +150,7 @@ export interface AudioSink {
   /** Release playback resources. The sink can be activated again. */
   close(): Promise<void>;
   /** Replace the current mix. Each part keeps its own slot. Zero means that part is silent. */
-  playTones(frequenciesHz: readonly number[]): void;
+  playTones(frequenciesHz: readonly number[], voicing?: Voicing): void;
   /** Mute the tones for the duration of the noise burst. */
   playNoise(noise: NoiseBurst): void;
   /** Mute the tones. Any noise already playing runs to its end. */

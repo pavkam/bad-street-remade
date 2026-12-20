@@ -1,0 +1,12 @@
+{
+  "bendMs": 18,
+  "parts": [
+    {
+      "wave": "square",
+      "notes": [
+        { "note": "G6", "ms": 56, "legato": true },
+        { "glideTo": "G6", "ms": 222, "cents": -45.94 }
+      ]
+    }
+  ]
+}

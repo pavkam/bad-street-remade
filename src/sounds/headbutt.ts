@@ -1,21 +1,5 @@
-import { play, track } from '../audio/index.js';
+import { effect } from './effects/index.js';
+import score from './effects/headbutt.json' with { type: 'json' };
 
 /** The player lands a headbutt. */
-export const headbutt = track([
-  function* () {
-    const vibrato = { depth: 9, periodMs: 222 } as const;
-
-    yield play('C2', 1333, { vibrato, legato: true });
-    yield play('C2', 1333, { vibrato });
-  },
-  function* () {
-    const vibrato = { depth: 252, periodMs: 111, pull: 1 };
-
-    yield play('C9', 1333, { vibrato, legato: true });
-    yield play('C9', 1333, { vibrato });
-  },
-  function* () {
-    yield play('G4', 1333, { legato: true });
-    yield play('G4', 1333);
-  },
-]);
+export const headbutt = effect(score);

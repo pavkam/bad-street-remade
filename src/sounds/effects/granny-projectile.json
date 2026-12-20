@@ -1,0 +1,22 @@
+{
+  "bendMs": 20,
+  "parts": [
+    {
+      "wave": "square",
+      "notes": [
+        { "note": "G4", "ms": 56 },
+        { "note": "G4", "ms": 56, "legato": true },
+        { "glideTo": "D5", "ms": 167, "cents": 8.6, "legato": true },
+        { "glideTo": "G3", "ms": 1333, "overMs": 1321.9 }
+      ]
+    },
+    {
+      "wave": "triangle",
+      "notes": [
+        { "note": "G5", "ms": 56, "legato": true },
+        { "glideTo": "C6", "ms": 167, "cents": 28.8, "legato": true },
+        { "glideTo": "B4", "ms": 1333, "cents": 27.2 }
+      ]
+    }
+  ]
+}

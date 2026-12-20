@@ -1,5 +1,6 @@
 import { validateArray, validateInteger, validateNumber, validateObject } from '../utils.js';
-import type { NoiseBurst, Part } from './index.js';
+import type { NoiseBurst, Part, Voicing } from './index.js';
+import { AUDIO_INTERVAL_MS } from './time.js';
 
 /** Check a track without starting its parts, which may run indefinitely. */
 export function validateParts(parts: readonly Part[]): void {
@@ -17,14 +18,39 @@ export function validateParts(parts: readonly Part[]): void {
 }
 
 /** Check the whole mix before changing any oscillator. Zero denotes a silent part. */
-export function validateFrequencies(frequencies: readonly number[]): void {
+export function validateFrequencies(frequencies: readonly number[], voicing?: Voicing): void {
   validateArray(frequencies, 'frequencies');
+
+  if (voicing !== undefined) {
+    validateVoicing(voicing, frequencies.length);
+  }
 
   for (const hz of frequencies) {
     validateNumber(hz, 'hz');
 
     if (hz < 0 || !Number.isFinite(Math.fround(hz))) {
       throw new RangeError('Frequency must be a non-negative Web Audio frequency');
+    }
+  }
+}
+
+/** A bend must settle before the next chord. Every part keeps its own oscillator. */
+export function validateVoicing(voicing: Voicing, parts: number): void {
+  validateObject(voicing, 'voicing');
+  validateNumber(voicing.bendMs, 'bendMs');
+  validateArray(voicing.waves, 'waves');
+
+  if (voicing.bendMs < 0 || voicing.bendMs > AUDIO_INTERVAL_MS) {
+    throw new RangeError('The entry bend must fit in one audio tick');
+  }
+
+  if (voicing.waves.length !== parts) {
+    throw new RangeError('Each part needs one waveform');
+  }
+
+  for (const wave of voicing.waves) {
+    if (!['sine', 'triangle', 'sawtooth', 'square'].includes(wave)) {
+      throw new RangeError(`Unknown waveform ${wave}`);
     }
   }
 }
