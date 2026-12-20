@@ -15,6 +15,32 @@ import { bringIn } from './adapters/street-units.mjs';
 
 const { sprites } = artwork;
 
+test("Granny's head and torso keep their size while her feet change stride", () => {
+  const { WalkLongStride, WalkFeetTogether } = unitPoses.granny.poses;
+  const steps = [WalkLongStride, WalkFeetTogether].flatMap((pose) => [...posePictures(pose)]);
+
+  // Measure the actual silhouette. The canvases differ to fit her extended heel.
+  for (const [part, from, to] of [
+    ['head', 0, 20],
+    ['shoulders', 20, 32],
+  ]) {
+    const widths = steps.map((name) => {
+      const { pixels, width } = sprites.get(name);
+      const columns = new Set();
+
+      for (let i = from * width; i < to * width; i++) {
+        if (pixels[i] >>> 24) {
+          columns.add(i % width);
+        }
+      }
+
+      return columns.size;
+    });
+
+    assert.ok(Math.max(...widths) - Math.min(...widths) <= 1, `${part} widths ${widths}`);
+  }
+});
+
 test('every extra drawing fits its pose and changes the visible pixels', () => {
   for (const { poses } of [...Object.values(unitPoses), ...Object.values(sharedSheets)]) {
     for (const pose of Object.values(poses)) {
