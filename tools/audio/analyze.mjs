@@ -70,14 +70,23 @@ export function analyse({ rate, x }, { windowMs = 1, from = 0, to = x.length / r
 export function bandDb({ rate, x }, lo, hi, from = 0, to = x.length / rate) {
   const hpA = Math.exp((-2 * Math.PI * lo) / rate);
   const lpA = Math.exp((-2 * Math.PI * hi) / rate);
-  let l1 = 0, l2 = 0, h1 = 0, h2 = 0, p = 0, sq = 0, n = 0;
+  let l1 = 0,
+    l2 = 0,
+    h1 = 0,
+    h2 = 0,
+    p = 0,
+    sq = 0,
+    n = 0;
   for (let i = 0; i < x.length; i++) {
     l1 = (1 - lpA) * x[i] + lpA * l1;
     l2 = (1 - lpA) * l1 + lpA * l2;
     h1 = (1 - hpA) * l2 + hpA * h1;
     h2 = (1 - hpA) * h1 + hpA * h2;
     const v = l2 - h2;
-    if (i >= from * rate && i < to * rate) { sq += v * v; n++; }
+    if (i >= from * rate && i < to * rate) {
+      sq += v * v;
+      n++;
+    }
     p = v;
   }
   return +(20 * Math.log10(Math.sqrt(sq / n) || 1e-9)).toFixed(1);
