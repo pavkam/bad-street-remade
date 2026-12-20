@@ -6,7 +6,7 @@ A browser remake of **Bad Street Brawler** (© 1987 Beam Software), programmed b
 
 ## Play
 
-[Play Bad Street Brawler Remade in your browser](https://pavkam.dev/bad-street-remade/).
+[Play Bad Street Brawler Remade in your browser](https://pavkam.dev/bsb/).
 
 To run it locally, use Node.js 22.18 or a newer 22.x release.
 
@@ -60,4 +60,4 @@ The [test guide](tests/README.md) explains how to narrow failures. The [compatib
 
 ## Publish
 
-[Game verification](.github/workflows/verify.yml) publishes the game to GitHub Pages after both the standard checks and Chromium pass on `main`. To republish the current version, choose **Actions → Game verification → Run workflow** and select `main`. Keep asset paths relative to the document so they work locally and under [the project URL](https://pavkam.dev/bad-street-remade/).
+[Game verification](.github/workflows/verify.yml) publishes the game to GitHub Pages after both the standard checks and Chromium pass on `main`. To republish the current version, choose **Actions → Game verification → Run workflow** and select `main`. The [short address](https://pavkam.dev/bsb/) embeds that build from the main site. Keep asset paths relative to the document so they work locally and under [the project URL](https://pavkam.dev/bad-street-remade/).
