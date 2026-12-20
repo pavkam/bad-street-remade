@@ -30,6 +30,7 @@ interface Beat {
 
 interface Voice {
   readonly wave: string;
+  readonly decayMs?: number;
   readonly notes: readonly Beat[];
   readonly loop?: readonly Beat[];
 }
@@ -129,7 +130,7 @@ function instruction(beat: Beat): Instruction {
 
 /** Read the finite score once. Each performance has a fresh cursor, including independent loops. */
 function part(voice: Voice): Part {
-  checkFields(voice, ['wave', 'notes', 'loop']);
+  checkFields(voice, ['wave', 'decayMs', 'notes', 'loop']);
   validateArray(voice.notes, 'notes');
 
   if (voice.loop !== undefined) {
@@ -172,6 +173,12 @@ export function effect(score: Score): Effect {
   validateArray(score.parts, 'parts');
   const parts = score.parts.map(part);
   const waves = score.parts.map(({ wave }) => wave) as Voicing['waves'];
+  const decayMs = score.parts.map(({ decayMs = 0 }) => decayMs);
+  const voicing = {
+    waves,
+    bendMs: score.bendMs,
+    ...(decayMs.some((time) => time !== 0) && { decayMs }),
+  };
 
-  return { ...track(parts, { voicing: { waves, bendMs: score.bendMs } }), score };
+  return { ...track(parts, { voicing }), score };
 }

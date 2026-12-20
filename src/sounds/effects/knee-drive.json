@@ -3,6 +3,7 @@
   "parts": [
     {
       "wave": "triangle",
+      "decayMs": 170,
       "notes": [
         { "note": "hold", "ms": 83 },
         { "note": "C0", "ms": 667 },
@@ -11,6 +12,7 @@
     },
     {
       "wave": "sawtooth",
+      "decayMs": 180,
       "notes": [
         { "note": "D3", "ms": 28, "vibrato": "knee", "legato": true },
         { "glideTo": "C3", "ms": 667, "cents": -19.5, "vibrato": "knee" }
@@ -18,6 +20,7 @@
     },
     {
       "wave": "square",
+      "decayMs": 118,
       "notes": [
         { "note": "F3", "ms": 28, "vibrato": "knee", "legato": true },
         { "glideTo": "C#3", "ms": 667, "cents": 12, "vibrato": "knee" }

@@ -11,7 +11,8 @@ The [punch](effects/punch.json) has one part.
   "bendMs": 18,
   "parts": [
     {
-      "wave": "square",
+      "wave": "triangle",
+      "decayMs": 85,
       "notes": [
         { "note": "G6", "ms": 56, "legato": true },
         { "glideTo": "G6", "ms": 222, "cents": -45.94 }
@@ -29,9 +30,11 @@ The game and Sound Check use [the same music rate](../parameters.ts) to play the
 
 A hit borrows the oscillators already playing the [street theme](street-theme.ts). Each part can choose a `square`, `triangle`, `sawtooth` or `sine` wave. The effect's `bendMs` sets how quickly the previous pitches slide into its first chord. Use zero for an immediate attack. A bend must fit in one audio tick (about 55.56 ms). A silent part has no pitch to bend from.
 
-The theme holds its place while an effect plays. A higher [priority](../units/sound-priority.ts) interrupts a lower one. Once the effect ends, the theme waits its usual 417 ms and carries on where it left off. The [80 ms impact](effects/impact.json) that accompanies a screen shake briefly takes over the output while the score continues.
+Give a part a positive integer `decayMs` for a percussive sound. Its volume falls to a quarter in the first quarter of that time, then fades to zero. A pitch change carries the fade forward. A new effect or a return from a rest starts it again. Omit the field or use zero to sustain the part. In [knockback](effects/knockback.json) the high accent fades in 54 ms while the bass lasts 230 ms.
 
-The player starts the [headbutt](effects/headbutt.json) at contact and releases it when the impact pose ends, even if the move is interrupted. Auditioning the cue alone plays its full sustained score.
+The theme holds its place while an effect plays. A higher [priority](../units/sound-priority.ts) interrupts a lower one. Once the score ends, the theme waits its usual 417 ms and carries on where it left off. Decay leaves that timing intact. The [80 ms impact](effects/impact.json) that accompanies a screen shake briefly takes over the output while the score continues.
+
+The player starts the [headbutt](effects/headbutt.json) at contact and releases it when the impact pose ends, even if the move is interrupted.
 
 ## Notes and timing
 

@@ -48,6 +48,18 @@ export function validateVoicing(voicing: Voicing, parts: number): void {
     throw new RangeError('Each part needs one waveform');
   }
 
+  if (voicing.decayMs !== undefined) {
+    validateArray(voicing.decayMs, 'decayMs');
+
+    if (voicing.decayMs.length !== parts) {
+      throw new RangeError('Each part needs one decay time');
+    }
+
+    for (const decayMs of voicing.decayMs) {
+      validateInteger(decayMs, 'decayMs');
+    }
+  }
+
   for (const wave of voicing.waves) {
     if (!['sine', 'triangle', 'sawtooth', 'square'].includes(wave)) {
       throw new RangeError(`Unknown waveform ${wave}`);

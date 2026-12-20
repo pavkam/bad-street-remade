@@ -7,6 +7,8 @@ import type { AudioSink, NoiseBurst, Voicing } from './index.js';
 const OUTPUT_VOLUME = 0.1;
 /** The high-pass filter attenuates lower frequencies. */
 const HIGH_PASS_HERTZ = 80;
+// A hit loses most of its energy in the first quarter of its decay.
+const ATTACK_FRACTION = 0.25;
 
 interface Voice {
   readonly oscillator: OscillatorNode;
@@ -142,8 +144,8 @@ export function browserAudioSink(): AudioSink {
     const count = frequenciesHz.filter((hz) => hz > 0).length;
     const at = context.currentTime;
 
-    const bendMs =
-      tonePlays && !activeNoise && voicing && voicing !== previousVoicing ? voicing.bendMs : 0;
+    const entering = !tonePlays || voicing !== previousVoicing;
+    const bendMs = tonePlays && !activeNoise && voicing && entering ? voicing.bendMs : 0;
 
     for (const [index, voice] of tones.entries()) {
       const hz = frequenciesHz[index] ?? 0;
@@ -153,8 +155,29 @@ export function browserAudioSink(): AudioSink {
         voice.oscillator.type = wave;
       }
 
+      const strike = entering || !voice.hz;
+
       tune(voice, hz, at, bendMs);
-      voice.gain.gain.setValueAtTime(hz > 0 ? 1 / count : 0, at);
+      const decay = (voicing?.decayMs?.[index] ?? 0) / 1000;
+
+      // A repeated pitch or a vibrato update must not strike the same hit again.
+      if (decay && hz && !strike) {
+        continue;
+      }
+
+      const gain = voice.gain.gain;
+      const level = hz > 0 ? 1 / count : 0;
+
+      if (previousVoicing?.decayMs?.[index]) {
+        gain.cancelScheduledValues(at);
+      }
+
+      gain.setValueAtTime(level, at);
+
+      if (decay && hz) {
+        gain.linearRampToValueAtTime(level * ATTACK_FRACTION, at + decay * ATTACK_FRACTION);
+        gain.linearRampToValueAtTime(0, at + decay);
+      }
     }
 
     previousVoicing = voicing;

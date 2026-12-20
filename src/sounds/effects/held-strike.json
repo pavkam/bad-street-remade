@@ -1,7 +1,7 @@
 {
   "bendMs": 23,
   "parts": [
-    { "wave": "square", "notes": [], "loop": [{ "note": "G5", "ms": 56 }] },
+    { "wave": "triangle", "decayMs": 98, "notes": [], "loop": [{ "note": "G5", "ms": 56 }] },
     {
       "wave": "triangle",
       "notes": [],
@@ -16,7 +16,8 @@
       ]
     },
     {
-      "wave": "square",
+      "wave": "triangle",
+      "decayMs": 290,
       "notes": [{ "note": "rest", "ms": 28 }],
       "loop": [{ "glideTo": "G2", "ms": 1333, "overMs": 655.2, "legato": true }]
     }

@@ -469,6 +469,32 @@ test('an effect bends only live parts, once, and a catch-up tick clears any unfi
   assert.deepEqual(high.detune.events, []);
 });
 
+test('a fading part keeps its tail through pitch changes and yields to the next cue', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, playTones, close } = browser.speaker;
+  const sound = { waves: ['square', 'triangle'], bendMs: 0, decayMs: [0, 100] };
+
+  await activate();
+  playTones([66, 392], sound);
+  const [context] = contexts;
+  const [bass, accent] = context.gains.slice(2).map(({ gain }) => gain.events);
+
+  assert.deepEqual(bass, [[0.5, 2]]);
+  assert.deepEqual(accent.at(-1), ['ramp', 0, 2.1]);
+  const firstHit = accent.slice();
+
+  context.currentTime = 2.055;
+  playTones([64, 360], sound);
+  assert.deepEqual(accent, firstHit);
+  context.currentTime = 2.07;
+  playTones([110, 220]);
+  assert.deepEqual(accent.slice(-2), [
+    ['cancel', 2.07],
+    [0.5, 2.07],
+  ]);
+  await close();
+});
+
 test('invalid frequencies and noise leave the active browser mix untouched', async (t) => {
   const { browser, contexts } = harness(t);
   const { activate, playTones, playNoise, close } = browser.speaker;
@@ -478,6 +504,10 @@ test('invalid frequencies and noise leave the active browser mix untouched', asy
   assert.throws(() => playTones([440, NaN]), RangeError);
   assert.throws(() => playNoise({ ...impact, pulses: -1 }), RangeError);
   assert.throws(() => playTones([440], { waves: ['unknown'], bendMs: 12 }), RangeError);
+  const voice = { waves: ['sine'], bendMs: 0 };
+
+  assert.throws(() => playTones([440], { ...voice, decayMs: [] }), RangeError);
+  assert.throws(() => playTones([440], { ...voice, decayMs: [NaN] }), RangeError);
   const { oscillators } = contexts[0];
 
   assert.equal(oscillators.length, 1);

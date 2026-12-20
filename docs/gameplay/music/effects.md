@@ -26,18 +26,22 @@ Read this table from the weakest requests to the strongest. Effects on the same 
 
 High and low parts rise together while another changes pitch in a step. The landing has lower priority than the jump. If the jump sound is still playing when you touch down, you won't hear the landing. See the [jump and landing timing diagram](index.md#what-happens-during-a-fight).
 
+## Impact sounds
+
+A low grab or spin kick triggers [knockback](../../../src/sounds/effects/knockback.json). The higher note fades in 54 ms, leaving a short bass thump. Other punches and kicks use their own [decay times](../../../src/sounds/README.md#how-a-hit-takes-over-the-tune). Pitches, priorities and the moment the theme returns still follow the score.
+
 ## A hold and throw
 
-A high repeating note, a changing lower pattern and a sliding part loop together. Asking for the hold again leaves the loop running. Releasing it brings in a separate finishing phrase with falling pitches and a buzzing close. A broken hold can stop the loop early. Stopping a particular effect leaves a different effect alone.
+A high accent and a sliding part fade as a changing lower pattern takes over. Asking for the hold again leaves the loop running. Releasing it brings in a separate finishing phrase with falling pitches. A broken hold can stop the loop early. Stopping a particular effect leaves a different effect alone.
 
 Follow the [hold and release](../units/combat.md#holds-and-releases) across the sound parts.
 
-| Part         | At the catch         | While you hold            | When you throw                                       |
-| ------------ | -------------------- | ------------------------- | ---------------------------------------------------- |
-| High notes   | A high note starts   | The same note repeats     | The phrase dips, rises and settles into a low wobble |
-| Middle part  | A lower note answers | A short pattern repeats   | A sliding tone gives way to a high buzz              |
-| Sliding part | A brief rest         | A repeated glide joins in | A final slide leads into a sustained note            |
-| Theme        | Pauses in place      | Waits                     | Resumes after the finish and a short pause           |
+| Part         | At the catch         | While you hold             | When you throw                             |
+| ------------ | -------------------- | -------------------------- | ------------------------------------------ |
+| High notes   | A high note starts   | The accent fades away      | The phrase dips, rises and fades           |
+| Middle part  | A lower note answers | A short pattern repeats    | A sliding tone fades out                   |
+| Sliding part | A brief rest         | A glide joins in and fades | The last slide dies away                   |
+| Theme        | Pauses in place      | Waits                      | Resumes after the finish and a short pause |
 
 A blast can interrupt the loop. Requests to repeat the loop during the blast are discarded. The finishing phrase has enough priority to cut across either sound.
 

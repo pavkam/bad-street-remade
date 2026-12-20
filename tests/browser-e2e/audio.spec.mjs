@@ -337,3 +337,92 @@ test('the impact sounds through its last pulse then falls quiet at both common s
     expect(quiet).toBeLessThan(0.001);
   }
 });
+
+test('contact sounds fade while the written notes are still playing', async ({ page }) => {
+  await page.goto(process.env.BADSTR_URL);
+  const levels = await page.evaluate(async () => {
+    const { browserAudioSink } = await import('/dist/audio/browser-audio-sink.js');
+    const { synthesizer } = await import('/dist/audio/synthesizer.js');
+    const { AUDIO_INTERVAL_MS } = await import('/dist/audio/time.js');
+    const sounds = await import('/dist/sounds/index.js');
+    const rate = 48000;
+    let graph;
+
+    globalThis.AudioContext = class extends globalThis.OfflineAudioContext {
+      constructor() {
+        super(1, rate, rate);
+        graph = this;
+      }
+
+      async resume() {
+        if (this.currentTime > 0) {
+          await super.resume();
+        }
+      }
+
+      async close() {}
+    };
+
+    const result = [];
+
+    for (const name of [
+      'knockback',
+      'lowHit',
+      'punch',
+      'headbutt',
+      'spinningHit',
+      'kneeDrive',
+      'thugMiddleStrike',
+      'thugOuterStrike',
+      'heldStrikeFinale',
+    ]) {
+      const speaker = browserAudioSink();
+      const audio = synthesizer(speaker);
+
+      await speaker.activate();
+      audio.play(sounds[name], 1, 'contact');
+      audio.tick();
+
+      // Refresh the actual pitches on their normal schedule. Reapplying full gain
+      // on each tick would bring back the steady note after the initial thump.
+      const stops = [];
+
+      for (let ms = AUDIO_INTERVAL_MS; ms < 990; ms += AUDIO_INTERVAL_MS) {
+        stops.push(graph.suspend(ms / 1000));
+      }
+
+      const rendering = graph.startRendering();
+
+      for (const stop of stops) {
+        await stop;
+        audio.tick();
+        await graph.resume();
+      }
+
+      const samples = (await rendering).getChannelData(0);
+
+      await speaker.close();
+
+      const rms = (from, to) => {
+        const window = samples.subarray(rate * from, rate * to);
+
+        return Math.sqrt(window.reduce((sum, v) => sum + v * v, 0) / window.length);
+      };
+
+      result.push([
+        name,
+        rms(0, 0.05),
+        rms(0.15, 0.2),
+        rms(name === 'heldStrikeFinale' ? 0.6 : 0.3, 1),
+      ]);
+    }
+
+    return result;
+  });
+
+  for (const [name, onset, tail, quiet] of levels) {
+    expect(onset, name).toBeGreaterThan(0.01);
+    expect(tail, name).toBeLessThan(onset * 0.4);
+    expect(quiet, name).toBeLessThan(0.001);
+  }
+});

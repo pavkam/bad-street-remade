@@ -1,8 +1,16 @@
 {
   "bendMs": 16,
   "parts": [
-    { "wave": "square", "notes": [{ "note": "C2", "ms": 333, "vibrato": "growl" }] },
-    { "wave": "triangle", "notes": [{ "note": "C8", "ms": 333, "vibrato": "buzz" }] },
-    { "wave": "square", "notes": [{ "note": "G2", "ms": 333 }] }
+    {
+      "wave": "square",
+      "decayMs": 190,
+      "notes": [{ "note": "C2", "ms": 333, "vibrato": "growl" }]
+    },
+    {
+      "wave": "triangle",
+      "decayMs": 92,
+      "notes": [{ "note": "C8", "ms": 333, "vibrato": "buzz" }]
+    },
+    { "wave": "square", "decayMs": 155, "notes": [{ "note": "G2", "ms": 333 }] }
   ]
 }

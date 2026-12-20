@@ -4,6 +4,7 @@
     { "wave": "square", "notes": [] },
     {
       "wave": "triangle",
+      "decayMs": 125,
       "notes": [
         { "note": "G5", "ms": 83 },
         { "note": "hold", "ms": 333 },
@@ -11,7 +12,8 @@
       ]
     },
     {
-      "wave": "square",
+      "wave": "triangle",
+      "decayMs": 236,
       "notes": [
         { "note": "A#5", "ms": 56, "vibrato": "swipe", "legato": true },
         { "glideTo": "G6", "ms": 83, "cents": -28.3, "vibrato": "swipe", "legato": true },

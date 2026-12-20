@@ -87,6 +87,8 @@ export type Part = () => Iterable<Instruction>;
 export interface Voicing {
   readonly waves: readonly Exclude<OscillatorType, 'custom'>[];
   readonly bendMs: number;
+  /** Time for each sounding part to fade to silence. Zero or omitted sustains the part. */
+  readonly decayMs?: readonly number[];
 }
 
 interface TrackOptions {

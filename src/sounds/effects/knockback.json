@@ -2,7 +2,11 @@
   "bendMs": 25,
   "parts": [
     { "wave": "square", "notes": [] },
-    { "wave": "triangle", "notes": [{ "note": "C1", "ms": 667, "vibrato": "wobble" }] },
-    { "wave": "square", "notes": [{ "note": "C4", "ms": 667 }] }
+    {
+      "wave": "square",
+      "decayMs": 230,
+      "notes": [{ "note": "C1", "ms": 667, "vibrato": "wobble" }]
+    },
+    { "wave": "triangle", "decayMs": 54, "notes": [{ "note": "C4", "ms": 667 }] }
   ]
 }

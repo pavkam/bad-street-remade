@@ -41,6 +41,10 @@ test('a JSON part plays an introduction once and loops independently on every st
 test('bad effect data fails before a fight, including notes in the loop', () => {
   for (const invalid of [
     { wave: 'brass' },
+    { decayMs: -10 },
+    { decayMs: 1.5 },
+    { decayMs: null },
+    { decayMs: '50' },
     { loop: [] },
     { loop: [{ ...note, note: 'H3' }] },
     { notes: [{ ...note, times: 0 }] },
