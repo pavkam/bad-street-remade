@@ -274,3 +274,25 @@ test('the high knife stroke that misses a standing player catches him in a jump'
   assert.deepEqual(landed, [unitKinds.thug.hits.outerStrike]);
   assert.equal(stage.player.health, 9);
 });
+
+for (const move of ['jumpAttack', 'leap']) {
+  test(`a gorilla ${move} shakes the street once`, () => {
+    const stage = startCast({ playerX: 100, cast: [{ preset: 'gorilla', x: 180 }] });
+    const { camera } = stage.game.playfield;
+    const actor = stage.game.playfield.units.present()[1];
+    const shakes = [];
+
+    actor.beginBehavior({ create: () => actor[move]() });
+
+    for (let i = 0; i < simulationSteps(2500); i++) {
+      stage.update();
+
+      if (camera.shakeRequested) {
+        shakes.push(i);
+        camera.cancelShake();
+      }
+    }
+
+    assert.equal(shakes.length, 1, 'one shake');
+  });
+}
