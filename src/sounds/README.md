@@ -1,5 +1,7 @@
 # Writing a sound
 
+The [authoring-sounds skill](../../.agents/skills/authoring-sounds/SKILL.md) pairs a looping tune with a hit that answers it and shows how to check the return to the music.
+
 Run `npm run lab` and open [Sound check](http://127.0.0.1:8088/#sound) in [Punch Lab](../../examples/punch-lab/README.md#hear-a-move-take-over-the-music). Trigger a move during the theme, tune the pitch bend and waveforms, then save the score. Replace the matching file in [effects/](effects/) or edit the notes there directly. Rebuild with `npm run build`. The game and tests import the same JSON.
 
 The [punch](effects/punch.json) has one part.

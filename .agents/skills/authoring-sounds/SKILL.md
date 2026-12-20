@@ -1,0 +1,85 @@
+---
+name: authoring-sounds
+description: Compose, edit or audition Bad Street music and sound effects. Use for the street theme, JSON scores, pitch bends, waveforms, impact noise, and how fighting interrupts and resumes the tune. Use it to diagnose missing hits, stuck loops and music that restarts.
+---
+
+# Author music and sound effects
+
+Work from the repository root. Make the fight sound like a turn in the tune. Borrow a rhythm, an interval or a voice from the music and exaggerate it at the moment of contact. Keep the [slapstick](../../../docs/art-direction.md) short enough to hear the next move. Before changing an existing cue, capture where it starts, what it interrupts and where the music comes back.
+
+## Write the music
+
+Follow the [street theme](../../../src/sounds/street-theme.ts). Its parts are accompaniment, bass and melody, in that order. Each part is a fresh generator of [instructions](../../../src/audio/index.ts). Reuse phrases with `yield*`. Give each repeating part its own loop. For example, these two parts meet again after 16 musical steps.
+
+```ts
+import { play, rest, track } from '../audio/index.js';
+
+export const alleyTheme = track(
+  [
+    function* () {
+      for (;;) {
+        yield play('C4', 111);
+        yield play('D#4', 111);
+        yield play('G4', 111);
+        yield rest(111);
+      }
+    },
+    function* () {
+      for (;;) {
+        yield play('C3', 222);
+        yield play('G2', 222);
+      }
+    },
+  ],
+  { pauseMs: 417 },
+);
+```
+
+Write positive durations in milliseconds. The score runs at 36 steps per second. Each instruction rounds independently to the nearest step, with a minimum of one. Count rounded steps when lining up phrases. Two steps make one [audio tick](../../../src/audio/time.ts). Use `hold` to carry a note without striking it again and `legato: true` to sound through the last step of a longer note.
+
+The [game](../../../src/game/game.ts) enqueues the theme once. The [lobby](../../../src/lobby/lobby.ts) starts it after the splash. The shipped `entersAfterMs: 32222` advances the parts silently into the refrain. Preserve that entrance and the shared position across the title, menu and streets. Calling `enqueue` again creates fresh parts.
+
+## Turn a phrase into a hit
+
+Write pitched effects in [effects/](../../../src/sounds/effects/). This hit answers the climb above with a quick drop from G to C. The second part gives it a short bass accent.
+
+```json
+{
+  "bendMs": 16,
+  "parts": [
+    {
+      "wave": "square",
+      "notes": [
+        { "note": "G4", "ms": 56, "legato": true },
+        { "glideTo": "C4", "ms": 167 }
+      ]
+    },
+    { "wave": "triangle", "notes": [{ "note": "C3", "ms": 111 }] }
+  ]
+}
+```
+
+- Match voices by position. The [browser](../../../src/audio/browser-audio-sink.ts) reuses the oscillator in each slot. On entry, `bendMs` slides each sounding pitch into its new note within one tick (about 55.56 ms). Zero gives a straight attack. A silent or new slot starts directly. Try the hit during the example's rest and during its climb.
+- Use `glideTo` for movement inside the effect. The entry bend changes the sound without adding a score step. Choose `square`, `triangle`, `sawtooth` or `sine` per part. Leave `notes: []` for a silent slot when a later part needs to keep its place. See [notes, repeats and vibrato](../../../src/sounds/README.md#notes-and-timing). Let Web Audio generate and mix the waves.
+- For a new effect, pair `effects/alley-hit.json` with `src/sounds/alley-hit.ts` following [jump.ts](../../../src/sounds/jump.ts). Export `alleyHit = effect(score)` once and re-export it through [the sound index](../../../src/sounds/index.ts). Keep the score independent of who requests it.
+
+## Let the fight take over
+
+Call `actor.sound(alleyHit, SoundPriority.blow, 'the glove connects')` where the move connects. Follow [the player](../../../src/units/player.ts) for the distinction between swinging and landing a blow. Keep one [named priority](../../../src/units/sound-priority.ts) per effect and a reason at each call. Preserve the order and timing of requests.
+
+- The [synthesizer](../../../src/audio/synthesizer.ts) freezes all theme parts while the effect plays. Only a strictly higher priority replaces an effect. The winner starts fresh. Interrupted and rejected cues never queue. A landing during a jump loses. Once the last part finishes, the street theme waits its 417 ms pause and continues from the saved position.
+- A part plays `notes` once, then repeats its optional `loop`. Plan how every loop ends. The [held strike](../../../src/sounds/effects/held-strike.json) survives repeated requests. A throw replaces it with the higher-priority [finale](../../../src/sounds/effects/held-strike-finale.json). A broken hold calls `audio.stop(heldStrike)` so a newer sound survives. Reserve `playMusic()` for deliberate cancellation. Check the [extra-life exception](../../../docs/gameplay/music/effects.md#the-award-chord) before changing awards.
+- The [80 ms impact](../../../src/sounds/effects/impact.json) belongs to a screen shake. `playNoise(impact)` briefly masks the sounding voices while their sequence advances. It keeps the selection and priority intact. Its duration affects the shake and each pulse consumes a random draw shared with gameplay.
+
+## Listen and verify
+
+Run `npm run lab` and open [Sound Check](http://127.0.0.1:8088/#sound). It lists exported pitched effects and starts with the street theme. To audition the example pair in a scratch worktree, export `alleyTheme` from `src/sounds/alley-theme.ts` through the same index and enqueue `sounds.alleyTheme` in [Sound Check](../../../examples/punch-lab/sound-check.ts) before building the lab.
+
+Play the theme, trigger the effect at several points and compare the bend with zero. Try **Impact** during a move and **Release** during a held strike. **Save JSON** downloads the selected score. Replace the matching file and rebuild to use the edit. The [lab](../../../examples/punch-lab/README.md#hear-a-move-take-over-the-music) allows retriggering for audition. Check real priorities in play.
+
+```sh
+npm run build
+node --test tests/effect-scores.test.mjs tests/audio*.test.mjs tests/sound*.test.mjs
+```
+
+Compare the same input, clock and random choices before and after. Check [pitch, silence and song position](../../../tests/effect-scores.test.mjs) separately from [audible bends and noise](../../../tests/browser-e2e/audio.spec.mjs). Try **F2** with effects still playing and **F1** for all sound. Cover new sounds in the [catalog](../../../tests/sound-cue-catalog.test.mjs) and [lab](../../../tests/browser-e2e/punch-lab.spec.mjs) without rewriting historical recordings. Follow the [project checks](../../../AGENTS.md#verification).
