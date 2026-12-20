@@ -28,7 +28,7 @@ High and low parts rise together while another changes pitch in a step. The land
 
 ## Impact sounds
 
-A low grab or spin kick triggers [knockback](../../../src/sounds/effects/knockback.json). A falling accent sounds above the low thump so the grab carries on small speakers. Other punches and kicks use their own [decay times](../../../src/sounds/README.md#how-a-hit-takes-over-the-tune). The tune resumes when the bass fades, about 220 ms after the grab.
+A low grab or spin kick triggers [knockback](../../../src/sounds/effects/knockback.json). A short thump leads into a falling sweep. The tune resumes as the sweep ends, about 220 ms after contact. Other punches and kicks use their own [decay times](../../../src/sounds/README.md#how-a-hit-takes-over-the-tune).
 
 ## The Thug’s knife
 

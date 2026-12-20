@@ -249,7 +249,9 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
   expect(await page.pageErrors()).toEqual([]);
 });
 
-test('Down and Enter on the first street play the low grab above the bass', async ({ page }) => {
+test('Down and Enter on the first street play a thump, a falling grab and the next chord', async ({
+  page,
+}) => {
   await page.addInitScript(observeWebAudio);
   await openGame(page);
   await page.clock.runFor(5300);
@@ -270,12 +272,12 @@ test('Down and Enter on the first street play the low grab above the bass', asyn
     (from) => globalThis.playbackSessions[0].events.slice(from),
     start,
   );
-  const contact = recent.findIndex(({ tones }) => tones?.[3]);
+  const contact = recent.findIndex(({ tones }) => Math.round(tones?.[1]) === 38);
 
   expect(contact).toBeGreaterThan(0);
-  expect(recent.slice(contact, contact + 4).map(({ tones }) => Math.round(tones[3]))).toEqual([
-    330, 208, 135, 110,
-  ]);
+  expect(
+    recent.slice(contact, contact + 4).map(({ tones }) => tones.filter(Boolean).map(Math.round)),
+  ).toEqual([[38, 262], [441], [247], [170]]);
   expect(recent[contact + 4].tones).toEqual([
     116.64178783301148, 131.37484384336565, 329.6292033519905,
   ]);
@@ -490,7 +492,7 @@ test('hits decay, knife sweeps stay audible and the music returns immediately', 
       const windows = Array.from({ length: Math.round(duration / tick) }, (_, i) =>
         mix(i * tick, (i + 1) * tick, true),
       );
-      const data = { name, quietest: Math.min(...windows), first: windows.slice(0, 4) };
+      const data = { name, quietest: Math.min(...windows) };
 
       levels.push(data);
 
@@ -506,6 +508,18 @@ test('hits decay, knife sweeps stay audible and the music returns immediately', 
       data.music = mix(resume, resume + 0.04);
       data.tail = alone(resume - 0.055, resume - 0.01);
 
+      if (name === 'knockback') {
+        // Compare equal windows on either side of the handoff to the tune.
+        const end = contacts[name] * tick;
+
+        data.grab = {
+          thump: windows[0],
+          sweep: windows.slice(1, contacts[name]),
+          level: mix(0, end, true),
+          theme: mix(end, 2 * end, true),
+        };
+      }
+
       if (name.startsWith('thug')) {
         const answer = name === 'thugMiddleStrike' ? tick : tick * 2;
 
@@ -519,14 +533,16 @@ test('hits decay, knife sweeps stay audible and the music returns immediately', 
     return { levels, secondThrust: repeat(0.28, 0.32) };
   });
 
-  for (const { name, quietest, first, onset, dip, answer, tail, quiet, music } of levels) {
+  for (const { name, quietest, grab, onset, dip, answer, tail, quiet, music } of levels) {
     // Every batch of every effect must be audible with the tune enabled.
     expect(quietest, name).toBeGreaterThan(0.001);
 
     if (name === 'knockback') {
-      expect(first[0], name).toBeGreaterThan(0.02);
-      expect(first[1], name).toBeGreaterThan(0.01);
-      expect(first[2], name).toBeGreaterThan(0.005);
+      expect(grab.level, name).toBeGreaterThan(grab.theme * 0.9);
+      expect(grab.thump, name).toBeGreaterThan(0.02);
+      expect(grab.sweep[0], name).toBeGreaterThan(grab.thump);
+      expect(grab.sweep[1], name).toBeGreaterThan(0.03);
+      expect(grab.sweep[2], name).toBeGreaterThan(0.009);
     }
 
     if (onset === undefined) {
