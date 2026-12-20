@@ -7,12 +7,16 @@ import {
   fromLeft,
   fromRight,
   marginFromRight,
+  panorama,
   repeatedFromRight,
   rushFromLeft,
   slowFromRight,
   street,
 } from './engine/index.js';
-import streetPicture from '../../assets/graphics/panoramas/street-6.png';
+import cinema from '../../assets/graphics/panoramas/cinema.png';
+import moonAlley from '../../assets/graphics/panoramas/moon-alley.png';
+import projectionBooth from '../../assets/graphics/panoramas/projection-booth.png';
+import toScrap from '../../assets/graphics/panoramas/to-scrap.png';
 
 export const sixthStreet = street({
   units: [thug, granny, bulldog, blackBelt],
@@ -20,7 +24,7 @@ export const sixthStreet = street({
   enemyReach: 64,
   fastMomentum: true,
   attacks: { up: punchCombo, forward: headbutt },
-  panorama: streetPicture,
+  panorama: panorama('street-6', cinema, moonAlley, projectionBooth, toScrap),
   marks: [
     { id: 'granny-and-slow-thugs', percent: 47.41 },
     { id: 'repeated-thug', percent: 68.97 },

@@ -11,15 +11,19 @@ The example below fits in a file under `src/streets/`. The guard fight holds the
 ```ts
 import { thug } from '../units/enemies/thug.js';
 import { punchCombo, headbutt, spinKick } from '../units/player.js';
-import { fromRight, street } from './engine/index.js';
-import streetPicture from '../../assets/graphics/panoramas/street-1.png';
+import { fromRight, panorama, street } from './engine/index.js';
+import pizzaShop from '../../assets/graphics/panoramas/pizza-shop.png';
+import fireEscape from '../../assets/graphics/panoramas/fire-escape.png';
+import clothesline from '../../assets/graphics/panoramas/clothesline.png';
+import brownstones from '../../assets/graphics/panoramas/brownstones.png';
+import toZoo from '../../assets/graphics/panoramas/to-zoo.png';
 
 export const guardStreet = street({
   units: [thug],
   timeLimitSeconds: 160,
   enemyReach: 54,
   attacks: { up: punchCombo, forward: headbutt, back: spinKick },
-  panorama: streetPicture,
+  panorama: panorama('guard-street', pizzaShop, fireEscape, clothesline, brownstones, toZoo),
   marks: [
     { id: 'reinforcements', percent: 43.1 },
     { id: 'checkpoint-fight', percent: 68.97 },
@@ -54,7 +58,7 @@ export const guardStreet = street({
 - **timeLimitSeconds** is the countdown when the street is entered, a whole number of seconds from 1 to 999; the `street()` factory throws a `RangeError` for any other.
 - **enemyReach** is how near the player must be, in world units, before the shipped enemies act. **fastMomentum** is about the player: the running-jump momentum fades faster (`GameParameters.jump.momentumDecay`). **attacks** are the player's attacks here, what the attack button does with a direction held: `up` and `forward`, and, where the street has them, `back` and `upForward`. Use a generator from [the player](../src/units/player.ts) or supply your own `PlayerAction`.
 - **marks** are the places the script names, each declared once with its percent: `arriveAt('reinforcements')`. The ids are a type the street infers from this list, so a mistyped id does not compile.
-- **panorama** is the picture, imported from its file under [`assets/graphics/panoramas`](../assets/graphics/panoramas); the engine measures its length in world columns (`street.columns`).
+- **panorama** holds one imported picture or a row of [scenery sections](../assets/graphics/panoramas/README.md). The engine measures the finished picture in world columns (`street.columns`).
 - **checkpoints** are the restart points in the order the player earns them. `at` says where one lies along the street, in percent of its length like every mark (left out at the opening, which lies at 0); `timePenaltySeconds` is taken off the time limit when a stage starts there (left out: 0); `gate` says where the end gate holds the picture when it is not the street's end. A stage that starts at checkpoint _n_ plays the stretches from _n_ on; the engine earns the next restart point when a stretch ends (the last stretch earns none), so a stretch holds no call for it.
 
 A position is a percent of the street's length with two decimals; the engine turns it into the nearest column (`Street.columnAt` in [the street engine](../src/streets/engine/index.ts)), so two decimals reach every original column. Declare each one once, as a mark.
@@ -113,7 +117,20 @@ for (const finding of checkStreetArtwork(myStreet, (kind) => kinds[kind]?.attrib
 
 ## The picture
 
-Import a PNG from [assets/graphics/panoramas](../assets/graphics/panoramas). [Adding a panorama](../assets/README.md#add-a-panorama) covers the build steps. [Shared geometry](../src/geometry.ts) scales the panorama to the visible street height before converting its width to columns. At the shipped height of 168 pixels, each column spans eight pixels. An image at twice the width and height covers the same street.
+Choose [scenery](../assets/graphics/panoramas/README.md) from left to right. Give the assembled panorama a unique name so tests can substitute scenery of the same size. Each section must be opaque, share a height and span whole columns. The engine joins them once before play. The camera can scroll across any join without starting an encounter or resetting the clock.
+
+Reuse a section or a whole stretch to extend a street. For example, give the landlord a second block of laundry to deal with.
+
+```ts
+const apartments = panorama('apartments', fireEscape, clothesline, brownstones);
+const longStreet = panorama('double-rent', pizzaShop, apartments, apartments, toZoo);
+```
+
+Set `panorama: longStreet` in the street. Revisit the time limit, encounter marks, checkpoints and gates after changing the length. Their percentages now refer to the entire new picture. Keep the exit sign in sight at every gate and point it toward the next district in [playing order](../src/streets/shipped-streets.ts). The stage transition still happens between streets.
+
+For a single fixed view, pass one screen-sized image directly, as in [Punch Lab](../examples/punch-lab/README.md).
+
+[Adding a panorama](../assets/README.md#add-a-panorama) covers the build steps. [Shared geometry](../src/geometry.ts) scales the panorama to the visible street height before converting its width to columns. At the shipped height of 168 pixels, each column spans eight pixels. An image at twice the width and height covers the same street.
 
 Keep restart points in percent. [Street scenery tests](../tests/street-scenery.test.mjs) compare the ten streets with their [recorded column layouts](../tests/assets/street-layouts/README.md). The camera can scroll one column past the art. `PanoramaRepeatX` in shared geometry preserves the measured repeat period.
 

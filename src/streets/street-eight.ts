@@ -8,11 +8,16 @@ import {
   fromLeft,
   fromRight,
   marginFromRight,
+  panorama,
   patrolling,
   repeatedFromRight,
   street,
 } from './engine/index.js';
-import streetPicture from '../../assets/graphics/panoramas/street-8.png';
+import noodleBar from '../../assets/graphics/panoramas/noodle-bar.png';
+import lanterns from '../../assets/graphics/panoramas/lanterns.png';
+import maskShop from '../../assets/graphics/panoramas/mask-shop.png';
+import dojo from '../../assets/graphics/panoramas/dojo.png';
+import toGym from '../../assets/graphics/panoramas/to-gym.png';
 
 export const eighthStreet = street({
   units: [blackBelt, thug, bulldog, granny, shorty],
@@ -20,7 +25,7 @@ export const eighthStreet = street({
   enemyReach: 64,
   fastMomentum: true,
   attacks: { up: risingLowBlow, forward: turningKnee },
-  panorama: streetPicture,
+  panorama: panorama('street-8', noodleBar, lanterns, maskShop, dojo, toGym),
   marks: [
     { id: 'bulldog-ambush', percent: 31.61 },
     { id: 'granny-and-repeated-thugs', percent: 37.36 },

@@ -6,7 +6,7 @@ import {
   validateObject,
 } from '../../utils.js';
 import { panoramaColumns } from '../../geometry.js';
-import type { Image } from '../../rendering/index.js';
+import { type Image, opaqueStrip } from '../../rendering/index.js';
 import { SpawnBehavior } from '../../units/action.js';
 import type { DeclaredUnit } from '../../units/declaration.js';
 import type { EnemyCast, EntrySide } from '../../units/entry.js';
@@ -57,7 +57,7 @@ export interface StreetSpec<Mark extends string = string> {
   readonly fastMomentum?: boolean;
   /** The attacks the player has here. */
   readonly attacks: StreetAttacks;
-  /** The picture it draws (a file under assets/graphics/panoramas, imported); its width is the street's length. */
+  /** An imported picture or a panorama assembled from scenery. Its width sets the street length. */
   readonly panorama: Image;
   /**
    * The places its script names (`arriveAt('black-belt-fight')`), each declared once: the ids a script may
@@ -200,6 +200,21 @@ export interface Street<Mark extends string = string> extends StreetSpec<Mark> {
         timePenaltySeconds: number;
       }
     | undefined;
+}
+
+/**
+ * Lay out reusable scenery left to right once, when a street is defined. The camera samples
+ * the result as one image, so fractional viewport scales cannot open gaps between sections.
+ * Sections can repeat. The name identifies the assembled picture for artwork replacements.
+ */
+export function panorama(name: string, ...sections: readonly Image[]): Image {
+  for (const section of sections) {
+    if (!Number.isInteger(panoramaColumns(section))) {
+      throw new RangeError('Scenery must span whole street columns');
+    }
+  }
+
+  return opaqueStrip(name, sections);
 }
 
 /** Build a reusable street. Its position and successor belong to the game that plays it. */

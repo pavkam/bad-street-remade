@@ -5,13 +5,18 @@ import { thug } from '../units/enemies/thug.js';
 import {
   fromLeft,
   fromRight,
+  panorama,
   patrolFromLeft,
   patrolFromRight,
   rushFromRight,
   slowFromRight,
   street,
 } from './engine/index.js';
-import streetPicture from '../../assets/graphics/panoramas/street-1.png';
+import pizzaShop from '../../assets/graphics/panoramas/pizza-shop.png';
+import fireEscape from '../../assets/graphics/panoramas/fire-escape.png';
+import clothesline from '../../assets/graphics/panoramas/clothesline.png';
+import brownstones from '../../assets/graphics/panoramas/brownstones.png';
+import toZoo from '../../assets/graphics/panoramas/to-zoo.png';
 
 // The opening fills the camera view before the street begins to scroll.
 
@@ -21,7 +26,7 @@ export const firstStreet = street({
   // The shortest reach of the ten streets: the first street's enemies engage from 54 units.
   enemyReach: 54,
   attacks: { up: punchCombo, forward: headbutt, back: spinKick },
-  panorama: streetPicture,
+  panorama: panorama('street-1', pizzaShop, fireEscape, clothesline, brownstones, toZoo),
   marks: [
     { id: 'reinforcements', percent: 43.1 },
     { id: 'granny-pair', percent: 51.72 },

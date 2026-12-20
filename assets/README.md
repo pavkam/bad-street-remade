@@ -14,7 +14,7 @@ Every picture of the game lives here; its sounds are modules in [`src/sounds/`](
 | The screen font                 | [`fonts/press-start-2p-latin.woff2`](fonts/press-start-2p-latin.woff2)      | Press Start 2P at 8 px, with a one-pixel italic slant                                                 |
 | Opening and score illustrations | `graphics/title.png`, `graphics/splash.png`, `graphics/scores.png`          | Opaque 8:5 images, currently 320 × 200 each                                                           |
 | Title and pause menus           | `graphics/menu.png`, `graphics/pause.png`                                   | Opaque 640 × 400 pictures with room for a column of choices on the left                               |
-| A street's scenery              | `graphics/panoramas/<name>.png` (+ `<name>-<entry>.png`)                    | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)               |
+| A street's scenery              | `graphics/panoramas/<section>.png`                                          | 168 rows high, 8 pixels per world column; see [panoramas](graphics/panoramas/README.md)               |
 
 Every picture is an 8-bit indexed PNG with its own palette of up to 256 colors: a pixel is the color its file gives its number, and the file's transparent number (in a sprite) draws nothing. A pixel whose number the palette does not have stops the build with the file. A `.bmp` is refused. Panoramas are opaque.
 
@@ -46,8 +46,8 @@ A sound is no file here but a value in TypeScript: `export const thud: GameSound
 
 ## Add a panorama
 
-1. Paint `graphics/panoramas/<name>.png`: 168 rows, a width of 8 pixels for each world column (the width is the street's length), opaque, in any colors of the palette.
-2. Where the street looks different from a restart point on, paint a whole second picture, `<name>-<entry>.png`, and import it in that checkpoint (`panorama`).
-3. Name it in a street: copy [`examples/promenade/street.ts`](../examples/promenade/street.ts), import the picture and set `panorama` to it ([authoring a street](../docs/authoring-streets.md)).
+1. Choose or paint [sections](graphics/panoramas/README.md) with matching pavement and drainpipe edges. Use opaque indexed PNGs, 168 pixels high and a multiple of eight pixels wide.
+2. Import them in a [street definition](../src/streets/street-one.ts) and call `panorama(name, ...sections)` in left-to-right order. You can reuse sections and entire stretches.
+3. Check every opening, restart and gate. The combined width sets the street length. See [authoring a street](../docs/authoring-streets.md#the-picture).
 
 `npm run build` compiles it and the street plays like any other: `startStreet({ streets: [...SHIPPED_STREETS, yours], streetIndex: SHIPPED_STREETS.length })` in a test (see "Testing it" in the street guide). A street of the shipped list is one more `Street` in `src/streets/shipped-streets.ts`.

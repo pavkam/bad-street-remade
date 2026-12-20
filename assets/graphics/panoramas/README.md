@@ -1,24 +1,26 @@
-# Street panoramas
+# Street scenery
 
-Each street has one continuous background, `street-<n>.png`. Streets 1–5 take place by day and 6–10 at dusk or after dark. The numbers below match the filenames. The [street order](../../../src/streets/shipped-streets.ts) changes late in the game.
+Each PNG is a reusable stretch of street. Read the rows in [playing order](../../../src/streets/shipped-streets.ts). Click a street number for its definition or a landmark for its artwork.
 
-| Street              | Landmarks                                                                             |
-| ------------------- | ------------------------------------------------------------------------------------- |
-| [1](street-1.png)   | A pizza shop with a leaning stack of boxes, a clothesline and a busted dumpster       |
-| [2](street-2.png)   | A zoo entrance, bent enclosure bars and a trail of discarded bananas                  |
-| [3](street-3.png)   | A laundromat, a rubber duck mural and a knot of drainpipes                            |
-| [4](street-4.png)   | A fish market, a tugboat and a dock crane lifting a single fish                       |
-| [5](street-5.png)   | A sneaker mural under the elevated tracks, a basketball court and a motorcycle garage |
-| [6](street-6.png)   | A rain-soaked cinema with spilled popcorn, discarded seats and a projection booth     |
-| [7](street-7.png)   | A scrapyard where a crane magnet has picked up the kitchenware                        |
-| [8](street-8.png)   | A lantern-lit noodle counter and a training hall with a hole in the paper screen      |
-| [9](street-9.png)   | A boarded-up funhouse, a broken carousel and a bent strength tester                   |
-| [10](street-10.png) | A riverside bridge, a shipment of boxing gloves and a battered gym                    |
+| Street                                    | Scenery from left to right                                                                                                                                                                                                             | Next |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| [1](../../../src/streets/street-one.ts)   | [pizza shop](pizza-shop.png) → [fire escape](fire-escape.png) → [clothesline](clothesline.png) → [brownstones](brownstones.png) → [to zoo](to-zoo.png)                                                                                 | 2    |
+| [2](../../../src/streets/street-two.ts)   | [park bench](park-bench.png) → [zoo gate](zoo-gate.png) → [bent bars](bent-bars.png) → [snack cart](snack-cart.png) → [to wash](to-wash.png)                                                                                           | 3    |
+| [3](../../../src/streets/street-three.ts) | [laundromat](laundromat.png) → [lost socks](lost-socks.png) → [duck mural](duck-mural.png) → [spin dryers](spin-dryers.png) → [to docks](to-docks.png)                                                                                 | 4    |
+| [4](../../../src/streets/street-four.ts)  | [anchor inn](anchor-inn.png) → [fish market](fish-market.png) → [tugboat](tugboat.png) → [ice house](ice-house.png) → [dock crane](dock-crane.png) → [to court](to-court.png)                                                          | 5    |
+| [5](../../../src/streets/street-five.ts)  | [sneaker wall](sneaker-wall.png) → [el stairs](el-stairs.png) → [basketball court](basketball-court.png) → [moto garage](moto-garage.png) → [to ritz](to-ritz.png) → [film posters](film-posters.png)                                  | 6    |
+| [6](../../../src/streets/street-six.ts)   | [cinema](cinema.png) → [moon alley](moon-alley.png) → [projection booth](projection-booth.png) → [to scrap](to-scrap.png)                                                                                                              | 7    |
+| [7](../../../src/streets/street-seven.ts) | [junk cars](junk-cars.png) → [breaker yard](breaker-yard.png) → [pot magnet](pot-magnet.png) → [tyre shop](tyre-shop.png) → [to fair](to-fair.png)                                                                                     | 9    |
+| [9](../../../src/streets/street-nine.ts)  | [funhouse](funhouse.png) → [ticket booth](ticket-booth.png) → [ferris wheel](ferris-wheel.png) → [carousel](carousel.png) → [prize booth](prize-booth.png) → [mirrors](mirrors.png) → [to ramen](to-ramen.png)                         | 8    |
+| [8](../../../src/streets/street-eight.ts) | [noodle bar](noodle-bar.png) → [lanterns](lanterns.png) → [mask shop](mask-shop.png) → [dojo](dojo.png) → [to gym](to-gym.png)                                                                                                         | 10   |
+| [10](../../../src/streets/street-ten.ts)  | [sunset bridge](sunset-bridge.png) → [loading bay](loading-bay.png) → [glove truck](glove-truck.png) → [crown shutters](crown-shutters.png) → [boxing gym](boxing-gym.png) → [to ritz](to-ritz.png) → [film posters](film-posters.png) | 6    |
 
-## Repainting a street
+The exit sign frames a glimpse of the next district. Both approaches to the Ritz use the same entrance and film posters. Some restarts hold the camera early, so the sign comes **before** the posters. The route still controls progression. Changing the sign only changes the view.
 
-Keep each file opaque and 8-bit indexed, with up to 256 colors. Preserve its width and 168-pixel height. Every eight pixels across the picture represent one world column. Each [street script](../../../src/streets/) places its checkpoints by percentage along that distance. All its checkpoints use the same picture.
+## Paint a section
 
-Check a 320-pixel stretch at a time as the camera scrolls. Keep the pavement level and the middle of the walking lane quiet. Put litter against the wall or near the bottom edge so a can, a sock or a discarded shoe stays clear of the fighters' feet. The [art direction guide](../../../docs/art-direction.md) covers silhouettes and color.
+Start with a section of similar width. Keep the two outside columns on each side intact. Together the edges form a drainpipe above the pavement and a joint in the slabs below. Keep the feet of the fighters clear. Drop a banana peel by the wall or in the gutter, where someone else can enjoy it.
 
-The [size test](../../../tests/panorama-sizes.test.mjs) compares the dimensions with the [original layouts](../../../tests/assets/street-layouts/). Drawing comparisons use stand-in scenery of the same size, so repainting a street needs no new replay baselines.
+Use an opaque indexed PNG with up to 256 colors, 168 pixels high and a multiple of eight pixels wide. Each section can have its own palette. For a repaint, preserve its width. For an extension, [assemble a longer panorama](../../../docs/authoring-streets.md#the-picture) and check where the encounters and restarts now fall.
+
+Inspect each join through a moving screen, including the last screen at each gate. The [section tests](../../../tests/street-pictures.test.mjs) check the edges, order, gate views and scrolling across joins. The [size test](../../../tests/panorama-sizes.test.mjs) checks the assembled dimensions against the [original layouts](../../../tests/assets/street-layouts/). See also the [art direction guide](../../../docs/art-direction.md).

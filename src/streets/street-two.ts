@@ -6,20 +6,25 @@ import { shorty } from '../units/enemies/shorty.js';
 import {
   fromLeft,
   fromRight,
+  panorama,
   patrolFromLeft,
   patrolFromRight,
   patrolling,
   rushFromRight,
   street,
 } from './engine/index.js';
-import streetPicture from '../../assets/graphics/panoramas/street-2.png';
+import parkBench from '../../assets/graphics/panoramas/park-bench.png';
+import zooGate from '../../assets/graphics/panoramas/zoo-gate.png';
+import bentBars from '../../assets/graphics/panoramas/bent-bars.png';
+import snackCart from '../../assets/graphics/panoramas/snack-cart.png';
+import toWash from '../../assets/graphics/panoramas/to-wash.png';
 
 export const secondStreet = street({
   units: [thug, granny, shorty, gorilla],
   timeLimitSeconds: 150,
   enemyReach: 60,
   attacks: { up: swingOpponent, forward: kneeDrive, back: spinKick },
-  panorama: streetPicture,
+  panorama: panorama('street-2', parkBench, zooGate, bentBars, snackCart, toWash),
   marks: [
     { id: 'patrol-wave', percent: 33.78 },
     { id: 'rushing-thug', percent: 40.54 },

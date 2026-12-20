@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
 
 const root = resolve(new URL('../..', import.meta.url).pathname);
+const home = process.argv.includes('--lab') ? 'dist/punch-lab.html' : 'index.html';
 const port = Number(process.env.BADSTR_PORT || 8088);
 const types = {
   '.html': 'text/html',
@@ -15,7 +16,7 @@ const types = {
 
 const server = createServer(async (request, response) => {
   const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-  const relative = path === '/' ? 'index.html' : path.slice(1);
+  const relative = path === '/' ? home : path.slice(1);
 
   if (relative !== 'index.html' && !/^dist\/[\w./-]+$/.test(relative)) {
     response.writeHead(404).end();

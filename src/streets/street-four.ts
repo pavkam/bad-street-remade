@@ -10,13 +10,19 @@ import {
   fromLeft,
   fromRight,
   marginFromRight,
+  panorama,
   patrolling,
   rushFromLeft,
   rushFromRight,
   slowFromRight,
   street,
 } from './engine/index.js';
-import streetPicture from '../../assets/graphics/panoramas/street-4.png';
+import anchorInn from '../../assets/graphics/panoramas/anchor-inn.png';
+import fishMarket from '../../assets/graphics/panoramas/fish-market.png';
+import tugboat from '../../assets/graphics/panoramas/tugboat.png';
+import iceHouse from '../../assets/graphics/panoramas/ice-house.png';
+import dockCrane from '../../assets/graphics/panoramas/dock-crane.png';
+import toCourt from '../../assets/graphics/panoramas/to-court.png';
 
 // Each mark is named for the encounter it releases. The opening, the second encounter
 // and the final stretch each have their own run of marks.
@@ -26,7 +32,7 @@ export const fourthStreet = street({
   timeLimitSeconds: 150,
   enemyReach: 64,
   attacks: { up: overheadThrow, forward: twoHandedPunch, back: spinKick },
-  panorama: streetPicture,
+  panorama: panorama('street-4', anchorInn, fishMarket, tugboat, iceHouse, dockCrane, toCourt),
   marks: [
     { id: 'granny-and-gorilla', percent: 21.19 },
     { id: 'gorilla-ambush', percent: 25.42 },

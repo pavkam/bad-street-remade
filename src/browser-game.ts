@@ -30,6 +30,8 @@ export function browserGame(
     elements?: { canvas: HTMLCanvasElement; start: HTMLButtonElement; status: HTMLElement };
     /** Observe each new game just before the opening picture. */
     onStart?: (game: Game) => void;
+    /** A custom page can run a single session. By default run the full game and lobby. */
+    play?: (game: Game) => Promise<void>;
   } = {},
 ): BrowserGame {
   validateObject(options, 'options');
@@ -39,6 +41,7 @@ export function browserGame(
     nextStreetIndex,
     families,
     onStart,
+    play,
     elements = {
       canvas: requiredElement('#game', HTMLCanvasElement),
       start: requiredElement('#start', HTMLButtonElement),
@@ -51,6 +54,10 @@ export function browserGame(
 
   if (onStart !== undefined && typeof onStart !== 'function') {
     throw new TypeError('onStart must be a function');
+  }
+
+  if (play !== undefined && typeof play !== 'function') {
+    throw new TypeError('play must be a function');
   }
 
   const { canvas, start: button, status } = elements;
@@ -166,7 +173,7 @@ export function browserGame(
         button.hidden = true;
         status.textContent = '';
         onStart?.(current);
-        await current.run();
+        await (play ? play(current) : current.run());
       } catch (error) {
         if (!signal.aborted) {
           console.error(error);
@@ -254,6 +261,10 @@ export function browserGame(
     },
   };
 
+  function releaseControls(): void {
+    active?.keyboard.releaseAll();
+  }
+
   button.addEventListener(
     'click',
     () => {
@@ -307,21 +318,25 @@ export function browserGame(
         return;
       }
 
-      const { code, key, ctrlKey, metaKey } = event;
+      const { key, ctrlKey, metaKey } = event;
+      const code = controlCode(event);
 
-      if (ctrlKey && code === 'KeyX') {
-        event.preventDefault();
-        active.stop();
+      // Browser shortcuts can consume the release of a key that was down already.
+      if (ctrlKey || metaKey) {
+        releaseControls();
+
+        if (ctrlKey && code === 'KeyX') {
+          event.preventDefault();
+          active.stop();
+        }
 
         return;
       }
 
-      // Walking and attacking use held buttons. Auto-repeat must not move or confirm a
-      // menu selection when a player opens the menu mid-action.
+      // Held buttons drive the game until release. A repeat after focus returns
+      // must not restart movement or confirm another menu choice.
       if (
         event.repeat &&
-        !ctrlKey &&
-        !metaKey &&
         (code === 'Escape' || code === 'Enter' || code === 'Numpad5' || code.startsWith('Arrow'))
       ) {
         event.preventDefault();
@@ -329,23 +344,28 @@ export function browserGame(
         return;
       }
 
-      // Leave browser shortcuts alone.
-      if (!ctrlKey && !metaKey && active.keyboard.press(code, key)) {
+      if (active.keyboard.press(code, key)) {
         event.preventDefault();
       }
     },
     { signal },
   );
-  canvas.addEventListener(
+
+  // Only the canvas accepts presses. A release can be delivered to a different target.
+  window.addEventListener(
     'keyup',
     (event) => {
-      if (active?.keyboard.release(event.code)) {
+      if (active?.keyboard.release(controlCode(event))) {
         event.preventDefault();
       }
     },
-    { signal },
+    { capture: true, signal },
   );
-  window.addEventListener('blur', () => active?.keyboard.releaseAll(), { signal });
+  canvas.addEventListener('blur', releaseControls, { signal });
+  window.addEventListener('blur', releaseControls, { signal });
+  document.addEventListener('visibilitychange', releaseControls, { signal });
+  // A click in the ring gives the player a way to clear a completely lost release.
+  canvas.addEventListener('pointerdown', releaseControls, { signal });
   window.addEventListener(
     'pagehide',
     () => {
@@ -355,4 +375,9 @@ export function browserGame(
   );
 
   return page;
+}
+
+// Some keyboard bridges report only the named key, especially on release.
+function controlCode(event: KeyboardEvent): string {
+  return event.code && event.code !== 'Unidentified' ? event.code : event.key;
 }

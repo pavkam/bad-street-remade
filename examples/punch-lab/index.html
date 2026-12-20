@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Punch Lab · Bad Street Brawler Remade</title>
+  <style>
+    @font-face {
+      font-family: Arcade;
+      src: url('/dist/arcade.woff2');
+      font-display: swap;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #101126;
+      color: #fff;
+      font:
+        16px/1.45 system-ui,
+        sans-serif;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 19rem;
+      align-items: center;
+      gap: 2rem;
+      max-width: 100rem;
+      min-height: 100dvh;
+      margin: auto;
+      padding: 1.5rem;
+    }
+    .ring {
+      height: calc(100dvh - 3rem);
+      display: grid;
+      place-content: center;
+      container-type: size;
+    }
+    canvas {
+      grid-area: 1 / 1;
+      width: min(100cqw, 400cqh / 3);
+      height: min(75cqw, 100cqh);
+      background: #050516;
+      image-rendering: pixelated;
+      box-shadow:
+        0 0 0 4px #000,
+        0 0 0 6px #7f80b9;
+    }
+    canvas:focus {
+      outline: 3px solid #55ffff;
+    }
+    #start {
+      grid-area: 1 / 1;
+      place-self: center;
+      position: relative;
+      top: 28%;
+    }
+    h1 {
+      font:
+        1.6rem/1.4 Arcade,
+        monospace;
+      margin: 0;
+      color: #ffff55;
+      text-shadow: 3px 3px #aa3340;
+    }
+    h2 {
+      font:
+        0.85rem/1.5 Arcade,
+        monospace;
+      color: #55ffff;
+    }
+    p {
+      margin: 0.5rem 0;
+    }
+    label {
+      display: grid;
+      grid-template-columns: 35% 65%;
+      align-items: center;
+      margin: 0.45rem 0;
+    }
+    button,
+    select {
+      color: white;
+      background: #282951;
+      font: inherit;
+      border: 2px solid #6267a5;
+      padding: 0.4rem;
+    }
+    button {
+      cursor: pointer;
+      font:
+        0.85rem Arcade,
+        monospace;
+      border: 2px solid black;
+      background: #ffff55;
+      box-shadow: 0 4px #bd6322;
+      color: #131227;
+      padding: 0.9rem;
+    }
+    button:disabled {
+      filter: grayscale(1);
+      opacity: 0.6;
+      cursor: default;
+    }
+    button:enabled:hover {
+      background: #fff;
+    }
+    #end {
+      background: #ff8283;
+      box-shadow: 0 4px #9b314e;
+    }
+    #feedback {
+      min-height: 3em;
+      color: #ffff95;
+    }
+    #status:empty {
+      display: none;
+    }
+    .buttons {
+      display: flex;
+      gap: 0.75rem;
+      margin: 0.9rem 0;
+    }
+    @media (max-width: 800px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        padding: 1rem;
+      }
+      .ring {
+        height: min(72vw, 65dvh);
+      }
+    }
+  </style>
+  <main>
+    <div class="ring">
+      <canvas id="game" tabindex="0" aria-label="Punch Lab ring"></canvas>
+      <button id="start" disabled>Start lab</button>
+    </div>
+    <aside aria-label="Practice settings">
+      <h1>PUNCH LAB</h1>
+      <p>Bad Street Brawler Remade · Test build</p>
+      <p id="status" role="status">Loading…</p>
+      <h2>Crash test volunteers</h2>
+      <label
+        >Opponent
+        <select id="opponent"></select
+      ></label>
+      <label
+        >Entrance
+        <select id="entrance"></select
+      ></label>
+      <div class="buttons">
+        <button id="spawn" disabled>Spawn</button>
+        <button id="end" disabled>End run</button>
+      </div>
+      <p id="feedback" aria-live="polite"></p>
+      <h2>Direction + Enter</h2>
+      <label
+        >Up
+        <select id="up"></select
+      ></label>
+      <label
+        >Forward
+        <select id="forward"></select
+      ></label>
+      <label
+        >Back
+        <select id="back"></select
+      ></label>
+      <label
+        >Up + fwd
+        <select id="upForward"></select
+      ></label>
+      <p>Down always grabs low. Forward follows the way you face.</p>
+      <p>Use the arrows to move. Click the ring to clear stuck keys and return to the fight.</p>
+    </aside>
+  </main>
+  <script type="module" src="/dist/punch-lab.js"></script>
+</html>
