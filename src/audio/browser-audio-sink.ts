@@ -4,7 +4,33 @@ import { validateFrequencies, validateNoise } from './validation.js';
 import type { AudioSink, NoiseBurst, Voicing } from './index.js';
 
 /** The gain of the output, which the tone and the noise share (1 is full scale). */
-const OUTPUT_VOLUME = 0.1;
+const OUTPUT_VOLUME = 0.18;
+/** Below this level the master limiter leaves the mix untouched. */
+const LIMITER_KNEE = 0.35;
+/** Samples in the limiter's transfer curve across the input range from -1 to 1. */
+const LIMITER_CURVE_POINTS = 2049;
+
+/**
+ * A stateless soft limiter. The curve is exactly linear up to the knee, then bends smoothly toward
+ * full scale, so a mix of parts, noise or filter ringing can never clip. It adds no latency and
+ * no envelope of its own, unlike a dynamics compressor, which ramps in over about 50 ms
+ * and would blunt every hit.
+ */
+function limiterCurve(): Float32Array<ArrayBuffer> {
+  const curve = new Float32Array(LIMITER_CURVE_POINTS);
+  const room = 1 - LIMITER_KNEE;
+
+  for (let index = 0; index < LIMITER_CURVE_POINTS; index++) {
+    const input = (2 * index) / (LIMITER_CURVE_POINTS - 1) - 1;
+    const over = Math.abs(input) - LIMITER_KNEE;
+
+    curve[index] =
+      over <= 0 ? input : Math.sign(input) * (LIMITER_KNEE + room * Math.tanh(over / room));
+  }
+
+  return curve;
+}
+
 /** The high-pass filter only removes DC and rumble. The accompaniment's lowest notes sit at 65 to 82 Hz. */
 const HIGH_PASS_HERTZ = 30;
 /**
@@ -73,13 +99,15 @@ export function browserAudioSink(): AudioSink {
       toneGain = context.createGain();
       outputGain = context.createGain();
       const highPass = context.createBiquadFilter();
+      const limiter = context.createWaveShaper();
 
       toneGain.gain.value = 0;
       outputGain.gain.value = OUTPUT_VOLUME;
       highPass.type = 'highpass';
       highPass.frequency.value = HIGH_PASS_HERTZ;
       toneGain.connect(outputGain);
-      outputGain.connect(highPass).connect(context.destination);
+      limiter.curve = limiterCurve();
+      outputGain.connect(highPass).connect(limiter).connect(context.destination);
       addTone();
       await context.resume();
     } catch (error) {

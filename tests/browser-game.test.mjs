@@ -98,6 +98,10 @@ function harness(t) {
       return { ...node(), frequency: param() };
     }
 
+    createWaveShaper() {
+      return node();
+    }
+
     async resume() {
       this.resumed = true;
     }
