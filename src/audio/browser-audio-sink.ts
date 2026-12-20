@@ -5,8 +5,8 @@ import type { AudioSink, NoiseBurst, Voicing } from './index.js';
 
 /** The gain of the output, which the tone and the noise share (1 is full scale). */
 const OUTPUT_VOLUME = 0.1;
-/** The high-pass filter attenuates lower frequencies. */
-const HIGH_PASS_HERTZ = 80;
+/** The high-pass filter only removes DC and rumble. The accompaniment's lowest notes sit at 65 to 82 Hz. */
+const HIGH_PASS_HERTZ = 30;
 /**
  * Time constant of the short fade that every gain change uses, in seconds. A hard step in
  * level clicks, because an oscillator rarely sits at zero when a part starts or stops. About
