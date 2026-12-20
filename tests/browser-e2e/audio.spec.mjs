@@ -40,6 +40,8 @@ function observeWebAudio() {
         oscillator.start = (...when) => {
           if (when.length === 0) {
             part = nextPart++;
+          } else if (oscillator.type === 'sine') {
+            // The thump layer of an impact. Only the noise source counts as the burst.
           } else {
             const stopSource = oscillator.stop.bind(oscillator);
 
@@ -399,7 +401,9 @@ test('the impact sounds through its last pulse then falls quiet at both common s
 
   for (const [attack, tail, quiet] of levels) {
     expect(attack).toBeGreaterThan(0.05);
-    expect(tail).toBeGreaterThan(attack * 0.75);
+    // The hit strikes hard, sinks, and still sounds through its last tenth before it fades out.
+    expect(tail).toBeGreaterThan(attack * 0.1);
+    expect(tail).toBeLessThan(attack * 0.6);
     expect(quiet).toBeLessThan(0.001);
   }
 });

@@ -90,6 +90,71 @@ function pulseWave(context: BaseAudioContext, duty: number): PeriodicWave {
   return context.createPeriodicWave(real, imag);
 }
 
+/** Levels of the three layers of an impact, before the output gain. */
+const IMPACT_BODY_LEVEL = 0.8;
+const IMPACT_CRACK_LEVEL = 0.4;
+const IMPACT_THUMP_LEVEL = 0.7;
+/** The body of the noise is rounded off here; the crack is whatever sits above the other cut. */
+const IMPACT_BODY_HERTZ = 1200;
+const IMPACT_CRACK_HERTZ = 3000;
+/** The thump falls from the first pitch to the second over the burst. */
+const IMPACT_THUMP_START_HERTZ = 130;
+const IMPACT_THUMP_END_HERTZ = 50;
+/** The crack rings only this long, in seconds; the body and thump fade out by the end. */
+const IMPACT_CRACK_SECONDS = 0.016;
+const IMPACT_ATTACK_SECONDS = 0.0008;
+/** The body and thump sink to this fraction of their level a little over half way, then fade out. */
+const IMPACT_TAIL = 0.4;
+const IMPACT_TAIL_AT = 0.6;
+
+/**
+ * Wire the irregular pulses of an impact into three layers: a low thump (a falling sine), a body
+ * (the pulses, low-passed) and a short high crack. Together they last the spec'd burst and
+ * fade out at its end, so neither edge clicks.
+ */
+function shapeImpact(
+  context: BaseAudioContext,
+  source: OscillatorNode,
+  thump: OscillatorNode,
+  output: AudioNode,
+  duration: number,
+): void {
+  const at = context.currentTime;
+  const end = at + duration;
+  const layer = (input: AudioNode, kind: BiquadFilterType, hertz: number): GainNode => {
+    const filter = context.createBiquadFilter();
+    const gain = context.createGain();
+
+    filter.type = kind;
+    filter.frequency.value = hertz;
+    input.connect(filter).connect(gain).connect(output);
+
+    return gain;
+  };
+
+  const strike = (gain: GainNode, level: number): void => {
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(level, at + IMPACT_ATTACK_SECONDS);
+    gain.gain.linearRampToValueAtTime(level * IMPACT_TAIL, at + duration * IMPACT_TAIL_AT);
+    gain.gain.linearRampToValueAtTime(0, end);
+  };
+
+  source.type = 'square';
+  strike(layer(source, 'lowpass', IMPACT_BODY_HERTZ), IMPACT_BODY_LEVEL);
+  const crack = layer(source, 'highpass', IMPACT_CRACK_HERTZ).gain;
+
+  crack.setValueAtTime(0, at);
+  crack.linearRampToValueAtTime(IMPACT_CRACK_LEVEL, at + IMPACT_ATTACK_SECONDS);
+  crack.linearRampToValueAtTime(0, at + IMPACT_CRACK_SECONDS);
+  thump.type = 'sine';
+  thump.frequency.setValueAtTime(IMPACT_THUMP_START_HERTZ, at);
+  thump.frequency.linearRampToValueAtTime(IMPACT_THUMP_END_HERTZ, end);
+  const thumpGain = context.createGain();
+
+  thump.connect(thumpGain).connect(output);
+  strike(thumpGain, IMPACT_THUMP_LEVEL);
+}
+
 interface Voice {
   readonly oscillator: OscillatorNode;
   readonly gain: GainNode;
@@ -146,6 +211,7 @@ export function browserAudioSink(): AudioSink {
   let toneGain: GainNode | undefined;
   let outputGain: GainNode | undefined;
   let activeNoise: OscillatorNode | undefined;
+  let activeThump: OscillatorNode | undefined;
   let tonePlays = false;
   const pulses = new Map<number, PeriodicWave>();
 
@@ -195,7 +261,9 @@ export function browserAudioSink(): AudioSink {
     const closing = context;
 
     activeNoise?.stop();
+    activeThump?.stop();
     activeNoise = undefined;
+    activeThump = undefined;
 
     for (const { oscillator } of tones) {
       oscillator.stop();
@@ -344,10 +412,11 @@ export function browserAudioSink(): AudioSink {
     ok(outputGain, 'An active audio sink needs an output gain');
     const duration = noise.milliseconds / 1000;
     const periods = pulsePeriods(noise, duration);
+    // The thump is created first so that the noise stays the latest oscillator.
+    const thump = context.createOscillator();
     const source = context.createOscillator();
 
-    source.type = 'square';
-    source.connect(outputGain);
+    shapeImpact(context, source, thump, outputGain, duration);
     source.onended = () => {
       if (activeNoise === source) {
         activeNoise = undefined;
@@ -364,10 +433,14 @@ export function browserAudioSink(): AudioSink {
     }
 
     activeNoise?.stop();
+    activeThump?.stop();
     activeNoise = source;
+    activeThump = thump;
     updateToneGain();
     source.start(at);
     source.stop(at + duration);
+    thump.start(at);
+    thump.stop(at + duration);
   }
 
   return { activate, close, playTones, playNoise, silence };
