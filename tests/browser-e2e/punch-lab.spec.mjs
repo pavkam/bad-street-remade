@@ -1,5 +1,6 @@
 import { expect, test } from 'playwright/test';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readFrame } from './page.mjs';
 import { seededRandom } from './seeded-random.mjs';
@@ -19,6 +20,72 @@ async function openLab(page) {
   await page.clock.pauseAt(new Date('2000-01-01T13:00:00Z'));
   await page.goto(new URL('dist/punch-lab.html', process.env.BADSTR_URL).href);
 }
+
+test('Sound Check borrows the theme, releases a held note and exports a playable score', async ({
+  page,
+}) => {
+  const original = JSON.parse(
+    readFileSync(new URL('../../src/sounds/effects/low-hit.json', import.meta.url)),
+  );
+
+  await openLab(page);
+  const check = page.getByRole('button', { name: 'Sound check' });
+  const dialog = page.getByRole('dialog');
+  const trigger = page.locator('#trigger');
+  const playing = page.locator('#playing');
+  const choice = page.locator('#effect');
+  const wave = page.getByLabel('Part 1');
+  const bend = page.locator('#bend');
+
+  await check.click();
+  await expect(dialog).toBeVisible();
+  await expect(trigger).toBeDisabled();
+  await expect(choice.locator('option')).toHaveCount(19);
+  await page.getByRole('button', { name: 'Play theme' }).click();
+  await expect(page.locator('#theme')).toHaveText('Stop');
+  await page.clock.runFor(1800);
+  await expect(playing).toHaveText('Street theme');
+  await wave.selectOption('sine');
+  await bend.fill('39');
+  await trigger.click();
+  await expect(playing).toHaveText('Low hit');
+  await page.clock.runFor(300);
+  await page.locator('#impact').click();
+  await page.clock.runFor(1100);
+  await expect(playing).toHaveText('Street theme');
+  await choice.selectOption('heldStrike');
+  await trigger.click();
+  await page.clock.runFor(5000);
+  await expect(playing).toHaveText('Held strike');
+  await expect(trigger).toHaveText('Release');
+  await trigger.click();
+  await page.clock.runFor(1200);
+  await expect(playing).toHaveText('Street theme');
+  await choice.selectOption('lowHit');
+  await expect(wave).toHaveValue('sine');
+  await expect(bend).toHaveValue('39');
+  const saving = page.waitForEvent('download');
+
+  await page.getByRole('button', { name: 'Save JSON' }).click();
+  const file = await saving;
+  const saved = JSON.parse(readFileSync(await file.path()));
+
+  expect(file.suggestedFilename()).toBe('low-hit.json');
+  expect(saved).toEqual({
+    ...original,
+    bendMs: 39,
+    parts: [{ ...original.parts[0], wave: 'sine' }, ...original.parts.slice(1)],
+  });
+  await page.getByRole('button', { name: 'Reset effect' }).click();
+  await expect(wave).toHaveValue(original.parts[0].wave);
+  await expect(bend).toHaveValue(String(original.bendMs));
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(playing).toHaveText('Ready');
+  await page.locator('#start').click();
+  await expect(check).toBeHidden();
+  await expect(page.locator('#game')).toBeFocused();
+});
 
 test('Punch Lab admits a volunteer, changes an attack and restarts on a clean screen', async ({
   page,

@@ -34,9 +34,14 @@ interface Voice {
   readonly loop?: readonly Beat[];
 }
 
-interface Score {
+export interface Score {
   readonly bendMs: number;
   readonly parts: readonly Voice[];
+}
+
+/** Keep the source available to sound editors. Only the track reaches playback. */
+export interface Effect extends Track {
+  readonly score: Score;
 }
 
 interface VibratoPreset {
@@ -162,11 +167,11 @@ function part(voice: Voice): Part {
 }
 
 /** The track factory checks all waveform names and the entry bend before playback. */
-export function effect(score: Score): Track {
+export function effect(score: Score): Effect {
   checkFields(score, ['parts', 'bendMs']);
   validateArray(score.parts, 'parts');
   const parts = score.parts.map(part);
   const waves = score.parts.map(({ wave }) => wave) as Voicing['waves'];
 
-  return track(parts, { voicing: { waves, bendMs: score.bendMs } });
+  return { ...track(parts, { voicing: { waves, bendMs: score.bendMs } }), score };
 }

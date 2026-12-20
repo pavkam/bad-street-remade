@@ -12,6 +12,14 @@ If the fighter keeps moving after you release a key, click the ring. This clears
 
 The camera stays put and an empty ring stays open. The ordinary rules for fighting, space, lives and the clock still apply. Invisible Shorty really is invisible. Watch for the drop.
 
+## Hear a move take over the music
+
+Open [Sound check](http://127.0.0.1:8088/#sound) before a run. Click **Play theme**, wait for the tune, then **Trigger**. Compare **Low hit** with **Jump**. The first notes come from the pitches that were playing when you clicked. Set **Pitch bend** to zero to hear a straight attack. The part selectors change the waveforms on your next trigger.
+
+Try **Held strike** and click **Release** to let the music pick up where it stopped. **Impact** plays the short burst from a screen shake. **Stop**, **Close** or Escape ends the audition.
+
+The lab remembers edits to each effect until you reload. **Reset effect** restores just the selected one. **Save JSON** downloads its full [score](../../src/sounds/README.md). To use it in the game, replace the matching file in [effects/](../../src/sounds/effects/) and rebuild.
+
 ## Try a new unit or move
 
 Edit [settings.ts](settings.ts), then rebuild. Import a [declared enemy](../../docs/authoring-enemies.md) and add it to `opponents` under the name you want in the menu. Its own definition supplies valid entrances, companions and poses. Add a [player action](../../docs/authoring-streets.md#choosing-attacks) to `moves` by name. Use `settings` for starting bindings, time, reach and momentum.
