@@ -38,7 +38,6 @@ spawn.addEventListener('click', () => {
   canvas.focus();
 });
 end.addEventListener('click', () => active?.stop());
-canvas.addEventListener('blur', () => active?.keyboard.releaseAll());
 
 for (const direction of Object.keys(settings.attacks) as (keyof typeof settings.attacks)[]) {
   const select = requiredElement(`#${direction}`, HTMLSelectElement);

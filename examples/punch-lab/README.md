@@ -2,11 +2,13 @@
 
 A one-screen practice street with a spring-loaded boxing glove, two volunteer pigeons and a rubber chicken that has firmly declined to spar.
 
-Run `npm run lab` from the repository root and open [Punch Lab](http://127.0.0.1:8088/). To build without starting the server, use `npm run build:lab`. Serve the repository root and open `/dist/punch-lab.html`. The usual `npm start` builds the campaign and leaves this page out.
+Run `npm run lab` from the repository root and open [Punch Lab](http://127.0.0.1:8088/). To build without starting the server, use `npm run build:lab`. Run `node tools/build/serve.mjs` from the repository root to serve that build, then open [the lab page](http://127.0.0.1:8088/dist/punch-lab.html). The usual `npm start` builds the campaign and leaves this page out.
 
 1. Click **Start lab**. Choose an opponent and an entrance, then **Spawn**. You can queue someone during the opening. The street admits them on a game turn when there is room. A second request never replaces a waiting volunteer.
 2. Select a move for **Up**, **Forward**, **Back** or **Up + fwd**. Press the corresponding arrows with **Enter** in the ring. Forward follows the player’s facing. Down always grabs low. Release the keys between attempts. A change takes effect on the next eligible attack and lets the current move finish.
 3. **End run** clears the ring and waiting list. **Restart** keeps the menu selections. Reload the page to restore the initial settings.
+
+If the fighter keeps moving after you release a key, click the ring. This clears all held controls without ending your run. The game also releases the controls when you leave the ring to change a setting or switch tabs.
 
 The camera stays put and an empty ring stays open. The ordinary rules for fighting, space, lives and the clock still apply. Invisible Shorty really is invisible. Watch for the drop.
 

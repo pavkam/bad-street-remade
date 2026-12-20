@@ -115,7 +115,10 @@ function harness(t) {
     getContext: () => ({ canvas: textCanvas, fillText() {}, getImageData() {} }),
   };
 
-  install('document', { fonts: new Set(), createElement: () => textCanvas });
+  install(
+    'document',
+    Object.assign(new EventTarget(), { fonts: new Set(), createElement: () => textCanvas }),
+  );
   install(
     'FontFace',
     class {
@@ -576,6 +579,68 @@ test('disposing an active session stops its controller and removes input listene
   assert.equal(h.elements.start.disabled, true, 'completion cannot resurrect a disposed page');
 });
 
+// The harness uses separate EventTargets. Dispatch at the canvas for keydown and
+// at the window for keyup, where a browser delivers it even when its target changes.
+function sendKey(host, type, code, key, options = {}) {
+  const event = Object.assign(new Event(type, { cancelable: true }), {
+    code,
+    key,
+    ctrlKey: false,
+    metaKey: false,
+    ...options,
+  });
+  const target = type === 'keydown' ? host.elements.canvas : host.window;
+
+  target.dispatchEvent(event);
+
+  return event.defaultPrevented;
+}
+
+test('releasing outside the canvas clears just that key, even if the host omits the physical code', async (t) => {
+  const h = harness(t);
+  const resume = pauseOpening(t, h.browser);
+
+  await h.browser.initialize(embedded);
+  const session = h.browser.start();
+
+  await new Promise(setImmediate);
+  const game = h.games.at(-1);
+  const { keyboard } = game;
+
+  sendKey(h, 'keydown', 'ArrowUp', 'ArrowUp');
+  sendKey(h, 'keydown', 'Enter', 'Enter');
+  assert.equal(sendKey(h, 'keyup', '', 'ArrowUp'), true);
+  assert.deepEqual([...keyboard.heldButtons()], ['attack']);
+  assert.equal(sendKey(h, 'keyup', 'Enter', 'Enter'), true);
+  assert.equal(keyboard.heldButtons().size, 0);
+  assert.equal(keyboard.nextKey(), 'ArrowUp');
+  assert.equal(keyboard.nextKey(), '\r');
+  assert.equal(keyboard.nextKey(), undefined);
+
+  for (const cancel of [
+    () => h.elements.canvas.dispatchEvent(new Event('blur')),
+    () => h.window.dispatchEvent(new Event('blur')),
+    () => globalThis.document.dispatchEvent(new Event('visibilitychange')),
+    () => h.elements.canvas.dispatchEvent(new Event('pointerdown')),
+    () => sendKey(h, 'keydown', 'MetaLeft', 'Meta', { metaKey: true }),
+  ]) {
+    sendKey(h, 'keydown', 'ArrowUp', 'ArrowUp');
+    sendKey(h, 'keydown', 'ArrowUp', 'ArrowUp', { repeat: true });
+    assert.deepEqual([...keyboard.heldButtons()], ['up']);
+    cancel();
+    assert.equal(keyboard.heldButtons().size, 0);
+    // A repeat can arrive when the canvas gets the focus back, before the physical release.
+    sendKey(h, 'keydown', 'ArrowUp', 'ArrowUp', { repeat: true });
+    assert.equal(keyboard.heldButtons().size, 0);
+    assert.equal(keyboard.nextKey(), 'ArrowUp');
+    assert.equal(keyboard.nextKey(), undefined);
+  }
+
+  game.stop();
+  resume();
+  await session;
+});
+
 test('DOM physical keys, characters, modifiers, repeat and blur reach the game', async (t) => {
   const h = harness(t);
   const resume = pauseOpening(t, h.browser);
@@ -586,20 +651,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   await new Promise(setImmediate);
   const active = h.games.at(-1);
 
-  function send(type, code, key, options = {}) {
-    const event = Object.assign(new Event(type, { cancelable: true }), {
-      code,
-      key,
-      ctrlKey: false,
-      altKey: false,
-      ...options,
-    });
-
-    h.elements.canvas.dispatchEvent(event);
-
-    return event.defaultPrevented;
-  }
-
+  const send = (type, code, key, options) => sendKey(h, type, code, key, options);
   const buttons = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Numpad5: 16, Enter: 16 };
 
   const keys = [
