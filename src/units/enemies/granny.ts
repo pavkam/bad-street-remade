@@ -71,19 +71,16 @@ export const granny = enemy({
   name: 'granny',
   poses: {
     WalkLongStride: {
-      plantFeet: true,
       frames: [{ picture: 'walk-heel-lift', offsetX: -1 }],
       hurt: { near: 16, far: 36, floor: 10, ceiling: 64 },
       bearing: 8,
     },
     WalkFeetTogether: {
-      plantFeet: true,
       frames: [{ picture: 'walk-foot-passing', offsetX: -1 }],
       hurt: { near: 18, far: 36, floor: 10, ceiling: 64 },
       bearing: 12,
     },
     WalkReturnStride: {
-      plantFeet: true,
       frames: [{ picture: 'walk-heel-lift', offsetX: -1 }],
       anchor: 48,
       hurt: { near: 16, far: 36, floor: 10, ceiling: 64 },
@@ -91,7 +88,6 @@ export const granny = enemy({
       picture: 'WalkLongStride',
     },
     WalkReturnFeetTogether: {
-      plantFeet: true,
       frames: [{ picture: 'walk-foot-passing', offsetX: -1 }],
       anchor: 48,
       hurt: { near: 18, far: 36, floor: 10, ceiling: 64 },

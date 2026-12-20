@@ -60,8 +60,6 @@ WalkLongStride: {
 | `offsetY`     | Positive moves down. Use it for clear rows below a foot or shoulder.                                    |
 | `extraHeight` | Extends the drawing upward with its bottom fixed. Use sparingly for small differences in crouch height. |
 
-Set `plantFeet: true` on the poses of a stride on the ground. The renderer then keeps each drawing where it first appeared and shows a quarter of the body's travel until the next drawing, so the planted foot slides less than a pixel of the art. It changes only where the picture is drawn. Leave it off for jumps, rolls, hops and anything airborne. A pose that plants its feet needs extra drawings to hold.
-
 These adjustments affect only the named drawing. If a correction distorts the proportions or masks a missing transition, redraw that part of the movement. When working on a jump, leave the arc in the move script. When working on a roll, follow the center of the body and the point touching the floor.
 
 ## Discover a unit and select a move

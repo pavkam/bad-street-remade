@@ -86,28 +86,24 @@ const sheet = poseSheet(
   'player',
   {
     WalkLongStride: {
-      plantFeet: true,
       bearing: 4,
       frames: [{ picture: 'walk-heel-lift', offsetX: -4, extraHeight: 1 }],
       anchor: 44,
       hurt: { near: 8, far: 26, floor: 28, ceiling: 80 },
     },
     WalkRearFootRaised: {
-      plantFeet: true,
       frames: ['walk-foot-passing'],
       anchor: 44,
       hurt: { near: 16, far: 28, floor: 28, ceiling: 80 },
       bearing: 8,
     },
     WalkHeelFirst: {
-      plantFeet: true,
       frames: [{ picture: 'walk-heel-down', offsetX: -2, extraHeight: 1 }],
       anchor: 44,
       hurt: { near: 16, far: 28, floor: 28, ceiling: 80 },
       bearing: 2,
     },
     WalkKneesBent: {
-      plantFeet: true,
       frames: [{ picture: 'walk-knee-through', offsetX: -2 }],
       anchor: 44,
       hurt: { near: 14, far: 28, floor: 28, ceiling: 80 },

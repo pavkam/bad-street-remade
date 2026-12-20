@@ -79,20 +79,11 @@ export const thug = enemy({
   name: 'thug',
   poses: {
     WalkLongStride: {
-      plantFeet: true,
       frames: [{ picture: 'walk-heel-lift', offsetX: -2, extraHeight: 2 }],
       hurt: { near: 12, far: 26, ...Band.standing },
     },
-    WalkFeetTogether: {
-      plantFeet: true,
-      frames: [{ picture: 'walk-foot-passing', offsetX: -2 }],
-      bearing: 6,
-    },
-    WalkFrontFootRaised: {
-      plantFeet: true,
-      frames: [{ picture: 'walk-heel-down', offsetX: -2 }],
-      bearing: 2,
-    },
+    WalkFeetTogether: { frames: [{ picture: 'walk-foot-passing', offsetX: -2 }], bearing: 6 },
+    WalkFrontFootRaised: { frames: [{ picture: 'walk-heel-down', offsetX: -2 }], bearing: 2 },
     KnifeThrustBentArm: {
       frames: ['knife-thrust-draw-back'],
       hurt: { near: 8, far: 22, floor: 24, ceiling: 72 },
