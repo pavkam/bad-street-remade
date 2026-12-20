@@ -53,11 +53,47 @@ const PITCH_SMOOTH_SECONDS = 0.012;
 /** Larger moves in one tick are separate notes and keep a sharp change. */
 const SMOOTH_MAX_CENTS = 400;
 
+/** Duty cycles of the music's pulses. */
+const PULSE_NARROW = 0.25;
+/** A zero duty means the native square wave. */
+const PULSE_SQUARE = 0;
+const PULSE_REEDY = 0.375;
+const HALF = 0.5;
+/**
+ * Duty cycle of the music's pulse wave in each slot: accompaniment, bass, melody. The accompaniment
+ * is thin and plucked, the bass a full square and the melody reedy. Effects keep plain squares.
+ */
+const MUSIC_DUTY = [PULSE_NARROW, PULSE_SQUARE, PULSE_REEDY] as const;
+/** A narrow pulse carries less energy than a square. This lifts it back part of the way. */
+const NARROW_PULSE_LIFT = 1;
+/** Harmonics of a pulse wave: far more than any note of the game can use below the low-pass. */
+const PULSE_HARMONICS = 64;
+
+/** The Fourier series of a pulse wave that is high for the given fraction of each cycle. */
+function pulseWave(context: BaseAudioContext, duty: number): PeriodicWave {
+  const real = new Float32Array(PULSE_HARMONICS + 1);
+  const imag = new Float32Array(PULSE_HARMONICS + 1);
+
+  for (let harmonic = 1; harmonic <= PULSE_HARMONICS; harmonic++) {
+    const angle = harmonic * Math.PI * duty;
+    const size = Math.sin(angle) / harmonic;
+
+    real[harmonic] = size * Math.cos(angle);
+    imag[harmonic] = size * Math.sin(angle);
+  }
+
+  return context.createPeriodicWave(real, imag);
+}
+
 interface Voice {
   readonly oscillator: OscillatorNode;
   readonly gain: GainNode;
   hz: number;
   bendingUntil: number;
+  /** The duty of the pulse the oscillator plays, or zero for a native wave. */
+  duty: number;
+  /** Level multiplier that evens out the loudness of different waves. */
+  lift: number;
 }
 
 /** Reuse the sounding oscillator. Its detune starts at the old pitch and reaches
@@ -104,6 +140,15 @@ export function browserAudioSink(): AudioSink {
   let outputGain: GainNode | undefined;
   let activeNoise: OscillatorNode | undefined;
   let tonePlays = false;
+  const pulses = new Map<number, PeriodicWave>();
+
+  function makePulse(audio: BaseAudioContext, duty: number): PeriodicWave {
+    const wave = pulseWave(audio, duty);
+
+    pulses.set(duty, wave);
+
+    return wave;
+  }
 
   /** Without browser audio the sink stays silent. */
   async function activate(): Promise<void> {
@@ -155,6 +200,7 @@ export function browserAudioSink(): AudioSink {
     outputGain = undefined;
     context = undefined;
     tonePlays = false;
+    pulses.clear();
 
     try {
       await closing?.close();
@@ -186,7 +232,7 @@ export function browserAudioSink(): AudioSink {
     gain.gain.value = 0;
     oscillator.connect(gain).connect(toneGain);
     oscillator.start();
-    tones.push({ oscillator, gain, hz: 0, bendingUntil: 0 });
+    tones.push({ oscillator, gain, hz: 0, bendingUntil: 0, duty: 0, lift: 1 });
   }
 
   function playTones(frequenciesHz: readonly number[], voicing?: Voicing): void {
@@ -212,9 +258,18 @@ export function browserAudioSink(): AudioSink {
     for (const [index, voice] of tones.entries()) {
       const hz = frequenciesHz[index] ?? 0;
       const wave = voicing?.waves[index] ?? 'square';
+      const duty = voicing ? 0 : (MUSIC_DUTY[index] ?? 0);
 
-      if (voice.oscillator.type !== wave) {
-        voice.oscillator.type = wave;
+      if (duty !== voice.duty || (!duty && voice.oscillator.type !== wave)) {
+        if (duty) {
+          ok(context, 'A pulse needs an active audio context');
+          voice.oscillator.setPeriodicWave(pulses.get(duty) ?? makePulse(context, duty));
+        } else {
+          voice.oscillator.type = wave;
+        }
+
+        voice.duty = duty;
+        voice.lift = duty ? 1 + NARROW_PULSE_LIFT * (HALF / duty - 1) * HALF : 1;
       }
 
       const strike = entering || !voice.hz;
@@ -228,7 +283,7 @@ export function browserAudioSink(): AudioSink {
       }
 
       const gain = voice.gain.gain;
-      const level = hz > 0 ? 1 / count : 0;
+      const level = hz > 0 ? voice.lift / count : 0;
 
       if (previousVoicing?.decayMs?.[index]) {
         gain.cancelScheduledValues(at);

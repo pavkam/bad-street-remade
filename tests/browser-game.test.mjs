@@ -79,7 +79,14 @@ function harness(t) {
     }
 
     createOscillator() {
-      this.oscillator = { ...node(), frequency: param(), detune: param() };
+      this.oscillator = {
+        ...node(),
+        frequency: param(),
+        detune: param(),
+        setPeriodicWave() {
+          this.type = 'custom';
+        },
+      };
 
       this.oscillators.push(this.oscillator);
 
@@ -96,6 +103,10 @@ function harness(t) {
 
     createBiquadFilter() {
       return { ...node(), frequency: param(), Q: param() };
+    }
+
+    createPeriodicWave() {
+      return {};
     }
 
     createWaveShaper() {
@@ -467,7 +478,8 @@ test('an effect bends only live parts, once, and a catch-up tick clears any unfi
   ]);
   assert.deepEqual(high.detune.events, []);
   playTones([220, 330]);
-  assert.deepEqual([bass.type, high.type], ['square', 'square']);
+  // The music gives its first slot a narrow pulse and its second the native square.
+  assert.deepEqual([bass.type, high.type], ['custom', 'square']);
   silence();
   playTones([440, 660], voicing);
   playTones([220, 330]);
@@ -553,7 +565,9 @@ test('the sink shares volume across sounding parts, reuses their oscillators and
   const { oscillators, gains } = contexts[0];
   const volumes = () => gains.slice(2).map(({ gain }) => gain.events.at(-1)[0]);
 
-  playTones([220, 330, 440, 550]);
+  const voicing = { waves: ['square', 'square', 'square', 'square'], bendMs: 0 };
+
+  playTones([220, 330, 440, 550], voicing);
   assert.deepEqual(
     oscillators.map(({ frequency }) => frequency.events.at(-1)),
     [
@@ -564,12 +578,30 @@ test('the sink shares volume across sounding parts, reuses their oscillators and
     ],
   );
   assert.deepEqual(volumes(), [0.25, 0.25, 0.25, 0.25]);
-  playTones([0, 333]);
+  playTones([0, 333], { waves: ['square', 'square'], bendMs: 0 });
   assert.equal(oscillators.length, 4);
   assert.deepEqual(oscillators[1].frequency.events.at(-1), [333, 2]);
   assert.deepEqual(volumes(), [0, 1, 0, 0]);
   await close();
   assert.ok(oscillators.every(({ stopped }) => stopped));
+});
+
+test('the music gives each slot its own pulse width and lifts the narrow ones', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, playTones, close } = browser.speaker;
+
+  await activate();
+  playTones([220, 330, 440]);
+  const { oscillators, gains } = contexts[0];
+
+  assert.deepEqual(
+    oscillators.map(({ type }) => type),
+    ['custom', 'square', 'custom'],
+  );
+  const [thin, full, reedy] = gains.slice(2).map(({ gain }) => gain.events.at(-1)[0] * 3);
+
+  assert.ok(thin > reedy && reedy > full && full === 1, 'a narrower pulse is lifted more');
+  await close();
 });
 
 test('audio sink methods work independently of their receiver and activation requires a closed sink', async (t) => {
