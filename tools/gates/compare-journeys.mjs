@@ -14,7 +14,9 @@
 // the same way in both builds. The result is one line, "n journeys, n presents, n differ", then the
 // first difference of each kind (the step of the journey it happened in). --save writes both
 // pictures of those first differences as PNG files. --random is the number of random journeys (200).
-// Exit code 1 when a present differs or a journey does not run to its end.
+// A random key sequence can confirm Quit in the lobby. Both runs must take that exit
+// on the same presentation. A scripted journey always has to reach its last command.
+// Exit code 1 for any difference or unexpected ending.
 //
 // --except leaves a rectangle of the 320 x 200 picture out of the comparison, or several, with a
 // semicolon between them. It is for a difference that is meant: a run without it shows that the change
@@ -1006,6 +1008,7 @@ function randomJourney(index) {
   return {
     name: `random keys ${String(index)}`,
     seed: 50_000 + index,
+    allowMenuQuit: true,
     *script(h) {
       const random = seeded(90_000 + index);
       const pick = (values) => values[Math.floor(random() * values.length)];
@@ -1195,6 +1198,8 @@ async function play(build, journey, keep) {
   const labels = [];
   let picture;
   let failure;
+  let atMenu = false;
+  let menuQuit = false;
   let tick = 0;
   let stepping = false;
   const step = () => {
@@ -1287,6 +1292,12 @@ async function play(build, journey, keep) {
     // Older builds called the same host callback present().
     present: render,
     onBoundary(name, current) {
+      if (name === 'menu.ready') {
+        atMenu = true;
+      } else if (name === 'stage.setup') {
+        atMenu = false;
+      }
+
       context.game = current;
       context.seen[name] = (context.seen[name] ?? 0) + 1;
       step();
@@ -1297,14 +1308,20 @@ async function play(build, journey, keep) {
 
   try {
     await game.run();
-    failure = 'the game ended before the journey';
+    // The title menu calls stop() only after confirmation. A bare return,
+    // a stop during play or a premature end in a scripted journey still fails.
+    if (journey.allowMenuQuit && atMenu && game.isStopped?.()) {
+      menuQuit = true;
+    } else {
+      failure = 'the game ended before the journey';
+    }
   } catch (error) {
     if (error !== DONE) {
       failure = `${context.label}: ${String(error?.message ?? error)}`;
     }
   }
 
-  return { presents: context.presents, labels, failure, picture };
+  return { presents: context.presents, labels, failure, picture, menuQuit };
 }
 
 async function compare(oldRoot, newRoot, journeys, save) {
@@ -1317,6 +1334,12 @@ async function compare(oldRoot, newRoot, journeys, save) {
     const length = Math.max(was.presents.length, is.presents.length);
     const kinds = {};
     let differ = 0;
+
+    if (was.menuQuit !== is.menuQuit) {
+      const stopped = was.menuQuit ? was : is;
+
+      stopped.failure = 'only this build quit at the menu';
+    }
 
     for (let present = 0; present < length; present++) {
       if (was.presents[present] !== is.presents[present]) {
@@ -1346,7 +1369,7 @@ async function compare(oldRoot, newRoot, journeys, save) {
 
     // One line per journey as it ends, so a long run shows its first difference at once.
     process.stderr.write(
-      `${journey.name}: ${String(is.presents.length)} presents, ${String(differ)} differ${Object.entries(
+      `${journey.name}: ${String(is.presents.length)} presents, ${String(differ)} differ${was.menuQuit && is.menuQuit ? ', both quit at the menu' : ''}${Object.entries(
         kinds,
       )
         .map(([kind, present]) => `; first in "${kind}" at ${String(present)}`)

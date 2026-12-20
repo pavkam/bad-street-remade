@@ -32,6 +32,8 @@ Use `npm run --silent motion -- --list` for discovery. After a build, `node tool
 - `gates/compare-journeys.mjs`: the same question, pictures included, for what no tape reaches: the menu, games of one and two players, game over, the high-score table and name entry, the demo, stage cards, the time bonus, and 200 journeys of random keys. `node tools/gates/compare-journeys.mjs <old build> <new build>` presents every picture on both built checkouts and reports how many differ and the first difference of each kind (about a quarter of an hour; `--only <text>` for one journey, `--save <directory>` for the two pictures).
 - `gates/artwork-check.mjs`: an author's tool (see [Authoring a street](../docs/authoring-streets.md)): checks a street's encounter against the limits the script cannot see: the room, the size of each unit, and how many a street holds.
 
+A random journey may finish by confirming Quit in the lobby. Both runs must take that exit and show identical pictures up to it. A scripted journey must reach its final command.
+
 ## The baseline (baseline/)
 
 - `baseline/write-baseline.mjs` (`node tools/baseline/write-baseline.mjs --replace`): writes `tests/replays/baseline.json`, the game's own state, clock, speaker and sound for every tape. Only for an approved change of play, in a commit of its own.
