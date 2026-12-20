@@ -3,7 +3,7 @@
   "parts": [
     {
       "wave": "triangle",
-      "decayMs": 475,
+      "decayMs": 405,
       "notes": [
         { "note": "G5", "ms": 83 },
         { "note": "G5", "ms": 56, "legato": true },
@@ -18,7 +18,7 @@
     },
     {
       "wave": "triangle",
-      "decayMs": 535,
+      "decayMs": 440,
       "notes": [
         { "note": "F4", "ms": 28, "vibrato": "throw", "legato": true },
         { "glideTo": "F4", "ms": 222, "cents": -14.6, "vibrato": "throw", "legato": true },
@@ -29,7 +29,7 @@
     },
     {
       "wave": "triangle",
-      "decayMs": 470,
+      "decayMs": 420,
       "notes": [
         { "note": "D4", "ms": 28, "vibrato": "throw", "legato": true },
         { "glideTo": "D4", "ms": 222, "cents": -17.3, "vibrato": "throw", "legato": true },

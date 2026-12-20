@@ -44,6 +44,14 @@ export function validateVoicing(voicing: Voicing, parts: number): void {
     throw new RangeError('The entry bend must fit in one audio tick');
   }
 
+  if (voicing.portamentoMs !== undefined) {
+    validateNumber(voicing.portamentoMs, 'portamentoMs');
+
+    if (voicing.portamentoMs < 0 || voicing.portamentoMs > AUDIO_INTERVAL_MS) {
+      throw new RangeError('portamentoMs must fit in one audio tick');
+    }
+  }
+
   if (voicing.waves.length !== parts) {
     throw new RangeError('Each part needs one waveform');
   }

@@ -20,6 +20,17 @@
       "decayMs": 290,
       "notes": [{ "note": "rest", "ms": 28 }],
       "loop": [{ "glideTo": "G2", "ms": 1333, "overMs": 655.2, "legato": true }]
+    },
+    {
+      "wave": "sawtooth",
+      "notes": [],
+      "loop": [
+        { "note": "rest", "ms": 111 },
+        { "note": "D3", "ms": 56 },
+        { "note": "rest", "ms": 111 },
+        { "note": "G2", "ms": 56 },
+        { "note": "rest", "ms": 56 }
+      ]
     }
   ]
 }

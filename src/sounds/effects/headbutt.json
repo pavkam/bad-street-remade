@@ -3,7 +3,7 @@
   "parts": [
     {
       "wave": "square",
-      "decayMs": 190,
+      "decayMs": 220,
       "notes": [
         { "note": "C2", "ms": 1333, "vibrato": "rumble", "legato": true },
         { "note": "C2", "ms": 1333, "vibrato": "rumble" }

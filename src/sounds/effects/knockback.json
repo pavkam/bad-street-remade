@@ -1,5 +1,6 @@
 {
   "bendMs": 25,
+  "portamentoMs": 38,
   "parts": [
     { "wave": "square", "notes": [] },
     {
@@ -7,6 +8,15 @@
       "decayMs": 220,
       "notes": [{ "note": "C1", "ms": 667, "vibrato": "wobble" }]
     },
-    { "wave": "triangle", "decayMs": 54, "notes": [{ "note": "C4", "ms": 667 }] }
+    { "wave": "triangle", "decayMs": 45, "notes": [{ "note": "C4", "ms": 667 }] },
+    {
+      "wave": "square",
+      "decayMs": 220,
+      "notes": [
+        { "note": "E4", "ms": 28, "legato": true },
+        { "glideTo": "D3", "ms": 83, "legato": true },
+        { "glideTo": "G2", "ms": 111, "legato": true }
+      ]
+    }
   ]
 }

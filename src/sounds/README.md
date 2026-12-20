@@ -12,7 +12,7 @@ The [punch](effects/punch.json) has one part.
   "parts": [
     {
       "wave": "triangle",
-      "decayMs": 85,
+      "decayMs": 110,
       "notes": [
         { "note": "G6", "ms": 56, "legato": true },
         { "glideTo": "G6", "ms": 222, "cents": -45.94 }
@@ -28,13 +28,13 @@ The game and Sound Check use [the same music rate](../parameters.ts) to play the
 
 ## How a hit takes over the tune
 
-A hit borrows the oscillators already playing the [street theme](street-theme.ts). Each part can choose a `square`, `triangle`, `sawtooth` or `sine` wave. The effect's `bendMs` sets how quickly the previous pitches slide into its first chord. Use zero for an immediate attack. A bend must fit in one audio tick (about 55.56 ms). A silent part has no pitch to bend from.
+A hit borrows the oscillators already playing the [street theme](street-theme.ts). Each part can choose a `square`, `triangle`, `sawtooth` or `sine` wave. The effect's `bendMs` sets how quickly the previous pitches slide into its first chord. Use zero for an immediate attack. Set `portamentoMs` to smooth later pitch changes on a sounding part. Each transition must fit in one audio tick (about 56 ms). A part entering after a rest starts directly on its new pitch.
 
-Give a part a positive integer `decayMs` for a percussive sound. Its volume falls to a quarter in the first quarter of that time, then fades to zero. A pitch change carries the fade forward. A new effect or a return from a rest starts it again. Omit the field or use zero to sustain the part. In [knockback](effects/knockback.json) the high accent fades in 54 ms while the bass lasts 220 ms.
+Give a part a positive integer `decayMs` for a percussive sound. Its gain falls linearly to zero. A pitch change carries the fade forward. A new effect or a return from a rest starts it again. Omit the field or use zero to sustain the part. In [knockback](effects/knockback.json) the high accent fades in 45 ms. A fourth part slides from E4 toward G2 over the bass so the grab is audible on small speakers.
 
-For a moving sound, set `sustainMs` on the score to keep the attack at full volume before each part fades. In the [Thug’s thrust](effects/thug-middle-strike.json), the square wave climbs and falls at full level for 155 ms, then decays over 65 ms. A second slash can take over on the next audio tick.
+For a moving sound, set `sustainMs` on the score to keep the attack at full volume before each part fades. The [Thug’s thrust](effects/thug-middle-strike.json) starts with a sharp square wave. The fourth part rests for 56 ms, then answers with a rounder descending triangle wave. The [wider slash](effects/thug-outer-strike.json) gives both parts longer to sound.
 
-The theme holds its place while an effect plays. A higher [priority](../units/sound-priority.ts) interrupts a lower one. Once the last sounding part ends or fades out, the next audio tick continues the suspended phrase. A silent tail releases priority too. The opening pause only applies when queuing music. The [80 ms impact](effects/impact.json) that accompanies a screen shake briefly takes over the output while the score continues.
+The theme holds its place while an effect plays. A higher [priority](../units/sound-priority.ts) interrupts a lower one. Once the last sounding part ends or fades out, the next audio tick continues the suspended phrase. A silent tail releases priority too. If every effect part rests before a later entrance, the theme plays in the gap and the effect keeps its place. The opening pause only applies when queuing music. The [80 ms impact](effects/impact.json) that accompanies a screen shake briefly takes over the output while the score continues.
 
 The player starts the [headbutt](effects/headbutt.json) at contact and releases it when the impact pose ends, even if the move is interrupted.
 
@@ -49,11 +49,11 @@ The player starts the [headbutt](effects/headbutt.json) at contact and releases 
 
 - Durations round to the nearest of 36 musical steps per second, with a minimum of one step. Longer notes release on their last step. Use `"legato": true` to sound through that step.
 - `cents` tunes the target pitch. A semitone is 100 cents. Negative values lower the pitch. Use `overMs` to end a glide early and sustain its target. The [turn](effects/granny-turn.json) preserves a high sweep that folds through the pitch range three times with `wraps`. Its hold uses `on` to settle on a new pitch.
-- `times` repeats a note a fixed number of times, as in the [knockdown](effects/knockdown.json). A part with a `loop` plays its `notes` once and repeats the loop until interrupted. The three parts of the [held strike](effects/held-strike.json) loop at different rates.
+- `times` repeats a note a fixed number of times, as in the [knockdown](effects/knockdown.json). A part with a `loop` plays its `notes` once and repeats the loop until interrupted. The parts of the [held strike](effects/held-strike.json) loop at different rates.
 - `vibrato` names a [preset](effects/vibrato.json). `stepHz` is the pitch change each step and `periodMs` is the duration of a full swing. `begins` can set its initial direction to `rising` or `falling`. `stepped` publishes changes halfway through and at the end of each half cycle. `pullHz` draws the pitch back toward the note each step, doubling for each octave above zero.
 
 ## Adding and checking a sound
 
 For a new effect, copy [jump.ts](jump.ts) and its JSON under new names. Export it from [index.ts](index.ts). A unit can request it with `this.sound(jump, SoundPriority.jump, 'the player jumps')`. Priorities and reasons belong to callers.
 
-The [score reader](effects/index.ts) checks both the introduction and the loop and uses the same `play`, `glideTo`, `rest` and `hold` instructions as the theme. Each performance has fresh channels. After building, run `node --test tests/effect-scores.test.mjs tests/audio*.test.mjs tests/sound*.test.mjs` to check the [recordings](../../tests/audio-cues/README.md), timing, looping and interruptions. Run `npm run test:e2e:browser` to check playback in Chromium.
+The [score reader](effects/index.ts) checks both the introduction and the loop and uses the same `play`, `glideTo`, `rest` and `hold` instructions as the theme. Each performance has fresh channels. After building, run `node --test tests/effect-scores.test.mjs tests/audio*.test.mjs tests/sound*.test.mjs` to check the [recordings](../../tests/audio-cues/README.md), timing, looping and interruptions. Run `npm run test:e2e:browser` to check playback in Chromium. The [audio tests](../../tests/browser-e2e/audio.spec.mjs) measure every mixed interval with the bass attenuated and check for silent gaps, the two knife accents and the return to the next chord.

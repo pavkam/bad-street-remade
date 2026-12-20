@@ -123,11 +123,10 @@ function carryVoices(audio, left = voicesAfter(knockdown)) {
   Object.defineProperty(audio, 'mixer', { get: () => mixer, set() {} });
   Object.defineProperty(audio, 'effects', {
     get: () => channels,
-    set(next) {
-      // The recording keeps three slots even when a cue has fewer parts.
-      const spare = emptyChannels();
-
-      next.push(...spare.slice(next.length));
+    set(parts) {
+      // Only the three original slots inherited instrument state. New layers
+      // belong to the live mix, and a missing original slot stays silent.
+      const next = emptyChannels().map((empty, index) => parts[index] ?? empty);
 
       for (const [index, channel] of next.entries()) {
         const {
@@ -188,7 +187,7 @@ function carryVoices(audio, left = voicesAfter(knockdown)) {
 
 /** What a sound that has been played to its end leaves of its voices, when nothing was left to it. */
 function voicesAfter(sound) {
-  const audio = synthesizer(NO_OUTPUT);
+  const { audio } = withSingleSpeaker({ audio: synthesizer(NO_OUTPUT) });
   const { vibratos, current } = carryVoices(audio, { channels: emptyChannels(), vibratos: [] });
 
   audio.play(sound, 0, 'what it leaves');

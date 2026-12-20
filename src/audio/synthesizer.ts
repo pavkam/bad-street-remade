@@ -91,35 +91,47 @@ export function synthesizer(output: AudioSink): {
   const soundingMs: number[] = [];
   let endsBeforeNextTick = false;
 
-  // Follow the same attacks as the sink. A pitch change carries the envelope
-  // forward, while a rest leaves room for a later entrance. Empty parts are done.
-  function fadesBeforeNextTick(track: Track, pitches: readonly number[]): boolean {
+  // Match the sink's attack and fade on every voice. Drop spent pitches from
+  // the mix so they cannot dilute a later entrance or hold the speaker open.
+  function effectPitches(track: Track, pitches: readonly number[]): readonly number[] {
     const { decayMs, sustainMs = 0 } = track.voicing ?? {};
 
     if (!decayMs) {
-      return false;
+      return pitches;
     }
 
-    let finished = true;
+    endsBeforeNextTick = true;
 
-    for (const [index, channel] of audio.effects.entries()) {
+    return pitches.map((pitch, index) => {
+      const channel = audio.effects[index];
+
+      ok(channel, 'Each effect pitch needs its own channel');
+
       if (!channel.playing) {
-        continue;
+        return 0;
       }
 
-      const elapsed = pitches[index] ? (soundingMs[index] ?? 0) + AUDIO_INTERVAL_MS : 0;
       const decay = decayMs[index];
 
-      // An explicit rest can precede a fresh attack. A released pitch that
-      // the mixer no longer offers (such as the knife harmony) is already quiet.
-      if (!decay || !channel.heard.pitch || (elapsed && elapsed < sustainMs + decay)) {
-        finished = false;
+      if (!decay) {
+        endsBeforeNextTick = false;
+
+        return pitch;
       }
 
-      soundingMs[index] = elapsed;
-    }
+      const elapsed = soundingMs[index] ?? 0;
+      const duration = sustainMs + decay;
 
-    return finished;
+      soundingMs[index] = pitch ? elapsed + AUDIO_INTERVAL_MS : 0;
+
+      // A rest can precede a fresh attack. A released note that the mixer
+      // no longer offers is already quiet.
+      if (!channel.heard.pitch || (pitch && elapsed + AUDIO_INTERVAL_MS < duration)) {
+        endsBeforeNextTick = false;
+      }
+
+      return elapsed < duration ? pitch : 0;
+    });
   }
 
   const empty: readonly Channel[] = [];
@@ -381,19 +393,37 @@ export function synthesizer(output: AudioSink): {
         return;
       }
 
-      const current = playing === theme ? musicMixer : audio.mixer;
-      const pitches = current.next(audio.audible);
+      let sounding = playing;
+      let pitches =
+        sounding && sounding !== theme
+          ? effectPitches(sounding, audio.mixer.next(audio.effects))
+          : musicMixer.next(audio.music);
 
       ok(pitches.length === audio.audible.length, 'The mixer must preserve every channel slot');
 
-      if (playing && playing !== theme) {
-        endsBeforeNextTick = fadesBeforeNextTick(playing, pitches);
+      // An effect may have a rest before its next attack. Give that time to
+      // the tune without discarding the rest of the effect or its priority.
+      if (
+        sounding !== theme &&
+        theme &&
+        audio.musicEnabled &&
+        !audio.pause &&
+        !pitches.some(Boolean)
+      ) {
+        for (let count = 0; count < STEPS_PER_TICK; count++) {
+          for (const channel of audio.music) {
+            channel.step();
+          }
+        }
+
+        sounding = theme;
+        pitches = musicMixer.next(audio.music);
       }
 
       if (pitches.some((pitch) => pitch > 0)) {
         audio.output.playTones(
           pitches.map((pitch) => pitch * HERTZ_PER_UNIT),
-          playing?.voicing,
+          sounding?.voicing,
         );
       } else {
         audio.silence();

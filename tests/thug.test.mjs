@@ -116,7 +116,7 @@ test('the knife sweeps through repeated cuts and yields to contact, then the tun
   assert.deepEqual(listen('upperThrust', 152, 12), [thrust, spinningHit.voicing, theme]);
   assert.deepEqual(listen('crossSlash', 152, 12), [swing, spinningHit.voicing, theme]);
   // Just outside reach, each stroke is heard. The last two are back to back.
-  assert.deepEqual(listen('repeatedAttack', 220, 25), [
+  assert.deepEqual(listen('repeatedAttack', 220, 27), [
     thrust,
     theme,
     swing,

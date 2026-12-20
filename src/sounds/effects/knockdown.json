@@ -41,6 +41,14 @@
         { "note": "D#4", "ms": 222, "vibrato": "fall", "times": 5 },
         { "note": "hold", "ms": 667, "vibrato": "fall" }
       ]
+    },
+    {
+      "wave": "triangle",
+      "notes": [
+        { "note": "rest", "ms": 2444 },
+        { "note": "D3", "ms": 28, "legato": true },
+        { "glideTo": "G2", "ms": 639, "legato": true }
+      ]
     }
   ]
 }

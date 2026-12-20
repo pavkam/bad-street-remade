@@ -7,8 +7,6 @@ import type { AudioSink, NoiseBurst, Voicing } from './index.js';
 const OUTPUT_VOLUME = 0.1;
 /** The high-pass filter attenuates lower frequencies. */
 const HIGH_PASS_HERTZ = 80;
-// A hit loses most of its energy in the first quarter of its decay.
-const ATTACK_FRACTION = 0.25;
 
 interface Voice {
   readonly oscillator: OscillatorNode;
@@ -145,7 +143,8 @@ export function browserAudioSink(): AudioSink {
     const at = context.currentTime;
 
     const entering = !tonePlays || voicing !== previousVoicing;
-    const bendMs = tonePlays && !activeNoise && voicing && entering ? voicing.bendMs : 0;
+    const glide = entering ? voicing?.bendMs : voicing?.portamentoMs;
+    const bendMs = tonePlays && !activeNoise ? (glide ?? 0) : 0;
 
     for (const [index, voice] of tones.entries()) {
       const hz = frequenciesHz[index] ?? 0;
@@ -181,7 +180,6 @@ export function browserAudioSink(): AudioSink {
           gain.setValueAtTime(level, release);
         }
 
-        gain.linearRampToValueAtTime(level * ATTACK_FRACTION, release + decay * ATTACK_FRACTION);
         gain.linearRampToValueAtTime(0, release + decay);
       }
     }

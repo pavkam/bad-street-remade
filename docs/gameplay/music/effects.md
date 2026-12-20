@@ -28,11 +28,11 @@ High and low parts rise together while another changes pitch in a step. The land
 
 ## Impact sounds
 
-A low grab or spin kick triggers [knockback](../../../src/sounds/effects/knockback.json). The higher note fades in 54 ms, leaving a short bass thump. Other punches and kicks use their own [decay times](../../../src/sounds/README.md#how-a-hit-takes-over-the-tune). The tune resumes when the bass fades, about 220 ms after the grab.
+A low grab or spin kick triggers [knockback](../../../src/sounds/effects/knockback.json). A falling accent sounds above the low thump so the grab carries on small speakers. Other punches and kicks use their own [decay times](../../../src/sounds/README.md#how-a-hit-takes-over-the-tune). The tune resumes when the bass fades, about 220 ms after the grab.
 
 ## The Thug’s knife
 
-The [thrust](../../../src/sounds/effects/thug-middle-strike.json) and [slash](../../../src/sounds/effects/thug-outer-strike.json) keep the moving blade at full volume for 155 ms. The sweep fades by 220 ms, in time for the next cut. A heavy hit can take over when the blade connects.
+The [thrust](../../../src/sounds/effects/thug-middle-strike.json) and [slash](../../../src/sounds/effects/thug-outer-strike.json) start with a sharp chirp, followed by a lower, descending whistle. The thrust lasts about 220 ms and the wider slash about 390 ms. A heavy hit can take over when the blade connects.
 
 ## A hold and throw
 
@@ -40,12 +40,13 @@ A high accent and a sliding part fade as a changing lower pattern takes over. As
 
 Follow the [hold and release](../units/combat.md#holds-and-releases) across the sound parts.
 
-| Part         | At the catch         | While you hold             | When you throw                            |
-| ------------ | -------------------- | -------------------------- | ----------------------------------------- |
-| High notes   | A high note starts   | The accent fades away      | The phrase dips, rises and fades          |
-| Middle part  | A lower note answers | A short pattern repeats    | A sliding tone fades out                  |
-| Sliding part | A brief rest         | A glide joins in and fades | The last slide dies away                  |
-| Theme        | Pauses in place      | Waits                      | Resumes as the finishing phrase fades out |
+| Part         | At the catch         | While you hold               | When you throw                            |
+| ------------ | -------------------- | ---------------------------- | ----------------------------------------- |
+| High notes   | A high note starts   | The accent fades away        | The phrase dips, rises and fades          |
+| Middle part  | A lower note answers | A short pattern repeats      | A sliding tone fades out                  |
+| Sliding part | A brief rest         | A glide joins in and fades   | The last slide dies away                  |
+| Bass accents | Enter between notes  | Mark the gaps in the pattern | Stop as the throw begins                  |
+| Theme        | Pauses in place      | Waits                        | Resumes as the finishing phrase fades out |
 
 A blast can interrupt the loop. Requests to repeat the loop during the blast are discarded. The finishing phrase has enough priority to cut across either sound.
 

@@ -76,6 +76,10 @@ test('bad effect data fails before a fight, including notes in the loop', () => 
   for (const sustainMs of [null, '70', -1, 0.5]) {
     assert.throws(() => effect({ ...score, sustainMs }), /sustain/);
   }
+
+  for (const portamentoMs of [null, '35', -1, 56, NaN]) {
+    assert.throws(() => effect({ ...score, portamentoMs }), /portamento/);
+  }
 });
 
 function listen() {
@@ -112,9 +116,9 @@ test('the same voices take the jump, grip and throw, then resume the suspended m
     assert.deepEqual(position(), before);
   }
 
-  // The longest fade ends at 535 ms. All ten audible batches belong to
+  // The longest fade ends at 440 ms. All eight audible batches belong to
   // the throw. The next output must be the next full chord of the theme.
-  for (let tick = 1; tick < 10; tick++) {
+  for (let tick = 1; tick < 8; tick++) {
     audio.tick();
     assert.equal(heard.at(-1).voicing, heldStrikeFinale.voicing);
     assert.deepEqual(position(), before);
@@ -156,6 +160,39 @@ test('every finite effect hands its last sounding chord directly to the saved ph
   }
 });
 
+test('each knife stroke opens sharply and answers with a longer, falling whistle', () => {
+  for (const [cue, attack, answer] of [
+    [thugMiddleStrike, 1, 3],
+    [thugOuterStrike, 2, 5],
+  ]) {
+    const { audio, heard } = listen();
+    const whistle = [];
+
+    audio.play(cue, 1, 'knife');
+
+    for (let tick = 0; tick < attack; tick++) {
+      audio.tick();
+      const { hz } = heard.at(-1);
+
+      assert.ok(Math.max(...hz) > 900);
+      assert.equal(hz[3], 0);
+    }
+
+    for (let tick = 0; tick < answer; tick++) {
+      audio.tick();
+      const { hz } = heard.at(-1);
+
+      assert.deepEqual(hz.slice(0, 3), [0, 0, 0]);
+      assert.ok(hz[3] > 0 && hz[3] < (whistle.at(-1) ?? 600));
+      whistle.push(hz[3]);
+    }
+
+    assert.ok(whistle.at(-1) < whistle[0] / 2);
+    audio.tick();
+    assert.equal(audio.playing, streetTheme);
+  }
+});
+
 test('a rest, a late entrance and a sustained part survive a shorter fade', () => {
   const cue = effect({
     ...score,
@@ -175,6 +212,7 @@ test('a rest, a late entrance and a sustained part survive a shorter fade', () =
   const audio = synthesizer({
     ...NO_OUTPUT,
     playTones: (hz) => requests.push(hz),
+    silence: () => requests.push([]),
   });
 
   audio.play(cue, 1, 'staggered voices');
@@ -182,11 +220,26 @@ test('a rest, a late entrance and a sustained part survive a shorter fade', () =
   audio.tick();
   audio.tick();
   assert.equal(requests[0][1], 0);
+  assert.deepEqual(requests[1], [], 'no output for the gap when there is no music');
+  assert.equal(requests[2][0], 0);
   assert.ok(requests[2][1] > 0);
   audio.tick();
   assert.equal(audio.playing, cue);
   audio.tick();
   assert.equal(audio.playing, undefined);
+
+  // With music, the gap plays one chord. The second voice still gets its entrance.
+  const music = listen();
+
+  music.audio.play(cue, 1, 'staggered voices');
+  music.audio.tick();
+  assert.equal(music.heard.at(-1).voicing, cue.voicing);
+  music.audio.tick();
+  assert.equal(music.heard.at(-1).voicing, undefined);
+  assert.ok(music.heard.at(-1).hz.some(Boolean));
+  music.audio.tick();
+  assert.equal(music.heard.at(-1).voicing, cue.voicing);
+  assert.ok(music.heard.at(-1).hz[1] > 0);
 
   audio.play(heldStrike, 1, 'continuous grip');
 
@@ -203,13 +256,17 @@ test('a fading hit releases priority by its last audible batch, even with music 
   audio.toggleMusic();
   const before = position();
 
-  for (const cue of [thugMiddleStrike, thugOuterStrike, knockback]) {
+  for (const [cue, ticks] of [
+    [thugMiddleStrike, 4],
+    [thugOuterStrike, 7],
+    [knockback, 4],
+  ]) {
     audio.play(cue, 3, 'take over');
     audio.tick();
     audio.play(punch, 0, 'too early');
     assert.equal(audio.playing, cue);
 
-    for (let tick = 1; tick < 4; tick++) {
+    for (let tick = 1; tick < ticks; tick++) {
       audio.tick();
       assert.equal(heard.at(-1).voicing, cue.voicing);
     }

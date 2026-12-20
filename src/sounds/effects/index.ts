@@ -37,6 +37,8 @@ interface Voice {
 
 export interface Score {
   readonly bendMs: number;
+  /** Duration of the glide between successive pitches within the effect. */
+  readonly portamentoMs?: number;
   /** Keep a moving attack at full volume for this long before its decay. */
   readonly sustainMs?: number;
   readonly parts: readonly Voice[];
@@ -171,7 +173,7 @@ function part(voice: Voice): Part {
 
 /** The track factory checks all waveform names and the entry bend before playback. */
 export function effect(score: Score): Effect {
-  checkFields(score, ['parts', 'bendMs', 'sustainMs']);
+  checkFields(score, ['parts', 'bendMs', 'portamentoMs', 'sustainMs']);
   validateArray(score.parts, 'parts');
   const parts = score.parts.map(part);
   const waves = score.parts.map(({ wave }) => wave) as Voicing['waves'];
@@ -179,6 +181,7 @@ export function effect(score: Score): Effect {
   const voicing = {
     waves,
     bendMs: score.bendMs,
+    ...(score.portamentoMs !== undefined && { portamentoMs: score.portamentoMs }),
     ...(score.sustainMs !== undefined && { sustainMs: score.sustainMs }),
     ...(decayMs.some((time) => time !== 0) && { decayMs }),
   };

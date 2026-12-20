@@ -3,7 +3,7 @@
   "parts": [
     {
       "wave": "square",
-      "decayMs": 190,
+      "decayMs": 220,
       "notes": [{ "note": "C2", "ms": 333, "vibrato": "growl" }]
     },
     {
@@ -11,6 +11,6 @@
       "decayMs": 92,
       "notes": [{ "note": "C8", "ms": 333, "vibrato": "buzz" }]
     },
-    { "wave": "square", "decayMs": 155, "notes": [{ "note": "G2", "ms": 333 }] }
+    { "wave": "square", "decayMs": 220, "notes": [{ "note": "G2", "ms": 333 }] }
   ]
 }

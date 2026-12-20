@@ -469,6 +469,28 @@ test('an effect bends only live parts, once, and a catch-up tick clears any unfi
   assert.deepEqual(high.detune.events, []);
 });
 
+test('a knife glide joins pitches inside the second sound and leaves the entrance sharp', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, playTones, close } = browser.speaker;
+  const sound = { waves: ['square', 'triangle'], bendMs: 13, portamentoMs: 50 };
+
+  await activate();
+  playTones([949, 0], sound);
+  const [context] = contexts;
+  const [, answer] = context.oscillators;
+
+  context.currentTime = 2.06;
+  playTones([0, 588], sound);
+  assert.deepEqual(answer.detune.events, []);
+  context.currentTime = 2.12;
+  playTones([0, 294], sound);
+  assert.deepEqual(answer.detune.events, [
+    [1200, 2.12],
+    ['ramp', 0, 2.12 + 0.05],
+  ]);
+  await close();
+});
+
 test('a fading part keeps its tail through pitch changes and yields to the next cue', async (t) => {
   const { browser, contexts } = harness(t);
   const { activate, playTones, close } = browser.speaker;
