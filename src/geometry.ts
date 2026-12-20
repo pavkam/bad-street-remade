@@ -14,7 +14,7 @@ export const WORLD_WIDTH = 2 * PAGE_WIDTH;
 export const RULE_GRID_UNITS = 2;
 /** World units covered by a sprite pixel at art scale one. */
 export const UNITS_PER_ART_PIXEL = 2;
-/** World units in one scrolling column, also the horizontal sprite grid. */
+/** World units in one scrolling column. */
 export const StreetColumnUnits = 8;
 /** Width in columns of a complete view, including the opening scroll. */
 export const PREFILL_COLUMNS = 40;

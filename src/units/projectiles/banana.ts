@@ -15,13 +15,13 @@ export const banana = companion({
   attributes: { size: UnitSize.Prop },
   poses: {
     ThrownBanana: {
-      frames: ['thrown-banana-turn'],
+      frames: [{ picture: 'thrown-banana-turn', offsetX: -1 }],
       durationMs: 160,
       loop: true,
       picture: 'gorilla/thrown-banana',
       anchor: 24,
       hurt: UNTOUCHABLE,
-      bearing: 2,
+      bearing: 5,
       bottomInset: 20,
       height: 18,
     },

@@ -17,10 +17,13 @@ export const bruiser = enemy({
   attributes: { health: 5, tooHeavyToLift: true },
   enters: { right: {} },
   poses: {
-    WalkLongStride: { frames: ['walk-heel-lift'], bearing: 2 },
-    WalkFeetTogether: { frames: ['walk-foot-passing'], bearing: 6 },
-    WalkFrontFootRaised: { frames: ['walk-heel-down'], bearing: 2 },
-    WalkKneesBent: { frames: ['walk-knee-through'], bearing: 6 },
+    WalkLongStride: {
+      frames: [{ picture: 'walk-heel-lift', offsetX: -1, extraHeight: 1 }],
+      bearing: 2,
+    },
+    WalkFeetTogether: { frames: ['walk-foot-passing'], bearing: 5 },
+    WalkFrontFootRaised: { frames: [{ picture: 'walk-heel-down', offsetX: 1 }], bearing: 3 },
+    WalkKneesBent: { frames: [{ picture: 'walk-knee-through', offsetX: 1 }], bearing: 4 },
     BellyChargeWindup: { frames: ['belly-charge-lean'] },
     KnockdownFaceDown: { frames: ['knockdown-settle'], hurt: body(Span.broad, Band.low) },
     BellyChargeImpact: { frames: ['belly-charge-follow-through'] },

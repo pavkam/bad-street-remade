@@ -71,24 +71,24 @@ export const granny = enemy({
   name: 'granny',
   poses: {
     WalkLongStride: {
-      frames: ['walk-heel-lift'],
+      frames: [{ picture: 'walk-heel-lift', offsetX: -1 }],
       hurt: { near: 16, far: 36, floor: 10, ceiling: 64 },
       bearing: 8,
     },
     WalkFeetTogether: {
-      frames: ['walk-foot-passing'],
+      frames: [{ picture: 'walk-foot-passing', offsetX: -1 }],
       hurt: { near: 18, far: 36, floor: 10, ceiling: 64 },
       bearing: 12,
     },
     WalkReturnStride: {
-      frames: ['walk-heel-lift'],
+      frames: [{ picture: 'walk-heel-lift', offsetX: -1 }],
       anchor: 48,
       hurt: { near: 16, far: 36, floor: 10, ceiling: 64 },
       bearing: 8,
       picture: 'WalkLongStride',
     },
     WalkReturnFeetTogether: {
-      frames: ['walk-foot-passing'],
+      frames: [{ picture: 'walk-foot-passing', offsetX: -1 }],
       anchor: 48,
       hurt: { near: 18, far: 36, floor: 10, ceiling: 64 },
       bearing: 12,

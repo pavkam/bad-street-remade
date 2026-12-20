@@ -23,9 +23,9 @@ export const blackBelt = enemy({
     unanswered: [Impact.Lift, Impact.Stagger, Impact.Knockback],
   },
   poses: {
-    RollSideways: { frames: ['roll-shoulder-down'] },
-    RollHeadDown: { frames: ['roll-legs-together'] },
-    RollFeetForward: { frames: ['roll-soles-turned'] },
+    RollSideways: { frames: [{ picture: 'roll-shoulder-down', offsetX: 1 }] },
+    RollHeadDown: { frames: [{ picture: 'roll-legs-together', offsetY: 2 }] },
+    RollFeetForward: { bearing: 1, frames: [{ picture: 'roll-soles-turned', offsetY: 2 }] },
     Hidden: {
       anchor: 48,
       hurt: body(Span.broad, Band.low),

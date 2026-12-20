@@ -1,14 +1,16 @@
 import { STEP_MS } from '../timing.js';
-import type { Pose } from '../units/shared/pose-sheet.js';
+import type { Drawing, Pose } from '../units/shared/pose-sheet.js';
 import type { Unit } from '../units/unit.js';
 import type { Camera, StreetScenery, StreetUnits } from './index.js';
 import type { Area, Image, Surface } from '../rendering/index.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import {
   artUnits,
+  fromFractions,
   PanoramaRepeatX,
   StreetColumnUnits,
   StreetFrame,
+  WORLD_WIDTH,
   WorldView,
 } from '../geometry.js';
 import { validateImage } from '../rendering/validation.js';
@@ -125,6 +127,7 @@ export function streetScenery(options: {
     timeMs: number;
   } {
     const sprites = new Map<Unit, Sprite>();
+    const view = camera.view;
     let foreground: Unit | undefined;
 
     function capture(unit: Unit): void {
@@ -134,7 +137,26 @@ export function streetScenery(options: {
         return;
       }
 
-      const animation = unit.state.shownPose?.animation;
+      const prior = previous?.sprites.get(unit);
+      const { motion, shownFrame, shownPose } = unit.state;
+      const animation = shownPose?.animation;
+
+      // The rules move a whole stride on its first turn. Leave the unplayed
+      // part for later turns, keeping the camera's own movement immediate.
+      if (motion.framesLeft !== undefined && motion.speed !== 0 && shownFrame.framesLeft > 1) {
+        const speed = fromFractions(motion.speed);
+        const pending = speed * (shownFrame.framesLeft - 1);
+        const scroll = view.left - (previous?.view.left ?? view.left);
+        const advance = previous?.timeMs === timeMs ? 0 : speed;
+
+        // A blocked step, nudge or wrap can replace the requested travel.
+        const tolerance = Number.EPSILON * WORLD_WIDTH;
+
+        if (!prior || Math.abs(placement.x - prior.x + scroll - pending - advance) <= tolerance) {
+          placement.left -= pending;
+          placement.x -= pending;
+        }
+      }
 
       if (!animation) {
         sprites.set(unit, placement);
@@ -143,7 +165,7 @@ export function streetScenery(options: {
       }
 
       // Sample the original hold once. A hit can interrupt it, but a repaint cannot restart it.
-      const last = previous?.sprites.get(unit)?.sequence;
+      const last = prior?.sequence;
       const sequence =
         last?.animation === animation
           ? last
@@ -169,7 +191,7 @@ export function streetScenery(options: {
       capture(foreground);
     }
 
-    return { view: camera.view, sprites, timeMs };
+    return { view, sprites, timeMs };
   }
 
   function background(screen: Surface, view: Area, outgoing?: Image): void {
@@ -214,48 +236,52 @@ export function streetScenery(options: {
   }
 
   function sprite(surface: Surface, placement: Sprite, timeMs: number): void {
-    const name = pictureAt(placement, timeMs);
-    const picture = pictures.get(name);
+    const { image, offsetX = 0, offsetY = 0, extraHeight = 0 } = pictureAt(placement, timeMs);
+    const picture = pictures.get(image);
 
     if (picture === undefined) {
-      throw new RangeError(`No picture for sprite ${name}`);
+      throw new RangeError(`No picture for sprite ${image}`);
     }
 
-    surface.draw(placement.left, placement.top, picture, {
+    const left = placement.left + (placement.mirrored ? -offsetX : offsetX);
+    const top = placement.top + offsetY - extraHeight;
+
+    surface.draw(left, top, picture, {
       width: artUnits(picture.width, placement.artScale),
-      height: artUnits(picture.height, placement.verticalScale),
+      height: artUnits(picture.height, placement.verticalScale) + extraHeight,
       mirrored: placement.mirrored,
     });
   }
 }
 
 /** A one-shot holds its last drawing. Only an explicit loop repeats. */
-function pictureAt({ image, sequence }: Sprite, timeMs: number): string {
+function pictureAt({ image, sequence }: Sprite, timeMs: number): Drawing {
   if (!sequence) {
-    return image;
+    return { image };
   }
 
   const {
-    animation: { images, loop },
+    animation: { frames, loop },
     startMs,
     durationMs,
   } = sequence;
   // Subtracting timestamps can put an exact frame boundary just below the deadline.
   const elapsed = Math.max(0, timeMs - startMs + Number.EPSILON * timeMs);
   const position = loop ? elapsed % durationMs : elapsed;
-  const frame = Math.floor((position * images.length) / durationMs);
+  const frame = Math.floor((position * frames.length) / durationMs);
 
-  return images[Math.min(frame, images.length - 1)] ?? image;
+  return frames[Math.min(frame, frames.length - 1)] ?? { image };
 }
 
-/** Keep the displayed pose up to its deadline. Never slide across a wrap, a turn or a departure. */
+/** Move the old drawing by the body's travel. Its own bearing and height last until the swap. */
 function between(from: Sprite, to: Sprite | undefined, progress: number): Sprite {
-  if (from.mirrored !== to?.mirrored) {
+  // A roll can flip the picture without moving the origin. A real turn can relocate it.
+  if (!to || (from.mirrored !== to.mirrored && from.turnOffset !== 0)) {
     return from;
   }
 
-  const dx = to.left - from.left;
-  const dy = to.top - from.top;
+  const dx = to.x - from.x;
+  const dy = to.bottom - from.bottom;
 
   if (Math.abs(dx) > WorldView.width / 2 || Math.abs(dy) > WorldView.height / 2) {
     return from;

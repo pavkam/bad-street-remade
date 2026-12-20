@@ -16,14 +16,15 @@ export const invisibleProjectile = unit({
     },
     // These two pictures are reached by Shorty's pose numbers.
     ShortyFeetTogether: {
-      frames: ['walk-foot-passing'],
+      frames: [{ picture: 'walk-foot-passing', offsetX: -1 }],
       anchor: 48,
       hurt: { near: 14, far: 32, floor: 76, ceiling: 116 },
-      bearing: 4,
+      bearing: 6,
       picture: 'shorty/walk-feet-together',
     },
     ShortyLongStride: {
-      frames: ['walk-heel-lift'],
+      bearing: -4,
+      frames: [{ picture: 'walk-heel-lift', offsetX: -1 }],
       anchor: 48,
       hurt: { near: 8, far: 26, floor: 74, ceiling: 122 },
       picture: 'shorty/walk-long-stride',

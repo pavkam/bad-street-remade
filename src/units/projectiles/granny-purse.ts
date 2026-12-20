@@ -10,7 +10,7 @@ export const grannyPurse = companion({
   attributes: { size: UnitSize.Prop },
   poses: {
     ThrownPurse: {
-      frames: ['thrown-purse-tilted'],
+      frames: [{ picture: 'thrown-purse-tilted', offsetX: 1 }],
       durationMs: 220,
       loop: true,
       picture: 'granny/thrown-purse',

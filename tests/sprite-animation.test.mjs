@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import artwork from '../dist/compiled-artwork.js';
-import { HUD_HEIGHT, WorldView } from '../dist/geometry.js';
+import { HUD_HEIGHT, StreetColumnUnits, toFractions, WorldView } from '../dist/geometry.js';
 import { surface } from '../dist/rendering/surface.js';
 import { font } from './adapters/node-font.mjs';
 import { game } from '../dist/game/game.js';
 import { streetScenery } from '../dist/playfield/drawing.js';
 import { ActionLock } from '../dist/units/state.js';
+import { Facing, MotionFrames } from '../dist/units/facing.js';
 import { STEP_MS } from '../dist/timing.js';
 import { sharedSheets, unitPoses } from '../dist/units/families.js';
 import { posePictures, poseSheet } from '../dist/units/shared/pose-sheet.js';
@@ -51,7 +52,7 @@ test('a family can animate a pose from its own PNGs without changing its geometr
 
   assert.deepEqual(geometry, make({}));
   assert.deepEqual(animation, {
-    images: ['boxer/guard', 'boxer/breathe'],
+    frames: [{ image: 'boxer/guard' }, { image: 'boxer/breathe' }],
     durationMs: 400,
     loop: true,
   });
@@ -61,6 +62,11 @@ test('a family can animate a pose from its own PNGs without changing its geometr
   assert.throws(() => make({ frames: ['../guard'] }), TypeError);
   assert.throws(() => make({ frames: ['missing'] }), /No bitmap/);
   assert.throws(() => make({ frames: ['step'] }), /same size/);
+  assert.throws(() => make({ frames: [null] }), TypeError);
+  assert.throws(() => make({ frames: [{ picture: 'breathe', offsetX: 1.5 }] }), RangeError);
+  assert.throws(() => make({ frames: [{ picture: 'breathe', extraHeight: -1 }] }), RangeError);
+  assert.throws(() => make({ frames: [{ picture: 'breathe', offsetY: NaN }] }), /offsetY/);
+  assert.throws(() => make({ frames: [{ picture: 'breathe', shift: 2 }] }), /shift/);
   assert.throws(() => make({ frames: ['breathe'], durationMs: 0 }), RangeError);
   assert.throws(() => make({ durationMs: 400, loop: true }), /needs animation frames/);
   assert.throws(
@@ -120,7 +126,66 @@ function stage(role = 'player') {
   return { current, actor, paint };
 }
 
-test('the halfway drawing moves with the old pose until the next turn, even on a hit', () => {
+test('one rules step travels evenly through a held drawing, a repaint and camera scroll', () => {
+  for (const sign of [-1, 1]) {
+    const { current, actor, paint } = stage();
+    const { state } = actor;
+    const distance = 3 * sign;
+
+    state.facing = sign === 1 ? Facing.Right : Facing.Left;
+    state.shownPose = { ...unitPoses.player.poses.WalkLongStride, animation: undefined };
+    const start = paint(0)[0].left;
+
+    state.motion.framesLeft = MotionFrames.Continuous;
+    state.motion.speed = toFractions(distance);
+    state.x += distance * 3;
+    state.shownFrame.framesLeft = 3;
+
+    assert.equal(paint(STEP_MS, 0.5)[0].left, start + distance / 2);
+    assert.equal(paint(STEP_MS)[0].left, start + distance);
+    assert.equal(paint(STEP_MS)[0].left, start + distance);
+    assert.equal(state.x, 100 + distance * 3);
+
+    current.playfield.camera.worldColumn++;
+    state.x -= StreetColumnUnits;
+    state.shownFrame.framesLeft--;
+    assert.equal(paint(2 * STEP_MS)[0].left, start + 2 * distance - StreetColumnUnits);
+    state.shownFrame.framesLeft--;
+    assert.equal(paint(3 * STEP_MS)[0].left, start + 3 * distance - StreetColumnUnits);
+  }
+});
+
+test('a blocked step stays still and a turn across the world seam never sweeps the screen', () => {
+  const { actor, paint } = stage();
+  const { state } = actor;
+
+  state.shownPose = { ...unitPoses.player.poses.FightingStance, animation: undefined };
+  const [start] = paint(0);
+
+  state.motion.framesLeft = MotionFrames.Continuous;
+  state.motion.speed = toFractions(3);
+  state.shownFrame.framesLeft = 3;
+  assert.deepEqual(paint(STEP_MS), [start]);
+  state.x = 480;
+  state.facing = Facing.Left;
+  assert.deepEqual(paint(2 * STEP_MS, 0.75), [start]);
+  assert.notDeepEqual(paint(2 * STEP_MS), [start]);
+});
+
+test('a roll keeps its travel even when the picture flips at the end of the turn', () => {
+  const { actor, paint } = stage('black-belt');
+  const { state } = actor;
+
+  state.shownPose = { ...unitPoses['black-belt'].poses.RollSideways, animation: undefined };
+  const [start] = paint(0);
+
+  state.x += 9;
+  state.facing = state.facing === Facing.Left ? Facing.Right : Facing.Left;
+  assert.deepEqual(paint(STEP_MS, 0.5), [{ ...start, left: start.left + 4.5 }]);
+  assert.notEqual(paint(STEP_MS)[0].mirrored, start.mirrored);
+});
+
+test('a shorter hit pose cannot drag the old drawing down or change its bearing early', () => {
   const { actor, paint } = stage();
   const { WalkLongStride, KnockbackLeaning } = unitPoses.player.poses;
   const { state } = actor;
@@ -137,14 +202,15 @@ test('the halfway drawing moves with the old pose until the next turn, even on a
   state.shownPose = KnockbackLeaning;
   state.shownFrame.framesLeft = 1;
   const next = actor.sprite();
-  const shift = next.top - start.top;
 
-  assert.deepEqual(paint(2 * STEP_MS, 0.4), [{ ...start, top: start.top + 0.4 * shift }]);
+  assert.notEqual(next.top, start.top);
+  assert.notEqual(next.left, start.left);
+
+  assert.deepEqual(paint(2 * STEP_MS, 0.4), [start]);
   const middle = paint(2 * STEP_MS, 0.5);
 
-  assert.deepEqual(middle, [
-    { ...start, top: start.top + 0.5 * shift, picture: sprites.get('player/walk-heel-lift') },
-  ]);
+  assert.equal(middle[0].picture, sprites.get('player/walk-heel-lift'));
+  assert.equal(middle[0].top + middle[0].height, start.top + start.height);
   assert.deepEqual(paint(2 * STEP_MS, 0.5), middle);
   assert.equal(paint(2 * STEP_MS)[0].picture, sprites.get(KnockbackLeaning.image));
   assert.equal(state.shownPose, KnockbackLeaning);
@@ -152,10 +218,8 @@ test('the halfway drawing moves with the old pose until the next turn, even on a
 
   state.shownPose = WalkLongStride;
   assert.deepEqual(paint(3 * STEP_MS), [start]);
-  const held = [{ ...start, picture: middle[0].picture }];
-
-  assert.deepEqual(paint(4 * STEP_MS), held);
-  assert.deepEqual(paint(5 * STEP_MS), held);
+  assert.deepEqual(paint(4 * STEP_MS), middle);
+  assert.deepEqual(paint(5 * STEP_MS), middle);
 });
 
 test('the first punch stays extended through contact and retracts during recovery', () => {
@@ -198,8 +262,13 @@ test('two Thugs taking the same step keep independent starting times and facing'
   assert.equal(first.picture, sprites.get('thug/walk-long-stride'));
   assert.equal(other.picture, first.picture);
   assert.notEqual(other.mirrored, first.mirrored);
-  assert.deepEqual(advanced, { ...first, picture: sprites.get('thug/walk-heel-lift') });
-  assert.equal(paint(2 * STEP_MS)[1].picture, advanced.picture);
+  assert.equal(advanced.picture, sprites.get('thug/walk-heel-lift'));
+  const mirrored = paint(2 * STEP_MS)[1];
+
+  assert.equal(mirrored.picture, advanced.picture);
+  assert.equal(mirrored.left - other.left, first.left - advanced.left);
+  assert.equal(advanced.top + advanced.height, first.top + first.height);
+  assert.equal(mirrored.top + mirrored.height, other.top + other.height);
 });
 
 test('the basketball starts turning only when it becomes visible and keeps its anchor', () => {

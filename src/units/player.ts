@@ -86,7 +86,8 @@ const sheet = poseSheet(
   'player',
   {
     WalkLongStride: {
-      frames: ['walk-heel-lift'],
+      bearing: 4,
+      frames: [{ picture: 'walk-heel-lift', offsetX: -4, extraHeight: 1 }],
       anchor: 44,
       hurt: { near: 8, far: 26, floor: 28, ceiling: 80 },
     },
@@ -97,13 +98,13 @@ const sheet = poseSheet(
       bearing: 8,
     },
     WalkHeelFirst: {
-      frames: ['walk-heel-down'],
+      frames: [{ picture: 'walk-heel-down', offsetX: -2, extraHeight: 1 }],
       anchor: 44,
       hurt: { near: 16, far: 28, floor: 28, ceiling: 80 },
       bearing: 2,
     },
     WalkKneesBent: {
-      frames: ['walk-knee-through'],
+      frames: [{ picture: 'walk-knee-through', offsetX: -2 }],
       anchor: 44,
       hurt: { near: 14, far: 28, floor: 28, ceiling: 80 },
       bearing: 8,
@@ -580,7 +581,7 @@ export function* land(player: PlayerUnit): UnitSequence {
 }
 
 /** One walk cycle; the order is read again before each pose. */
-const STRIDE = [
+export const playerStride = [
   step(poses.WalkLongStride, { milliseconds: 167, unitsPerSecond: 54 }),
   step(poses.WalkRearFootRaised, { milliseconds: 167 }),
   step(poses.WalkHeelFirst, { milliseconds: 167 }),
@@ -593,7 +594,7 @@ export function* walk(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.FightingStance));
 
   for (;;) {
-    for (const frame of STRIDE) {
+    for (const frame of playerStride) {
       if (!player.commandUnchanged()) {
         yield player.refresh();
 

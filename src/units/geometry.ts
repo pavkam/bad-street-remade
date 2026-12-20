@@ -2,6 +2,7 @@ import { isSize, SIZE_MEASURES, UnitSize } from './unit-size.js';
 import { Facing } from './facing.js';
 import {
   FLOOR_ROW,
+  fromFractions,
   gridPosition,
   type PoseGeometry,
   PROP_ANCHOR_ABOVE_ROW,
@@ -105,7 +106,7 @@ export function playerAnchor(state: UnitState): number {
   return state.seen.facing === Facing.Right ? 0 : STREET_LEFT_EDGE;
 }
 
-/** Project the sprite onto the artwork grid. A prop may be hidden or drawn at half height. */
+/** Keep the moving origin separate from the edges of the current drawing. */
 export function spritePlacement(
   state: UnitState,
   offset = 0,
@@ -113,6 +114,9 @@ export function spritePlacement(
   | {
       image: string;
       artScale: number;
+      x: number;
+      bottom: number;
+      turnOffset: number;
       left: number;
       top: number;
       verticalScale: number;
@@ -126,7 +130,7 @@ export function spritePlacement(
   }
 
   const prop = isSize(state.standing, UnitSize.Prop);
-  const x = gridPosition(state.x, StreetColumnUnits);
+  const x = state.x + fromFractions(state.motion.fraction);
   let y = gridPosition(state.y, UNITS_PER_ART_PIXEL);
 
   if (prop) {
@@ -135,7 +139,7 @@ export function spritePlacement(
       UNITS_PER_ART_PIXEL,
     );
 
-    if (!hasActed(state) || x === 0 || anchor === 0) {
+    if (!hasActed(state) || gridPosition(state.x, StreetColumnUnits) === 0 || anchor === 0) {
       return undefined;
     }
 
@@ -149,11 +153,16 @@ export function spritePlacement(
     x + (mirrored ? heldWidth(state) - drawn.bearing : drawn.bearing + drawn.width),
   );
 
+  const top = wrapPage(y - drawn.bottomInset - offset - drawn.height);
+
   return {
     image: pose.image,
     artScale,
+    x,
+    bottom: top + drawn.height,
+    turnOffset: mirrorOffset(state, pose),
     left: right - drawn.width,
-    top: wrapPage(y - drawn.bottomInset - offset - drawn.height),
+    top,
     verticalScale: prop && !state.doubledLines ? artScale * 2 : artScale,
     mirrored,
   };

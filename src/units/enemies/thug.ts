@@ -78,9 +78,12 @@ function returnStrokeX(x: number, facing: Facing): number {
 export const thug = enemy({
   name: 'thug',
   poses: {
-    WalkLongStride: { frames: ['walk-heel-lift'], hurt: { near: 12, far: 26, ...Band.standing } },
-    WalkFeetTogether: { frames: ['walk-foot-passing'], bearing: 2 },
-    WalkFrontFootRaised: { frames: ['walk-heel-down'], bearing: 2 },
+    WalkLongStride: {
+      frames: [{ picture: 'walk-heel-lift', offsetX: -2, extraHeight: 2 }],
+      hurt: { near: 12, far: 26, ...Band.standing },
+    },
+    WalkFeetTogether: { frames: [{ picture: 'walk-foot-passing', offsetX: -2 }], bearing: 6 },
+    WalkFrontFootRaised: { frames: [{ picture: 'walk-heel-down', offsetX: -2 }], bearing: 2 },
     KnifeThrustBentArm: {
       frames: ['knife-thrust-draw-back'],
       hurt: { near: 8, far: 22, floor: 24, ceiling: 72 },

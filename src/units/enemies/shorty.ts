@@ -237,16 +237,17 @@ export const shorty = enemy({
   // these poses by that box. Each such pose below states that box as its own.
   poses: {
     WalkFeetTogether: {
-      frames: ['walk-foot-passing'],
+      frames: [{ picture: 'walk-foot-passing', offsetX: -1 }],
       hurt: { near: 14, far: 32, floor: 76, ceiling: 116 },
-      bearing: 4,
+      bearing: 6,
     },
     WalkLongStride: {
-      frames: ['walk-heel-lift'],
+      bearing: -4,
+      frames: [{ picture: 'walk-heel-lift', offsetX: -1 }],
       hurt: { near: 8, far: 26, floor: 74, ceiling: 122 },
     },
     WalkFrontFootRaised: {
-      frames: ['walk-heel-down'],
+      frames: [{ picture: 'walk-heel-down', offsetX: -1 }],
       hurt: { near: 20, far: 34, floor: 28, ceiling: 78 },
     },
     OpenCoatToDrop: {

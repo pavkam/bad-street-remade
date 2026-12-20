@@ -1,6 +1,6 @@
 import { artUnits, PAGE_WIDTH, type PoseGeometry } from '../../geometry.js';
 import type { Image } from '../../rendering/index.js';
-import { validateArray, validateBoolean, validateInteger } from '../../utils.js';
+import { validateArray, validateBoolean, validateInteger, validateObject } from '../../utils.js';
 import spriteSizes from './compiled-sprite-sizes.js';
 
 /** A sprite bitmap's width and its number of rows, as the picture files hold them. */
@@ -9,13 +9,28 @@ interface BitmapSize {
   readonly rows: number;
 }
 
+/** Fine adjustments in world units. The pose's reach and timing stay fixed. */
+interface Registration {
+  /** Forward along the facing direction. */
+  readonly offsetX?: number;
+  /** Down the screen, for a drawing with extra space below the feet. */
+  readonly offsetY?: number;
+  /** Extend upwards from the same foot line. */
+  readonly extraHeight?: number;
+}
+
+/** A resolved PNG and its visual adjustments within the pose. */
+export interface Drawing extends Registration {
+  readonly image: string;
+}
+
 /** One pose: the bitmap that draws it and where its picture and body are. */
 export interface Pose extends PoseGeometry {
   /** The bitmap under `assets/graphics/sprites`, named after the pose; none for a pose that draws nothing. */
   readonly image: string | undefined;
   /** A drawing sequence within this pose. All frames share its anchor, hurt box and timing. */
   readonly animation?: {
-    readonly images: readonly string[];
+    readonly frames: readonly Drawing[];
     readonly durationMs?: number;
     readonly loop?: boolean;
   };
@@ -153,8 +168,8 @@ export interface PoseDraft {
    * its own geometry.
    */
   readonly picture?: string | null;
-  /** Extra PNG stems in the same folder, played in order over this pose's hold. */
-  readonly frames?: readonly string[];
+  /** Extra PNG stems in playback order. Only drawings needing alignment specify adjustments. */
+  readonly frames?: readonly (string | (Registration & { readonly picture: string }))[];
   /** Time for one pass, e.g. when several steps share a punch through contact and recovery. */
   readonly durationMs?: number;
   /** Repeat the drawings while this pose remains visible, as for a spinning ball. */
@@ -203,7 +218,10 @@ export function poseSheet<const Name extends string>(
 
 /** All pictures drawn by a pose, in playback order. A blank pose has none. */
 export function posePictures(pose: Pose): readonly string[] {
-  return pose.animation?.images ?? (pose.image === undefined ? [] : [pose.image]);
+  return (
+    pose.animation?.frames.map((frame) => frame.image) ??
+    (pose.image === undefined ? [] : [pose.image])
+  );
 }
 
 function animationOf(
@@ -241,14 +259,28 @@ function animationOf(
 
   const folder = image.slice(0, image.lastIndexOf('/'));
   const base = sizeOf(image);
-  const images = [image];
+  const drawings: Drawing[] = [{ image }];
 
   for (const frame of frames) {
-    if (typeof frame !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(frame)) {
+    if (typeof frame !== 'string') {
+      validateObject(frame, 'frame');
+    }
+
+    const { picture, ...adjustments } = typeof frame === 'string' ? { picture: frame } : frame;
+
+    if (typeof picture !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(picture)) {
       throw new TypeError('An animation frame must name a PNG in the pose folder');
     }
 
-    const file = `${folder}/${frame}`;
+    for (const [name, value] of Object.entries(adjustments)) {
+      if (name !== 'offsetX' && name !== 'offsetY' && name !== 'extraHeight') {
+        throw new TypeError(`Unknown drawing adjustment ${name}`);
+      }
+
+      validateInteger(value, name, name === 'extraHeight' ? 0 : Number.MIN_SAFE_INTEGER);
+    }
+
+    const file = `${folder}/${picture}`;
     const size = sizeOf(file);
 
     if (!size) {
@@ -259,10 +291,14 @@ function animationOf(
       throw new RangeError(`Animation frame ${file} must have the same size as ${image}`);
     }
 
-    images.push(file);
+    drawings.push({ image: file, ...adjustments });
   }
 
-  return { images, ...(durationMs !== undefined && { durationMs }), ...(loop && { loop }) };
+  return {
+    frames: drawings,
+    ...(durationMs !== undefined && { durationMs }),
+    ...(loop && { loop }),
+  };
 }
 
 function checkArtScale(folder: string, artScale: number): void {
