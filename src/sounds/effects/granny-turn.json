@@ -1,8 +1,10 @@
 {
   "bendMs": 18,
+  "sustainMs": 350,
   "parts": [
     {
       "wave": "square",
+      "decayMs": 35,
       "notes": [
         { "note": "G13", "ms": 83, "legato": true },
         { "glideTo": "D#6", "ms": 250, "cents": 10.85, "wraps": -3 },
