@@ -795,9 +795,17 @@ export function* headbutt(player: PlayerUnit): UnitSequence {
     yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 222 }));
     player.nudge(-RECOIL_SHIFT);
     yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 167 }));
-    player.sound(headbuttSound, SoundPriority.blow, 'the headbutt lands');
     player.nudge(RECOIL_SHIFT);
-    yield player.presentFrame(step(poses.HeadbuttImpact, { milliseconds: 167 }));
+    player.game.camera.requestShake();
+    player.sound(headbuttSound, SoundPriority.blow, 'the headbutt lands');
+
+    // The score sustains the rumble for seconds. Release it with the pose, even on cancellation.
+    try {
+      yield player.presentFrame(step(poses.HeadbuttImpact, { milliseconds: 167 }));
+    } finally {
+      player.game.audio.stop(headbuttSound);
+    }
+
     player.nudge(-LUNGE_SHIFT);
     yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 167 }));
   } else {

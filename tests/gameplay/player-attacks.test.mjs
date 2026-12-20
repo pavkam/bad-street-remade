@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { simulationSteps, STEP_MS } from '../../dist/timing.js';
 import { Facing } from '../../dist/units/facing.js';
+import { headbutt } from '../../dist/sounds/index.js';
 import { step } from '../../dist/units/shared/frames.js';
 import { startCast } from '../adapters/play-stage.mjs';
 import { unitKinds, unitSpawns } from '../adapters/shipped.mjs';
@@ -235,6 +236,13 @@ for (const [name, move] of Object.entries(attacks)) {
     const miss = attack(name, move, 'thug', stances.thug, 140);
 
     assert.deepEqual(hit.animation, poses[name], 'on contact');
+    if (name === 'headbutt') {
+      assert.deepEqual(hit.shakes, [500]);
+      assert.deepEqual(hit.rumble, [500, 556, 611]);
+      assert.deepEqual(miss.shakes, []);
+      assert.deepEqual(miss.rumble, []);
+    }
+
     let missed = poses[name];
 
     if (missed[0][1] === grab) {
@@ -328,6 +336,8 @@ function attack(name, move, kind, stance, distance) {
   // Release before a second move can start. The biker finishes his crash after
   // the kick has ended, while a thrown opponent takes damage on landing.
   const animation = [];
+  const shakes = [];
+  const rumble = [];
 
   for (let i = 0; i < simulationSteps(kind === 'biker' ? 1333 : 1000); i++) {
     if (i === simulationSteps(167)) {
@@ -336,9 +346,19 @@ function attack(name, move, kind, stance, distance) {
 
     stage.update();
     const pose = stage.player.shownPose?.image?.split('/').at(-1);
+    const time = Math.round(i * STEP_MS);
+
+    if (game.playfield.camera.shakeRequested) {
+      shakes.push(time);
+      game.playfield.camera.cancelShake();
+    }
+
+    if (game.audio.playing === headbutt) {
+      rumble.push(time);
+    }
 
     if (pose !== animation.at(-1)?.[1]) {
-      animation.push([Math.round(i * STEP_MS), pose]);
+      animation.push([time, pose]);
     }
   }
 
@@ -346,6 +366,8 @@ function attack(name, move, kind, stance, distance) {
 
   return {
     animation,
+    shakes,
+    rumble,
     result: {
       contacts,
       damage: health - target.state.health,
