@@ -286,7 +286,7 @@ export interface Game {
   waitFrame(): Promise<void>;
   /** Present an illustration with optional lettering once. Hold until the timeout or a key without stepping the stage. */
   showImage(image: Image, milliseconds: number, lines?: readonly ScreenLine[]): Promise<void>;
-  /** Wait through a stage message, or poll a score screen for one update, where any key leaves. */
+  /** Wait through a stage message, or poll scores for one update. Any key dismisses demo scores. */
   wait(milliseconds?: number): Promise<FlowStep>;
   /** Run the opening, menu and stages until stopped. */
   run(): Promise<void>;

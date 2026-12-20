@@ -191,11 +191,11 @@ export class StagePlay {
   }
 
   private async leaveRequested(): Promise<boolean> {
-    if (this.game.session.isDemo) {
-      return this.game.keyboard.pendingCount > 0;
-    }
-
     const key = this.game.pollKey();
+
+    if (this.game.session.isDemo) {
+      return key !== undefined;
+    }
 
     return key === LEAVE_KEY || (key === 'Escape' && (await this.game.pause()) === 'to-menu');
   }

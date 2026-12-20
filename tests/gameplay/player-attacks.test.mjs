@@ -236,6 +236,7 @@ for (const [name, move] of Object.entries(attacks)) {
     const miss = attack(name, move, 'thug', stances.thug, 140);
 
     assert.deepEqual(hit.animation, poses[name], 'on contact');
+
     if (name === 'headbutt') {
       assert.deepEqual(hit.shakes, [500]);
       assert.deepEqual(hit.rumble, [500, 556, 611]);

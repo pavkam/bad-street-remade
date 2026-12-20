@@ -37,6 +37,18 @@ test('fire that ends the name leaves the table too, and Enter shows it for a fra
   assert.equal(await tableFramesAfter('Enter', 'Enter'), 1);
 });
 
+test('a tap during the first player’s score table preserves the other player’s turn', async () => {
+  const game = createGame({ ...STAND_IN_DISPLAY, ...testHost() });
+
+  game.startSession(game.newGame(2));
+  game.session.active.lives = 0;
+  game.keyboard.press('Enter');
+  game.keyboard.release('Enter');
+  assert.equal(await game.highScores.show(0), 'continue');
+  assert.ok(game.session.passTurn());
+  assert.equal(game.session.turn, 'second');
+});
+
 function enterName(score, readNameKey) {
   return runHighScoreScreen(
     createGame(),

@@ -9,6 +9,7 @@ async function openMenu(page) {
   const played = await PlayedPage.open(page);
 
   const title = await played.see('title');
+
   await page.clock.runFor(3.25 * SECOND);
   expect(await played.see('menu')).not.toEqual(title);
 
@@ -50,7 +51,9 @@ test('the demo starts after nine seconds on the menu', async ({ page }) => {
 
   await page.keyboard.down('Enter');
   await page.clock.runFor(400);
-  expect(await played.see('menu after holding Enter during the demo')).toEqual(played.seen[1].frame);
+  expect(await played.see('menu after holding Enter during the demo')).toEqual(
+    played.seen[1].frame,
+  );
   const returned = await shownFrames(page);
 
   await page.keyboard.up('Enter');
@@ -64,7 +67,10 @@ test('a fresh press leaves either half of the demo score display and the menu ta
   const played = await openMenu(page);
   const menu = played.seen.at(-1).frame;
 
-  for (const [delay, key] of [[10_000, 'Enter'], [14_000, 'a']]) {
+  for (const [delay, key] of [
+    [10_000, 'Enter'],
+    [14_000, 'a'],
+  ]) {
     await page.clock.runFor(9000 + delay);
     const scores = await played.see('automatic scores');
 

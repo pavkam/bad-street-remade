@@ -538,14 +538,18 @@ export function game(options: GameOptions = {}): Game {
       }
 
       const steps = milliseconds === undefined ? 1 : simulationSteps(milliseconds);
+      // On an automatic score screen a tap leaves the demo. Between two players'
+      // turns, only a deliberate exit should abandon the survivor's game.
+      const dismissOnKey = milliseconds === undefined && instance.session.isDemo;
 
       for (let left = steps; left > 0; left--) {
         const key = instance.pollKey();
 
         if (
-          (milliseconds === undefined && key !== undefined) ||
+          (dismissOnKey && key !== undefined) ||
           key === LEAVE_KEY ||
-          (key === 'Escape' && (await instance.pause()) === 'to-menu')
+          (key === 'Escape' &&
+            (milliseconds === undefined || (await instance.pause()) === 'to-menu'))
         ) {
           return 'to-menu';
         }
