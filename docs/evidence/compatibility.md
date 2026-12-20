@@ -38,6 +38,10 @@ The [sound departure tests](../../tests/sound-departures.test.mjs) isolate four 
 
 Since December 18, all supplied parts play together. The original PC speaker alternated the outer parts and skipped the middle one. The remake restores 18 middle parts, supports low pitches such as C1 in knockback and silences each finished part. See [the score tests](../../tests/audio-effects.test.mjs) and [music rules](../gameplay/music/index.md).
 
+The street theme plays at 128 BPM in the game and Punch Lab. The [clock setting](../../src/parameters.ts) scales the 135 BPM score while preserving its pitches, the pause before music returns and the written duration of effects. The speaker comparisons still use the recorded tempo. The [browser checks](../../tests/browser-e2e/audio.spec.mjs) compare the same pre-impact notes at the new speed.
+
+A successful headbutt now requests a shake and an impact burst on the frame the player's head moves forward. The player releases the sustained cue when that pose ends or is cancelled. These timing and feedback choices are adjustments for this remake.
+
 ## Known difference
 
 Losing a life during the clear delay of street five or ten can carry a third checkpoint into street six, which only has two. Both versions reopen street six at the beginning with 80 seconds. When the player next earns a checkpoint, the remake uses street six's own second point. The original advanced to a fourth entry in the next street's data. A later death could then restart with 60 seconds at column 62, eight bytes into the second stretch. [Clear-delay tests](../../tests/clear-delay-death.test.mjs) cover the remake's behavior. The historical difference remains open as task #1258.

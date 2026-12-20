@@ -2,7 +2,7 @@
 
 [Gameplay](../index.md)
 
-The title, menu and fights share a looping [street theme](../../../src/sounds/street-theme.ts). After the splash and a short pause, the title picks up partway through the refrain. The melody is calling out a fanfare while the accompaniment is already walking underneath it. Switching [streets](../streets/index.md) keeps the theme's place.
+The title, menu and fights share a looping [street theme](../../../src/sounds/street-theme.ts). After you click **Play**, the title picks up partway through the refrain. The arrangement plays at 128 beats per minute. The melody is calling out a fanfare while the accompaniment is already walking underneath it. Switching [streets](../streets/index.md) keeps the theme's place.
 
 ## How the parts fit together
 

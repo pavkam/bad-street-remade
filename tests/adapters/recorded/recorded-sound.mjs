@@ -8,6 +8,7 @@ import {
   heldStrikeFinale,
   knockdown,
   recovery,
+  streetTheme,
 } from '../../../dist/sounds/index.js';
 
 /**
@@ -38,6 +39,9 @@ export function withRecordedSound(game) {
 export function withSingleSpeaker(game) {
   const { audio } = game;
   let previousMixer;
+
+  // The speaker captures use the written tempo, one batch every 1/18 second.
+  audio.enqueue(streetTheme);
 
   audio.refresh = () => {
     if (previousMixer !== audio.mixer) {

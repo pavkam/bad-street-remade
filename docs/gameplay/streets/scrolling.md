@@ -49,7 +49,7 @@ The game advances in regular steps. The camera checks the player's position and 
 
 ## Shaking the view
 
-Hard landings, blasts and some collisions at an edge can shake the view and trigger [impact noise](../music/effects.md#the-sound-of-a-shake). The scenery and fighters move together under the steady panel. A repeated push against the edge must release before it can trigger another edge shake.
+Landed headbutts, hard landings, blasts and some collisions at an edge can shake the view and trigger [impact noise](../music/effects.md#the-sound-of-a-shake). The scenery and fighters move together under the steady panel. A repeated push against the edge must release before it can trigger another edge shake.
 
 ## The status panel
 

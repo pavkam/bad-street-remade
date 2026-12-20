@@ -1,3 +1,6 @@
+const WRITTEN_BPM = 135;
+const PLAYBACK_BPM = 128;
+
 /**
  * The core game mechanics that several parts share: lives and health, what a blow costs and
  * scores and the jump's momentum. The units read theirs as their `rules` (`UnitRules` in units/index.ts). Every other
@@ -77,6 +80,8 @@ const parameters = {
   },
 
   clock: {
+    /** Adjust the theme's tempo while keeping effects at their written speed. */
+    musicRate: PLAYBACK_BPM / WRITTEN_BPM,
     /** Resume in place after a long pause instead of replaying the backlog. */
     maxLagMilliseconds: 500,
   },

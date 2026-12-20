@@ -5,6 +5,7 @@ import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { ScriptedClock } from '../dist/testing/scripted-clock.js';
 import { STEP_MS } from '../dist/timing.js';
+import { jump } from '../dist/sounds/index.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
 /** A game on a clock the test moves: `frames(n)` gives the tick each of the next frames was shown on. */
@@ -38,6 +39,29 @@ test('a frame is shown each tick', async () => {
   assert.deepEqual(await pacedGame().frames(4), [1, 2, 3, 4]);
 });
 
+test('a late audio wake plays eight beats at 128 BPM then a jump at its written speed', (t) => {
+  const { game, clock } = pacedGame();
+  const tick = t.mock.method(game.audio, 'tick');
+  let time = 0;
+
+  clock.readMilliseconds = () => time;
+  game.startSoundTimer();
+  game.audio.playMusic();
+  // Eight updates take the theme through its opening pause into the first chord.
+  time = 8 * STEP_MS;
+  game.serviceSoundTimer();
+  assert.equal(tick.mock.callCount(), 8);
+
+  time += 8 * (60_000 / 128);
+  game.serviceSoundTimer();
+  assert.equal(tick.mock.callCount(), 8 + 64, 'eight mixer updates per beat');
+  game.audio.play(jump, 1, 'a jump during music');
+  time += 1000;
+  game.serviceSoundTimer();
+  game.serviceSoundTimer();
+  assert.equal(tick.mock.callCount(), 8 + 64 + 18, 'one second of effects, serviced once');
+});
+
 test('late frames are caught up', async () => {
   const { clock, frames } = pacedGame();
 
@@ -54,18 +78,19 @@ test('after a pause the game goes on from where it is, however long the clock ha
   assert.deepEqual(await frames(3), [100_002, 100_003, 100_004]);
 });
 
-test('the opening pictures stay three seconds each, or until a key', async () => {
+test('Play goes straight to the title for three seconds or until a key', async () => {
   const { game, clock, shown } = pacedGame();
 
   await game.lobby.open();
-  assert.deepEqual(shown, [0, 54]);
-  assert.equal(clock.tick, 108);
+  assert.deepEqual(shown, [0]);
+  assert.equal(clock.tick, 54);
 
   const hurried = pacedGame();
 
   hurried.game.keyboard.press('Enter', '\r');
   await hurried.game.lobby.open();
-  assert.deepEqual(hurried.shown, [0, 1]);
+  assert.deepEqual(hurried.shown, [0]);
+  assert.equal(hurried.clock.tick, 1);
 });
 
 test('the game holds a still picture without composing frames or advancing the stage', async (t) => {

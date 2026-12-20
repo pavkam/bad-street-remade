@@ -1,6 +1,7 @@
 import { browserAudioSink } from 'badstr/audio/browser-audio-sink.js';
 import { synthesizer } from 'badstr/audio/synthesizer.js';
-import { AUDIO_INTERVAL_MS } from 'badstr/audio/time.js';
+import { GameParameters } from 'badstr/parameters.js';
+import { AUDIO_INTERVAL_MS, AUDIO_POLL_MS } from 'badstr/audio/time.js';
 import { effect, type Score } from 'badstr/sounds/effects/index.js';
 import * as sounds from 'badstr/sounds/index.js';
 import { ok, requiredElement } from 'badstr/utils.js';
@@ -146,12 +147,14 @@ export function soundCheck(): void {
       },
     });
 
-    player.enqueue(sounds.streetTheme);
+    player.enqueue(sounds.streetTheme, GameParameters.clock.musicRate);
     player.playMusic();
     audio = player;
     theme.textContent = 'Stop';
     playing.textContent = 'Starting…';
-    timer = window.setInterval(() => player.tick(), AUDIO_INTERVAL_MS);
+    const advance = player.timer(performance.now());
+
+    timer = window.setInterval(() => advance(performance.now()), AUDIO_POLL_MS);
   }
 
   theme.addEventListener('click', () => void toggleTheme());

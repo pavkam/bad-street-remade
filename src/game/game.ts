@@ -23,7 +23,6 @@ import { SCREEN_COLORS } from '../rendering/color.js';
 import type { Playfield } from '../playfield/index.js';
 import type { Street } from '../streets/engine/index.js';
 import { elapsedIntervals, nowMilliseconds, simulationSteps, STEP_MS } from '../timing.js';
-import { AUDIO_INTERVAL_MS } from '../audio/time.js';
 import { GameParameters } from '../parameters.js';
 import { cast as buildCast } from '../playfield/cast.js';
 import { buttonOrders } from '../units/player.js';
@@ -65,7 +64,7 @@ export function game(options: GameOptions = {}): Game {
   let previous: Playfield | undefined;
   const demo = demoButtons(draw);
 
-  audio.enqueue(streetTheme);
+  audio.enqueue(streetTheme, GameParameters.clock.musicRate);
 
   let screen = surface(renderer?.resolution ?? DefaultResolution);
 
@@ -81,7 +80,7 @@ export function game(options: GameOptions = {}): Game {
   }
 
   let lastTime = 0;
-  let soundTick: number | undefined;
+  let advanceSound: ((time: number) => void) | undefined;
   let nextTurn = 1;
   let stopRequested = false;
   let paused = false;
@@ -374,20 +373,13 @@ export function game(options: GameOptions = {}): Game {
     },
 
     startSoundTimer(): void {
-      soundTick = elapsedIntervals(now(), AUDIO_INTERVAL_MS);
+      advanceSound = audio.timer(now());
     },
 
     serviceSoundTimer(): void {
-      const tick = elapsedIntervals(now(), AUDIO_INTERVAL_MS);
+      const time = now();
 
-      if (soundTick === undefined) {
-        return;
-      }
-
-      while (soundTick < tick) {
-        soundTick++;
-        audio.tick();
-      }
+      advanceSound?.(time);
     },
 
     pollKey(): string | undefined {
@@ -460,7 +452,7 @@ export function game(options: GameOptions = {}): Game {
       }
 
       stopRequested = true;
-      soundTick = undefined;
+      advanceSound = undefined;
       audio.silence();
     },
 

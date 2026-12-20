@@ -179,6 +179,14 @@ test('invalid playback requests preserve the selected music, effect and priority
   const audio = synthesizer(NO_OUTPUT);
 
   audio.enqueue(streetTheme);
+  assert.throws(() => audio.enqueue(streetTheme, 'slow'), TypeError);
+
+  for (const rate of [0, -1, 2, NaN, Infinity, Number.MIN_VALUE]) {
+    assert.throws(() => audio.enqueue(streetTheme, rate), RangeError);
+  }
+
+  assert.throws(() => audio.timer(NaN), RangeError);
+  assert.throws(() => audio.timer(0)(Infinity), RangeError);
   assert.throws(() => audio.enqueue({ ...jump, pauseSteps: -1 }), RangeError);
   assert.throws(() => audio.enqueue({ ...jump, channels: () => [] }), TypeError);
   audio.playMusic();

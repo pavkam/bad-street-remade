@@ -23,11 +23,15 @@ The [punch](effects/punch.json) has one part.
 
 All parts start together. Read each part from top to bottom. In the [jump](effects/jump.json), the first part glides up from D2, the second from D5, and the third jumps straight from D1 to G2. Add as many parts as needed. Empty notes preserve a silent part. The last part to finish ends the effect.
 
+The game and Sound Check use [the same music rate](../parameters.ts) to play the street theme at 128 BPM. The score is written at 135 BPM. The [synthesizer timer](../audio/synthesizer.ts) changes pace only while the music plays. The entry position, 417 ms pause and effect durations still use the written time.
+
 ## How a hit takes over the tune
 
 A hit borrows the oscillators already playing the [street theme](street-theme.ts). Each part can choose a `square`, `triangle`, `sawtooth` or `sine` wave. The effect's `bendMs` sets how quickly the previous pitches slide into its first chord. Use zero for an immediate attack. A bend must fit in one audio tick (about 55.56 ms). A silent part has no pitch to bend from.
 
-The theme holds its place during the fight. A higher [priority](../units/sound-priority.ts) interrupts a lower one. Once the effect ends, the theme waits its usual 417 ms and carries on where it left off. The [80 ms impact](effects/impact.json) that accompanies a screen shake briefly takes over the output while the score continues.
+The theme holds its place while an effect plays. A higher [priority](../units/sound-priority.ts) interrupts a lower one. Once the effect ends, the theme waits its usual 417 ms and carries on where it left off. The [80 ms impact](effects/impact.json) that accompanies a screen shake briefly takes over the output while the score continues.
+
+The player starts the [headbutt](effects/headbutt.json) at contact and releases it when the impact pose ends, even if the move is interrupted. Auditioning the cue alone plays its full sustained score.
 
 ## Notes and timing
 

@@ -1,10 +1,10 @@
 import type { AudioSink } from './audio/index.js';
+import { AUDIO_POLL_MS } from './audio/time.js';
 import { browserAudioSink } from './audio/browser-audio-sink.js';
 import { game } from './game/game.js';
 import type { Game, GameArtwork, GameOptions, TimingProvider } from './game/index.js';
 import { validateGame } from './game/validation.js';
 import { DisplayAspectRatio } from './geometry.js';
-import { AUDIO_INTERVAL_MS } from './audio/time.js';
 import { browserRenderer } from './rendering/browser-renderer.js';
 import { canvasFont } from './rendering/canvas-font.js';
 import type { Font, Renderer } from './rendering/index.js';
@@ -168,7 +168,7 @@ export function browserGame(
         });
 
         active = current;
-        timer = setInterval(() => current.serviceSoundTimer(), AUDIO_INTERVAL_MS);
+        timer = setInterval(() => current.serviceSoundTimer(), AUDIO_POLL_MS);
         canvas.focus();
         button.hidden = true;
         status.textContent = '';

@@ -1,6 +1,5 @@
 import { expect, test } from 'playwright/test';
 import { readFileSync } from 'node:fs';
-import { afterDeparture, strikeOnThePage } from '../pins/sound-departures/sound-departures.mjs';
 import { openGame } from './page.mjs';
 
 // Let Chromium drive the native Web Audio graph without requiring a working speaker device.
@@ -112,28 +111,29 @@ function observeWebAudio() {
   };
 }
 
-// Compare the outer parts in the original speaker order. The strike starts a fresh mixer.
-function singleSpeaker(frames) {
+// Compare every pitch up to contact with the archived single-speaker performance.
+// The new opening starts three seconds earlier and the same notes last 135/128 as long.
+function checkTheme(frames) {
+  const opening = reference.filter(([time]) => time < 18_000_000);
   const projected = [];
   let previous = 0;
 
-  for (const { time, tones, impact } of frames) {
-    if (impact) {
-      projected.push([time, 'impact', impact]);
-      continue;
-    }
-
-    if (time === strikeOnThePage[0].at) {
-      previous = 0;
-    }
-
+  for (const { time, tones } of frames) {
     if (tones[0] || tones[2]) {
       previous = tones[2] && (!tones[0] || previous === 0) ? 2 : 0;
-      projected.push([time, 'tone', tones[previous]]);
+      projected.push([time, tones[previous]]);
     }
   }
 
-  return projected;
+  expect(projected.map(([, pitch]) => pitch)).toEqual(opening.map(([, , pitch]) => pitch));
+  const lead = opening[0][0];
+
+  for (const [index, [time]] of projected.entries()) {
+    const expected = lead - 3_000_000 + ((opening[index][0] - lead) * 135) / 128;
+
+    // The browser checks the audio clock every 8 ms. The archive rounds to a timer wake.
+    expect(Math.abs(time - expected), `music note ${index}`).toBeLessThan(9_000);
+  }
 }
 
 test(`plays the score, toggles music and sound, yields to impact and restarts audio`, async ({
@@ -144,16 +144,20 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
   expect(
     await page.evaluate(() => globalThis.playbackSessions.map((entry) => entry.context.state)),
   ).toEqual(['running']);
-  await page.clock.runFor(8000);
+  // Switch at the same musical phrases as the archived run, then enter the street.
+  await page.clock.runFor(5300);
 
-  for (const key of ['F2', 'F1']) {
-    for (const expectedGain of [0, 1]) {
-      await page.keyboard.press(key);
-      await page.clock.runFor(600);
-      const gain = await page.evaluate(() => globalThis.playbackSessions[0].gains.at(-1));
+  for (const [key, expectedGain, wait] of [
+    ['F2', 0, 600],
+    ['F2', 1, 600],
+    ['F1', 0, 700],
+    ['F1', 1, 1050],
+  ]) {
+    await page.keyboard.press(key);
+    await page.clock.runFor(wait);
+    const gain = await page.evaluate(() => globalThis.playbackSessions[0].gains.at(-1));
 
-      expect(gain, `${key} changes the audible gain`).toBe(expectedGain);
-    }
+    expect(gain, `${key} changes the audible gain`).toBe(expectedGain);
   }
 
   await page.keyboard.press('Digit3');
@@ -167,7 +171,7 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
 
   await page.evaluate(() => globalThis.dispatchEvent(new Event('blur')));
 
-  await page.clock.runFor(430);
+  await page.clock.runFor(200);
   const impact = await page.evaluate(async () => {
     const audio = globalThis.playbackSessions[0];
     const noise = audio.noise.at(-1);
@@ -182,8 +186,8 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
   });
 
   expect(impact, 'tone is muted for the impact oscillator, then restored').toEqual([0, 1]);
-  // Ctrl-X ends the game at once, so it is pressed just after the last note of the reference.
-  await page.clock.runFor(80);
+  // Follow the hit through recovery, the separate street-edge impact and the music's return.
+  await page.clock.runFor(750);
   await page.keyboard.press('Control+x');
   await page.clock.runFor(500);
   const restart = page.getByRole('button', { name: 'Restart' });
@@ -198,13 +202,32 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
   expect(performance.events[0].tones).toEqual([
     77.76119188867432, 130.7635137184547, 526.1107054983736,
   ]);
-  expect(performance.bends).toContainEqual({
-    time: strikeOnThePage[0].at,
-    part: 0,
-    wave: 'triangle',
-    cents: 0,
-  });
-  expect(singleSpeaker(performance.events)).toEqual(afterDeparture(reference));
+  const hit = performance.events.findIndex((event) => event.impact);
+
+  expect(hit).toBeGreaterThan(0);
+  checkTheme(performance.events.slice(0, hit));
+  const [contact, ...recovery] = performance.events.slice(hit);
+
+  expect(contact.impact).toBe(80);
+  expect(contact.time).toBeCloseTo(15_777_778, -3);
+  const edge = recovery.findIndex((event) => event.impact);
+
+  expect(edge).toBe(3);
+  expect(recovery[edge].impact).toBe(80);
+  const rumble = recovery.slice(0, edge);
+
+  expect(rumble.map(({ tones }) => tones)).toEqual([
+    [66.08478650287495, 391.00674789305106, 392.229408142873],
+    [66.08478650287495, 360.1957095975386, 392.229408142873],
+    [64.98439227803522, 391.00674789305106, 392.229408142873],
+  ]);
+  expect(rumble.at(-1).time - contact.time).toBeLessThan(167_000);
+  expect(recovery[edge + 1].time - contact.time).toBeLessThan(650_000);
+  expect(recovery[edge + 1].tones).toEqual([
+    110.28395453393748, 130.45784865599921, 329.6292033519905,
+  ]);
+  // The noise owns the speaker at contact, so the rumble starts without bending the theme.
+  expect(performance.bends).toEqual([]);
   expect([performance.lookahead, performance.state, performance.lastGain]).toEqual([
     0,
     'closed',

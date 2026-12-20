@@ -11,7 +11,7 @@ import type { AudioSink, NoiseBurst, Track } from './index.js';
 import { mixer } from './mixer.js';
 import { HERTZ_PER_UNIT } from './pitch.js';
 import { validateNoise, validateParts } from './validation.js';
-import { STEPS_PER_TICK } from './time.js';
+import { AUDIO_INTERVAL_MS, STEPS_PER_TICK } from './time.js';
 
 function validateTrack(track: Track): void {
   validateObject(track, 'track');
@@ -47,15 +47,17 @@ function startChannels(track: Track): readonly Channel[] {
 
 /**
  * Play tracks through the supplied sink. Each effect starts with fresh channels while music
- * keeps its place. Call `tick()` every `AUDIO_INTERVAL_MS` to advance playback.
+ * keeps its place. The timer advances both at their own pace.
  */
 export function synthesizer(output: AudioSink): {
   readonly soundEnabled: boolean;
   readonly musicEnabled: boolean;
   readonly playing: Track | undefined;
   readonly reason: string | undefined;
-  /** Prepare a theme at its entry point. */
-  enqueue(music: Track): void;
+  /** Start at the current clock reading. Pass each later reading to the returned function. */
+  timer(start: number): (time: number) => void;
+  /** Prepare a theme at its entry point, optionally adjusting its playback speed. */
+  enqueue(music: Track, rate?: number): void;
   /** Resume the theme, cancelling any pending effect. */
   playMusic(): void;
   /** Request an effect with strictly higher priority than the current selection. */
@@ -79,6 +81,7 @@ export function synthesizer(output: AudioSink): {
   }
 
   let theme: Track | undefined;
+  let musicInterval = AUDIO_INTERVAL_MS;
   let playing: Track | undefined;
   let priority = -Infinity;
   let reason: string | undefined;
@@ -109,8 +112,45 @@ export function synthesizer(output: AudioSink): {
       return started;
     },
 
-    enqueue(track: Track): void {
+    timer(start: number): (time: number) => void {
+      validateNumber(start, 'start');
+
+      let origin = start;
+      let interval = AUDIO_INTERVAL_MS;
+      let ticks = 0;
+
+      return (time) => {
+        validateNumber(time, 'time');
+
+        for (;;) {
+          const next =
+            theme && playing === theme && audio.pause === 0 ? musicInterval : AUDIO_INTERVAL_MS;
+
+          // Anchor each tempo change at the last tick. Derive deadlines from the
+          // origin so late wakes and fractional milliseconds never accumulate.
+          if (interval !== next) {
+            origin += ticks * interval;
+            ticks = 0;
+            interval = next;
+          }
+
+          if (time < origin + (ticks + 1) * interval) {
+            return;
+          }
+
+          ticks++;
+          audio.tick();
+        }
+      };
+    },
+
+    enqueue(track: Track, rate = 1): void {
       validateTrack(track);
+      validateNumber(rate, 'rate');
+
+      if (rate <= 0 || rate > 1 || !Number.isFinite(AUDIO_INTERVAL_MS / rate)) {
+        throw new RangeError('rate must give a finite interval at or below the written tempo');
+      }
 
       const music = startChannels(track);
 
@@ -121,6 +161,7 @@ export function synthesizer(output: AudioSink): {
       }
 
       theme = track;
+      musicInterval = AUDIO_INTERVAL_MS / rate;
       audio.pause = track.pauseSteps;
       audio.music = music;
     },
