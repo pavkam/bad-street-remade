@@ -95,7 +95,7 @@ function harness(t) {
     }
 
     createBiquadFilter() {
-      return { ...node(), frequency: param() };
+      return { ...node(), frequency: param(), Q: param() };
     }
 
     createWaveShaper() {

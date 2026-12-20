@@ -34,6 +34,13 @@ function limiterCurve(): Float32Array<ArrayBuffer> {
 /** The high-pass filter only removes DC and rumble. The accompaniment's lowest notes sit at 65 to 82 Hz. */
 const HIGH_PASS_HERTZ = 30;
 /**
+ * A gentle low-pass tames the harshest overtones of the square waves. The speaker could not
+ * reproduce them either. Every fundamental in the game is below 2 kHz, so the notes keep their bite.
+ */
+const LOW_PASS_HERTZ = 4500;
+/** Resonance of the low-pass in decibels: a little under flat so that edges do not ring. */
+const LOW_PASS_Q = -1;
+/**
  * Time constant of the short fade that every gain change uses, in seconds. A hard step in
  * level clicks, because an oscillator rarely sits at zero when a part starts or stops. About
  * four constants (3 ms) settle the change, a fraction of the 27.8 ms tick, so rhythm stays sharp.
@@ -112,6 +119,7 @@ export function browserAudioSink(): AudioSink {
       outputGain = context.createGain();
       const highPass = context.createBiquadFilter();
       const limiter = context.createWaveShaper();
+      const lowPass = context.createBiquadFilter();
 
       toneGain.gain.value = 0;
       outputGain.gain.value = OUTPUT_VOLUME;
@@ -119,7 +127,10 @@ export function browserAudioSink(): AudioSink {
       highPass.frequency.value = HIGH_PASS_HERTZ;
       toneGain.connect(outputGain);
       limiter.curve = limiterCurve();
-      outputGain.connect(highPass).connect(limiter).connect(context.destination);
+      lowPass.type = 'lowpass';
+      lowPass.frequency.value = LOW_PASS_HERTZ;
+      lowPass.Q.value = LOW_PASS_Q;
+      outputGain.connect(highPass).connect(lowPass).connect(limiter).connect(context.destination);
       addTone();
       await context.resume();
     } catch (error) {
