@@ -11,30 +11,68 @@ const PATCH_VOLUME = 0.45;
 /** Time constant of the fade that takes a patch out early or before its next strike, in seconds. */
 const PATCH_FADE_SECONDS = 0.003;
 const PATCH_STOP_SECONDS = 0.025;
-/** Below this level the master limiter leaves the mix untouched. */
-const LIMITER_KNEE = 0.35;
+/*
+ * The master bus: everything sums into a trim that leaves headroom, then a compressor working as a
+ * limiter, then a gain that takes back the lift the compressor adds by itself, then a safety curve.
+ * A busy fight sums past full scale; the compressor turns it down as a whole instead of distorting it.
+ */
+/** Headroom left ahead of the limiter. */
+const MASTER_TRIM = 0.8;
+const LIMITER_THRESHOLD_DB = -6;
+const LIMITER_RATIO = 20;
+const LIMITER_KNEE_DB = 0;
+const LIMITER_ATTACK_SECONDS = 0.003;
+const LIMITER_RELEASE_SECONDS = 0.1;
+/**
+ * A compressor lifts its whole output by the specification's makeup gain: 0.6 of what it would take off
+ * a full-scale signal, in decibels. The mix takes it back, so anything under the threshold is untouched.
+ */
+const MAKEUP_SHARE = 0.6;
+const MAKEUP_DB = -MAKEUP_SHARE * (LIMITER_THRESHOLD_DB - LIMITER_THRESHOLD_DB / LIMITER_RATIO);
+/** Below this level the safety curve leaves the mix untouched. Only a transient gets past it. */
+const SAFETY_KNEE = 0.8;
+/** The output never goes past this level. */
+const SAFETY_CEILING = 0.97;
 /** Samples in the limiter's transfer curve across the input range from -1 to 1. */
 const LIMITER_CURVE_POINTS = 2049;
 
 /**
- * A stateless soft limiter. The curve is exactly linear up to the knee, then bends smoothly toward
- * full scale, so a mix of parts, noise or filter ringing can never clip. It adds no latency and
- * no envelope of its own, unlike a dynamics compressor, which ramps in over about 50 ms
- * and would blunt every hit.
+ * The last guard before the speaker, for what slips past the limiter while it is still reacting. The curve
+ * is exactly linear up to its knee, then bends smoothly toward the ceiling.
  */
-function limiterCurve(): Float32Array<ArrayBuffer> {
+function safetyCurve(): Float32Array<ArrayBuffer> {
   const curve = new Float32Array(LIMITER_CURVE_POINTS);
-  const room = 1 - LIMITER_KNEE;
+  const room = SAFETY_CEILING - SAFETY_KNEE;
 
   for (let index = 0; index < LIMITER_CURVE_POINTS; index++) {
     const input = (2 * index) / (LIMITER_CURVE_POINTS - 1) - 1;
-    const over = Math.abs(input) - LIMITER_KNEE;
+    const over = Math.abs(input) - SAFETY_KNEE;
 
     curve[index] =
-      over <= 0 ? input : Math.sign(input) * (LIMITER_KNEE + room * Math.tanh(over / room));
+      over <= 0 ? input : Math.sign(input) * (SAFETY_KNEE + room * Math.tanh(over / room));
   }
 
   return curve;
+}
+
+/** Make the master bus and return where the mix joins it. */
+function masterBus(context: BaseAudioContext): AudioNode {
+  const trim = context.createGain();
+  const limiter = context.createDynamicsCompressor();
+  const restore = context.createGain();
+  const safety = context.createWaveShaper();
+
+  trim.gain.value = MASTER_TRIM;
+  limiter.threshold.value = LIMITER_THRESHOLD_DB;
+  limiter.knee.value = LIMITER_KNEE_DB;
+  limiter.ratio.value = LIMITER_RATIO;
+  limiter.attack.value = LIMITER_ATTACK_SECONDS;
+  limiter.release.value = LIMITER_RELEASE_SECONDS;
+  restore.gain.value = 10 ** (-MAKEUP_DB / DECIBELS_PER_TEN_FOLD);
+  safety.curve = safetyCurve();
+  trim.connect(limiter).connect(restore).connect(safety).connect(context.destination);
+
+  return trim;
 }
 
 /** The high-pass filter only removes DC and rumble. The accompaniment's lowest notes sit at 65 to 82 Hz. */
@@ -278,7 +316,7 @@ export function browserAudioSink(): AudioSink {
   /** The voices of each pitched effect now sounding, by its instruments. */
   const effects = new Map<Voicing, Bank>();
   let outputGain: GainNode | undefined;
-  /** Where the percussion joins the mix: past the tone's filters, ahead of the output. */
+  /** The master bus, where the percussion joins past the tone's filters. */
   let master: AudioNode | undefined;
   let duckGain: GainNode | undefined;
   let duckFilter: BiquadFilterNode | undefined;
@@ -327,7 +365,6 @@ export function browserAudioSink(): AudioSink {
       duckFilter = context.createBiquadFilter();
       duckGain = context.createGain();
       const highPass = context.createBiquadFilter();
-      const limiter = context.createWaveShaper();
       const lowPass = context.createBiquadFilter();
 
       outputGain.gain.value = OUTPUT_VOLUME;
@@ -339,14 +376,14 @@ export function browserAudioSink(): AudioSink {
       duckFilter.connect(duckGain).connect(outputGain);
       highPass.type = 'highpass';
       highPass.frequency.value = HIGH_PASS_HERTZ;
-      limiter.curve = limiterCurve();
       lowPass.type = 'lowpass';
       lowPass.frequency.value = LOW_PASS_HERTZ;
       lowPass.Q.value = LOW_PASS_Q;
-      outputGain.connect(highPass).connect(lowPass).connect(limiter).connect(context.destination);
-      master = limiter;
       music = bankInto(context, duckFilter);
       addTone(context, music);
+      // Made after the gains above, which is the order the browser tests know them by.
+      master = masterBus(context);
+      outputGain.connect(highPass).connect(lowPass).connect(master);
       await context.resume();
     } catch (error) {
       console.warn('Browser audio activation unavailable', error);

@@ -10,6 +10,8 @@ Fighting sounds are **patches**: a JSON file with a list of `layers` that start 
 
 Every cue asked for plays to its end, each request on voices of its own, beside earlier strikes of the same cue. Priority only decides loudness. While a cue sounds, the music and every cue of a lower priority are turned down by its `duckDb` decibels, at most as far as the strongest one above them asks, and swell back after it. Nothing is silenced, turned away or cut off.
 
+Everything then sums into the master bus of the [sink](../audio/browser-audio-sink.ts): 2 dB of headroom, a compressor that limits from -6 dBFS (fast attack, 100 ms release), and a safety curve that keeps a transient below 0.97. A lone sound never reaches the limiter. A crowded moment is turned down as a whole instead of distorting.
+
 | Priority | Cues                                                                                   | Turns what lies under it down by |
 | -------- | -------------------------------------------------------------------------------------- | -------------------------------- |
 | 2        | `HIT`: the blows and other short sounds of the fight, and the shake                    | 4.5 dB                           |
@@ -18,7 +20,7 @@ Every cue asked for plays to its end, each request on voices of its own, beside 
 
 Say where a cue sits when it is exported, with `effect(score, TUNE)` or `percussion(score as Patch, HIT)` from the [score reader](effects/index.ts). [sound-mix.test.mjs](../../tests/sound-mix.test.mjs) pins the ranks. A percussive cue holds the mix down while it is louder than a tenth of its peak, a loop until it is stopped, a pitched cue for as long as it plays. A duck of 6 dB or more also takes the highest overtones off the music. The sink allows 32 strikes and 24 pitched effects at once, far more than a fight asks for, and drops the oldest beyond that.
 
-A thump is a sine gliding down, its bite a few milliseconds of band-passed noise. A cue that told the player something by its pitch keeps that line as oscillator layers over the thump. The tests hold a patch under 750 ms unless it is named as longer. Keep part of every hit above 300 Hz so a laptop speaker plays it. `node tools/audio/percussion-levels.mjs` lists each patch's length, level and share above 300 Hz. The theme's loudest tick is about -21 dB.
+A thump is a sine gliding down, its bite a few milliseconds of band-passed noise. A cue that told the player something by its pitch keeps that line as oscillator layers over the thump. The tests hold a patch under 750 ms unless it is named as longer. Keep part of every hit above 300 Hz so a laptop speaker plays it. `node tools/audio/percussion-levels.mjs` lists each patch's length, level and share above 300 Hz. The theme's loudest tick is about -23 dB at the output.
 
 ## Pitched sounds
 

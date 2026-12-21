@@ -136,6 +136,12 @@ function harness(t) {
       return node();
     }
 
+    createDynamicsCompressor() {
+      const bus = { threshold: {}, knee: {}, ratio: {}, attack: {}, release: {} };
+
+      return { ...node(), ...bus };
+    }
+
     async resume() {
       this.resumed = true;
     }
