@@ -7,6 +7,7 @@ import {
   playerPosition,
   REENTRY_FROM_LEFT_X,
   REENTRY_FROM_RIGHT_X,
+  type Side,
   toFractions,
   worldCoordinate,
   wrapPage,
@@ -81,20 +82,27 @@ export function moveUnit(
     return;
   }
 
-  if (state.boundaryMode === BoundaryMode.KeptInside && !isSize(state.standing, UnitSize.Prop)) {
-    const edge = crossedEdge(
-      state.x,
-      measureNearAnchor(state, state.seen.pose),
-      measureFarAnchor(state, state.seen.pose),
-    );
+  const edge = edgeMet(state);
 
-    if (edge) {
-      camera.requestShakeAtStreetEdge();
-      face(state, edge === 'right' ? Facing.Left : Facing.Right);
-    }
+  if (edge) {
+    camera.requestShakeAtStreetEdge();
+    face(state, edge === 'right' ? Facing.Left : Facing.Right);
   }
 
   trackOffscreen(state);
+}
+
+/** The edge of the street that stops the unit where it stands, if it is one that the edges keep inside. */
+export function edgeMet(state: UnitState): Side | undefined {
+  if (state.boundaryMode !== BoundaryMode.KeptInside || isSize(state.standing, UnitSize.Prop)) {
+    return undefined;
+  }
+
+  return crossedEdge(
+    state.x,
+    measureNearAnchor(state, state.seen.pose),
+    measureFarAnchor(state, state.seen.pose),
+  );
 }
 
 function trackOffscreen(state: UnitState): void {

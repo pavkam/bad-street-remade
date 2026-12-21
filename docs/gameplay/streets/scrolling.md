@@ -53,7 +53,7 @@ Jumping reveals more of the roofs and sky behind the status panel. The camera ri
 
 ## Shaking the view
 
-Landed headbutts, hard landings, blasts and some collisions at an edge can shake the view and trigger [impact noise](../music/effects.md#the-sound-of-a-shake). The scenery and fighters move together under the steady panel. A repeated push against the edge must release before it can trigger another edge shake.
+Landed headbutts, hard landings, blasts and some collisions at an edge can shake the view and trigger [impact noise](../music/effects.md#the-sound-of-a-shake). A fighter thrown against the edge is seen to reach it before the view shakes. The scenery and fighters move together under the steady panel. A repeated push against the edge must release before it can trigger another edge shake.
 
 ## The status panel
 

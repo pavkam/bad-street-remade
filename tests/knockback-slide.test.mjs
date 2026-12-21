@@ -6,20 +6,22 @@ import { STEP_MS } from '../dist/timing.js';
 import { Facing } from '../dist/units/facing.js';
 import { hit } from '../dist/units/hit.js';
 import { Impact } from '../dist/units/impact.js';
+import { ScriptedClock } from '../dist/testing/scripted-clock.js';
+import { font } from './adapters/node-font.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 import { unitSpawns } from './adapters/shipped.mjs';
 
 // The rules shove a victim along in a few nudges with a rest after each. The picture has to make one
-// slide of them.
+// slide of them, and has to be at the edge of the street when the victim crashes into it.
 
 const FIGHTERS = ['thug', 'granny', 'gorilla', 'bruiser', 'black-belt', 'dribbler'];
 /** Three nudges, two turns apart. After them the victim walks, which moves the picture by its own rule. */
 const TURNS = 6;
 
 /** The hero and his victim, turned to each other, with the blow about to land. */
-function confront({ kind, x, playerX }) {
+function confront({ kind, x, playerX, talk }) {
   const preset = Object.keys(unitSpawns).find((name) => unitSpawns[name].role === kind);
-  const stage = startCast({ cast: [{ preset, x }], playerX });
+  const stage = startCast({ cast: [{ preset, x }], playerX, talk });
   const [hero, victim] = stage.game.playfield.units.present();
 
   // The blow travels the way the hero heads.
@@ -120,4 +122,58 @@ for (const kind of FIGHTERS) {
       }
     });
   }
+
+  for (const [side, x, playerX] of [
+    ['right', 272, 216],
+    ['left', 80, 136],
+  ]) {
+    test(`${kind} is drawn at the ${side} edge as the crash shakes the view`, () => {
+      const { shots, crashed } = slide({ kind, x, playerX });
+
+      assert.equal(crashed, true, 'the shove ends at the edge');
+      assert.ok(Math.abs(shots[0].behind) < 1e-9, `the picture is ${shots[0].behind} units short`);
+    });
+  }
+}
+
+for (const [side, x, playerX] of [
+  ['right', 272, 216],
+  ['left', 80, 136],
+]) {
+  test(`the view shakes once the victim has been seen to reach the ${side} edge`, async () => {
+    const clock = new ScriptedClock();
+    const { stage, victim, strike } = confront({
+      kind: 'thug',
+      x,
+      playerX,
+      talk: { artwork, font, clock, renderer: { render() {} } },
+    });
+    const { game } = stage;
+    const { camera, units } = game.playfield;
+    const { drawFrame } = game;
+    const shown = [];
+
+    game.drawFrame = (target, ...rest) => {
+      shown.push({ shaken: camera.shaken, left: victim.sprite().left });
+
+      return drawFrame(target, ...rest);
+    };
+
+    strike();
+
+    for (let turn = 0; turn < TURNS + 4; turn++) {
+      units.prepareActions();
+      units.advanceAnimations();
+      units.showSelectedPoses();
+      units.unitsMovedSincePicture = true;
+      await game.playfield.step();
+    }
+
+    const shake = shown.findIndex(({ shaken }) => shaken);
+
+    assert.ok(shake > 0, 'the crash shakes the view');
+    assert.equal(shown.filter(({ shaken }) => shaken).length, 1);
+    assert.equal(shown[shake].left, shown[shake - 1].left, 'he was already seen at the edge');
+    assert.notEqual(shown[shake].left, shown[0].left);
+  });
 }

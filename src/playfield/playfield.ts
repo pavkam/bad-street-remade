@@ -144,10 +144,14 @@ export function playfield(
       return false;
     }
 
+    // A blow shakes the view as it lands. A body that this turn throws against the edge has yet to be
+    // seen going there, so its crash shakes the next turn.
+    const struck = view.shakeRequested;
+
     motion.scroll(field.scrolling);
     motion.update();
 
-    if (view.shakeRequested) {
+    if (struck) {
       await view.shake(() => options.showImpact(outgoing));
     }
 

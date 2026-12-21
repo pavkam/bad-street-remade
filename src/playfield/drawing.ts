@@ -1,5 +1,6 @@
 import { STEP_MS } from '../timing.js';
 import { spotTurnsOf } from '../units/geometry.js';
+import { edgeMet } from '../units/movement.js';
 import type { Drawing, Pose } from '../units/shared/pose-sheet.js';
 import type { Unit } from '../units/unit.js';
 import type { Camera, DrawnHead, StreetScenery, StreetUnits } from './index.js';
@@ -189,6 +190,7 @@ export function streetScenery(options: {
           moving: motion.framesLeft !== undefined && motion.speed !== 0,
           speed: fromFractions(motion.speed),
           framesLeft: shownFrame.framesLeft,
+          stopped: edgeMet(unit.state) !== undefined,
         });
       }
 
@@ -343,12 +345,17 @@ function shoveTrail(
   prior: Sprite,
   previousMs: number,
   timeMs: number,
-  travel: { scroll: number; moving: boolean; speed: number; framesLeft: number },
+  travel: { scroll: number; moving: boolean; speed: number; framesLeft: number; stopped: boolean },
 ): number {
   const trail = prior.trail ?? 0;
 
   if (timeMs <= previousMs) {
     return trail;
+  }
+
+  // The view shakes as he hits the edge, so he has to be seen there.
+  if (travel.stopped) {
+    return 0;
   }
 
   const decayed = trail * Math.exp((previousMs - timeMs) / SHOVE_EASE_MS);
