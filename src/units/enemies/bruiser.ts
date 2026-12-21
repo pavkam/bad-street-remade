@@ -19,7 +19,7 @@ export const bruiser = enemy({
   poses: {
     WalkLongStride: {
       frames: [{ picture: 'walk-heel-lift', offsetX: -1, extraHeight: 1 }],
-      bearing: 2,
+      bearing: 3,
     },
     WalkFeetTogether: { frames: ['walk-foot-passing'], bearing: 5 },
     WalkFrontFootRaised: { frames: [{ picture: 'walk-heel-down', offsetX: 1 }], bearing: 3 },

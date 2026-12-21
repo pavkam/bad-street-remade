@@ -54,6 +54,33 @@ const STANCES = [
     },
   ]),
   {
+    unit: 'bruiser',
+    move: 'walk',
+    foot: 'first standing',
+    first: 1,
+    tolerance: 3,
+    drawings: [
+      ['walk-heel-lift', 18, 46, 3],
+      ['walk-feet-together', 15, 42, 3],
+      ['walk-foot-passing', 0, 27, 3],
+      ['walk-front-foot-raised', 0, 22, 3],
+      ['walk-heel-down', 0, 17, 3],
+    ],
+  },
+  {
+    unit: 'bruiser',
+    move: 'walk',
+    foot: 'second standing',
+    first: 5,
+    tolerance: 3,
+    drawings: [
+      ['walk-heel-down', 16, 46, 3],
+      ['walk-knees-bent', 0, 42, 3],
+      ['walk-knee-through', 0, 42, 3],
+      ['walk-long-stride', 0, 22, 3],
+    ],
+  },
+  {
     unit: 'granny',
     move: 'walk',
     tolerance: 2,
