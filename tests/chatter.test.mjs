@@ -1,5 +1,5 @@
-// The small talk: speech bubbles that comment on the fight. They are picture only, rare, one at a time,
-// and drawn from their own random source, so a street plays the same with or without them.
+// The small talk: speech bubbles that comment on the fight. They are picture only, a few a minute, one at
+// a time, and drawn from their own random source, so a street plays the same with or without them.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import artwork from '../dist/compiled-artwork.js';
@@ -9,12 +9,14 @@ import {
   chatter,
   cosmeticRandom,
   IDLE_TURNS,
+  LULL_TURNS,
   OPENING_TURNS,
   QUIET_TURNS,
   spokenWords,
   UNIT_QUIET_TURNS,
 } from '../dist/playfield/chatter.js';
 import { SpawnBehavior } from '../dist/units/action.js';
+import { STEP_MS } from '../dist/timing.js';
 import { StopRun } from '../dist/testing/stop-run.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { holdButtons } from './adapters/buttons.mjs';
@@ -226,6 +228,49 @@ test('a bubble stays where it was said, and makes way for the street’s own bub
   assert.equal(scripted.talk.bubble, undefined);
 });
 
+test('in a lull a standing enemy heckles, never with the same word twice running', () => {
+  const play = street();
+  const thug = play.add('thug');
+  const granny = play.add('granny', 220);
+
+  granny.state.health = 0;
+  play.turns(OPENING_TURNS + LULL_TURNS - 1);
+  assert.equal(play.talk.bubble, undefined);
+  play.talk.turn();
+  assert.equal(play.talk.bubble?.speaker, thug, 'a beaten enemy does not heckle');
+
+  const words = [play.talk.bubble.word];
+
+  for (let turn = 0; words.length < 4; turn++) {
+    assert.ok(turn < 2000, 'the thug goes on heckling');
+    play.talk.turn();
+
+    if (play.talk.bubble && play.talk.bubble.word !== words.at(-1)) {
+      words.push(play.talk.bubble.word);
+    }
+  }
+});
+
+test('the player crows over a beaten enemy and grunts as he hoists one up', () => {
+  const lift = street();
+
+  lift.turns(OPENING_TURNS);
+  lift.player.state.shownPose = { image: 'player/overhead-lift-bent-arms' };
+  lift.talk.turn();
+  assert.equal(lift.talk.bubble?.speaker, lift.player);
+  assert.equal(lift.talk.bubble.word, 'hmph');
+
+  const knockout = street();
+  // On top of the player, so the loser keeps quiet and the player has the word.
+  const thug = knockout.add('thug', 120);
+
+  thug.state.health = 1;
+  knockout.turns(OPENING_TURNS);
+  hurt(knockout, thug);
+  assert.equal(knockout.talk.bubble?.speaker, knockout.player);
+  assert.equal(knockout.talk.bubble.word, 'ha');
+});
+
 test('every word that can be said has a picture, and every picture is used', () => {
   assert.deepEqual([...spokenWords()].sort(), [...artwork.bubbles.keys()].sort());
 });
@@ -243,7 +288,7 @@ test('the cosmetic generator repeats and stays within its limit', () => {
 });
 
 /** Play a street with held buttons that change every second or so, and write down what the rules did. */
-async function playStreet({ talking, streetIndex }) {
+async function playStreet({ talking, streetIndex, chatterInteger = () => 0 }) {
   const random = seededRandom();
   const presses = seededRandom();
   const record = [];
@@ -258,8 +303,8 @@ async function playStreet({ talking, streetIndex }) {
 
       return Math.floor(random() * limit);
     },
-    // Every chance comes up, so the street is as talkative as its quiet times allow.
-    ...(talking && { chatterInteger: () => 0 }),
+    // By default every chance comes up: the street is as talkative as its quiet times allow.
+    ...(talking && { chatterInteger }),
     presentationBudget: Number.MAX_SAFE_INTEGER,
     onBoundary(boundary, game) {
       if (boundary === 'menu.ready') {
@@ -323,6 +368,26 @@ test('small talk changes nothing: seeded streets play the same with it and witho
       assert.ok(apart >= Math.min(QUIET_TURNS, OPENING_TURNS), `bubbles ${apart} turns apart`);
     }
   }
+});
+
+test('scripted play draws a few bubbles a minute: often, but not a stream', async () => {
+  let spoken = 0;
+  let turns = 0;
+
+  for (const streetIndex of [0, 2, 5]) {
+    const { record, words } = await playStreet({
+      talking: true,
+      streetIndex,
+      chatterInteger: cosmeticRandom(streetIndex + 1),
+    });
+
+    spoken += words.length;
+    turns += record.length;
+  }
+
+  const perMinute = spoken / ((turns * STEP_MS) / 60000);
+
+  assert.ok(perMinute >= 4 && perMinute <= 9, `${perMinute.toFixed(1)} bubbles a minute`);
 });
 
 /** Play a real street's units in front of the small talk until somebody says something. */
