@@ -37,6 +37,18 @@ export function fileBitmap(path) {
   });
 }
 
+export const MUGSHOT_ROLES = [
+  'thug',
+  'granny',
+  'shorty',
+  'bruiser',
+  'dribbler',
+  'biker',
+  'black-belt',
+  'gorilla',
+  'bulldog',
+];
+
 // Exercise idle poses and a hit on both sides to discover the HUD's imported pictures.
 export function hudPictures() {
   const panel = hud({
@@ -70,6 +82,22 @@ export function hudPictures() {
   opponent.state.health--;
   panel.showStamina(4, opponent);
   capture();
+
+  // Every opponent brings a portrait of its own, at rest, in its gag and dazed.
+  for (const role of MUGSHOT_ROLES) {
+    const foe = { state: { role, health: 5 } };
+
+    panel.showStamina(5, foe);
+
+    for (let frame = 0; frame < 30; frame++) {
+      panel.showTime(100, 'running');
+      capture();
+    }
+
+    foe.state.health--;
+    panel.showStamina(5, foe);
+    capture();
+  }
 
   return pictures;
 }
