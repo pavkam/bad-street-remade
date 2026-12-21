@@ -26,7 +26,7 @@ export const bruiser = enemy({
     WalkKneesBent: { frames: [{ picture: 'walk-knee-through', offsetX: 1 }], bearing: 4 },
     BellyChargeWindup: { frames: ['belly-charge-lean'] },
     KnockdownFaceDown: { frames: ['knockdown-settle'], hurt: body(Span.broad, Band.low) },
-    BellyChargeImpact: { frames: ['belly-charge-follow-through'] },
+    BellyChargeImpact: { frames: [{ picture: 'belly-charge-follow-through', offsetX: -2 }] },
   },
   reactions: {
     stance: 'WalkLongStride',

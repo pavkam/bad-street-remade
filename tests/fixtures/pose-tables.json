@@ -4339,7 +4339,8 @@
                 "image": "bruiser/belly-charge-impact"
               },
               {
-                "image": "bruiser/belly-charge-follow-through"
+                "image": "bruiser/belly-charge-follow-through",
+                "offsetX": -2
               }
             ]
           }
@@ -4506,7 +4507,8 @@
                 "image": "bruiser/belly-charge-impact"
               },
               {
-                "image": "bruiser/belly-charge-follow-through"
+                "image": "bruiser/belly-charge-follow-through",
+                "offsetX": -2
               }
             ]
           }
