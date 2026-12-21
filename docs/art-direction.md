@@ -46,17 +46,17 @@ This loop uses the game’s HUD with staged hits so you can see both reactions. 
 
 The [HUD](../src/hud/hud.ts) hangs on a brick wall. The grinning brawler stands for the player. Give him eyebrows thick enough to lift weights and a chin with its own biceps. Keep that jaw in place when he blinks or sees stars. The other end of the panel belongs to whoever is being fought, with a portrait that has its own idle gag and dazed face. The bulldog is the house mascot and stands in when nobody is.
 
-| Opponent   | Idle gag                             | Seeing stars                             |
-| ---------- | ------------------------------------ | ---------------------------------------- |
-| Thug       | The shades slide down his nose       | Shades askew, teeth on show              |
-| Granny     | Her glasses glint as she plots       | The false teeth leave without her        |
-| Shorty     | He peeks out from under the hat      | The hat pops off a lumpy bald head       |
-| Bruiser    | A gold tooth in a wide, gritted grin | The pompadour flops                      |
-| Dribbler   | A basketball lands in his locks      | Spiral eyes and locks everywhere         |
-| Biker      | The visor goes up                    | A cracked visor and crossed eyes         |
-| Black Belt | A mighty kiai                        | The hair flops over the headband         |
-| Gorilla    | A big toothy grimace                 | Somebody's banana peel lands on his head |
-| Bulldog    | Pants                                | A bandaged brow                          |
+| Opponent   | Idle gag                             | Seeing stars                       |
+| ---------- | ------------------------------------ | ---------------------------------- |
+| Thug       | The shades slide down his nose       | Shades askew, teeth on show        |
+| Granny     | Her glasses glint as she plots       | The false teeth leave without her  |
+| Shorty     | He peeks out from under the hat      | The hat pops off a lumpy bald head |
+| Bruiser    | A gold tooth in a wide, gritted grin | The pompadour flops                |
+| Dribbler   | A basketball lands in his locks      | Spiral eyes and locks everywhere   |
+| Biker      | The visor goes up                    | A cracked visor and crossed eyes   |
+| Black Belt | A mighty kiai                        | The hair flops over the headband   |
+| Gorilla    | A big toothy grimace                 | Eyes wide, tongue hanging out      |
+| Bulldog    | Pants                                | A bandaged brow                    |
 
 - Each pair of yellow underpants on the clothesline is a life. The high-score panel hangs a sausage out of the dog's reach.
 - The player has square teeth. The opponent has fangs. Count the remaining teeth to read stamina. An empty mouth still has gums. When the opponent leaves, the whole mouth disappears.
