@@ -44,8 +44,11 @@ export const blackBelt = enemy({
       hurt: body(Span.broad, Band.standing),
       bottomInset: 16,
     },
-    PunchUpward: { frames: ['punch-upward-retract'], hurt: body(Span.broad, Band.standing) },
-    PunchStraight: { frames: ['punch-retract'], hurt: body(Span.broad, Band.standing), bearing: 8 },
+    PunchUpward: {
+      frames: [{ picture: 'punch-upward-retract', offsetX: -3 }],
+      hurt: body(Span.broad, Band.standing),
+    },
+    PunchStraight: { frames: ['punch-retract'], hurt: body(Span.broad, Band.standing), bearing: 1 },
     PunchWindup: { frames: ['punch-draw-back'], hurt: body(Span.broad, Band.standing), bearing: 8 },
   },
   reactions: {

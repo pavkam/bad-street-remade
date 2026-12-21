@@ -3884,7 +3884,8 @@
                 "image": "black-belt/punch-upward"
               },
               {
-                "image": "black-belt/punch-upward-retract"
+                "image": "black-belt/punch-upward-retract",
+                "offsetX": -3
               }
             ]
           }
@@ -3900,7 +3901,7 @@
             "ceiling": 80
           },
           "drawn": {
-            "bearing": 8,
+            "bearing": 1,
             "width": 64,
             "bottomInset": 0,
             "height": 80
