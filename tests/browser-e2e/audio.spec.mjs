@@ -381,10 +381,19 @@ test('every percussive sound is heard over the tune, sounds the same each time a
     const { synthesizer } = await import('/dist/audio/synthesizer.js');
     const { AUDIO_INTERVAL_MS } = await import('/dist/audio/time.js');
     const sounds = await import('/dist/sounds/index.js');
+    const { patchMs } = await import('/dist/audio/percussion.js');
     const rate = 48000;
-    const duration = 3;
-    // Both strikes fall on a tick of the offline clock.
-    const strikes = [12, 34];
+    // Both strikes fall on a tick of the offline clock. A long sound has ended before it is struck
+    // again, so the second strike and the end of the recording move out with its length.
+    let strikes;
+    let duration;
+    const schedule = (seconds) => {
+      const apart = Math.max(22, Math.ceil((seconds * 1000) / AUDIO_INTERVAL_MS) + 1);
+
+      strikes = [12, 12 + apart];
+      duration = Math.max(3, ((13 + apart) * AUDIO_INTERVAL_MS) / 1000 + seconds + 0.5);
+    };
+
     let graph;
 
     globalThis.AudioContext = class extends globalThis.OfflineAudioContext {
@@ -443,7 +452,6 @@ test('every percussive sound is heard over the tune, sounds the same each time a
     const tick = AUDIO_INTERVAL_MS / 1000;
     const at = (seconds) => Math.round(seconds * rate);
     const rms = (x) => Math.sqrt(x.reduce((sum, v) => sum + v * v, 0) / x.length);
-    const { samples: theme } = await render(undefined, true);
     const results = [];
 
     for (const [name, cue] of Object.entries(sounds)) {
@@ -451,6 +459,10 @@ test('every percussive sound is heard over the tune, sounds the same each time a
         continue;
       }
 
+      const seconds = patchMs(cue.patch) / 1000;
+
+      schedule(seconds);
+      const { samples: theme } = await render(undefined, true);
       const { samples: alone } = await render(cue, false);
       const { samples: mix } = await render(cue, true);
       // The context suspends on a block of 128 frames at or after the tick.
@@ -458,7 +470,7 @@ test('every percussive sound is heard over the tune, sounds the same each time a
       const length = at(0.5);
       const [first, second] = starts.map((start) => alone.subarray(start, start + length));
       const difference = Math.max(...first.map((value, i) => Math.abs(value - second[i])));
-      const afterwards = alone.subarray(starts[1] + at(0.9));
+      const afterwards = alone.subarray(starts[1] + at(Math.max(0.9, seconds)));
       /** The largest jump between two samples: a click shows as one the parts do not have. */
       const steepest = (x) =>
         x.reduce((most, v, i) => (i ? Math.max(most, Math.abs(v - x[i - 1])) : most), 0);
@@ -470,7 +482,7 @@ test('every percussive sound is heard over the tune, sounds the same each time a
         tail: rms(afterwards),
         // The tune is still there while the sound plays and after it.
         under: rms(mix.subarray(starts[0], starts[0] + at(0.2))),
-        later: rms(mix.subarray(at(2.6))) / rms(theme.subarray(at(2.6))),
+        later: rms(mix.subarray(-at(0.4))) / rms(theme.subarray(-at(0.4))),
         jump: steepest(mix) - steepest(alone) - steepest(theme),
       });
     }
