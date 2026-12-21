@@ -28,6 +28,8 @@ Independent [gameplay checks](../../docs/verifying-gameplay.md) exercise the und
 
 [sound-fingerprints.spec.mjs](sound-fingerprints.spec.mjs) renders every cue offline through the shipped synthesizer and sink and compares it with [the committed fingerprints](../sound-fingerprints/). Rewrite them only with `npm run sounds:update`.
 
+[live-sound.spec.mjs](live-sound.spec.mjs) plays the shipped game at its own speed on [the small streets of live-sound/](live-sound/page.mjs) and meters every cue: each one asked for starts and lasts as long as it does alone, the music and the lower cues are turned down and come back, no voice is left running and the granny jingles on every swing she shows off. It takes about two minutes and runs last.
+
 The [playback test](audio.spec.mjs) observes Chromium’s native oscillators on the shipped page. The [reference events](audio-controls.json) record 246 tone and impact requests from the archived browser build, timestamped in microseconds on the controlled clock. The test checks the three opening pitches, then projects the outer parts onto the original speaker order. It checks all 239 notes before the headbutt, accounting for the shorter opening and the change from 135 to 112 BPM.
 
 The test checks both mute switches, the short burst at contact, three short batches of headbutt tones, the later edge impact, music resumption and audio cleanup on quit and restart. A separate offline render measures the impact’s attack, tail and silence at 44.1 and 48 kHz. The timestamps compare requests. The browser handles the waveform, pitch bends and device latency.

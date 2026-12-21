@@ -20,7 +20,7 @@ export function buildPage() {
 /** Below this level at its own nodes, a cue is not heard. */
 export const HEARD = 0.01;
 
-const SCENE_SECONDS = { granny: 40, grannyBrawl: 30, brawl: 30, spin: 30, jump: 25 };
+const SCENE_SECONDS = { granny: 40, grannyBrawl: 30, brawl: 30, spin: 30, jump: 25, showOff: 30 };
 
 async function hold(page, codes, milliseconds) {
   for (const code of codes) {
@@ -37,6 +37,7 @@ async function hold(page, codes, milliseconds) {
 /** What the player does in each scene, over and over. */
 const PLAY = {
   granny: [[[], 500]],
+  showOff: [[[], 500]],
   grannyBrawl: [
     [['ArrowUp', 'Enter'], 300],
     [[], 250],
@@ -84,6 +85,7 @@ async function open(page, url, scene) {
 function collect(page, from) {
   return page.evaluate((start) => {
     const { requests, instances, stops, ticks, ducks, chunks, context } = globalThis.liveSound;
+    const { oscillators, swings } = globalThis.liveSound;
     const blocks = chunks.filter(({ t }) => t >= start).flatMap(({ held }) => held);
     const samples = new Int16Array(blocks.length * 128);
 
@@ -105,6 +107,8 @@ function collect(page, from) {
       start,
       end: context.currentTime,
       rate: context.sampleRate,
+      oscillators: { ...oscillators },
+      swings,
       requests: after(requests),
       instances: after(instances).map(({ name, at, levels, released }) => ({
         name,

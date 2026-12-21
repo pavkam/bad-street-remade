@@ -9,11 +9,16 @@ test.use({
   },
 });
 
-const SCENES = ['granny', 'grannyBrawl', 'brawl', 'spin', 'jump'];
+const SCENES = ['granny', 'showOff', 'grannyBrawl', 'brawl', 'spin', 'jump'];
 /** Of the length a cue is heard for on its own, how much it must be heard for in a fight. */
 const MOST = 0.8;
-/** Long enough for whatever turned a level down to have passed. */
-const SETTLE_SECONDS = 5;
+/** How long after the last cue a level may take to be all the way back. */
+const SWELL_SECONDS = 0.7;
+/** The factors a blow and a long cue turn down what lies under them to. */
+const UNDER_A_BLOW = 0.596;
+const UNDER_A_TUNE = 0.398;
+/** The tune's three voices and the most that the granny's cues add: none is left running. */
+const MOST_OSCILLATORS = 20;
 /** A loop is one instance however often it is asked for, and lasts as long as its hold. */
 const LOOPS = ['heldStrike'];
 
@@ -42,6 +47,8 @@ test('every sound a fight asks for is heard in full, under or over the others', 
   const lengths = new Map(
     alone.instances.map((instance) => [instance.name, heard(instance).seconds]),
   );
+
+  let quietSamples = 0;
 
   for (const [scene, result] of results) {
     for (const name of new Set(result.requests.map((request) => request.name))) {
@@ -74,26 +81,38 @@ test('every sound a fight asks for is heard in full, under or over the others', 
       }
     }
 
-    // The music and each rank are turned down, never off, and come back.
-    for (let road = 1; road < result.ducks.at(-1).length; road++) {
-      const levels = result.ducks.filter((sample) => sample[road] !== undefined);
-      const dip = levels.findIndex((sample) => sample[road] < 0.99);
+    // Wherever nothing has been heard for a moment, every level is all the way up again.
+    const busy = result.instances.map(({ name, at, levels }) => [
+      at - 0.05,
+      Math.max(at + (LOOPS.includes(name) ? 0 : lengths.get(name)), levels.at(-1)?.[0] ?? at) +
+        SWELL_SECONDS,
+    ]);
+    const quiet = result.ducks.filter(([at]) => busy.every(([from, to]) => at < from || at > to));
 
-      expect(
-        Math.min(...levels.map((sample) => sample[road])),
-        `${scene}: nothing is silenced`,
-      ).toBeGreaterThan(0.39);
-
-      // The fight is still going when it is read, so only a dip with time to pass is followed up.
-      if (dip >= 0 && levels[dip][0] < result.end - SETTLE_SECONDS) {
-        expect(
-          Math.max(...levels.slice(dip).map((sample) => sample[road])),
-          `${scene}: a level that was turned down comes back`,
-        ).toBeGreaterThan(0.98);
-      }
+    // Every cue turns the music down, so a level that stuck would show here. The other levels are not
+    // read: a browser does not move the level of a road with nothing playing on it.
+    for (const [at, music] of quiet) {
+      expect(music, `${scene}: the music is back at ${at.toFixed(2)} s`).toBeGreaterThan(0.98);
     }
+
+    quietSamples += quiet.length;
+    // Turned down as far as the mix says, and never off.
+    const lowest = Math.min(...result.ducks.flatMap(([, ...levels]) => levels));
+
+    expect(lowest, `${scene}: nothing is silenced`).toBeGreaterThan(UNDER_A_TUNE - 0.01);
+    expect(lowest, `${scene}: something is turned down`).toBeLessThan(UNDER_A_BLOW + 0.01);
+    expect(result.oscillators.most, `${scene}: voices are let go`).toBeLessThanOrEqual(
+      MOST_OSCILLATORS,
+    );
   }
 
+  expect(quietSamples, 'there were quiet moments to check').toBeGreaterThan(0);
+  const [, showOff] = results.find(([scene]) => scene === 'showOff');
+  const jingles = showOff.requests.filter(({ name }) => name === 'grannyTurn').length;
+
+  expect(showOff.swings, 'she showed off').toBeGreaterThanOrEqual(20);
+  // The reading may fall between a swing and the look that counts it.
+  expect(Math.abs(showOff.swings - jingles), 'a jingle for every swing').toBeLessThanOrEqual(1);
   const [, spins] = results.find(([scene]) => scene === 'granny');
   const turns = spins.requests.filter(({ name }) => name === 'grannyTurn');
 

@@ -6,6 +6,7 @@ import { fromLeft, fromRight, street } from 'badstr/streets/engine/index.js';
 import { SHIPPED_STREETS } from 'badstr/streets/shipped-streets.js';
 import { granny, purseProgress } from 'badstr/units/enemies/granny.js';
 import { thug } from 'badstr/units/enemies/thug.js';
+import { unitPoses } from 'badstr/units/families.js';
 import * as sounds from 'badstr/sounds/index.js';
 
 const PURSE_PROGRESS = 27;
@@ -30,6 +31,7 @@ const CASTS = {
     [thug, fromLeft],
   ],
   solo: [],
+  showOff: [[granny, fromRight]],
 };
 
 /** Cues and instances as they happen, in seconds of the audio clock. */
@@ -41,6 +43,10 @@ const live = {
   chunks: [],
   /** The levels the sink leaves the music and each rank at, over time. */
   ducks: [],
+  /** Oscillators running now, and the most at once. */
+  oscillators: { running: 0, most: 0 },
+  /** How often the granny's purse has swung back. */
+  swings: 0,
   roads: new Set(),
   music: undefined,
   context: undefined,
@@ -135,6 +141,10 @@ globalThis.AudioContext = class extends NativeContext {
 
     this.createOscillator = () => {
       const node = tracked(oscillator());
+
+      live.oscillators.running++;
+      live.oscillators.most = Math.max(live.oscillators.most, live.oscillators.running);
+      node.addEventListener('ended', () => live.oscillators.running--);
 
       if (making) {
         making.oscillator ??= node;
@@ -331,6 +341,44 @@ const arena = street({
   ],
 });
 
+/** The units whose purse was back when last looked. */
+const back = new WeakSet();
+
+function watchSwings() {
+  for (const { state } of live.game?.playfield.units.present() ?? []) {
+    if (state.role !== granny.name) {
+      continue;
+    }
+
+    const isBack = state.shownPose === unitPoses.granny.poses.PurseSwingBack;
+
+    if (isBack && !back.has(state) && live.playing) {
+      live.swings++;
+    }
+
+    back[isBack ? 'add' : 'delete'](state);
+  }
+}
+
+/**
+ * She shows off once in ten thousand laps. For that scene her first roll for it lands, the second
+ * does not and she never turns to throw.
+ */
+function eagerToShowOff() {
+  const random = Math.random;
+  let rolls = 0;
+
+  Math.random = () => {
+    const { stack } = new Error();
+
+    if (stack.includes('rewardCheck') && stack.includes('chance')) {
+      return rolls++ % 2 === 0 ? 0.999 : 0;
+    }
+
+    return stack.includes('chance') && stack.includes('patrol') ? 0 : random();
+  };
+}
+
 function watchDucks() {
   if (live.music) {
     live.ducks.push([
@@ -344,6 +392,12 @@ function watchDucks() {
 export function start() {
   globalThis.setInterval(sustain, 50);
   globalThis.setInterval(watchDucks, 10);
+  globalThis.setInterval(watchSwings, 5);
+
+  if (scene === 'showOff') {
+    eagerToShowOff();
+  }
+
   const page = browserGame({ streets: [arena], nextStreetIndex: () => 0, onStart: watch });
 
   listen(page.speaker);
