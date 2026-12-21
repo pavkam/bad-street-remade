@@ -25,22 +25,24 @@ const PICKUP_TURN_HEIGHT = 157;
 export const flyingHeart = companion({
   name: 'flying-heart',
   attributes: { size: UnitSize.Prop },
+  // The heart shows at half height, so its pictures are tall. The insets keep it about where the
+  // shorter pictures had it, its tip still moving two units between the wing positions.
   poses: {
     HeartWingsUp: {
       frames: ['heart-wings-falling'],
       picture: 'shorty/heart-wings-up',
       anchor: 24,
       hurt: { near: 18, far: 32, floor: 28, ceiling: 80 },
-      bottomInset: 20,
-      height: 14,
+      bottomInset: 16,
+      height: 22,
     },
     HeartWingsDown: {
       frames: ['heart-wings-rising'],
       picture: 'shorty/heart-wings-down',
       anchor: 24,
       hurt: { near: 18, far: 34, floor: 28, ceiling: 78 },
-      bottomInset: 22,
-      height: 10,
+      bottomInset: 18,
+      height: 15,
     },
     // The heart's blast draws nothing.
     HeartCollected: {

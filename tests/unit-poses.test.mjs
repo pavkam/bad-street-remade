@@ -13,8 +13,8 @@ const UNITS_PER_PIXEL = 2;
  */
 const VERIFIED_HEIGHT_EXCEPTIONS = new Map([
   ['ThrownBanana', 18],
-  ['HeartWingsUp', 14],
-  ['HeartWingsDown', 10],
+  ['HeartWingsUp', 22],
+  ['HeartWingsDown', 15],
   ['BombFuseLong', 22],
   ['BombFuseShort', 22],
   ['BombExplosion', 22],

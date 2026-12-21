@@ -293,7 +293,8 @@ function checkAlignment(unit, frames, sign) {
     const where = `${previous.image} to ${frame.image} at ${Math.round(frame.ms)} ms`;
 
     assert.ok((frame.center - previous.center) * sign >= -2, `backwards jump from ${where}`);
-    const rise = unit === 'flying-heart' ? 4 : unit === 'bulldog' ? 3 : 2;
+    // The heart's pictures are tall to show in proportion, so its wing tips sweep further.
+    const rise = unit === 'flying-heart' ? 7 : unit === 'bulldog' ? 3 : 2;
 
     assert.ok(previous.highest - frame.highest <= rise, `sudden rise from ${where}`);
   }

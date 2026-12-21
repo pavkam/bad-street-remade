@@ -5232,8 +5232,8 @@
           "drawn": {
             "bearing": 0,
             "width": 24,
-            "bottomInset": 20,
-            "height": 14
+            "bottomInset": 16,
+            "height": 22
           },
           "animation": {
             "frames": [
@@ -5259,8 +5259,8 @@
           "drawn": {
             "bearing": 0,
             "width": 22,
-            "bottomInset": 22,
-            "height": 10
+            "bottomInset": 18,
+            "height": 15
           },
           "animation": {
             "frames": [
