@@ -100,6 +100,8 @@ export function synthesizer(output: AudioSink): {
   const soundingMs: number[] = [];
   // The looping patches now ringing, with the ticks each has left.
   const looping = new Map<Patch, number>();
+  // Written steps the tune is owed while an effect's faster written-time ticks drive the clock.
+  let musicSteps = 0;
   let endsBeforeNextTick = false;
 
   // Match the sink's attack and fade on every voice. Drop spent pitches from
@@ -278,6 +280,7 @@ export function synthesizer(output: AudioSink): {
     },
 
     playMusic(): void {
+      audio.output.releaseEffect?.();
       audio.select(theme, -Infinity);
       audio.restartPending = false;
     },
@@ -369,6 +372,7 @@ export function synthesizer(output: AudioSink): {
         }
 
         if (playing === effect) {
+          audio.under();
           audio.refresh();
 
           return;
@@ -388,6 +392,28 @@ export function synthesizer(output: AudioSink): {
       }
 
       audio.refresh();
+    },
+
+    /** Carry the tune on beneath a pitched effect, at its own tempo. */
+    under(): void {
+      if (!theme || !audio.musicEnabled || audio.pause) {
+        return;
+      }
+
+      musicSteps += (STEPS_PER_TICK * AUDIO_INTERVAL_MS) / musicInterval;
+
+      for (; musicSteps >= 1; musicSteps--) {
+        for (const channel of audio.music) {
+          channel.step();
+        }
+      }
+
+      // The same request as when the tune plays alone, rests included, on the tune's own voices.
+      output.playTones(
+        musicMixer.next(audio.music).map((pitch) => pitch * HERTZ_PER_UNIT),
+        undefined,
+        takeAttacks(audio.music),
+      );
     },
 
     begin(track: Track | undefined): void {
@@ -463,39 +489,23 @@ export function synthesizer(output: AudioSink): {
         return;
       }
 
-      let sounding = playing;
-      let pitches =
-        sounding && sounding !== theme
-          ? effectPitches(sounding, audio.mixer.next(audio.effects))
-          : musicMixer.next(audio.music);
+      const sounding = playing;
+      const pitched = sounding !== undefined && sounding !== theme;
+      const pitches = pitched
+        ? effectPitches(sounding, audio.mixer.next(audio.effects))
+        : musicMixer.next(audio.music);
 
       ok(pitches.length === audio.audible.length, 'The mixer must preserve every channel slot');
-
-      // An effect may have a rest before its next attack. Give that time to
-      // the tune without discarding the rest of the effect or its priority.
-      if (
-        sounding !== theme &&
-        theme &&
-        audio.musicEnabled &&
-        !audio.pause &&
-        !pitches.some(Boolean)
-      ) {
-        for (let count = 0; count < STEPS_PER_TICK; count++) {
-          for (const channel of audio.music) {
-            channel.step();
-          }
-        }
-
-        sounding = theme;
-        pitches = musicMixer.next(audio.music);
-      }
 
       if (pitches.some((pitch) => pitch > 0)) {
         audio.output.playTones(
           pitches.map((pitch) => pitch * HERTZ_PER_UNIT),
           sounding?.voicing,
-          sounding === theme ? takeAttacks(audio.music) : undefined,
+          pitched ? undefined : takeAttacks(audio.music),
         );
+      } else if (pitched) {
+        // A gap inside an effect: the tune is still going underneath.
+        audio.output.releaseEffect?.();
       } else {
         audio.output.silence();
       }

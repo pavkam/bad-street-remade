@@ -146,7 +146,8 @@ function themeTicks(prepare, { count, at, act }) {
   const ticks = [];
   let asked;
   const output = {
-    playTones: (hertz) => (asked = hertz),
+    // Only the tune: a pitched effect plays on voices of its own.
+    playTones: (hertz, voicing) => (asked = voicing ? asked : hertz),
     playNoise() {},
     silence: () => (asked = undefined),
   };
@@ -187,10 +188,17 @@ for (const [name, cue] of [
   ['held strike', heldStrike],
   ['knockdown', knockdown],
 ]) {
-  test(`stopping a ${name} immediately continues the same phrase`, () => {
+  test(`the tune plays on under a ${name} and after it is stopped`, () => {
     const run = { count: 160, at: 100 };
-    const continuous = themeTicks(asItIs, { ...run, act() {} });
-    const interrupted = themeTicks(asItIs, {
+    // At the written tempo a tick of the theme and one under an effect carry the tune equally far.
+    const written = (game) => {
+      game.audio.enqueue(streetTheme);
+
+      return game;
+    };
+
+    const continuous = themeTicks(written, { ...run, act() {} });
+    const interrupted = themeTicks(written, {
       ...run,
       act(audio) {
         audio.play(cue, priorityOf(cue), name);
@@ -205,7 +213,11 @@ for (const [name, cue] of [
     });
 
     assert.ok(continuous[run.at]?.some((hz) => hz > 0));
-    assert.deepEqual(interrupted, continuous);
+    // The four ticks of the effect are not in the tape, but the tune played on through them.
+    const ticksUnder = 4;
+
+    assert.deepEqual(interrupted.slice(0, run.at), continuous.slice(0, run.at));
+    assert.deepEqual(interrupted.slice(run.at, -ticksUnder), continuous.slice(run.at + ticksUnder));
   });
 }
 

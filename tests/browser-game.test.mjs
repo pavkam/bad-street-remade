@@ -9,6 +9,10 @@ import { impact } from '../dist/sounds/impact.js';
 import { colorOf } from '../dist/rendering/color.js';
 
 /** Native browser services are mocked at the boundary; the real game components are assembled. */
+/** The level events of each oscillator's own gain, and of the gate behind the tune's voices. */
+const levels = ({ oscillators }) => oscillators.map(({ target }) => target.gain.events);
+const tuneGate = ({ oscillators }) => oscillators[0].target.target.gain.events;
+
 function harness(t) {
   const installed = new Map();
   const install = (name, value) => {
@@ -58,6 +62,8 @@ function harness(t) {
   });
   const node = () => ({
     connect(target) {
+      this.target = target;
+
       return target;
     },
     start(at) {
@@ -71,6 +77,8 @@ function harness(t) {
 
   class Audio {
     currentTime = 2;
+    sampleRate = 48000;
+    sources = [];
     destination = {};
     gains = [];
     oscillators = [];
@@ -103,6 +111,18 @@ function harness(t) {
 
     createBiquadFilter() {
       return { ...node(), frequency: param(), Q: param() };
+    }
+
+    createBuffer(channels, length, sampleRate) {
+      return { sampleRate, duration: length / sampleRate, copyToChannel() {} };
+    }
+
+    createBufferSource() {
+      const source = node();
+
+      this.sources.push(source);
+
+      return source;
     }
 
     createPeriodicWave() {
@@ -344,24 +364,15 @@ test('sessions own input, native audio and timers, then release everything befor
     h.browser.speaker.playTones([440]);
     assert.deepEqual(audio.oscillator.frequency.events.at(-1), [440, 2]);
     h.browser.speaker.silence();
-    assert.deepEqual(audio.gains[0].gain.events.at(-1), [0, 2]);
+    assert.deepEqual(tuneGate(audio).at(-1), [0, 2]);
     h.browser.speaker.playNoise(impact);
-    const first = audio.oscillators.at(-1);
+    const first = audio.sources.at(-1);
 
-    assert.equal(first.stopAt, 2.08);
+    assert.ok(Math.abs(first.buffer.duration - 0.08) < 1e-3);
     h.browser.speaker.playTones([220]);
-    assert.deepEqual(audio.gains[0].gain.events.at(-1), [0, 2], 'impact owns the speaker');
+    assert.deepEqual(tuneGate(audio).at(-1), [1, 2], 'the tune carries on under the impact');
     h.browser.speaker.playNoise(impact);
-    assert.equal(first.stopped, true);
-    first.onended();
-    assert.deepEqual(
-      audio.gains[0].gain.events.at(-1),
-      [0, 2],
-      'an old burst cannot unmute a new one',
-    );
-    audio.oscillators.at(-1).onended();
-    assert.deepEqual(audio.gains[0].gain.events.at(-1), [1, 2], 'latest tone resumes after impact');
-    h.browser.speaker.playNoise(impact);
+    assert.equal(first.stopAt, 2.025, 'an earlier burst fades out under the next');
     const down = Object.assign(new Event('keydown', { cancelable: true }), {
       code: 'ArrowLeft',
       key: 'ArrowLeft',
@@ -530,46 +541,36 @@ test('disposed pages cannot start a session', async (t) => {
   assert.equal(start.disabled, true);
 });
 
-test('one native impact oscillator schedules 75 irregular cycles across the full 80 ms', async (t) => {
+test('the impact takes its 75 draws from the shared chance and always sounds the same', async (t) => {
   const { browser, contexts } = harness(t);
   const { activate, playNoise } = browser.speaker;
 
   await activate();
   const [audio] = contexts;
+  const draws = t.mock.method(Math, 'random', () => 0.3);
 
-  let randomIndex = 0;
-
-  // A repeatable distribution spans the pulse lengths without a production RNG seed.
-  t.mock.method(Math, 'random', () => ((randomIndex++ * 37) % 251) / 251);
   playNoise(impact);
-  const burst = audio.oscillators.at(-1);
-  const pulses = burst.frequency.events;
+  playNoise(impact);
+  const [first, second] = audio.sources;
 
-  assert.equal(randomIndex, 75, 'preserve the next random draw for gameplay');
-  assert.equal(burst.type, 'square');
-  assert.equal(pulses.length, 75);
-  assert.equal(pulses[0][1], burst.startedAt);
-  assert.equal(burst.stopAt, burst.startedAt + 0.08);
-  assert.equal(new Set(pulses.map(([hz]) => hz)).size, 75);
-
-  for (const [index, [hz, start]] of pulses.entries()) {
-    const end = pulses[index + 1]?.[1] ?? burst.stopAt;
-
-    assert.ok(Math.abs((end - start) * hz - 1) < 1e-9, 'one cycle at this pitch');
-  }
+  assert.equal(draws.mock.callCount(), 2 * 75, 'preserve the next random draw for gameplay');
+  assert.equal(first.buffer, second.buffer);
+  assert.ok(Math.abs(first.buffer.duration - impact.milliseconds / 1000) < 1e-3);
 });
 
-test('an effect bends only live parts, once, and a catch-up tick clears any unfinished bend', async (t) => {
+test('an effect grows out of the notes of the tune, and a catch-up tick clears any unfinished bend', async (t) => {
   const { browser, contexts } = harness(t);
-  const { activate, playTones, silence, playNoise } = browser.speaker;
+  const { activate, playTones, silence, releaseEffect } = browser.speaker;
   const voicing = { waves: ['triangle', 'sawtooth'], bendMs: 18 };
 
   await activate();
   playTones([220, 0]);
   playTones([440, 660], voicing);
-  const [bass, high] = contexts[0].oscillators;
+  const [tune, , bass, high] = contexts[0].oscillators;
 
   assert.deepEqual([bass.type, high.type], voicing.waves);
+  // The effect has its own voices: the tune keeps its note.
+  assert.deepEqual(tune.frequency.events, [[220, 2]]);
   assert.deepEqual(bass.detune.events, [
     [-1200, 2],
     ['ramp', 0, 2.018],
@@ -582,16 +583,14 @@ test('an effect bends only live parts, once, and a catch-up tick clears any unfi
     [0, 2.01],
   ]);
   assert.deepEqual(high.detune.events, []);
-  playTones([220, 330]);
-  // The music gives its first slot a narrow pulse and its second the native square.
-  assert.deepEqual([bass.type, high.type], ['custom', 'square']);
   silence();
   playTones([440, 660], voicing);
+  assert.equal(bass.detune.events.length, 4, 'no bend out of silence');
+  releaseEffect();
   playTones([220, 330]);
-  playNoise(impact);
   playTones([440, 660], voicing);
-  assert.equal(bass.detune.events.length, 4, 'no bend out of silence or an impact');
-  assert.deepEqual(high.detune.events, []);
+  assert.equal(bass.detune.events.length, 6, 'the next effect slides up from the tune again');
+  assert.deepEqual(high.detune.events[0], [-1200, 2.01]);
 });
 
 test('a knife glide joins pitches inside the second sound and leaves the entrance sharp', async (t) => {
@@ -602,7 +601,7 @@ test('a knife glide joins pitches inside the second sound and leaves the entranc
   await activate();
   playTones([949, 0], sound);
   const [context] = contexts;
-  const [, answer] = context.oscillators;
+  const [, , answer] = context.oscillators;
 
   context.currentTime = 2.06;
   playTones([0, 588], sound);
@@ -624,7 +623,7 @@ test('a fading part keeps its tail through pitch changes and yields to the next 
   await activate();
   playTones([66, 392], sound);
   const [context] = contexts;
-  const [bass, accent] = context.gains.slice(2).map(({ gain }) => gain.events);
+  const [, bass, accent] = levels(context);
 
   assert.deepEqual(bass, [[0.5, 2]]);
   assert.deepEqual(accent.at(-1), ['ramp', 0, 2.1]);
@@ -635,11 +634,8 @@ test('a fading part keeps its tail through pitch changes and yields to the next 
   assert.deepEqual(accent, firstHit);
   context.currentTime = 2.07;
   playTones([110, 220]);
-  // The music takes the slot back at the level of its bass part.
-  assert.deepEqual(accent.slice(-2), [
-    ['cancel', 2.07],
-    [0.25, 2.07],
-  ]);
+  // The tune has its own voices, so the hit's fade runs on to its end.
+  assert.deepEqual(accent, firstHit);
   await close();
 });
 
@@ -677,14 +673,17 @@ test('the sink shares volume across sounding parts, reuses their oscillators and
   const { activate, playTones, close } = browser.speaker;
 
   await activate();
-  const { oscillators, gains } = contexts[0];
-  const volumes = () => gains.slice(2).map(({ gain }) => gain.events.at(-1)[0]);
+  const { oscillators } = contexts[0];
+  const volumes = () =>
+    levels(contexts[0])
+      .slice(1)
+      .map((events) => events.at(-1)[0]);
 
   const voicing = { waves: ['square', 'square', 'square', 'square'], bendMs: 0 };
 
   playTones([220, 330, 440, 550], voicing);
   assert.deepEqual(
-    oscillators.map(({ frequency }) => frequency.events.at(-1)),
+    oscillators.slice(1).map(({ frequency }) => frequency.events.at(-1)),
     [
       [220, 2],
       [330, 2],
@@ -694,8 +693,8 @@ test('the sink shares volume across sounding parts, reuses their oscillators and
   );
   assert.deepEqual(volumes(), [0.25, 0.25, 0.25, 0.25]);
   playTones([0, 333], { waves: ['square', 'square'], bendMs: 0 });
-  assert.equal(oscillators.length, 4);
-  assert.deepEqual(oscillators[1].frequency.events.at(-1), [333, 2]);
+  assert.equal(oscillators.length, 5, 'one for the tune and four for the effect');
+  assert.deepEqual(oscillators[2].frequency.events.at(-1), [333, 2]);
   assert.deepEqual(volumes(), [0, 1, 0, 0]);
   await close();
   assert.ok(oscillators.every(({ stopped }) => stopped));
@@ -707,15 +706,15 @@ test('the music gives each slot its own pulse width and lets the melody lead', a
 
   await activate();
   playTones([220, 330, 440]);
-  const { oscillators, gains } = contexts[0];
+  const { oscillators } = contexts[0];
 
   assert.deepEqual(
     oscillators.map(({ type }) => type),
     ['custom', 'square', 'custom'],
   );
-  const [thin, full, reedy] = gains
-    .slice(2)
-    .map(({ gain }) => gain.events.filter(([first]) => typeof first === 'number').at(-1)[0] * 3);
+  const [thin, full, reedy] = levels(contexts[0]).map(
+    (events) => events.filter(([first]) => typeof first === 'number').at(-1)[0] * 3,
+  );
 
   assert.ok(reedy > thin && thin > full, 'the melody leads and the bass sits lowest');
   assert.ok(Math.abs(thin / 0.65 - 1.5) < 1e-9, 'the narrow pulse is lifted');
@@ -730,7 +729,7 @@ test('the accompaniment plucks each note once and sinks while it sounds', async 
   const [context] = contexts;
 
   playTones([220, 330]);
-  const [pluck, held] = context.gains.slice(2).map(({ gain }) => gain.events);
+  const [pluck, held] = levels(context);
   const first = pluck.length;
 
   assert.equal(pluck.at(-1)[0], 'ramp');
@@ -758,11 +757,9 @@ test('an effect level in decibels scales every part of that cue only', async (t)
   const voicing = { waves: ['square', 'square'], bendMs: 0 };
 
   await activate();
-  const { gains } = contexts[0];
   const level = () =>
-    gains
-      .at(2)
-      .gain.events.filter(([kind]) => typeof kind === 'number')
+    levels(contexts[0])[1]
+      .filter(([kind]) => typeof kind === 'number')
       .at(-1)[0];
 
   playTones([220, 330], voicing);
@@ -785,7 +782,7 @@ test('audio sink methods work independently of their receiver and activating aga
   assert.equal(contexts[0].resumed, true);
   playTones([440]);
   silence();
-  assert.deepEqual(contexts[0].gains[0].gain.events, [
+  assert.deepEqual(tuneGate(contexts[0]), [
     [1, 2],
     [0, 2],
   ]);

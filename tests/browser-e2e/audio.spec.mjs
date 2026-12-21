@@ -31,7 +31,7 @@ function observeWebAudio() {
       super(...args);
       const start = performance.now();
       const stamp = () => Math.round((performance.now() - start) * 1000);
-      const session = { context: this, events: [], gains: [], noise: [], bends: [], lookahead: 0 };
+      const session = { context: this, events: [], gains: [], ducks: [], lookahead: 0 };
       const bookmark = (at) => {
         session.lookahead = Math.max(session.lookahead, at - this.currentTime);
       };
@@ -43,46 +43,18 @@ function observeWebAudio() {
       this.createOscillator = () => {
         const oscillator = createOscillator();
         const setPitch = oscillator.frequency.setValueAtTime.bind(oscillator.frequency);
-        const bend = oscillator.detune.linearRampToValueAtTime.bind(oscillator.detune);
         const startSource = oscillator.start.bind(oscillator);
         let part;
 
-        // A persistent voice starts before its first note. An impact has its
-        // whole sequence of pulses scheduled before it starts and a timed stop.
+        // The tune's three voices are made first and stay for the whole session.
         oscillator.start = (...when) => {
-          if (when.length === 0) {
-            part = nextPart++;
-          } else if (oscillator.type === 'sine') {
-            // The thump layer of an impact. Only the noise source counts as the burst.
-          } else {
-            const stopSource = oscillator.stop.bind(oscillator);
-
-            session.noise.push({
-              toneGainAtStart: session.gains.at(-1),
-              ended: new Promise((resolve) => {
-                oscillator.addEventListener('ended', resolve, { once: true });
-              }),
-            });
-            oscillator.stop = (end) => {
-              if (end !== undefined) {
-                session.events.push({ time: stamp(), impact: Math.round((end - when[0]) * 1000) });
-              }
-
-              return stopSource(end);
-            };
-          }
+          part = nextPart++;
 
           return startSource(...when);
         };
 
-        oscillator.detune.linearRampToValueAtTime = (cents, end) => {
-          session.bends.push({ time: stamp(), part, wave: oscillator.type, cents });
-
-          return bend(cents, end);
-        };
-
         const observe = (frequency, at) => {
-          if (part === undefined) {
+          if (part === undefined || part > 2) {
             return;
           }
 
@@ -115,28 +87,38 @@ function observeWebAudio() {
         return oscillator;
       };
 
-      const createGain = this.createGain.bind(this);
+      const createBufferSource = this.createBufferSource.bind(this);
 
+      this.createBufferSource = () => {
+        const source = createBufferSource();
+        const startSource = source.start.bind(source);
+
+        source.start = (...when) => {
+          session.events.push({ time: stamp(), sound: Math.round(source.buffer.duration * 1000) });
+
+          return startSource(...when);
+        };
+
+        return source;
+      };
+
+      const createGain = this.createGain.bind(this);
+      let gainsMade = 0;
+
+      // The sink makes its output, then the gain that ducks the tune, then the tune's gate.
       this.createGain = () => {
         const node = createGain();
+        const role = ['output', 'duck', 'gate'][gainsMade++];
+        const fadeGain = node.gain.setTargetAtTime.bind(node.gain);
 
-        if (!session.toneGain) {
-          session.toneGain = node;
-          const setGain = node.gain.setValueAtTime.bind(node.gain);
-
-          node.gain.setValueAtTime = (gain, at) => {
-            bookmark(at);
-            session.gains.push(gain);
-
-            return setGain(gain, at);
-          };
-
-          // The sink fades the gate to its target, so a step in level never clicks.
-          const fadeGain = node.gain.setTargetAtTime.bind(node.gain);
-
+        if (role === 'duck' || role === 'gate') {
           node.gain.setTargetAtTime = (gain, at, constant) => {
-            bookmark(at);
-            session.gains.push(gain);
+            // The swell back under an effect is scheduled ahead. Everything else is for now.
+            if (role === 'gate') {
+              bookmark(at);
+            }
+
+            (role === 'gate' ? session.gains : session.ducks).push(gain);
 
             return fadeGain(gain, at, constant);
           };
@@ -204,68 +186,30 @@ test(`plays the score, toggles music and sound, yields to impact and keeps sound
   await page.clock.runFor(400);
 
   await page.evaluate(() => globalThis.dispatchEvent(new Event('blur')));
-
-  await page.clock.runFor(200);
-  const impact = await page.evaluate(async () => {
-    const audio = globalThis.playbackSessions[0];
-    const noise = audio.noise.at(-1);
-
-    if (!noise) {
-      throw new Error('missing impact on the stage-one strike');
-    }
-
-    await noise.ended;
-
-    return [noise.toneGainAtStart, audio.gains.at(-1)];
-  });
-
-  expect(impact, 'tone is muted for the impact oscillator, then restored').toEqual([0, 1]);
-  // Follow the hit through recovery, the separate street-edge impact and the music's return.
-  await page.clock.runFor(750);
+  await page.clock.runFor(950);
   await page.keyboard.press('Control+x');
   const performance = await page.evaluate(() => {
-    const { events, bends, lookahead, context, gains } = globalThis.playbackSessions[0];
+    const { events, ducks, lookahead, context, gains } = globalThis.playbackSessions[0];
 
-    return { events, bends, lookahead, state: context.state, lastGain: gains.at(-1) };
+    return { events, ducks, lookahead, state: context.state, lastGain: gains.at(-1) };
   });
 
-  expect(performance.events[0].tones).toEqual([
+  expect(performance.events.find(({ tones }) => tones).tones).toEqual([
     77.76119188867432, 130.7635137184547, 526.1107054983736,
   ]);
-  const hit = performance.events.findIndex((event) => event.impact);
+  // The shake's hit lasts 80 ms. The headbutt is heard with it and the tune ducks.
+  const hit = performance.events.findIndex(({ sound }) => sound >= 80 && sound <= 81);
 
   expect(hit).toBeGreaterThan(0);
-  checkTheme(performance.events.slice(0, hit));
-  const [contact, ...recovery] = performance.events.slice(hit);
+  expect(performance.events[hit].time).toBeCloseTo(15_777_778, -3);
+  checkTheme(performance.events.slice(0, hit).filter(({ tones }) => tones));
+  expect(performance.ducks).toContain(0.4);
+  expect(performance.ducks.at(-1)).toBe(1);
+  // The tune carries straight on under the hits: no gap longer than a few of its ticks.
+  const after = performance.events.slice(hit).filter(({ tones }) => tones?.some(Boolean));
 
-  expect(contact.impact).toBe(80);
-  expect(contact.time).toBeCloseTo(15_777_778, -3);
-  const edge = recovery.findIndex((event) => event.impact);
-
-  expect(edge).toBe(5);
-  expect(recovery[edge].impact).toBe(80);
-  const rumble = recovery.slice(0, 3);
-
-  expect(rumble.map(({ tones }) => tones)).toEqual([
-    [66.08478650287495, 391.00674789305106, 392.229408142873],
-    [66.08478650287495, 360.1957095975386],
-    [64.98439227803522],
-  ]);
-  expect(rumble.at(-1).time - contact.time).toBeLessThan(167_000);
-  // The next two chords of the uninterrupted phrase fit before the street-edge
-  // impact. Its noise covers the third while the music continues to advance.
-  const resume = rumble.length;
-
-  expect(recovery[resume].time - contact.time).toBeLessThan(230_000);
-  expect(recovery.slice(resume, edge).map(({ tones }) => tones)).toEqual([
-    [110.28395453393748, 130.15218359354373],
-    [110.28395453393748, 130.15218359354373, 329.6292033519905],
-  ]);
-  expect(recovery[edge + 1].tones).toEqual([
-    110.28395453393748, 130.7635137184547, 329.6292033519905,
-  ]);
-  // The noise owns the speaker at contact, so the rumble starts without bending the theme.
-  expect(performance.bends).toEqual([]);
+  expect(after.length).toBeGreaterThan(3);
+  expect(after[0].time - performance.events[hit].time).toBeLessThan(150_000);
   expect([performance.lookahead, performance.state, performance.lastGain]).toEqual([
     0,
     'running',
@@ -283,9 +227,7 @@ test(`plays the score, toggles music and sound, yields to impact and keeps sound
   expect(await page.pageErrors()).toEqual([]);
 });
 
-test('Down and Enter on the first street play a thump, a falling grab and the next chord', async ({
-  page,
-}) => {
+test('Down and Enter on the first street play a grab over the running tune', async ({ page }) => {
   await page.addInitScript(observeWebAudio);
   await openWithSound(page);
   await page.clock.runFor(5300);
@@ -302,20 +244,21 @@ test('Down and Enter on the first street play a thump, a falling grab and the ne
   await page.keyboard.up('Enter');
   await page.keyboard.up('ArrowDown');
   await page.clock.runFor(700);
-  const recent = await page.evaluate(
-    (from) => globalThis.playbackSessions[0].events.slice(from),
-    start,
-  );
-  const contact = recent.findIndex(({ tones }) => Math.round(tones?.[1]) === 38);
+  const { recent, ducks } = await page.evaluate((from) => {
+    const session = globalThis.playbackSessions[0];
 
-  expect(contact).toBeGreaterThan(0);
-  expect(
-    recent.slice(contact, contact + 4).map(({ tones }) => tones.filter(Boolean).map(Math.round)),
-  ).toEqual([[38, 262], [441], [247], [170]]);
-  expect(recent[contact + 4].tones).toEqual([
-    116.64178783301148, 131.37484384336565, 329.6292033519905,
-  ]);
-  expect(recent[contact + 4].time - recent[contact].time).toBeLessThan(235_000);
+    return { recent: session.events.slice(from), ducks: session.ducks };
+  }, start);
+  const sounds = recent.filter(({ sound }) => sound);
+  const tune = recent.filter(({ tones }) => tones?.some(Boolean));
+
+  expect(sounds.length).toBeGreaterThanOrEqual(2);
+  expect(ducks).toContain(0.4);
+  expect(ducks.at(-1)).toBe(1);
+
+  for (const [index, { time }] of tune.slice(1).entries()) {
+    expect(time - tune[index].time).toBeLessThan(300_000);
+  }
 });
 
 test('the sound and music rows control live Web Audio before and during play', async ({ page }) => {
@@ -417,17 +360,19 @@ test('the impact sounds through its last pulse then falls quiet at both common s
   }
 });
 
-test('hits decay, knife sweeps stay audible and the music returns immediately', async ({
+test('every percussive sound is heard over the tune, sounds the same each time and ends', async ({
   page,
 }) => {
   await page.goto(process.env.BADSTR_URL);
-  const { levels, secondThrust } = await page.evaluate(async () => {
+  const results = await page.evaluate(async () => {
     const { browserAudioSink } = await import('/dist/audio/browser-audio-sink.js');
     const { synthesizer } = await import('/dist/audio/synthesizer.js');
     const { AUDIO_INTERVAL_MS } = await import('/dist/audio/time.js');
     const sounds = await import('/dist/sounds/index.js');
     const rate = 48000;
-    const duration = 4;
+    const duration = 3;
+    // Both strikes fall on a tick of the offline clock.
+    const strikes = [12, 34];
     let graph;
 
     globalThis.AudioContext = class extends globalThis.OfflineAudioContext {
@@ -445,7 +390,8 @@ test('hits decay, knife sweeps stay audible and the music returns immediately', 
       async close() {}
     };
 
-    async function render(name, { music = false, repeat = false } = {}) {
+    /** The mix with the sound asked for at two ticks, over the theme or over silence. */
+    async function render(cue, music) {
       const speaker = browserAudioSink();
       const audio = synthesizer(speaker);
 
@@ -454,17 +400,8 @@ test('hits decay, knife sweeps stay audible and the music returns immediately', 
       if (music) {
         audio.enqueue(sounds.streetTheme);
         audio.playMusic();
-
-        for (let tick = 0; tick < 80; tick++) {
-          audio.tick();
-        }
       }
 
-      audio.play(sounds[name], 1, 'contact');
-      audio.tick();
-
-      // Refresh the actual pitches on their normal schedule. Reapplying full gain
-      // on each tick would bring back the steady note after the initial thump.
       const stops = [];
 
       for (let ms = AUDIO_INTERVAL_MS; ms < duration * 1000 - 1; ms += AUDIO_INTERVAL_MS) {
@@ -476,8 +413,8 @@ test('hits decay, knife sweeps stay audible and the music returns immediately', 
       for (const [index, stop] of stops.entries()) {
         await stop;
 
-        if (repeat && index === 3) {
-          audio.play(sounds[name], 1, 'second slash');
+        if (cue && strikes.includes(index)) {
+          audio.play(cue, 1, 'contact');
         }
 
         audio.tick();
@@ -488,114 +425,55 @@ test('hits decay, knife sweeps stay audible and the music returns immediately', 
 
       await speaker.close();
 
-      // Also check the part of the mix that survives a small speaker's bass
-      // roll-off. A sub-bass oscillator alone used to pass the unfiltered check.
-      const coefficient = 1 - Math.exp((-2 * Math.PI * 300) / rate);
-      let bass = 0;
-      const treble = samples.map((value) => {
-        bass += coefficient * (value - bass);
-
-        return value - bass;
-      });
-
-      return (from, to, filterBass = false) => {
-        const window = (filterBass ? treble : samples).subarray(rate * from, rate * to);
-
-        return Math.sqrt(window.reduce((sum, v) => sum + v * v, 0) / window.length);
-      };
+      return { samples, starts: strikes.map((index) => stops.length && index) };
     }
 
-    const levels = [];
     const tick = AUDIO_INTERVAL_MS / 1000;
-    const contacts = {
-      knockback: 4,
-      lowHit: 4,
-      punch: 2,
-      headbutt: 4,
-      spinningHit: 4,
-      kneeDrive: 4,
-      thugMiddleStrike: 4,
-      thugOuterStrike: 7,
-      heldStrikeFinale: 8,
-    };
+    const at = (seconds) => Math.round(seconds * rate);
+    const rms = (x) => Math.sqrt(x.reduce((sum, v) => sum + v * v, 0) / x.length);
+    const { samples: theme } = await render(undefined, true);
+    const results = [];
 
     for (const [name, cue] of Object.entries(sounds)) {
-      if (!cue.score) {
+      if (!cue.patch || cue.patch.loop) {
         continue;
       }
 
-      const mix = await render(name, { music: true });
-      const windows = Array.from({ length: Math.round(duration / tick) }, (_, i) =>
-        mix(i * tick, (i + 1) * tick, true),
-      );
-      const data = { name, quietest: Math.min(...windows) };
+      const { samples: alone } = await render(cue, false);
+      const { samples: mix } = await render(cue, true);
+      // The context suspends on a block of 128 frames at or after the tick.
+      const starts = strikes.map((index) => Math.ceil(at((index + 1) * tick) / 128) * 128);
+      const length = at(0.5);
+      const [first, second] = starts.map((start) => alone.subarray(start, start + length));
+      const difference = Math.max(...first.map((value, i) => Math.abs(value - second[i])));
+      const afterwards = alone.subarray(starts[1] + at(0.9));
+      /** The largest jump between two samples: a click shows as one the parts do not have. */
+      const steepest = (x) =>
+        x.reduce((most, v, i) => (i ? Math.max(most, Math.abs(v - x[i - 1])) : most), 0);
 
-      levels.push(data);
-
-      if (!contacts[name]) {
-        continue;
-      }
-
-      const alone = await render(name);
-      const resume = contacts[name] * tick + 0.01;
-
-      data.onset = alone(0, 0.035);
-      data.quiet = alone(resume, duration);
-      data.music = mix(resume, resume + 0.04);
-      data.tail = alone(resume - 0.055, resume - 0.01);
-
-      if (name === 'knockback') {
-        // Compare equal windows on either side of the handoff to the tune.
-        const end = contacts[name] * tick;
-
-        data.grab = {
-          thump: windows[0],
-          sweep: windows.slice(1, contacts[name]),
-          level: mix(0, end, true),
-          theme: mix(end, 2 * end, true),
-        };
-      }
-
-      if (name.startsWith('thug')) {
-        const answer = name === 'thugMiddleStrike' ? tick : tick * 2;
-
-        data.dip = alone(answer - 0.014, answer - 0.004);
-        data.answer = alone(answer + 0.005, answer + 0.045);
-      }
+      results.push({
+        name,
+        onset: rms(first.subarray(0, at(0.08))),
+        difference,
+        tail: rms(afterwards),
+        // The tune is still there while the sound plays and after it.
+        under: rms(mix.subarray(starts[0], starts[0] + at(0.2))),
+        later: rms(mix.subarray(at(2.6))) / rms(theme.subarray(at(2.6))),
+        jump: steepest(mix) - steepest(alone) - steepest(theme),
+      });
     }
 
-    const repeat = await render('thugMiddleStrike', { music: true, repeat: true });
-
-    return { levels, secondThrust: repeat(0.28, 0.32) };
+    return results;
   });
 
-  for (const { name, quietest, grab, onset, dip, answer, tail, quiet, music } of levels) {
-    // Every batch of every effect must be audible with the tune enabled.
-    expect(quietest, name).toBeGreaterThan(0.001);
+  expect(results.length).toBeGreaterThanOrEqual(18);
 
-    if (name === 'knockback') {
-      expect(grab.level, name).toBeGreaterThan(grab.theme * 0.9);
-      expect(grab.thump, name).toBeGreaterThan(0.02);
-      expect(grab.sweep[0], name).toBeGreaterThan(grab.thump);
-      expect(grab.sweep[1], name).toBeGreaterThan(0.03);
-      expect(grab.sweep[2], name).toBeGreaterThan(0.009);
-    }
-
-    if (onset === undefined) {
-      continue;
-    }
-
-    expect(onset, name).toBeGreaterThan(0.01);
-
-    if (name.startsWith('thug')) {
-      expect(dip, name).toBeLessThan(onset * 0.4);
-      expect(answer, name).toBeGreaterThan(0.04);
-    }
-
-    expect(tail, name).toBeLessThan(onset * 0.45);
-    expect(quiet, name).toBeLessThan(0.001);
-    expect(music, name).toBeGreaterThan(0.04);
+  for (const { name, onset, difference, tail, under, later, jump } of results) {
+    expect(onset, name).toBeGreaterThan(0.004);
+    expect(difference, `${name} sounds the same twice`).toBeLessThan(0.001);
+    expect(tail, name).toBeLessThan(0.001);
+    expect(under, name).toBeGreaterThan(0.01);
+    expect(later, `${name} leaves the tune as it was`).toBeCloseTo(1, 1);
+    expect(jump, `${name} does not click`).toBeLessThan(0.05);
   }
-
-  expect(secondThrust).toBeGreaterThan(0.04);
 });

@@ -36,9 +36,9 @@ All parts start together. Read each part from top to bottom. In the [jump](../..
 
 The game and Sound Check use [the same music rate](../parameters.ts) to play the street theme at 128 BPM. The score is written at 135 BPM. The [synthesizer timer](../audio/synthesizer.ts) changes pace only while the music plays. The entry position, 417 ms opening pause and effect durations use the written time.
 
-## How a hit takes over the tune
+## How a pitched effect plays over the tune
 
-A hit borrows the oscillators already playing the [street theme](street-theme.ts). Each part can choose a `square`, `triangle`, `sawtooth` or `sine` wave. The effect's `bendMs` sets how quickly the previous pitches slide into its first chord. Use zero for an immediate attack. Set `portamentoMs` to smooth later pitch changes on a sounding part. Each transition must fit in one audio tick (about 56 ms). Set `gainDb` (within 12 dB) to balance the whole effect against the others and the tune; measure it with `node tools/audio/balance.mjs`. A part entering after a rest starts directly on its new pitch.
+A pitched effect has oscillators of its own, beside those of the [street theme](street-theme.ts). Each part can choose a `square`, `triangle`, `sawtooth` or `sine` wave. The effect's `bendMs` sets how quickly the notes the theme is playing slide into its first chord. Use zero for an immediate attack. Set `portamentoMs` to smooth later pitch changes on a sounding part. Each transition must fit in one audio tick (about 56 ms). Set `gainDb` (within 12 dB) to balance the whole effect against the others and the tune; measure it with `node tools/audio/balance.mjs`. A part entering after a rest starts directly on its new pitch.
 
 Give a part a positive integer `decayMs` for a percussive sound. Its gain falls linearly to zero. A pitch change carries the fade forward. A new effect or a return from a rest starts it again. Omit the field or use zero to sustain the part.
 
@@ -46,7 +46,7 @@ For a moving sound, set `sustainMs` on the score to keep the attack at full volu
 
 The [Thug’s thrust](../../tests/audio-cues/retired-cues/thug-middle-strike.json) starts with a sharp square wave. The fourth part rests for 56 ms, then answers with a rounder descending triangle wave. The [wider slash](../../tests/audio-cues/retired-cues/thug-outer-strike.json) gives both parts longer to sound.
 
-The theme holds its place while an effect plays. A higher [priority](../units/sound-priority.ts) interrupts a lower one. Once the last sounding part ends or fades out, the next audio tick continues the suspended phrase. A silent tail releases priority too. If every effect part rests before a later entrance, the theme plays in the gap and the effect keeps its place. The opening pause only applies when queuing music. The [80 ms impact](effects/impact.json) that accompanies a screen shake briefly takes over the output while the score continues.
+The theme plays on, ducked, under every effect: see [the music rules](../../docs/gameplay/music/index.md#what-happens-during-a-fight). A higher [priority](../units/sound-priority.ts) interrupts a lower pitched effect. Once the last sounding part ends or fades out, the next audio tick swells the theme back. A silent tail releases priority too. The opening pause only applies when queuing music. The [80 ms impact](effects/impact.json) that accompanies a screen shake sounds over everything else.
 
 The player starts the [headbutt](../../tests/audio-cues/retired-cues/headbutt.json) at contact and releases it when the impact pose ends, even if the move is interrupted.
 

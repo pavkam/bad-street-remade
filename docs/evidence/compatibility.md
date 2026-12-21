@@ -39,6 +39,7 @@ The tests check [specific rules and outcomes](../verifying-gameplay.md). A passi
 The [music rules](../gameplay/music/index.md) and [effect rules](../gameplay/music/effects.md) describe playback.
 
 - Since 2026-12-21 the fighting sounds are synthesized percussion that mixes over the theme, replacing the pitched speaker effects. Granny turning, her purse and the award chord keep their pitched scores. The retired scores are kept as [test evidence](../../tests/audio-cues/retired-cues/index.mjs), where the recordings still check the sequencer. [The percussion tests](../../tests/percussion.test.mjs) check that each sound renders the same every time, without a click, and that none is dropped.
+- Since 2026-12-21 the theme keeps playing under every sound, ducked, instead of stopping for effects and the impact. [The music rules](../gameplay/music/index.md#what-happens-during-a-fight) describe it. The sequencer evidence still checks the single-speaker handover.
 - Punch, headbutt and knockback can interrupt the theme in the sequencer evidence.
 - Each effect starts with its own pitch and vibrato, whatever played before it.
 - Cancelling an effect before its first step leaves the theme uninterrupted.

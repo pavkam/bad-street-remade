@@ -1,6 +1,6 @@
 ---
 name: authoring-sounds
-description: Compose, edit or audition Bad Street music and sound effects. Use for the street theme, JSON scores, pitch bends, waveforms, impact noise, and how fighting interrupts and resumes the tune. Use it to diagnose missing hits, stuck loops and music that restarts.
+description: Compose, edit or audition Bad Street music and sound effects. Use for the street theme, JSON scores, pitch bends, waveforms, impact noise, and how the tune ducks under effects. Use it to diagnose missing hits, stuck loops and music that restarts.
 ---
 
 # Author music and sound effects
@@ -67,14 +67,14 @@ Write pitched effects in [effects/](../../../src/sounds/effects/). This hit answ
 - Use `glideTo` for movement inside the effect. The entry bend changes the sound without adding a score step. Choose `square`, `triangle`, `sawtooth` or `sine` per part. Leave `notes: []` for a silent slot when a later part needs to keep its place. See [notes, repeats and vibrato](../../../src/sounds/README.md#notes-and-timing). Let Web Audio generate and mix the waves.
 - Create `src/sounds/effects/<effect>.json` and `src/sounds/<effect>.ts` with the same base name. For this example use `alley-hit` and follow [jump.ts](../../../src/sounds/jump.ts). Export `alleyHit = effect(score)` once and re-export it through [the sound index](../../../src/sounds/index.ts). Keep the score independent of who requests it.
 
-## Let the fight take over
+## Play effects over the tune
 
 Call `actor.sound(alleyHit, SoundPriority.blow, 'the glove connects')` where the move connects. Follow [the player](../../../src/units/player.ts) for the distinction between swinging and landing a blow. Keep one [named priority](../../../src/units/sound-priority.ts) per effect and a reason at each call. Preserve the order and timing of requests.
 
-- The [synthesizer](../../../src/audio/synthesizer.ts) freezes all theme parts while the effect plays. Only a strictly higher priority replaces an effect. The winner starts fresh. Interrupted and rejected cues never queue. A landing during a jump loses. The 417 ms wait belongs to the first entrance. When the last sounding part ends or fades, the next audio tick continues the saved phrase.
+- The [synthesizer](../../../src/audio/synthesizer.ts) carries the theme on at its own tempo while a pitched effect plays, and the [sink](../../../src/audio/browser-audio-sink.ts) ducks it. Only a strictly higher priority replaces a pitched effect. The winner starts fresh. Interrupted and rejected cues never queue. A landing during a jump loses. The 417 ms wait belongs to the first entrance.
 - Give percussive parts a `decayMs`. For a sweep, set `sustainMs` to hold full volume before the fade and `portamentoMs` to glide between successive pitches. Compare [knockback](../../../tests/audio-cues/retired-cues/knockback.json) with the [Thug’s thrust](../../../tests/audio-cues/retired-cues/thug-middle-strike.json). Check the volume of every audio tick with the bass attenuated. A quiet bass part can reserve the speaker while sounding silent on a laptop. Check the first resumed chord and try two cuts back to back.
 - A part plays `notes` once, then repeats its optional `loop`. Plan how every loop ends. The [held strike](../../../src/sounds/effects/held-strike.json) loop survives repeated requests. A throw replaces it with the higher-priority [finale](../../../src/sounds/effects/held-strike-finale.json). A broken hold calls `audio.stop(heldStrike)` so a newer sound survives. Reserve `playMusic()` for deliberate cancellation. Check the [extra-life exception](../../../docs/gameplay/music/effects.md#the-award-chord) before changing awards.
-- The [80 ms impact](../../../src/sounds/effects/impact.json) belongs to a screen shake. `playNoise(impact)` briefly masks the sounding voices while their sequence advances. It keeps the selection and priority intact. Its duration affects the shake and each pulse consumes a random draw shared with gameplay.
+- The [80 ms impact](../../../src/sounds/effects/impact.json) belongs to a screen shake. `playNoise(impact)` sounds over the other voices. It keeps the selection and priority intact. Its duration affects the shake and it consumes a random draw per pulse, shared with gameplay.
 
 ## Listen and verify
 

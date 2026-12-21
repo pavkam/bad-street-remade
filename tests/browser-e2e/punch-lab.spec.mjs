@@ -25,7 +25,7 @@ test('Sound Check borrows the theme, releases a held note and exports a playable
   page,
 }) => {
   const original = JSON.parse(
-    readFileSync(new URL('../../src/sounds/effects/low-hit.json', import.meta.url)),
+    readFileSync(new URL('../../src/sounds/effects/granny-projectile.json', import.meta.url)),
   );
 
   await openLab(page);
@@ -40,16 +40,17 @@ test('Sound Check borrows the theme, releases a held note and exports a playable
   await check.click();
   await expect(dialog).toBeVisible();
   await expect(trigger).toBeDisabled();
-  await expect(choice.locator('option')).toHaveCount(19);
+  await expect(choice.locator('option')).toHaveCount(23);
   await page.getByRole('button', { name: 'Play theme' }).click();
   await expect(page.locator('#theme')).toHaveText('Stop');
   await page.clock.runFor(1800);
   await expect(playing).toHaveText('Street theme');
+  await choice.selectOption('grannyProjectile');
   await wave.selectOption('sine');
   await bend.fill('39');
   await trigger.click();
-  await expect(playing).toHaveText('Low hit');
-  await page.clock.runFor(300);
+  await expect(playing).toHaveText('Granny projectile');
+  await page.clock.runFor(2000);
   await expect(playing).toHaveText('Street theme');
   await page.locator('#impact').click();
   await page.clock.runFor(1100);
@@ -63,6 +64,13 @@ test('Sound Check borrows the theme, releases a held note and exports a playable
   await page.clock.runFor(100);
   await expect(playing).toHaveText('Street theme');
   await choice.selectOption('lowHit');
+  // A percussive sound plays over the theme and has no waveforms to pick here.
+  await expect(bend).toBeDisabled();
+  await trigger.click();
+  await expect(playing).toHaveText('Low hit');
+  await page.clock.runFor(400);
+  await expect(playing).toHaveText('Street theme');
+  await choice.selectOption('grannyProjectile');
   await expect(wave).toHaveValue('sine');
   await expect(bend).toHaveValue('39');
   const saving = page.waitForEvent('download');
@@ -71,7 +79,7 @@ test('Sound Check borrows the theme, releases a held note and exports a playable
   const file = await saving;
   const saved = JSON.parse(readFileSync(await file.path()));
 
-  expect(file.suggestedFilename()).toBe('low-hit.json');
+  expect(file.suggestedFilename()).toBe('granny-projectile.json');
   expect(saved).toEqual({
     ...original,
     bendMs: 39,

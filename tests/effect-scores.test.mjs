@@ -112,61 +112,52 @@ function listen() {
   return { audio, heard, position };
 }
 
-test('the same voices take the jump, grip and throw, then resume the suspended music', () => {
-  const { audio, heard, position } = listen();
-  const before = position();
+const effectCalls = (heard) => heard.filter((call) => call?.voicing);
+const tuneCalls = (heard) => heard.filter((call) => call && !call.voicing);
 
-  assert.equal(heard.at(-1).voicing, undefined);
+test('effects play over the tune on their own voices while it keeps time underneath', () => {
+  const { audio, heard, position } = listen();
+  const continuous = listen();
+  const together = () => {
+    audio.tick();
+    continuous.audio.tick();
+    assert.deepEqual(position(), continuous.position());
+    assert.deepEqual(tuneCalls(heard).at(-1), tuneCalls(continuous.heard).at(-1));
+  };
 
   for (const [rank, cue] of [jump, heldStrike, heldStrikeFinale].entries()) {
     audio.play(cue, rank, 'fight');
-    audio.tick();
-    assert.equal(heard.at(-1).voicing, cue.voicing);
-    assert.equal(heard.at(-1).hz.length, cue.parts.length);
-    assert.deepEqual(position(), before);
+    together();
+    assert.equal(effectCalls(heard).at(-1).voicing, cue.voicing);
+    assert.equal(effectCalls(heard).at(-1).hz.length, cue.parts.length);
   }
 
-  // The longest fade ends at 440 ms. All eight audible batches belong to
-  // the throw. The next output must be the next full chord of the theme.
-  for (let tick = 1; tick < 8; tick++) {
-    audio.tick();
-    assert.equal(heard.at(-1).voicing, heldStrikeFinale.voicing);
-    assert.deepEqual(position(), before);
+  for (let tick = 1; tick <= 8; tick++) {
+    together();
   }
 
-  audio.tick();
   assert.equal(audio.playing, streetTheme);
-  const continuous = listen();
-
-  continuous.audio.tick();
-  assert.deepEqual(position(), continuous.position());
-  assert.deepEqual(heard.at(-1), continuous.heard.at(-1));
 });
 
-test('every finite effect hands its last sounding chord directly to the saved phrase', () => {
-  const continuous = listen();
-
-  continuous.audio.tick();
-  const next = continuous.heard.at(-1);
-
-  assert.ok(next?.hz.some(Boolean));
-
+test('every finite effect ends and leaves the tune where it would have been', () => {
   for (const [name, cue] of Object.entries(sounds)) {
     if (!cue.score || cue.score.parts.some((part) => part.loop)) {
       continue;
     }
 
-    const { audio, heard } = listen();
+    const { audio, heard, position } = listen();
+    const continuous = listen();
 
     audio.play(cue, 1, name);
 
     for (let tick = 0; tick < 100 && audio.playing === cue; tick++) {
       audio.tick();
+      continuous.audio.tick();
     }
 
     assert.equal(audio.playing, streetTheme, name);
-    assert.equal(heard.at(-2)?.voicing, cue.voicing, `${name} ends with a sounding part`);
-    assert.deepEqual(heard.at(-1), next, `${name} resumes the next full chord`);
+    assert.ok(effectCalls(heard).length, `${name} sounded`);
+    assert.deepEqual(position(), continuous.position(), name);
   }
 });
 
@@ -182,7 +173,7 @@ test('each knife stroke opens sharply and answers with a longer, falling whistle
 
     for (let tick = 0; tick < attack; tick++) {
       audio.tick();
-      const { hz } = heard.at(-1);
+      const { hz } = effectCalls(heard).at(-1);
 
       assert.ok(Math.max(...hz) > 900);
       assert.equal(hz[3], 0);
@@ -190,7 +181,7 @@ test('each knife stroke opens sharply and answers with a longer, falling whistle
 
     for (let tick = 0; tick < answer; tick++) {
       audio.tick();
-      const { hz } = heard.at(-1);
+      const { hz } = effectCalls(heard).at(-1);
 
       assert.deepEqual(hz.slice(0, 3), [0, 0, 0]);
       assert.ok(hz[3] > 0 && hz[3] < (whistle.at(-1) ?? 600));
@@ -230,9 +221,10 @@ test('a rest, a late entrance and a sustained part survive a shorter fade', () =
   audio.tick();
   audio.tick();
   assert.equal(requests[0][1], 0);
-  assert.deepEqual(requests[1], [], 'no output for the gap when there is no music');
-  assert.equal(requests[2][0], 0);
-  assert.ok(requests[2][1] > 0);
+  // Only the effect's voices are released in the gap: nothing else is asked for.
+  assert.equal(requests.length, 2, 'no output for the gap when there is no music');
+  assert.equal(requests[1][0], 0);
+  assert.ok(requests[1][1] > 0);
   audio.tick();
   assert.equal(audio.playing, cue);
   audio.tick();

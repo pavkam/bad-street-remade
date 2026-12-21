@@ -2,7 +2,7 @@ import { browserAudioSink } from 'badstr/audio/browser-audio-sink.js';
 import { synthesizer } from 'badstr/audio/synthesizer.js';
 import { GameParameters } from 'badstr/parameters.js';
 import { AUDIO_INTERVAL_MS, AUDIO_POLL_MS } from 'badstr/audio/time.js';
-import type { Patch } from 'badstr/audio/percussion.js';
+import { type Patch, patchMs } from 'badstr/audio/percussion.js';
 import { effect, percussion, type Score } from 'badstr/sounds/effects/index.js';
 import * as sounds from 'badstr/sounds/index.js';
 import { ok, requiredElement } from 'badstr/utils.js';
@@ -120,9 +120,16 @@ export function soundCheck(): void {
   let timer: number | undefined;
   /** Keeps asking for the auditioned loop, as a held move does. */
   let holding: number | undefined;
+  /** Whether an audition still has the label: the theme plays on underneath it. */
+  let auditioning = false;
+  let fading: number | undefined;
 
   function release(): void {
     window.clearInterval(holding);
+    window.clearTimeout(fading);
+    holding = undefined;
+    fading = undefined;
+    auditioning = false;
 
     if (looping) {
       audio?.stop(looping);
@@ -163,11 +170,23 @@ export function soundCheck(): void {
 
     const player = synthesizer({
       ...sink,
+      releaseEffect() {
+        sink.releaseEffect?.();
+
+        // A pitched effect has ended. A percussive one gives the label back by its own timer.
+        if (holding === undefined && fading === undefined) {
+          auditioning = false;
+        }
+      },
       playTones(frequencies, voicing) {
         sink.playTones(frequencies, voicing);
 
         // Show the theme when its first note actually reaches the speaker.
-        if (!voicing && (trigger.disabled || playing.textContent !== 'Street theme')) {
+        if (
+          !voicing &&
+          !auditioning &&
+          (trigger.disabled || playing.textContent !== 'Street theme')
+        ) {
           trigger.disabled = false;
           impact.disabled = false;
           playing.textContent = 'Street theme';
@@ -204,6 +223,7 @@ export function soundCheck(): void {
 
       const sound = percussion(current);
 
+      auditioning = true;
       audio.play(sound, 0, choice.value);
       playing.textContent = choice.selectedOptions.item(0)?.text ?? choice.value;
 
@@ -211,6 +231,8 @@ export function soundCheck(): void {
         looping = sound;
         trigger.textContent = 'Release';
         holding = window.setInterval(() => audio?.play(sound, 0, choice.value), AUDIO_INTERVAL_MS);
+      } else {
+        fading = window.setTimeout(release, patchMs(current));
       }
 
       return;
@@ -226,6 +248,7 @@ export function soundCheck(): void {
 
     // Allow a new audition to interrupt even another copy of the same effect.
     release();
+    auditioning = true;
     audio.play(effect(current), 0, choice.value);
     playing.textContent = choice.selectedOptions.item(0)?.text ?? choice.value;
 

@@ -12,11 +12,18 @@ The title, menu and fights share a looping [street theme](../../../src/sounds/st
 
 Each part has its own rhythm. Every new note is struck afresh, after a gap of a few milliseconds, so a run of equal notes is heard as separate notes. Only a slur or a held note carries on unbroken. A rest leaves the other voices playing. Held notes carry a sound forward, slides bend it toward another pitch and vibrato makes it waver. The sounding parts share the available volume. The game's clock advances the music even while a menu or stage card stays still.
 
-Listen for the accompaniment and melody playing the same walking pattern. The bass keeps its pulse as the melody branches off into the fanfare. The parts can overlap within the theme. A [pitched effect](effects.md#pitched-sounds) takes over from the whole theme. Listen for the notes sliding into it. A part coming out of silence starts directly on its first note.
+Listen for the accompaniment and melody playing the same walking pattern. The bass keeps its pulse as the melody branches off into the fanfare. The parts can overlap within the theme. A [pitched effect](effects.md#pitched-sounds) plays on voices of its own. Its first notes slide out of the notes the theme is playing. A part coming out of silence starts directly on its first note.
 
 ## What happens during a fight
 
-The [percussive sounds](effects.md#percussive-sounds) of a fight play over the theme, which carries on. The few [pitched effects](effects.md#pitched-sounds) take over its voices for a moment and hand them back.
+The music never stops for a sound. It keeps time underneath and makes room: it drops to two fifths of its level and loses its bright top within a few milliseconds, then swells back over about a quarter of a second.
+
+- A [percussive sound](effects.md#percussive-sounds) holds the theme down for the first three fifths of its length. Its tail rings over the returning music.
+- A held strike holds the theme down for as long as the grip lasts.
+- A [pitched effect](effects.md#pitched-sounds) holds it down until its last note.
+- The hit of a shaking screen is heard with whatever else is playing. It sounds the same every time.
+
+Stopping an effect lets the music swell back from wherever it had got to. No phrase starts over.
 
 ## Sound switches
 

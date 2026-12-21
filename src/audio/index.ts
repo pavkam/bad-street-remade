@@ -161,7 +161,8 @@ export interface AudioSink {
   /** Release playback resources. The sink can be activated again. */
   close(): Promise<void>;
   /**
-   * Replace the current mix. Each part keeps its own slot. Zero means that part is silent. The
+   * Replace a mix: the tune's, or with a voicing the pitched effect's, which plays over it. Each
+   * part keeps its own slot. Zero means that part is silent. The
    * music marks the parts that have struck a new note since the last mix in `attacks`.
    */
   playTones(
@@ -169,10 +170,12 @@ export interface AudioSink {
     voicing?: Voicing,
     attacks?: readonly boolean[],
   ): void;
-  /** Mute the tones for the duration of the noise burst. */
+  /** Sound the hit of a shaking screen over everything else. */
   playNoise(noise: NoiseBurst): void;
   /** Mute the tones. Any noise already playing runs to its end. */
   silence(): void;
+  /** End the pitched effect, which plays over the tune on its own voices. */
+  releaseEffect?(): void;
   /** Sound a percussive patch now. Another strike of the same patch replaces the one still ringing. */
   playPatch?(patch: Patch): void;
   /** Fade a patch out early. */

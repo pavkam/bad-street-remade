@@ -27,7 +27,7 @@ Catching an opponent for a headbutt, low grab, knee drive, turning knee, lift, s
 
 ## Pitched sounds
 
-A pitched effect takes over from the theme. The theme waits at its current place. Only a higher-priority pitched effect can take over from another; equal or lower requests are discarded. The first audio update after the last audible part returns to the next notes of the theme.
+A pitched effect plays over the theme on voices of its own, while the theme keeps time, [ducked](index.md#what-happens-during-a-fight). Only a higher-priority pitched effect can take over from another; equal or lower requests are discarded. The first audio update after the last audible part lets the theme swell back.
 
 Granny turning has the priority of a footfall. The award and Granny's purse come above it.
 
@@ -39,6 +39,6 @@ A [heart](../units/objects.md#heart-or-bomb) and an [extra life](../scoring.md#e
 
 On a successful headbutt the view jumps at contact. An 80 ms burst covers the start of the rumble, which ends as the player pulls back after 167 ms. A miss produces neither sound nor shake.
 
-The short impact noise follows the [shake](../streets/scrolling.md#shaking-the-view) independently of pitched effects. The browser briefly mutes the tones while the noise plays. A bomb can therefore produce both the sharp impact and the blast. The noise doesn't replace the selected tune or effect.
+The short impact noise follows the [shake](../streets/scrolling.md#shaking-the-view) independently of the effects. The theme and whatever else is sounding carry on under it. A bomb can therefore produce both the sharp impact and the blast. It doesn't replace the selected tune or effect.
 
 The [sound switches](index.md#sound-switches) let you listen to the effects with the theme turned off.
