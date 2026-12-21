@@ -39,6 +39,8 @@ A jump has a rising tune, and the [camera follows it](../streets/scrolling.md#fo
 
 Standing and running jumps build momentum. It fades as you move or wait. Closely spaced jumps can change a tucked jump into a higher jump, then a lower raised jump at peak momentum. Momentum fades faster from [Street Six](../streets/index.md#street-six) onward. Starting a street or restarting from a [checkpoint](../streets/checkpoints.md) clears it.
 
+A quick tap is never lost. If the fighter is in the middle of a step or finishing a move, the tap waits for him with the direction you held, for about a fifth of a second.
+
 Opposite directions together leave the previous order in effect. Attack alone, Up and Back with Attack, and combinations the street leaves out all ask the fighter to stand ready. An action already under way can finish its current movement before accepting a new order.
 
 ## Attacks by street
@@ -59,7 +61,7 @@ The same pairs of attacks return later in the [route](../streets/index.md). Use 
 
 ## Holding an attack
 
-Most strikes finish in a ready stance. Change the command to strike again. A sustained move checks whether you're still asking for it during the action. Swinging, kneeing and lifting can continue while you hold the command. A turn during a [hold](combat.md#holds-and-releases) can change which way the fighter faces.
+Most strikes finish in a ready stance. Press Attack again, or change the direction, to strike again. Holding the button down strikes once. A sustained move checks whether you're still asking for it during the action. Swinging, kneeing and lifting can continue while you hold the command. A turn during a [hold](combat.md#holds-and-releases) can change which way the fighter faces.
 
 ## Grab and swing
 

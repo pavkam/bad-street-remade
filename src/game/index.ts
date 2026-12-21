@@ -45,6 +45,17 @@ export interface Keyboard {
   releaseAll(): void;
   /** Return a snapshot unaffected by subsequent input. */
   heldButtons(): ReadonlySet<Button>;
+  /**
+   * The buttons of a press the player has yet to answer, although some of them are up again.
+   * Undefined when the held buttons say it all.
+   */
+  unansweredTap(): ReadonlySet<Button> | undefined;
+  /** How many times the attack button went down, so that pressing it again is a new order. */
+  readonly attackPresses: number;
+  /** The player acts on the buttons as they are now, so no tap waits any more. */
+  answerTap(): void;
+  /** Count a turn against a waiting tap, and forget it once it has waited too long. */
+  endTurn(): void;
   /** Consume the oldest press, even if its key has been released. */
   nextKey(): string | undefined;
 }

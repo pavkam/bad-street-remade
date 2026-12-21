@@ -12,6 +12,13 @@ const BUTTON_KEYS = new Map<string, Button>([
   ['ControlRight', 'attack'],
 ]);
 
+/**
+ * How many turns a tap waits for the player after its release. Walking asks for orders once per
+ * drawing, every third turn, so a shorter wait would lose a quick press. It also lets a press at the
+ * end of a move start the next one, and is too short for a press to surprise anyone later.
+ */
+const TAP_TURNS = 4;
+
 const CONTROL_KEYS: ReadonlySet<string> = new Set(['ControlLeft', 'ControlRight']);
 
 /** The keys without a character that the game takes; every key that types one is the game's too. */
@@ -41,6 +48,32 @@ export function keyboard(): Keyboard {
   const keysDown = new Set<string>();
   const buttons = new Set<Button>();
   const pressed: string[] = [];
+  let tap: { readonly buttons: ReadonlySet<Button>; turnsLeft: number } | undefined;
+  let attackPresses = 0;
+
+  const areHeld = (tapped: ReadonlySet<Button>): boolean =>
+    [...tapped].every((button) => buttons.has(button));
+
+  function pushDown(button: Button): void {
+    if (buttons.has(button)) {
+      return;
+    }
+
+    buttons.add(button);
+
+    if (button === 'attack') {
+      attackPresses++;
+    }
+
+    const opposed =
+      (buttons.has('up') && buttons.has('down')) || (buttons.has('left') && buttons.has('right'));
+
+    // Rolling from one arrow to the other holds both for a moment, which asks for nothing. Another
+    // direction does not wipe out a tap that still waits, but an attack always speaks for itself.
+    if (!opposed && (!tap || button === 'attack' || areHeld(tap.buttons))) {
+      tap = { buttons: new Set(buttons), turnsLeft: TAP_TURNS };
+    }
+  }
 
   return {
     get pendingCount() {
@@ -61,7 +94,7 @@ export function keyboard(): Keyboard {
       const button = BUTTON_KEYS.get(code);
 
       if (button !== undefined) {
-        buttons.add(button);
+        pushDown(button);
       }
 
       keysDown.add(code);
@@ -99,10 +132,30 @@ export function keyboard(): Keyboard {
     releaseAll(): void {
       keysDown.clear();
       buttons.clear();
+      tap = undefined;
     },
 
     heldButtons(): ReadonlySet<Button> {
       return new Set(buttons);
+    },
+
+    unansweredTap(): ReadonlySet<Button> | undefined {
+      return tap && !areHeld(tap.buttons) ? new Set(tap.buttons) : undefined;
+    },
+
+    answerTap(): void {
+      tap = undefined;
+    },
+
+    get attackPresses() {
+      return attackPresses;
+    },
+
+    endTurn(): void {
+      // The wait starts once a button is up. Until then the held buttons say it all.
+      if (tap && !areHeld(tap.buttons) && --tap.turnsLeft === 0) {
+        tap = undefined;
+      }
     },
 
     nextKey(): string | undefined {

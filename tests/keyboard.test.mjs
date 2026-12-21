@@ -117,3 +117,76 @@ test('keyboard handlers work detached and reject invalid input before changing s
   assert.equal(nextKey(), '\r');
   assert.equal(keys.pendingCount, 0);
 });
+
+const buttonsNow = (keys) => [...(keys.unansweredTap() ?? keys.heldButtons())].sort();
+
+test('a tap waits for the player with the directions it was pressed with', () => {
+  const keys = createKeyboard();
+
+  keys.press('ArrowRight');
+  assert.deepEqual(buttonsNow(keys), ['right']);
+  keys.answerTap();
+  keys.press('Enter');
+  keys.release('Enter');
+  keys.release('ArrowRight');
+  assert.equal(keys.heldButtons().size, 0, 'both keys are up before the player looks');
+  keys.endTurn();
+  keys.press('ArrowLeft');
+  assert.deepEqual(buttonsNow(keys), ['attack', 'right'], 'a later direction does not replace it');
+  assert.deepEqual(buttonsNow(keys), ['attack', 'right'], 'asking does not use it up');
+  keys.answerTap();
+  assert.deepEqual(buttonsNow(keys), ['left'], 'it was answered, so only the held key counts');
+});
+
+test('a tap is forgotten a few turns after its release, and at once with the focus', () => {
+  const keys = createKeyboard();
+
+  keys.press('Enter');
+
+  for (let turn = 0; turn < 20; turn++) {
+    keys.endTurn();
+  }
+
+  keys.release('Enter');
+  keys.endTurn();
+  keys.endTurn();
+  keys.endTurn();
+  assert.deepEqual(buttonsNow(keys), ['attack'], 'the wait starts at the release');
+
+  keys.press('ArrowUp');
+  keys.release('ArrowUp');
+
+  for (let turn = 0; turn < 4; turn++) {
+    keys.endTurn();
+  }
+
+  assert.deepEqual(buttonsNow(keys), []);
+
+  keys.press('Enter');
+  keys.releaseAll();
+  assert.deepEqual(buttonsNow(keys), []);
+});
+
+test('rolling from one arrow to the other leaves no tap of both', () => {
+  const keys = createKeyboard();
+
+  keys.press('ArrowRight');
+  keys.answerTap();
+  keys.press('ArrowLeft');
+  keys.release('ArrowRight');
+  assert.deepEqual(buttonsNow(keys), ['left']);
+  keys.release('ArrowLeft');
+  assert.deepEqual(buttonsNow(keys), []);
+});
+
+test('only a fresh press of the attack button counts as another', () => {
+  const keys = createKeyboard();
+
+  keys.press('Enter');
+  keys.press('ControlLeft', 'Control');
+  keys.press('Enter');
+  assert.equal(keys.attackPresses, 1, 'the button was down already');
+  keys.release('Enter');
+  keys.press('Enter');
+  assert.equal(keys.attackPresses, 2);
+});

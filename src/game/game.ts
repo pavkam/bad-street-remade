@@ -177,6 +177,7 @@ export function game(options: GameOptions = {}): Game {
 
   /** Even a held picture consumes a tick, with the same sound and input timing as a moving one. */
   async function finishFrame(picture?: Image | ((progress: number) => Image)): Promise<void> {
+    instance.keyboard.endTurn();
     await waitForTurn(typeof picture === 'function' ? picture : undefined);
 
     if (stopRequested) {
@@ -249,7 +250,16 @@ export function game(options: GameOptions = {}): Game {
           get heldByPlayer() {
             return !instance.session.isDemo;
           },
-          readButtons: () => instance.session.readButtons() ?? instance.keyboard.heldButtons(),
+          readButtons: () =>
+            instance.session.readButtons() ??
+            instance.keyboard.unansweredTap() ??
+            instance.keyboard.heldButtons(),
+          get attackPresses() {
+            return instance.keyboard.attackPresses;
+          },
+          answerTap: () => {
+            instance.keyboard.answerTap();
+          },
         },
         street.attacks,
       );

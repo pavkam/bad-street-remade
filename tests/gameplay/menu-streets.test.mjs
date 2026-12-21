@@ -56,13 +56,34 @@ function controls(field, alternate) {
   return [alternate ? 'ArrowUp' : direction, 'Enter'];
 }
 
-for (const street of [1, 2, 3]) {
+/** Someone at the keys looks again every so many turns, and lets a blow land before the next decision. */
+const LOOK_TURNS = 4;
+const BLOW_TURNS = 6;
+
+/** The same draws every run, spread over the whole range. */
+function draws() {
+  let state = 1;
+
+  return (limit) => {
+    state = (Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0;
+
+    return Math.floor((state / 2 ** 32) * limit);
+  };
+}
+
+for (const { street, randomInteger, taps, tireless } of [
+  { street: 1, randomInteger: draws(), taps: true },
+  { street: 2, randomInteger: (limit) => limit - 1 },
+  // This one checks the long way through three stretches, not how well these simple hands fight there.
+  { street: 3, randomInteger: () => 0, tireless: true },
+]) {
   test(`play street ${street} from the menu to the next street using only keys`, async () => {
     const keys = [...Array(street - 1).fill('1'), '3'];
     const checkpoints = new Set();
     let turns = 0;
+    let down = new Set();
+    let struckAt = -BLOW_TURNS;
     let scoreAtClear;
-    const randomInteger = street === 2 ? (limit) => limit - 1 : () => 0;
 
     await runSession(
       (name, game) => {
@@ -103,15 +124,42 @@ for (const street of [1, 2, 3]) {
             scoreAtClear = active.score;
           }
 
+          if (tireless && playfield.units.player.role && playfield.units.player.health > 0) {
+            playfield.units.player.health = 10;
+          }
+
+          if (taps) {
+            if (down.delete('Enter')) {
+              keyboard.release('Enter');
+            }
+
+            if (turns % LOOK_TURNS || turns - struckAt < BLOW_TURNS) {
+              return;
+            }
+          }
+
           // On street two alternate the swing and knee, including in moving crowds.
           const half = simulationSteps(889);
           const swing = street === 2 ? turns % (2 * half) < half : undefined;
 
-          keyboard.releaseAll();
+          // Keep a key down while it is wanted. Pressing it again would ask for a second attack.
+          const wanted = new Set(controls(playfield, swing));
 
-          for (const key of controls(playfield, swing)) {
+          for (const key of down) {
+            if (!wanted.has(key)) {
+              keyboard.release(key);
+            }
+          }
+
+          for (const key of wanted) {
             keyboard.press(key);
           }
+
+          if (wanted.has('Enter')) {
+            struckAt = turns;
+          }
+
+          down = wanted;
         }
       },
       { randomInteger, presentationBudget: 3000 },

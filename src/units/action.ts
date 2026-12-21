@@ -25,12 +25,14 @@ export interface UnitBehavior {
   readonly create: BehaviorFactory;
 }
 
-/** An order of the player: two with one name are the same order. */
+/** An order of the player: two with one name from one press are the same order. */
 export interface OrderIdentity {
   readonly kind: 'order';
   readonly name: string;
   /** What the same order is called for a player who has turned round while he carries it out. */
   readonly turned: string;
+  /** Which press of the attack button asked for it. Pressing again asks again. */
+  readonly press?: number | undefined;
 }
 
 /** Nobody asks the player for anything. */
@@ -129,5 +131,9 @@ export function sameIdentity(
     return left === right;
   }
 
-  return left.kind === right.kind && left.name === right.name;
+  return (
+    left.kind === right.kind &&
+    left.name === right.name &&
+    (left.kind !== 'order' || right.kind !== 'order' || left.press === right.press)
+  );
 }

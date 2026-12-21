@@ -88,6 +88,8 @@ export interface PlayerOrders {
    * the last still stands; undefined when there is nothing new, and he goes on with his last.
    */
   current(facing: Facing): PlayerOrder | undefined;
+  /** He starts on the current order. Asking alone leaves a tapped order waiting. */
+  obeyed?(): void;
 }
 
 /** Each order starts a fresh generator on the player's existing unit. */
@@ -333,6 +335,7 @@ const STAND: PlayerOrder = { action: idle, identity: NO_ORDER };
 /** The player follows orders and keeps its own momentum and pose history. */
 export interface PlayerUnit extends Character {
   jumpMomentum: number;
+  askedFor(): ActionSelection;
   commandUnchanged(): boolean;
 }
 
@@ -369,8 +372,17 @@ export function playerUnit(game: UnitContext, state: UnitState): PlayerUnit {
       }
     },
 
-    /** The order now; with none to give, the last one goes on. */
+    /** The order he starts on now; with none to give, the last one goes on. */
     readSelection(): ActionSelection {
+      const selection = actor.askedFor();
+
+      actor.game.orders.obeyed?.();
+
+      return selection;
+    },
+
+    /** What he is asked to do, without starting on it. */
+    askedFor(): ActionSelection {
       const order = actor.game.orders.current(actor.state.facing);
 
       return order === undefined
@@ -380,7 +392,7 @@ export function playerUnit(game: UnitContext, state: UnitState): PlayerUnit {
 
     /** Whether the player is still asked for the action that is running. */
     commandUnchanged(): boolean {
-      return sameIdentity(actor.readSelection().identity, actor.control.lastSelection?.identity);
+      return sameIdentity(actor.askedFor().identity, actor.control.lastSelection?.identity);
     },
 
     answerToImpact(impact: Impact): ActionSelection | undefined {
@@ -462,13 +474,17 @@ export function buttonOrders(
   controls: {
     readButtons(): Buttons;
     readonly heldByPlayer: boolean;
+    /** How often the attack button went down. Without it, a repeated attack looks like a held one. */
+    readonly attackPresses?: number;
+    /** Told when he starts on the buttons read last. */
+    readonly answerTap?: () => void;
   },
   attacks: StreetAttacks,
 ): PlayerOrders {
   validateMethods(controls, 'controls', 'readButtons');
   validateObject(attacks, 'attacks');
 
-  return { current };
+  return { current, obeyed: () => controls.answerTap?.() };
 
   function current(facing: Facing): PlayerOrder | undefined {
     const buttons = controls.readButtons();
@@ -492,7 +508,12 @@ export function buttonOrders(
     if (buttons.has('attack')) {
       return {
         action: attackOf(buttons, attacks),
-        identity: { kind: 'order', name, turned: nameOf(mirrored(buttons)) },
+        identity: {
+          kind: 'order',
+          name,
+          turned: nameOf(mirrored(buttons)),
+          press: controls.attackPresses,
+        },
         allowsLinkedFollowup,
       };
     }
@@ -725,7 +746,7 @@ function letGo(player: PlayerUnit): void {
 function stillAsked(player: PlayerUnit): boolean {
   const { control, state } = player;
   const asked = control.lastSelection?.identity;
-  const now = player.readSelection().identity;
+  const now = player.askedFor().identity;
 
   return sameIdentity(
     now,
