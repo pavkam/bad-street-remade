@@ -152,6 +152,29 @@ test('the first street: menu, walk, attack, score, quit back to the title', asyn
   expect(await page.pageErrors()).toEqual([]);
 });
 
+test('Control attacks with an arrow held, like Enter', async ({ page }) => {
+  const played = await openMenu(page);
+
+  await played.press('Digit3');
+  await page.clock.runFor(5.5 * SECOND);
+  await played.down('ArrowRight');
+  await page.clock.runFor(900);
+  const walking = await played.see('walking');
+
+  await played.down('ControlLeft');
+  await page.clock.runFor(400);
+  expect(await played.see('attack with Control')).not.toEqual(walking);
+  await played.up('ControlLeft');
+  await played.up('ArrowRight');
+  await page.clock.runFor(500);
+  await played.see('controls released');
+
+  const { session } = await played.expectSameInNode();
+
+  expect(session.active.score, 'the strike scores').toBeGreaterThan(0);
+  expect(await page.pageErrors()).toEqual([]);
+});
+
 for (const [level, direction] of [
   [2, 'ArrowLeft'],
   [3, 'ArrowRight'],

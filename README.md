@@ -17,7 +17,7 @@ npm start
 
 Open [the local game](http://127.0.0.1:8088) or the hosted version. The title opens as soon as the page loads; sound starts with your first key press or tap. Click or tap a menu item, or move with **↑ ↓** and press **Enter** to select. Use **← →** to change the stage and audio settings. **Controls** shows the moves and **High Scores** opens the standings.
 
-Move with the arrows. Hold a direction and press **Enter** to attack. Press **Esc** for the pause menu. Change **All Sound** or **Music**, look up the controls or check the standings. Press **Esc** to go back and **Esc** again to resume. Choose **Main Menu** and confirm to leave the current game.
+Move with the arrows. Hold a direction and press **Enter** or **Ctrl** to attack. On macOS, Ctrl with an arrow switches desktops or opens Mission Control by default, so use **Enter** there or turn those shortcuts off. Press **Esc** for the pause menu. Change **All Sound** or **Music**, look up the controls or check the standings. Press **Esc** to go back and **Esc** again to resume. Choose **Main Menu** and confirm to leave the current game.
 
 See the [game rules](docs/gameplay/index.md) for attacks, enemies, checkpoints, the street route, scoring and sound.
 

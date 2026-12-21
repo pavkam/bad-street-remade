@@ -379,9 +379,12 @@ export function browserGame(
 
     const { key, ctrlKey, metaKey } = event;
     const code = controlCode(event);
+    const control = code === 'ControlLeft' || code === 'ControlRight';
+    // Control is an attack button, so it goes with the arrows. Any other key with it is a shortcut.
+    const shortcut = metaKey || (ctrlKey && !control && !code.startsWith('Arrow'));
 
     // Browser shortcuts can consume the release of a key that was down already.
-    if (ctrlKey || metaKey) {
+    if (shortcut) {
       releaseControls();
 
       if (ctrlKey && code === 'KeyX') {
@@ -396,7 +399,11 @@ export function browserGame(
     // must not restart movement or confirm another menu choice.
     if (
       event.repeat &&
-      (code === 'Escape' || code === 'Enter' || code === 'Numpad5' || code.startsWith('Arrow'))
+      (control ||
+        code === 'Escape' ||
+        code === 'Enter' ||
+        code === 'Numpad5' ||
+        code.startsWith('Arrow'))
     ) {
       event.preventDefault();
 
@@ -408,7 +415,10 @@ export function browserGame(
         canvas.focus();
       }
 
-      event.preventDefault();
+      // The browser still needs Control itself for its own shortcuts.
+      if (!control) {
+        event.preventDefault();
+      }
     }
   }
 

@@ -23,7 +23,7 @@ for (const paused of [false, true]) {
 
       assert.deepEqual(card.actions, actions);
 
-      for (const key of ['\r', 'Numpad5']) {
+      for (const key of ['\r', 'Numpad5', 'ControlLeft', 'ControlRight']) {
         assert.equal(card.actionFor(key), action);
       }
 

@@ -8,6 +8,8 @@ const BUTTON_KEYS = new Map<string, Button>([
   ['ArrowRight', 'right'],
   ['Enter', 'attack'],
   ['Numpad5', 'attack'],
+  ['ControlLeft', 'attack'],
+  ['ControlRight', 'attack'],
 ]);
 
 /** The keys without a character that the game takes; every key that types one is the game's too. */
@@ -73,7 +75,7 @@ export function keyboard(): Keyboard {
         return false;
       }
 
-      // Both attack keys operate the same button. Either release clears it.
+      // All attack keys operate the same button. Either release clears it.
       const button = BUTTON_KEYS.get(code);
 
       if (button !== undefined) {

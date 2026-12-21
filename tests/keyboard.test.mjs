@@ -37,6 +37,18 @@ test('either attack release clears the shared button without dropping queued pre
   }
 });
 
+test('either Control key is the attack button and a named key to the menus', () => {
+  for (const code of ['ControlLeft', 'ControlRight']) {
+    const keyboard = createKeyboard();
+
+    assert.equal(keyboard.press(code, 'Control'), true);
+    assert.deepEqual([...keyboard.heldButtons()], ['attack']);
+    assert.equal(keyboard.nextKey(), code);
+    assert.equal(keyboard.release(code), true);
+    assert.equal(keyboard.heldButtons().size, 0);
+  }
+});
+
 test('the buttons a caller was given stay as they were when later keys go down and up', () => {
   const keyboard = createKeyboard();
 

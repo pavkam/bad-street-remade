@@ -28,7 +28,7 @@ const CONTROLS = [
   ['LEFT/RIGHT', 'WALK'],
   ['UP', 'JUMP'],
   ['DOWN', 'CROUCH'],
-  ['ENTER', 'ATTACK'],
+  ['ENTER/CTRL', 'ATTACK'],
   ['ESC', 'PAUSE'],
 ] as const;
 
@@ -235,6 +235,8 @@ export function menu(choices: {
       switch (key) {
         case '\r':
         case 'Numpad5':
+        case 'ControlLeft':
+        case 'ControlRight':
           return active.action;
         case 'ArrowLeft':
         case 'ArrowRight':

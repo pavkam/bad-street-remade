@@ -390,6 +390,53 @@ test('sessions own input, native audio and timers, then release everything befor
   assert.equal(await h.browser.start(), undefined);
 });
 
+test('Control attacks with the arrows while Control shortcuts stay with the browser', async (t) => {
+  const h = harness(t);
+  const resume = pauseOpening(t, h.browser);
+
+  await h.browser.initialize(embedded);
+  const session = h.browser.start();
+
+  await new Promise(setImmediate);
+  const active = h.games.at(-1);
+  const press = (code, key, ctrlKey = true, extra = {}) => {
+    const event = Object.assign(new Event('keydown', { cancelable: true }), {
+      code,
+      key,
+      ctrlKey,
+      metaKey: false,
+      ...extra,
+    });
+
+    h.elements.canvas.dispatchEvent(event);
+
+    return event;
+  };
+
+  const held = () => [...active.keyboard.heldButtons()].sort();
+
+  assert.equal(press('ControlLeft', 'Control').defaultPrevented, false);
+  assert.equal(press('ArrowRight', 'ArrowRight').defaultPrevented, true);
+  assert.deepEqual(held(), ['attack', 'right']);
+  h.window.dispatchEvent(
+    Object.assign(new Event('keyup'), { code: 'ControlLeft', key: 'Control' }),
+  );
+  assert.deepEqual(held(), ['right'], 'letting go of Control ends the attack');
+
+  press('ControlRight', 'Control');
+  assert.equal(press('KeyR', 'r').defaultPrevented, false);
+  assert.deepEqual(held(), [], 'a shortcut releases the buttons');
+  press('ControlRight', 'Control');
+  h.window.dispatchEvent(new Event('blur'));
+  assert.deepEqual(held(), []);
+  press('ControlLeft', 'Control', true, { metaKey: true });
+  assert.deepEqual(held(), [], 'Command combinations are not the game');
+
+  active.stop();
+  resume();
+  await session;
+});
+
 test('without a button the game starts silent, a gesture unlocks sound and every ending returns to the title', async (t) => {
   const h = harness(t);
   const games = [];
@@ -929,17 +976,19 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
 
   assert.equal(send('keydown', 'NumpadEnter', 'Enter'), false);
 
-  for (const code of ['F3', 'F5', 'ControlLeft', 'ShiftRight', 'AltLeft', 'CapsLock']) {
+  for (const code of ['F3', 'F5', 'ShiftRight', 'AltLeft', 'CapsLock']) {
     assert.equal(send('keydown', code, code), false, code);
   }
 
   assert.equal(send('keydown', 'Numpad4', '4'), false);
 
   // With Ctrl or Cmd a key is the browser's: the game neither stops it nor takes it.
+  // Arrows with Ctrl are the exception, since Ctrl is an attack button.
   for (const options of [{ ctrlKey: true }, { metaKey: true }]) {
     assert.equal(send('keydown', 'KeyR', 'r', options), false);
-    assert.equal(send('keydown', 'ArrowLeft', 'ArrowLeft', options), false);
   }
+
+  assert.equal(send('keydown', 'ArrowLeft', 'ArrowLeft', { metaKey: true }), false);
 
   assert.equal(active.pollKey(), undefined);
   assert.equal(maskOf(active.keyboard.heldButtons()), 0);

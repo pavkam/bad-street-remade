@@ -122,10 +122,14 @@ test("browser shortcuts stay the browser's while the game has the focus", async 
   await page.keyboard.press('a');
   await page.keyboard.press('Meta+c');
   await page.keyboard.press('Control+c');
+  await page.keyboard.press('Control+ArrowRight');
 
   expect(await page.evaluate(() => globalThis.taken)).toMatchObject({
     KeyA: true,
     'Meta+KeyC': false,
     'Control+KeyC': false,
+    // Control alone is left to the browser; with an arrow it is the game's.
+    'Control+ControlLeft': false,
+    'Control+ArrowRight': true,
   });
 });
