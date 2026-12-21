@@ -303,7 +303,8 @@ const hits = {
   headbutt: hit(Impact.Linked, { height: 62, near: 50, far: 90, contactAhead: 52 }),
   lowGrab: hit(Impact.Knockback, { height: 26, near: 30, far: 80, contactAhead: 44 }),
   overheadThrow: hit(Impact.Transform, { height: 62, near: 50, far: 90, contactAhead: 50 }),
-  jumpKick: hit(Impact.Light, { height: 70, near: 30, far: 100 }),
+  // It leaves the victim where he stands, so it reaches no further than the boot is drawn.
+  jumpKick: hit(Impact.Light, { height: 70, near: 30, far: 80 }),
   kneeDrive: hit(Impact.Combination, {
     height: 62,
     near: 50,
