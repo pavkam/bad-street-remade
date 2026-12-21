@@ -204,7 +204,8 @@ function tune(voice: Voice, hz: number, at: number, bendMs: number, smooth: bool
 
 /**
  * Play each part through its own oscillator. Impact noise temporarily mutes the mix.
- * Call `activate()` to open the Web Audio context and `close()` to release it.
+ * Call `activate()` to open the Web Audio context and `close()` to release it. A browser keeps the
+ * context suspended until a user gesture: calling `activate()` again from the gesture resumes it.
  */
 export function browserAudioSink(): AudioSink {
   let context: AudioContext | undefined;
@@ -227,11 +228,13 @@ export function browserAudioSink(): AudioSink {
 
   /** Without browser audio the sink stays silent. */
   async function activate(): Promise<void> {
-    if (context) {
-      throw new Error('Close the audio sink before activating it again');
-    }
-
     try {
+      if (context) {
+        await context.resume();
+
+        return;
+      }
+
       // Keep the context available for cleanup even if creating a node fails.
       context = new AudioContext();
 
@@ -408,14 +411,15 @@ export function browserAudioSink(): AudioSink {
 
   function playNoise(noise: NoiseBurst): void {
     validateNoise(noise);
+    const duration = noise.milliseconds / 1000;
+    // Draw even while audio is locked or missing: gameplay shares the random sequence.
+    const periods = pulsePeriods(noise, duration);
 
     if (!context) {
       return;
     }
 
     ok(outputGain, 'An active audio sink needs an output gain');
-    const duration = noise.milliseconds / 1000;
-    const periods = pulsePeriods(noise, duration);
     // The thump is created first so that the noise stays the latest oscillator.
     const thump = context.createOscillator();
     const source = context.createOscillator();

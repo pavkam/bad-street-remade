@@ -537,6 +537,15 @@ test('a fading part keeps its tail through pitch changes and yields to the next 
   await close();
 });
 
+test('a locked sink draws the same random numbers as a playing one', (t) => {
+  const { browser, contexts } = harness(t);
+  const draws = t.mock.method(Math, 'random', () => 0.5);
+
+  browser.speaker.playNoise(impact);
+  assert.equal(draws.mock.callCount(), impact.pulses);
+  assert.equal(contexts.length, 0);
+});
+
 test('invalid frequencies and noise leave the active browser mix untouched', async (t) => {
   const { browser, contexts } = harness(t);
   const { activate, playTones, playNoise, close } = browser.speaker;
@@ -658,13 +667,15 @@ test('an effect level in decibels scales every part of that cue only', async (t)
   await close();
 });
 
-test('audio sink methods work independently of their receiver and activation requires a closed sink', async (t) => {
+test('audio sink methods work independently of their receiver and activating again resumes the context', async (t) => {
   const { browser, contexts } = harness(t);
   const { activate, close, playTones, silence } = browser.speaker;
 
   await activate();
-  await assert.rejects(activate(), /Close the audio sink/);
+  contexts[0].resumed = false;
+  await activate();
   assert.equal(contexts.length, 1);
+  assert.equal(contexts[0].resumed, true);
   playTones([440]);
   silence();
   assert.deepEqual(contexts[0].gains[0].gain.events, [
