@@ -263,11 +263,11 @@ export const granny = enemy({
             actor.say(SpawnBehavior.ExclamationBubble);
           }
 
-          yield* actor.presentFrames(shake({ milliseconds: 167 }));
-          yield* actor.presentFrames(shake({ milliseconds: 111 }));
+          yield* actor.spin({ milliseconds: 167 });
+          yield* actor.spin({ milliseconds: 111 });
 
           do {
-            yield* actor.presentFrames(shake({ milliseconds: 56 }));
+            yield* actor.spin({ milliseconds: 56 });
           } while (actor.carriedCountLeft(FAST_SHAKES));
 
           actor.setInterruption(Interruption.ByNothing);
@@ -278,19 +278,28 @@ export const granny = enemy({
 
           actor.setInterruption(Interruption.ByAnything);
           yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 222 }));
-          yield* actor.presentFrames(shake({ milliseconds: 111 }));
-          yield* actor.presentFrames(shake({ milliseconds: 167 }));
-          yield* actor.presentFrames(shake({ milliseconds: 222 }));
+          yield* actor.spin({ milliseconds: 111 });
+          yield* actor.spin({ milliseconds: 167 });
+          yield* actor.spin({ milliseconds: 222 });
+        },
+
+        /** One turn of the purse, back and forward, with its jingle. */
+        *spin(pace: { readonly milliseconds: number }): UnitSequence {
+          actor.sound(grannyTurn, 'the granny turns');
+          yield* actor.presentFrames(shake(pace));
         },
 
         *liftOff(): UnitSequence {
+          actor.sound(grannyTurn, 'the granny turns');
           yield* actor.presentFrames(LIFT);
 
           do {
+            actor.sound(grannyTurn, 'the granny turns');
             yield actor.presentFrame(step(poses.PurseSwingForward));
             yield actor.presentFrame(step(poses.PurseSwingBack));
           } while (actor.carriedCountLeft(HOVERS));
 
+          actor.sound(grannyTurn, 'the granny turns');
           yield* actor.presentFrames(DESCENT);
 
           actor.changeSize('previous');
@@ -301,9 +310,8 @@ export const granny = enemy({
           yield actor.presentFrame(step(poses.PurseSwingForward, { milliseconds: 111 }));
 
           do {
-            actor.sound(grannyTurn, 'the granny turns');
             actor.face('partner');
-            yield* actor.presentFrames(shake({ milliseconds: 111 }));
+            yield* actor.spin({ milliseconds: 111 });
           } while (actor.carriedCountLeft(TURNS));
         },
 

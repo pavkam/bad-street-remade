@@ -297,10 +297,9 @@ const EXPECTED = {
   "thug's thrust": 'thugMiddleStrike',
   "thug's overhead cut": 'thugOuterStrike',
   "thug's crossing slash": 'thugOuterStrike',
-  'granny spins and throws her purse':
-    'grannyTurn x3, grannyProjectile, stop grannyProjectile, spinningHit',
+  'granny spins and throws her purse': 'grannyTurn x3, grannyProjectile, spinningHit',
   'granny spins again after her purse has landed':
-    'grannyTurn x3, grannyProjectile, grannyTurn, stop grannyProjectile, spinningHit, grannyTurn x2',
+    'grannyTurn x3, grannyProjectile, grannyTurn, spinningHit, grannyTurn x2',
   'bulldog barks': 'bulldogAttack x5',
   'bomb goes off': 'shake, fuseImpact, slam',
   'biker struck off and crashing': 'knockback, fuseImpact',

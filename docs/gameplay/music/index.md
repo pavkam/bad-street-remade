@@ -16,7 +16,7 @@ Listen for the accompaniment and melody playing the same walking pattern. The ba
 
 ## What happens during a fight
 
-Every sound plays when the fight asks for it, to its end, over the theme and over the other sounds. None is dropped, and none cuts another off, not even a second one of the same kind. A sound ends early only when its own owner ends it: the whistle when the purse lands, the whoosh when the hold is over.
+Every sound plays when the fight asks for it, to its end, over the theme and over the other sounds. None is dropped, and none cuts another off, not even a second one of the same kind. A sound ends early only when its own owner ends it, as the whoosh does when the hold is over.
 
 Importance only decides how loud each sound sits. While one plays, everything that ranks under it is turned down a little, and swells back when it has passed. Nothing falls silent.
 

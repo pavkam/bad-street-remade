@@ -23,7 +23,7 @@ Stamina is how many fangs an enemy has on the panel. A light hit costs you a too
 | Enemy      | Sounds they make                                          | Small talk                                        |
 | ---------- | --------------------------------------------------------- | ------------------------------------------------- |
 | Thug       | A knife swish on each thrust, a heavier one on each slash | wha, huh, bruh, yikes, ow, ha, lol, oi, meh, hmph |
-| Granny     | A jingle as she turns, a whistle as the purse flies       | wha, hmph, rude, ow, lol                          |
+| Granny     | A jingle as she swings her purse, a whistle as it flies   | wha, hmph, rude, ow, lol                          |
 | Bulldog    | Barks                                                     | woof, ???, ow, grr                                |
 | Gorilla    | A thud as he lands, with a shake                          | ook, ugh, ha, grr, huh                            |
 | Black Belt | None of his own                                           | wha, nope, yikes, ha, meh, hmph                   |

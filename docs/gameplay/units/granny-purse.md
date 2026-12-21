@@ -12,7 +12,7 @@ Her handbag, airborne. See the [sprites](../../../assets/graphics/sprites/granny
 
 ## Damage and sound
 
-A couple of teeth. It whistles as it flies and stops when it hits you.
+A couple of teeth. It whistles as it flies, and the whistle plays out even once it has hit you.
 
 ## Where
 
