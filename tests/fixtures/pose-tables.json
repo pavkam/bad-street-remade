@@ -2870,7 +2870,8 @@
                 "image": "gorilla/punch-windup"
               },
               {
-                "image": "gorilla/punch-crouch"
+                "image": "gorilla/punch-crouch",
+                "offsetX": -2
               }
             ]
           }
@@ -2897,7 +2898,8 @@
                 "image": "gorilla/punch-straight"
               },
               {
-                "image": "gorilla/punch-retract"
+                "image": "gorilla/punch-retract",
+                "offsetX": -2
               }
             ]
           }
@@ -3120,7 +3122,8 @@
                 "image": "gorilla/punch-windup"
               },
               {
-                "image": "gorilla/punch-crouch"
+                "image": "gorilla/punch-crouch",
+                "offsetX": -2
               }
             ]
           }

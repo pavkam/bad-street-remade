@@ -78,8 +78,8 @@ export const gorilla = enemy({
     },
     JumpArmsBack: { frames: ['jump-legs-tucked'] },
     KnockdownCurled: { frames: ['knockdown-settle'] },
-    PunchWindup: { frames: ['punch-crouch'] },
-    PunchStraight: { frames: ['punch-retract'] },
+    PunchWindup: { frames: [{ picture: 'punch-crouch', offsetX: -2 }] },
+    PunchStraight: { frames: [{ picture: 'punch-retract', offsetX: -2 }] },
     PunchFollowThrough: { frames: ['punch-shoulder-turn'], bearing: 2 },
     JumpLanding: {
       frames: ['walk-rear-arm-bent'],
