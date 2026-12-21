@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { capture } from '../../tools/motion/capture.mjs';
 import { decodeIndexedPng } from '../../tools/build/indexed-png.mjs';
 
 /**
@@ -109,3 +110,28 @@ for (const [first, second] of STANDING_PAIRS) {
     assert.ok(overlap >= 0.7, `only ${Math.round(overlap * 100)}% of his soles stay in place`);
   });
 }
+
+test("the thug's head keeps pace with his body through the walk, both ways", () => {
+  for (const { frames, direction } of capture({ unit: 'thug' }).clips.filter(
+    (clip) => clip.label === 'walk',
+  )) {
+    const drawings = frames.filter((frame, i) => frame.image !== frames[i - 1]?.image).slice(0, 7);
+    const places = drawings.map(({ image, left, width, mirrored }) => {
+      const file = `assets/graphics/sprites/${image}.png`;
+      const picture = decodeIndexedPng(readFileSync(file), file);
+      const [column] = middle(picture, [0, 30], (r, g, b) => r > 225 && g > 225 && b > 215);
+
+      return mirrored ? -(left + width - column) : left + column;
+    });
+
+    // He covers 3.75 units a drawing.
+    for (let i = 1; i < places.length; i++) {
+      const step = places[i] - places[i - 1];
+
+      assert.ok(
+        step > 2.5 && step < 6,
+        `${direction}: the head moves ${step.toFixed(1)} units into ${drawings[i].image}`,
+      );
+    }
+  }
+});

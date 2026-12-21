@@ -938,8 +938,7 @@
                 "image": "thug/walk-long-stride"
               },
               {
-                "image": "thug/walk-heel-lift",
-                "offsetX": -2
+                "image": "thug/walk-heel-lift"
               }
             ]
           }
@@ -1294,8 +1293,7 @@
                 "image": "thug/walk-long-stride"
               },
               {
-                "image": "thug/walk-heel-lift",
-                "offsetX": -2
+                "image": "thug/walk-heel-lift"
               }
             ]
           }
