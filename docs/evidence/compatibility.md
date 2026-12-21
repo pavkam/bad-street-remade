@@ -8,7 +8,7 @@ The tests check [specific rules and outcomes](../verifying-gameplay.md). A passi
 
 - [Movement and combat](../verifying-gameplay.md#animations) cover drawing changes, facing, travel, attack timing, damage, points, recovery and departure.
 - [Street checks](../verifying-gameplay.md#streets) cover the ten scripts, all 26 starting points, capacity and retries, checkpoint restarts and the handoff to the next street. The three initial menu choices also have keyboard-only clears. The other route tests remove opponents explicitly to exercise progression independently of combat.
-- [Session checks](../../tests/session-lifecycle.test.mjs) cover alternating players, death, score entry, the time bonus and demo exits. [Interleaved games](../../tests/session-isolation.test.mjs) must match their independent runs.
+- [Session checks](../../tests/session-lifecycle.test.mjs) cover death, score entry, the time bonus and demo exits. [Interleaved games](../../tests/session-isolation.test.mjs) must match their independent runs.
 - [Camera and shake](../verifying-gameplay.md#camera-and-shake) have separate simulation and rendering tests. [Chromium checks](../../tests/browser-e2e/README.md) compare the current page with Node and assert visible details on the shipped art.
 - [Audio data](../../tests/audio-cues/README.md) holds cue and speaker transcripts. The [browser suite](../../tests/browser-e2e/audio.spec.mjs) also checks audible output, sound switches and the return to music.
 
@@ -22,14 +22,15 @@ The tests check [specific rules and outcomes](../verifying-gameplay.md). A passi
 - The [HUD](../art-direction.md#the-scoreboard-has-teeth) animates teeth, portraits, spare lives and the clock fuse during play. A repaint leaves their state unchanged.
 - The [title and pause menus](../gameplay/modes.md) accept arrows, Enter and pointer input. Escape pauses a game and can resume it. The shortcut for starting play is 3. [Pause checks](../../tests/pause-menu.test.mjs) cover a stage card, opening scroll and fight.
 - The demo begins after nine seconds on an unchanged title menu. [Initials](../../tests/high-score-exit.test.mjs) are accepted after 30 seconds without input. A key restarts that wait. Empty names become `?`.
-- Every [playthrough](../../src/game/session.ts) has its own players and clock. A demo has no lives or active turn. The menu retains its choices and the game retains the high-score table.
+- The game is for one player. It has no two-player mode, turns or second score (removed on December 21, 2026).
+- Every [playthrough](../../src/game/session.ts) has its own player record and clock. A demo has no lives. The menu retains its choices and the game retains the high-score table.
 
 ### Encounters and scoring
 
 - [Live units](../../src/playfield/street-units.ts) act from newest to oldest, followed by the player. A fresh arrival starts with its own pose, movement, partner and hit state. An opponent bar follows the selected unit and clears when it leaves. The roster allows four units besides the player. A free place can still be too small for an enemy to enter.
 - The [Thug's knife](removed-actor-routines.md#the-thugs-knife), [Gorilla arms and Black Belt punches](removed-actor-routines.md#gorilla-arms-and-black-belt-punches) draw with their owners. Their hits keep the shared weapon limit and order of contact. The fighter's depth determines whether another fighter can cover the hand.
 - A [timed-out Biker](../../tests/actors.test.mjs) leaves immediately. Keeping a stationary rider in both places could block every later rider on street ten.
-- An extra life awarded during the time bonus adds 5,000 points for either player. [The score tests](../../tests/score-places.test.mjs) cover it.
+- An extra life awarded during the time bonus adds 5,000 points. [The score tests](../../tests/score-places.test.mjs) cover it.
 - Losing a life during the clear delay of street five or ten can carry a third checkpoint into street six, which only has two. Street six then reopens at the beginning with 80 seconds, and the next checkpoint earned there is its own second point. [Clear-delay tests](../../tests/clear-delay-death.test.mjs) cover it.
 
 ### Music and effects

@@ -18,11 +18,11 @@ The clock flashes when time is low. Once it reads zero, each further countdown b
 
 ## Losing a life
 
-Some blows spin you around. Others slide you along the ground or throw you through the air. If you have stamina left you can get up. When stamina runs out, the fall and the time spent lying down play out before the game takes a life. This delay matters at the end of a street. In [two-player mode](../modes.md#two-players), the other player can take over while your progress waits.
+Some blows spin you around. Others slide you along the ground or throw you through the air. If you have stamina left you can get up. When stamina runs out, the fall and the time spent lying down play out before the game takes a life. This delay matters at the end of a street.
 
 ## Clearing a street
 
-The view must be at the [end gate](scrolling.md), the final encounter must have finished and everything besides the player must have left. Even a loose projectile or a [lingering bubble](../units/objects.md#speech-bubbles) can delay the clear. Play continues briefly after the clear begins. A normal finish resets the checkpoint and advances the same player. The [time bonus](../scoring.md#time-bonus) depends on the clock and whether the player kept the turn.
+The view must be at the [end gate](scrolling.md), the final encounter must have finished and everything besides the player must have left. Even a loose projectile or a [lingering bubble](../units/objects.md#speech-bubbles) can delay the clear. Play continues briefly after the clear begins. A normal finish resets the checkpoint and moves you on. The [time bonus](../scoring.md#time-bonus) depends on the clock.
 
 ## Losing a life at the gate
 
@@ -32,7 +32,7 @@ The important moment is when the game takes the life. A fatal blow can land befo
 sequenceDiagram
     participant P as Player
     participant S as Street
-    participant T as Your next turn
+    participant T as Your next life
     P->>P: Start falling
     alt Life ends before the clear starts
         P->>S: Lose a life
@@ -45,4 +45,4 @@ sequenceDiagram
     end
 ```
 
-Both paths assume the player has another turn. If the life ends during the clear delay, the win belongs to the player who fell, even if someone else plays next. [Street Six](index.md#street-six) handles a late checkpoint from Five or Ten that it doesn't have by starting at the opening with the late restart's time penalty.
+Both paths assume you have a life left. If the life ends during the clear delay, the win still counts. [Street Six](index.md#street-six) handles a late checkpoint from Five or Ten that it doesn't have by starting at the opening with the late restart's time penalty.

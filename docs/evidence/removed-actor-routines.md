@@ -1129,3 +1129,12 @@ The 19 pitched effects at the same commit are still exported under the same name
 individual part generators moved to JSON scores and the shared part reader in `e53d1ad6`.
 The synthesizer starts them through `track.channels()` as before. No actor, priority, sound
 request or music position was removed.
+
+## Two-player mode
+
+Removed on December 21, 2026 at the owner's request: the game is for one player. The only writer of
+a second player was the title menu's "2 PLAYERS" row (shortcut `2`), which is gone. With it went
+`Session.players`, `alternate`, `turn`, `isTwoPlayerGame`, `passTurn` and `gameOver`, the
+`Player.earnsTimeBonus` flag that only a hand-over cleared, the HUD's second player panel and the
+portraits swapping sides on the second turn. Restore from the parent of the commit "Offer no player
+count on the title menu".

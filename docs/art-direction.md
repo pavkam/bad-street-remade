@@ -40,11 +40,11 @@ Watch the planted foot, then follow the hand or weapon through the swing. Let th
 
 ## The scoreboard has teeth
 
-![The brawler blinks, the bulldog pants and a star pops where each hit knocks a tooth loose. The faces swap ends on the second turn.](hud.gif)
+![The brawler blinks, the bulldog pants and a star pops where each hit knocks a tooth loose.](hud.gif)
 
-This loop uses the game’s HUD with staged hits and a turn change so you can see both reactions.
+This loop uses the game’s HUD with staged hits so you can see both reactions. It was recorded before two-player mode was removed, so it ends with the faces on swapped sides.
 
-The [HUD](../src/hud/hud.ts) hangs on a brick wall. The grinning brawler follows the active player. Give him eyebrows thick enough to lift weights and a chin with its own biceps. Keep that jaw in place when he blinks or sees stars. The bulldog is the enemy's mascot, even when the opponent happens to be a gorilla.
+The [HUD](../src/hud/hud.ts) hangs on a brick wall. The grinning brawler stands for the player. Give him eyebrows thick enough to lift weights and a chin with its own biceps. Keep that jaw in place when he blinks or sees stars. The bulldog is the enemy's mascot, even when the opponent happens to be a gorilla.
 
 - Each pair of yellow underpants on the clothesline is a life. The high-score panel hangs a sausage out of the dog's reach.
 - The player has square teeth. The opponent has fangs. Count the remaining teeth to read stamina. An empty mouth still has gums. When the opponent leaves, the whole mouth disappears.
@@ -55,4 +55,4 @@ The stage advances these poses once per running clock update. Use [the same mill
 
 ## Before shipping a joke
 
-Try the busiest scene, both turns, the last life and a nearly empty clock. Check every digit, then step through a hit one picture at a time. Make sure a new player or opponent inherits no dazed expression. Finally, look at the screen with the sound off. **What's ridiculous about it?** If the only answer is the font, go back to the drawing board.
+Try the busiest scene, the last life and a nearly empty clock. Check every digit, then step through a hit one picture at a time. Make sure a new player or opponent inherits no dazed expression. Finally, look at the screen with the sound off. **What's ridiculous about it?** If the only answer is the font, go back to the drawing board.

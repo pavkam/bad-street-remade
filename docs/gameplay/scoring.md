@@ -10,7 +10,7 @@ You start with a full stock. When points are awarded, the resulting score is che
 
 ## Time bonus
 
-A clear normally pays for time left on the clock. A [change of turns](modes.md#two-players) cancels the returning player's time bonus for the street already in progress. Entering a new street makes that player eligible again.
+A clear pays for time left on the clock.
 
 The game pays the bonus in rounds, adding the ones, tens and hundreds separately. Each addition can earn a life. Earning a life on the ones adds extra points to the tens. A round that gives a life also resets the remaining round count to the new stock of lives, counting the current round. This is why the score change can differ from the multiplication shown on the completion card.
 
@@ -31,4 +31,4 @@ Even with an [empty clock](streets/checkpoints.md#running-out-of-time), those ch
 
 ## High scores
 
-When a player runs out of lives, the table inserts their score ahead of the first lower score. Ties stay behind the existing entries. If nobody scores lower, there's no new entry. Type letters or digits for initials, use Backspace to correct them and Enter or Attack to finish. The [leave key](modes.md#leaving-and-restarting) also ends entry. Waiting too long keeps what you've typed, with a question mark for a blank name. The table keeps the new score when you return to the menu.
+When you run out of lives, the table inserts your score ahead of the first lower score. Ties stay behind the existing entries. If nobody scores lower, there's no new entry. Type letters or digits for initials, use Backspace to correct them and Enter or Attack to finish. The [leave key](modes.md#leaving-and-restarting) also ends entry. Waiting too long keeps what you've typed, with a question mark for a blank name. The table keeps the new score when you return to the menu.

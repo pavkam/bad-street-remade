@@ -23,18 +23,18 @@ Choose a starting street and follow the [route](streets/index.md#following-the-r
 
 ```mermaid
 flowchart TD
-    Start[Choose a street and players] --> Enter[Enter the street]
+    Start[Choose a street] --> Enter[Enter the street]
     Enter --> Fight[Advance and fight]
     Fight -->|Street cleared| Bonus[Check for a time bonus]
     Bonus --> Next[Advance to the next street]
     Next --> Enter
-    Fight -->|Life lost| Lives{Anyone still playing?}
-    Lives -->|Yes| Turn[Resume the next turn]
-    Turn --> Enter
+    Fight -->|Life lost| Lives{Any lives left?}
+    Lives -->|Yes| Restart[Restart at the checkpoint]
+    Restart --> Enter
     Lives -->|No| Menu[Return to the menu]
     Menu --> Start
 ```
 
-A clear usually keeps the same player in control. A death can pass the turn. When both happen together, the [order of events at the gate](streets/checkpoints.md#losing-a-life-at-the-gate) determines what the player keeps.
+When a clear and a death happen together, the [order of events at the gate](streets/checkpoints.md#losing-a-life-at-the-gate) determines what you keep.
 
 The timing diagrams show the order of events and what happens together. Read them from top to bottom. Spacing carries no timing information.

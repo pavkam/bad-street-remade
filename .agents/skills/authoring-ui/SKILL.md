@@ -11,7 +11,7 @@ Work from the repository root. Read [the picture pipeline](../../../docs/archite
 
 - [Menu](../../../src/lobby/menu.ts) builds the rows, displayed values, action names, selected bar, keyboard shortcuts and pointer hit areas together. [Lobby](../../../src/lobby/lobby.ts) handles navigation and commits choices. Update the action union, row list and handler together. Share the main and pause choices. Keep destructive choices behind confirmation with Cancel selected.
 - [High scores](../../../src/lobby/high-scores.ts) owns the table and initials. Exercise typing, deletion, confirmation, timeout and returning to the invoking screen.
-- [HUD](../../../src/hud/hud.ts) receives explicit updates through [Hud](../../../src/hud/index.ts). Pass the opponent unit to `showStamina`. Draw from local state. Advance warning and portrait animations only on updates. Check an empty opponent row, a change of opponent and a one-player game after two players.
+- [HUD](../../../src/hud/hud.ts) receives explicit updates through [Hud](../../../src/hud/index.ts). Pass the opponent unit to `showStamina`. Draw from local state. Advance warning and portrait animations only on updates. Check an empty opponent row, a change of opponent and a new game after another.
 - [Game](../../../src/game/game.ts) queues cards, draws the playfield followed by the HUD and owns presentation timing. Keep drawing free of simulation updates. [Browser game](../../../src/browser-game.ts) owns DOM listeners, focus and mapping client positions through the current canvas bounds.
 
 ## Draw and interact
@@ -27,7 +27,7 @@ await game.waitFrame();
 
 Use [ScreenLine](../../../src/game/index.ts) and [Surface](../../../src/rendering/index.ts) in percentages for cards. Use `surface.draw(x, y, image, options)` or `surface.draw(x, y, font, text, options)` inside an existing view. Keep the HUD boundary fixed during a shake. Check the smallest canvas and a larger one. A resize changes presentation only.
 
-Start new art with the neighboring [indexed PNGs](../../../assets/README.md). Keep live text, selection, health and scores out of the backdrop. Register screen images in [the artwork build](../../../tools/build/shipped-artwork.mjs). HUD art is imported directly by the HUD. Check the longest text, both player labels and disabled settings against the final picture.
+Start new art with the neighboring [indexed PNGs](../../../assets/README.md). Keep live text, selection, health and scores out of the backdrop. Register screen images in [the artwork build](../../../tools/build/shipped-artwork.mjs). HUD art is imported directly by the HUD. Check the longest text, the player label and disabled settings against the final picture.
 
 Use queued presses for menu actions and held buttons for play. Confirm hover, activation, left and right changes, Escape and returning to the parent row. Release held controls on blur and menu transitions. Verify a paused street remains still and that resume does not fire the key used to confirm.
 

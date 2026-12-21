@@ -12,7 +12,7 @@ A thug can rush from either side, patrol, let you pass or turn back. Swings, thr
 
 Granny patrols, turns and throws her purse straight ahead. Sometimes she shakes it, shows a bubble and even lifts off if there is [room overhead](../streets/encounters.md#room-on-the-street). Hitting grannies builds up the chance of a throw.
 
-In [two-player mode](../modes.md#two-players), each player keeps their own progress across encounters. It can only grow so far. A bubble can mark an increase. When a granny starts checking for a throw, she sets the chance for all grannies on patrol. A successful launch spends some of that player's progress. A new game clears it.
+Your progress toward the purse carries across encounters. It can only grow so far. A bubble can mark an increase. When a granny starts checking for a throw, she sets the chance for all grannies on patrol. A successful launch spends some of that progress. A new game clears it.
 
 ## Bulldog
 

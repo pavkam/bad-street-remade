@@ -1,8 +1,8 @@
-# Starting a game and taking turns
+# Starting a game
 
 [Gameplay](index.md)
 
-Open the page to see the title credits. Press a key to skip them or wait three seconds for the main menu. Click or tap an item, or use **Up** and **Down** to move the yellow bar. **Enter** selects the highlighted item. **Left** and **Right** change the stage, player count or audio setting. Choose **Start Game** when you're ready.
+Open the page to see the title credits. Press a key to skip them or wait three seconds for the main menu. Click or tap an item, or use **Up** and **Down** to move the yellow bar. **Enter** selects the highlighted item. **Left** and **Right** change the stage or audio setting. Choose **Start Game** when you're ready.
 
 Browsers keep sound off until you interact with the page, so the game plays silently until your first key press or tap. That press or tap also reaches the game.
 
@@ -14,30 +14,11 @@ Press **Esc** during a stage to pause, including while the street scrolls in. Th
 
 ## Reading the panel
 
-The brawler's face marks the active side. Each pair of yellow underpants on the line is a life. The square teeth show your stamina and the fangs show the current opponent's. Losing stamina knocks teeth out. If the opponent's row disappears, the panel has stopped tracking them. The dynamite fuse flashes with the low-time warning. See the [scoreboard illustrations and their rules](../art-direction.md#the-scoreboard-has-teeth).
+The brawler's side of the panel shows your stage, score and lives. Each pair of yellow underpants on the line is a life. The square teeth show your stamina and the fangs show the current opponent's. Losing stamina knocks teeth out. If the opponent's row disappears, the panel has stopped tracking them. The dynamite fuse flashes with the low-time warning. See the [scoreboard illustrations and their rules](../art-direction.md#the-scoreboard-has-teeth).
 
-## Solo play
+## One player
 
-You keep playing through clears and restarts until you run out of lives. The other side of the panel can show the [high-score leader](scoring.md#high-scores).
-
-## Two players
-
-Both start at the selected street and share the controls in turn. Each keeps a separate score, lives, stage, street, checkpoint and progress toward [Granny's purse](units/enemies.md#granny). Clearing a street lets you keep the turn. Losing a life passes control to the other player if they still have lives. An eliminated player gets a [high-score check](scoring.md#high-scores) before the survivor continues alone.
-
-```mermaid
-sequenceDiagram
-    participant A as First player
-    participant B as Second player
-    Note over A,B: Both start on the selected street
-    A->>A: Clear a street and keep playing
-    A->>A: Reach a checkpoint on the next street
-    A->>B: Lose a life and pass control
-    B->>B: Begin at the selected street
-    B->>A: Lose a life while the other player still has lives
-    A->>A: Resume from the saved checkpoint
-```
-
-In this example the first player returns with fresh stamina and a [shorter clock](streets/checkpoints.md#restarting). Passing control also affects the [time bonus](scoring.md#time-bonus).
+The game is for one player. You keep playing through clears and restarts until you run out of lives, and a lost life returns you to the saved [checkpoint](streets/checkpoints.md#restarting) with fresh stamina and a shorter clock. When the last life goes, your score gets a [high-score check](scoring.md#high-scores) and the game returns to the menu. The other side of the panel shows the leading score.
 
 ## Demo
 

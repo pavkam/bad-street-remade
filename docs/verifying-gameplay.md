@@ -54,7 +54,7 @@ Street 9 has a useful ordering case. The second checkpoint fight waits first for
 - [Capacity tests](../tests/streets.test.mjs) run each entry with normal placement, forced stalls and a mixture of refusals and retries.
 - [Stage tests](../tests/streets-game.test.mjs) walk right through all ten streets from all 26 starting points. At each saved checkpoint they first lose a life and check the restart. They leave guards in place for several turns, then remove opponents directly to isolate scrolling, clear delay, bonus and the next street. On street ten the last Biker can occupy both places when the second guard is due. With no Dribbler to defeat the camera continues.
 - [Menu starts](../tests/gameplay/menu-streets.test.mjs) play the three initial street choices with keyboard input alone. They react to nearby enemies, fight through the gate and check the bonus and successor. The later streets have separate combat and progression coverage.
-- [Session tests](../tests/session-lifecycle.test.mjs) check alternating players, lost lives during a clear, time bonuses and demo exits. [Initials](../tests/name-entry.test.mjs) follow both players through the table and into a fresh game.
+- [Session tests](../tests/session-lifecycle.test.mjs) check lost lives, time bonuses and demo exits. [Initials](../tests/name-entry.test.mjs) follow the player through the table and into a fresh game.
 
 ## Camera and shake
 
