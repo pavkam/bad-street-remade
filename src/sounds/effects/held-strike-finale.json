@@ -6,8 +6,8 @@
       "decayMs": 120,
       "filter": {
         "type": "bandpass",
-        "hz": 420,
-        "toHz": 2000,
+        "hz": 840,
+        "toHz": 4000,
         "q": 2.2
       },
       "attackMs": 110,
@@ -15,8 +15,8 @@
     },
     {
       "wave": "sine",
-      "hz": 131,
-      "toHz": 41,
+      "hz": 262,
+      "toHz": 82,
       "level": 1,
       "decayMs": 280,
       "delayMs": 200,
@@ -31,8 +31,8 @@
       "decayMs": 220,
       "filter": {
         "type": "lowpass",
-        "hz": 1100,
-        "toHz": 150
+        "hz": 2200,
+        "toHz": 300
       },
       "delayMs": 200
     },
@@ -42,7 +42,7 @@
       "decayMs": 50,
       "filter": {
         "type": "bandpass",
-        "hz": 1500,
+        "hz": 3000,
         "q": 1
       },
       "delayMs": 200

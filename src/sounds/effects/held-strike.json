@@ -3,22 +3,31 @@
   "layers": [
     {
       "wave": "noise",
-      "level": 0.75,
+      "level": 0.6,
       "decayMs": 112,
       "filter": {
         "type": "bandpass",
-        "hz": 380,
-        "toHz": 1250,
+        "hz": 660,
+        "toHz": 2200,
         "q": 2.8
       },
       "attackMs": 110,
       "curve": 1.3
     },
     {
+      "wave": "triangle",
+      "hz": 294,
+      "toHz": 466,
+      "level": 0.3,
+      "decayMs": 112,
+      "attackMs": 110,
+      "curve": 1.3
+    },
+    {
       "wave": "sine",
-      "hz": 65.4,
-      "toHz": 98,
-      "level": 0.25,
+      "hz": 131,
+      "toHz": 196,
+      "level": 0.2,
       "decayMs": 112,
       "attackMs": 110,
       "curve": 1.3
