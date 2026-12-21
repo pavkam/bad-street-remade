@@ -57,13 +57,12 @@ export function screenLines(game) {
   }));
 }
 
-/** Read the selected street and player count from the title menu. */
+/** Read the selected street from the title menu. */
 export function menuChoices(game) {
   const labels = screenLines(game).map((line) => line.text);
 
   return {
     street: Number(labels.find((label) => label.startsWith('STAGE ')).slice(6)),
-    players: labels.includes('1 PLAYER') ? 1 : 2,
     furthest: game.lobby.furthestStreetIndex + 1,
   };
 }

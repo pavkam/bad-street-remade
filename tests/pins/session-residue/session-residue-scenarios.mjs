@@ -65,9 +65,7 @@ async function menuSelections() {
       const { session } = game;
 
       if (name === 'menu.ready') {
-        const { street, furthest } = menuChoices(game);
-
-        choices = { street, furthest };
+        choices = menuChoices(game);
         const key = script[step++];
 
         game.keyboard.press(`Digit${key}`, key);

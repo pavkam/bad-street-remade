@@ -5,59 +5,12 @@ import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs'
 import {
   copyPlayer,
   nameTilesOf,
-  ordinalOfTurn,
   scoreOf,
   setProgress,
   setScore,
   turnOfOrdinal,
 } from './adapters/session-probe.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
-
-test(`two-player deaths hand control back with independent remaining lives`, async () => {
-  let stageEntries = 0;
-  let openedPlayers = false;
-  let frames = 0;
-
-  await runSession((name, game) => {
-    const {
-      session,
-      playfield: { units },
-    } = game;
-
-    if (name === 'menu.ready') {
-      if (!openedPlayers) {
-        game.keyboard.press('Digit2', '2');
-        openedPlayers = true;
-      } else {
-        game.keyboard.press('Digit3', '3');
-      }
-    }
-
-    if (name === 'stage.enter') {
-      stageEntries++;
-      const expected = [
-        [1, 5, 5],
-        [2, 5, 4],
-        [1, 4, 4],
-      ][stageEntries - 1];
-
-      assert.deepEqual(
-        [ordinalOfTurn(session.turn), session.active.lives, session.alternate.lives],
-        expected,
-      );
-
-      return stageEntries === 3;
-    }
-
-    if (name === 'stage.frame.after') {
-      frames++;
-
-      if (frames === 5 || frames === 120) {
-        units.player.health = 0;
-      }
-    }
-  });
-});
 
 for (const insert of [false, true]) {
   test(`final life returns to the menu ${insert ? 'after editing the high score' : 'with no qualifying score'}`, async () => {
@@ -152,21 +105,12 @@ for (const cause of ['countdown', 'death', 'key']) {
 
 for (const bonus of bonusCases) {
   test(`player ${bonus.player} enters street 2 with ${bonus.finalScore} points and ${bonus.finalLives} lives after the time bonus`, async () => {
-    let choosePlayers = bonus.player === 2;
     let frames = 0;
 
     await runSession((name, game) => {
       const { session } = game;
 
       if (name === 'menu.ready') {
-        if (choosePlayers) {
-          choosePlayers = false;
-          game.keyboard.press('Digit2', '2');
-          game.keyboard.release('Digit2');
-
-          return;
-        }
-
         game.keyboard.press('Digit3', '3');
       }
 
@@ -197,55 +141,6 @@ for (const bonus of bonusCases) {
         setScore(session.active, packedScore(bonus.score));
         session.secondsRemaining = bonus.seconds;
       }
-    });
-  });
-}
-
-for (const winner of ['first', 'second']) {
-  test(`${winner} player keeps a cleared street across a lost life and another player's turn`, async () => {
-    let chosePlayers = false;
-    let cleared = false;
-    let passed = false;
-
-    await runSession((name, game) => {
-      const { session, keyboard } = game;
-
-      if (name === 'menu.ready') {
-        const key = chosePlayers ? '3' : '2';
-
-        keyboard.press(`Digit${key}`, key);
-        chosePlayers = true;
-      }
-
-      if (name !== 'stage.enter') {
-        return;
-      }
-
-      if (session.turn === winner && cleared) {
-        assert.ok(passed);
-        assert.equal(session.active.streetIndex, 1);
-        assert.equal(session.active.stageNumber, 2);
-        assert.equal(session.active.lives, 4);
-        assert.equal(session.active.score, 0, 'no time bonus after losing the life');
-        assert.equal(session.alternate.streetIndex, 0);
-
-        return true;
-      }
-
-      if (session.turn === winner) {
-        // The player leaves on the same turn that the final guard falls.
-        session.active.startClearing();
-        game.playfield.units.leave(game.playfield.units.player);
-        cleared = true;
-
-        return;
-      } else if (cleared) {
-        assert.equal(session.active.streetIndex, 0);
-        assert.equal(session.alternate.stage, 'cleared');
-        passed = true;
-      }
-
-      game.playfield.units.player.health = 0;
     });
   });
 }

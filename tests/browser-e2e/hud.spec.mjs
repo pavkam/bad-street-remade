@@ -43,7 +43,7 @@ test('the one-player card shows the leader next to the first player', async ({ p
   await played.expectSameInNode();
 });
 
-test('the second player replaces the leader and the clock waits for street entry', async ({
+test('the status panel keeps the leader while the clock waits for street entry', async ({
   page,
 }, info) => {
   const played = await PlayedPage.open(page);
@@ -61,23 +61,16 @@ test('the second player replaces the leader and the clock waits for street entry
 
   await page.clock.runFor(3500);
   await see('menu');
-  const blankHeader = new Uint32Array(56 * 8);
 
-  await played.press('Digit2');
-  await page.clock.runFor(300);
   await played.press('Digit3');
   await page.clock.runFor(500);
-  const card = await see('two-player-card');
+  const card = await see('stage-card');
+  const blankHeader = new Uint32Array(56 * 8);
 
-  const lives = strip(card, 32, 22, 48);
-  const zero = strip(card, 32, 12, 48);
-
-  expect(lives, 'first player lives').not.toEqual(new Uint32Array(48 * 8));
-  expect(zero, 'first player score').not.toEqual(new Uint32Array(48 * 8));
-  expect(strip(card, 236, 2, 56), 'leader cleared').toEqual(blankHeader);
-  expect(strip(card, 32, 2, 56), 'first turn label').not.toEqual(blankHeader);
-  expect(strip(card, 236, 12, 48), 'second player score').toEqual(zero);
-  expect(strip(card, 236, 22, 48), 'second player lives').toEqual(lives);
+  expect(strip(card, 32, 22, 48), 'player lives').not.toEqual(new Uint32Array(48 * 8));
+  expect(strip(card, 32, 12, 48), 'player score').not.toEqual(new Uint32Array(48 * 8));
+  expect(strip(card, 236, 2, 56), 'leader initials').not.toEqual(blankHeader);
+  expect(strip(card, 32, 2, 56), 'player label').not.toEqual(blankHeader);
 
   await page.clock.runFor(1600);
   const entry = await see('scrolling');
@@ -98,7 +91,7 @@ test('the second player replaces the leader and the clock waits for street entry
   expect(strip(street, 152, 2, 24), 'released clock').not.toEqual(strip(card, 152, 2, 24));
   expect(strip(street, 96, 22, 48), 'enemy label').not.toEqual(strip(card, 96, 22, 48));
   expect(strip(street, 148, 22, 88), 'enemy stamina').not.toEqual(strip(card, 148, 22, 88));
-  expect(strip(street, 236, 22, 48), 'second player lives after entry').toEqual(lives);
+  expect(strip(street, 236, 2, 56), 'leader after entry').toEqual(strip(card, 236, 2, 56));
   // The clock is paused. Resizing should leave every sampled HUD pixel unchanged.
   await page.addStyleTag({ content: 'main { width: 640px; height: 480px; }' });
   await expect.poll(async () => (await played.canvas.boundingBox()).height).toBe(480);

@@ -24,7 +24,7 @@ node --test tests/menu.test.mjs tests/name-entry.test.mjs tests/session-lifecycl
 ## Choose the smallest useful test
 
 - Use [a cast or a single street](adapters/play-stage.mjs) for movement, contacts, reaction timing and encounter logic. The [gameplay guide](../docs/verifying-gameplay.md) explains the expectations.
-- Use [a bounded game session](adapters/street-game-fixture.mjs) to test a change across screens. Examples include [two players entering initials](name-entry.test.mjs), [menu-to-street play](gameplay/menu-streets.test.mjs) and [all checkpoint restarts](streets-game.test.mjs).
+- Use [a bounded game session](adapters/street-game-fixture.mjs) to test a change across screens. Examples include [entering initials](name-entry.test.mjs), [menu-to-street play](gameplay/menu-streets.test.mjs) and [all checkpoint restarts](streets-game.test.mjs).
 - Use [stand-in art](adapters/stand-in-artwork.mjs) for clipping, layering, scrolling and [HUD pixels](hud-visual.test.mjs). Check the shipped art in [Chromium](browser-e2e/README.md). The browser and Node render the current build under matching conditions.
 - Use [sound scores](effect-scores.test.mjs), [cue requests](sound-cue-catalog.test.mjs) and [Web Audio](browser-e2e/audio.spec.mjs) for different parts of playback. The [historical audio evidence](audio-cues/README.md) is independent of street play.
 - The [fixture tables](fixtures/) cover data such as pose geometry, placement and scoring. Their readers live under [pins](pins/) and [adapters](adapters/). Keep a focused assertion beside each new rule. Change expectations only after explaining the intended difference.

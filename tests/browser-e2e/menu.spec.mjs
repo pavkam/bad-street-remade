@@ -37,13 +37,13 @@ test('the title and pause menus match the game in Node, including selection, set
   }
 
   await page.clock.runFor(3500);
-  await see('start', 36);
-  await press('ArrowDown', 'ArrowRight', 'ArrowDown', 'Enter');
-  await see('two players on street two', 70);
+  await see('start', 45);
+  await press('ArrowDown', 'ArrowRight');
+  await see('street two', 62);
   await press('ArrowDown', 'Enter');
-  await see('muted', 87);
+  await see('muted', 79);
   await press('Enter', 'ArrowDown', 'Enter');
-  await see('music off', 104);
+  await see('music off', 96);
   await press('ArrowDown', 'Enter');
   await see('controls', 156);
   await press('Escape', 'ArrowDown', 'Enter');
@@ -70,7 +70,6 @@ test('the title and pause menus match the game in Node, including selection, set
 
   const game = await played.expectSameInNode();
 
-  expect(game.session.isTwoPlayerGame).toBe(true);
   expect(game.session.active.streetIndex).toBe(1);
   expect(game.audio.musicEnabled).toBe(true);
   expect(game.audio.soundEnabled).toBe(false);
@@ -92,15 +91,15 @@ test('clicking the displayed rows works after resizing, including both stage arr
   }
 
   await page.clock.runFor(3500);
-  await click(39, 28);
+  await click(39, 32);
   const second = await readFrame(canvas);
 
-  await click(35, 28);
+  await click(35, 32);
   expect(await readFrame(canvas)).not.toEqual(second);
-  await click(39, 28);
+  await click(39, 32);
   expect(await readFrame(canvas)).toEqual(second);
   await page.setViewportSize({ width: 620, height: 500 });
-  await click(16, 20);
+  await click(16, 24);
   await page.clock.runFor(4500);
   await page.keyboard.down('ArrowDown');
   await page.keyboard.press('Escape');
@@ -121,13 +120,13 @@ test('clicking the displayed rows works after resizing, including both stage arr
   await click(18, 59);
   const title = await readFrame(canvas);
 
-  await click(18, 79);
+  await click(18, 75);
   expect(await readFrame(canvas)).not.toEqual(title);
   await click(18, 51);
   expect(await readFrame(canvas)).not.toEqual(opening);
   // A new game opens on its credits. Draw them at the size the page opened with.
   await page.setViewportSize(size);
-  await click(18, 79);
+  await click(18, 75);
   await click(18, 59);
   expect(await readFrame(canvas)).toEqual(opening);
   await expect(page.getByRole('status')).toBeHidden();

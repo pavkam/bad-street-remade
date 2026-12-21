@@ -36,7 +36,6 @@ export function lobby(game: Game): Lobby {
   validateObject(game, 'game');
 
   let streetIndex = 0;
-  let players: 1 | 2 = 1;
   let furthest = Math.min(INITIAL_STREETS, game.streets.length) - 1;
 
   let visible: ReturnType<typeof menu> | undefined;
@@ -57,7 +56,6 @@ export function lobby(game: Game): Lobby {
       while (!game.isStopped()) {
         const card = menu({
           street: streetIndex + 1,
-          players,
           sound: audio.soundEnabled,
           music: audio.musicEnabled,
           paused,
@@ -143,9 +141,6 @@ export function lobby(game: Game): Lobby {
               break;
             }
 
-            case 'players':
-              players = players === 1 ? 2 : 1;
-              break;
             case 'sound':
               audio.toggleSound();
               break;
@@ -230,9 +225,7 @@ export function lobby(game: Game): Lobby {
       game.audio.playMusic();
       game.boundary('menu.enter');
 
-      if (players === 1) {
-        game.hud.showLeader(game.highScores.leader);
-      }
+      game.hud.showLeader(game.highScores.leader);
 
       const action = await navigate(false);
 
@@ -242,7 +235,7 @@ export function lobby(game: Game): Lobby {
         return undefined;
       }
 
-      return action === 'demo' ? game.newDemo() : game.newGame(players, streetIndex);
+      return action === 'demo' ? game.newDemo() : game.newGame(1, streetIndex);
     },
     async pause() {
       return (await navigate(true)) === 'resume' ? 'continue' : 'to-menu';

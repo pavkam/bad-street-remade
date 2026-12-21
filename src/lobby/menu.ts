@@ -14,7 +14,7 @@ const LABEL = LEFT + 2 * TextCell.width;
 const VALUE = RIGHT - INSET;
 const CHEVRONS = '< >';
 const FIRST_ROW = {
-  title: 18,
+  title: 22.25,
   pause: 24,
   controls: 78,
   scores: SCORE_BACK.top + TextCell.height / 2,
@@ -35,7 +35,6 @@ const CONTROLS = [
 type Action =
   | 'start'
   | 'stage'
-  | 'players'
   | 'sound'
   | 'music'
   | 'controls'
@@ -48,7 +47,6 @@ type Action =
 
 const SHORTCUTS = new Map<string, Action>([
   ['1', 'stage'],
-  ['2', 'players'],
   ['3', 'start'],
   ['4', 'scores'],
 ]);
@@ -59,7 +57,6 @@ export type MenuPage = 'main' | 'controls' | 'scores' | 'confirm';
 /** Lay out the visible choices and their hit areas together, in canvas percentages. */
 export function menu(choices: {
   street: number;
-  players: 1 | 2;
   sound: boolean;
   music: boolean;
   paused: boolean;
@@ -73,10 +70,9 @@ export function menu(choices: {
   hit(x: number, y: number): { row: number; previous: boolean } | undefined;
 } {
   validateObject(choices, 'choices');
-  const { street, players, sound, music, paused, page, selected } = choices;
+  const { street, sound, music, paused, page, selected } = choices;
 
   validateInteger(street, 'street', 1);
-  validateInteger(players, 'players', 1, 2);
   validateBoolean(sound, 'sound');
   validateBoolean(music, 'music');
   validateBoolean(paused, 'paused');
@@ -94,7 +90,6 @@ export function menu(choices: {
         rows.push(
           { action: 'start', label: 'START GAME' },
           { action: 'stage', label: `STAGE ${String(street)}`, value: CHEVRONS },
-          { action: 'players', label: players === 1 ? '1 PLAYER' : '2 PLAYERS', value: CHEVRONS },
         );
       }
 

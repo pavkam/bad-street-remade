@@ -6,11 +6,11 @@ import { menuChoices } from './adapters/recording-surface.mjs';
 
 for (const paused of [false, true]) {
   const title = paused ? 'pause' : 'title';
-  const base = { street: 2, players: 2, sound: false, music: true, paused };
+  const base = { street: 2, sound: false, music: true, paused };
 
   test(`the ${title} menu maps the displayed rows to keyboard actions`, () => {
     const actions = [
-      ...(paused ? ['resume'] : ['start', 'stage', 'players']),
+      ...(paused ? ['resume'] : ['start', 'stage']),
       'sound',
       'music',
       'controls',
@@ -28,7 +28,7 @@ for (const paused of [false, true]) {
       }
 
       for (const key of ['ArrowLeft', 'ArrowRight']) {
-        const adjustable = ['stage', 'players', 'sound', 'music'].includes(action);
+        const adjustable = ['stage', 'sound', 'music'].includes(action);
 
         assert.equal(card.actionFor(key), adjustable ? action : undefined);
       }
@@ -50,29 +50,27 @@ for (const paused of [false, true]) {
   });
 }
 
-test('cycling the starting street wraps in both directions and keeps the selected player count', async () => {
+test('cycling the starting street wraps in both directions', async () => {
   const steps = [
-    [1, 1, '1'],
-    [2, 1, '1'],
-    [3, 1, '1'],
-    [1, 1, 'ArrowDown'],
-    [1, 1, 'ArrowLeft'],
-    [3, 1, '2'],
-    [3, 2, '3'],
+    [1, '1'],
+    [2, '1'],
+    [3, '1'],
+    [1, 'ArrowDown'],
+    [1, 'ArrowLeft'],
+    [3, '3'],
   ];
 
   await runSession((name, game) => {
     if (name === 'menu.ready') {
-      const [street, players, key] = steps.shift();
+      const [street, key] = steps.shift();
 
-      assert.deepEqual(menuChoices(game), { street, players, furthest: 3 });
+      assert.deepEqual(menuChoices(game), { street, furthest: 3 });
       game.keyboard.press(key.length === 1 ? `Digit${key}` : key, key);
     }
 
     if (name === 'stage.enter') {
       assert.equal(steps.length, 0);
       assert.equal(game.session.active.streetIndex, 2);
-      assert.equal(game.session.isTwoPlayerGame, true);
 
       return true;
     }
@@ -85,7 +83,7 @@ test('holding attack to leave a demo returns to the selected menu and requires a
 
   await runSession((name, game) => {
     if (name === 'menu.ready' && ++choices === 1) {
-      game.keyboard.press('Digit2', '2');
+      game.keyboard.press('Digit1', '1');
     }
 
     if (name === 'stage.enter' && game.session.isDemo) {
@@ -96,7 +94,7 @@ test('holding attack to leave a demo returns to the selected menu and requires a
     if (demo && name === 'menu.ready') {
       assert.equal(game.keyboard.heldButtons().size, 0);
       assert.equal(game.keyboard.pendingCount, 0);
-      assert.deepEqual(menuChoices(game), { street: 1, players: 2, furthest: 3 });
+      assert.deepEqual(menuChoices(game), { street: 2, furthest: 3 });
     }
 
     if (demo && name === 'frame.after' && game.session.isDemo && choices > 2) {
@@ -105,8 +103,7 @@ test('holding attack to leave a demo returns to the selected menu and requires a
 
     if (name === 'stage.enter' && !game.session.isDemo) {
       assert.equal(demo, true);
-      assert.equal(game.session.isTwoPlayerGame, true);
-      assert.equal(game.session.turn, 'first');
+      assert.equal(game.session.active.streetIndex, 1);
       assert.equal(game.keyboard.heldButtons().size, 0);
 
       return true;

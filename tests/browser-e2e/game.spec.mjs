@@ -21,9 +21,7 @@ test('the score table waits for a key and keeps the selected menu options', asyn
 
   await played.press('Digit1');
   await page.clock.runFor(250);
-  await played.press('Digit2');
-  await page.clock.runFor(250);
-  const menu = await played.see('two players on the next stage');
+  const menu = await played.see('the next stage');
 
   await played.press('Digit4');
   await page.clock.runFor(250);
@@ -96,7 +94,7 @@ test('the menu and stage card stay on Canvas without repeated writes', async ({ 
   await page.clock.runFor(1000);
   expect(await shownFrames(page)).toBe(menu);
 
-  await played.press('Digit2');
+  await played.press('Digit1');
   await page.clock.runFor(400);
   expect(await shownFrames(page)).toBe(menu + 1);
 
@@ -111,13 +109,6 @@ test('the menu and stage card stay on Canvas without repeated writes', async ({ 
 test('the first street: menu, walk, attack, score, quit back to the title', async ({ page }) => {
   const played = await openMenu(page);
 
-  await played.press('Digit2');
-  await page.clock.runFor(300);
-  const twoPlayers = await played.see('menu, two players');
-
-  await played.press('Digit2');
-  await page.clock.runFor(300);
-  expect(await played.see('menu, one player again')).not.toEqual(twoPlayers);
   await played.press('Digit3');
   await page.clock.runFor(500);
   await played.see('stage card');

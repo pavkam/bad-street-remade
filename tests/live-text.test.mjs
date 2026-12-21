@@ -6,11 +6,10 @@ import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 import { menu } from '../dist/lobby/menu.js';
 import { stageStart } from '../dist/game/stage-play.js';
 
-// What the screens say of the values they show (a street, a player count, a stage number). These
+// What the screens say of the values they show (a street, a stage number). These
 // cases pin the text each one gives.
 const initial = {
   street: 1,
-  players: 1,
   sound: true,
   music: true,
   paused: false,
@@ -19,14 +18,12 @@ const initial = {
 };
 const textOf = (lines, text) => lines.find((line) => line.text.includes(text))?.text;
 
-test('menu text shows the street, the player count and the plural S', () => {
+test('menu text shows the street and offers no choice of players', () => {
   for (const street of [1, 2, 8]) {
-    for (const players of [1, 2]) {
-      const { lines } = menu({ ...initial, street, players });
+    const { lines } = menu({ ...initial, street });
 
-      assert.equal(textOf(lines, 'STAGE'), `STAGE ${String(street)}`);
-      assert.equal(textOf(lines, 'PLAYER'), `${String(players)} PLAYER${players === 1 ? '' : 'S'}`);
-    }
+    assert.equal(textOf(lines, 'STAGE'), `STAGE ${String(street)}`);
+    assert.equal(textOf(lines, 'PLAYER'), undefined);
   }
 });
 
@@ -38,7 +35,7 @@ test('both menus show the audio settings and highlight a safe default', () => {
       actions,
       paused
         ? ['resume', 'sound', 'music', 'controls', 'scores', 'leave']
-        : ['start', 'stage', 'players', 'sound', 'music', 'controls', 'scores', 'quit'],
+        : ['start', 'stage', 'sound', 'music', 'controls', 'scores', 'quit'],
     );
     const cursor = lines.find(({ text }) => text === '>');
     const selected = lines.find(({ text }) => text === (paused ? 'RESUME' : 'START GAME'));
@@ -66,11 +63,10 @@ test('stage start label blanks a zero tens digit', () => {
   }
 });
 
-test('the menu rejects invalid street and player choices', () => {
+test('the menu rejects invalid street choice', () => {
   assert.throws(() => menu(null), TypeError);
-  assert.throws(() => menu({ street: 0, players: 1 }), RangeError);
-  assert.throws(() => menu({ street: 1, players: 3 }), RangeError);
-  assert.throws(() => menu({ ...initial, selected: 8 }), RangeError);
+  assert.throws(() => menu({ ...initial, street: 0 }), RangeError);
+  assert.throws(() => menu({ ...initial, selected: 7 }), RangeError);
   assert.throws(() => menu({ ...initial, sound: 0 }), TypeError);
   assert.throws(() => menu({ ...initial, page: 'unknown' }), RangeError);
   const { lobby } = createGame();
