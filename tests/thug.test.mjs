@@ -23,24 +23,24 @@ function fight(move, side = 'right') {
 // Update and damage of each attempted cut. An earlier hit can put the player
 // beyond the reach of a later stroke, so also check the stamina actually lost.
 for (const [move, loss, cuts] of [
-  ['upperThrust', 1, [[2, 1]]],
-  ['lowerThrust', 2, [[2, 2]]],
+  ['upperThrust', 1, [[3, 1]]],
+  ['lowerThrust', 2, [[3, 2]]],
   [
     'overheadSwing',
     1,
     [
-      [4, 1],
-      [6, 2],
+      [5, 1],
+      [7, 2],
     ],
   ],
   [
     'crossSlash',
     2,
     [
-      [2, 1],
-      [3, 2],
+      [3, 1],
       [4, 2],
-      [5, 1],
+      [5, 2],
+      [6, 1],
     ],
   ],
 ]) {

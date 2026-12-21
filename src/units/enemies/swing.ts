@@ -25,8 +25,11 @@ export function startSwing(
     readonly height?: number;
     /** A blast frees the space as it hits. Other moves hold it through the last picture. */
     readonly releaseOnLastStroke?: boolean;
-    /** A crossing attack turns before its last stroke. */
-    readonly returnStrokeX?: (x: number, facing: Facing) => number;
+    /** A crossing attack turns before the stroke at index `before` and goes on from the x it is given. */
+    readonly crossing?: {
+      readonly before: number;
+      readonly returnX: (x: number, facing: Facing) => number;
+    };
     /** Some swings can finish even after the fighter changes actions. */
     readonly continues?: () => boolean;
   } = {},
@@ -63,8 +66,8 @@ export function startSwing(
         actor.strike(stroke, swing);
       }
 
-      if (options.returnStrokeX && index === strokes.length - 1) {
-        swing.x = options.returnStrokeX(swing.x, facing);
+      if (options.crossing?.before === index) {
+        swing.x = options.crossing.returnX(swing.x, facing);
         swing.facing = oppositeFacing(facing);
       }
 

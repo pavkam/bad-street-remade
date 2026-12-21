@@ -50,8 +50,8 @@ export async function liveFight({
 
   place(player, playerX, facing);
 
-  const others = cast.map(({ preset, x, facing: bearing, move }) => {
-    if (field.spawn(game.cast.spawns[preset]) !== 'spawned') {
+  const others = cast.map(({ preset, x, facing: bearing, move, behavior }) => {
+    if (field.spawn(game.cast.spawns[preset], behavior) !== 'spawned') {
       throw new Error(`no room for ${preset}`);
     }
 
@@ -67,15 +67,25 @@ export async function liveFight({
   });
 
   let strikes = [];
-  const strike = player.strike;
 
-  player.strike = (hit, origin) => {
-    const landed = strike.call(player, hit, origin);
+  for (const unit of [player, ...others]) {
+    const strike = unit.strike;
 
-    strikes.push({ hit, landed, by: drawnRows(player), others: others.map(drawnRows) });
+    unit.strike = (hit, origin) => {
+      const landed = strike.call(unit, hit, origin);
 
-    return landed;
-  };
+      strikes.push({
+        hit,
+        landed,
+        unit,
+        by: drawnRows(unit),
+        player: drawnRows(player),
+        others: others.map(drawnRows),
+      });
+
+      return landed;
+    };
+  }
 
   return {
     game,

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Facing } from '../../dist/units/facing.js';
+import { SpawnBehavior } from '../../dist/units/action.js';
 import { step } from '../../dist/units/shared/frames.js';
 import { unitKinds } from '../adapters/shipped.mjs';
 import { liveFight, visibleGap } from '../adapters/live-fight.mjs';
@@ -50,7 +51,7 @@ for (const [bearing, facing] of Object.entries({ right: Facing.Right, left: Faci
 
       for (let turn = 0; turn < 14 && !first; turn++) {
         for (const strike of await fight.turn(['up', 'attack'])) {
-          first ??= strike.landed ? strike : undefined;
+          first ??= strike.landed && strike.unit === fight.player ? strike : undefined;
         }
       }
 
@@ -65,4 +66,59 @@ for (const [bearing, facing] of Object.entries({ right: Facing.Right, left: Faci
 
     assert.ok(contacts > 15, `the kick still has a useful reach (${contacts} distances)`);
   });
+}
+
+const waits = () => [];
+const stepsBack = (fight) => {
+  const { player } = fight.field.units;
+  const ahead = fight.others[0].state.seen.projectedX - player.seen.projectedX;
+
+  return Math.abs(ahead) < 96 ? [ahead > 0 ? 'left' : 'right'] : [];
+};
+
+for (const [side, x] of Object.entries({ left: 60, right: 280 })) {
+  for (const [stance, buttons] of Object.entries({ waits, 'steps back': stepsBack })) {
+    test(`a thug on the ${side} cuts a player who ${stance} only with the blade on him`, async () => {
+      let cuts = 0;
+
+      for (const behavior of [SpawnBehavior.Default, SpawnBehavior.SlowApproach]) {
+        for (const streetIndex of [0, 5]) {
+          const fight = await liveFight({
+            streetIndex,
+            playerX: 170,
+            facing: side === 'left' ? Facing.Left : Facing.Right,
+            cast: [
+              {
+                preset: 'thug-from-right',
+                x,
+                facing: side === 'left' ? Facing.Right : Facing.Left,
+                behavior,
+              },
+            ],
+          });
+
+          for (let turn = 0; turn < 60; turn++) {
+            for (const strike of await fight.turn(buttons(fight))) {
+              if (!strike.landed) {
+                continue;
+              }
+
+              cuts++;
+
+              const gap = visibleGap(strike.by, strike.player);
+
+              assert.ok(
+                gap <= TOUCHING,
+                `${gap} units of clear space in ${behavior} on street ${streetIndex + 1}`,
+              );
+            }
+          }
+        }
+      }
+
+      if (stance === 'waits') {
+        assert.ok(cuts > 0, 'he still cuts a player who stands there');
+      }
+    });
+  }
 }

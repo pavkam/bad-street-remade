@@ -138,7 +138,8 @@ export const thug = enemy({
     outerStrike: hit(Impact.Combination, { height: 86, near: 30, far: 60, damage: 1 }),
   },
   unit: ({ poses, hits }) => {
-    const crossing = [hits.upperCut, hits.lowerCut, hits.lowerCut, hits.upperCut];
+    // The first cut waits for the arm to straighten. He turns between the two low ones.
+    const crossing = [null, hits.upperCut, hits.lowerCut, hits.lowerCut, hits.upperCut];
 
     return fighter((base) => {
       const starts: Starts = {
@@ -401,7 +402,7 @@ export const thug = enemy({
           yield actor.resume();
         },
 
-        /** Start high and finish with two cuts, each held for a second frame. */
+        /** Start high and finish with two cuts, each as the blade comes down to where it is drawn. */
         *overheadSwing(): UnitSequence {
           actor.sound(thugOuterStrike, 'the thug swings');
           actor.setInterruption(Interruption.ByHitsOnly);
@@ -409,7 +410,7 @@ export const thug = enemy({
           actor.strike(hits.outerStrike);
           yield actor.presentFrame(step(poses.KnifeHeldUpright));
 
-          if (startSwing(actor, [hits.upperCut, null, hits.lowerCut, null], knife)) {
+          if (startSwing(actor, [null, hits.upperCut, null, hits.lowerCut], knife)) {
             yield actor.presentFrame(step(poses.KnifeHeldUpright));
             yield actor.presentFrame(step(poses.KnifeThrustStraightArm, { milliseconds: 111 }));
             yield actor.presentFrame(step(poses.KnifeSwingFollowThrough, { milliseconds: 111 }));
@@ -431,7 +432,7 @@ export const thug = enemy({
           actor.setInterruption(Interruption.ByHitsOnly);
           yield actor.presentFrame(step(poses.KnifeThrustBentArm, { stop: true }));
 
-          if (startSwing(actor, [cut, null], knife)) {
+          if (startSwing(actor, [null, cut], knife)) {
             yield actor.presentFrame(step(poses.KnifeThrustBentArm));
             yield actor.presentFrame(step(closing, { milliseconds: 111 }));
           }
@@ -448,7 +449,12 @@ export const thug = enemy({
           actor.face('partner');
           yield actor.presentFrame(step(poses.KnifeSwingWindup, { stop: true }));
 
-          if (startSwing(actor, crossing, { ...knife, returnStrokeX })) {
+          if (
+            startSwing(actor, crossing, {
+              ...knife,
+              crossing: { before: 3, returnX: returnStrokeX },
+            })
+          ) {
             actor.strike(slash);
             yield actor.presentFrame(step(poses.KnifeHeldUpright));
             yield actor.presentFrame(step(poses.KnifeThrustStraightArm));
