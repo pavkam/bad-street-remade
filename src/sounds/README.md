@@ -6,7 +6,7 @@ Which event asks for which sound is listed in [Sounds](../../docs/gameplay/music
 
 Fighting sounds are **patches**: a JSON file with a list of `layers` that start together, rendered by [percussion.ts](../audio/percussion.ts) and exported with `percussion(score as Patch)`. A layer is a `sine`, `triangle`, `sawtooth`, `square` or `noise` wave with a `level` and a `decayMs`. Oscillators take `hz` and may glide `toHz` over `sweepMs`. Optional `delayMs`, `attackMs`, `holdMs`, `curve` and `drive` shape it, and `filter` (`lowpass`, `highpass` or `bandpass` with `hz`, `toHz` and `q`) colours it. A patch with `"loop": true` repeats while it keeps being requested. `gainDb` balances the whole sound.
 
-A thump is a sine gliding down, its bite a few milliseconds of band-passed noise. Keep part of every hit above 300 Hz so a laptop speaker plays it. `node tools/audio/percussion-levels.mjs` lists each patch's length, level and share above 300 Hz. The theme's loudest tick is about -21 dB.
+A thump is a sine gliding down, its bite a few milliseconds of band-passed noise. A cue that told the player something by its pitch keeps that line as oscillator layers over the thump. The tests hold a patch under 750 ms unless it is named as longer. Keep part of every hit above 300 Hz so a laptop speaker plays it. `node tools/audio/percussion-levels.mjs` lists each patch's length, level and share above 300 Hz. The theme's loudest tick is about -21 dB.
 
 ## Pitched sounds
 

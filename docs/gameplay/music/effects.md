@@ -38,7 +38,7 @@ There are two kinds of effect. **Percussive sounds** are the fighting: punches, 
 
 ## Percussive sounds
 
-Every punch, grab, swish and fall is made of synthesized thumps, filtered noise and short glides, held as layers in [effects/](../../../src/sounds/effects/). Each one is rendered once and replayed, so it sounds the same every time. They mix: none is dropped or cut off because another is playing, and the tune carries on. A second strike of the same sound replaces the tail of the first with a fade of a few milliseconds.
+Every punch, grab, swish and fall is made of synthesized thumps, filtered noise and short glides, held as layers in [effects/](../../../src/sounds/effects/). Several carry a short tune or tone over the thump, and three run longer than a blow: the fall that ends a life (a descending line), the blast (a ringing G) and the returning engine (a rising rev). Each one is rendered once and replayed, so it sounds the same every time. They mix: none is dropped or cut off because another is playing, and the tune carries on. A second strike of the same sound replaces the tail of the first with a fade of a few milliseconds.
 
 | Sound                                                                                                                                                                  | What requests it                                                       |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
