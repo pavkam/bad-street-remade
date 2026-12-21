@@ -82,21 +82,18 @@ export function heldStanding(state: UnitState): Standing {
 
 /**
  * How long a new unit waits before it acts, in frames (`UnitState.actionLockTicks`, counted down once
- * a frame): a prop or a bubble waits one, so it anchors the street's first band of lines on its
- * first update; a unit another unit makes waits two, and while it waits it does nothing, not
- * even advance its animation (`isLocked`); every other unit acts at once.
+ * a frame): a unit another unit makes stays where it was let go for the rest of that frame, and while it
+ * waits it does nothing, not even advance its animation (`isLocked`); every other unit acts at once.
+ * It is drawn all the same, so what is thrown is in sight from the moment it leaves the hand.
  */
-export const ActionLock = { None: 0, Prop: 1, MadeByUnit: 2 } as const;
+export const ActionLock = { None: 0, MadeByUnit: 2 } as const;
 
 /** Whether the unit does nothing yet, not even advance its animation: another unit made it. */
 export function isLocked(state: UnitState): boolean {
   return state.actionLockTicks >= ActionLock.MadeByUnit;
 }
 
-/**
- * Whether the unit has had its first update since it was made or placed: only then does a prop
- * anchor the first band of the street's lines (the renderer asks).
- */
+/** Whether the unit has done something since another unit made it: until then it is where it was let go. */
 export function hasActed(state: UnitState): boolean {
   return state.actionLockTicks === ActionLock.None;
 }

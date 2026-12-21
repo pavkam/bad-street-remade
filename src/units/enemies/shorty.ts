@@ -130,7 +130,8 @@ export const shortyUnit: UnitFactory = (game, state) => {
         kind: bomb.name,
         behavior: SpawnBehavior.Bomb,
         xOffset: 34,
-        yOffset: -1,
+        // It stands on the pavement under the open coat from the start.
+        yOffset: -22,
         inheritFacing: true,
       });
     },

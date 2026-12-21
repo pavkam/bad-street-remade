@@ -16,7 +16,7 @@ import {
   wrapPage,
 } from '../geometry.js';
 import type { Pose } from './shared/pose-sheet.js';
-import { hasActed, heldStanding, heldWidth, type UnitState } from './state.js';
+import { heldStanding, heldWidth, type UnitState } from './state.js';
 
 /** What a unit is measured by; one with no pose, by `UNINITIALIZED_POSE_GEOMETRY`. */
 export function geometryOf(pose: Pose | undefined): PoseGeometry {
@@ -162,7 +162,7 @@ export function spritePlacement(
       UNITS_PER_ART_PIXEL,
     );
 
-    if (!hasActed(state) || gridPosition(state.x, StreetColumnUnits) === 0 || anchor === 0) {
+    if (gridPosition(state.x, StreetColumnUnits) === 0 || anchor === 0) {
       return undefined;
     }
 

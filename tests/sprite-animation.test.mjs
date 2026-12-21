@@ -13,7 +13,6 @@ import { font } from './adapters/node-font.mjs';
 import { game } from '../dist/game/game.js';
 import { streetScenery } from '../dist/playfield/drawing.js';
 import { unitMotion } from '../dist/playfield/motion.js';
-import { ActionLock } from '../dist/units/state.js';
 import { Facing, MotionFrames } from '../dist/units/facing.js';
 import { STEP_MS } from '../dist/timing.js';
 import { sharedSheets, unitPoses } from '../dist/units/families.js';
@@ -371,19 +370,16 @@ test('two Thugs taking the same step keep independent starting times and facing'
   assert.equal(mirrored.top + mirrored.height, other.top + other.height);
 });
 
-test('the basketball starts turning only when it becomes visible and keeps its anchor', () => {
-  const { actor, paint } = stage('basketball');
-
-  assert.deepEqual(paint(0), []);
-  actor.state.actionLockTicks = ActionLock.None;
-  const [first] = paint(70);
+test('the basketball starts turning as it is let go and keeps its anchor', () => {
+  const { paint } = stage('basketball');
+  const [first] = paint(0);
 
   assert.equal(first.picture, sprites.get('dribbler/thrown-basketball'));
-  assert.deepEqual(paint(140), [
+  assert.deepEqual(paint(70), [
     { ...first, picture: sprites.get('dribbler/thrown-basketball-quarter-turn') },
   ]);
-  assert.deepEqual(paint(210), [
+  assert.deepEqual(paint(140), [
     { ...first, picture: sprites.get('dribbler/thrown-basketball-half-turn') },
   ]);
-  assert.deepEqual(paint(280), [first]);
+  assert.deepEqual(paint(210), [first]);
 });

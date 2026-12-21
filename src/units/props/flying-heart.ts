@@ -62,6 +62,8 @@ export const flyingHeart = companion({
     ({ poses, hits }) =>
     (game, state) => {
       const base = baseUnit(game, state);
+
+      state.doubledLines = false;
       const actor = Object.assign(base, {
         /** A heart is only ever launched to be collected (Shorty's `SpawnBehavior.Collectable`). */
         initialBehavior(): ActionSelection {
@@ -70,7 +72,6 @@ export const flyingHeart = companion({
 
         *collectableApproach(): UnitSequence {
           actor.setInterruption(Interruption.ByNothing);
-          actor.state.doubledLines = false;
           actor.leaveAtScreenEdge();
 
           for (;;) {

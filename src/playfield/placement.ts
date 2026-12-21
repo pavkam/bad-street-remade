@@ -193,10 +193,6 @@ export function bring(
   state.previousStanding = standing;
   state.motion.framesLeft = undefined;
   state.boundaryMode = BoundaryMode.Returning;
-  // Props and bubbles wait one update before they count as having acted.
-  state.actionLockTicks = isSize(standing, UnitSize.Prop, UnitSize.Bubble)
-    ? ActionLock.Prop
-    : ActionLock.None;
   state.partner = role === PLAYER_KIND ? state : units.player;
 
   const unit = units.admit(state);

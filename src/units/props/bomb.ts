@@ -64,6 +64,8 @@ export const bomb = companion({
 
     return (game, state) => {
       const base = baseUnit(game, state);
+
+      state.doubledLines = false;
       const actor = Object.assign(base, {
         /** A bomb is only ever launched to fuse (Shorty's `SpawnBehavior.Bomb`), so it has one start. */
         initialBehavior(): ActionSelection {
@@ -77,9 +79,8 @@ export const bomb = companion({
 
         *bombFuse(): UnitSequence {
           actor.setInterruption(Interruption.ByAnything);
-          actor.state.doubledLines = false;
           actor.leaveAtScreenEdge();
-          yield actor.presentFrame(step(poses.BombFuseLong, { shift: -21 }));
+          yield actor.presentFrame(step(poses.BombFuseLong));
 
           const sputters = actor.countedPasses(SPUTTERS);
 

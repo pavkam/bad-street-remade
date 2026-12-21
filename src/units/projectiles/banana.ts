@@ -38,6 +38,8 @@ export const banana = companion({
     ({ poses, hits }) =>
     (game, state) => {
       const base = projectile(game, state);
+
+      state.doubledLines = false;
       const starts: Starts = { [SpawnBehavior.Default]: () => actor.spinBanana() };
       const actor = Object.assign(base, {
         starts,
@@ -47,7 +49,6 @@ export const banana = companion({
           const { banana } = hits;
 
           actor.setInterruption(Interruption.ByNothing);
-          actor.state.doubledLines = false;
           const phase = actor.chooseRandomHeightPhase();
 
           actor.copyPartnerMovementFacing();
