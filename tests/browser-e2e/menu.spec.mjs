@@ -81,6 +81,8 @@ test('clicking the displayed rows works after resizing, including both stage arr
   page,
 }) => {
   const canvas = await openGame(page);
+  const opening = await readFrame(canvas);
+  const size = page.viewportSize();
 
   async function click(x, y) {
     const box = await canvas.boundingBox();
@@ -122,10 +124,12 @@ test('clicking the displayed rows works after resizing, including both stage arr
   await click(18, 79);
   expect(await readFrame(canvas)).not.toEqual(title);
   await click(18, 51);
-  await expect(page.getByRole('button', { name: 'Restart' })).toBeHidden();
+  expect(await readFrame(canvas)).not.toEqual(opening);
+  // A new game opens on its credits. Draw them at the size the page opened with.
+  await page.setViewportSize(size);
   await click(18, 79);
   await click(18, 59);
-  await expect(page.getByRole('button', { name: 'Restart' })).toBeEnabled();
-  await expect(page.locator('#status')).toHaveText('Game ended');
+  expect(await readFrame(canvas)).toEqual(opening);
+  await expect(page.getByRole('status')).toBeHidden();
   expect(await page.pageErrors()).toEqual([]);
 });

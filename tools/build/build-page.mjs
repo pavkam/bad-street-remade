@@ -47,7 +47,10 @@ const page = (await readFile(inRoot('index.html'), 'utf8'))
     `<script type="module">
     import { start } from './${basename(outfile)}';
 
-    start().initialize();
+    const page = start();
+
+    await page.initialize();
+    void page.start();
   </script>`,
   );
 

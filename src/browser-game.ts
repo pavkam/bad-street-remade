@@ -16,9 +16,12 @@ import fontUrl from './compiled-font.js';
 export interface BrowserGame extends TimingProvider {
   readonly renderer: Renderer;
   readonly speaker: AudioSink;
-  /** Load the screen font and enable Play. */
+  /** Load the screen font, and enable Play on a page that has a button. */
   initialize(artwork?: GameArtwork): Promise<void>;
-  /** Run until the player quits or the page closes. */
+  /**
+   * With a button, run one game until the player quits. Without one, show the title at once
+   * and open a new game whenever one ends, until the page closes.
+   */
   start(): Promise<void>;
   /** Stop the game and release the page's listeners, font and audio. */
   dispose(): Promise<void>;
@@ -27,7 +30,12 @@ export interface BrowserGame extends TimingProvider {
 /** Use the page's controls by default. Custom pages can supply their own streets and enemies. */
 export function browserGame(
   options: Pick<GameOptions, 'streets' | 'nextStreetIndex' | 'families'> & {
-    elements?: { canvas: HTMLCanvasElement; start: HTMLButtonElement; status: HTMLElement };
+    elements?: {
+      canvas: HTMLCanvasElement;
+      /** Without a button the game starts at once and sound waits for the first gesture. */
+      start?: HTMLButtonElement;
+      status: HTMLElement;
+    };
     /** Observe each new game just before the opening picture. */
     onStart?: (game: Game) => void;
     /** A custom page can run a single session. By default run the full game and lobby. */
@@ -44,7 +52,7 @@ export function browserGame(
     play,
     elements = {
       canvas: requiredElement('#game', HTMLCanvasElement),
-      start: requiredElement('#start', HTMLButtonElement),
+      start: document.querySelector<HTMLButtonElement>('button#start') ?? undefined,
       status: requiredElement('#status', HTMLElement),
     },
   } = options;
@@ -63,14 +71,18 @@ export function browserGame(
   const { canvas, start: button, status } = elements;
 
   validateObject(canvas, 'canvas');
-  validateObject(button, 'button');
+
+  if (button !== undefined) {
+    validateObject(button, 'button');
+  }
+
   validateObject(status, 'status');
 
   if (typeof canvas.addEventListener !== 'function' || typeof canvas.focus !== 'function') {
     throw new TypeError('canvas must support events and focus');
   }
 
-  if (typeof button.addEventListener !== 'function') {
+  if (button !== undefined && typeof button.addEventListener !== 'function') {
     throw new TypeError('start must support events');
   }
 
@@ -84,7 +96,7 @@ export function browserGame(
   let timer: ReturnType<typeof setInterval> | undefined;
   let startedAt = 0;
 
-  async function stopSession(): Promise<void> {
+  function endSession(): void {
     active?.keyboard.releaseAll();
     active?.stop();
     active = undefined;
@@ -93,8 +105,36 @@ export function browserGame(
       clearInterval(timer);
       timer = undefined;
     }
+  }
 
+  async function stopSession(): Promise<void> {
+    endSession();
     await speaker.close();
+  }
+
+  async function runSession(screen: { artwork: GameArtwork; font: Font }): Promise<void> {
+    startedAt = performance.now();
+    const current = game({
+      ...screen,
+      clock: page,
+      speaker,
+      renderer,
+      streets,
+      nextStreetIndex,
+      families,
+    });
+
+    active = current;
+    timer = setInterval(() => current.serviceSoundTimer(), AUDIO_POLL_MS);
+    canvas.focus();
+
+    if (button) {
+      button.hidden = true;
+    }
+
+    status.textContent = '';
+    onStart?.(current);
+    await (play ? play(current) : current.run());
   }
 
   const page: BrowserGame = {
@@ -137,7 +177,11 @@ export function browserGame(
       }
 
       phase = 'ready';
-      button.disabled = false;
+
+      if (button) {
+        button.disabled = false;
+      }
+
       status.textContent = '';
     },
     async start() {
@@ -146,48 +190,53 @@ export function browserGame(
       }
 
       phase = 'running';
-      button.disabled = true;
       let message = 'Game ended';
 
-      try {
-        await speaker.activate();
+      if (button) {
+        button.disabled = true;
+      }
 
-        if (signal.aborted) {
-          return;
+      try {
+        // The button press is the gesture that lets the sound start.
+        if (button) {
+          await speaker.activate();
         }
 
-        startedAt = performance.now();
-        const current = game({
-          ...display,
-          clock: page,
-          speaker,
-          renderer,
-          streets,
-          nextStreetIndex,
-          families,
-        });
+        while (!signal.aborted) {
+          await runSession(display);
 
-        active = current;
-        timer = setInterval(() => current.serviceSoundTimer(), AUDIO_POLL_MS);
-        canvas.focus();
-        button.hidden = true;
-        status.textContent = '';
-        onStart?.(current);
-        await (play ? play(current) : current.run());
+          if (button) {
+            break;
+          }
+
+          // Back to the title. Let the browser breathe between games.
+          endSession();
+          await page.waitMilliseconds(0);
+        }
       } catch (error) {
         if (!signal.aborted) {
           console.error(error);
-          message = 'The game stopped unexpectedly';
+          message = button
+            ? 'The game stopped unexpectedly'
+            : 'The game stopped unexpectedly. Reload to play again.';
         }
       } finally {
-        await stopSession();
+        if (button) {
+          await stopSession();
+        } else {
+          endSession();
+          speaker.silence();
+        }
 
         if (!signal.aborted) {
           phase = 'ready';
           status.textContent = message;
-          button.hidden = false;
-          button.disabled = false;
-          button.textContent = 'Restart';
+
+          if (button) {
+            button.hidden = false;
+            button.disabled = false;
+            button.textContent = 'Restart';
+          }
         }
       }
     },
@@ -265,16 +314,28 @@ export function browserGame(
     active?.keyboard.releaseAll();
   }
 
-  button.addEventListener(
-    'click',
-    () => {
-      void page.start().catch((error: unknown) => {
-        console.error(error);
-        status.textContent = 'The game could not start';
-      });
-    },
-    { signal },
-  );
+  if (button) {
+    button.addEventListener(
+      'click',
+      () => {
+        void page.start().catch((error: unknown) => {
+          console.error(error);
+          status.textContent = 'The game could not start';
+        });
+      },
+      { signal },
+    );
+  } else {
+    // Browsers keep sound locked until the player does something. Every key or tap tries again,
+    // since not all of them count (Escape, or the start of a touch). The input still reaches the game.
+    const unlock = (): void => {
+      void speaker.activate();
+    };
+
+    for (const type of ['keydown', 'pointerdown', 'pointerup'] as const) {
+      window.addEventListener(type, unlock, { capture: true, signal });
+    }
+  }
 
   function point(event: MouseEvent, activate: boolean): boolean {
     if (!active) {

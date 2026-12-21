@@ -2,6 +2,18 @@ import { expect, test } from 'playwright/test';
 import { readFileSync } from 'node:fs';
 import { openGame } from './page.mjs';
 
+/** Open the page and make the gesture that unlocks its sound. */
+async function openWithSound(page) {
+  const canvas = await openGame(page);
+
+  await canvas.click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => globalThis.playbackSessions.map((entry) => entry.context.state)),
+    )
+    .toEqual(['running']);
+}
+
 // Let Chromium drive the native Web Audio graph without requiring a working speaker device.
 test.use({ launchOptions: { args: ['--disable-audio-output'] } });
 
@@ -161,14 +173,11 @@ function checkTheme(frames) {
   }
 }
 
-test(`plays the score, toggles music and sound, yields to impact and restarts audio`, async ({
+test(`plays the score, toggles music and sound, yields to impact and keeps sounding in the next game`, async ({
   page,
 }) => {
   await page.addInitScript(observeWebAudio);
-  await openGame(page);
-  expect(
-    await page.evaluate(() => globalThis.playbackSessions.map((entry) => entry.context.state)),
-  ).toEqual(['running']);
+  await openWithSound(page);
   // Switch at the same musical phrases as the archived run, then enter the street.
   await page.clock.runFor(5300);
 
@@ -214,10 +223,6 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
   // Follow the hit through recovery, the separate street-edge impact and the music's return.
   await page.clock.runFor(750);
   await page.keyboard.press('Control+x');
-  await page.clock.runFor(500);
-  const restart = page.getByRole('button', { name: 'Restart' });
-
-  await expect(restart).toBeEnabled();
   const performance = await page.evaluate(() => {
     const { events, bends, lookahead, context, gains } = globalThis.playbackSessions[0];
 
@@ -263,14 +268,18 @@ test(`plays the score, toggles music and sound, yields to impact and restarts au
   expect(performance.bends).toEqual([]);
   expect([performance.lookahead, performance.state, performance.lastGain]).toEqual([
     0,
-    'closed',
+    'running',
     0,
   ]);
-  await restart.click();
+  // The next game opens at the title by itself, on the same unlocked context.
+  await page.clock.runFor(500);
   await expect(page.locator('canvas')).toBeFocused();
   expect(
     await page.evaluate(() => globalThis.playbackSessions.map((entry) => entry.context.state)),
-  ).toEqual(['closed', 'running']);
+  ).toEqual(['running']);
+  expect(await page.evaluate(() => globalThis.playbackSessions[0].events.length)).toBeGreaterThan(
+    performance.events.length,
+  );
   expect(await page.pageErrors()).toEqual([]);
 });
 
@@ -278,7 +287,7 @@ test('Down and Enter on the first street play a thump, a falling grab and the ne
   page,
 }) => {
   await page.addInitScript(observeWebAudio);
-  await openGame(page);
+  await openWithSound(page);
   await page.clock.runFor(5300);
   await page.keyboard.press('Digit3');
   await page.clock.runFor(6100);
@@ -311,7 +320,7 @@ test('Down and Enter on the first street play a thump, a falling grab and the ne
 
 test('the sound and music rows control live Web Audio before and during play', async ({ page }) => {
   await page.addInitScript(observeWebAudio);
-  await openGame(page);
+  await openWithSound(page);
   await page.clock.runFor(6800);
 
   async function press(...codes) {

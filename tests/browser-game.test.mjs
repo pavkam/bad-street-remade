@@ -390,6 +390,60 @@ test('sessions own input, native audio and timers, then release everything befor
   assert.equal(await h.browser.start(), undefined);
 });
 
+test('without a button the game starts silent, a gesture unlocks sound and every ending returns to the title', async (t) => {
+  const h = harness(t);
+  const games = [];
+  const { canvas, status } = h.elements;
+  const page = browserGame({ elements: { canvas, status }, onStart: (game) => games.push(game) });
+
+  t.after(() => page.dispose());
+  const resume = pauseOpening(t, page);
+
+  await page.initialize(embedded);
+  const running = page.start();
+
+  await new Promise(setImmediate);
+  assert.equal(games.length, 1);
+  assert.equal(h.contexts.length, 0, 'no audio before a gesture');
+
+  h.window.dispatchEvent(new Event('keydown'));
+  h.window.dispatchEvent(new Event('pointerup'));
+  assert.equal(h.contexts.length, 1);
+
+  games[0].stop();
+  resume();
+  await new Promise((resolve) => {
+    setTimeout(resolve, 5);
+  });
+  assert.equal(games.length, 2, 'the next game opens by itself');
+  assert.equal(h.contexts[0].closed, undefined, 'the unlocked sound carries over');
+  assert.equal(h.intervals.size, 1);
+  assert.equal(status.textContent, '');
+
+  await page.dispose();
+  resume();
+  await running;
+  assert.equal(games.length, 2);
+  assert.equal(h.contexts[0].closed, true);
+  assert.equal(h.intervals.size, 0);
+});
+
+test('without a button a failed game reports it and does not reopen', async (t) => {
+  const h = harness(t);
+  const { canvas, status } = h.elements;
+  const page = browserGame({ elements: { canvas, status } });
+  const render = t.mock.method(page.renderer, 'render', () => {
+    throw Error('Failed to render a frame');
+  });
+
+  t.after(() => page.dispose());
+  t.mock.method(console, 'error', () => {});
+  await page.initialize(embedded);
+  await page.start();
+  assert.equal(render.mock.callCount(), 1);
+  assert.match(status.textContent, /stopped unexpectedly\. Reload/);
+});
+
 test('a font failure leaves Play disabled and explains why', async (t) => {
   const h = harness(t);
 

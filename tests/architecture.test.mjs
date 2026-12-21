@@ -50,7 +50,10 @@ test('production functions and browser dependencies contain no CPU execution sca
   assert.ok(inputs.includes('src/rendering/surface.ts'));
   assert.ok(inputs.some((source) => source.endsWith('assets/graphics/panoramas/pizza-shop.png')));
   assert.ok(inputs.every((source) => !source.includes('assets/graphics/city/')));
-  assert.match(readFileSync('index.html', 'utf8'), /browserGame\(\)\.initialize\(\)/);
+  assert.match(
+    readFileSync('index.html', 'utf8'),
+    /browserGame\(\);\s+await page\.initialize\(\);\s+void page\.start\(\);/,
+  );
 
   for (const name of [
     'one',

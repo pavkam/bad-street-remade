@@ -48,38 +48,18 @@
         0 0 0 9px #000;
       image-rendering: pixelated;
     }
-    main:has(#start:not([hidden]))::before {
-      content: '';
+    #status {
       grid-area: 1/1;
-      background: #000 url('./dist/title.png') center / 100% 100% no-repeat;
-      image-rendering: pixelated;
       z-index: 1;
-    }
-    .launch {
-      grid-area: 1/1;
-      z-index: 2;
-      place-self: end start;
-      width: 46%;
-      height: 37%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10%;
+      place-self: center;
+      margin: 0;
+      padding: 0 1em;
       text-align: center;
+      text-transform: uppercase;
+      color: #ffff55;
       font:
         min(2cqw, 2.67cqh)/1.4 Arcade,
         monospace;
-      text-transform: uppercase;
-    }
-    .launch:has(#start[hidden]),
-    #start:disabled,
-    #status:empty {
-      display: none;
-    }
-    #status {
-      margin: 0;
-      color: #ffff55;
     }
     #status small {
       display: block;
@@ -87,51 +67,19 @@
       color: white;
       font-size: 0.8em;
     }
+    #status:empty {
+      display: none;
+    }
     button {
       font: inherit;
       text-transform: uppercase;
       cursor: pointer;
     }
-    #start {
-      position: relative;
-      width: 74%;
-      height: 35%;
-      border: 0.14em solid black;
-      outline: 0.15em solid white;
-      box-shadow: 0 0.3em 0 0.15em #0000aa;
-      background: #ffff55;
-      color: #000;
-      font-size: 1.5em;
-    }
-    #start::before,
-    #start::after {
-      content: '';
-      position: absolute;
-      width: 0.22em;
-      height: 0.22em;
-      top: calc(50% - 0.11em);
-      background: currentColor;
-    }
-    #start::before {
-      left: 0.35em;
-    }
-    #start::after {
-      right: 0.35em;
-    }
-    #start:hover,
-    #start:focus-visible {
-      outline-color: #ffff55;
-      color: #fff;
-      background: #0000aa;
-    }
-    #start:active {
-      transform: translateY(0.18em);
-    }
     .credits-button {
       background: none;
       color: #55ffff;
       border: none;
-      padding: 0.4em;
+      padding: 0;
     }
     .credits-button:hover,
     .credits-button:focus-visible {
@@ -218,7 +166,7 @@
       }
     }
     @media (max-height: 440px) {
-      footer {
+      footer span {
         display: none;
       }
     }
@@ -231,11 +179,7 @@
       tabindex="0"
       aria-label="Bad Street Brawler Remade. Use arrows to move, Enter to select or attack, and Escape for the menu."
     ></canvas>
-    <div class="launch">
-      <p id="status" role="status">Loading...<small>Ironing the spare shorts</small></p>
-      <button id="start" disabled>Play</button>
-      <button class="credits-button" aria-haspopup="dialog">Credits</button>
-    </div>
+    <p id="status" role="status">Loading...<small>Ironing the spare shorts</small></p>
   </main>
   <dialog aria-labelledby="credits">
     <h1 id="credits">CREDITS</h1>
@@ -257,19 +201,29 @@
     </div>
     <form method="dialog"><button>Close</button></form>
   </dialog>
-  <script>
-    document.querySelector('.credits-button').addEventListener('click', () => {
-      document.querySelector('dialog').showModal();
-    });
-  </script>
   <footer>
     <span><kbd aria-label="Arrow keys">← ↑ ↓ →</kbd> Move</span>
     <span><kbd>Enter</kbd> Select / Attack</span>
     <span><kbd>Esc</kbd> Menu / Back</span>
+    <button class="credits-button" aria-haspopup="dialog">Credits</button>
   </footer>
+  <script>
+    const credits = document.querySelector('dialog');
+
+    document.querySelector('.credits-button').addEventListener('click', () => {
+      credits.showModal();
+    });
+    // The keys belong to the game again.
+    credits.addEventListener('close', () => {
+      requestAnimationFrame(() => document.querySelector('#game').focus());
+    });
+  </script>
   <script type="module">
     import { browserGame } from './dist/browser-bundle.js';
 
-    browserGame().initialize();
+    const page = browserGame();
+
+    await page.initialize();
+    void page.start();
   </script>
 </html>

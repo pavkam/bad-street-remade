@@ -1,7 +1,7 @@
 import { expect, test } from 'playwright/test';
 import { openGame, readFrame } from './page.mjs';
 
-test('the launch screen and credits work while the game is still downloading', async ({ page }) => {
+test('the page reports loading, then shows the game without a start page', async ({ page }) => {
   const bundle = Promise.withResolvers();
 
   await page.route('**/dist/browser-bundle.js', async (route) => {
@@ -13,36 +13,53 @@ test('the launch screen and credits work while the game is still downloading', a
   const canvas = page.locator('#game');
   const credits = page.getByRole('button', { name: 'Credits' });
   const dialog = page.getByRole('dialog', { name: 'Credits' });
-  const play = page.getByRole('button', { name: 'Play' });
 
   await expect(page.getByRole('status')).toContainText('Loading');
-  await expect(play).toBeHidden();
   const loading = await canvas.boundingBox();
 
   expect(loading.width / loading.height).toBeCloseTo(4 / 3, 2);
+  bundle.resolve();
+  await expect(page.getByRole('status')).toBeHidden();
+  await expect(canvas).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Play' })).toHaveCount(0);
+  const ready = await canvas.boundingBox();
+
+  expect(Math.abs(ready.width - loading.width)).toBeLessThan(2);
+
   await credits.click();
   await expect(dialog).toContainText('Andrew Davie');
   await expect(dialog).toContainText('David Pentecost');
   await expect(dialog).toContainText('Russel Comte');
   await expect(dialog).toContainText('Alexandru Ciobanu');
-
-  bundle.resolve();
-  await expect(play).toBeEnabled();
-  await expect(dialog).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(credits).toBeFocused();
-  const ready = await canvas.boundingBox();
-
-  expect(Math.abs(ready.width - loading.width)).toBeLessThan(2);
-  await play.click();
-  await expect(canvas).toBeFocused();
-  await expect(credits).toBeHidden();
-  await page.keyboard.press('Control+x');
-  await expect(credits).toBeVisible();
-  await credits.click();
-  await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Restart' })).toBeEnabled();
+  await expect(canvas).toBeFocused();
+});
+
+test('sound stays locked until the first key, which still plays the game', async ({ page }) => {
+  await page.addInitScript(() => {
+    const NativeContext = globalThis.AudioContext;
+
+    globalThis.contexts = [];
+    globalThis.AudioContext = class extends NativeContext {
+      constructor() {
+        super();
+        globalThis.contexts.push(this);
+      }
+    };
+  });
+  const canvas = await openGame(page);
+  const states = () => page.evaluate(() => globalThis.contexts.map(({ state }) => state));
+
+  expect(await states()).toEqual([]);
+  const opening = await readFrame(canvas);
+
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(200);
+  await expect.poll(states).toEqual(['running']);
+  // The key that unlocked the sound also skipped the opening credits.
+  expect(await readFrame(canvas)).not.toEqual(opening);
+  expect(await page.pageErrors()).toEqual([]);
 });
 
 // The canvas fills the room, with a bound on the amount of work per refresh.

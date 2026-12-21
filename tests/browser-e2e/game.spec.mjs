@@ -4,7 +4,7 @@ import { playInNode } from './node-game.mjs';
 
 const SECOND = 1000;
 
-/** From Play to the menu, through the title credits. */
+/** From the loaded page to the menu, through the title credits. */
 async function openMenu(page) {
   const played = await PlayedPage.open(page);
 
@@ -42,7 +42,7 @@ test('the demo starts after nine seconds on the menu', async ({ page }) => {
   const played = await openMenu(page);
   const menu = await shownFrames(page);
 
-  // Play shows three seconds of credits. The menu has been visible for a quarter second.
+  // The page shows three seconds of credits. The menu has been visible for a quarter second.
   await page.clock.runFor(8_749);
   expect(await shownFrames(page)).toBe(menu);
 
@@ -108,7 +108,7 @@ test('the menu and stage card stay on Canvas without repeated writes', async ({ 
   expect(await shownFrames(page)).toBeGreaterThan(menu + 2);
 });
 
-test('the first street: menu, walk, attack, score, quit and restart', async ({ page }) => {
+test('the first street: menu, walk, attack, score, quit back to the title', async ({ page }) => {
   const played = await openMenu(page);
 
   await played.press('Digit2');
@@ -155,13 +155,9 @@ test('the first street: menu, walk, attack, score, quit and restart', async ({ p
 
   await page.keyboard.press('Control+x');
   await page.clock.runFor(500);
-  const restart = page.getByRole('button', { name: 'Restart' });
-
-  await expect(page.locator('#status')).toHaveText('Game ended');
-  await expect(restart).toBeEnabled();
-  await restart.click();
   await expect(played.canvas).toBeFocused();
-  expect(await played.see('title after Restart')).toEqual(played.seen[0].frame);
+  await expect(page.getByRole('status')).toBeHidden();
+  expect(await played.see('title after Ctrl+X')).toEqual(played.seen[0].frame);
   expect(await page.pageErrors()).toEqual([]);
 });
 

@@ -27,11 +27,11 @@ export async function openGame(page, url = process.env.BADSTR_URL) {
       return putImageData.apply(this, args);
     };
   });
+  // The game starts as soon as the page has loaded, so the clock stands still before that.
   await page.clock.install({ time: new Date('2000-01-01T12:00:00Z') });
-  await page.goto(url);
   await page.clock.pauseAt(new Date('2000-01-01T13:00:00Z'));
   // Observe the actual refresh times of the controlled browser, including partial turns.
-  await page.evaluate(() => {
+  await page.addInitScript(() => {
     const schedule = globalThis.requestAnimationFrame.bind(globalThis);
 
     globalThis.requestAnimationFrame = (draw) =>
@@ -45,13 +45,11 @@ export async function openGame(page, url = process.env.BADSTR_URL) {
         }
       });
   });
-  const play = page.getByRole('button', { name: 'Play' });
+  await page.goto(url);
   const canvas = page.locator('#game');
 
-  await expect(play).toBeEnabled();
-  await play.click();
+  await expect.poll(() => shownFrames(page)).toBeGreaterThan(0);
   await expect(canvas).toBeFocused();
-  await expect(play).toBeHidden();
 
   return canvas;
 }
