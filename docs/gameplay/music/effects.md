@@ -2,7 +2,7 @@
 
 [Gameplay](../index.md) › [Music and effects](index.md)
 
-There are two kinds of effect. **Percussive sounds** are the fighting: punches, throws, leaps, falls, knife swishes, barks and blasts. **Pitched sounds** are the jump, Granny turning, her flying purse and the award chord. The music [carries on underneath](index.md#what-happens-during-a-fight) both kinds.
+There are two kinds of effect. **Percussive sounds** are the fighting: punches, throws, leaps, falls, knife swishes, barks and blasts. **Pitched sounds** are the jump, Granny turning, her flying purse and the award chord. Everything [mixes](index.md#what-happens-during-a-fight), and the music carries on underneath.
 
 ## What you hear when
 
@@ -38,7 +38,7 @@ There are two kinds of effect. **Percussive sounds** are the fighting: punches, 
 
 ## Percussive sounds
 
-Every punch, grab, swish and fall is made of synthesized thumps, filtered noise and short glides, held as layers in [effects/](../../../src/sounds/effects/). Several carry a short tune or tone over the thump, and three run longer than a blow: the fall that ends a life (a descending line), the blast (a ringing G) and the returning engine (a rising rev). Each one is rendered once and replayed, so it sounds the same every time. They mix: none is dropped or cut off because another is playing, and the tune carries on. A second strike of the same sound replaces the tail of the first with a fade of a few milliseconds.
+Every punch, grab, swish and fall is made of synthesized thumps, filtered noise and short glides, held as layers in [effects/](../../../src/sounds/effects/). Several carry a short tune or tone over the thump, and three run longer than a blow: the fall that ends a life (a descending line), the blast (a ringing G) and the returning engine (a rising rev). Each one is rendered once and replayed, so it sounds the same every time. They mix: none is dropped or cut off because another is playing, and the tune carries on at its own level. A second strike of the same sound replaces the tail of the first with a fade of a few milliseconds.
 
 | Sound                                                                                                                                                                  | What requests it                                                       |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -59,20 +59,20 @@ Catching an opponent for a headbutt, low grab, knee drive, turning knee, lift, s
 
 ## Pitched sounds
 
-A pitched effect plays over the theme on voices of its own, while the theme keeps time, [ducked](index.md#what-happens-during-a-fight). Only a higher-priority pitched effect can take over from another; equal or lower requests are discarded. The first audio update after the last audible part lets the theme swell back.
+A pitched effect plays over the theme on voices of its own, beside any other effect. Granny's two sounds and the award chord turn the music [down](index.md#what-happens-during-a-fight) until their last note; the jump does not.
 
 The player's [jump](../../../src/sounds/effects/jump.json) is a rising pitched score. Taking off into a flying kick is the percussive leap instead, so no rising tone rings over the kick.
 
-Granny turning has the priority of a footfall. The jump, the award and Granny's purse come above it. The whistle of a thrown purse ends when the purse hits the player, so her next spin is heard.
+Each turn of Granny's purse starts its jingle again. The whistle of a thrown purse ends when the purse hits you.
 
 ## The award chord
 
-A [heart](../units/objects.md#heart-or-bomb) and an [extra life](../scoring.md#extra-lives) use the same award chord. Catching a heart follows ordinary priority. Earning a life clears the current effect first so the award can play, unless that chord is already selected. Repeated awards leave the chord playing.
+A [heart](../units/objects.md#heart-or-bomb) and an [extra life](../scoring.md#extra-lives) use the same award chord. It plays over the fight like any other sound, and a second award starts it again.
 
 ## The sound of a shake
 
 On a successful headbutt the view jumps at contact. A short burst covers the start of the rumble, which ends as the player pulls back. A miss produces neither sound nor shake.
 
-The short impact noise follows the [shake](../streets/scrolling.md#shaking-the-view) independently of the effects. The theme and whatever else is sounding carry on under it. A bomb can therefore produce both the sharp impact and the blast. It doesn't replace the selected tune or effect.
+The short impact noise follows the [shake](../streets/scrolling.md#shaking-the-view) independently of the effects. The theme and whatever else is sounding carry on under it. A bomb can therefore produce both the sharp impact and the blast. It doesn't replace the tune or any effect.
 
 The [sound switches](index.md#sound-switches) let you listen to the effects with the theme turned off.

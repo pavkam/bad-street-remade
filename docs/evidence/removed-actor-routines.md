@@ -1138,3 +1138,23 @@ a second player was the title menu's "2 PLAYERS" row (shortcut `2`), which is go
 `Player.earnsTimeBonus` flag that only a hand-over cleared, the HUD's second player panel and the
 portraits swapping sides on the second turn. Restore from the parent of the commit "Offer no player
 count on the title menu".
+
+## Sound priorities
+
+At `ece454d7`, on December 21, 2026 at the owner's request, every effect mixes and the speaker's
+choice between sounds is gone. Removed: `SoundPriority` (`src/units/sound-priority.ts`), the
+priority argument of `Unit.sound`, `GameAudio.play` and `synthesizer().play`, the synthesizer's
+single selection (`playing`, `reason`, `select`, `begin`, `step`, `stepMusic`, `refresh`,
+`restartPending`) and the game's extra-life guard.
+
+1. **Writers of a priority.** `rg "SoundPriority|sound-priority" src examples` found only calls of
+   `sound` and `play` that passed a constant, and the two example enemies. No priority was stored,
+   computed or read by a game rule.
+2. **Readers of the selection.** `audio.playing` was read outside the synthesizer only by the
+   extra-life guard in `src/game/game.ts`, and `audio.reason` only by Punch Lab's Sound Check. No
+   unit, score or timing depends on which sound is heard.
+3. **Behaviour that changes.** A request that used to be turned away now sounds (in the event table,
+   the granny's second turn). A repeat of the cue already sounding restarts it. A second extra life
+   restarts the chord.
+
+The recordings' tests keep a single speaker of their own, `tests/adapters/recorded/speaker.mjs`.

@@ -6,6 +6,10 @@ Which event asks for which sound is listed in [Sounds](../../docs/gameplay/music
 
 Fighting sounds are **patches**: a JSON file with a list of `layers` that start together, rendered by [percussion.ts](../audio/percussion.ts) and exported with `percussion(score as Patch)`. A layer is a `sine`, `triangle`, `sawtooth`, `square` or `noise` wave with a `level` and a `decayMs`. Oscillators take `hz` and may glide `toHz` over `sweepMs`. Optional `delayMs`, `attackMs`, `holdMs`, `curve` and `drive` shape it, and `filter` (`lowpass`, `highpass` or `bandpass` with `hz`, `toHz` and `q`) colours it. A patch with `"loop": true` repeats while it keeps being requested. `gainDb` balances the whole sound.
 
+## Ducking the music
+
+Every sound mixes with every other. A long, held or tune-like cue also turns the music down while it sounds: say so where the cue is exported, with `effect(score, { ducksMusic: true })` or `percussion(score as Patch, { ducksMusic: true })`. Short hits leave it off. The cues that have it are listed in [the music rules](../../docs/gameplay/music/index.md#what-happens-during-a-fight), and [sound-mix.test.mjs](../../tests/sound-mix.test.mjs) pins the list.
+
 A thump is a sine gliding down, its bite a few milliseconds of band-passed noise. A cue that told the player something by its pitch keeps that line as oscillator layers over the thump. The tests hold a patch under 750 ms unless it is named as longer. Keep part of every hit above 300 Hz so a laptop speaker plays it. `node tools/audio/percussion-levels.mjs` lists each patch's length, level and share above 300 Hz. The theme's loudest tick is about -21 dB.
 
 ## Pitched sounds
@@ -48,7 +52,7 @@ For a moving sound, set `sustainMs` on the score to keep the attack at full volu
 
 The [Thug’s thrust](../../tests/audio-cues/retired-cues/thug-middle-strike.json) starts with a sharp square wave. The fourth part rests briefly, then answers with a rounder descending triangle wave. The [wider slash](../../tests/audio-cues/retired-cues/thug-outer-strike.json) gives both parts longer to sound.
 
-The theme plays on, ducked, under every effect: see [the music rules](../../docs/gameplay/music/index.md#what-happens-during-a-fight). Once the last sounding part ends or fades out, the next audio tick swells the theme back. The opening pause only applies when queuing music. The [short impact](effects/impact.json) that accompanies a screen shake sounds over everything else.
+Effects mix with each other, each on voices of its own, over the theme: see [the music rules](../../docs/gameplay/music/index.md#what-happens-during-a-fight). Asking again for an effect that is still sounding starts it again, and `stop` ends it. Once the last sounding part ends or fades out, the next audio tick swells the theme back. The opening pause only applies when queuing music. The [short impact](effects/impact.json) that accompanies a screen shake sounds over everything else.
 
 The player starts the [headbutt](../../tests/audio-cues/retired-cues/headbutt.json) at contact and releases it when the impact pose ends, even if the move is interrupted.
 
@@ -80,6 +84,6 @@ A test run never writes a fingerprint. After an intended change run `npm run sou
 
 ## Adding and checking a sound
 
-For a new effect, copy [jump.ts](jump.ts) and its JSON under new names. Export it from [index.ts](index.ts). A unit can request it with `this.sound(jump, 'the player jumps')`. Priorities and reasons belong to callers.
+For a new effect, copy [jump.ts](jump.ts) and its JSON under new names. Export it from [index.ts](index.ts). A unit can request it with `this.sound(jump, 'the player jumps')`. Reasons belong to callers.
 
-The [score reader](effects/index.ts) checks both the introduction and the loop and uses the same `play`, `glideTo`, `rest` and `hold` instructions as the theme. Each performance has fresh channels. After building, run `node --test tests/effect-scores.test.mjs tests/audio*.test.mjs tests/sound*.test.mjs` to check the [recordings](../../tests/audio-cues/README.md), timing, looping and interruptions. Run `npm run test:e2e:browser` to check playback in Chromium. The [audio tests](../../tests/browser-e2e/audio.spec.mjs) render every percussive sound and check that it is heard over the tune, repeats identically, ends without a click and leaves the tune as it was.
+The [score reader](effects/index.ts) checks both the introduction and the loop and uses the same `play`, `glideTo`, `rest` and `hold` instructions as the theme. Each performance has fresh channels. After building, run `node --test tests/effect-scores.test.mjs tests/audio*.test.mjs tests/sound*.test.mjs` to check the [recordings](../../tests/audio-cues/README.md), timing, looping and stopping. Run `npm run test:e2e:browser` to check playback in Chromium. The [audio tests](../../tests/browser-e2e/audio.spec.mjs) render every percussive sound and check that it is heard over the tune, repeats identically, ends without a click and leaves the tune as it was.

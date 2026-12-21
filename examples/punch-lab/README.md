@@ -14,7 +14,7 @@ The ring stays on one screen. The camera follows jumps vertically and the ring s
 
 ## Hear a move over the music
 
-Open [Sound check](http://127.0.0.1:8088/#sound) before a run. Click **Play theme**, wait for the tune, then **Trigger**. The theme plays on, ducked, under the sound. Compare **Low hit**, which is [percussion](../../src/sounds/README.md#percussive-sounds), with **Granny projectile**, which is pitched: its first notes slide out of the notes the theme is playing, **Pitch bend** sets how fast and the part selectors change its waveforms.
+Open [Sound check](http://127.0.0.1:8088/#sound) before a run. Click **Play theme**, wait for the tune, then **Trigger**. The theme plays on under the sound, turned down for the long ones. Compare **Low hit**, which is [percussion](../../src/sounds/README.md#percussive-sounds), with **Granny projectile**, which is pitched: its first notes slide out of the notes the theme is playing, **Pitch bend** sets how fast and the part selectors change its waveforms.
 
 Try **Held strike** and click **Release** to let the music swell back. **Impact** plays the short burst from a screen shake. **Stop**, **Close** or Escape ends the audition.
 

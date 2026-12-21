@@ -41,7 +41,7 @@ The [game](../../../src/game/game.ts) enqueues the theme once. The [lobby](../..
 
 ## Fighting sounds are percussion
 
-Hits, grabs, swishes and falls are layered patches: see [writing a sound](../../../src/sounds/README.md#percussive-sounds). They mix over the theme and ignore priority. The pitched rules below apply to the jump, Granny's sounds, the award and the theme.
+Hits, grabs, swishes and falls are layered patches: see [writing a sound](../../../src/sounds/README.md#percussive-sounds). Like every effect they mix over the theme and each other. The pitched rules below apply to the jump, Granny's sounds, the award and the theme.
 
 ## Write a pitched effect
 
@@ -71,10 +71,10 @@ Write pitched effects in [effects/](../../../src/sounds/effects/). The shipped o
 
 Call `actor.sound(alleyHit, 'the glove connects')` where the move connects. Follow [the player](../../../src/units/player.ts) for the distinction between swinging and landing a blow. Give a reason at each call. Preserve the order and timing of requests.
 
-- The [synthesizer](../../../src/audio/synthesizer.ts) carries the theme on at its own tempo while a pitched effect plays, and the [sink](../../../src/audio/browser-audio-sink.ts) ducks it. Only a strictly higher priority replaces a pitched effect. The winner starts fresh. Interrupted and rejected cues never queue. A granny turning during a jump is not heard. The theme's opening wait belongs to the first entrance.
-- Give struck or plucked parts a `decayMs`. For a sweep, set `sustainMs` to hold full volume before the fade and `portamentoMs` to glide between successive pitches. Compare [knockback](../../../tests/audio-cues/retired-cues/knockback.json) with the [Thug’s thrust](../../../tests/audio-cues/retired-cues/thug-middle-strike.json). Check the volume of every audio tick with the bass attenuated. A quiet bass part can reserve the speaker while sounding silent on a laptop. Check the first resumed chord and try two cuts back to back.
-- A part plays `notes` once, then repeats its optional `loop`. Plan how every loop ends. Percussion has no priority: it mixes with everything. The [held strike](../../../src/sounds/effects/held-strike.json) patch has `"loop": true` and rings while it keeps being asked for. The player stops it with `audio.stop(heldStrike)` before the [finale](../../../src/sounds/effects/held-strike-finale.json), or when the hold breaks, and it also ends by itself when the requests stop. Reserve `playMusic()` for deliberate cancellation. Check the [extra-life exception](../../../docs/gameplay/music/effects.md#the-award-chord) before changing awards.
-- The [short impact](../../../src/sounds/effects/impact.json) belongs to a screen shake. `playNoise(impact)` sounds over the other voices. It keeps the selection and priority intact. Its duration affects the shake and it consumes a random draw per pulse, shared with gameplay.
+- Every effect sounds when asked for, over the theme and the other effects. Asking again for one that is still sounding restarts it; only its owner stops it, with `audio.stop`. The theme keeps its own time. Mark a long, held or tune-like cue `ducksMusic` where it is exported so the music turns down under it, and leave short hits alone. A granny turning during a jump is heard with it. The theme's opening wait belongs to the first entrance.
+- Give struck or plucked parts a `decayMs`. For a sweep, set `sustainMs` to hold full volume before the fade and `portamentoMs` to glide between successive pitches. Compare [knockback](../../../tests/audio-cues/retired-cues/knockback.json) with the [Thug’s thrust](../../../tests/audio-cues/retired-cues/thug-middle-strike.json). Check the volume of every audio tick with the bass attenuated. A quiet bass part can sound silent on a laptop. Try two cuts back to back.
+- A part plays `notes` once, then repeats its optional `loop`. Plan how every loop ends. The [held strike](../../../src/sounds/effects/held-strike.json) patch has `"loop": true` and rings while it keeps being asked for. The player stops it with `audio.stop(heldStrike)` before the [finale](../../../src/sounds/effects/held-strike-finale.json), or when the hold breaks, and it also ends by itself when the requests stop. `playMusic()` starts the theme and ends the pitched effects, as the menu does.
+- The [short impact](../../../src/sounds/effects/impact.json) belongs to a screen shake. `playNoise(impact)` sounds over the other voices. It leaves the other sounds as they are. Its duration affects the shake and it consumes a random draw per pulse, shared with gameplay.
 
 ## Listen and verify
 
@@ -82,7 +82,7 @@ Every cue has a [fingerprint](../../../tests/sound-fingerprints/) that the brows
 
 Run `npm run lab` and open [Sound Check](http://127.0.0.1:8088/#sound). It lists exported pitched effects and starts with the street theme. To audition the example pair in a scratch worktree, create `src/sounds/<theme>.ts` using `alley-theme` as the base name, export `alleyTheme` through the same index and enqueue `sounds.alleyTheme` in [Sound Check](../../../examples/punch-lab/sound-check.ts) before building the lab.
 
-Play the theme, trigger the effect at several points and compare the bend with zero. Try **Impact** during a move and **Release** during a looping sound. **Save JSON** downloads the selected score. Replace the matching file and rebuild to use the edit. The [lab](../../../examples/punch-lab/README.md#hear-a-move-over-the-music) allows retriggering for audition. Check real priorities in play.
+Play the theme, trigger the effect at several points and compare the bend with zero. Try **Impact** during a move and **Release** during a looping sound. **Save JSON** downloads the selected score. Replace the matching file and rebuild to use the edit. The [lab](../../../examples/punch-lab/README.md#hear-a-move-over-the-music) allows retriggering for audition. Check the mix with other sounds in play.
 
 ```sh
 npm run build

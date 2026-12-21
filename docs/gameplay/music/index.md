@@ -16,14 +16,15 @@ Listen for the accompaniment and melody playing the same walking pattern. The ba
 
 ## What happens during a fight
 
-The music never stops for a sound. It keeps time underneath and makes room: it drops to well under half its level and loses its highest edge within a few milliseconds, then swells back over about a quarter of a second. The melody stays bright enough to follow in the thick of a fight.
+Every sound plays when the fight asks for it, over the theme and over the other sounds. None is dropped, and none cuts another off. Asking again for a sound that is still ringing starts it again. A sound ends early only when its own owner ends it: the whistle when the purse lands, the whoosh when the hold is over.
 
-- A [percussive sound](effects.md#percussive-sounds) holds the theme down for a little over half its length. Its tail rings over the returning music.
-- A held strike holds the theme down for as long as the grip lasts.
-- A [pitched effect](effects.md#pitched-sounds) holds it down until its last note.
-- The hit of a shaking screen is heard with whatever else is playing. It sounds the same every time.
+The music never stops for a sound, and short hits leave its level alone: punches, kicks, grabs, slams, landings, shoves and the rest of the fighting ring over it. Only four long sounds turn it down, to well under half its level and without its highest edge. It drops within a few milliseconds and swells back over about a quarter of a second once the last of them ends:
 
-Stopping an effect lets the music swell back from wherever it had got to. No phrase starts over.
+- the [whoosh of the overhead hold](effects.md#percussive-sounds), for as long as the grip lasts
+- Granny's purse [turning and flying](effects.md#pitched-sounds)
+- the [award chord](effects.md#the-award-chord)
+
+The melody stays bright enough to follow while ducked. The hit of a shaking screen is heard with whatever else is playing and sounds the same every time.
 
 ## Sound switches
 
