@@ -5,7 +5,7 @@ import { highScores } from '../../dist/lobby/high-scores.js';
 /**
  * Runs the screen for `score`; answers as the recordings do: whether a key left for the menu, whether the
  * score took a place in the table, and the name entry if there was one. `readNameKey` gives the keys of a
- * name, `pollKey` every other poll.
+ * name, `pollKey` those of every other wait.
  */
 export async function runHighScoreScreen(components, services, score) {
   const last = components.highScores.rows.at(-1).score;
@@ -31,8 +31,10 @@ export async function runHighScoreScreen(components, services, score) {
         typing = name === 'high-score.key';
         entry = screen.entry;
       },
-      pollKey() {
-        const key = typing ? services.readNameKey() : services.pollKey();
+      pollKey: () => services.pollKey(),
+      // One key of the name for each turn of the entry.
+      nextKey() {
+        const key = typing ? services.readNameKey() : undefined;
 
         typing = false;
 

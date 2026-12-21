@@ -24,6 +24,8 @@ export interface BrowserGame extends TimingProvider {
    * and open a new game whenever one ends, until the page closes.
    */
   start(): Promise<void>;
+  /** Let go of every control and pause a stage in play. The player resumes it from the pause menu. */
+  pause(): void;
   /** Stop the game and release the page's listeners, font and audio. */
   dispose(): Promise<void>;
 }
@@ -244,6 +246,10 @@ export function browserGame(
         }
       }
     },
+    pause() {
+      releaseControls();
+      active?.pauseSoon();
+    },
     async dispose() {
       phase = 'disposed';
       listeners.abort();
@@ -399,16 +405,9 @@ export function browserGame(
       return;
     }
 
-    // Held buttons drive the game until release. A repeat after focus returns
-    // must not restart movement or confirm another menu choice.
-    if (
-      event.repeat &&
-      (control ||
-        code === 'Escape' ||
-        code === 'Enter' ||
-        code === 'Numpad5' ||
-        code.startsWith('Arrow'))
-    ) {
+    // Held buttons drive the game until release. A repeat after focus returns must not restart
+    // movement or confirm another menu choice, type a second letter or flip the sound back.
+    if (event.repeat && active.keyboard.takes(code, key)) {
       event.preventDefault();
 
       return;
@@ -450,8 +449,18 @@ export function browserGame(
     { capture: true, signal },
   );
   canvas.addEventListener('blur', releaseControls, { signal });
-  window.addEventListener('blur', releaseControls, { signal });
-  document.addEventListener('visibilitychange', releaseControls, { signal });
+  window.addEventListener('blur', () => page.pause(), { signal });
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) {
+        page.pause();
+      } else {
+        releaseControls();
+      }
+    },
+    { signal },
+  );
   // A click in the ring gives the player a way to clear a completely lost release.
   canvas.addEventListener('pointerdown', releaseControls, { signal });
   window.addEventListener(

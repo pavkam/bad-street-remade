@@ -949,6 +949,42 @@ function sendKey(host, type, code, key, options = {}) {
   return event.defaultPrevented;
 }
 
+test('leaving the window, hiding the tab or opening the credits asks for a pause, coming back does not', async (t) => {
+  const h = harness(t);
+  const resume = pauseOpening(t, h.browser);
+
+  await h.browser.initialize(embedded);
+  const session = h.browser.start();
+
+  await new Promise(setImmediate);
+  const game = h.games.at(-1);
+
+  game.startSession(game.newGame());
+
+  for (const [leave, due] of [
+    [() => h.window.dispatchEvent(new Event('blur')), true],
+    [() => showPage(true), true],
+    [() => showPage(false), false],
+    [() => h.browser.pause(), true],
+    [() => h.elements.canvas.dispatchEvent(new Event('blur')), false],
+  ]) {
+    sendKey(h, 'keydown', 'ArrowUp', 'ArrowUp');
+    leave();
+    assert.equal(game.keyboard.heldButtons().size, 0);
+    assert.equal(game.pauseDue(), due);
+    assert.equal(game.pauseDue(), false, 'one departure asks once');
+  }
+
+  game.stop();
+  resume();
+  await session;
+
+  function showPage(hidden) {
+    globalThis.document.hidden = hidden;
+    globalThis.document.dispatchEvent(new Event('visibilitychange'));
+  }
+});
+
 test('releasing outside the canvas clears just that key, even if the host omits the physical code', async (t) => {
   const h = harness(t);
   const resume = pauseOpening(t, h.browser);
@@ -1077,11 +1113,21 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
 
   const sound = active.audio.soundEnabled;
 
-  send('keydown', 'F1', 'F1');
-  send('keydown', 'F1', 'F1', { repeat: true });
-  assert.equal(active.keyboard.pendingCount, 2);
-  assert.equal(active.pollKey(), 'F1');
-  assert.equal(active.audio.soundEnabled, sound);
+  // Holding a key presses it once: a held F1 must not flip the sound on and off.
+  for (const [code, key] of [
+    ['F1', 'F1'],
+    ['KeyA', 'a'],
+    ['Backspace', 'Backspace'],
+  ]) {
+    assert.equal(send('keydown', code, key), true);
+    assert.equal(send('keydown', code, key, { repeat: true }), true);
+    assert.equal(active.keyboard.pendingCount, 1, code);
+    active.pollKey();
+    send('keyup', code, key);
+  }
+
+  assert.equal(send('keydown', 'F5', 'F5', { repeat: true }), false, 'not a key of the game');
+  assert.equal(active.audio.soundEnabled, !sound);
   send('keydown', 'ArrowLeft', 'ArrowLeft');
   send('keydown', 'ArrowDown', 'ArrowDown');
   h.window.dispatchEvent(new Event('blur'));

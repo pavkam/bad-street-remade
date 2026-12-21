@@ -84,6 +84,7 @@ export function game(options: GameOptions = {}): Game {
   let nextTurn = 1;
   let stopRequested = false;
   let paused = false;
+  let pauseAsked = false;
   let pendingCard: (() => Surface) | undefined;
 
   function onExtraLife(): void {
@@ -392,21 +393,26 @@ export function game(options: GameOptions = {}): Game {
       let last: string | undefined;
 
       // Apply every hotkey in order, even when a later press supplies the result of this poll.
-      for (
-        let key = instance.keyboard.nextKey();
-        key !== undefined;
-        key = instance.keyboard.nextKey()
-      ) {
-        if (key === SOUND_KEY) {
-          audio.toggleSound();
-        } else if (key === MUSIC_KEY) {
-          audio.toggleMusic();
+      for (let key = instance.nextKey(); key !== undefined; key = instance.nextKey()) {
+        // A blow or a step in the same turn must not swallow the way out.
+        if (last !== 'Escape' && last !== LEAVE_KEY) {
+          last = key;
         }
-
-        last = key;
       }
 
       return last;
+    },
+
+    nextKey(): string | undefined {
+      const key = instance.isStopped() ? undefined : instance.keyboard.nextKey();
+
+      if (key === SOUND_KEY) {
+        audio.toggleSound();
+      } else if (key === MUSIC_KEY) {
+        audio.toggleMusic();
+      }
+
+      return key;
     },
 
     readFire(): boolean {
@@ -438,9 +444,22 @@ export function game(options: GameOptions = {}): Game {
         return outcome;
       } finally {
         paused = false;
+        pauseAsked = false;
         screen = held;
         pendingCard = card;
       }
+    },
+
+    pauseSoon(): void {
+      pauseAsked = true;
+    },
+
+    pauseDue(): boolean {
+      const due = pauseAsked;
+
+      pauseAsked = false;
+
+      return due && !instance.session.isDemo;
     },
 
     isStopped(): boolean {
@@ -541,8 +560,9 @@ export function game(options: GameOptions = {}): Game {
         if (
           (dismissOnKey && key !== undefined) ||
           key === LEAVE_KEY ||
-          (key === 'Escape' &&
-            (milliseconds === undefined || (await instance.pause()) === 'to-menu'))
+          (milliseconds === undefined
+            ? key === 'Escape'
+            : (key === 'Escape' || instance.pauseDue()) && (await instance.pause()) === 'to-menu')
         ) {
           return 'to-menu';
         }

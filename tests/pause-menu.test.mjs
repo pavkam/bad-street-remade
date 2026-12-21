@@ -17,7 +17,7 @@ function picture(image) {
 
 // Capture every displayed frame from the stage card through the first seconds of play.
 // Repeat with a pause long enough to exhaust the title menu's idle timer at each boundary.
-async function opening(pauseAt) {
+async function opening(pauseAt, ask = (game) => tap(game, 'Escape')) {
   const frames = [];
   let phase;
   let holding;
@@ -37,6 +37,8 @@ async function opening(pauseAt) {
     onBoundary(name, current) {
       if (name === 'menu.ready') {
         assert.equal(phase, undefined);
+        // Leaving a menu alone asks for nothing. No stage may open paused because of it.
+        current.pauseSoon();
         tap(current, 'Enter');
       } else if (name === 'stage.setup') {
         phase = 'card';
@@ -88,7 +90,7 @@ async function opening(pauseAt) {
           field: current.playfield,
           camera: current.playfield.camera.worldColumn,
         };
-        tap(current, 'Escape');
+        ask(current);
       }
     },
   });
@@ -105,6 +107,19 @@ test('Escape holds the stage card, opening scroll and fight without advancing th
 
   for (const phase of ['card', 'scroll', 'play']) {
     assert.deepEqual(await opening(phase), uninterrupted, phase);
+  }
+});
+
+test('a player who leaves the page finds the stage as it was, and is asked to resume once', async () => {
+  const uninterrupted = await opening();
+  // The browser can report one departure twice: the window's focus, then the hidden tab.
+  const leave = (game) => {
+    game.pauseSoon();
+    game.pauseSoon();
+  };
+
+  for (const phase of ['card', 'scroll', 'play']) {
+    assert.deepEqual(await opening(phase, leave), uninterrupted, phase);
   }
 });
 

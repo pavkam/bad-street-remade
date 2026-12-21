@@ -39,6 +39,8 @@ export interface Keyboard {
   readonly pendingCount: number;
   /** Accept a physical key and its character. False leaves the key to the page. */
   press(code: string, key?: string): boolean;
+  /** Whether the game takes this key at all. */
+  takes(code: string, key: string): boolean;
   /** Release a key and report whether its press was accepted. */
   release(code: string): boolean;
   /** Clear held buttons on focus loss while retaining queued presses. */
@@ -271,12 +273,18 @@ export interface Game {
   startSoundTimer(): void;
   /** Play every elapsed sound tick once. */
   serviceSoundTimer(): void;
-  /** Apply all pending hotkeys in order and return the most recent press. */
+  /** Apply all pending hotkeys in order and return the most recent press, or the first one that leaves. */
   pollKey(): string | undefined;
+  /** Take the oldest pending press alone, and apply it if it is a hotkey. */
+  nextKey(): string | undefined;
   /** Whether the attack button is held. */
   readFire(): boolean;
   /** Hold the running scene and its clock until the player resumes or leaves. */
   pause(): Promise<FlowStep>;
+  /** The player is gone from the controls: pause at the next turn of a stage. Elsewhere it does nothing. */
+  pauseSoon(): void;
+  /** Whether a pause was asked for since the last look. */
+  pauseDue(): boolean;
   /** Whether this game has been permanently stopped. */
   isStopped(): boolean;
   /** Silence audio and leave the loop when the current wait ends. */

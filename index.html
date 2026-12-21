@@ -225,5 +225,7 @@
 
     await page.initialize();
     void page.start();
+    // Nobody fights with the credits open.
+    document.querySelector('.credits-button').addEventListener('click', () => page.pause());
   </script>
 </html>

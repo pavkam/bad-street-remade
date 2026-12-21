@@ -169,6 +169,8 @@ export function lobby(game: Game): Lobby {
 
       return 'quit';
     } finally {
+      // The menu waited for the player anyway. Leaving it alone must not pause the next stage.
+      game.pauseDue();
       visible = undefined;
       pointer = undefined;
       keyboard.releaseAll();

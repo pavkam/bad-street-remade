@@ -6,18 +6,29 @@ import { runHighScoreScreen } from './adapters/high-score-screen.mjs';
 import { testHost } from '../dist/testing/test-host.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
-/** Ends the name of a ranked score with one key, held; how many frames the table then stays up. */
-async function tableFramesAfter(code, key) {
+/** Turns of peace after which an attack can end a name nobody has begun. */
+const PEACE = Math.ceil(500 / STEP_MS) + 1;
+
+/** Ends the name of a ranked score with one key; how many frames the table then stays up. */
+async function tableFramesAfter(code, key, heldFrames, pressAgainAt) {
   let polls = 0;
   let tableFrames = 0;
   const host = testHost({
     onBoundary(name, game) {
-      if (name === 'high-score.key' && ++polls === 1) {
+      if (name === 'high-score.key' && ++polls === PEACE) {
         game.keyboard.press(code, key);
       }
 
       if (name === 'frame.after' && polls > 0 && game.highScores.entry === undefined) {
         tableFrames++;
+
+        if (tableFrames === heldFrames) {
+          game.keyboard.release(code);
+        }
+
+        if (tableFrames === pressAgainAt) {
+          game.keyboard.press(code, key);
+        }
       }
     },
   });
@@ -30,11 +41,18 @@ async function tableFramesAfter(code, key) {
   return tableFrames;
 }
 
-// Both keys are the attack button, but Enter also ends the name as a typed key: the game then first looks at
-// the button with the table up. The number pad's 5 ends the name as fire, which leaves the table at once.
-test('fire that ends the name leaves the table too, and Enter shows it for a frame', async () => {
-  assert.equal(await tableFramesAfter('Numpad5', 'Clear'), 0);
-  assert.equal(await tableFramesAfter('Enter', 'Enter'), 1);
+test('the press that saves the name leaves the finished table up, and the next one puts it away', async () => {
+  const whole = Math.round(4944 / STEP_MS);
+
+  for (const [code, key] of [
+    ['Enter', 'Enter'],
+    ['Numpad5', 'Clear'],
+    ['ControlLeft', 'Control'],
+  ]) {
+    assert.equal(await tableFramesAfter(code, key), whole, `${code} held all along`);
+    assert.equal(await tableFramesAfter(code, key, 2), whole, `${code} let go`);
+    assert.equal(await tableFramesAfter(code, key, 2, 20), 20, `${code} pressed again`);
+  }
 });
 
 test('a tap during a game’s score table does not leave it early', async () => {

@@ -197,7 +197,8 @@ test(`plays the score, toggles music and sound, yields to impact and keeps sound
   await page.keyboard.down('Enter');
   await page.clock.runFor(400);
 
-  await page.evaluate(() => globalThis.dispatchEvent(new Event('blur')));
+  await page.keyboard.up('Enter');
+  await page.keyboard.up('ArrowRight');
   await page.clock.runFor(950);
   await page.keyboard.press('Control+x');
   const performance = await page.evaluate(() => {

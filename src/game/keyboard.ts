@@ -107,6 +107,8 @@ export function keyboard(): Keyboard {
       return true;
     },
 
+    takes: isGameKey,
+
     release(code: string): boolean {
       checkCode(code);
 

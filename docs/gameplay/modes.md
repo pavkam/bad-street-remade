@@ -12,6 +12,8 @@ The first three streets are available at the start. Following the [street route]
 
 Press **Esc** during a stage to pause, including while the street scrolls in. The clock stops and everyone on the street holds still. The [sound switches](music/index.md#sound-switches), [controls](units/player.md) and [high scores](scoring.md) work here and on the main menu. You can take as long as you like on these pages. Press **Esc** or **Backspace** to go back. Choose **Resume** or press **Esc** on the pause menu to pick up where you left off.
 
+A stage also pauses by itself when you switch to another tab or window or open the **Credits**, so nobody gets hit while you're away.
+
 ## Reading the panel
 
 The brawler's side of the panel shows your stage, score and lives. Each pair of yellow underpants on the line is a life. The square teeth show your stamina and the fangs show the current opponent's. Losing stamina knocks teeth out: each hops from its gap, tumbles off the panel into the street and is gone within a second. The face at the right end belongs to that opponent. Every enemy has its own, with a resting face, an idle gag and a dazed one. If the opponent's row disappears, the panel has stopped tracking them and the bulldog takes the face back. The bulldog also stands in for anything without a portrait, such as a bomb. The dynamite fuse flashes with the low-time warning. See the [scoreboard illustrations and their rules](../art-direction.md#the-scoreboard-has-teeth).
@@ -28,4 +30,4 @@ Leave the main menu idle for about ten seconds and a demonstration starts on the
 
 To leave a fight, press **Esc**, choose **Main Menu**, then confirm **End Game**. This gives up your current run. **Cancel** takes you back to the pause menu.
 
-**Quit** on the main menu asks **Back to the title screen?**, with **Cancel** selected. Confirming goes back to the opening credits as a new game, which resets the menu choices, unlocked streets and high scores. **Ctrl+X** does the same at once. Losing keyboard focus releases the held controls.
+**Quit** on the main menu asks **Back to the title screen?**, with **Cancel** selected. Confirming goes back to the opening credits as a new game, which resets the menu choices, unlocked streets and high scores. **Ctrl+X** does the same at once. Losing keyboard focus releases the held controls. Holding any key down counts as one press.

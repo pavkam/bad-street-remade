@@ -7,6 +7,10 @@ import { type HighScores, SCORE_BACK } from './index.js';
 // Accept the current initials after 30 seconds without a key, even if a frame runs late.
 const NAME_ENTRY_TIMEOUT_MS = 30_000;
 
+// Blows still thrown when the last life goes are no answer to the name. An attack counts after this
+// much peace, or at once when a letter is in.
+const FIGHT_OVER_MS = 500;
+
 const RANKED_SCORE_MS = 4944;
 const UNRANKED_SCORE_MS = 3889;
 const NAME_LENGTH = 3;
@@ -96,12 +100,12 @@ export function highScores(game: Game): HighScores {
     });
   }
 
-  async function takeName(rank: number): Promise<boolean> {
+  async function takeName(rank: number): Promise<void> {
     const { score } = requiredAt(rows, rank);
     let initials = '';
     let lastInput = nowMilliseconds(game.clock);
+    let lastAttack = lastInput;
     let idleMilliseconds = 0;
-    let endedByFire = false;
 
     entry = Object.freeze({
       rank,
@@ -126,29 +130,59 @@ export function highScores(game: Game): HighScores {
       }
     }
 
-    async function waitForRelease(): Promise<void> {
-      do {
-        await blink();
-      } while (
-        !game.isStopped() &&
-        idleMilliseconds < NAME_ENTRY_TIMEOUT_MS &&
-        game.pollKey() !== undefined
-      );
+    /** Whether an attack is an answer, not the tail of the fight that cost the last life. */
+    function answers(): boolean {
+      const now = nowMilliseconds(game.clock);
+      const sinceAttack = now - lastAttack;
+
+      lastAttack = now;
+
+      return initials.length > 0 || sinceAttack >= FIGHT_OVER_MS;
+    }
+
+    /** One key of the name. True when it ends the entry. */
+    function take(key: string): boolean {
+      ok(typeof key === 'string', 'Expected a name entry key');
+
+      if (key === '\r' && !answers()) {
+        return false;
+      }
+
+      lastInput = nowMilliseconds(game.clock);
+      idleMilliseconds = 0;
+
+      if (key === '\r' || key === LEAVE_KEY || key === 'Escape') {
+        return true;
+      }
+
+      const erase = key === '\b' && initials.length > 0;
+
+      if (erase || (initials.length < NAME_LENGTH && /^[0-9A-Z]$/.test(key))) {
+        initials = erase ? initials.slice(0, -1) : initials + key;
+        // A valid edit blanks the cursor.
+        rows[rank] = Object.freeze({ score, name: initials.padEnd(NAME_LENGTH) });
+        drawTable(rank);
+      }
+
+      return false;
     }
 
     try {
-      await waitForRelease();
+      // Whatever was pressed before the table came up belongs to the fight.
+      await blink();
+      game.pollKey();
 
-      while (!game.isStopped() && idleMilliseconds < NAME_ENTRY_TIMEOUT_MS) {
-        if (game.readFire()) {
-          endedByFire = true;
+      let ended = false;
+
+      while (!ended && !game.isStopped() && idleMilliseconds < NAME_ENTRY_TIMEOUT_MS) {
+        if (game.readFire() && answers()) {
           break;
         }
 
         await blink();
 
         if (game.isStopped()) {
-          return false;
+          return;
         }
 
         if (idleMilliseconds >= NAME_ENTRY_TIMEOUT_MS) {
@@ -156,35 +190,11 @@ export function highScores(game: Game): HighScores {
         }
 
         game.boundary('high-score.key');
-        const key = game.pollKey();
 
-        if (key === undefined) {
-          continue;
+        // Several letters can arrive in one turn, and each one counts.
+        for (let key = game.nextKey(); key !== undefined && !ended; key = game.nextKey()) {
+          ended = take(key);
         }
-
-        ok(typeof key === 'string', 'Expected a name entry key');
-        lastInput = nowMilliseconds(game.clock);
-        idleMilliseconds = 0;
-
-        if (key === '\r' || key === LEAVE_KEY || key === 'Escape') {
-          break;
-        }
-
-        const erase = key === '\b' && initials.length > 0;
-
-        if (erase || (initials.length < NAME_LENGTH && /^[0-9A-Z]$/.test(key))) {
-          if (erase) {
-            initials = initials.slice(0, -1);
-          } else {
-            initials += key;
-          }
-
-          // A valid edit blanks the cursor.
-          rows[rank] = Object.freeze({ score, name: initials.padEnd(NAME_LENGTH) });
-          drawTable(rank);
-        }
-
-        await waitForRelease();
       }
     } finally {
       entry = undefined;
@@ -194,11 +204,9 @@ export function highScores(game: Game): HighScores {
       rows[rank] = Object.freeze({ score, name: (initials || '?').padEnd(NAME_LENGTH) });
     }
 
-    if (!game.isStopped() && !endedByFire) {
+    if (!game.isStopped()) {
       drawTable(rank);
     }
-
-    return endedByFire;
   }
 
   return {
@@ -242,20 +250,22 @@ export function highScores(game: Game): HighScores {
           }
         }
 
-        // Fire ends both entry and display. Enter ends only entry and leaves at least one frame.
-        if (await takeName(rank)) {
-          return 'continue';
-        }
+        await takeName(rank);
       }
 
       const milliseconds = rank >= 0 ? RANKED_SCORE_MS : UNRANKED_SCORE_MS;
+
+      // The press that saved the name must not also send the finished table away.
+      let released = !game.readFire();
 
       for (let remaining = simulationSteps(milliseconds); remaining > 0; remaining--) {
         if ((await game.wait()) === 'to-menu' || (await game.lobby.checkDemoExit()) === 'to-menu') {
           return 'to-menu';
         }
 
-        if (!game.session.isDemo && game.readFire()) {
+        if (!game.readFire()) {
+          released = true;
+        } else if (released && !game.session.isDemo) {
           break;
         }
       }

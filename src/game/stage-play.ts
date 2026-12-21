@@ -131,21 +131,18 @@ export class StagePlay {
       return 'to-menu';
     }
 
+    // The card already shows the time this attempt gives. It starts to run with the fight.
+    if (!session.isDemo) {
+      session.startClock(this.game.street.secondsFrom(session.active.checkpoint));
+      this.game.hud.showTime(session.secondsRemaining);
+    }
+
     if (showStageCard(this.game) && (await this.game.wait(START_MESSAGE_MS)) === 'to-menu') {
       return 'to-menu';
     }
 
-    if (!session.isDemo) {
-      session.startClock(this.game.street.secondsFrom(session.active.checkpoint));
-    }
-
     if ((await this.setUpStageScene()) === 'to-menu') {
       return 'to-menu';
-    }
-
-    // Keep the old reading through the scroll, including a return to the menu mid-scroll.
-    if (!session.isDemo) {
-      this.game.hud.showTime(session.secondsRemaining);
     }
 
     this.game.audio.stop(knockdown);
@@ -195,7 +192,10 @@ export class StagePlay {
       return key !== undefined;
     }
 
-    return key === LEAVE_KEY || (key === 'Escape' && (await this.game.pause()) === 'to-menu');
+    return (
+      key === LEAVE_KEY ||
+      ((key === 'Escape' || this.game.pauseDue()) && (await this.game.pause()) === 'to-menu')
+    );
   }
 
   /** Let the playfield bring the checkpoint into view while the game handles input and exits. */

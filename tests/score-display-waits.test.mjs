@@ -11,14 +11,16 @@ import artwork from '../dist/compiled-artwork.js';
 
 const cases = [
   { name: 'unranked score', waits: 70, pictures: 1 },
-  { name: 'name entered', ranked: true, waits: 89, pictures: 3 },
-  { name: 'fire held at name entry', ranked: true, held: true, waits: 0, pictures: 2 },
+  { name: 'name entered', ranked: true, waits: 89, pictures: 14 },
+  { name: 'fire held at name entry', ranked: true, held: true, waits: 89, pictures: 14 },
   { name: 'menu key during score display', keyAt: 6, waits: 6, pictures: 1 },
   { name: 'full demo exit', attract: 240, waits: 170, pictures: 1 },
   { name: 'demo expires inside the table', attract: 2, waits: 172, pictures: 2 },
   { name: 'menu key inside nested exit', attract: 2, keyAt: 5, waits: 5, pictures: 2 },
   { name: 'fire during final demo wait', attract: 240, fireAt: 73, waits: 73, pictures: 1 },
 ];
+
+const ANSWER_TURN = 12;
 
 async function observe(scenario) {
   const start = Symbol('stage initialized');
@@ -28,6 +30,7 @@ async function observe(scenario) {
   let startTick = 0;
   let waits = 0;
   let presented = 0;
+  let entryTurns = 0;
   let tones = 0;
   const notes = (kind, value) => {
     if (observing) {
@@ -62,16 +65,17 @@ async function observe(scenario) {
         throw start;
       }
 
-      if (observing && name === 'high-score.key') {
-        current.keyboard.press('Enter', '\r');
-        current.keyboard.release('Enter');
+      // Answer after a moment of peace. An earlier attack is still part of the fight.
+      if (observing && name === 'high-score.key' && ++entryTurns === ANSWER_TURN) {
+        if (scenario.held) {
+          current.keyboard.press('Numpad5');
+        } else {
+          current.keyboard.press('Enter', '\r');
+          current.keyboard.release('Enter');
+        }
       }
 
-      if (
-        observing &&
-        name === 'frame.after' &&
-        ((scenario.held && presented === 1) || waits === scenario.fireAt)
-      ) {
+      if (observing && name === 'frame.after' && waits === scenario.fireAt) {
         current.keyboard.press('Numpad5');
       }
     },
@@ -141,14 +145,14 @@ const expected = {
     sound: 'LDGe+k/Dyewg2oQc5QPpNepRk4kdpb1M/yZjEQyuCv4=',
   },
   'name entered': {
-    frames: 91,
+    frames: 102,
     attract: 0,
-    sound: 'sSwVXJAwGanvG7FxCTjcUeQC5Dq+J/cm+jTkyy2UlGc=',
+    sound: 'wgk9SyvMY04f1astLEBdaiAHPXK1Jv6NVKY5ZvmsLzc=',
   },
   'fire held at name entry': {
-    frames: 2,
+    frames: 102,
     attract: 0,
-    sound: 'SfiuvT4VdpmnH3BTF95fG0wSyt0YO7qcXC5Xm+0j9K8=',
+    sound: 'wgk9SyvMY04f1astLEBdaiAHPXK1Jv6NVKY5ZvmsLzc=',
   },
   'menu key during score display': {
     frames: 5,
