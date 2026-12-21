@@ -54,6 +54,7 @@ export function game(options: GameOptions = {}): Game {
     onBoundary,
     streets = SHIPPED_STREETS,
     randomInteger: source,
+    chatterInteger,
   } = options;
   const draw = source ? checkedRandom(source) : randomInteger;
 
@@ -265,6 +266,8 @@ export function game(options: GameOptions = {}): Game {
           replacements: artwork?.panoramas,
           orders,
           randomInteger: draw,
+          chatter: artwork?.bubbles &&
+            chatterInteger && { pictures: artwork.bubbles, randomInteger: chatterInteger },
           audio,
           forPlayer: instance.session.active.unitProgress,
           award(points) {

@@ -2,6 +2,7 @@ import type { AudioSink } from './audio/index.js';
 import { AUDIO_POLL_MS } from './audio/time.js';
 import { browserAudioSink } from './audio/browser-audio-sink.js';
 import { game } from './game/game.js';
+import { cosmeticRandom } from './playfield/chatter.js';
 import type { Game, GameArtwork, GameOptions, TimingProvider } from './game/index.js';
 import { validateGame } from './game/validation.js';
 import { DisplayAspectRatio } from './geometry.js';
@@ -90,6 +91,8 @@ export function browserGame(
   const { signal } = listeners;
   const renderer = browserRenderer(canvas, DisplayAspectRatio, signal);
   const speaker = browserAudioSink();
+  // Started from the date, not from Math.random, so small talk never shifts the game's own draws.
+  const smallTalk = cosmeticRandom(Date.now());
   let phase: 'loading' | 'ready' | 'running' | 'disposed' = 'loading';
   let display: { artwork: GameArtwork; font: Font } | undefined;
   let active: Game | undefined;
@@ -122,6 +125,7 @@ export function browserGame(
       streets,
       nextStreetIndex,
       families,
+      chatterInteger: smallTalk,
     });
 
     active = current;

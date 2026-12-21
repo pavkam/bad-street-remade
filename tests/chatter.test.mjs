@@ -1,0 +1,417 @@
+// The small talk: speech bubbles that comment on the fight. They are picture only, rare, one at a time,
+// and drawn from their own random source, so a street plays the same with or without them.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import artwork from '../dist/compiled-artwork.js';
+import { game as createGame } from '../dist/game/game.js';
+import {
+  BUBBLE_TURNS,
+  chatter,
+  cosmeticRandom,
+  IDLE_TURNS,
+  OPENING_TURNS,
+  QUIET_TURNS,
+  spokenWords,
+  UNIT_QUIET_TURNS,
+} from '../dist/playfield/chatter.js';
+import { SpawnBehavior } from '../dist/units/action.js';
+import { StopRun } from '../dist/testing/stop-run.js';
+import { testHost } from '../dist/testing/test-host.js';
+import { holdButtons } from './adapters/buttons.mjs';
+import { startCast } from './adapters/play-stage.mjs';
+import { bringIn } from './adapters/street-units.mjs';
+import { font } from './adapters/node-font.mjs';
+import { seededRandom } from './browser-e2e/seeded-random.mjs';
+
+/** A street of stand-ins: only what the small talk reads. */
+function street(randomInteger = () => 0) {
+  const units = [];
+  const add = (role, x = role === 'player' ? 100 : 200) => {
+    const state = {
+      role,
+      x,
+      y: 236,
+      health: 5,
+      partner: undefined,
+      shownPose: { image: `${role}/stand` },
+    };
+    const unit = { state, sprite: () => ({ left: state.x, top: 150 }) };
+
+    units.push(unit);
+
+    return unit;
+  };
+
+  const player = add('player');
+  const talk = chatter({
+    units: {
+      present: () => units.filter(({ state }) => state.role !== undefined),
+      player: player.state,
+      unitOf: (state) => units.find((unit) => unit.state === state),
+    },
+    pictures: artwork.bubbles,
+    randomInteger,
+  });
+  const turns = (count) => {
+    for (let turn = 0; turn < count; turn++) {
+      talk.turn();
+    }
+  };
+
+  return { talk, add, player, turns, units };
+}
+
+/** Knock `unit` for one point of health and let the small talk see it. */
+function hurt(play, unit) {
+  unit.state.health--;
+  play.talk.turn();
+}
+
+test('an enemy remarks on a hit, after the opening quiet and only for a moment', () => {
+  const play = street();
+  const thug = play.add('thug');
+
+  play.turns(2);
+  hurt(play, thug);
+  assert.equal(play.talk.bubble, undefined, 'a street opens in silence');
+
+  play.turns(OPENING_TURNS);
+  hurt(play, thug);
+  assert.equal(play.talk.bubble?.speaker, thug);
+  assert.equal(play.talk.bubble.word, 'yikes');
+
+  play.turns(BUBBLE_TURNS);
+  assert.equal(play.talk.bubble, undefined);
+});
+
+test('the street keeps quiet between bubbles and a speaker stays quiet for longer', () => {
+  const play = street();
+  const thug = play.add('thug');
+  const granny = play.add('granny', 200);
+
+  play.turns(OPENING_TURNS);
+  hurt(play, thug);
+  assert.equal(play.talk.bubble?.speaker, thug);
+  hurt(play, granny);
+  assert.equal(play.talk.bubble.speaker, thug, 'one bubble at a time');
+
+  play.turns(BUBBLE_TURNS);
+  hurt(play, granny);
+  assert.equal(play.talk.bubble, undefined, 'the street is still quiet');
+
+  play.turns(QUIET_TURNS);
+  hurt(play, thug);
+  assert.equal(play.talk.bubble, undefined, 'the thug has had his say');
+  hurt(play, granny);
+  assert.equal(play.talk.bubble?.word, 'rude');
+
+  play.turns(UNIT_QUIET_TURNS);
+  hurt(play, thug);
+  assert.equal(play.talk.bubble?.speaker, thug);
+});
+
+test('an enemy on top of the player holds its tongue, so the words are not taken for his', () => {
+  const play = street();
+  const thug = play.add('thug', 120);
+
+  play.turns(OPENING_TURNS);
+  hurt(play, thug);
+  assert.equal(play.talk.bubble, undefined);
+});
+
+test('nobody speaks from the right edge, where a bubble has no room', () => {
+  const play = street();
+  const thug = play.add('thug', 320);
+
+  play.turns(OPENING_TURNS);
+  hurt(play, thug);
+  assert.equal(play.talk.bubble, undefined);
+});
+
+test('an unlucky draw keeps a unit quiet', () => {
+  const play = street(() => 99);
+  const thug = play.add('thug');
+
+  play.turns(OPENING_TURNS);
+  hurt(play, thug);
+  assert.equal(play.talk.bubble, undefined);
+});
+
+test('the player comments on a fall, on a swing at nothing and on standing about', () => {
+  const fall = street();
+
+  fall.turns(OPENING_TURNS);
+  fall.player.state.shownPose = { image: 'player/knockdown-face-down' };
+  fall.talk.turn();
+  assert.equal(fall.talk.bubble?.word, 'oof');
+
+  const whiff = street();
+
+  whiff.turns(OPENING_TURNS);
+  whiff.talk.swung(whiff.player.state, false);
+  whiff.talk.turn();
+  assert.equal(whiff.talk.bubble?.word, 'confused');
+
+  const crowded = street();
+
+  crowded.add('thug', 150);
+  crowded.turns(OPENING_TURNS);
+  crowded.talk.swung(crowded.player.state, false);
+  crowded.talk.turn();
+  assert.equal(crowded.talk.bubble, undefined, 'a miss beside an enemy is just a miss');
+
+  const idle = street();
+
+  idle.player.state.shownPose = { image: 'player/fighting-stance' };
+  idle.turns(IDLE_TURNS - 1);
+  assert.equal(idle.talk.bubble, undefined);
+  idle.talk.turn();
+  assert.equal(idle.talk.bubble?.word, 'meh');
+});
+
+test('whoever threw the thing gets the last laugh, and a bomb worries the player', () => {
+  const purse = street();
+  const granny = purse.add('granny', 250);
+  const thrown = purse.add('granny-purse', 120);
+
+  purse.turns(OPENING_TURNS);
+  purse.talk.swung(thrown.state, true);
+  // The purse is gone by the time its blow costs him anything.
+  thrown.state.role = undefined;
+  hurt(purse, purse.player);
+  assert.equal(purse.talk.bubble, undefined, 'the clock draining him is no hit');
+  purse.player.state.shownPose = { image: 'player/knockback-leaning' };
+  hurt(purse, purse.player);
+  assert.equal(purse.talk.bubble?.speaker, granny);
+  assert.equal(purse.talk.bubble.word, 'lol');
+
+  const bomb = street();
+
+  bomb.turns(OPENING_TURNS);
+  bomb.add('bomb', 180);
+  bomb.talk.turn();
+  assert.equal(bomb.talk.bubble?.speaker, bomb.player);
+  assert.equal(bomb.talk.bubble.word, 'yikes');
+});
+
+test('a bubble stays where it was said, and makes way for the street’s own bubbles', () => {
+  const play = street();
+  const thug = play.add('thug');
+
+  play.turns(OPENING_TURNS);
+  hurt(play, thug);
+
+  const places = [];
+  const surface = { draw: (x, y) => places.push([x, y]) };
+  const head = () => ({ left: thug.state.x, top: 150, width: 40 });
+
+  // The first repaint falls between two turns. The place comes from the turn all the same.
+  play.talk.draw(surface, head, { left: -3, top: 0 }, { left: 0, top: 0 });
+  thug.state.x = 250;
+  thug.state.role = undefined;
+  play.turns(BUBBLE_TURNS - 1);
+  play.talk.draw(surface, head, { left: 8, top: 0 }, { left: 8, top: 0 });
+
+  const [[x, y], after] = places;
+
+  assert.deepEqual(after, [x - 11, y], 'only the scroll moves it, though the speaker has gone');
+
+  const scripted = street();
+  const granny = scripted.add('granny');
+
+  scripted.turns(OPENING_TURNS);
+  hurt(scripted, granny);
+  scripted.add('speech-bubble', 130);
+  scripted.talk.turn();
+  assert.equal(scripted.talk.bubble, undefined);
+});
+
+test('every word that can be said has a picture, and every picture is used', () => {
+  assert.deepEqual([...spokenWords()].sort(), [...artwork.bubbles.keys()].sort());
+});
+
+test('the cosmetic generator repeats and stays within its limit', () => {
+  const first = cosmeticRandom(7);
+  const second = cosmeticRandom(7);
+
+  for (let draw = 0; draw < 1000; draw++) {
+    const value = first(100);
+
+    assert.equal(value, second(100));
+    assert.ok(Number.isInteger(value) && value >= 0 && value < 100);
+  }
+});
+
+/** Play a street with held buttons that change every second or so, and write down what the rules did. */
+async function playStreet({ talking, streetIndex }) {
+  const random = seededRandom();
+  const presses = seededRandom();
+  const record = [];
+  const words = [];
+  let draws = 0;
+  let frames = 0;
+  let mask = 0;
+
+  const host = testHost({
+    randomInteger: (limit) => {
+      draws++;
+
+      return Math.floor(random() * limit);
+    },
+    // Every chance comes up, so the street is as talkative as its quiet times allow.
+    ...(talking && { chatterInteger: () => 0 }),
+    presentationBudget: Number.MAX_SAFE_INTEGER,
+    onBoundary(boundary, game) {
+      if (boundary === 'menu.ready') {
+        game.keyboard.press('Enter', '\r');
+        game.keyboard.release('Enter');
+      }
+
+      if (boundary === 'stage.setup') {
+        Object.assign(game.session.active, { streetIndex });
+        holdButtons(game, () => mask);
+      }
+
+      if (boundary !== 'stage.frame.after') {
+        return false;
+      }
+
+      if (frames % 12 === 0) {
+        // Mostly walking right and attacking, sometimes jumping, turning or standing.
+        mask = [8, 24, 24, 16, 1, 9, 4, 20, 0, 2][Math.floor(presses() * 10)];
+      }
+
+      const { playfield, session } = game;
+      const bubble = playfield.chatter?.bubble;
+
+      if (bubble && words.at(-1)?.bubble !== bubble) {
+        words.push({ frame: frames, bubble });
+      }
+
+      record.push({
+        draws,
+        score: session.active.score,
+        lives: session.active.lives,
+        units: playfield.units
+          .present()
+          .map(({ state }) => [state.role, state.x, state.y, state.health]),
+      });
+
+      return ++frames === 900;
+    },
+  });
+  const game = createGame({ artwork, font, ...host });
+
+  await assert.rejects(game.run(), StopRun);
+
+  return { record, words };
+}
+
+test('small talk changes nothing: seeded streets play the same with it and without', async () => {
+  for (const streetIndex of [0, 2, 5]) {
+    const talking = await playStreet({ talking: true, streetIndex });
+    const silent = await playStreet({ talking: false, streetIndex });
+
+    assert.ok(talking.words.length > 0, `someone spoke on street ${streetIndex + 1}`);
+    assert.equal(silent.words.length, 0);
+    assert.deepEqual(talking.record, silent.record);
+
+    for (let n = 1; n < talking.words.length; n++) {
+      const apart = talking.words[n].frame - talking.words[n - 1].frame;
+
+      // A new street forgets who spoke, and opens in silence.
+      assert.ok(apart >= Math.min(QUIET_TURNS, OPENING_TURNS), `bubbles ${apart} turns apart`);
+    }
+  }
+});
+
+/** Play a real street's units in front of the small talk until somebody says something. */
+function firstWords(stage, limit = 600) {
+  const talk = chatter({
+    units: stage.game.playfield.units,
+    pictures: artwork.bubbles,
+    randomInteger: () => 0,
+  });
+  const said = [];
+
+  for (let turn = 0; turn < limit; turn++) {
+    stage.update();
+    talk.turn();
+
+    const bubble = talk.bubble;
+
+    if (bubble && said.at(-1)?.bubble !== bubble) {
+      said.push({ bubble, line: `${bubble.speaker.state.role} ${bubble.word}` });
+    }
+  }
+
+  return said.map(({ line }) => line);
+}
+
+test('on a real street the player sighs when left alone and frets over a bomb', () => {
+  const alone = startCast({ cast: [] });
+
+  assert.ok(firstWords(alone).includes('player meh'));
+
+  const bombed = startCast({ cast: [] });
+
+  bombed.update(OPENING_TURNS);
+
+  const talk = chatter({
+    units: bombed.game.playfield.units,
+    pictures: artwork.bubbles,
+    randomInteger: () => 0,
+  });
+
+  for (let turn = 0; turn < OPENING_TURNS; turn++) {
+    talk.turn();
+  }
+
+  bringIn(bombed.game, 'bomb', { at: 200 });
+
+  // The bomb is drawn once it has started to act.
+  for (let turn = 0; turn < 10 && !talk.bubble; turn++) {
+    bombed.update();
+    talk.turn();
+  }
+
+  assert.equal(talk.bubble?.word, 'yikes');
+});
+
+test('on a real street a thrown purse that lands gets its granny a laugh', () => {
+  const stage = startCast({
+    cast: [{ preset: 'granny-from-right', x: 230 }],
+    talk: { artwork, chatterInteger: () => 0 },
+  });
+  const { chatter: talk, units } = stage.game.playfield;
+
+  // Let the street's opening quiet pass.
+  for (let turn = 0; turn < OPENING_TURNS; turn++) {
+    talk.turn();
+  }
+
+  // The granny lets go of her purse, as her own move does.
+  const granny = units.present().find(({ state }) => state.role === 'granny');
+
+  granny.face('partner');
+  assert.ok(
+    granny.launch({
+      kind: 'granny-purse',
+      behavior: SpawnBehavior.Default,
+      xOffset: 10,
+      yOffset: 45,
+      inheritFacing: true,
+    }),
+  );
+
+  const health = stage.player.health;
+
+  for (let turn = 0; turn < 40 && talk.bubble === undefined; turn++) {
+    stage.update();
+    talk.turn();
+  }
+
+  assert.ok(stage.player.health < health, 'the purse lands');
+  assert.equal(talk.bubble?.speaker, granny);
+  assert.equal(talk.bubble.word, 'lol');
+});

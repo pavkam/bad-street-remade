@@ -3,6 +3,7 @@ import type { SpawnBehavior } from '../units/action.js';
 import type { UnitSpawn } from '../units/entry.js';
 import type { Street } from '../streets/engine/index.js';
 import type { Encounter } from './encounter.js';
+import type { Chatter } from './chatter.js';
 import type { UnitPlay } from '../units/index.js';
 import type { UnitState } from '../units/state.js';
 import type { Unit } from '../units/unit.js';
@@ -16,6 +17,8 @@ export interface Playfield {
   readonly camera: Camera;
   readonly units: StreetUnits;
   readonly encounter: Encounter;
+  /** The small talk, when the game has it. */
+  readonly chatter: Chatter | undefined;
   /** True while the player is still in play, including the death animation. */
   readonly playerPresent: boolean;
   /** The script and all its units have finished at the end gate. */
@@ -103,7 +106,13 @@ export interface StreetScenery {
   /** Return to a plain background. */
   leave(): void;
   /** Interpolate between two street snapshots at the supplied animation time in milliseconds. */
-  draw(screen: Surface, outgoing?: Image, progress?: number, timeMs?: number): void;
+  draw(
+    screen: Surface,
+    outgoing?: Image,
+    progress?: number,
+    timeMs?: number,
+    overlay?: Chatter['draw'],
+  ): void;
 }
 
 /** Units remain addressable by their state after leaving, until the next stage. */

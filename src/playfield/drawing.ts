@@ -86,7 +86,7 @@ export function streetScenery(options: {
       next = undefined;
       entry = undefined;
     },
-    draw(screen, outgoing, progress = 1, timeMs = 0) {
+    draw(screen, outgoing, progress = 1, timeMs = 0, overlay) {
       validateMethods(screen, 'screen', 'view');
       validateNumber(progress, 'progress');
       validateNumber(timeMs, 'timeMs');
@@ -122,6 +122,8 @@ export function streetScenery(options: {
           sprite(surface, between(from, sprites.get(unit), progress), at);
         }
 
+        overlay?.(surface, (unit) => headOf(sprites.get(unit)), { left, top }, view);
+
         return;
       }
 
@@ -136,6 +138,8 @@ export function streetScenery(options: {
           next.timeMs,
         );
       }
+
+      overlay?.(surface, (unit) => headOf(sprites.get(unit)), view, view);
 
       if (progress === 1) {
         previous = next;
@@ -263,6 +267,21 @@ export function streetScenery(options: {
         surface.fill(SCREEN_COLORS.ground, { ...view, width: remaining });
       }
     }
+  }
+
+  /** The top of a sprite's picture, for what floats above it. */
+  function headOf(
+    placement: Sprite | undefined,
+  ): { left: number; top: number; width: number } | undefined {
+    const picture = placement && pictures.get(placement.image);
+
+    return (
+      picture && {
+        left: placement.left,
+        top: placement.top,
+        width: artUnits(picture.width, placement.artScale),
+      }
+    );
   }
 
   function sprite(surface: Surface, placement: Sprite, timeMs: number): void {

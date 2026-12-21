@@ -18,6 +18,7 @@ import {
   validateObject,
 } from '../utils.js';
 import { camera } from './camera.js';
+import { chatter } from './chatter.js';
 import { broadcast, strike } from './combat.js';
 import { streetScenery } from './drawing.js';
 import { encounter } from './encounter.js';
@@ -37,6 +38,10 @@ export function playfield(
     audio: UnitContext['audio'];
     forPlayer: UnitContext['forPlayer'];
     randomInteger: UnitContext['randomInteger'];
+    /** The pictures and the random numbers of the small talk; without them nobody speaks up. */
+    chatter?:
+      | { pictures: ReadonlyMap<string, Image>; randomInteger: UnitContext['randomInteger'] }
+      | undefined;
     award: UnitPlay['award'];
     reachCheckpoint: (index: number) => void;
     beginFrame: () => boolean;
@@ -93,7 +98,13 @@ export function playfield(
       },
       unitOf: (state) => units.unitOf(state),
       leave: (state) => units.leave(state),
-      strike: (actor, hit, origin) => strike(units, actor, hit, origin),
+      strike: (actor, hit, origin) => {
+        const landed = strike(units, actor, hit, origin);
+
+        talk?.swung(actor.state, landed);
+
+        return landed;
+      },
       canUseWeapon: () => units.canUseWeapon(),
       broadcast: (actor, signal) => broadcast(units, actor, signal),
       launch: (actor, move) => field.launch(actor, move),
@@ -101,6 +112,7 @@ export function playfield(
     },
   });
 
+  const talk = options.chatter && chatter({ units, ...options.chatter });
   const scenery = streetScenery({ camera: view, units, pictures: cast.pictures, replacements });
   const motion = unitMotion(units, view);
   const script = encounter(
@@ -124,6 +136,7 @@ export function playfield(
     units.advanceAnimations();
     units.showSelectedPoses();
     units.unitsMovedSincePicture = true;
+    talk?.turn();
   }
 
   async function moveAndPresent(active: boolean, outgoing?: Image): Promise<boolean> {
@@ -146,6 +159,7 @@ export function playfield(
     units,
     camera: view,
     encounter: script,
+    chatter: talk,
     get entry() {
       return scenery.entry;
     },
@@ -283,7 +297,7 @@ export function playfield(
       }
     },
     draw(target, outgoing, progress) {
-      scenery.draw(target, outgoing, progress, animationMs);
+      scenery.draw(target, outgoing, progress, animationMs, talk?.draw);
     },
     hide() {
       script.state.scrollGate = 'scrolling';

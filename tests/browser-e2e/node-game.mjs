@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../dist/game/game.js';
 import artwork from '../../dist/compiled-artwork.js';
+import { cosmeticRandom } from '../../dist/playfield/chatter.js';
 import { impact } from '../../dist/sounds/impact.js';
 import { testHost } from '../../dist/testing/test-host.js';
 import { seededRandom } from './seeded-random.mjs';
@@ -28,6 +29,8 @@ export async function playInNode(keys, count, resolution, refreshTimes = {}) {
 
   const host = testHost({
     randomInteger: (bound) => Math.floor(random() * bound),
+    // The page starts its small talk from its clock, which openGame holds still at this time.
+    chatterInteger: cosmeticRandom(new Date('2000-01-01T13:00:00Z').getTime()),
     presentationBudget: Number.MAX_SAFE_INTEGER,
     onWait: () => {
       assert.ok(++waits < count + 1_000, 'page inputs should reach the requested picture');

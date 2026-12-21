@@ -26,6 +26,10 @@ export function validateGame(options: GameOptions): void {
     }
   }
 
+  if (options.chatterInteger !== undefined) {
+    validateMethods(options, 'options', 'chatterInteger');
+  }
+
   if (options.onBoundary !== undefined) {
     validateMethods(options, 'options', 'onBoundary');
   }

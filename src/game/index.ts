@@ -93,6 +93,11 @@ export interface GameOptions {
   readonly font?: Font | undefined;
   /** The source of random numbers (an integer below its limit); the browser's by default. */
   readonly randomInteger?: RandomInteger | undefined;
+  /**
+   * A second source for the cosmetic small talk, never drawn on by the rules. Without it (or without
+   * the bubble artwork) nobody speaks up.
+   */
+  readonly chatterInteger?: RandomInteger | undefined;
 }
 
 /** Monotonic time measured from the start of the run. */
