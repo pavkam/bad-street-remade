@@ -20,7 +20,7 @@ The bulldog bounds in from the left and bites during the leap. It can pause to b
 
 ## Gorilla
 
-The gorilla swings its arms up close, jumps in place to throw a banana or leaps toward you. The banana tumbles and changes height. The landing [shakes the street](../streets/scrolling.md#shaking-the-view). The gorilla resists the lift and slam. On [Street Seven](../streets/index.md#street-seven), reinforcements can keep arriving while the gorilla remains.
+The gorilla swings its arms up close, jumps in place to throw a banana or leaps toward you. The banana tumbles across the street and comes down as it goes, at a rate that differs from throw to throw. The landing [shakes the street](../streets/scrolling.md#shaking-the-view). The gorilla resists the lift and slam. On [Street Seven](../streets/index.md#street-seven), reinforcements can keep arriving while the gorilla remains.
 
 ## Black Belt
 

@@ -183,7 +183,7 @@ const movements = [
     'banana',
     'spin',
     333,
-    90,
+    54,
     [
       [0, 'thrown-banana'],
       [56, 'thrown-banana', true],

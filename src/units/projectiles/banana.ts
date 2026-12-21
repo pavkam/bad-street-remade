@@ -9,6 +9,13 @@ import { companion } from '../declaration.js';
 import { hit } from '../hit.js';
 import type { UnitSequence } from '../unit-script.js';
 
+/**
+ * The rows the banana falls in one update; a throw keeps one of them. It falls more gently than the
+ * basketball so that it can be seen coming, and still reaches a player some 50 to 170 units away.
+ */
+// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- rows per update, one per throw
+const BANANA_DROPS = [8, 7, 6, 5] as const;
+
 /** The banana travels independently after the gorilla throws it. */
 export const banana = companion({
   name: 'banana',
@@ -36,7 +43,7 @@ export const banana = companion({
         starts,
         /** It turns over in every frame, up and down at random, until it hits or leaves the play area. */
         *spinBanana(): UnitSequence {
-          const spin = step(poses.ThrownBanana, { unitsPerSecond: 270 });
+          const spin = step(poses.ThrownBanana, { unitsPerSecond: 162 });
           const { banana } = hits;
 
           actor.setInterruption(Interruption.ByNothing);
@@ -48,12 +55,12 @@ export const banana = companion({
 
           for (;;) {
             if (!actor.isAboveHighRowLimit()) {
-              actor.applyRandomHeightOffsetAndResetMotionPhase(phase);
+              actor.applyRandomHeightOffsetAndResetMotionPhase(phase, BANANA_DROPS);
               actor.face('forward');
               yield actor.presentFrame(spin);
 
               if (!actor.strike(banana) && !actor.isAboveHighRowLimit()) {
-                actor.applyRandomHeightOffsetAndResetMotionPhase(phase);
+                actor.applyRandomHeightOffsetAndResetMotionPhase(phase, BANANA_DROPS);
                 actor.face('backward');
                 yield actor.presentFrame(spin);
 

@@ -26,7 +26,7 @@ const moves = {
   shorty: { walk: (actor) => actor.walk(), run: (actor) => actor.run() },
   'invisible-shorty': { walk: (actor) => actor.walk() },
   biker: { ride: travel(486, 6) },
-  banana: { spin: travel(270, 6, true) },
+  banana: { spin: travel(162, 6, true) },
   basketball: { spin: travel(378, 8) },
   'granny-purse': { flight: travel(324, 8) },
   'invisible-projectile': { flight: travel(324, 8, false, 1) },

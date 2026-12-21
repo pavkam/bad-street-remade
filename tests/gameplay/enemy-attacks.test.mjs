@@ -189,8 +189,8 @@ const high = (limit) => limit - 1;
 for (const [owner, x, random, companion, launch, removal, health] of [
   ['dribbler', 240, high, 'basketball', 278, 556, 6],
   ['dribbler', 240, low, 'basketball', 278, 556, 10],
-  ['gorilla', 180, low, 'banana', 500, 778, 8],
-  ['gorilla', 180, high, 'banana', 500, 1500, 10],
+  ['gorilla', 180, low, 'banana', 500, 889, 8],
+  ['gorilla', 180, high, 'banana', 500, 1056, 8],
   ['granny-from-right', 300, high, 'granny-purse', 1333, 1833, 8],
   ['shorty', 150, low, 'bomb', 222, 3611, 5],
   ['shorty', 150, high, 'flying-heart', 222, 1667, 10],
@@ -294,5 +294,35 @@ for (const move of ['jumpAttack', 'leap']) {
     }
 
     assert.equal(shakes.length, 1, 'one shake');
+  });
+}
+
+// The throw has to be seen coming: the banana stays on screen long enough to react to,
+// whichever way it happens to fall, and still reaches a player who stands there.
+for (const phase of [0, 1, 2, 3]) {
+  test(`a banana thrown from mid range is in sight before it hits, falling at rate ${phase}`, () => {
+    const stage = startCast({
+      playerX: 100,
+      cast: [{ preset: 'gorilla', x: 220 }],
+      random: (limit) => (limit === 4 ? phase : 0),
+    });
+    const actor = stage.game.playfield.units.present()[1];
+    const { health } = stage.player;
+    let seen = 0;
+
+    actor.beginBehavior({ create: () => actor.jumpAttack() });
+
+    for (let i = 0; i < simulationSteps(2000) && stage.player.health === health; i++) {
+      stage.update();
+
+      if (stage.present('banana')) {
+        const banana = stage.game.playfield.units.unitOf(stage.first('banana'));
+
+        seen += banana.sprite()?.image ? 1 : 0;
+      }
+    }
+
+    assert.equal(health - stage.player.health, 2);
+    assert.ok(seen >= simulationSteps(350), `drawn for ${seen} updates`);
   });
 }

@@ -1,11 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import artwork from '../dist/compiled-artwork.js';
-import { HUD_HEIGHT, StreetColumnUnits, toFractions, WorldView } from '../dist/geometry.js';
+import {
+  HUD_HEIGHT,
+  StreetColumnUnits,
+  toFractions,
+  UnitWidth,
+  WorldView,
+} from '../dist/geometry.js';
 import { surface } from '../dist/rendering/surface.js';
 import { font } from './adapters/node-font.mjs';
 import { game } from '../dist/game/game.js';
 import { streetScenery } from '../dist/playfield/drawing.js';
+import { unitMotion } from '../dist/playfield/motion.js';
 import { ActionLock } from '../dist/units/state.js';
 import { Facing, MotionFrames } from '../dist/units/facing.js';
 import { STEP_MS } from '../dist/timing.js';
@@ -100,6 +107,48 @@ test('a family can animate a pose from its own PNGs without changing its geometr
       make({ picture: null, anchor: geometry.anchor, hurt: geometry.hurt, frames: ['breathe'] }),
     /visible pose/,
   );
+});
+
+test('a thrown banana puts yellow pixels on the screen while it flies', () => {
+  const current = game({ artwork, font, randomInteger: () => 0 });
+  const target = surface({ width: 320, height: 200 });
+  const { units, camera } = current.playfield;
+
+  bringIn(current, 'player', { at: 40 });
+  const gorilla = bringIn(current, 'gorilla', { at: 260 });
+  const motion = unitMotion(units, camera);
+  const paint = () => current.drawFrame(target).pixels.slice();
+  const isYellow = (pixel) =>
+    (pixel & 0xff) > 200 && ((pixel >>> 8) & 0xff) > 180 && ((pixel >>> 16) & 0xff) < 80;
+  let flown = 0;
+
+  gorilla.beginBehavior({ create: () => gorilla.jumpAttack() });
+
+  for (let i = 0; i < 40; i++) {
+    units.prepareActions();
+    units.advanceAnimations();
+    units.unitsMovedSincePicture = true;
+    motion.update();
+    units.showSelectedPoses();
+
+    const banana = units.present().find(({ state }) => state.role === 'banana');
+
+    // The player is painted over everything, so a banana about to hit him is partly behind him.
+    if (banana?.sprite()?.image && banana.state.x > units.player.x + UnitWidth.player) {
+      const withBanana = paint();
+      const shown = banana.state.shownPose;
+
+      banana.state.shownPose = undefined;
+      const without = paint();
+      const added = withBanana.filter((pixel, at) => pixel !== without[at] && isYellow(pixel));
+
+      assert.ok(added.length > 20, `${added.length} yellow pixels in update ${i}`);
+      banana.state.shownPose = shown;
+      flown++;
+    }
+  }
+
+  assert.ok(flown >= 4, `drawn clear of the player in ${flown} updates`);
 });
 
 test('a high gorilla jump stays behind the HUD at native and enlarged resolutions', () => {

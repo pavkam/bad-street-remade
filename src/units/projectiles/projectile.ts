@@ -39,7 +39,7 @@ export interface Projectile extends Unit {
   flyFromStart(move: ProjectileMove): ActionSelection;
   flyUntilHit(move: ProjectileMove): UnitSequence;
   chooseRandomHeightPhase(): number;
-  applyRandomHeightOffsetAndResetMotionPhase(phase: number): void;
+  applyRandomHeightOffsetAndResetMotionPhase(phase: number, drops?: readonly number[]): void;
   isAboveHighRowLimit(): boolean;
   copyPartnerMovementFacing(): void;
 }
@@ -76,12 +76,15 @@ export function projectile(game: UnitContext, state: UnitState): Projectile {
       return actor.game.randomInteger(FLYING_PIECE_DROPS.length);
     },
 
-    /** Moves the unit by the current vertical motion step (wrapping within a page) and restarts its motion phase. */
-    applyRandomHeightOffsetAndResetMotionPhase(phase: number): void {
+    /**
+     * Moves the unit down by its vertical step (wrapping within a page) and restarts its motion phase.
+     * A piece that flies more gently names its own `drops`, as many as the shared ones.
+     */
+    applyRandomHeightOffsetAndResetMotionPhase(phase: number, drops = FLYING_PIECE_DROPS): void {
       const unit = actor.state;
 
       // A ball that drops past the page's bottom row comes back at its top.
-      unit.y = wrapPage(requiredAt(FLYING_PIECE_DROPS, phase) + unit.y);
+      unit.y = wrapPage(requiredAt(drops, phase) + unit.y);
       unit.motion.framesLeft = simulationSteps(MOTION_AFTER_STEP_MS);
     },
 
