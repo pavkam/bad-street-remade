@@ -239,12 +239,7 @@ const rows = [
   ['bulldog', "Bulldog's bark", one('bulldogAttack'), one('bulldogAttack')],
   ['blast', 'Bomb or crashing motorcycle', one('fuseImpact'), one('fuseImpact')],
   ['recovery', "Rider's engine", one('recovery'), one('recovery')],
-  [
-    'granny-turn',
-    "Granny's purse turning (pitched score unchanged)",
-    turning,
-    turning,
-  ],
+  ['granny-turn', "Granny's purse turning (pitched score unchanged)", turning, turning],
   [
     'granny-purse',
     "Granny's flying purse (pitched score unchanged)",
