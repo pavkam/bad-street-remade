@@ -325,6 +325,7 @@ _Show and move_
 - `playSteps(steps, hit?)`: `yield*` it to show each step after its shift, striking after each pose when given a hit.
 - `nudge(distance)`: shift the unit along its heading just before the next frame (positive is forward).
 - `face(toward)`: turn the unit; each way of turning chooses the side (toward or away from its heading, the attacker, the partner, or fixed left); `Turn` in [`facing.ts`](../src/units/facing.ts) documents them.
+- `turnOnTheSpot(toward)`: turn like `face`, but leave the unit's origin where it is. `face` keeps the pose's anchor still, which walks a unit off when it turns to and fro, as in a swing. The drawing snaps to the new side without easing.
 - `appearAt({ x, y, facing })`: put the unit somewhere, facing a way. It is seen there at once, so the rules measure it there before a picture has shown it; a unit that comes in and the thing `launch` throws are placed with it.
 
 _Act on others and on the world_
@@ -341,6 +342,7 @@ _Act on others and on the world_
 - `endHeldStrikeSound()`: stop the sound of a held strike, which plays on until the hold is over.
 - `changeSize(request)`: borrow another size (`{ size }`, with the place to try first as `prefer`), or give it back with `'previous'`; returns `false` when the street has no room for it.
 - `alignPartnerAnchor(pose)`: line this unit up with the partner that holds or pushes it.
+- `followPartner()`: after lining up, move as far as the partner has since its blow.
 - `takePartner(other)`: record that this unit is linked to `other` (its attacker, thrower or last broadcaster, or the player). Every write of a link goes through it; Shorty overrides it to keep its encounter count, which the original holds in the same byte.
 - `becomePartnerOf(other)`: make this unit the partner of the one it struck or threw, which then knows the action that did it; `strike` and `launch` do it for you.
 - `setPlayerAttackerHeading()`: make the player react as if hit from this unit's side.

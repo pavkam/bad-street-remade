@@ -1,5 +1,5 @@
 import { simulationSteps, STEP_MS } from '../timing.js';
-import { project, spritePlacement } from './geometry.js';
+import { project, spritePlacement, turnOnTheSpot } from './geometry.js';
 import type { UnitContext, UnitDefinition } from './index.js';
 import type { Hit, StrikeOrigin } from './hit.js';
 import { validateObject } from '../utils.js';
@@ -93,6 +93,8 @@ export interface Unit {
   appearAt(options: { x: number; y: number; facing: Facing }): void;
   nudge(delta: number): void;
   face(toward: Turn): void;
+  /** Turns without moving the origin, for the to and fro of a swing. */
+  turnOnTheSpot(toward: Turn): void;
   strike(hit: Hit, origin?: StrikeOrigin): boolean;
   receiveHit(attacker: Unit, hit: Hit, origin?: StrikeOrigin): void;
   takePartner: (other: UnitState) => void;
@@ -421,6 +423,10 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     /** Turns the unit: each way of turning says which side it chooses (see `Turn`). */
     face(toward: Turn): void {
       turn(actor.state, toward);
+    },
+
+    turnOnTheSpot(toward: Turn): void {
+      turnOnTheSpot(actor.state, toward);
     },
 
     /** Puts a linked thing into play beside it: a purse, a ball. False when it could not. */

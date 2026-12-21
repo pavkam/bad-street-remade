@@ -1,4 +1,5 @@
 import { STEP_MS } from '../timing.js';
+import { spotTurnsOf } from '../units/geometry.js';
 import type { Drawing, Pose } from '../units/shared/pose-sheet.js';
 import type { Unit } from '../units/unit.js';
 import type { Camera, StreetScenery, StreetUnits } from './index.js';
@@ -30,6 +31,8 @@ const SHOVE_MAX_UNITS = 128;
 type Sprite = NonNullable<ReturnType<Unit['sprite']>> & {
   /** How far the picture trails the rules' place along x when sampled (negative behind a push to the right). */
   trail?: number;
+  /** The unit's turns on the spot when sampled; a new one snaps the picture to the rules' place. */
+  spotTurns?: number;
   sequence?: {
     animation: NonNullable<Pose['animation']>;
     startMs: number;
@@ -168,7 +171,10 @@ export function streetScenery(options: {
       const { motion, shownFrame, shownPose } = unit.state;
       const animation = shownPose?.animation;
 
-      if (unit.state !== units.player && prior && previous) {
+      placement.spotTurns = spotTurnsOf(unit.state);
+
+      // A swing moves whom it holds from hand to hand: easing that would leave him behind.
+      if (unit.state !== units.player && prior?.spotTurns === placement.spotTurns && previous) {
         placement.trail = shoveTrail(placement, prior, previous.timeMs, timeMs, {
           scroll: view.left - previous.view.left,
           moving: motion.framesLeft !== undefined && motion.speed !== 0,
@@ -368,6 +374,11 @@ function trailBetween(from: Sprite, to: Sprite, progress: number): number {
 function between(from: Sprite, to: Sprite | undefined, progress: number): Sprite {
   // A roll can flip the picture without moving the origin. A real turn can relocate it.
   if (!to || (from.mirrored !== to.mirrored && from.turnOffset !== 0)) {
+    return from;
+  }
+
+  // Sliding over to the other side would take a swung opponent through the one swinging him.
+  if (from.spotTurns !== to.spotTurns) {
     return from;
   }
 

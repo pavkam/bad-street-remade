@@ -26,13 +26,15 @@ const LUNGE_SHIFT = 56;
 
 export function* heldStrikeReaction(unit: Fighter): UnitSequence {
   holdUntilLetGo(unit, () => finishHeldStrikeReaction(unit));
-  unit.face('attacker');
+  // On the spot, or an enemy grabbed from behind would be lined up as if it still faced away.
+  unit.turnOnTheSpot('attacker');
   unit.nudge(PULL_SHIFT);
   unit.alignPartnerAnchor(Contact.upright);
+  unit.followPartner();
   yield unit.presentFrame(step('recoil', { milliseconds: 167, ground: true }));
   unit.nudge(SWAY_SHIFT);
   yield unit.presentFrame(step('stance', { milliseconds: 222 }));
-  unit.face('forward');
+  unit.turnOnTheSpot('forward');
   unit.nudge(SWAY_SHIFT);
   yield unit.presentFrame(step('recoil', { milliseconds: 222 }));
 
@@ -40,12 +42,12 @@ export function* heldStrikeReaction(unit: Fighter): UnitSequence {
     unit.payBlow(unit.game.rules.blows.heldStrike);
 
     do {
-      unit.face('backward');
+      unit.turnOnTheSpot('backward');
       unit.nudge(LUNGE_SHIFT);
       yield unit.presentFrame(step('recoil', { milliseconds: 167 }));
       unit.nudge(SWAY_SHIFT);
       yield unit.presentFrame(step('stance', { milliseconds: 167 }));
-      unit.face('forward');
+      unit.turnOnTheSpot('forward');
       unit.nudge(SWAY_SHIFT);
       yield unit.presentFrame(step('recoil', { milliseconds: 167 }));
     } while (unit.isStaminaDepleted());

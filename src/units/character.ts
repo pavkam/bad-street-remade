@@ -18,6 +18,7 @@ import type { UnitSequence } from './unit-script.js';
 export interface Character extends Unit {
   playSteps(steps: readonly ShiftedFrame[], hit?: Hit): UnitSequence;
   alignPartnerAnchor(pose: Pick<Pose, 'anchor'>): void;
+  followPartner(): void;
   endHeldStrikeSound(): void;
   loseStamina(damage: number): void;
   isStaminaDepleted(): boolean;
@@ -66,6 +67,14 @@ export function character(game: UnitContext, state: UnitState): Character {
 
       // A byte, see `Blow.strikerAnchorX`: a correction past 127 turns into a step the other way.
       actor.state.horizontalDelta = wrapStep(actor.state.horizontalDelta + correction);
+    },
+
+    /** Moves as far as the partner has since its blow, after `alignPartnerAnchor` lined up with that. */
+    followPartner(): void {
+      const partner = partnerOf(actor.state);
+      const moved = wrapStep(wrapPage(partner.x) - actor.state.blow.strikerAnchorX);
+
+      actor.state.horizontalDelta = wrapStep(actor.state.horizontalDelta + moved);
     },
 
     /** Ends the sound of a held strike, which plays on until the hold is over. */

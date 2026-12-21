@@ -1,5 +1,13 @@
 import { PLAYER_KIND } from './index.js';
-import { FLOOR_ROW, PLAYER_START_X, StreetColumnUnits } from '../geometry.js';
+import {
+  FLOOR_ROW,
+  PLAYER_RIGHT_EDGE,
+  PLAYER_START_X,
+  PLAYER_WRAPPED_LEFT_FROM,
+  STREET_LEFT_EDGE,
+  StreetColumnUnits,
+  WORLD_WIDTH,
+} from '../geometry.js';
 import { GameParameters } from '../parameters.js';
 import {
   grab,
@@ -1024,6 +1032,20 @@ export function* bodySlam(player: PlayerUnit): UnitSequence {
 /** How far the target is swung. */
 const SWING_SHIFT = 18;
 
+/**
+ * Steps in from an edge far enough for the swing. Its steps and turns would otherwise run into the
+ * edge, which moves the player alone and leaves the held opponent beside the hands. The opponent follows
+ * this step (`followPartner`).
+ */
+function makeRoomToSwing(player: PlayerUnit): void {
+  const { x, direction } = player.state;
+  // Left of the street's start, x has wrapped to the far end of the world.
+  const at = x > PLAYER_WRAPPED_LEFT_FROM ? x - WORLD_WIDTH : x;
+  const room = Math.min(Math.max(at, STREET_LEFT_EDGE), PLAYER_RIGHT_EDGE - STREET_LEFT_EDGE) - at;
+
+  player.nudge(direction === UnitDirection.Right ? room : -room);
+}
+
 /** Strikes once, then swings the target to and fro for as long as the order stands. */
 export function* swingOpponent(player: PlayerUnit): UnitSequence {
   player.face('forward');
@@ -1036,10 +1058,11 @@ export function* swingOpponent(player: PlayerUnit): UnitSequence {
   }
 
   player.sound(grab, SoundPriority.blow, 'the player takes hold to swing');
+  makeRoomToSwing(player);
   yield* swing(player, { windUp: 222, swing: 222, recover: 222 });
 
   for (;;) {
-    player.face('forward');
+    player.turnOnTheSpot('forward');
     yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 111 }));
 
     if (!stillAsked(player)) {
@@ -1074,7 +1097,7 @@ function* swing(
   player.nudge(SWING_SHIFT);
   player.sound(swingSound, SoundPriority.blow, 'the player swings whom he held');
   yield player.presentFrame(step(poses.TurnBackToCamera, { milliseconds: duration.swing }));
-  player.face('backward');
+  player.turnOnTheSpot('backward');
   player.nudge(-SWING_SHIFT);
   yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: duration.recover }));
 }

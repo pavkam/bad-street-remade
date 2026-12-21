@@ -1,5 +1,5 @@
 import { isSize, SIZE_MEASURES, UnitSize } from './unit-size.js';
-import { Facing } from './facing.js';
+import { Facing, turn, type Turn } from './facing.js';
 import {
   FLOOR_ROW,
   fromFractions,
@@ -98,6 +98,29 @@ export function snapshotPose(state: UnitState): void {
     const correction = mirrorShift(state, seen.pose);
 
     state.x = worldCoordinate(state.x + (facing === Facing.Left ? -correction : correction));
+  }
+}
+
+/** Turns on the spot so far, per unit. Only the drawing reads it, so it is not part of the state. */
+const spotTurns = new WeakMap<UnitState, number>();
+
+/** How many turns on the spot the unit has made; the drawing does not ease those. */
+export function spotTurnsOf(state: UnitState): number {
+  return spotTurns.get(state) ?? 0;
+}
+
+/**
+ * Turns a unit on the spot. A turn normally moves the origin at the next snapshot so that the pose's
+ * anchor stays put (`snapshotPose`), but the two ways of a swing do not cancel out, so both sides would
+ * walk off. A turn on the spot is seen at once, so no correction follows and whatever lines the unit up
+ * next measures it the way it now faces.
+ */
+export function turnOnTheSpot(state: UnitState, toward: Turn): void {
+  turn(state, toward);
+
+  if (state.facing !== state.seen.facing) {
+    spotTurns.set(state, spotTurnsOf(state) + 1);
+    state.seen.facing = state.facing;
   }
 }
 
