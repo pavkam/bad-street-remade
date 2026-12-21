@@ -24,6 +24,9 @@ export const CUE_PRIORITIES = {
   knockdown: SoundPriority.finish,
   // Percussion the original had no cue for.
   kick: SoundPriority.heavyHit,
+  grab: SoundPriority.blow,
+  swing: SoundPriority.blow,
+  slam: SoundPriority.heavyHit,
   'unused-rising-slide': placeOfRung(5),
   'unused-octave-sweep': placeOfRung(6),
   'unused-sustained-fifth': placeOfRung(0),

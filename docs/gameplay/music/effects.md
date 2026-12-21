@@ -21,6 +21,10 @@ Every punch, grab, swish and fall is made of synthesized thumps, filtered noise 
 
 Lifting and holding a fighter rings a [whoosh](../../../src/sounds/effects/held-strike.json) that repeats with each turn of the arms. It stops when the throw, a blow or a pause ends the hold, and by itself if the move stops asking for it. The [throw](../../../src/sounds/effects/held-strike-finale.json) answers with a longer swish and a heavy thud.
 
+## Holds, swings and slams
+
+Catching an opponent for a headbutt, low grab, knee drive, turning knee, lift, slam or swing gives a [grab](../../../src/sounds/effects/grab.json). Every [swing](../../../src/sounds/effects/swing.json) of a held opponent swishes, as do the leg coming round in a spinning kick and the leap of a rising low blow. A body slam, and the player hitting the ground after a heavy blow, land with a [slam](../../../src/sounds/effects/slam.json).
+
 ## Pitched sounds
 
 A pitched effect takes over from the theme. The theme waits at its current place. Only a higher-priority pitched effect can take over from another; equal or lower requests are discarded. The first audio update after the last audible part returns to the next notes of the theme.

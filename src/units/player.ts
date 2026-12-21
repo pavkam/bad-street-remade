@@ -2,6 +2,7 @@ import { PLAYER_KIND } from './index.js';
 import { FLOOR_ROW, PLAYER_START_X, StreetColumnUnits } from '../geometry.js';
 import { GameParameters } from '../parameters.js';
 import {
+  grab,
   headbutt as headbuttSound,
   heldStrike,
   heldStrikeFinale,
@@ -13,7 +14,9 @@ import {
   landing,
   lowHit,
   punch,
+  slam,
   spinningHit as spinningHitSound,
+  swing as swingSound,
 } from '../sounds/index.js';
 import { simulationSteps } from '../timing.js';
 import { ok, validateMethods, validateObject } from '../utils.js';
@@ -806,6 +809,7 @@ export function* headbutt(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
 
   if (player.strike(hits.headbutt)) {
+    player.sound(grab, SoundPriority.blow, 'the player catches a head to butt');
     yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 222 }));
     player.nudge(-RECOIL_SHIFT);
     yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 167 }));
@@ -842,6 +846,7 @@ export function* lowGrab(player: PlayerUnit): UnitSequence {
     return;
   }
 
+  player.sound(grab, SoundPriority.blow, 'the player grabs low');
   heldTarget(player)?.whenGrabbed(player);
 
   yield player.presentFrame(step(poses.LowGrabHandsClosed, { milliseconds: 167 }));
@@ -869,7 +874,7 @@ export function* overheadThrow(player: PlayerUnit): UnitSequence {
     yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
     player.nudge(-RECOIL_SHIFT);
     yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 111 }));
-    player.sound(heldStrike, SoundPriority.heldStrike, 'the player takes hold');
+    player.sound(grab, SoundPriority.blow, 'the player takes hold');
     player.nudge(LIFT_SHIFT);
     player.setInterruption(Interruption.ByAnything);
 
@@ -905,6 +910,7 @@ function* holdAndThrow(player: PlayerUnit): UnitSequence {
     }
   }
 
+  player.endHeldStrikeSound();
   player.sound(heldStrikeFinale, SoundPriority.finish, 'the player throws whom he held');
   letGo(player);
   player.nudge(THROW_SHIFT);
@@ -967,6 +973,8 @@ export function* kneeDrive(player: PlayerUnit): UnitSequence {
     return;
   }
 
+  player.sound(grab, SoundPriority.blow, 'the player takes hold to drive the knee');
+
   do {
     player.sound(
       kneeDriveSound,
@@ -991,6 +999,7 @@ export function* bodySlam(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.GrabArmsExtended));
 
   if (player.strike(hits.bodySlam)) {
+    player.sound(grab, SoundPriority.blow, 'the player takes hold to slam');
     yield* player.playSteps([
       { frame: step(poses.GrabArmsExtended, { milliseconds: 111 }) },
       { frame: step(poses.GrabLeanBack, { milliseconds: 111 }), shiftBefore: 4 },
@@ -1005,6 +1014,7 @@ export function* bodySlam(player: PlayerUnit): UnitSequence {
     }
 
     player.nudge(RAISED_DROP_SHIFT);
+    player.sound(slam, SoundPriority.heavyHit, 'the player slams whom he held');
     yield player.presentFrame(step(poses.SlamCrouch));
   }
 
@@ -1025,6 +1035,7 @@ export function* swingOpponent(player: PlayerUnit): UnitSequence {
     return;
   }
 
+  player.sound(grab, SoundPriority.blow, 'the player takes hold to swing');
   yield* swing(player, { windUp: 222, swing: 222, recover: 222 });
 
   for (;;) {
@@ -1061,6 +1072,7 @@ function* swing(
 ): UnitSequence {
   yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: duration.windUp }));
   player.nudge(SWING_SHIFT);
+  player.sound(swingSound, SoundPriority.blow, 'the player swings whom he held');
   yield player.presentFrame(step(poses.TurnBackToCamera, { milliseconds: duration.swing }));
   player.face('backward');
   player.nudge(-SWING_SHIFT);
@@ -1081,6 +1093,7 @@ const RISING_STEPS = hop(RISING_CLIMB).map((height, update) => ({
 /** Jumps straight up and hits low on every step, then lands. */
 export function* risingLowBlow(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.FightingStance, { milliseconds: 111, stop: true }));
+  player.sound(swingSound, SoundPriority.blow, 'the player leaps into a low blow');
   yield* player.playSteps(RISING_STEPS, hits.risingLowBlow);
   yield* settle(player);
 }
@@ -1097,6 +1110,7 @@ export function* spinKick(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.SpinKickKneeRaised, { milliseconds: 111 }));
   player.nudge(SPIN_KICK_STEP_BACK);
   player.setInterruption(Interruption.ByAnything);
+  player.sound(swingSound, SoundPriority.blow, 'the leg comes round');
   yield player.presentFrame(step(poses.SpinKickTurn, { milliseconds: 111 }));
   yield player.presentFrame(step(poses.SpinKickLegExtended));
 
@@ -1119,6 +1133,7 @@ export function* turningKnee(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
 
   if (player.strike(hits.turningKnee)) {
+    player.sound(grab, SoundPriority.blow, 'the player catches to turn with the knee');
     yield* player.playSteps([
       { frame: step(poses.GrabArmsExtended, { milliseconds: 167 }) },
       { frame: step(poses.GrabLeanBack, { milliseconds: 167 }), shiftBefore: -20 },
@@ -1228,6 +1243,7 @@ function* heavyKnockdown(player: PlayerUnit): UnitSequence {
     return;
   }
 
+  player.sound(slam, SoundPriority.heavyHit, 'the player hits the ground');
   yield* stayDown(player, player.game.rules.player.lieDownMilliseconds, KNOCKDOWN_POSE_MS);
   yield player.refresh();
 }
@@ -1250,6 +1266,7 @@ function* slidingKnockdown(player: PlayerUnit): UnitSequence {
     return;
   }
 
+  player.sound(slam, SoundPriority.heavyHit, 'the player hits the ground');
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
