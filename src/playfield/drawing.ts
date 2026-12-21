@@ -31,6 +31,9 @@ const SHOVE_LEAD = 0.3;
 const SHOVE_MIN_UNITS = 10;
 const SHOVE_MAX_UNITS = 128;
 
+/** The farthest a unit travels in one turn. Any longer way over the seam of the world is a new place. */
+const SEAM_TRAVEL_UNITS = 32;
+
 type Sprite = NonNullable<ReturnType<Unit['sprite']>> & {
   /** How far the picture trails the rules' place along x when sampled (negative behind a push to the right). */
   trail?: number;
@@ -205,7 +208,10 @@ export function streetScenery(options: {
         // A blocked step, nudge or wrap can replace the requested travel.
         const tolerance = Number.EPSILON * WORLD_WIDTH;
 
-        if (!prior || Math.abs(placement.x - prior.x + scroll - pending - advance) <= tolerance) {
+        if (
+          !prior ||
+          Math.abs(travelBetween(prior.x, placement.x) + scroll - pending - advance) <= tolerance
+        ) {
           placement.left -= pending;
           placement.x -= pending;
         }
@@ -339,6 +345,17 @@ function pictureAt({ image, sequence }: Sprite, timeMs: number): Drawing {
   return frames[Math.min(frame, frames.length - 1)] ?? { image };
 }
 
+/**
+ * How far a unit has come along the street. The seam of the world lies just past the left edge of the
+ * screen, where a wide unit is still seen, so a step over it counts as the step it is.
+ */
+function travelBetween(from: number, to: number): number {
+  const direct = to - from;
+  const overSeam = direct > 0 ? direct - WORLD_WIDTH : direct + WORLD_WIDTH;
+
+  return Math.abs(overSeam) <= SEAM_TRAVEL_UNITS ? overSeam : direct;
+}
+
 /** Where the picture trails the rules' place after the shove of this turn, if there was one. */
 function shoveTrail(
   placement: Sprite,
@@ -363,7 +380,7 @@ function shoveTrail(
   const planned = travel.moving
     ? travel.speed * Math.max(0, travel.framesLeft - 1) + travel.speed
     : 0;
-  const extra = placement.x - prior.x + travel.scroll - planned;
+  const extra = travelBetween(prior.x, placement.x) + travel.scroll - planned;
 
   // Only a shove backwards is eased. A victim drawn short of the fist as it lands would look like a miss.
   const forward = placement.mirrored ? -1 : 1;
@@ -401,7 +418,7 @@ function between(from: Sprite, to: Sprite | undefined, progress: number): Sprite
     return from;
   }
 
-  const dx = to.x - from.x;
+  const dx = travelBetween(from.x, to.x);
   const dy = to.bottom - from.bottom;
 
   if (Math.abs(dx) > WorldView.width / 2 || Math.abs(dy) > WorldView.height / 2) {

@@ -6,6 +6,7 @@ import {
   StreetColumnUnits,
   toFractions,
   UnitWidth,
+  WORLD_WIDTH,
   WorldView,
 } from '../dist/geometry.js';
 import { surface } from '../dist/rendering/surface.js';
@@ -269,6 +270,44 @@ test('a blocked step stays still and a turn across the world seam never sweeps t
   state.facing = Facing.Left;
   assert.deepEqual(paint(2 * STEP_MS, 0.75), [start]);
   assert.notDeepEqual(paint(2 * STEP_MS), [start]);
+});
+
+test('a unit crosses the seam of the world at the left edge as evenly as the rest of the street', () => {
+  for (const [role, pose, speed, hold] of [
+    ['biker', 'RideLeaningForward', 27, 1],
+    ['shorty', 'WalkLongStride', 3, 2],
+  ]) {
+    for (const sign of [-1, 1]) {
+      const { actor, paint } = stage(role);
+      const { state } = actor;
+
+      state.shownPose = { ...unitPoses[role].poses[pose], animation: undefined };
+      state.facing = sign === 1 ? Facing.Right : Facing.Left;
+      state.seen.facing = state.facing;
+      state.x = sign === 1 ? WORLD_WIDTH - 2 * speed * hold : 2 * speed * hold - 1;
+      let [last] = paint(0);
+
+      state.motion.framesLeft = MotionFrames.Continuous;
+      state.motion.speed = toFractions(speed * sign);
+
+      for (let turn = 1; turn <= 4 * hold; turn++) {
+        const first = (turn - 1) % hold === 0;
+
+        if (first) {
+          state.x = (state.x + sign * speed * hold + WORLD_WIDTH) % WORLD_WIDTH;
+        }
+
+        state.shownFrame.framesLeft = hold - ((turn - 1) % hold);
+
+        for (const progress of [0.5, 1]) {
+          const [next] = paint(turn * STEP_MS, progress);
+
+          assert.equal(next.left - last.left, (sign * speed) / 2, `${role}, turn ${turn}`);
+          last = next;
+        }
+      }
+    }
+  }
 });
 
 test('a roll keeps its travel even when the picture flips at the end of the turn', () => {
