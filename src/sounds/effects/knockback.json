@@ -29,6 +29,19 @@
         "hz": 900,
         "q": 1.2
       }
+    },
+    {
+      "wave": "triangle",
+      "hz": 440,
+      "toHz": 130.8,
+      "level": 0.5,
+      "curve": 1,
+      "delayMs": 16,
+      "sweepMs": 170,
+      "attackMs": 4,
+      "holdMs": 90,
+      "decayMs": 110,
+      "drive": 1.6
     }
   ]
 }
