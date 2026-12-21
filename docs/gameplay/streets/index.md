@@ -22,42 +22,42 @@ Jump to [One](#street-one), [Two](#street-two), [Three](#street-three), [Four](#
 
 ## Street One
 
-Thugs approach, then Granny joins the patrols. Clear the thugs who entered from the right at the guard fight. After the checkpoint a patrol comes back from the left. The [bulldog](../units/enemies.md#bulldog) must go before the last slow thug enters. [Street script](../../../src/streets/street-one.ts)
+[Street One in full](street-one.md). Thugs approach, then Granny joins the patrols. Clear the thugs who entered from the right at the guard fight. After the checkpoint a patrol comes back from the left. The [bulldog](../units/enemies.md#bulldog) must go before the last slow thug enters. [Street script](../../../src/streets/street-one.ts)
 
 ## Street Two
 
-Patrols give way to a rush and [Shorty](../units/enemies.md#shorty) with an escort. A gorilla holds the checkpoint. Crossing patrols, another visit from Shorty and a recurring rush lead to the last gorilla. [Street script](../../../src/streets/street-two.ts)
+[Street Two in full](street-two.md). Patrols give way to a rush and [Shorty](../units/enemies.md#shorty) with an escort. A gorilla holds the checkpoint. Crossing patrols, another visit from Shorty and a recurring rush lead to the last gorilla. [Street script](../../../src/streets/street-two.ts)
 
 ## Street Three
 
-Rushes come from opposite sides. The guard fight waits specifically for the [thugs from the right](encounters.md#guard-fights). Bulldogs and escorts follow. A Black Belt guard holds the next checkpoint and another closes the street. [Street script](../../../src/streets/street-three.ts)
+[Street Three in full](street-three.md). Rushes come from opposite sides. The guard fight waits specifically for the [thugs from the right](encounters.md#guard-fights). Bulldogs and escorts follow. A Black Belt guard holds the next checkpoint and another closes the street. [Street script](../../../src/streets/street-three.ts)
 
 ## Street Four
 
-Gorillas, grannies and a bulldog lead to a Black Belt guard. Shorty follows before the checkpoint counts. Later a gorilla joins Bruiser, but [Bruiser controls the scroll](../units/enemies.md#bruiser). Knife attacks lead to the final Bruiser. [Street script](../../../src/streets/street-four.ts)
+[Street Four in full](street-four.md). Gorillas, grannies and a bulldog lead to a Black Belt guard. Shorty follows before the checkpoint counts. Later a gorilla joins Bruiser, but [Bruiser controls the scroll](../units/enemies.md#bruiser). Knife attacks lead to the final Bruiser. [Street script](../../../src/streets/street-four.ts)
 
 ## Street Five
 
-Bruiser and slow thugs lead to a knife fight. The next guard is a [dribbler](../units/enemies.md#dribbler). Shorty follows each guard fight. Restarting on the final stretch brings the gate forward. A motorcycle closes the street. [Street script](../../../src/streets/street-five.ts)
+[Street Five in full](street-five.md). Bruiser and slow thugs lead to a knife fight. The next guard is a [dribbler](../units/enemies.md#dribbler). Shorty follows each guard fight. Restarting on the final stretch brings the gate forward. A motorcycle closes the street. [Street script](../../../src/streets/street-five.ts)
 
 ## Street Six
 
-The camera stays free throughout the encounters. The checkpoint follows a thug wave. After the bulldog and Granny, thugs keep arriving while the [black belt](../units/enemies.md#black-belt) remains. [Street script](../../../src/streets/street-six.ts)
+[Street Six in full](street-six.md). The camera stays free throughout the encounters. The checkpoint follows a thug wave. After the bulldog and Granny, thugs keep arriving while the [black belt](../units/enemies.md#black-belt) remains. [Street script](../../../src/streets/street-six.ts)
 
 ## Street Seven
 
-Grannies enter from opposite sides. A [gorilla holds the view](scrolling.md#when-a-fight-stops-the-camera) and draws more thugs. After the checkpoint Shorty and Granny precede another wave and a mixed finish with a gorilla and Bruiser. [Street script](../../../src/streets/street-seven.ts)
+[Street Seven in full](street-seven.md). Grannies enter from opposite sides. A [gorilla holds the view](scrolling.md#when-a-fight-stops-the-camera) and draws more thugs. After the checkpoint Shorty and Granny precede another wave and a mixed finish with a gorilla and Bruiser. [Street script](../../../src/streets/street-seven.ts)
 
 ## Street Nine
 
-Gorillas give way to Black Belt patrols. Stragglers can stay when the gorilla fight begins. [Black Belt reinforcements](encounters.md#guard-fights) keep coming. Later the street waits for both the bruisers and the gorilla. A mixed wave closes the street. [Street script](../../../src/streets/street-nine.ts)
+[Street Nine in full](street-nine.md). Gorillas give way to Black Belt patrols. Stragglers can stay when the gorilla fight begins. [Black Belt reinforcements](encounters.md#guard-fights) keep coming. Later the street waits for both the bruisers and the gorilla. A mixed wave closes the street. [Street script](../../../src/streets/street-nine.ts)
 
 ## Street Eight
 
-A bulldog ambush and repeated knife attacks lead to a Black Belt guard with [Granny reinforcements](../units/enemies.md#granny). A later stop waits for the Black Belts to clear. The street ends with a succession of Black Belt patrols. [Street script](../../../src/streets/street-eight.ts)
+[Street Eight in full](street-eight.md). A bulldog ambush and repeated knife attacks lead to a Black Belt guard with [Granny reinforcements](../units/enemies.md#granny). A later stop waits for the Black Belts to clear. The street ends with a succession of Black Belt patrols. [Street script](../../../src/streets/street-eight.ts)
 
 ## Street Ten
 
-A dribbler and thugs lead to a [motorcycle guard](../units/enemies.md#biker) and Shorty. Riders keep coming before a dribbler holds the next fight. A final-stretch restart moves the gate forward. A mixed group gives way to successive riders. [Street script](../../../src/streets/street-ten.ts)
+[Street Ten in full](street-ten.md). A dribbler and thugs lead to a [motorcycle guard](../units/enemies.md#biker) and Shorty. Riders keep coming before a dribbler holds the next fight. A final-stretch restart moves the gate forward. A mixed group gives way to successive riders. [Street script](../../../src/streets/street-ten.ts)
 
 If you lose a life as the last rider leaves, the [clear delay](checkpoints.md#losing-a-life-at-the-gate) can affect where you enter Street Six.
