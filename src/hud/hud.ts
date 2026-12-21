@@ -37,11 +37,20 @@ import staminaFilled from '../../assets/graphics/hud/stamina-filled.png';
 import staminaDepleted from '../../assets/graphics/hud/stamina-depleted.png';
 import staminaEnemy from '../../assets/graphics/hud/stamina-enemy.png';
 import staminaEnd from '../../assets/graphics/hud/stamina-end.png';
+import toothA from '../../assets/graphics/hud/loose-tooth-a.png';
+import toothB from '../../assets/graphics/hud/loose-tooth-b.png';
+import toothC from '../../assets/graphics/hud/loose-tooth-c.png';
+import toothD from '../../assets/graphics/hud/loose-tooth-d.png';
+import fangA from '../../assets/graphics/hud/loose-fang-a.png';
+import fangB from '../../assets/graphics/hud/loose-fang-b.png';
+import fangC from '../../assets/graphics/hud/loose-fang-c.png';
+import fangD from '../../assets/graphics/hud/loose-fang-d.png';
+import { fallingOn, type FallingTooth, toothFlight } from './falling-tooth.js';
 import type { Unit } from '../units/unit.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateFont } from '../rendering/validation.js';
-import { HUD_HEIGHT, TextCell } from '../geometry.js';
+import { DefaultResolution, HUD_HEIGHT, TextCell } from '../geometry.js';
 import { CLOCK_DIGITS, type Hud, STAGE_DIGITS } from './index.js';
 import { formatCounter, ok, validateInteger, validateObject } from '../utils.js';
 
@@ -53,6 +62,10 @@ const SCORE_DIGITS = 6;
 // The clothesline fits seven pairs of spare shorts.
 const LIFE_SLOTS = 7;
 const STAMINA_SEGMENTS = 10;
+const PERCENT = 100;
+// One pixel of the original 320 × 200 screen, in percents.
+const NATIVE_X = PERCENT / DefaultResolution.width;
+const NATIVE_Y = PERCENT / DefaultResolution.height;
 // The original's header: the player's number and the stage.
 const PLAYER_LABEL = '1P ST';
 const BLINK_INTERVAL_MS = 2400;
@@ -94,7 +107,13 @@ const FLASH_DURATION = simulationSteps(FLASH_MS);
 interface Jaw {
   health: number | undefined;
   recoil: number;
+  /** Knocked-out teeth on their way down. They outlive the bar they came from. */
+  loose: FallingTooth[];
 }
+
+// One drawing per quarter turn.
+const LOOSE_TEETH: readonly Image[] = [toothA, toothB, toothC, toothD];
+const LOOSE_FANGS: readonly Image[] = [fangA, fangB, fangC, fangD];
 
 interface PlayerPanel {
   labelled?: boolean;
@@ -125,8 +144,8 @@ export function hud(look: {
   let leaderScore: number | undefined;
   let labelsVisible = false;
   let leaderInitials = 'TOP';
-  const player: Jaw = { health: undefined, recoil: 0 };
-  const enemy: Jaw = { health: undefined, recoil: 0 };
+  const player: Jaw = { health: undefined, recoil: 0, loose: [] };
+  const enemy: Jaw = { health: undefined, recoil: 0, loose: [] };
   let lastOpponent: Unit | undefined;
   let mugshot = MASCOT;
   let animationFrame = 0;
@@ -162,6 +181,8 @@ export function hud(look: {
       animationFrame++;
       player.recoil = Math.max(0, player.recoil - 1);
       enemy.recoil = Math.max(0, enemy.recoil - 1);
+      player.loose = fallingOn(player.loose);
+      enemy.loose = fallingOn(enemy.loose);
       warningFrame = seconds < LOW_TIME_SECONDS ? (warningFrame % (2 * FLASH_DURATION)) + 1 : 0;
     },
     showPlayerLabel() {
@@ -227,6 +248,8 @@ export function hud(look: {
     animationFrame = 0;
     player.recoil = 0;
     enemy.recoil = 0;
+    player.loose = [];
+    enemy.loose = [];
     lastOpponent = undefined;
   }
 
@@ -366,6 +389,19 @@ export function hud(look: {
 
     drawStamina(scoreLine, player, staminaFilled);
     drawStamina(livesLine, enemy, staminaEnemy);
+    // Loose teeth come last: they fly over the panel and drop into the street.
+    drawLooseTeeth(scoreLine, player, LOOSE_TEETH);
+    drawLooseTeeth(livesLine, enemy, LOOSE_FANGS);
+
+    function drawLooseTeeth(top: number, { loose }: Jaw, turns: readonly Image[]): void {
+      for (const tooth of loose) {
+        const { x, y, turn } = toothFlight(tooth);
+        const picture = turns[turn];
+
+        ok(picture);
+        piece(picture, barStart + tooth.slot * column + x * NATIVE_X, top + y * NATIVE_Y);
+      }
+    }
   }
 }
 
@@ -377,6 +413,10 @@ function updateJaw(jaw: Jaw, value: number | undefined, sameFighter: boolean): v
     jaw.recoil = 0;
   } else if (next < jaw.health) {
     jaw.recoil = HIT_DURATION;
+
+    for (let slot = next; slot < jaw.health; slot++) {
+      jaw.loose.push({ slot, age: 0 });
+    }
   }
 
   jaw.health = next;

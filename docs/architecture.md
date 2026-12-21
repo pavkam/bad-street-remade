@@ -101,7 +101,7 @@ The [lobby](../src/lobby/lobby.ts) remembers the selected street between games, 
 
 ## The picture
 
-The [art direction](art-direction.md) applies to the whole game. The [HUD](../src/hud/hud.ts) gets a running clock update before its stamina readings. It advances the idle poses and expires hit reactions on that update. It compares each reading with the last visible tooth count and checks the identity of the tracked opponent before showing a hit. Paused updates and the start of a stage settle the faces. Drawing reads the saved pose without stepping it.
+The [art direction](art-direction.md) applies to the whole game. The [HUD](../src/hud/hud.ts) gets a running clock update before its stamina readings. It advances the idle poses and expires hit reactions on that update. It compares each reading with the last visible tooth count and checks the identity of the tracked opponent before showing a hit. Each tooth knocked out then flies on its own [fixed path](../src/hud/falling-tooth.ts), one step per running update. Paused updates and the start of a stage settle the faces. Drawing reads the saved pose without stepping it.
 
 A unit’s pose normally takes its PNG from the actor’s folder. The frame `JumpKickLegExtended` uses `player/jump-kick-leg-extended.png`. A projectile, drop or speech bubble can name a picture in the owner’s folder directly. For instance, the basketball flies independently while its picture lives beside the Dribbler in `dribbler/thrown-basketball.png`. See the [sprite naming guide](../assets/README.md#add-a-sprite).
 

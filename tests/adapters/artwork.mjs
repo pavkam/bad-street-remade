@@ -81,7 +81,12 @@ export function hudPictures() {
 
   opponent.state.health--;
   panel.showStamina(4, opponent);
-  capture();
+
+  // The loose teeth tumble through all their drawings.
+  for (let frame = 0; frame < 14; frame++) {
+    capture();
+    panel.showTime(100, 'running');
+  }
 
   // Every opponent brings a portrait of its own, at rest, in its gag and dazed.
   for (const role of MUGSHOT_ROLES) {

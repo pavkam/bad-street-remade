@@ -60,10 +60,10 @@ The [HUD](../src/hud/hud.ts) hangs on a brick wall. The grinning brawler stands 
 
 - Each pair of yellow underpants on the clothesline is a life. The high-score panel hangs a sausage out of the dog's reach.
 - The player has square teeth. The opponent has fangs. Count the remaining teeth to read stamina. An empty mouth still has gums. When the opponent leaves, the whole mouth disappears.
-- On a hit, take away the lost teeth immediately. Pop a star in the gap, cross the eyes, then let the face recover. A different opponent arriving with fewer teeth gets a fresh mouth.
+- On a hit, take away the lost teeth immediately. Pop a star in the gap, cross the eyes, then let the face recover. Each lost tooth hops out of the gum, tumbles off the panel and drops into the street, gone in under a second. Neighbours fly apart, and the same gap always gives the same flight. A different opponent arriving with fewer teeth gets a fresh mouth.
 - The brawler blinks, the dog pants and the dynamite fuse spits sparks. When time runs low, the spark flashes opposite the digits. The fuse is a warning, with no explosion in the street.
 
-The stage advances these poses once per running clock update. Use [the same millisecond holds](../src/timing.ts) as the street characters. The browser has no separate animation timer for the HUD. Drawing the same moment twice must give the same picture. Keep the stage cards still and keep every stray tooth inside the panel.
+The stage advances these poses once per running clock update. Use [the same millisecond holds](../src/timing.ts) as the street characters. The browser has no separate animation timer for the HUD. Drawing the same moment twice must give the same picture. Keep the stage cards still. Falling teeth are the only part of the panel allowed past its edge, and a paused clock sweeps them away.
 
 ## Before shipping a joke
 

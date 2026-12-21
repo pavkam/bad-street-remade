@@ -14,7 +14,7 @@ Press **Esc** during a stage to pause, including while the street scrolls in. Th
 
 ## Reading the panel
 
-The brawler's side of the panel shows your stage, score and lives. Each pair of yellow underpants on the line is a life. The square teeth show your stamina and the fangs show the current opponent's. Losing stamina knocks teeth out. If the opponent's row disappears, the panel has stopped tracking them. The dynamite fuse flashes with the low-time warning. See the [scoreboard illustrations and their rules](../art-direction.md#the-scoreboard-has-teeth).
+The brawler's side of the panel shows your stage, score and lives. Each pair of yellow underpants on the line is a life. The square teeth show your stamina and the fangs show the current opponent's. Losing stamina knocks teeth out, and they tumble off the panel. If the opponent's row disappears, the panel has stopped tracking them. The dynamite fuse flashes with the low-time warning. See the [scoreboard illustrations and their rules](../art-direction.md#the-scoreboard-has-teeth).
 
 ## One player
 
