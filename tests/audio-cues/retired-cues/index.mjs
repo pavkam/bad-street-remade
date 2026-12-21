@@ -2,6 +2,7 @@
 // them in the game (docs/evidence/compatibility.md, "Music and effects"). They still play through the
 // sequencer, so the recordings of the original keep checking its notes, instruments and priorities.
 import { readFileSync } from 'node:fs';
+import { jump as shippedJump } from '../../../dist/sounds/index.js';
 import { effect } from '../../../dist/sounds/effects/index.js';
 import { nameSounds } from '../../adapters/recorded/cue-numbers.mjs';
 
@@ -11,7 +12,6 @@ const NAMES = [
   'knockback',
   'headbutt',
   'knee-drive',
-  'jump',
   'landing',
   'spinning-hit',
   'knockdown',
@@ -24,12 +24,16 @@ const NAMES = [
   'recovery',
 ];
 
-export const retired = Object.fromEntries(
-  NAMES.map((name) => [
-    name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase()),
-    effect(JSON.parse(readFileSync(new URL(`./${name}.json`, import.meta.url), 'utf8'))),
-  ]),
-);
+// The jump went back to its pitched score, so the recordings check the shipped one.
+export const retired = {
+  ...Object.fromEntries(
+    NAMES.map((name) => [
+      name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase()),
+      effect(JSON.parse(readFileSync(new URL(`./${name}.json`, import.meta.url), 'utf8'))),
+    ]),
+  ),
+  jump: shippedJump,
+};
 
 // Known by the names the recordings give them, so tests can ask for their priorities.
 nameSounds(retired);

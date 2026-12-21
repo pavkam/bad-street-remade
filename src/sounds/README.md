@@ -8,7 +8,7 @@ A thump is a sine gliding down, its bite a few milliseconds of band-passed noise
 
 ## Pitched sounds
 
-The rest of this page describes the pitched scores: the theme, Granny's two sounds and the award. The examples of hits are now [test evidence](../../tests/audio-cues/retired-cues/index.mjs).
+The rest of this page describes the pitched scores: the theme, the jump, Granny's two sounds and the award. The examples of hits are now [test evidence](../../tests/audio-cues/retired-cues/index.mjs).
 
 The [authoring-sounds skill](../../.agents/skills/authoring-sounds/SKILL.md) pairs a looping tune with a hit that answers it and shows how to check the return to the music.
 
@@ -32,7 +32,7 @@ The [punch](../../tests/audio-cues/retired-cues/punch.json) has one part.
 }
 ```
 
-All parts start together. Read each part from top to bottom. In the [jump](../../tests/audio-cues/retired-cues/jump.json), the first part glides up from D2, the second from D5, and the third jumps straight from D1 to G2. Add as many parts as needed. Empty notes preserve a silent part. The last sounding part determines when the effect ends.
+All parts start together. Read each part from top to bottom. In the [jump](effects/jump.json), the first part glides up from D2, the second from D5, and the third jumps straight from D1 to G2. Add as many parts as needed. Empty notes preserve a silent part. The last sounding part determines when the effect ends.
 
 The game and Sound Check use [the same music rate](../parameters.ts) to play the street theme at 112 BPM. The score is written at 135 BPM. The [synthesizer timer](../audio/synthesizer.ts) changes pace only while the music plays. The entry position, 417 ms opening pause and effect durations use the written time.
 

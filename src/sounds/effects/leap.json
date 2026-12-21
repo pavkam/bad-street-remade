@@ -1,0 +1,18 @@
+{
+  "layers": [
+    {
+      "wave": "noise",
+      "level": 0.8,
+      "decayMs": 110,
+      "filter": {
+        "type": "bandpass",
+        "hz": 300,
+        "toHz": 1100,
+        "q": 1.6
+      },
+      "attackMs": 60,
+      "curve": 1.5
+    }
+  ],
+  "gainDb": 7
+}

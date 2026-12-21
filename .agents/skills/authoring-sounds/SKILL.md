@@ -41,7 +41,7 @@ The [game](../../../src/game/game.ts) enqueues the theme once. The [lobby](../..
 
 ## Fighting sounds are percussion
 
-Hits, grabs, swishes and falls are layered patches: see [writing a sound](../../../src/sounds/README.md#percussive-sounds). They mix over the theme and ignore priority. The pitched rules below apply to Granny's sounds, the award and the theme.
+Hits, grabs, swishes and falls are layered patches: see [writing a sound](../../../src/sounds/README.md#percussive-sounds). They mix over the theme and ignore priority. The pitched rules below apply to the jump, Granny's sounds, the award and the theme.
 
 ## Turn a phrase into a hit
 

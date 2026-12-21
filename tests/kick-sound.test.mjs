@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { patchMs, renderPatch } from '../dist/audio/percussion.js';
-import { jump, kick, punch } from '../dist/sounds/index.js';
+import { jump, kick, leap, punch } from '../dist/sounds/index.js';
 import { simulationSteps } from '../dist/timing.js';
 import { Facing } from '../dist/units/facing.js';
 import { step } from '../dist/units/shared/frames.js';
@@ -68,5 +68,6 @@ for (const [name, street, button] of [
 test('a jumping kick leaves the ground with a soft swish before the kick', () => {
   const asked = soundsOfAttack(5, 'up');
 
-  assert.ok(asked.indexOf(jump) < asked.indexOf(kick));
+  assert.ok(asked.indexOf(leap) >= 0 && asked.indexOf(leap) < asked.indexOf(kick));
+  assert.ok(!asked.includes(jump), 'the pitched jump score would ring over the kick');
 });

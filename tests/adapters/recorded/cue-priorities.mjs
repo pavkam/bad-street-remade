@@ -26,6 +26,7 @@ export const CUE_PRIORITIES = {
   kick: SoundPriority.heavyHit,
   grab: SoundPriority.blow,
   swing: SoundPriority.blow,
+  leap: SoundPriority.jump,
   slam: SoundPriority.heavyHit,
   'unused-rising-slide': placeOfRung(5),
   'unused-octave-sweep': placeOfRung(6),

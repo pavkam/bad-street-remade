@@ -52,13 +52,13 @@ function listen() {
 test('percussive sounds mix: none is dropped, and the music and selection stay', () => {
   const { audio, heard } = listen();
 
-  audio.play(sounds.jump, 4, 'a jump');
-  audio.play(sounds.punch, 0, 'a punch during the jump');
+  audio.play(sounds.leap, 4, 'a leap');
+  audio.play(sounds.punch, 0, 'a punch during the leap');
   audio.play(sounds.punch, 0, 'and another');
 
   assert.deepEqual(
     heard.map(([, patch]) => patch),
-    [sounds.jump.patch, sounds.punch.patch, sounds.punch.patch],
+    [sounds.leap.patch, sounds.punch.patch, sounds.punch.patch],
   );
   assert.equal(audio.playing, sounds.streetTheme);
 });

@@ -20,6 +20,7 @@ import {
   knockback,
   knockdown,
   landing,
+  leap,
   lowHit,
   punch,
   slam,
@@ -938,7 +939,7 @@ const KICK_FLIGHT = [
 export function* jumpKick(player: PlayerUnit): UnitSequence {
   const { kickDrop } = player.game.rules.jump;
 
-  player.sound(jump, SoundPriority.jump, 'the player jumps into a kick');
+  player.sound(leap, SoundPriority.jump, 'the player jumps into a kick');
   player.broadcast(UnitSignal.ThrowRelease);
   yield player.presentFrame(step(poses.JumpTakeoff, { shift: 24, unitsPerSecond: 54 }));
   yield player.presentFrame(step(poses.JumpTakeoff, { shift: 10 }));

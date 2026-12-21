@@ -11,6 +11,7 @@ export { heldStrike } from './held-strike.js';
 export { impact } from './impact.js';
 export { jump } from './jump.js';
 export { kick } from './kick.js';
+export { leap } from './leap.js';
 export { knockback } from './knockback.js';
 export { knockdown } from './knockdown.js';
 export { landing } from './landing.js';

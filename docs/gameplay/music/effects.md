@@ -2,7 +2,7 @@
 
 [Gameplay](../index.md) › [Music and effects](index.md)
 
-There are two kinds of effect. **Percussive sounds** are the fighting: punches, throws, jumps, falls, knife swishes, barks and blasts. **Pitched sounds** are Granny turning, her flying purse and the award chord.
+There are two kinds of effect. **Percussive sounds** are the fighting: punches, throws, leaps, falls, knife swishes, barks and blasts. **Pitched sounds** are the jump, Granny turning, her flying purse and the award chord.
 
 ## Percussive sounds
 
@@ -14,7 +14,7 @@ Every punch, grab, swish and fall is made of synthesized thumps, filtered noise 
 | [Kick](../../../src/sounds/effects/kick.json)                                                                                                                          | A jumping kick, spinning kick, turning knee or rising low blow landing |
 | [Shove](../../../src/sounds/effects/knockback.json) and [headbutt](../../../src/sounds/effects/headbutt.json)                                                          | A low grab, a push or a failed lift; the butt of the head              |
 | [Knee drive](../../../src/sounds/effects/knee-drive.json)                                                                                                              | Each blow while holding a fighter                                      |
-| [Jump](../../../src/sounds/effects/jump.json) and [landing](../../../src/sounds/effects/landing.json)                                                                  | Taking off and touching down                                           |
+| [Leap](../../../src/sounds/effects/leap.json) and [landing](../../../src/sounds/effects/landing.json)                                                                  | Taking off into a flying kick; touching down                           |
 | [Knife thrust](../../../src/sounds/effects/thug-middle-strike.json) and [slash](../../../src/sounds/effects/thug-outer-strike.json)                                    | The changing cuts of the [thug](../units/enemies.md#thug)              |
 | [Spin](../../../src/sounds/effects/spinning-hit.json) and [fall](../../../src/sounds/effects/knockdown.json)                                                           | A blow spinning the player round; the player going down for good       |
 | [Bark](../../../src/sounds/effects/bulldog-attack.json), [blast](../../../src/sounds/effects/fuse-impact.json) and [engine](../../../src/sounds/effects/recovery.json) | The bulldog; a bomb or a crashing motorcycle; the rider coming back    |
@@ -29,7 +29,9 @@ Catching an opponent for a headbutt, low grab, knee drive, turning knee, lift, s
 
 A pitched effect plays over the theme on voices of its own, while the theme keeps time, [ducked](index.md#what-happens-during-a-fight). Only a higher-priority pitched effect can take over from another; equal or lower requests are discarded. The first audio update after the last audible part lets the theme swell back.
 
-Granny turning has the priority of a footfall. The award and Granny's purse come above it.
+The player's [jump](../../../src/sounds/effects/jump.json) is a rising pitched score. Taking off into a flying kick is the percussive leap instead, so no rising tone rings over the kick.
+
+Granny turning has the priority of a footfall. The jump, the award and Granny's purse come above it.
 
 ## The award chord
 
