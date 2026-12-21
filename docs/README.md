@@ -16,4 +16,4 @@ Use the [asset guide](../assets/README.md) for picture formats and locations, th
 
 ## History
 
-[Compatibility notes](evidence/compatibility.md) explain the intended differences from the DOS game and the remaining uncertainty about one restart. The [removal log](evidence/removed-actor-routines.md) records the evidence for past code deletions.
+[The remake and what is checked](evidence/compatibility.md) records how the game grew out of the DOS original. The [removal log](evidence/removed-actor-routines.md) records the evidence for past code deletions.

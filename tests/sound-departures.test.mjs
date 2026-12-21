@@ -11,7 +11,7 @@ import { cueRecorder } from './audio-cues/capture.mjs';
 import { recordedName } from './adapters/recorded/names.mjs';
 import { withoutLeftovers } from './pins/sound-departures/sound-departures.mjs';
 
-// Where the game's sound departs from the original on purpose (docs/evidence/compatibility.md). Everywhere
+// Where the game's sound departs from the original on purpose (docs/evidence/compatibility.md, "Music and effects"). Everywhere
 // else it is compared with the recordings, with these departures taken back (recorded/recorded-sound.mjs).
 
 const THEME = 1;

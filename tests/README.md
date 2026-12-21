@@ -29,4 +29,4 @@ node --test tests/menu.test.mjs tests/name-entry.test.mjs tests/session-lifecycl
 - Use [sound scores](effect-scores.test.mjs), [cue requests](sound-cue-catalog.test.mjs) and [Web Audio](browser-e2e/audio.spec.mjs) for different parts of playback. The [historical audio evidence](audio-cues/README.md) is independent of street play.
 - The [fixture tables](fixtures/) cover data such as pose geometry, placement and scoring. Their readers live under [pins](pins/) and [adapters](adapters/). Keep a focused assertion beside each new rule. Change expectations only after explaining the intended difference.
 
-For project-wide checks see [AGENTS.md](../AGENTS.md#verification). For the historical reconstruction see [compatibility](../docs/evidence/compatibility.md).
+For project-wide checks see [AGENTS.md](../AGENTS.md#verification). For what the suite covers and the DOS history see [the remake and what is checked](../docs/evidence/compatibility.md).

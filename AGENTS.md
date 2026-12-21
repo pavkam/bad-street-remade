@@ -1,12 +1,12 @@
 # Bad Street project instructions
 
-Keep the rules of Bad Street Brawler faithful to the original, with the [documented changes](docs/evidence/compatibility.md). The remake has its own art. Follow the [art direction](docs/art-direction.md) and give each character, prop and screen a visual joke while keeping controls, values and gameplay cues legible.
+This is its own game, inspired by Bad Street Brawler for DOS. The [gameplay guide](docs/gameplay/index.md) and the tests define its rules; [the remake and what is checked](docs/evidence/compatibility.md) lists more behavior and the history. Keep those rules unless the task changes them, and update the guide and tests together. The remake has its own art. Follow the [art direction](docs/art-direction.md) and give each character, prop and screen a visual joke while keeping controls, values and gameplay cues legible.
 
 ## Change one component at a time
 
 Keep a recoverable Git checkpoint for each accepted change. Reproduce the affected behavior before editing. Use the same input, clock and random choices when comparing results. Check the first changed event and its effects on timing, visible poses, score and sound. Use stand-in pictures for exact rendering assertions and inspect real art in motion. Create a local `test-results` directory for generated evidence when needed.
 
-Preserve update order, facing at refresh, linked follow-ups, suspended generators, mutually exclusive drops, checkpoints, alternating players and sound sequencing. Trace the consumers of a stored value before removing it. An alias in the original can affect score, timing or display. When removing a runtime routine, show that no writer selects it and add the revision and evidence to the [removal log](docs/evidence/removed-actor-routines.md).
+Preserve update order, facing at refresh, linked follow-ups, suspended generators, mutually exclusive drops, checkpoints, alternating players and sound sequencing. Trace the consumers of a stored value before removing it. A shared or aliased value can affect score, timing or display. When removing a runtime routine, show that no writer selects it and add the revision and evidence to the [removal log](docs/evidence/removed-actor-routines.md).
 
 ## Runtime architecture
 

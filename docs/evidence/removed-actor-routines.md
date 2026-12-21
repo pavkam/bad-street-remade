@@ -1024,7 +1024,7 @@ Removed: `Slots` with `items`, `at`, `allSlots`, `highestFree`, `lowestFreeWithR
 
 Writer trace at `231eafa2`: `lowestFreeWithRoom` was called only by `Playfield.enter`; `highestFree` only by `Character.launch`; `UnitSpawner.spawn` only by those two; `startUnit` and `resetMotionAndFrames` only by `spawn`; `clearSlots` only by `Playfield.clear`; `allSlots` only by `clearSlots`, `Playfield.empty` and the count of room holders; `UnitRoster.release` only by `startUnit`; `Slot.index` was read by Shorty (whether its partner was the player), the black belt and `Unit.partnerCommandMatches` (the unit of a partner's record), the unit layer and the roster. What each did is now `StreetUnits.hasPlaceFor`, `roomHolders`, `admit`, `unitOf`, `leave`, `empty` and `clear`, and `UnitSpawner.enter`, `launch` and `spawn`. No action, script or callback selected a record by its number.
 
-This removal changes play, on purpose; [compatibility](compatibility.md) lists what differs and how it was measured. Restore with `git show 231eafa2:src/streets/playfield/slots.ts`, `roster.ts`, `spawner.ts`, `playfield.ts` and `unit-layer.ts` beside it, and `git show 231eafa2:src/units/state.ts`.
+This removal changes play, on purpose; [compatibility](compatibility.md#encounters-and-scoring) summarizes how the roster behaves. Restore with `git show 231eafa2:src/streets/playfield/slots.ts`, `roster.ts`, `spawner.ts`, `playfield.ts` and `unit-layer.ts` beside it, and `git show 231eafa2:src/units/state.ts`.
 
 ## The thug's knife
 
