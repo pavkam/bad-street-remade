@@ -80,10 +80,11 @@ The player starts the [headbutt](../../tests/audio-cues/retired-cues/headbutt.js
 
 ## Keeping sounds as they are
 
-Three checks make a lost or changed sound fail by name.
+Four checks make a lost or changed sound fail by name.
 
 - [What asks for a sound](../../tests/sound-events.test.mjs): one table of game events and the exact cues each asks for. It runs in `npm run verify`. Every request in `src/units` and `src/game` needs an event there.
 - [What each cue sounds like](../../tests/browser-e2e/sound-fingerprints.spec.mjs): every cue rendered by the live synthesizer and browser sink, alone and over the theme, and compared with a file in [sound-fingerprints/](../../tests/sound-fingerprints/): length, peak, loudness over time, onsets, spectral centroid, band energies and pitch. A silent cue, or one lost under the theme, fails too. It runs in `npm run test:e2e:browser`.
+- [What is heard in a fight](../../tests/browser-e2e/live-sound.spec.mjs): the shipped game played at its own speed on [small streets of its own](../../tests/browser-e2e/live-sound/page.mjs), with a meter on each cue. Everything asked for must start and last as long as it does alone, the levels under it must come back, and the granny must be heard on every turn. It takes about two minutes and runs last in `npm run test:e2e:browser`.
 - [That the two lists agree](../../tests/sound-fingerprint-files.test.mjs): every exported cue has a fingerprint.
 
 Each file also holds the cue's mix over the theme, so a change to the theme or the sink moves every fingerprint.

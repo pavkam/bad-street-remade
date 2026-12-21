@@ -6,8 +6,10 @@ export default defineConfig({
   // Rendering every cue keeps a processor busy, which upsets the tests that watch pictures arrive.
   // It waits for them.
   projects: [
-    { name: 'page', testIgnore: /sound-fingerprints/ },
+    { name: 'page', testIgnore: /sound-fingerprints|live-sound\.spec/ },
     { name: 'sounds', testMatch: /sound-fingerprints/, dependencies: ['page'] },
+    // Played at the game's own speed and timed by ear, so it has the machine to itself.
+    { name: 'live', testMatch: /live-sound\.spec/, dependencies: ['sounds'] },
   ],
   outputDir: '../../test-results/browser',
   reporter: 'list',
