@@ -215,6 +215,24 @@ interface Voice {
   lift: number;
 }
 
+/**
+ * Take a gain over from whatever it is doing now. Cancelling a ramp in flight would put the gain
+ * straight back to where the ramp began, which clicks: it has to be held where it is. Firefox has no
+ * `cancelAndHoldAtTime`, so there its current value is written back by hand.
+ */
+function holdAt(param: AudioParam, at: number): void {
+  if ('cancelAndHoldAtTime' in param) {
+    param.cancelAndHoldAtTime(at);
+
+    return;
+  }
+
+  const { value } = param as AudioParam;
+
+  (param as AudioParam).cancelScheduledValues(at);
+  (param as AudioParam).setValueAtTime(value, at);
+}
+
 /** Reuse the sounding oscillator. Its detune starts at the old pitch and reaches
  * the requested pitch inside the first tick. A catch-up tick can end a bend early. */
 function tune(voice: Voice, hz: number, at: number, bendMs: number, smooth: boolean): void {
@@ -573,7 +591,7 @@ export function browserAudioSink(): AudioSink {
       const level = hz > 0 ? (voice.lift * mix * volume) / count : 0;
 
       if (voicing?.decayMs?.[index] || voice.shaped) {
-        gain.cancelScheduledValues(at);
+        holdAt(gain, at);
         voice.shaped = false;
       }
 

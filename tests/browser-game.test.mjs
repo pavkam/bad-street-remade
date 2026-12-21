@@ -59,6 +59,9 @@ function harness(t) {
     cancelScheduledValues(time) {
       this.events.push(['cancel', time]);
     },
+    cancelAndHoldAtTime(time) {
+      this.events.push(['hold', time]);
+    },
   });
   const node = () => ({
     connect(target) {
@@ -797,6 +800,12 @@ test('the accompaniment plucks each note once and sinks while it sounds', async 
   playTones([221, 331]);
   assert.equal(pluck.length, first, 'a sounding note is not struck again');
   playTones([0, 331]);
+  // The pluck is still sinking: it is held where it is, not cancelled back to its start, which clicks.
+  assert.ok(pluck.slice(first).some(([kind]) => kind === 'hold'));
+  assert.equal(
+    pluck.slice(first).some(([kind]) => kind === 'cancel'),
+    false,
+  );
   context.currentTime = 2.06;
   playTones([220, 331]);
   assert.ok(pluck.length > first, 'a note after a rest is a new pluck');
