@@ -22,6 +22,9 @@ export const basketball = companion({
       anchor: 24,
       hurt: UNTOUCHABLE,
       bearing: 8,
+      // The picture is 16 by 14 so the ball looks round on the 4:3 screen. One row of inset keeps
+      // its centre where a 16-row drawing has it.
+      bottomInset: 1,
     },
   },
   /** The thrown ball: it flies on, up and down at random, until it hits or leaves the play area. */
