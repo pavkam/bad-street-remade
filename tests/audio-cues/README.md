@@ -1,6 +1,6 @@
 # BADSTR cue recordings
 
-The game differs from these recordings on purpose ([music and effects](../../docs/evidence/compatibility.md#music-and-effects)). The recorders and the tests here undo those differences first (`withRecordedSound`, `tests/adapters/recorded/recorded-sound.mjs`), so what follows describes the original's sound. The game's own sound is checked by its fingerprints.
+The game differs from these recordings on purpose ([music and effects](../../docs/evidence/compatibility.md#music-and-effects)). The recorders and the tests here undo those differences first (`withRecordedSound`, `tests/adapters/recorded/recorded-sound.mjs`), so what follows describes the original's sound. The game's own mix is tested by `tests/sound-mix.test.mjs` and its sound by the fingerprints.
 
 All 23 selectors start with the shipped track cursors, instrument state and music fade. In each isolated take the test selects a cue with the initialized selector cleared. These takes cover every defined cue, including effects which the game does not select.
 

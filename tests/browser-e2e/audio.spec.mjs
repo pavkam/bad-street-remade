@@ -505,7 +505,7 @@ test('pitched effects let the tune swell back, and a cut-off strike does not cli
   page,
 }) => {
   await page.goto(process.env.BADSTR_URL);
-  const { pitched, retriggers } = await page.evaluate(async () => {
+  const { pitched, retriggers, ducked } = await page.evaluate(async () => {
     const { browserAudioSink } = await import('/dist/audio/browser-audio-sink.js');
     const { synthesizer } = await import('/dist/audio/synthesizer.js');
     const { GameParameters } = await import('/dist/parameters.js');
@@ -610,7 +610,30 @@ test('pitched effects let the tune swell back, and a cut-off strike does not cli
       retriggers.push({ name, jump: steepest(often) - steepest(once) });
     }
 
-    return { pitched, retriggers };
+    // The overhead hold rings for a second and a half: what is left of the mix beside it is the tune.
+    const hold = (audio, ms) => {
+      if (ms >= 800 && ms < 2300 && (ms - 800) % 56 === 0) {
+        audio.play(sounds.heldStrike, 'holding');
+      } else if (ms === 2300) {
+        audio.stop(sounds.heldStrike);
+      }
+    };
+
+    const mix = await render(hold);
+    const alone = await render(hold, false);
+    const tune = mix.map((value, i) => value - alone[i]);
+    const share = (from, to) =>
+      rms(tune.subarray(rate * from, rate * to)) / rms(theme.subarray(rate * from, rate * to));
+    const tenths = (from, count) =>
+      Array.from({ length: count }, (_, i) => share(from + i / 4, from + (i + 1) / 4));
+    const ducked = {
+      under: share(1, 2.2),
+      after: share(3, 5),
+      quietest: Math.min(...tenths(0.5, 16)),
+      jump: steepest(mix) - steepest(alone) - steepest(theme),
+    };
+
+    return { pitched, retriggers, ducked };
   });
 
   for (const { name, heard, silentAfter, later } of pitched) {
@@ -619,6 +642,11 @@ test('pitched effects let the tune swell back, and a cut-off strike does not cli
     expect(later, `${name} leaves the tune as loud as before`).toBeGreaterThan(0.85);
     expect(later, `${name} leaves the tune as loud as before`).toBeLessThan(1.15);
   }
+
+  expect(ducked.under, 'the tune is turned down under the hold').toBeLessThan(0.7);
+  expect(ducked.after, 'and swells back').toBeGreaterThan(0.85);
+  expect(ducked.quietest, 'it never drops out').toBeGreaterThan(0.15);
+  expect(ducked.jump, 'neither way clicks').toBeLessThan(0.05);
 
   for (const { name, jump } of retriggers) {
     expect(jump, `${name} cut off by the next does not click`).toBeLessThan(0.08);

@@ -5,7 +5,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import embedded from '../dist/compiled-artwork.js';
 import { browserGame } from '../dist/browser-game.js';
-import { impact } from '../dist/sounds/impact.js';
+import {
+  grannyProjectile,
+  heldStrike,
+  impact,
+  jump,
+  knockdown,
+  punch,
+} from '../dist/sounds/index.js';
 import { colorOf } from '../dist/rendering/color.js';
 
 /** Native browser services are mocked at the boundary; the real game components are assembled. */
@@ -700,6 +707,39 @@ test('the sink shares volume across sounding parts, reuses their oscillators and
   assert.deepEqual(volumes(), [0, 1, 0, 0]);
   await close();
   assert.ok(oscillators.every(({ stopped }) => stopped));
+});
+
+test('the tune ducks while any long cue sounds, and short hits leave its level alone', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, playTones, releaseEffect, playPatch, stopPatch, close } = browser.speaker;
+
+  await activate();
+  const [context] = contexts;
+  const duck = context.gains[1].gain.events;
+  /** The level the tune was last sent to. */
+  const level = () => duck.filter(([value]) => typeof value === 'number').at(-1)?.[0] ?? 1;
+
+  playTones([220, 330, 440]);
+  playPatch(punch.patch);
+  playPatch(knockdown.patch);
+  stopPatch(knockdown.patch);
+  playTones([500, 600, 700], jump.voicing);
+
+  releaseEffect(jump.voicing);
+  assert.deepEqual(duck, [], 'short hits and the jump never touch it');
+
+  playTones([500, 600], grannyProjectile.voicing);
+  assert.equal(level(), 0.4);
+  playPatch(heldStrike.patch);
+  playPatch(punch.patch);
+  releaseEffect(grannyProjectile.voicing);
+  assert.equal(level(), 0.4, 'the hold still keeps it down');
+  stopPatch(heldStrike.patch);
+  assert.equal(level(), 1, 'and it swells back with the last one');
+
+  // Each change is an eased fade from wherever the level is, never a jump.
+  assert.ok(duck.every(([value]) => value === 'cancel' || value === 0.4 || value === 1));
+  await close();
 });
 
 test('the music gives its parts pulse or square waves and lets the melody lead', async (t) => {

@@ -483,7 +483,7 @@ export function browserAudioSink(): AudioSink {
       }
     }
 
-    const ducking = voicing && bank.plays !== count > 0;
+    const ducking = voicing?.ducksMusic === true && bank.plays !== count > 0;
 
     bank.plays = count > 0;
     openGate(bank, at);
