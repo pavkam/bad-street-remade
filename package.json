@@ -23,7 +23,8 @@
     "test:gameplay": "npm run build && node tools/gates/test-files.mjs \"tests/gameplay/*.test.mjs\" tests/streets.test.mjs tests/streets-game.test.mjs tests/street-configuration.test.mjs tests/attached-attacks.test.mjs tests/frame-shake.test.mjs tests/sprite-animation.test.mjs tests/knockback-follow-up.test.mjs tests/street-strikes.test.mjs tests/black-belt-followup.test.mjs tests/session-lifecycle.test.mjs tests/unit-transitions.test.mjs tests/street-camera.test.mjs",
     "check:tools": "npm run build && node tools/gates/test-files.mjs \"tests/tools/*.test.mjs\"",
     "test:e2e:browser": "npm run build && playwright test --config tests/browser-e2e/playwright.config.mjs",
-    "verify": "node tools/gates/verify.mjs"
+    "verify": "node tools/gates/verify.mjs",
+    "sounds:update": "npm run build && BADSTR_SOUNDS_UPDATE=1 playwright test --config tests/browser-e2e/playwright.config.mjs sound-fingerprints"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -64,6 +64,16 @@ The player starts the [headbutt](../../tests/audio-cues/retired-cues/headbutt.js
 - `times` repeats a note a fixed number of times, as in the [knockdown](../../tests/audio-cues/retired-cues/knockdown.json). A part with a `loop` plays its `notes` once and repeats the loop until interrupted. The parts of the [held strike](../../tests/audio-cues/retired-cues/held-strike.json) loop at different rates.
 - `vibrato` names a [preset](effects/vibrato.json). `stepHz` is the pitch change each step and `periodMs` is the duration of a full swing. `begins` can set its initial direction to `rising` or `falling`. `stepped` publishes changes halfway through and at the end of each half cycle. `pullHz` draws the pitch back toward the note each step, doubling for each octave above zero.
 
+## Keeping sounds as they are
+
+Three checks make a lost or changed sound fail by name.
+
+- [What asks for a sound](../../tests/sound-events.test.mjs): one table of game events and the exact cues each asks for. It runs in `npm run verify`. Every request in `src/units` and `src/game` needs an event there.
+- [What each cue sounds like](../../tests/browser-e2e/sound-fingerprints.spec.mjs): every cue rendered by the live synthesizer and browser sink, alone and over the theme, and compared with a file in [sound-fingerprints/](../../tests/sound-fingerprints/): length, peak, loudness every 10 ms, onsets, spectral centroid, band energies and pitch. A silent cue, or one lost under the theme, fails too. It runs in `npm run test:e2e:browser`.
+- [That the two lists agree](../../tests/sound-fingerprint-files.test.mjs): every exported cue has a fingerprint.
+
+A test run never writes a fingerprint. After an intended change run `npm run sounds:update`, listen to the sound and commit the files with it: their diff is the record of what changed. Update only for changes you meant to make.
+
 ## Adding and checking a sound
 
 For a new effect, copy [jump.ts](jump.ts) and its JSON under new names. Export it from [index.ts](index.ts). A unit can request it with `this.sound(jump, SoundPriority.jump, 'the player jumps')`. Priorities and reasons belong to callers.

@@ -78,6 +78,8 @@ Call `actor.sound(alleyHit, SoundPriority.blow, 'the glove connects')` where the
 
 ## Listen and verify
 
+Every cue has a [fingerprint](../../../tests/sound-fingerprints/) that the browser suite compares with what the game renders, and every game event has its cues listed in [sound-events.test.mjs](../../../tests/sound-events.test.mjs). After an intended change to a score, a patch, the sink or the synthesizer, run `npm run sounds:update` and review the diff: only the cues you meant to change should move. Never update to make an unexplained failure pass. See [keeping sounds as they are](../../../src/sounds/README.md#keeping-sounds-as-they-are).
+
 Run `npm run lab` and open [Sound Check](http://127.0.0.1:8088/#sound). It lists exported pitched effects and starts with the street theme. To audition the example pair in a scratch worktree, create `src/sounds/<theme>.ts` using `alley-theme` as the base name, export `alleyTheme` through the same index and enqueue `sounds.alleyTheme` in [Sound Check](../../../examples/punch-lab/sound-check.ts) before building the lab.
 
 Play the theme, trigger the effect at several points and compare the bend with zero. Try **Impact** during a move and **Release** during a held strike. **Save JSON** downloads the selected score. Replace the matching file and rebuild to use the edit. The [lab](../../../examples/punch-lab/README.md#hear-a-move-take-over-the-music) allows retriggering for audition. Check real priorities in play.
