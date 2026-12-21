@@ -72,16 +72,22 @@ const BLINK_INTERVAL_MS = 2400;
 const BLINK_MS = 112;
 const PANT_MS = 335;
 const RECOIL_MS = 445;
+const GAG_INTERVAL_MS = 2000;
+const GAG_MS = 556;
+const GAG_PERIOD = simulationSteps(GAG_INTERVAL_MS);
+const GAG_DURATION = simulationSteps(GAG_MS);
 
 /** An opponent's three portraits: at rest, in the idle gag and seeing stars. */
 interface Mugshot {
+  /** A panting dog keeps at it. Everyone else holds the gag only now and then. */
+  readonly panting?: boolean;
   readonly rest: Image;
   readonly idle: Image;
   readonly dazed: Image;
 }
 
 // The bulldog is the house mascot. He stands in when nobody has a portrait of their own.
-const MASCOT: Mugshot = { rest: growl, idle: pant, dazed: yelp };
+const MASCOT: Mugshot = { panting: true, rest: growl, idle: pant, dazed: yelp };
 const SHORTY: Mugshot = { rest: shortyGrin, idle: shortyIdle, dazed: shortyOuch };
 
 /** Portraits by the role a unit declares. Invisible or not, Shorty keeps his hat. */
@@ -364,7 +370,10 @@ export function hud(look: {
       const blinking = animationFrame % BLINK_PERIOD >= BLINK_PERIOD - BLINK_DURATION;
       const panting = Math.floor(animationFrame / PANT_DURATION) % 2 === 1;
       const hero = player.recoil ? ouch : blinking ? blink : grin;
-      const foe = enemy.recoil ? mugshot.dazed : panting ? mugshot.idle : mugshot.rest;
+      const gagging = mugshot.panting
+        ? panting
+        : animationFrame % GAG_PERIOD >= GAG_PERIOD - GAG_DURATION;
+      const foe = enemy.recoil ? mugshot.dazed : gagging ? mugshot.idle : mugshot.rest;
 
       surface.draw(0, 0, artwork(hero), { width, height: HUD_HEIGHT });
       surface.draw(right, 0, artwork(foe), { width, height: HUD_HEIGHT });

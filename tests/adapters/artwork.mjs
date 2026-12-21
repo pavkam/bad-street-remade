@@ -94,7 +94,7 @@ export function hudPictures() {
 
     panel.showStamina(5, foe);
 
-    for (let frame = 0; frame < 30; frame++) {
+    for (let frame = 0; frame < 60; frame++) {
       panel.showTime(100, 'running');
       capture();
     }

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
 import test from 'node:test';
 import { hud } from '../dist/hud/hud.js';
+import { FAMILIES } from '../dist/units/families.js';
+import { UnitSize } from '../dist/units/unit-size.js';
 import { MUGSHOT_ROLES } from './adapters/artwork.mjs';
 import { drawnBy } from './adapters/recording-surface.mjs';
 
@@ -24,27 +25,26 @@ function face(panel) {
   return drawnBy(panel).find(({ picture, left }) => picture && left === 91.25).picture.name;
 }
 
-/** The portraits of the next second of play, without repeats. */
-function idle(panel) {
-  const seen = new Set();
-
-  for (let frame = 0; frame < 18; frame++) {
+/** The portraits of the next updates of play. */
+function idle(panel, updates = 72) {
+  return Array.from({ length: updates }, () => {
     panel.showTime(100, 'running');
-    seen.add(face(panel));
-  }
 
-  return [...seen].sort();
+    return face(panel);
+  });
 }
 
 const fighter = (role, health = 5) => ({ state: { role, health } });
 
 test('every shipped enemy has its own portrait at rest, in its gag and dazed', () => {
-  const shipped = readdirSync('src/units/enemies')
-    .filter((file) => file.endsWith('.ts'))
-    .map((file) => file.slice(0, -'.ts'.length))
-    .filter((name) => !['enemy', 'fighter', 'index', 'swing', 'walks'].includes(name));
+  // A fighting unit is one with a pose in the shipped families that is bigger than a prop.
+  const shipped = FAMILIES.flatMap((family) => Object.entries(family.kinds))
+    .filter(
+      ([name, { size }]) => name !== 'player' && ![UnitSize.Prop, UnitSize.Bubble].includes(size),
+    )
+    .map(([name]) => name);
 
-  assert.deepEqual(shipped.sort(), [...MUGSHOT_ROLES, 'invisible-shorty'].sort());
+  assert.deepEqual([...new Set(shipped)].sort(), [...MUGSHOT_ROLES, 'invisible-shorty'].sort());
 
   for (const role of MUGSHOT_ROLES) {
     const panel = display();
@@ -53,7 +53,15 @@ test('every shipped enemy has its own portrait at rest, in its gag and dazed', (
 
     panel.showStamina(10, foe);
     assert.equal(face(panel), `${role}-grin`);
-    assert.deepEqual(idle(panel), [`${role}-grin`, `${role}-${idlePose}`].sort());
+    const frames = idle(panel);
+
+    assert.deepEqual([...new Set(frames)].sort(), [`${role}-grin`, `${role}-${idlePose}`].sort());
+
+    if (role !== 'bulldog') {
+      // Mostly at rest: the gag is an occasional beat, not a flicker.
+      assert.ok(frames.filter((name) => name.endsWith('-idle')).length <= frames.length / 3, role);
+    }
+
     foe.state.health = 4;
     panel.showStamina(10, foe);
     assert.equal(face(panel), `${role}-ouch`);
