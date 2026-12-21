@@ -78,7 +78,7 @@ export const thug = enemy({
   name: 'thug',
   poses: {
     WalkLongStride: {
-      frames: [{ picture: 'walk-heel-lift', offsetX: -2, extraHeight: 2 }],
+      frames: [{ picture: 'walk-heel-lift', offsetX: -2 }],
       hurt: { near: 12, far: 26, ...Band.standing },
     },
     WalkFeetTogether: { frames: [{ picture: 'walk-foot-passing', offsetX: -2 }], bearing: 6 },

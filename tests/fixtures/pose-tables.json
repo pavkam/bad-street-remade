@@ -939,8 +939,7 @@
               },
               {
                 "image": "thug/walk-heel-lift",
-                "offsetX": -2,
-                "extraHeight": 2
+                "offsetX": -2
               }
             ]
           }
@@ -1296,8 +1295,7 @@
               },
               {
                 "image": "thug/walk-heel-lift",
-                "offsetX": -2,
-                "extraHeight": 2
+                "offsetX": -2
               }
             ]
           }
