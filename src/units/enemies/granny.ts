@@ -256,8 +256,10 @@ export const granny = enemy({
         /** She shakes the purse, faster and faster, and may rise from the ground, until she walks on. */
         *showOff(): UnitSequence {
           actor.face('partner');
-          yield actor.presentFrame(step(poses.PurseSwingBack, { milliseconds: 222, stop: true }));
-          yield actor.presentFrame(step(poses.PurseSwingForward, { milliseconds: 222 }));
+          yield* actor.jingle([
+            step(poses.PurseSwingBack, { milliseconds: 222, stop: true }),
+            step(poses.PurseSwingForward, { milliseconds: 222 }),
+          ]);
 
           if (!actor.isBeyondEntryLimit()) {
             actor.say(SpawnBehavior.ExclamationBubble);
@@ -283,24 +285,30 @@ export const granny = enemy({
           yield* actor.spin({ milliseconds: 222 });
         },
 
-        /** One turn of the purse, back and forward, with its jingle. */
+        /** One turn of the purse, back and forward. */
         *spin(pace: { readonly milliseconds: number }): UnitSequence {
-          actor.sound(grannyTurn, 'the granny turns');
-          yield* actor.presentFrames(shake(pace));
+          yield* actor.jingle(shake(pace));
+        },
+
+        /** Plays frames of the purse, with a jingle each time it swings back. */
+        *jingle(frames: readonly UnitFrame[]): UnitSequence {
+          for (const frame of frames) {
+            if (frame.pose === poses.PurseSwingBack) {
+              actor.sound(grannyTurn, 'the granny turns');
+            }
+
+            yield actor.presentFrame(frame);
+          }
         },
 
         *liftOff(): UnitSequence {
-          actor.sound(grannyTurn, 'the granny turns');
-          yield* actor.presentFrames(LIFT);
+          yield* actor.jingle(LIFT);
 
           do {
-            actor.sound(grannyTurn, 'the granny turns');
-            yield actor.presentFrame(step(poses.PurseSwingForward));
-            yield actor.presentFrame(step(poses.PurseSwingBack));
+            yield* actor.jingle([step(poses.PurseSwingForward), step(poses.PurseSwingBack)]);
           } while (actor.carriedCountLeft(HOVERS));
 
-          actor.sound(grannyTurn, 'the granny turns');
-          yield* actor.presentFrames(DESCENT);
+          yield* actor.jingle(DESCENT);
 
           actor.changeSize('previous');
         },

@@ -107,5 +107,5 @@ test('the purse she shows off jingles on every turn', () => {
 
   assert.ok(swings > 8, 'she shows off her purse');
   assert.ok(turns.every((sound) => sound === grannyTurn));
-  assert.ok(turns.length >= 8, `${String(turns.length)} jingles for ${String(swings)} swings`);
+  assert.equal(turns.length, swings, 'one jingle for every swing of the purse');
 });
