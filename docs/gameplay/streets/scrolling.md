@@ -57,4 +57,4 @@ Landed headbutts, hard landings, blasts and some collisions at an edge can shake
 
 ## The status panel
 
-The panel tracks lives, [score](../scoring.md), stage, time and stamina. The enemy bar follows the last target you hit. With no target the game looks for an eligible opponent, starting with the newest. A short gap can appear before it finds a replacement. A flying object or speech bubble can keep a [street busy](checkpoints.md#clearing-a-street) while the enemy bar is empty.
+The panel tracks lives, [score](../scoring.md), stage, time and stamina. The enemy bar follows the last target you hit. With no target the game looks for an eligible opponent, starting with the newest. A short gap can appear before it finds a replacement. A flying object or a granny's or bulldog's speech bubble can keep a [street busy](checkpoints.md#clearing-a-street) while the enemy bar is empty.

@@ -2,7 +2,7 @@
 
 [Gameplay](../index.md)
 
-A unit is something that acts on the street. Your fighter, a flying purse and a bobbing heart can all move, react and leave independently. Even a speech bubble takes up room until it disappears.
+A unit is something that acts on the street. Your fighter, a flying purse and a bobbing heart can all move, react and leave independently. Even the speech bubble of a granny or a bulldog takes up room until it disappears. The [small talk](objects.md#small-talk) bubbles are only pictures.
 
 | Follow                            | Rules                                                                          |
 | --------------------------------- | ------------------------------------------------------------------------------ |
@@ -29,7 +29,7 @@ sequenceDiagram
     Note over M,P: Draw the thug, then Granny, then the player
 ```
 
-Each move is a sequence of poses. A pose can last, slide, turn, lift a fighter or briefly leave them invisible. A reaction can replace a move or interrupt it and let it resume where it stopped. [Scrolling](../streets/scrolling.md) shifts everyone together while their individual moves continue.
+Each move is a sequence of poses. A pose can last, slide, turn, lift a fighter or briefly leave them invisible. A reaction can replace a move or interrupt it and let it resume where it stopped. A fighter shoved back by a blow slides into the new spot over about a third of a second. Only the picture trails: the next hit is judged from where the shove put them. [Scrolling](../streets/scrolling.md) shifts everyone together while their individual moves continue.
 
 ## Who is still in play
 

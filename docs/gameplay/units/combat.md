@@ -23,7 +23,7 @@ A blow reaching across the [wrap beyond the visible street](../streets/scrolling
 
 ## Holds and releases
 
-A catch links the fighters. The victim lines up with the attacker, then reacts to the hold, its release or an interruption. This is why a throw can keep moving someone after the first contact. Breaking the hold by starting another action can let the victim recover without the usual finish. An overhead struggle can turn into a fight cloud. Each round in the cloud can take stamina and [earn points](../scoring.md).
+A catch links the fighters. The victim lines up with the attacker, then reacts to the hold, its release or an interruption. This is why a throw can keep moving someone after the first contact. Breaking the hold by starting another action can let the victim recover without the usual finish. A bomb that goes off under you ends your hold too, and whoever you were holding gets back up. An overhead struggle can turn into a fight cloud. Each round in the cloud can take stamina and [earn points](../scoring.md).
 
 On [Street Four](../streets/index.md#street-four), Up and Attack can start an overhead struggle. Here's how a successful hold unfolds when there's [room overhead](../streets/encounters.md#room-on-the-street).
 
@@ -33,18 +33,19 @@ sequenceDiagram
     participant F as Fighter
     participant S as Sound
     P->>F: Catch the fighter
-    P->>S: Start the hold sound
+    P->>S: Grab
+    P->>F: Heave overhead
     loop While the command stays held
+        P->>S: Whoosh with each turn of the arms
         P->>F: Keep the fighter overhead
         F->>F: Struggle in the cloud
-        Note over F,S: The same sound keeps looping
     end
-    P->>S: Request the finishing phrase
+    P->>S: Stop the whoosh, throw with a swish and a thud
     P->>F: Release and throw
     F->>F: Travel toward the edge
 ```
 
-A heavy target can [break free](enemies.md#bruiser) before the struggle. An interruption can also cut the [hold sound](../music/effects.md#a-hold-and-throw) short. If a fighter runs out of stamina during a protected reaction, the fall can wait for that reaction to finish.
+A target who is [too heavy](enemies.md#bruiser) brings the lift down on top of you instead. An interruption also stops the [hold whoosh](../music/effects.md#holds-swings-and-slams). If a fighter runs out of stamina during a protected reaction, the fall can wait for that reaction to finish.
 
 ## Reactions without contact
 

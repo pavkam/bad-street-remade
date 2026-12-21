@@ -33,10 +33,22 @@ Touch the heart to refill stamina and earn [points](../scoring.md). The [award c
 
 ## Speech bubbles
 
-A bubble can mark progress toward Granny's next throw, her show of the purse or a successful grab on the bulldog. Bubbles use [overhead space](../streets/encounters.md#room-on-the-street) and can disappear when a taller fighter needs it.
+A bubble can mark progress toward Granny's next throw (**BRUTE!**), her show of the purse (**!**) or a successful grab on the bulldog (**NICE DOG!**). These bubbles use [overhead space](../streets/encounters.md#room-on-the-street) and can disappear when a taller fighter needs it.
 
 ### Small talk
 
 Someone is often muttering a word about the fight. The player grumbles after a fall, puzzles over a swing at thin air, sighs when left standing about, frets when a bomb arrives, grunts as he hoists an enemy up and crows over a beaten one. Enemies greet him, gloat over a hit, protest at being struck and gape when he jumps over them, each in their own words. The Biker is too fast to chat and Invisible Shorty stays discreet.
 
-These bubbles are only pictures. They take no room on the street, change no hit, score or timing and draw from their own random numbers. There is at most one, on screen for about 1.9 seconds. It pops up over the speaker, then bobs and rises without following them, stops short of the panel and blinks out. A street opens in silence for 2 seconds, stays quiet for 3 seconds after each bubble and gives each speaker 9 seconds off. When 3 to 8 more seconds, drawn by lot, pass with nothing to remark on, one of the enemies still standing heckles. No word comes twice running while the speaker has another. A prompt can pass without a word, and an enemy crowding the player keeps quiet so its words are not taken for his. Whoever stands too near the right edge for a bubble stays quiet too. In steady fighting that is some six bubbles a minute. Granny's and the bulldog's own bubbles take precedence.
+These bubbles are only pictures. They take no room on the street, change no hit, score or timing and draw from their own random numbers. There is at most one, on screen for about 1.9 seconds. It pops up over the speaker, then bobs and rises without following them, stops short of the panel and blinks out. A street opens in silence for 2 seconds, stays quiet for 3 seconds after each bubble and gives each speaker 9 seconds off. When 3 to 8 more seconds, drawn by lot, pass with nothing to remark on, one of the enemies still standing heckles. No word comes twice running while the speaker has another. A prompt can pass without a word, and an enemy crowding the player keeps quiet so its words are not taken for his. Whoever stands too near the right edge for a bubble stays quiet too. In steady fighting that is some seven bubbles a minute. Granny's and the bulldog's own bubbles take precedence.
+
+| When                                              | Who speaks | What they might say                                 |
+| ------------------------------------------------- | ---------- | --------------------------------------------------- |
+| You are knocked flat                              | You        | oof, ugh, ow                                        |
+| Your blow hits thin air, with nobody near         | You        | ???, huh                                            |
+| You stand ready for five seconds                  | You        | meh, hmph                                           |
+| A bomb appears                                    | You        | yikes, zoinks, nope                                 |
+| You have just beaten an enemy                     | You        | ha, meh, lol                                        |
+| You hoist an enemy overhead                       | You        | hmph, oi, ha                                        |
+| An enemy walks on, is hurt, is beaten or hits you | The enemy  | [Their own words](enemies.md#the-cast)              |
+| You jump over an enemy                            | The enemy  | [Their own words](enemies.md#the-cast)              |
+| Nothing has happened for a while                  | An enemy   | A heckle, [in their own words](enemies.md#the-cast) |

@@ -4,9 +4,39 @@
 
 An enemy's approach depends on the [wave](../streets/encounters.md), the room available and what you're doing. The [attack table](player.md#attacks-by-street) shows which counters you have on the current street.
 
+## The cast
+
+Stamina is the number of fangs on the panel. Damage is the number of your ten teeth a hit knocks out.
+
+| Enemy                     | Stamina                   | Attacks and damage                                              | What works on them                                                |
+| ------------------------- | ------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [Thug](#thug)             | 3 from right, 4 from left | Knife thrusts and slashes, 1 or 2                               | Every attack                                                      |
+| [Granny](#granny)         | 4 from right, 3 from left | Thrown purse, 2                                                 | Every attack                                                      |
+| [Bulldog](#bulldog)       | 5                         | Leaping bite, 3; barking does no harm                           | The low grab; on the ground the other attacks miss                |
+| [Gorilla](#gorilla)       | 5                         | Arm swings, 3; banana, 2; a leap that shakes the street         | Every attack but the body slam                                    |
+| [Black Belt](#black-belt) | 4                         | Roll, 2; diagonal blast, 2; level blast, 1                      | Upright only. Not the punching combination, low grab or body slam |
+| [Bruiser](#bruiser)       | 5                         | Belly bump, knocks you flat for 5                               | Every attack but the lift and the slam, which floor you           |
+| [Dribbler](#dribbler)     | 6                         | Thrown basketball, 4                                            | Every attack but the headbutt                                     |
+| [Biker](#biker)           | 10                        | Runs you down for 5                                             | The jumping kick                                                  |
+| [Shorty](#shorty)         | cannot be beaten          | None; drops a heart or a bomb (the blast knocks you flat for 5) | Nothing                                                           |
+
+| Enemy      | Sounds they make                                          | Small talk                                        |
+| ---------- | --------------------------------------------------------- | ------------------------------------------------- |
+| Thug       | A knife swish on each thrust, a heavier one on each slash | wha, huh, bruh, yikes, ow, ha, lol, oi, meh, hmph |
+| Granny     | A jingle as she turns, a whistle as the purse flies       | wha, hmph, rude, ow, lol                          |
+| Bulldog    | Barks                                                     | woof, ???, ow, grr                                |
+| Gorilla    | A thud as he lands, with a shake                          | ook, ugh, ha, grr, huh                            |
+| Black Belt | None of his own                                           | wha, nope, yikes, ha, meh, hmph                   |
+| Bruiser    | None of his own                                           | huh, ugh, grr, ha, oi, hmph                       |
+| Dribbler   | None of his own                                           | huh, bruh, zoinks, yikes, lol, oi, meh            |
+| Biker      | A blast when the motorcycle crashes, the engine on return | Too fast to chat                                  |
+| Shorty     | None of his own; the bomb goes off with a blast           | eek, zoinks, lol, ha, oi                          |
+
+Blows you land make their own [sounds](../music/effects.md#what-you-hear-when). [Small talk](objects.md#small-talk) says when each word comes. Invisible Shorty behaves like Shorty, unseen and silent.
+
 ## Thug
 
-A thug can rush from either side, patrol, let you pass or turn back. Swings, thrusts and crossing slashes have different timing. The [blade](objects.md#attacks-that-stay-with-the-fighter) can reach beyond the fighter and disappears when he changes moves. A standing jump can make him flinch. He can then resume the interrupted move. Listen for the different [knife sounds](../music/effects.md#priority-order).
+A thug can rush from either side, patrol, let you pass or turn back. Swings, thrusts and crossing slashes have different timing. The [blade](objects.md#attacks-that-stay-with-the-fighter) can reach beyond the fighter and disappears when he changes moves. A standing jump can make him flinch. He can then resume the interrupted move. Listen for the different [knife sounds](../music/effects.md#what-you-hear-when).
 
 ## Granny
 

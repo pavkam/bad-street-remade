@@ -6,16 +6,17 @@ Fight your way to the right. Walking brings the next part of the street into vie
 
 ## Look up a rule
 
-| Question                                           | Where to look                                                                                          |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| What do the teeth and underpants mean?             | [Reading the panel](modes.md#reading-the-panel)                                                        |
-| How do I start, move and choose attacks?           | [Play modes](modes.md) and [controls](units/player.md)                                                 |
-| Who acts first, and why did a punch miss?          | [Units](units/index.md) and [how a hit lands](units/combat.md)                                         |
-| What can I do about a rider, a bulldog or a bomb?  | [Enemies](units/enemies.md) and [weapons and pickups](units/objects.md)                                |
-| Why has the view stopped moving?                   | [Streets](streets/index.md), [scrolling](streets/scrolling.md) and [encounters](streets/encounters.md) |
-| Where will my next life start?                     | [Checkpoints, deaths and clears](streets/checkpoints.md)                                               |
-| How can a clear earn an extra life?                | [Scoring and high scores](scoring.md)                                                                  |
-| Why did the music stop, and what will I hear next? | [Music](music/index.md) and [effect priorities](music/effects.md)                                      |
+| Question                                          | Where to look                                                                                          |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| What do the teeth and underpants mean?            | [Reading the panel](modes.md#reading-the-panel)                                                        |
+| How do I start, move and choose attacks?          | [Play modes](modes.md), [controls](units/player.md#controls) and [moves](units/player.md)              |
+| Who acts first, and why did a punch miss?         | [Units](units/index.md) and [how a hit lands](units/combat.md)                                         |
+| What can I do about a rider, a bulldog or a bomb? | [Enemies](units/enemies.md) and [weapons and pickups](units/objects.md)                                |
+| Why has the view stopped moving?                  | [Streets](streets/index.md), [scrolling](streets/scrolling.md) and [encounters](streets/encounters.md) |
+| Where will my next life start?                    | [Checkpoints, deaths and clears](streets/checkpoints.md)                                               |
+| How can a clear earn an extra life?               | [Scoring and high scores](scoring.md)                                                                  |
+| What does that sound mean?                        | [Sounds](music/effects.md) and [music](music/index.md)                                                 |
+| Who is talking?                                   | [Speech bubbles](units/objects.md#speech-bubbles) and [the cast](units/enemies.md#the-cast)            |
 
 ## Play a game
 

@@ -22,7 +22,7 @@ Some blows spin you around. Others slide you along the ground or throw you throu
 
 ## Clearing a street
 
-The view must be at the [end gate](scrolling.md), the final encounter must have finished and everything besides the player must have left. Even a loose projectile or a [lingering bubble](../units/objects.md#speech-bubbles) can delay the clear. Play continues briefly after the clear begins. A normal finish resets the checkpoint and moves you on. The [time bonus](../scoring.md#time-bonus) depends on the clock.
+The view must be at the [end gate](scrolling.md), the final encounter must have finished and everything besides the player must have left. Even a loose projectile or the lingering [bubble](../units/objects.md#speech-bubbles) of a granny or a bulldog can delay the clear. Play continues briefly after the clear begins. A normal finish resets the checkpoint and moves you on. The [time bonus](../scoring.md#time-bonus) depends on the clock.
 
 ## Losing a life at the gate
 
