@@ -247,6 +247,7 @@ export const shorty = enemy({
       hurt: { near: 8, far: 26, floor: 74, ceiling: 122 },
     },
     WalkFrontFootRaised: {
+      bearing: -2,
       frames: [{ picture: 'walk-heel-down', offsetX: -1 }],
       hurt: { near: 20, far: 34, floor: 28, ceiling: 78 },
     },

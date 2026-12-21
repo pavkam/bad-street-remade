@@ -7,8 +7,10 @@ import { decodeIndexedPng } from '../../tools/build/indexed-png.mjs';
 /**
  * A walk must not slide: while one foot stands, its toe stays at the same place on the street from
  * drawing to drawing, although the body moves on. Each entry lists one stance in the order of the
- * walk, with the columns of each drawing in which the standing shoe is (facing right). The last
- * entry is the same foot in the first drawing of the next cycle, now trailing.
+ * walk, with the columns of each drawing in which the standing shoe is (facing right), and how
+ * many rows from the floor show only the shoe (6 unless stated). A stance starts at the drawing
+ * numbered `first` (0 unless stated). The drawing after the last one of a cycle is the first
+ * drawing of the next cycle.
  */
 const STANCES = [
   {
@@ -25,6 +27,32 @@ const STANCES = [
       ['walk-long-stride', 0, 14],
     ],
   },
+  ...['walk', 'run'].flatMap((move) => [
+    {
+      unit: 'shorty',
+      move,
+      foot: 'left',
+      tolerance: 2,
+      drawings: [
+        ['walk-feet-together', 0, 18, 2],
+        ['walk-foot-passing', 0, 16, 2],
+        ['walk-long-stride', 0, 22, 2],
+        ['walk-heel-lift', 0, 22, 2],
+        ['walk-front-foot-raised', 0, 18, 2],
+      ],
+    },
+    {
+      unit: 'shorty',
+      move,
+      foot: 'right',
+      first: 5,
+      tolerance: 2,
+      drawings: [
+        ['walk-heel-down', 20, 48, 2],
+        ['walk-feet-together', 18, 36, 2],
+      ],
+    },
+  ]),
   {
     unit: 'granny',
     move: 'walk',
@@ -40,7 +68,7 @@ const STANCES = [
 ];
 
 /** The column just past the front-most pixel of the shoe in the lowest rows between two columns. */
-function toe(image, from, to) {
+function toe(image, from, to, rows = 6) {
   const { pixels, width, height, transparent } = decodeIndexedPng(
     readFileSync(`assets/graphics/sprites/${image}.png`),
     image,
@@ -48,13 +76,13 @@ function toe(image, from, to) {
   const opaque = (x, y) => pixels[y * width + x] !== transparent;
   const columns = [...Array(Math.min(to, width) - from).keys()].map((i) => from + i);
   const floor = [...Array(height).keys()].findLast((y) => columns.some((x) => opaque(x, y)));
-  const shoe = columns.filter((x) => [0, 1, 2, 3, 4, 5].some((up) => opaque(x, floor - up)));
+  const shoe = columns.filter((x) => [...Array(rows).keys()].some((up) => opaque(x, floor - up)));
 
   return Math.max(...shoe) + 1;
 }
 
-for (const { unit, move, tolerance, drawings } of STANCES) {
-  test(`the standing foot of the ${unit}'s ${move} stays put on the street, both ways`, () => {
+for (const { unit, move, foot = 'standing', first = 0, tolerance, drawings } of STANCES) {
+  test(`the ${foot} foot of the ${unit}'s ${move} stays put on the street, both ways`, () => {
     const clips = capture({ unit }).clips.filter((c) => c.label === move);
 
     assert.equal(clips.length, 2);
@@ -62,14 +90,12 @@ for (const { unit, move, tolerance, drawings } of STANCES) {
     for (const { frames, direction } of clips) {
       const starts = frames.filter((f, i) => f.image !== frames[i - 1]?.image);
 
-      assert.equal(starts.length, drawings.length, `${direction}: drawings in one cycle`);
-
-      const places = drawings.map(([name, from, to], i) => {
-        const { image, left, width, mirrored } = starts[i];
+      const places = drawings.map(([name, from, to, rows], i) => {
+        const { image, left, width, mirrored } = starts[first + i];
 
         assert.equal(image, `${unit}/${name}`);
 
-        const column = toe(image, from, to);
+        const column = toe(image, from, to, rows);
 
         return mirrored ? -(left + width - column) : left + column;
       });

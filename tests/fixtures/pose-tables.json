@@ -4772,8 +4772,8 @@
             "ceiling": 78
           },
           "drawn": {
-            "bearing": 0,
-            "width": 46,
+            "bearing": -2,
+            "width": 48,
             "bottomInset": 0,
             "height": 42
           },
@@ -4885,8 +4885,8 @@
             "ceiling": 78
           },
           "drawn": {
-            "bearing": 0,
-            "width": 46,
+            "bearing": -2,
+            "width": 48,
             "bottomInset": 0,
             "height": 42
           },
