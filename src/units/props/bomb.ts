@@ -20,13 +20,15 @@ const GRAB_SCORE = 500;
 export const bomb = companion({
   name: 'bomb',
   attributes: { size: UnitSize.Prop },
+  // The sphere is drawn tall because the bomb shows at half height; 28 rows of inset keep its foot
+  // where it stood when the picture was shorter.
   poses: {
     BombFuseLong: {
       frames: ['bomb-fuse-long-flare'],
       picture: 'shorty/bomb-fuse-long',
       anchor: 24,
       hurt: { near: 14, far: 28, floor: 28, ceiling: 78 },
-      bottomInset: 20,
+      bottomInset: 28,
       height: 22,
     },
     BombFuseShort: {
@@ -34,7 +36,7 @@ export const bomb = companion({
       picture: 'shorty/bomb-fuse-short',
       anchor: 24,
       hurt: { near: 10, far: 24, floor: 28, ceiling: 78 },
-      bottomInset: 20,
+      bottomInset: 28,
       height: 22,
     },
     BombExplosion: {
