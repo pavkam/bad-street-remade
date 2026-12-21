@@ -13,7 +13,8 @@ import { startCast } from './adapters/play-stage.mjs';
 import { unitKinds } from './adapters/shipped.mjs';
 
 // The sound each thing that happens in a game asks for. A cue that a change of unit code drops,
-// renames or moves shows here by name. How each cue sounds is checked in
+// renames or moves shows here by name, and so does a pitched one that is asked for and turned away
+// by one of a higher priority. How each cue sounds is checked in
 // tests/browser-e2e/sound-fingerprints.spec.mjs.
 
 const NAMES = new Map(Object.entries(sounds).map(([name, sound]) => [sound, name]));
@@ -24,6 +25,7 @@ const cues = new Set();
 /** Write down what the game asks of its sound, a repeated request once with its count. */
 function listen(game) {
   const heard = [];
+  let ringing;
   const note = (what) => {
     const last = heard.at(-1);
 
@@ -42,11 +44,21 @@ function listen(game) {
     cues.add(NAMES.get(sound));
     reasons.add(reason);
     play(sound, priority, reason);
+
+    if (sound.patch?.loop) {
+      ringing = sound;
+    }
+
+    // A pitched cue takes its turn by priority: a request can be made and not heard.
+    if (!sound.patch && game.audio.playing !== sound) {
+      note(`${NAMES.get(sound)} (turned away)`);
+    }
   };
 
   game.audio.stop = (sound) => {
     // Stopping what is not selected changes nothing, except for a loop of percussion.
-    if (sound.patch?.loop || game.audio.playing === sound) {
+    if (ringing === sound || game.audio.playing === sound) {
+      ringing = undefined;
       note(`stop ${NAMES.get(sound)}`);
     }
 
@@ -86,6 +98,16 @@ function standingThug(x = 144, preset = 'thug-from-right') {
       }
     },
   });
+  // He takes what comes and does not answer, so a move is heard by itself.
+  const { sound } = thug;
+
+  thug.strike = () => false;
+  thug.sound = (cue, priority, reason) => {
+    if (!reason.startsWith('the thug')) {
+      sound(cue, priority, reason);
+    }
+  };
+
   run(stage, 167);
 
   return { stage, player, thug };
@@ -125,7 +147,10 @@ function playerStruck(impact, { health } = {}) {
 }
 
 /** One enemy or prop, left to act; `act` starts what it is to do. */
-function alone(preset, { x = 200, playerX = 96, milliseconds = 6000, act, behavior } = {}) {
+function alone(
+  preset,
+  { x = 200, playerX = 96, milliseconds = 6000, act, behavior, untouchable = false } = {},
+) {
   const stage = startCast({ cast: behavior === undefined ? [{ preset, x }] : [], playerX });
 
   if (behavior !== undefined) {
@@ -133,7 +158,11 @@ function alone(preset, { x = 200, playerX = 96, milliseconds = 6000, act, behavi
   }
 
   const heard = listen(stage.game);
-  const unit = unitsOf(stage)[1];
+  const [player, unit] = unitsOf(stage);
+
+  if (untouchable) {
+    player.receiveHit = () => {};
+  }
 
   act?.(unit, stage);
   run(stage, milliseconds);
@@ -200,10 +229,24 @@ const EVENTS = {
           },
         }),
     }),
+  'granny spins again after her purse has landed': () =>
+    alone('granny-from-right', {
+      milliseconds: 2500,
+      act: (granny) =>
+        granny.beginBehavior({
+          *create() {
+            yield* granny.turn();
+            yield* granny.projectileAttack();
+            yield* granny.turn();
+          },
+        }),
+    }),
   'bulldog barks': () => alone('bulldog', { act: doing('soundAttack'), milliseconds: 2000 }),
-  'bomb goes off': () => alone('bomb', { playerX: 400, behavior: SpawnBehavior.Bomb }),
+  'bomb goes off': () =>
+    alone('bomb', { playerX: 400, behavior: SpawnBehavior.Bomb, untouchable: true }),
   'biker struck off and crashing': () => alone('biker', { act: struck(Impact.Light) }),
-  'biker coming back': () => alone('biker', { behavior: SpawnBehavior.Default, x: 300 }),
+  'biker coming back': () =>
+    alone('biker', { behavior: SpawnBehavior.Default, x: 300, untouchable: true }),
   'gorilla jumps and lands': () =>
     alone('gorilla', {
       act: (gorilla) =>
@@ -232,12 +275,12 @@ const EVENTS = {
 const EXPECTED = {
   'standing jump and landing': 'jump, landing',
   'running jump and landing': 'jump, landing',
-  punch: 'punch, thugMiddleStrike, stop heldStrike',
+  punch: 'punch',
   'two-handed punch': 'lowHit',
   headbutt: 'grab, shake, headbutt',
   'low grab': 'grab, knockback',
   'overhead throw': 'grab, heldStrike x7, stop heldStrike, heldStrikeFinale',
-  'lifting one too heavy': 'grab, stop heldStrike, shake, knockback',
+  'lifting one too heavy': 'grab, shake, knockback',
   'flying kick': 'leap, kick',
   'knee drive': 'grab, kneeDrive x14',
   'body slam': 'grab, slam',
@@ -247,8 +290,8 @@ const EXPECTED = {
   'turning knee': 'grab, kick',
   'headbutt at thin air': '',
   'flying kick at thin air': 'leap',
-  'player struck down where he stands': 'stop heldStrike, spinningHit',
-  'player spun round': 'stop heldStrike, spinningHit',
+  'player struck down where he stands': 'spinningHit',
+  'player spun round': 'spinningHit',
   'player thrown': 'slam',
   'player thrown, out of stamina': 'knockdown',
   'player slides': 'slam',
@@ -260,11 +303,13 @@ const EXPECTED = {
   "thug's overhead cut": 'thugOuterStrike',
   "thug's crossing slash": 'thugOuterStrike',
   'granny spins and throws her purse':
-    'grannyTurn x3, grannyProjectile, stop grannyProjectile, stop heldStrike, spinningHit',
+    'grannyTurn x3, grannyProjectile, stop grannyProjectile, spinningHit',
+  'granny spins again after her purse has landed':
+    'grannyTurn x3, grannyProjectile, grannyTurn, grannyTurn (turned away), stop grannyProjectile, spinningHit, grannyTurn x2',
   'bulldog barks': 'bulldogAttack x5',
   'bomb goes off': 'shake, fuseImpact, slam',
   'biker struck off and crashing': 'knockback, fuseImpact',
-  'biker coming back': 'recovery, slam, recovery, knockdown, recovery x3',
+  'biker coming back': 'recovery x4',
   'gorilla jumps and lands': 'landing, shake',
   'heart caught': 'extraLife',
   'extra life earned': 'extraLife',

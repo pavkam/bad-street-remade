@@ -3,6 +3,12 @@ import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   testDir: '.',
+  // Rendering every cue keeps a processor busy, which upsets the tests that watch pictures arrive.
+  // It waits for them.
+  projects: [
+    { name: 'page', testIgnore: /sound-fingerprints/ },
+    { name: 'sounds', testMatch: /sound-fingerprints/, dependencies: ['page'] },
+  ],
   outputDir: '../../test-results/browser',
   reporter: 'list',
   use: { browserName: 'chromium', headless: true, screenshot: 'only-on-failure' },

@@ -72,6 +72,8 @@ Three checks make a lost or changed sound fail by name.
 - [What each cue sounds like](../../tests/browser-e2e/sound-fingerprints.spec.mjs): every cue rendered by the live synthesizer and browser sink, alone and over the theme, and compared with a file in [sound-fingerprints/](../../tests/sound-fingerprints/): length, peak, loudness every 10 ms, onsets, spectral centroid, band energies and pitch. A silent cue, or one lost under the theme, fails too. It runs in `npm run test:e2e:browser`.
 - [That the two lists agree](../../tests/sound-fingerprint-files.test.mjs): every exported cue has a fingerprint.
 
+Each file also holds the cue's mix over the theme, so a change to the theme or the sink moves every fingerprint.
+
 A test run never writes a fingerprint. After an intended change run `npm run sounds:update`, listen to the sound and commit the files with it: their diff is the record of what changed. Update only for changes you meant to make.
 
 ## Adding and checking a sound
