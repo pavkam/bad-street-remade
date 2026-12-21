@@ -15,7 +15,7 @@ npm ci
 npm start
 ```
 
-Open [the local game](http://127.0.0.1:8088) or the hosted version and click **Play**. Click or tap a menu item, or move with **↑ ↓** and press **Enter** to select. Use **← →** to change the stage, player count and audio settings. **Controls** shows the moves and **High Scores** opens the standings.
+Open [the local game](http://127.0.0.1:8088) or the hosted version. The title opens as soon as the page loads; sound starts with your first key press or tap. Click or tap a menu item, or move with **↑ ↓** and press **Enter** to select. Use **← →** to change the stage, player count and audio settings. **Controls** shows the moves and **High Scores** opens the standings.
 
 Move with the arrows. Hold a direction and press **Enter** to attack. Press **Esc** for the pause menu. Change **All Sound** or **Music**, look up the controls or check the standings. Press **Esc** to go back and **Esc** again to resume. Choose **Main Menu** and confirm to leave the current game.
 
@@ -23,7 +23,7 @@ See the [game rules](docs/gameplay/index.md) for attacks, enemies, checkpoints, 
 
 ## Credits
 
-Choose **Credits** while the game loads, before Play or after quitting. The original title credits also appear during the opening.
+Choose **Credits** below the game. The original title credits also appear during the opening.
 
 | Bad Street Brawler · © 1987 Beam Software          | Bad Street Brawler Remade                                                  |
 | -------------------------------------------------- | -------------------------------------------------------------------------- |

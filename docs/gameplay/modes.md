@@ -2,7 +2,9 @@
 
 [Gameplay](index.md)
 
-Click **Play** to see the title credits. Press a key to skip them or wait three seconds for the main menu. Click or tap an item, or use **Up** and **Down** to move the yellow bar. **Enter** selects the highlighted item. **Left** and **Right** change the stage, player count or audio setting. Choose **Start Game** when you're ready.
+Open the page to see the title credits. Press a key to skip them or wait three seconds for the main menu. Click or tap an item, or use **Up** and **Down** to move the yellow bar. **Enter** selects the highlighted item. **Left** and **Right** change the stage, player count or audio setting. Choose **Start Game** when you're ready.
+
+Browsers keep sound off until you interact with the page, so the game plays silently until your first key press or tap. That press or tap also reaches the game.
 
 The first three streets are available at the start. Following the [street route](streets/index.md) expands the choice through Street Seven. Returning to the menu keeps your selection and the streets you've unlocked.
 
@@ -43,4 +45,4 @@ Leave the main menu idle for nine seconds and a demonstration starts on the open
 
 ## Leaving and restarting
 
-To leave a fight, press **Esc**, choose **Main Menu**, then confirm **End Game**. This gives up your current run. **Cancel** takes you back to the pause menu. **Quit** on the main menu returns to the launch screen. Clicking **Restart** there resets the menu choices, unlocked streets and high scores. Losing keyboard focus releases the held controls.
+To leave a fight, press **Esc**, choose **Main Menu**, then confirm **End Game**. This gives up your current run. **Cancel** takes you back to the pause menu. **Quit** on the main menu goes back to the opening credits as a new game, which resets the menu choices, unlocked streets and high scores. Losing keyboard focus releases the held controls.
