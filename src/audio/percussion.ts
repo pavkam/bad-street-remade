@@ -42,6 +42,8 @@ export interface Patch {
   readonly loop?: boolean;
   /** Level of the whole sound against the others, in decibels. */
   readonly gainDb?: number;
+  /** Turn the music down while this sound rings. Short hits leave it alone. */
+  readonly ducksMusic?: boolean;
 }
 
 const SHORTEST_ATTACK_MS = 0.5;
@@ -148,7 +150,7 @@ function validateLayer(layer: Layer): void {
 
 /** Check a patch read from data before a fight needs it. */
 export function validatePatch(patch: Patch): void {
-  checkFields(patch, ['layers', 'loop', 'gainDb']);
+  checkFields(patch, ['layers', 'loop', 'gainDb', 'ducksMusic']);
   validateArray(patch.layers, 'layers');
 
   if (!patch.layers.length) {

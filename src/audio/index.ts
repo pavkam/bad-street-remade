@@ -96,6 +96,8 @@ export interface Voicing {
   readonly sustainMs?: number;
   /** Time for each sounding part to fade to silence. Zero or omitted sustains the part. */
   readonly decayMs?: readonly number[];
+  /** Turn the music down while this cue sounds. Short hits leave it alone. */
+  readonly ducksMusic?: boolean;
 }
 
 interface TrackOptions {

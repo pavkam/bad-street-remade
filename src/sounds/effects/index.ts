@@ -180,17 +180,24 @@ export interface Percussion extends Track {
   readonly score: Patch;
 }
 
+/** How the game mixes a cue with the rest, apart from what its score says. */
+export interface Mixing {
+  /** Turn the music down while the cue sounds: for long, held and tune-like cues only. */
+  readonly ducksMusic?: boolean;
+}
+
 /** Check the layers and wrap them as a track, so it is requested and stopped like any sound. */
-export function percussion(score: Patch): Percussion {
+export function percussion(score: Patch, { ducksMusic }: Mixing = {}): Percussion {
   validatePatch(score);
   const duration = patchMs(score);
   const silent: Part = () => [rest(duration)];
+  const patch = ducksMusic ? { ...score, ducksMusic } : score;
 
-  return { ...track([silent]), patch: score, score };
+  return { ...track([silent]), patch, score };
 }
 
 /** The track factory checks all waveform names and the entry bend before playback. */
-export function effect(score: Score): Effect {
+export function effect(score: Score, { ducksMusic }: Mixing = {}): Effect {
   checkFields(score, ['parts', 'bendMs', 'portamentoMs', 'sustainMs', 'gainDb']);
   validateArray(score.parts, 'parts');
   const parts = score.parts.map(part);
@@ -203,6 +210,7 @@ export function effect(score: Score): Effect {
     ...(score.sustainMs !== undefined && { sustainMs: score.sustainMs }),
     ...(score.gainDb !== undefined && { gainDb: score.gainDb }),
     ...(decayMs.some((time) => time !== 0) && { decayMs }),
+    ...(ducksMusic && { ducksMusic }),
   };
 
   return { ...track(parts, { voicing }), score };
