@@ -22,7 +22,7 @@ jobs:
           site="$RUNNER_TEMP/site"
           mkdir -p "$site/dist"
           cp index.html "$site/"
-          cp dist/{title.png,arcade.woff2,OFL.txt} "$site/dist/"
+          cp dist/{arcade.woff2,OFL.txt} "$site/dist/"
           sed '/^\/\/# sourceMappingURL=/d' dist/browser-bundle.js > "$site/dist/browser-bundle.js"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main'

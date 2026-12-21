@@ -1,4 +1,4 @@
-// The training page is a separate entry. Never change the game's launch page or bundle.
+// The training page is a separate entry. Never change the game's page or bundle.
 import { copyFile } from 'node:fs/promises';
 import { bundlePage, inRoot } from './page-bundle.mjs';
 

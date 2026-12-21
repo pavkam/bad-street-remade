@@ -426,6 +426,10 @@ test('Control attacks with the arrows while Control shortcuts stay with the brow
   press('ControlRight', 'Control');
   assert.equal(press('KeyR', 'r').defaultPrevented, false);
   assert.deepEqual(held(), [], 'a shortcut releases the buttons');
+  h.window.dispatchEvent(
+    Object.assign(new Event('keyup'), { code: 'ControlRight', key: 'Control' }),
+  );
+  assert.equal(active.pollKey(), 'ControlLeft', 'only the Control let go on its own was a press');
   press('ControlRight', 'Control');
   h.window.dispatchEvent(new Event('blur'));
   assert.deepEqual(held(), []);

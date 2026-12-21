@@ -12,6 +12,8 @@ const BUTTON_KEYS = new Map<string, Button>([
   ['ControlRight', 'attack'],
 ]);
 
+const CONTROL_KEYS: ReadonlySet<string> = new Set(['ControlLeft', 'ControlRight']);
+
 /** The keys without a character that the game takes; every key that types one is the game's too. */
 const NAMED_KEYS: ReadonlySet<string> = new Set([
   ...BUTTON_KEYS.keys(),
@@ -63,7 +65,11 @@ export function keyboard(): Keyboard {
       }
 
       keysDown.add(code);
-      pressed.push(typedKey(code, key));
+
+      // Control also starts browser shortcuts, so it is a key press only once let go on its own.
+      if (!CONTROL_KEYS.has(code)) {
+        pressed.push(typedKey(code, key));
+      }
 
       return true;
     },
@@ -80,6 +86,11 @@ export function keyboard(): Keyboard {
 
       if (button !== undefined) {
         buttons.delete(button);
+      }
+
+      // A shortcut or lost focus releases everything first, so it never gets here.
+      if (CONTROL_KEYS.has(code)) {
+        pressed.push(code);
       }
 
       return true;

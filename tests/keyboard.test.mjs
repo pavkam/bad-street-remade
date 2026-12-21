@@ -43,9 +43,15 @@ test('either Control key is the attack button and a named key to the menus', () 
 
     assert.equal(keyboard.press(code, 'Control'), true);
     assert.deepEqual([...keyboard.heldButtons()], ['attack']);
-    assert.equal(keyboard.nextKey(), code);
+    assert.equal(keyboard.nextKey(), undefined, 'a shortcut may be starting');
     assert.equal(keyboard.release(code), true);
     assert.equal(keyboard.heldButtons().size, 0);
+    assert.equal(keyboard.nextKey(), code);
+
+    keyboard.press(code, 'Control');
+    keyboard.releaseAll();
+    keyboard.release(code);
+    assert.equal(keyboard.nextKey(), undefined, 'a shortcut or lost focus selects nothing');
   }
 });
 

@@ -28,7 +28,7 @@ const CONTROLS = [
   ['LEFT/RIGHT', 'WALK'],
   ['UP', 'JUMP'],
   ['DOWN', 'CROUCH'],
-  ['ENTER/CTRL', 'ATTACK'],
+  ['ENT/CTRL', 'ATTACK'],
   ['ESC', 'PAUSE'],
 ] as const;
 

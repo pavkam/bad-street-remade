@@ -2,7 +2,7 @@
 
 [Gameplay](../index.md) › [Units](index.md)
 
-Use the arrows to move and **Enter**, **Ctrl** (either side) or **Numpad 5** for Attack. On macOS, Ctrl with an arrow switches desktops or opens Mission Control by default, so use Enter there or turn those shortcuts off. Hold a direction with Attack to choose a move. **Forward** means the way your fighter faces. When facing left, use Left for the forward attack. Walking left or right changes your facing. Pressing the opposite direction with Attack asks for a back attack.
+Use the arrows to move and **Enter**, **Ctrl** (either side) or **Numpad 5** for Attack. In menus Ctrl selects when you let it go, so a browser shortcut does not pick a row. On macOS, Ctrl with an arrow switches desktops or opens Mission Control by default, so use Enter there or turn those shortcuts off. Hold a direction with Attack to choose a move. **Forward** means the way your fighter faces. When facing left, use Left for the forward attack. Walking left or right changes your facing. Pressing the opposite direction with Attack asks for a back attack.
 
 ## Moving
 
