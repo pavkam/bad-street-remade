@@ -24,7 +24,7 @@ const parameters = {
     ],
     /**
      * Points on top of the tens of the time bonus after its ones earned a life.
-     * Approved departure: both players get it (player two's original 7,300 and its stray digit are gone).
+     * Both players get the same amount.
      */
     extraLifePoints: 5000,
   },
