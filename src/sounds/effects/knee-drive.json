@@ -19,6 +19,41 @@
         "hz": 700,
         "q": 1.1
       }
+    },
+    {
+      "wave": "triangle",
+      "hz": 196,
+      "toHz": 147,
+      "level": 0.34,
+      "curve": 1,
+      "sweepMs": 200,
+      "attackMs": 4,
+      "holdMs": 60,
+      "decayMs": 150,
+      "drive": 1.6
+    },
+    {
+      "wave": "triangle",
+      "hz": 212,
+      "toHz": 160,
+      "level": 0.18,
+      "curve": 1,
+      "sweepMs": 200,
+      "attackMs": 4,
+      "holdMs": 60,
+      "decayMs": 150
+    },
+    {
+      "wave": "triangle",
+      "hz": 528,
+      "toHz": 440,
+      "level": 0.11,
+      "curve": 1,
+      "sweepMs": 150,
+      "attackMs": 4,
+      "holdMs": 40,
+      "decayMs": 110
     }
-  ]
+  ],
+  "gainDb": -0.8
 }
