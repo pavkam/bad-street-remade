@@ -34,3 +34,9 @@ Touch the heart to refill stamina and earn [points](../scoring.md). The [award c
 ## Speech bubbles
 
 A bubble can mark progress toward Granny's next throw, her show of the purse or a successful grab on the bulldog. Bubbles use [overhead space](../streets/encounters.md#room-on-the-street) and can disappear when a taller fighter needs it.
+
+### Small talk
+
+Now and then someone mutters a word about the fight. The player grumbles after a fall, puzzles over a swing at thin air, sighs when left standing about and frets when a bomb arrives. Enemies greet him, gloat over a hit, protest at being struck and gape when he jumps over them, each in their own words. The Biker is too fast to chat and Invisible Shorty stays discreet.
+
+These bubbles are only pictures. They take no room on the street, change no hit, score or timing and draw from their own random numbers. There is at most one, on screen for about 1.3 seconds. A street opens in silence for 6 seconds, stays quiet for 12 seconds after each bubble and gives each speaker 30 seconds off. Most prompts pass without a word, and an enemy crowding the player keeps quiet so its words are not taken for his. Whoever stands too near the right edge for a bubble stays quiet too. Granny's and the bulldog's own bubbles take precedence.
