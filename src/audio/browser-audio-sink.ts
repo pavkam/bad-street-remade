@@ -69,6 +69,15 @@ const HALF = 0.5;
  * is thin and plucked, the bass a full square and the melody reedy. Effects keep plain squares.
  */
 const MUSIC_DUTY = [PULSE_NARROW, PULSE_SQUARE, PULSE_REEDY] as const;
+/** Levels of the music's parts against an even share of the volume. */
+const ACCOMPANIMENT_LEVEL = 0.65;
+const BASS_LEVEL = 0.5;
+const MELODY_LEVEL = 1.3;
+/**
+ * Level of the music's part in each slot: accompaniment, bass, melody. The tune leads. The other
+ * parts sit under it, the bass lowest, as its long C3 would otherwise drone as loud as the melody.
+ */
+const MUSIC_LEVEL = [ACCOMPANIMENT_LEVEL, BASS_LEVEL, MELODY_LEVEL] as const;
 /** A narrow pulse carries less energy than a square. This lifts it back part of the way. */
 const NARROW_PULSE_LIFT = 1;
 /** Decibels for a tenfold change in amplitude. */
@@ -379,7 +388,8 @@ export function browserAudioSink(): AudioSink {
       }
 
       const gain = voice.gain.gain;
-      const level = hz > 0 ? (voice.lift * volume) / count : 0;
+      const mix = voicing ? 1 : (MUSIC_LEVEL[index] ?? 1);
+      const level = hz > 0 ? (voice.lift * mix * volume) / count : 0;
 
       if (previousVoicing?.decayMs?.[index] || voice.shaped) {
         gain.cancelScheduledValues(at);

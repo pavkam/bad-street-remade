@@ -584,9 +584,10 @@ test('a fading part keeps its tail through pitch changes and yields to the next 
   assert.deepEqual(accent, firstHit);
   context.currentTime = 2.07;
   playTones([110, 220]);
+  // The music takes the slot back at the level of its bass part.
   assert.deepEqual(accent.slice(-2), [
     ['cancel', 2.07],
-    [0.5, 2.07],
+    [0.25, 2.07],
   ]);
   await close();
 });
@@ -649,7 +650,7 @@ test('the sink shares volume across sounding parts, reuses their oscillators and
   assert.ok(oscillators.every(({ stopped }) => stopped));
 });
 
-test('the music gives each slot its own pulse width and lifts the narrow ones', async (t) => {
+test('the music gives each slot its own pulse width and lets the melody lead', async (t) => {
   const { browser, contexts } = harness(t);
   const { activate, playTones, close } = browser.speaker;
 
@@ -665,7 +666,8 @@ test('the music gives each slot its own pulse width and lifts the narrow ones', 
     .slice(2)
     .map(({ gain }) => gain.events.filter(([first]) => typeof first === 'number').at(-1)[0] * 3);
 
-  assert.ok(thin > reedy && reedy > full && full === 1, 'a narrower pulse is lifted more');
+  assert.ok(reedy > thin && thin > full, 'the melody leads and the bass sits lowest');
+  assert.ok(Math.abs(thin / 0.65 - 1.5) < 1e-9, 'the narrow pulse is lifted');
   await close();
 });
 
