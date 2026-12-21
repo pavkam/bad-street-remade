@@ -8,7 +8,7 @@ const module = (path) => import(pathToFileURL(resolve(dist, path)));
 const { renderPatch, patchMs } = await module('audio/percussion.js');
 const sounds = await module('sounds/index.js');
 const RATE = 48000;
-const PATCH_VOLUME = 0.55;
+const PATCH_VOLUME = 0.45;
 const db = (value) => (20 * Math.log10(Math.max(value, 1e-6))).toFixed(1);
 const rms = (x) => Math.sqrt(x.reduce((sum, v) => sum + v * v, 0) / x.length);
 

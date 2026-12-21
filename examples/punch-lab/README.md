@@ -14,9 +14,9 @@ The ring stays on one screen. The camera follows jumps vertically and the ring s
 
 ## Hear a move take over the music
 
-Open [Sound check](http://127.0.0.1:8088/#sound) before a run. Click **Play theme**, wait for the tune, then **Trigger**. Compare **Low hit** with **Jump**. The first notes come from the pitches that were playing when you clicked. Set **Pitch bend** to zero to hear a straight attack. The part selectors change the waveforms on your next trigger.
+Open [Sound check](http://127.0.0.1:8088/#sound) before a run. Click **Play theme**, wait for the tune, then **Trigger**. The theme plays on, ducked, under the sound. Compare **Low hit**, which is [percussion](../../src/sounds/README.md#percussive-sounds), with **Granny projectile**, which is pitched: its first notes slide out of the notes the theme is playing, **Pitch bend** sets how fast and the part selectors change its waveforms.
 
-Try **Held strike** and click **Release** to let the music pick up where it stopped. **Impact** plays the short burst from a screen shake. **Stop**, **Close** or Escape ends the audition.
+Try **Held strike** and click **Release** to let the music swell back. **Impact** plays the short burst from a screen shake. **Stop**, **Close** or Escape ends the audition.
 
 The lab remembers edits to each effect until you reload. **Reset effect** restores just the selected one. **Save JSON** downloads its full [score](../../src/sounds/README.md). To use it in the game, replace the matching file in [effects/](../../src/sounds/effects/) and rebuild.
 

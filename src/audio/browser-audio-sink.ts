@@ -7,7 +7,7 @@ import { type Patch, renderPatch } from './percussion.js';
 /** The gain of the output, which the tone and the noise share (1 is full scale). */
 const OUTPUT_VOLUME = 0.18;
 /** The gain of the percussive patches, which skip the tone's filters so their snap comes through. */
-const PATCH_VOLUME = 0.55;
+const PATCH_VOLUME = 0.45;
 /** Time constant of the fade that takes a patch out early or before its next strike, in seconds. */
 const PATCH_FADE_SECONDS = 0.003;
 const PATCH_STOP_SECONDS = 0.025;
@@ -255,7 +255,8 @@ export function browserAudioSink(): AudioSink {
 
       outputGain.gain.value = OUTPUT_VOLUME;
       duckFilter.type = 'lowpass';
-      duckFilter.frequency.value = LOW_PASS_HERTZ;
+      // At half the sample rate the filter passes everything: it colours only a ducked tune.
+      duckFilter.frequency.value = context.sampleRate / 2;
       duckFilter.Q.value = LOW_PASS_Q;
       duckGain.gain.value = 1;
       duckFilter.connect(duckGain).connect(outputGain);
@@ -326,7 +327,7 @@ export function browserAudioSink(): AudioSink {
     const held = (effects?.plays ?? false) || [...ringing.keys()].some((patch) => patch.loop);
     const params = [
       [duckGain.gain, DUCKED_LEVEL, 1],
-      [duckFilter.frequency, DUCKED_HERTZ, LOW_PASS_HERTZ],
+      [duckFilter.frequency, DUCKED_HERTZ, context.sampleRate / 2],
     ] as const;
 
     for (const [param, ducked, open] of params) {

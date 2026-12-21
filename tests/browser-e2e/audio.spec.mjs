@@ -489,3 +489,127 @@ test('every percussive sound is heard over the tune, sounds the same each time a
     expect(jump, `${name} does not click`).toBeLessThan(0.05);
   }
 });
+
+test('pitched effects let the tune swell back, and a cut-off strike does not click', async ({
+  page,
+}) => {
+  await page.goto(process.env.BADSTR_URL);
+  const { pitched, retriggers } = await page.evaluate(async () => {
+    const { browserAudioSink } = await import('/dist/audio/browser-audio-sink.js');
+    const { synthesizer } = await import('/dist/audio/synthesizer.js');
+    const { GameParameters } = await import('/dist/parameters.js');
+    const sounds = await import('/dist/sounds/index.js');
+    const rate = 48000;
+    const duration = 6;
+    let graph;
+
+    globalThis.AudioContext = class extends globalThis.OfflineAudioContext {
+      constructor() {
+        super(1, rate * duration, rate);
+        graph = this;
+      }
+
+      async resume() {
+        if (this.currentTime > 0) {
+          await super.resume();
+        }
+      }
+
+      async close() {}
+    };
+
+    /** The game's own clock: `ask` runs every 8 ms with the time of that wake. */
+    async function render(ask, music = true) {
+      const speaker = browserAudioSink();
+      const audio = synthesizer(speaker);
+
+      await speaker.activate();
+
+      if (music) {
+        audio.enqueue(sounds.streetTheme, GameParameters.clock.musicRate);
+        audio.playMusic();
+      }
+
+      const tick = audio.timer(0);
+      const stops = [];
+
+      for (let ms = 8; ms < duration * 1000 - 8; ms += 8) {
+        stops.push([ms, graph.suspend(ms / 1000)]);
+      }
+
+      const rendering = graph.startRendering();
+
+      for (const [ms, stop] of stops) {
+        await stop;
+        ask(audio, ms);
+        tick(ms);
+        await graph.resume();
+      }
+
+      const samples = (await rendering).getChannelData(0);
+
+      await speaker.close();
+
+      return samples;
+    }
+
+    const rms = (x) => Math.sqrt(x.reduce((sum, v) => sum + v * v, 0) / x.length);
+    const steepest = (x) =>
+      x.reduce((most, v, i) => (i ? Math.max(most, Math.abs(v - x[i - 1])) : most), 0);
+    const theme = await render(() => {});
+    const pitched = [];
+
+    for (const name of ['grannyTurn', 'grannyProjectile', 'extraLife']) {
+      const ask = (audio, ms) => {
+        // A looping turn is asked for again while the purse goes round.
+        if (ms === 800 || (name === 'grannyTurn' && ms > 800 && ms < 2000 && ms % 56 === 0)) {
+          audio.play(sounds[name], 5, 'granny');
+        }
+
+        if (name === 'grannyTurn' && ms === 2000) {
+          audio.stop(sounds[name]);
+        }
+      };
+
+      const mix = await render(ask);
+      const alone = await render(ask, false);
+
+      pitched.push({
+        name,
+        heard: rms(alone.subarray(rate * 0.8, rate * 1.4)),
+        silentAfter: rms(alone.subarray(rate * 5)),
+        later: rms(mix.subarray(rate * 4)) / rms(theme.subarray(rate * 4)),
+      });
+    }
+
+    const retriggers = [];
+
+    for (const [name, every] of [
+      ['knockdown', 112],
+      ['fuseImpact', 104],
+      ['kick', 80],
+    ]) {
+      const once = await render((audio, ms) => ms === 800 && audio.play(sounds[name], 5, 'once'));
+      const often = await render((audio, ms) => {
+        if (ms >= 800 && ms < 2000 && (ms - 800) % every === 0) {
+          audio.play(sounds[name], 5, 'again');
+        }
+      });
+
+      retriggers.push({ name, jump: steepest(often) - steepest(once) });
+    }
+
+    return { pitched, retriggers };
+  });
+
+  for (const { name, heard, silentAfter, later } of pitched) {
+    expect(heard, name).toBeGreaterThan(0.02);
+    expect(silentAfter, `${name} leaves no voice sounding`).toBeLessThan(0.001);
+    expect(later, `${name} leaves the tune as loud as before`).toBeGreaterThan(0.85);
+    expect(later, `${name} leaves the tune as loud as before`).toBeLessThan(1.15);
+  }
+
+  for (const { name, jump } of retriggers) {
+    expect(jump, `${name} cut off by the next does not click`).toBeLessThan(0.08);
+  }
+});

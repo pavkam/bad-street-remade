@@ -3,6 +3,8 @@ import test from 'node:test';
 import { patchMs, renderPatch } from '../dist/audio/percussion.js';
 import { NO_OUTPUT } from '../dist/audio/index.js';
 import { synthesizer } from '../dist/audio/synthesizer.js';
+import { STEPS_PER_TICK } from '../dist/audio/time.js';
+import { GameParameters } from '../dist/parameters.js';
 import { percussion } from '../dist/sounds/effects/index.js';
 import * as sounds from '../dist/sounds/index.js';
 
@@ -96,6 +98,49 @@ test('the sound switch stops the percussion and holds back new strikes', () => {
   audio.toggleSound();
   audio.play(sounds.punch, 0, 'muted');
   assert.deepEqual(heard, [['stop all']]);
+});
+
+test('at the playing tempo the tune keeps its time under a pitched effect', () => {
+  const rate = GameParameters.clock.musicRate;
+
+  /** How many musical steps the tune has taken in six seconds, with an effect along the way. */
+  function steps(effect) {
+    const audio = synthesizer(NO_OUTPUT);
+    let taken = 0;
+
+    audio.enqueue(sounds.streetTheme, rate);
+    audio.playMusic();
+    const [first] = audio.music;
+    const step = first.step.bind(first);
+
+    first.step = () => {
+      taken++;
+      step();
+    };
+
+    const tick = audio.timer(0);
+
+    for (let ms = 1; ms <= 6000; ms++) {
+      if (ms === 1000 && effect) {
+        audio.play(effect, 5, 'mid phrase');
+      }
+
+      tick(ms);
+    }
+
+    assert.equal(audio.playing, sounds.streetTheme);
+
+    return taken;
+  }
+
+  const alone = steps();
+
+  for (const name of ['grannyProjectile', 'extraLife']) {
+    const under = steps(sounds[name]);
+
+    // Within two ticks of the theme, whichever way the effect's ticks fell.
+    assert.ok(Math.abs(under - alone) <= 2 * STEPS_PER_TICK, `${name}: ${under} of ${alone}`);
+  }
 });
 
 test('bad patch data fails before a fight', () => {
