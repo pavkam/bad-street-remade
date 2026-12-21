@@ -2,7 +2,7 @@ import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from './index.js
 import { STEP_MS } from '../timing.js';
 import { knockdown } from '../sounds/index.js';
 import { CLOCK_DIGITS, STAGE_DIGITS } from '../hud/index.js';
-import { formatCounter, ok, validateInteger } from '../utils.js';
+import { formatCounter, validateInteger } from '../utils.js';
 import { HUD_HEIGHT } from '../geometry.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import { image } from '../rendering/index.js';
@@ -81,8 +81,7 @@ export function showStageCard(state: StageScreen): boolean {
     return false;
   }
 
-  ok(session.turn, 'A stage card needs an active player');
-  hud.showPlayer(session.turn, { stage: session.active.stageNumber });
+  hud.showPlayer('first', { stage: session.active.stageNumber });
   const startWidth = 50;
 
   stageCard(state, stageStart(session.active.stageNumber), startWidth);
@@ -123,8 +122,7 @@ export class StagePlay {
     const { session } = this.game;
 
     if (!session.isDemo) {
-      ok(session.turn, 'A stage needs an active player');
-      this.game.hud.showTurn(session.turn, session.isTwoPlayerGame);
+      this.game.hud.showTurn('first', false);
     }
 
     this.game.beginScreen();
@@ -160,17 +158,17 @@ export class StagePlay {
 
   /**
    * The street this entry plays: a new game's first, the next one after a cleared street (with the
-   * time bonus, if the player earns it), or the same one again. 'to-menu' when a key leaves.
+   * time bonus), or the same one again. 'to-menu' when a key leaves.
    */
   private async startDueStreet(): Promise<FlowStep> {
     const { session } = this.game;
-    const { stage, earnsTimeBonus } = session.active;
+    const { stage } = session.active;
 
     if (stage === 'not-started') {
       session.startFirstStreet();
       this.game.lobby.offerStreet(session.active.streetIndex);
     } else if (stage === 'cleared') {
-      if (earnsTimeBonus && (await this.awardRemainingTimeBonus()) === 'to-menu') {
+      if ((await this.awardRemainingTimeBonus()) === 'to-menu') {
         return 'to-menu';
       }
 
@@ -229,7 +227,7 @@ export class StagePlay {
       const { session, hud, playfield } = this.game;
 
       if (!session.isDemo) {
-        hud.showPlayer(session.turn, { score: session.active.score });
+        hud.showPlayer('first', { score: session.active.score });
       }
 
       const outcome = await playfield.playTurn(async () => {
@@ -257,7 +255,7 @@ export class StagePlay {
   /**
    * What the stage does after the demo's exit check: a key leaves for the demo, a dead player costs a
    * life (and ends the demo, or the game on the last one), and a cleared street starts again on the
-   * next. The session answers and changes the players; this owns what the screens and the units do.
+   * next. The session answers and changes the player; this owns what the screens and the units do.
    */
   async outcomeAfterCheck(): Promise<LifecycleOutcome> {
     const { session } = this.game;
@@ -274,33 +272,21 @@ export class StagePlay {
       }
 
       const exhausted = session.takeLife();
-      let afterTable: FlowStep = 'continue';
 
-      this.game.hud.showPlayer(session.turn, { lives: session.active.lives });
+      this.game.hud.showPlayer('first', { lives: session.active.lives });
 
       if (exhausted) {
         this.game.hud.showTime(session.secondsRemaining);
-        afterTable = await this.game.highScores.show(session.active.score);
+        await this.game.highScores.show(session.active.score);
 
-        if (this.game.isStopped()) {
-          return 'to-menu';
-        }
-      }
-
-      const loser = session.active;
-
-      session.passTurn();
-
-      if (session.gameOver) {
         return 'to-menu';
       }
 
-      // It is the player who lost the life that leaves the street, also when the turn has passed:
-      // one who had already won it goes on to the next street when their turn comes back.
-      loser.leaveStage();
+      // A life lost during the clear delay still wins the street.
+      session.active.leaveStage();
       this.resetStageScreen();
 
-      return afterTable === 'to-menu' ? 'to-menu' : 'restart-stage';
+      return 'restart-stage';
     }
 
     if (!this.streetFinished()) {
@@ -374,10 +360,14 @@ export class StagePlay {
     // The bar is drawn when the lives change. In play it already shows them; a test that sets the
     // lives by hand shows the old bar through the count.
     if (session.awardTimeBonus(session.secondsRemaining)) {
-      hud.showPlayer(session.turn, { lives: session.active.lives });
+      if (!session.isDemo) {
+        hud.showPlayer('first', { lives: session.active.lives });
+      }
     }
 
-    hud.showPlayer(session.turn, { score: session.active.score });
+    if (!session.isDemo) {
+      hud.showPlayer('first', { score: session.active.score });
+    }
 
     if ((await this.game.wait(COMPLETE_BANNER_MS)) === 'to-menu') {
       return 'to-menu';

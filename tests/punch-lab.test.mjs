@@ -15,7 +15,7 @@ async function open() {
   const lab = punchLab((message) => messages.push(message));
   const session = game({ ...testHost(), ...STAND_IN_DISPLAY, streets: [lab.street] });
 
-  session.startSession(session.newGame(1));
+  session.startSession(session.newGame());
   const field = session.loadStreet();
 
   field.open();

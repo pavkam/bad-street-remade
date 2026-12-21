@@ -214,7 +214,7 @@ test('walking an extended promenade reaches the same gate from the start and the
   for (const [checkpoint, start] of extended.checkpoints.entries()) {
     const trial = game({ ...testHost(), ...STAND_IN_DISPLAY, streets: [extended] });
 
-    trial.startSession(trial.newGame(1));
+    trial.startSession(trial.newGame());
     trial.session.active.checkpoint = checkpoint;
     const field = trial.loadStreet();
 

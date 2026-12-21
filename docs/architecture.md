@@ -51,7 +51,7 @@ const first = game(testHost());
 const second = game(testHost());
 const { newGame, startSession } = first;
 
-startSession(newGame(2, 3));
+startSession(newGame(3));
 first.keyboard.press('KeyX', 'x');
 second.pollKey(); // undefined
 first.pollKey(); // 'X'

@@ -169,7 +169,7 @@ test('one turn handles arrivals, session checks, presentation and the next actio
     },
   });
 
-  current.startSession(current.newGame(1));
+  current.startSession(current.newGame());
   const field = current.loadStreet();
   const { step, playTurn, stop, hide, units } = field;
 

@@ -96,7 +96,7 @@ class PlayedStage {
 function newGame({ streets, families, random, streetIndex, speaker }) {
   const game = createGame({ randomInteger: random ?? (() => 0), streets, families, speaker });
 
-  game.startSession(game.newGame(1, streetIndex));
+  game.startSession(game.newGame(streetIndex));
   emptyStreet(game);
 
   return game;

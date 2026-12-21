@@ -243,7 +243,7 @@ test('extra refreshes move the picture without moving the simulation, input or s
       return wait(deadline);
     };
 
-    current.startSession(current.newGame(1));
+    current.startSession(current.newGame());
     current.startSoundTimer();
     current.audio.playMusic();
     const field = current.loadStreet();

@@ -61,7 +61,7 @@ test('stopping while waiting for the attack key to be released exits the high sc
   const { renderer } = host;
   const game = createGame({ ...STAND_IN_DISPLAY, ...host });
 
-  game.startSession(game.newGame(1));
+  game.startSession(game.newGame());
   game.keyboard.press('Enter');
   host.clock.waitMilliseconds = async (ms) => {
     assert.equal(ms, 0);

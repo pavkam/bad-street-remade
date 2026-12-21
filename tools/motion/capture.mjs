@@ -247,7 +247,7 @@ function subject(family, unit) {
     const spawn = Object.values(cast.spawns).find((entry) => entry.role === role);
     function arrive() {
       const current = game(options);
-      current.startSession(current.newGame(1));
+      current.startSession(current.newGame());
       if (!spawn || current.playfield.spawn(spawn) !== 'spawned') {
         throw new Error(`No usable spawn for ${name}`);
       }

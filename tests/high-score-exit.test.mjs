@@ -23,7 +23,7 @@ async function tableFramesAfter(code, key) {
   });
   const game = createGame({ ...STAND_IN_DISPLAY, ...host });
 
-  game.startSession(game.newGame(1));
+  game.startSession(game.newGame());
   assert.equal(await game.highScores.show(500_000), 'continue');
   assert.ok(polls > 0, 'a name was asked for');
 
@@ -37,16 +37,14 @@ test('fire that ends the name leaves the table too, and Enter shows it for a fra
   assert.equal(await tableFramesAfter('Enter', 'Enter'), 1);
 });
 
-test('a tap during the first player’s score table preserves the other player’s turn', async () => {
+test('a tap during a game’s score table does not leave it early', async () => {
   const game = createGame({ ...STAND_IN_DISPLAY, ...testHost() });
 
-  game.startSession(game.newGame(2));
+  game.startSession(game.newGame());
   game.session.active.lives = 0;
   game.keyboard.press('Enter');
   game.keyboard.release('Enter');
   assert.equal(await game.highScores.show(0), 'continue');
-  assert.ok(game.session.passTurn());
-  assert.equal(game.session.turn, 'second');
 });
 
 function enterName(score, readNameKey) {
@@ -120,7 +118,7 @@ for (const [typed, expected] of [
     });
     const game = createGame({ ...STAND_IN_DISPLAY, ...host });
 
-    game.startSession(game.newGame(1));
+    game.startSession(game.newGame());
     await game.highScores.show(10000);
     assert.deepEqual(keys, []);
     assert.equal(finished - lastInput, timeoutTicks);
@@ -140,7 +138,7 @@ test('a late frame counts towards the 30 seconds of inactivity', async () => {
   });
   const game = createGame({ ...STAND_IN_DISPLAY, ...host });
 
-  game.startSession(game.newGame(1));
+  game.startSession(game.newGame());
   await game.highScores.show(10000);
   assert.equal(game.highScores.leader.name, '?  ');
   assert.equal(polls, 1);
@@ -162,7 +160,7 @@ test('the browser clock expires at 30,000 milliseconds even with very few input 
     readings.at(-1) + (host.clock.tick - readings.length + 1) * STEP_MS;
   const game = createGame({ ...STAND_IN_DISPLAY, ...host });
 
-  game.startSession(game.newGame(1));
+  game.startSession(game.newGame());
   const wait = game.waitFrame;
 
   game.waitFrame = async () => {

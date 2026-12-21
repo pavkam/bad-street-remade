@@ -1,16 +1,15 @@
-// What the time bonus gives: the player, the lives and score before, the seconds left, and the score and
+// What the time bonus gives: the lives and score before, the seconds left, and the score and
 // lives the player enters the next street with.
 export const bonusCases = [
-  { player: 1, lives: 2, score: 49_999, seconds: 1, finalScore: 55_004, finalLives: 5 },
-  { player: 2, lives: 2, score: 49_999, seconds: 1, finalScore: 55_004, finalLives: 5 },
-  { player: 2, lives: 4, score: 99_999, seconds: 1, finalScore: 105_004, finalLives: 5 },
-  { player: 1, lives: 5, score: 49_999, seconds: 1, finalScore: 50_009, finalLives: 5 },
-  { player: 2, lives: 5, score: 99_999, seconds: 1, finalScore: 100_009, finalLives: 5 },
-  { player: 1, lives: 3, score: 49_990, seconds: 10, finalScore: 50_040, finalLives: 5 },
-  { player: 2, lives: 4, score: 99_900, seconds: 100, finalScore: 100_400, finalLives: 5 },
-  { player: 1, lives: 1, score: 49_995, seconds: 1, finalScore: 60_005, finalLives: 5 },
-  { player: 1, lives: 1, score: 1_234, seconds: 123, finalScore: 2_464, finalLives: 1 },
-  { player: 2, lives: 0, score: 100_000, seconds: 0, finalScore: 110_000, finalLives: 4 },
+  { lives: 2, score: 49_999, seconds: 1, finalScore: 55_004, finalLives: 5 },
+  { lives: 4, score: 99_999, seconds: 1, finalScore: 105_004, finalLives: 5 },
+  { lives: 5, score: 49_999, seconds: 1, finalScore: 50_009, finalLives: 5 },
+  { lives: 5, score: 99_999, seconds: 1, finalScore: 100_009, finalLives: 5 },
+  { lives: 3, score: 49_990, seconds: 10, finalScore: 50_040, finalLives: 5 },
+  { lives: 4, score: 99_900, seconds: 100, finalScore: 100_400, finalLives: 5 },
+  { lives: 1, score: 49_995, seconds: 1, finalScore: 60_005, finalLives: 5 },
+  { lives: 1, score: 1_234, seconds: 123, finalScore: 2_464, finalLives: 1 },
+  { lives: 0, score: 100_000, seconds: 0, finalScore: 110_000, finalLives: 4 },
 ];
 
 export function packedScore(points) {

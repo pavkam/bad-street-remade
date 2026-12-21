@@ -121,13 +121,10 @@ export type GameBoundary =
 /** What a step of the game's loop decides: carry on, or leave for the title menu. */
 export type FlowStep = 'continue' | 'to-menu';
 
-/** Each player has a panel on their side of the screen. */
-export type PlayerName = 'first' | 'second';
-
 /** Leaving during the clear delay still counts as clearing the street. */
 export type Stage = 'not-started' | 'held' | 'clearing' | 'finished' | 'cleared';
 
-/** One player's score, lives and progress across turns. */
+/** The player's score, lives and progress through the streets. */
 export interface Player {
   /** Per-player progress kept by unit families, including between streets. */
   readonly unitProgress: ReturnType<typeof sharedValues>;
@@ -140,8 +137,6 @@ export interface Player {
   stage: Stage;
   /** Milliseconds of play remaining before the stage can finish. */
   clearMillisecondsLeft: number;
-  /** Returning to this player after a handover forfeits the time bonus. */
-  earnsTimeBonus: boolean;
   /** Zero at the opening, then one more per checkpoint. */
   checkpoint: number;
   /** Keep playing the current street. */
@@ -156,7 +151,7 @@ export interface Player {
 
 /** The numbers a session is played by. */
 export interface SessionRules {
-  /** A game gives each player this many lives. */
+  /** A game gives the player this many lives. */
   readonly startingLives: number;
   /** The most lives a player can hold; none is earned beyond it. */
   readonly maxLives: number;
@@ -166,32 +161,24 @@ export interface SessionRules {
   readonly extraLifePoints: number;
 }
 
-/** Choose one or two players, or supply a button reader for a demo. */
-export type SessionOptions = {
+/** A person plays the session unless it is given a demo's button reader. */
+export interface SessionOptions {
   readonly rules: SessionRules;
-  /** Opening list index. Human players start at the displayed stage number one higher. */
+  /** Opening list index. The player starts at the displayed stage number one higher. */
   readonly streetIndex: number;
-  /** A player earned a life. */
+  /** The player earned a life. */
   readonly onExtraLife: () => void;
-} & ({ readonly players: 1 | 2 } | { readonly demo: () => ReadonlySet<Button> });
+  readonly demo?: () => ReadonlySet<Button>;
+}
 
-/** One playthrough owns both player records and the stage clock. The game supplies input and audio. */
+/** One playthrough owns the player's record and the stage clock. The game supplies input and audio. */
 export interface Session {
-  readonly players: readonly [Player, Player];
-  /** The demo has no turn and uses the first player record. */
-  readonly turn: PlayerName | undefined;
-  /** The player currently on screen. */
+  /** The player. The demo's record has no lives. */
   readonly active: Player;
-  /** The other player. */
-  readonly alternate: Player;
   /** The stage clock: whole seconds left for the stage being played. */
   readonly secondsRemaining: number;
   /** The demo supplies its own controls and runs for a limited time. */
   readonly isDemo: boolean;
-  /** Whether two players play in turn. */
-  readonly isTwoPlayerGame: boolean;
-  /** Whether the player whose turn it is has no life left (read after `passTurn`). */
-  readonly gameOver: boolean;
 
   /** A stage starts with this many seconds on the clock. */
   startClock(seconds: number): void;
@@ -199,17 +186,15 @@ export interface Session {
   advanceClock(milliseconds: number): void;
   /** Consume a due stage second and report if time had already run out. */
   updateClock(): boolean;
-  /** The active player's first stage of the session: they play the street they start on. */
+  /** The player's first stage of the session: they play the street they start on. */
   startFirstStreet(): void;
-  /** The active player goes on from a cleared street to this one. */
+  /** The player goes on from a cleared street to this one. */
   moveOnTo(streetIndex: number): void;
-  /** The active player died: one life less; whether none is left. */
+  /** The player died: one life less; whether none is left. */
   takeLife(): boolean;
-  /** The turn goes to the other player if there is one with a life left; whether it did. */
-  passTurn(): boolean;
-  /** Adds points to the active player, and a life if they earn one; whether they did. */
+  /** Adds points to the player, and a life if they earn one; whether they did. */
   award(points: number): boolean;
-  /** Pays the active player for the seconds left on the clock; whether a life came of it. */
+  /** Pays the player for the seconds left on the clock; whether a life came of it. */
   awardTimeBonus(seconds: number): boolean;
   /** The buttons a session that plays itself holds at this poll; undefined when a person plays. */
   readButtons(): ReadonlySet<Button> | undefined;
@@ -250,12 +235,12 @@ export interface Game {
   readonly stagePlay: StagePlay;
   readonly highScores: HighScores;
   readonly lobby: Lobby;
-  /** The current playthrough and the street of its active player. */
+  /** The current playthrough and the street its player is on. */
   readonly session: Session;
   readonly street: Street;
 
-  /** Prepare a one- or two-player session at a zero-based index, defaulting to the first street. */
-  newGame(players: 1 | 2, streetIndex?: number): Session;
+  /** Prepare a session at a zero-based street index, defaulting to the first street. */
+  newGame(streetIndex?: number): Session;
   /** Prepare a demo with the same gesture sequence as the preceding demo. */
   newDemo(): Session;
   /** Make a session current and refresh the status panel. */

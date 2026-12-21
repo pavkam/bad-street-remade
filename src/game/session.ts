@@ -1,4 +1,4 @@
-import type { Button, Player, PlayerName, Session, SessionOptions, SessionRules } from './index.js';
+import type { Button, Player, Session, SessionOptions, SessionRules } from './index.js';
 import {
   ok,
   type RandomInteger,
@@ -46,38 +46,20 @@ export function session(options: SessionOptions): Session {
 
   const isDemo = 'demo' in options;
 
-  if (isDemo) {
-    if (typeof options.demo !== 'function' || 'players' in options) {
-      throw new TypeError('A demo needs a button reader and no players');
-    }
-  } else {
-    validateInteger(options.players, 'players', 1, 2);
+  if (isDemo && typeof options.demo !== 'function') {
+    throw new TypeError('A demo needs a button reader');
   }
 
-  const start = {
-    streetIndex,
-    stageNumber: isDemo ? 0 : streetIndex + 1,
-    lives: isDemo ? 0 : rules.startingLives,
-  };
-  const players: [Player, Player] = [player(start), player(start)];
   const current = {
-    players,
-    turn: isDemo ? undefined : ('first' as PlayerName),
+    active: player({
+      streetIndex,
+      stageNumber: isDemo ? 0 : streetIndex + 1,
+      lives: isDemo ? 0 : rules.startingLives,
+    }),
     isDemo,
-    isTwoPlayerGame: !isDemo && options.players === 2,
     secondsRemaining: 0,
     millisecondsToNextSecond: 0,
     demoMillisecondsLeft: isDemo ? DEMO_MS : 0,
-
-    get active(): Player {
-      return players[current.turn === 'second' ? 1 : 0];
-    },
-    get alternate(): Player {
-      return players[current.turn === 'second' ? 0 : 1];
-    },
-    get gameOver(): boolean {
-      return current.active.lives === 0;
-    },
 
     startClock(seconds: number): void {
       validateInteger(seconds, 'seconds');
@@ -104,13 +86,11 @@ export function session(options: SessionOptions): Session {
 
     startFirstStreet(): void {
       current.active.hold();
-      current.active.earnsTimeBonus = true;
     },
     moveOnTo(nextStreetIndex: number): void {
       validateInteger(nextStreetIndex, 'nextStreetIndex');
       const { active } = current;
 
-      active.earnsTimeBonus = true;
       active.stageNumber = (active.stageNumber + 1) % STAGE_NUMBER_LIMIT;
       active.streetIndex = nextStreetIndex;
     },
@@ -122,17 +102,6 @@ export function session(options: SessionOptions): Session {
 
       return active.lives === 0;
     },
-    passTurn(): boolean {
-      if (!current.isTwoPlayerGame || current.alternate.lives === 0) {
-        return false;
-      }
-
-      current.turn = current.turn === 'first' ? 'second' : 'first';
-      current.active.earnsTimeBonus = false;
-
-      return true;
-    },
-
     award(points: number): boolean {
       const { active } = current;
 
@@ -154,7 +123,7 @@ export function session(options: SessionOptions): Session {
     },
 
     // Pay each decimal place separately. Earning a life resets the rounds to the new life count.
-    // A life from the ones also adds extraLifePoints to the tens for either player (score-places.test.mjs).
+    // A life from the ones also adds extraLifePoints to the tens (score-places.test.mjs).
     awardTimeBonus(seconds: number): boolean {
       validateInteger(seconds, 'seconds');
       const ones = seconds % 10;
@@ -247,7 +216,7 @@ const CLEAR_DELAY_MS = 1389;
 
 const SCORE_LIMIT = 1_000_000;
 
-/** Each player keeps their score and progress while the other plays. */
+/** The score, lives and progress of one playthrough. */
 function player({
   streetIndex,
   stageNumber,
@@ -261,7 +230,6 @@ function player({
     stageNumber,
     stage: 'not-started',
     clearMillisecondsLeft: 0,
-    earnsTimeBonus: false,
     checkpoint: 0,
 
     hold() {

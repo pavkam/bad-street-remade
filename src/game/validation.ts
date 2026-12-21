@@ -84,22 +84,9 @@ export function validateGame(options: GameOptions): void {
 export function validateSession(session: Session): void {
   validateObject(session, 'session');
 
-  const players: readonly unknown[] = session.players;
-
-  validateArray(players, 'players');
-
-  if (
-    players.length !== 2 ||
-    !players.includes(session.active) ||
-    !players.includes(session.alternate) ||
-    session.active === session.alternate
-  ) {
-    throw new TypeError('Session needs two distinct player records');
-  }
-
+  validateObject(session.active, 'session.active');
   validateMethods(session.active, 'session.active', 'unitProgress');
-  validateMethods(session.alternate, 'session.alternate', 'unitProgress');
-  validateMethods(session, 'session', 'readButtons', 'advanceClock', 'award', 'passTurn');
+  validateMethods(session, 'session', 'readButtons', 'advanceClock', 'award');
 }
 
 /** Check an injected draw at the point of use so validation never consumes an extra draw. */

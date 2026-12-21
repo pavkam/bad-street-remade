@@ -5,14 +5,13 @@ import { GameParameters } from '../dist/parameters.js';
 import { demoButtons, session } from '../dist/game/session.js';
 
 const rules = GameParameters.session;
-const options = { rules, streetIndex: 0, players: 2, onExtraLife() {} };
+const options = { rules, streetIndex: 0, onExtraLife() {} };
 
 test('session validates its mode, starting street, callback and score rules', () => {
   assert.throws(() => session(null), TypeError);
-  assert.throws(() => session({ ...options, players: 0 }), RangeError);
   assert.throws(() => session({ ...options, streetIndex: -1 }), RangeError);
   assert.throws(() => session({ ...options, onExtraLife: null }), TypeError);
-  assert.throws(() => session({ ...options, demo: () => new Set() }), TypeError);
+  assert.throws(() => session({ ...options, demo: null }), TypeError);
   assert.throws(() => demoButtons(null), TypeError);
 
   for (const change of [
@@ -26,22 +25,20 @@ test('session validates its mode, starting street, callback and score rules', ()
   }
 });
 
-test('detached session methods follow the active turn and player methods keep their owner', () => {
+test('detached session and player methods keep their owner', () => {
   let lives = 0;
   const current = session({ ...options, onExtraLife: () => lives++ });
-  const { active: first, alternate: second, award, takeLife, passTurn } = current;
-  const { addPoints } = first;
+  const { active, award, takeLife } = current;
+  const { addPoints } = active;
 
   assert.equal(Object.getPrototypeOf(current), Object.prototype);
-  assert.equal(Object.getPrototypeOf(first), Object.prototype);
-  assert.equal(passTurn(), true);
+  assert.equal(Object.getPrototypeOf(active), Object.prototype);
   addPoints(10);
   assert.equal(takeLife(), false);
-  assert.equal(award(50_000), true);
+  assert.equal(award(49_990), true);
   assert.equal(lives, 1);
-  assert.equal(first.score, 10);
-  assert.equal(second.score, 50_000);
-  assert.equal(second.lives, rules.maxLives);
+  assert.equal(active.score, 50_000);
+  assert.equal(active.lives, rules.maxLives);
   assert.equal(award(1), false);
   assert.equal(lives, 1);
 });
@@ -61,8 +58,8 @@ test('rejected updates leave the clock, street, lives and score untouched', () =
   assert.equal(active.score, 0);
   assert.equal(active.lives, rules.startingLives);
 
-  while (!current.gameOver) {
-    takeLife();
+  while (!takeLife()) {
+    // Lose every life.
   }
 
   assert.throws(takeLife, /eliminated/);

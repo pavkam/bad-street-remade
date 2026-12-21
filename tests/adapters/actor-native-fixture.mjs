@@ -18,7 +18,6 @@ export function actorFixture(preset, random) {
   });
 
   useMode(game, 1);
-  game.session.turn = 'first';
   game.session.active.streetIndex = 0;
   emptyStreet(game);
   const player = bringIn(game, 'player', { at: PLAYER_X });

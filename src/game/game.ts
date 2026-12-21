@@ -270,8 +270,8 @@ export function game(options: GameOptions = {}): Game {
           award(points) {
             const { session } = instance;
 
-            if (session.award(points)) {
-              panel.showPlayer(session.turn, { lives: session.active.lives });
+            if (session.award(points) && !session.isDemo) {
+              panel.showPlayer('first', { lives: session.active.lives });
             }
           },
           reachCheckpoint(index) {
@@ -316,18 +316,16 @@ export function game(options: GameOptions = {}): Game {
       return requiredAt(streets, instance.session.active.streetIndex);
     },
 
-    newGame(players: 1 | 2, streetIndex = FIRST_STREET): Session {
+    newGame(streetIndex = FIRST_STREET): Session {
       validateInteger(streetIndex, 'streetIndex', 0, streets.length - 1);
 
-      return createSession({ rules: GameParameters.session, streetIndex, players, onExtraLife });
+      return createSession({ rules: GameParameters.session, streetIndex, onExtraLife });
     },
 
     startSession(session: Session): void {
       validateSession(session);
 
-      for (const player of session.players) {
-        validateInteger(player.streetIndex, 'player.streetIndex', 0, streets.length - 1);
-      }
+      validateInteger(session.active.streetIndex, 'player.streetIndex', 0, streets.length - 1);
 
       instance.session = session;
 
@@ -335,16 +333,10 @@ export function game(options: GameOptions = {}): Game {
         return;
       }
 
-      const { active, alternate, isTwoPlayerGame, secondsRemaining } = session;
+      const { active, secondsRemaining } = session;
 
       panel.showPlayer('first', { score: active.score, lives: active.lives });
-
-      if (isTwoPlayerGame) {
-        panel.showPlayer('second', { score: alternate.score, lives: alternate.lives });
-      } else {
-        panel.showPlayer('second', { lives: undefined });
-        panel.showLeader(scores.leader);
-      }
+      panel.showLeader(scores.leader);
 
       panel.showTime(secondsRemaining);
 
@@ -530,8 +522,8 @@ export function game(options: GameOptions = {}): Game {
       }
 
       const steps = milliseconds === undefined ? 1 : simulationSteps(milliseconds);
-      // On an automatic score screen a tap leaves the demo. Between two players'
-      // turns, only a deliberate exit should abandon the survivor's game.
+      // On an automatic score screen a tap leaves the demo. In a game, only a
+      // deliberate exit leaves the wait.
       const dismissOnKey = milliseconds === undefined && instance.session.isDemo;
 
       for (let left = steps; left > 0; left--) {

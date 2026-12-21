@@ -69,7 +69,7 @@ const page = browserGame({
     try {
       game.startSoundTimer();
       game.hud.reset();
-      game.startSession(game.newGame(1));
+      game.startSession(game.newGame());
       await game.stagePlay.playStages();
     } finally {
       lab.reset();

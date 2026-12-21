@@ -213,7 +213,7 @@ test('the game is the same picture at twice the pixels: nothing that is drawn kn
   const game = createGame(STAND_IN_DISPLAY);
 
   game.hud.reset();
-  game.startSession(game.newGame(2));
+  game.startSession(game.newGame());
   showPanorama(game, SHIPPED_PICTURES.get('street-1'));
   game.playfield.camera.worldColumn = 52;
   game.playfield.camera.requestShake();

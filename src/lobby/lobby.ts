@@ -217,7 +217,7 @@ export function lobby(game: Game): Lobby {
       game.beginScreen();
       game.playfield.stop();
       game.hud.reset();
-      game.startSession(game.newGame(1));
+      game.startSession(game.newGame());
     },
     async choose() {
       game.beginScreen();
@@ -235,7 +235,7 @@ export function lobby(game: Game): Lobby {
         return undefined;
       }
 
-      return action === 'demo' ? game.newDemo() : game.newGame(1, streetIndex);
+      return action === 'demo' ? game.newDemo() : game.newGame(streetIndex);
     },
     async pause() {
       return (await navigate(true)) === 'resume' ? 'continue' : 'to-menu';

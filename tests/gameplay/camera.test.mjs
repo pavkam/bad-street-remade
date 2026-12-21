@@ -103,7 +103,7 @@ for (const [move, keys, expected] of [
   test(`the camera follows a ${move} through landing`, async () => {
     const current = game({ ...testHost(), ...STAND_IN_DISPLAY });
 
-    current.startSession(current.newGame(1, 4));
+    current.startSession(current.newGame(4));
     const field = current.loadStreet();
     const turn = () => field.playTurn(async () => 'continue');
 

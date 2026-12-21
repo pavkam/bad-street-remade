@@ -164,7 +164,7 @@ const instance = game({
     return index === extra ? 5 : nextShippedStreetIndex(index);
   },
 });
-instance.startSession(instance.newGame(1, extra));
+instance.startSession(instance.newGame(extra));
 ```
 
 The [title menu](../src/lobby/lobby.ts) shows index plus one. It initially offers up to three streets and remembers progress through street seven. The displayed stage number advances after each clear, independently of the route.

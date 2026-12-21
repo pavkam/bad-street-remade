@@ -29,9 +29,9 @@ test('the first granny rolls against the chance the second granny set', () => {
   assert.equal(first.chance(game.cast.shared(grannyState).throwChancePercent), false);
 });
 
-test('families choose which values survive a turn, a street or a session', () => {
+test('families choose which values survive a street or a session', () => {
   const game = createGame();
-  const session = game.newGame(2);
+  const session = game.newGame();
   const visits = () => ({ count: 0 });
 
   game.startSession(session);
@@ -42,21 +42,13 @@ test('families choose which values survive a turn, a street or a session', () =>
   first.game.forPlayer(visits).count++;
   assert.equal(first.game.forPlayer(purseProgress).progress, 3);
 
-  session.passTurn();
-  game.loadStreet();
-  const second = bringIn(game, 'granny-from-left');
-
-  assert.equal(second.game.shared(visits).count, 1);
-  assert.equal(second.game.forPlayer(visits).count, 0);
-  assert.equal(second.game.forPlayer(purseProgress).progress, 0);
-  session.passTurn();
   game.loadStreet();
   const next = bringIn(game, 'granny-from-right');
 
   assert.equal(next.game.forPlayer(purseProgress).progress, 3);
   assert.equal(next.game.forPlayer(visits).count, 1);
 
-  game.startSession(game.newGame(1));
+  game.startSession(game.newGame());
   const fresh = bringIn(game, 'granny-from-right');
 
   assert.equal(fresh.game.forPlayer(purseProgress).progress, 0);

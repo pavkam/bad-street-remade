@@ -24,7 +24,6 @@ const parameters = {
     ],
     /**
      * Points on top of the tens of the time bonus after its ones earned a life.
-     * Both players get the same amount.
      */
     extraLifePoints: 5000,
   },

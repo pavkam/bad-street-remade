@@ -79,60 +79,38 @@ for (const street of [5, 10]) {
   });
 }
 
-/** Player one loses a life with their street in `completion`; the game's own step runs. */
-async function playerOneLosesALife(completion) {
+/** The player loses a life with their street in `completion`; the game's own step runs. */
+async function loseALife(completion) {
   const game = createGame({ randomInteger: () => 0 });
 
-  startGame(game, 2);
+  startGame(game, 1);
   const { session } = game;
 
   startOnStreet(session, 3);
-  session.players.forEach((player) => {
-    player.lives = 3;
-  });
-  Object.assign(session.active, completion);
+  Object.assign(session.active, completion, { lives: 3 });
   // He has fallen: the player is not in the street.
   game.playfield.units.leave(game.playfield.units.player);
-  const lose = () =>
-    stageOutcomeOf(game, {
-      pollKey: () => undefined,
-      redrawLives() {},
-      markTimerTilesDirty() {},
-      enterHighScore: async () => ({ returnToMenu: false }),
-    });
+  const outcome = await stageOutcomeOf(game, {
+    pollKey: () => undefined,
+    redrawLives() {},
+    markTimerTilesDirty() {},
+    enterHighScore: async () => ({ returnToMenu: false }),
+  });
 
-  assert.equal(await lose(), 'restart-stage');
-  assert.equal(session.turn, 'second');
+  assert.equal(outcome, 'restart-stage');
 
-  return { session, lose, one: session.players[0], two: session.players[1] };
+  return session.active;
 }
 
-// A street is won from the moment its last opponent is gone, and it is the player who lost the life
-// who leaves it: the hand-over does not move that to the other player.
-test('a life lost in the clear delay wins the street for the player who lost it', async () => {
-  const { one, two } = await playerOneLosesALife({ stage: 'clearing', clearMillisecondsLeft: 667 });
+// A street is won from the moment its last opponent is gone.
+test('a life lost in the clear delay still wins the street', async () => {
+  const player = await loseALife({ stage: 'clearing', clearMillisecondsLeft: 667 });
 
-  assert.equal(one.stage, 'cleared');
-  assert.equal(two.stage, 'not-started');
+  assert.equal(player.stage, 'cleared');
 });
 
 test('a life lost before the last opponent is gone leaves the street to be played again', async () => {
-  const { one } = await playerOneLosesALife({ stage: 'held' });
+  const player = await loseALife({ stage: 'held' });
 
-  assert.equal(one.stage, 'held');
-});
-
-// The time bonus is for the turn in which the street was reached: after a hand-over it is gone.
-test('a street won with the last breath pays no time bonus when the turn comes back', async () => {
-  const { session, lose, one, two } = await playerOneLosesALife({
-    stage: 'clearing',
-    clearMillisecondsLeft: 667,
-  });
-
-  one.earnsTimeBonus = true;
-  two.stage = 'held';
-  assert.equal(await lose(), 'restart-stage');
-  assert.equal(session.active, one);
-  assert.equal(one.stage, 'cleared');
-  assert.equal(one.earnsTimeBonus, false);
+  assert.equal(player.stage, 'held');
 });

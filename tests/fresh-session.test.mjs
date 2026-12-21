@@ -23,7 +23,6 @@ function player(record) {
   return {
     lives: record.lives,
     streetId: recordedStreetOf(record),
-    passedStage: record.earnsTimeBonus,
     completion: byteOfCompletion(record),
     checkpoint: record.checkpoint,
     score: scoreOf(record),

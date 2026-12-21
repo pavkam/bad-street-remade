@@ -51,7 +51,6 @@ function world({ bombFirst = false, near = false } = {}) {
   const game = createGame({ randomInteger: () => 0 });
 
   useMode(game, 1);
-  game.session.turn = 'first';
   game.session.active.streetIndex = 0;
   emptyStreet(game);
   const player = bringIn(game, 'player');

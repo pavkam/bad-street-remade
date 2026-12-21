@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { game as createGame } from '../dist/game/game.js';
 import { testHost } from '../dist/testing/test-host.js';
-import { progressOf, setProgress, useMode } from './adapters/session-probe.mjs';
 import { bringIn } from './adapters/street-units.mjs';
 
 test('components own independent entity, audio, camera and high-score records', () => {
@@ -23,41 +22,6 @@ test('components own independent entity, audio, camera and high-score records', 
   assert.notEqual(second.audio.music[0].heard.pitch, 1234);
   assert.equal(second.playfield.camera.worldColumn, 0);
   assert.notEqual(first.highScores.leader, second.highScores.leader);
-});
-
-test('player switching exchanges complete records and copies the incoming progress to both records', () => {
-  const world = createGame();
-
-  useMode(world, 2);
-  const session = world.session;
-
-  assert.equal(session.isTwoPlayerGame, true);
-  session.turn = 'first';
-  Object.assign(session.active, {
-    lives: 4,
-    streetIndex: 1,
-    checkpoint: 3,
-  });
-  setProgress(session.active, 7);
-  Object.assign(session.alternate, {
-    lives: 2,
-    streetIndex: 7,
-    checkpoint: 1,
-  });
-  setProgress(session.alternate, 9);
-  const outgoing = session.active;
-  const incoming = session.alternate;
-
-  assert.equal(session.passTurn(), true);
-  assert.equal(session.active, incoming);
-  assert.equal(session.alternate, outgoing);
-  assert.equal(session.turn, 'second');
-  assert.equal(session.active.streetIndex, 7);
-  assert.equal(session.alternate.streetIndex, 1);
-  assert.equal(progressOf(session.active), 9);
-  assert.equal(progressOf(session.alternate), 9);
-  useMode(world, 0);
-  assert.equal(world.session.isDemo, true);
 });
 
 test('each game owns its held buttons and pending key presses', () => {
@@ -142,7 +106,7 @@ test('the timer and key polls share elapsed sound ticks only while sound is runn
 test('each playfield keeps its street when the session moves on', () => {
   const game = createGame();
   const unit = bringIn(game, 'player');
-  const next = game.newGame(1, 1);
+  const next = game.newGame(1);
 
   assert.equal('session' in unit.game, false);
   assert.equal('street' in unit.game.play, false);

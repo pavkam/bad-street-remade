@@ -4,26 +4,23 @@ import { game as createGame } from '../dist/game/game.js';
 import { showStageCard } from '../dist/game/stage-play.js';
 import { screenLines, watchCards } from './adapters/recording-surface.mjs';
 
-for (const turn of ['first', 'second']) {
-  test(`the stage sign and ${turn} player's panel agree for every displayed stage`, () => {
-    const game = watchCards(createGame());
-    const stages = [];
+test("the stage sign and the player's panel agree for every displayed stage", () => {
+  const game = watchCards(createGame());
+  const stages = [];
 
-    game.startSession(game.newGame(2));
-    game.session.turn = turn;
-    game.hud.showPlayer = (side, { stage }) => stages.push([side, stage]);
+  game.startSession(game.newGame());
+  game.hud.showPlayer = (side, { stage }) => stages.push([side, stage]);
 
-    for (let number = 0; number < 100; number++) {
-      game.session.active.stageNumber = number;
-      assert.equal(showStageCard(game), true);
-      assert.deepEqual(stages.shift(), [turn, number]);
-      assert.deepEqual(
-        screenLines(game).map(({ text }) => text),
-        [`STAGE ${String(number).padStart(2)}`],
-      );
-    }
-  });
-}
+  for (let number = 0; number < 100; number++) {
+    game.session.active.stageNumber = number;
+    assert.equal(showStageCard(game), true);
+    assert.deepEqual(stages.shift(), ['first', number]);
+    assert.deepEqual(
+      screenLines(game).map(({ text }) => text),
+      [`STAGE ${String(number).padStart(2)}`],
+    );
+  }
+});
 
 test('the demo has no opening stage sign', () => {
   const game = watchCards(createGame());

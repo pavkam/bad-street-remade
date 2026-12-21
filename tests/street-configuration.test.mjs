@@ -11,7 +11,7 @@ test('street lookup returns the authored definitions with their reach and moment
   assert.equal('stages' in game, false);
 
   for (const [index, definition] of TEN_STREETS.entries()) {
-    game.startSession(game.newGame(1, index));
+    game.startSession(game.newGame(index));
     assert.equal(game.street, definition);
   }
 
@@ -22,7 +22,7 @@ test('street lookup returns the authored definitions with their reach and moment
   );
 
   for (const index of [-1, 10, 255, NaN]) {
-    assert.throws(() => game.newGame(1, index), RangeError);
+    assert.throws(() => game.newGame(index), RangeError);
   }
 });
 
@@ -169,7 +169,7 @@ test('custom lists can reorder and repeat the same street without sharing encoun
   const [first, second] = TEN_STREETS;
   const game = createGame({ streets: [second, first, second] });
 
-  game.startSession(game.newGame(1));
+  game.startSession(game.newGame());
   assert.equal(game.street, second);
   game.loadStreet();
   const original = game.playfield.encounter.state;
@@ -200,7 +200,7 @@ test('the game checks a route only at completion and rejects an invalid result b
     },
   });
 
-  game.startSession(game.newGame(1, 1));
+  game.startSession(game.newGame(1));
   assert.deepEqual(calls, []);
   assert.throws(() => game.stagePlay.enterNextStreet(), /nextStreetIndex/);
   assert.deepEqual(calls, [1]);

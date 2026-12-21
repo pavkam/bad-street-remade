@@ -57,7 +57,6 @@ function streets() {
     chain.push([
       game.session.active.streetIndex + 1,
       game.lobby.furthestStreetIndex + 1,
-      game.session.active.earnsTimeBonus,
       game.session.active.stageNumber,
     ]);
   }

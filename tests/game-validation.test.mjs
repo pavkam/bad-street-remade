@@ -8,7 +8,7 @@ test('game methods keep their own session, input and stop state when passed to a
   const first = game(testHost());
   const second = game(testHost());
   const { newGame, startSession, pollKey, stop } = first;
-  const session = newGame(2, 2);
+  const session = newGame(2);
 
   assert.equal(Object.getPrototypeOf(first), Object.prototype);
   startSession(session);
@@ -81,23 +81,19 @@ test('the game checks each supplied service independently', async () => {
   assert.deepEqual(speaker.requests, [{ tick: 0, kind: 'silence' }]);
 });
 
-test('bad player counts, streets and session handoffs leave the current session alone', () => {
+test('bad streets and session handoffs leave the current session alone', () => {
   const current = game();
   const { session, startSession, newGame } = current;
 
   assert.throws(() => newGame('1'), TypeError);
-
-  for (const count of [0, 1.5, 3, NaN]) {
-    assert.throws(() => newGame(count), RangeError);
-  }
-
-  assert.throws(() => newGame(1, -1), /streetIndex must/);
-  assert.throws(() => newGame(1, 99), /streetIndex must/);
+  assert.throws(() => newGame(1.5), RangeError);
+  assert.throws(() => newGame(-1), /streetIndex must/);
+  assert.throws(() => newGame(99), /streetIndex must/);
   assert.throws(() => startSession(null), /session must/);
-  const invalid = newGame(1);
+  const invalid = newGame();
 
-  invalid.players[1] = invalid.players[0];
-  assert.throws(() => startSession(invalid), /distinct player records/);
+  delete invalid.active;
+  assert.throws(() => startSession(invalid), /session\.active must/);
   assert.equal(current.session, session);
 });
 

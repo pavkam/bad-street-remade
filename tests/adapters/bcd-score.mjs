@@ -30,8 +30,8 @@ export function packedFromPoints(points) {
   return Number.parseInt(String(points).padStart(6, '0'), 16);
 }
 
-/** The score and lives bar cell of the lives redraw: the tile left of the new bar. */
-const BAR_CELL = { 1: 0x50, 2: 109 };
+/** The cell left of the redrawn lives bar, which the next tens addition takes: 5,000 points. */
+const BAR_CELL = 0x50;
 const MAX_LIVES = 5;
 const ROUNDS = 10;
 
@@ -45,17 +45,15 @@ function inExtraLifeBand(packed) {
 /**
  * The time bonus on packed scores, byte by byte: ten rounds of ones, tens and hundreds
  * additions; an extra life redraws the lives bar, which restarts the rounds at the lives drawn and
- * hands the tile left of the bar to the next tens addition. Player 0 has no bar. `corner` tells
- * whether a redraw during a ones addition fed that cell to a tens addition (the approved departure).
+ * hands the tile left of the bar to the next tens addition. Without a drawn bar neither happens.
  */
-export function timeBonusPacked({ player, score, lives, seconds }) {
+export function timeBonusPacked({ barDrawn, score, lives, seconds }) {
   const ones = seconds % 10;
   const tens = Math.floor(seconds / 10) % 10;
   const hundreds = Math.floor(seconds / 100) % 10;
   let packed = score;
   let livesNow = lives;
   let roundsLeft = ROUNDS;
-  let corner = false;
 
   const add = (low, middle) => {
     packed = addPacked(packed, { low, middle });
@@ -66,23 +64,22 @@ export function timeBonusPacked({ player, score, lives, seconds }) {
 
     livesNow++;
 
-    if (player === 0) {
+    if (!barDrawn) {
       return 0;
     }
 
     roundsLeft = livesNow;
 
-    return BAR_CELL[player];
+    return BAR_CELL;
   };
 
   while (roundsLeft > 0) {
     const cell = add(ones, 0);
 
-    corner ||= cell !== 0 && player === 2;
     add(tens * 16, cell);
     add(0, hundreds);
     roundsLeft--;
   }
 
-  return { packed, lives: livesNow, corner };
+  return { packed, lives: livesNow };
 }
