@@ -3382,7 +3382,8 @@
                 "image": "bulldog/bark-mouth-open"
               },
               {
-                "image": "bulldog/bark-jaw-raised"
+                "image": "bulldog/bark-jaw-raised",
+                "offsetX": 2
               }
             ]
           }
@@ -3618,7 +3619,8 @@
                 "image": "bulldog/bark-mouth-open"
               },
               {
-                "image": "bulldog/bark-jaw-raised"
+                "image": "bulldog/bark-jaw-raised",
+                "offsetX": 2
               }
             ]
           }

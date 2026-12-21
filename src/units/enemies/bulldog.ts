@@ -44,7 +44,7 @@ export const bulldog = enemy({
     WalkUpright: { frames: ['hop-feet-tucked'], ...BODY, bearing: 5, picture: 'HopUpright' },
     LeapingBite: { frames: ['bite-paws-up'], ...BODY, bearing: 4 },
     KnockdownOnBack: { frames: ['knockdown-paws-up'], ...BODY, bearing: 2 },
-    BarkMouthOpen: { frames: ['bark-jaw-raised'], ...BODY, bearing: 6 },
+    BarkMouthOpen: { frames: [{ picture: 'bark-jaw-raised', offsetX: 2 }], ...BODY, bearing: 6 },
     TurnCrouched: { frames: ['turn-tail-raised'], ...BODY, bearing: 4 },
     TurnFacingFront: { frames: ['turn-head-tipped'], ...BODY, bearing: 4 },
     Hidden: { ...BODY, picture: null },
