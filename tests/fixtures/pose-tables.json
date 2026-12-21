@@ -928,7 +928,7 @@
           },
           "drawn": {
             "bearing": 0,
-            "width": 42,
+            "width": 38,
             "bottomInset": 0,
             "height": 82
           },
@@ -984,8 +984,8 @@
             "ceiling": 80
           },
           "drawn": {
-            "bearing": 2,
-            "width": 40,
+            "bearing": 4,
+            "width": 38,
             "bottomInset": 0,
             "height": 84
           },
@@ -1285,7 +1285,7 @@
           },
           "drawn": {
             "bearing": 0,
-            "width": 42,
+            "width": 38,
             "bottomInset": 0,
             "height": 82
           },
@@ -1341,8 +1341,8 @@
             "ceiling": 80
           },
           "drawn": {
-            "bearing": 2,
-            "width": 40,
+            "bearing": 4,
+            "width": 38,
             "bottomInset": 0,
             "height": 84
           },
