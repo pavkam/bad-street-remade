@@ -88,6 +88,8 @@ export function synthesizer(output: AudioSink): {
   // A request can be cancelled between steps. Keep the last track we actually started.
   let started: Track | undefined;
   let musicMixer = mixer();
+  // How many notes each music part had struck at the last mix.
+  const struckNotes: number[] = [];
   const soundingMs: number[] = [];
   let endsBeforeNextTick = false;
 
@@ -131,6 +133,17 @@ export function synthesizer(output: AudioSink): {
       }
 
       return elapsed < duration ? pitch : 0;
+    });
+  }
+
+  /** Which music parts have struck a new note since this was last asked. */
+  function takeAttacks(music: readonly Channel[]): readonly boolean[] {
+    return music.map(({ attacks }, index) => {
+      const struck = attacks !== struckNotes[index];
+
+      struckNotes[index] = attacks;
+
+      return struck;
     });
   }
 
@@ -208,6 +221,7 @@ export function synthesizer(output: AudioSink): {
 
       theme = track;
       musicMixer = mixer();
+      struckNotes.length = 0;
       musicInterval = AUDIO_INTERVAL_MS / rate;
       audio.pause = track.pauseSteps;
       audio.music = music;
@@ -424,6 +438,7 @@ export function synthesizer(output: AudioSink): {
         audio.output.playTones(
           pitches.map((pitch) => pitch * HERTZ_PER_UNIT),
           sounding?.voicing,
+          sounding === theme ? takeAttacks(audio.music) : undefined,
         );
       } else {
         audio.silence();

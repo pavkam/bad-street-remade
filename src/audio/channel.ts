@@ -24,6 +24,11 @@ export interface Channel {
   tied: boolean;
   /** Steps left in the current instruction, including the current step. */
   stepsLeft: number;
+  /**
+   * How many new notes this part has struck. A hold, a glide and a note tied to the one before
+   * carry the sound on and do not count.
+   */
+  attacks: number;
   /** Advance the part by one musical step and publish its pitch to the mixer. */
   step(): void;
   /** Apply one step of pitch movement for the current instruction. */
@@ -64,6 +69,7 @@ export function channel(part: Part): Channel {
     struck: false,
     tied: false,
     stepsLeft: 0,
+    attacks: 0,
 
     get playing(): boolean {
       return playing;
@@ -176,6 +182,10 @@ export function channel(part: Part): Channel {
       ok(Number.isSafeInteger(distance), 'A glide must cover a whole number of pitch units');
     } else if (!state.tied) {
       state.pitch = state.note;
+    }
+
+    if (typeof sounds !== 'string' && !glide && !state.tied) {
+      state.attacks++;
     }
 
     state.tied = tied;

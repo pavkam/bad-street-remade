@@ -48,6 +48,11 @@ const LOW_PASS_Q = -1;
 const FADE_SECONDS = 0.0007;
 /** Time after which a fade has effectively reached its target. */
 const FADE_SETTLED_SECONDS = 0.0035;
+/**
+ * Silence before a part strikes its next note while still sounding, in seconds. Without it a run
+ * of equal notes sounds as one long tone, and the next note of a tune slurs in from the last.
+ */
+const ARTICULATION_SECONDS = 0.015;
 /** Time constant of the glide that joins successive small pitch steps, in seconds. */
 const PITCH_SMOOTH_SECONDS = 0.012;
 /** Larger moves in one tick are separate notes and keep a sharp change. */
@@ -315,7 +320,11 @@ export function browserAudioSink(): AudioSink {
     tones.push({ oscillator, gain, hz: 0, bendingUntil: 0, duty: 0, lift: 1, shaped: false });
   }
 
-  function playTones(frequenciesHz: readonly number[], voicing?: Voicing): void {
+  function playTones(
+    frequenciesHz: readonly number[],
+    voicing?: Voicing,
+    attacks?: readonly boolean[],
+  ): void {
     validateFrequencies(frequenciesHz, voicing);
 
     if (!context) {
@@ -354,9 +363,11 @@ export function browserAudioSink(): AudioSink {
         voice.lift = duty ? 1 + NARROW_PULSE_LIFT * (HALF / duty - 1) * HALF : 1;
       }
 
-      const strike = entering || !voice.hz;
+      // A new note on a part that is already sounding is separated from the one before.
+      const attack = !entering && hz > 0 && voice.hz > 0 && attacks?.[index] === true;
+      const strike = attack || entering || !voice.hz;
 
-      tune(voice, hz, at, bendMs, tonePlays && !activeNoise && !entering);
+      tune(voice, hz, at, bendMs, tonePlays && !activeNoise && !entering && !attack);
       const decay = (voicing?.decayMs?.[index] ?? 0) / 1000;
 
       // A repeated pitch or a vibrato update must not strike the same hit again.
@@ -376,11 +387,17 @@ export function browserAudioSink(): AudioSink {
       }
 
       // Fade into each new level so that a part starting or stopping mid-wave cannot click.
-      gain.setTargetAtTime(level, at, FADE_SECONDS);
+      const from = attack ? at + ARTICULATION_SECONDS : at;
+
+      if (attack) {
+        gain.setTargetAtTime(0, at, FADE_SECONDS);
+      }
+
+      gain.setTargetAtTime(level, from, FADE_SECONDS);
 
       if (pluck) {
-        gain.setValueAtTime(level, at + FADE_SETTLED_SECONDS);
-        gain.linearRampToValueAtTime(level * PLUCK_FLOOR, at + PLUCK_SECONDS);
+        gain.setValueAtTime(level, from + FADE_SETTLED_SECONDS);
+        gain.linearRampToValueAtTime(level * PLUCK_FLOOR, from + PLUCK_SECONDS);
         voice.shaped = true;
       }
 

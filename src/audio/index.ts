@@ -157,8 +157,15 @@ export interface AudioSink {
   activate(): Promise<void>;
   /** Release playback resources. The sink can be activated again. */
   close(): Promise<void>;
-  /** Replace the current mix. Each part keeps its own slot. Zero means that part is silent. */
-  playTones(frequenciesHz: readonly number[], voicing?: Voicing): void;
+  /**
+   * Replace the current mix. Each part keeps its own slot. Zero means that part is silent. The
+   * music marks the parts that have struck a new note since the last mix in `attacks`.
+   */
+  playTones(
+    frequenciesHz: readonly number[],
+    voicing?: Voicing,
+    attacks?: readonly boolean[],
+  ): void;
   /** Mute the tones for the duration of the noise burst. */
   playNoise(noise: NoiseBurst): void;
   /** Mute the tones. Any noise already playing runs to its end. */

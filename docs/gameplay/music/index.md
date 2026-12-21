@@ -10,7 +10,7 @@ The title, menu and fights share a looping [street theme](../../../src/sounds/st
 - The accompaniment plays broken chords, changes harmony, turns back and settles into a walking line.
 - The upper voice echoes the pulse, joins the walking line, then climbs into the fanfare. A call, a run, a repeated call and a closing phrase lead back to the opening pattern.
 
-Each part has its own rhythm. A rest leaves the other voices playing. Held notes carry a sound forward, slides bend it toward another pitch and vibrato makes it waver. The sounding parts share the available volume. The game's clock advances the music even while a menu or stage card stays still.
+Each part has its own rhythm. Every new note is struck afresh, after a gap of a few milliseconds, so a run of equal notes is heard as separate notes. Only a slur or a held note carries on unbroken. A rest leaves the other voices playing. Held notes carry a sound forward, slides bend it toward another pitch and vibrato makes it waver. The sounding parts share the available volume. The game's clock advances the music even while a menu or stage card stays still.
 
 ```mermaid
 flowchart TD
