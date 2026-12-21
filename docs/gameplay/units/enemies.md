@@ -6,19 +6,19 @@ An enemy's approach depends on the [wave](../streets/encounters.md), the room av
 
 ## The cast
 
-Stamina is the number of fangs on the panel. Damage is the number of your ten teeth a hit knocks out.
+Stamina is how many fangs an enemy has on the panel. A light hit costs you a tooth or two, a medium one a few, and a heavy one close to half your mouth.
 
-| Enemy                     | Stamina                   | Attacks and damage                                              | What works on them                                                |
-| ------------------------- | ------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- |
-| [Thug](#thug)             | 3 from right, 4 from left | Knife thrusts and slashes, 1 or 2                               | Every attack                                                      |
-| [Granny](#granny)         | 4 from right, 3 from left | Thrown purse, 2                                                 | Every attack                                                      |
-| [Bulldog](#bulldog)       | 5                         | Leaping bite, 3; barking does no harm                           | The low grab; on the ground the other attacks miss                |
-| [Gorilla](#gorilla)       | 5                         | Arm swings, 3; banana, 2; a leap that shakes the street         | Every attack but the body slam                                    |
-| [Black Belt](#black-belt) | 4                         | Roll, 2; diagonal blast, 2; level blast, 1                      | Upright only. Not the punching combination, low grab or body slam |
-| [Bruiser](#bruiser)       | 5                         | Belly bump, knocks you flat for 5                               | Every attack but the lift and the slam, which floor you           |
-| [Dribbler](#dribbler)     | 6                         | Thrown basketball, 4                                            | Every attack but the headbutt                                     |
-| [Biker](#biker)           | 10                        | Runs you down for 5                                             | The jumping kick                                                  |
-| [Shorty](#shorty)         | cannot be beaten          | None; drops a heart or a bomb (the blast knocks you flat for 5) | Nothing                                                           |
+| Enemy                     | Stamina                        | Attacks                                                          | What works on them                                                |
+| ------------------------- | ------------------------------ | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [Thug](#thug)             | Low; a bit more from the left  | Knife thrusts and slashes, light                                 | Every attack                                                      |
+| [Granny](#granny)         | Low; a bit more from the right | Thrown purse, light                                              | Every attack                                                      |
+| [Bulldog](#bulldog)       | Medium                         | Leaping bite, medium; barking does no harm                       | The low grab; on the ground the other attacks miss                |
+| [Gorilla](#gorilla)       | Medium                         | Arm swings, medium; banana, light; a leap that shakes the street | Every attack but the body slam                                    |
+| [Black Belt](#black-belt) | Medium                         | Roll and blasts, light                                           | Upright only. Not the punching combination, low grab or body slam |
+| [Bruiser](#bruiser)       | Medium                         | Belly bump, heavy: knocks you flat                               | Every attack but the lift and the slam, which floor you           |
+| [Dribbler](#dribbler)     | High                           | Thrown basketball, heavy                                         | Every attack but the headbutt                                     |
+| [Biker](#biker)           | One kick is enough             | Runs you down, heavy                                             | The jumping kick                                                  |
+| [Shorty](#shorty)         | Cannot be beaten               | None; drops a heart or a bomb, whose blast is heavy              | Nothing                                                           |
 
 | Enemy      | Sounds they make                                          | Small talk                                        |
 | ---------- | --------------------------------------------------------- | ------------------------------------------------- |

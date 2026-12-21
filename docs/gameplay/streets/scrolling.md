@@ -49,7 +49,7 @@ The game advances in regular steps. The camera checks the player's position and 
 
 ## Following a jump
 
-Jumping reveals more of the roofs and sky behind the status panel. The camera rises half as far as the player, up to 16 rows, and returns with the landing. During a jump kick it stays up while the leg extends. The whole street moves together, including opponents and projectiles. Distances between fighters and the landmarks that start encounters stay the same.
+Jumping reveals more of the roofs and sky behind the status panel. The camera rises only part of the way with the player, never far, and returns with the landing. During a jump kick it stays up while the leg extends. The whole street moves together, including opponents and projectiles. Distances between fighters and the landmarks that start encounters stay the same.
 
 ## Shaking the view
 

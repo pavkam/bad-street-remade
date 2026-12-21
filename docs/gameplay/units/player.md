@@ -59,7 +59,7 @@ Most strikes finish in a ready stance. Change the command to strike again. A sus
 
 ## Grab and swing
 
-On Streets Two and Seven, Up and Attack catches an opponent and swings them from side to side. Both of you stay on the spot. Your fighter turns about and the opponent goes with your hands, even one you caught from behind. When you let go of the command, the throw goes to the side you end up facing. A swing begun close to the right edge of your walk first steps in, by up to 24 units, so there is room for it.
+On Streets Two and Seven, Up and Attack catches an opponent and swings them from side to side. Both of you stay on the spot. Your fighter turns about and the opponent goes with your hands, even one you caught from behind. When you let go of the command, the throw goes to the side you end up facing. A swing begun close to the right edge of your walk first steps in a little, so there is room for it.
 
 ## Picking your moment
 
