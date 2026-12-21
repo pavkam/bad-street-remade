@@ -1,8 +1,24 @@
 {
-  "bendMs": 14,
-  "gainDb": 1,
-  "parts": [
-    { "wave": "triangle", "notes": [{ "note": "G1", "ms": 667 }] },
-    { "wave": "square", "notes": [{ "note": "F3", "ms": 667, "vibrato": "wobble" }] }
+  "layers": [
+    {
+      "wave": "sine",
+      "hz": 98,
+      "toHz": 55,
+      "level": 0.65,
+      "decayMs": 110,
+      "sweepMs": 60,
+      "attackMs": 2,
+      "curve": 2
+    },
+    {
+      "wave": "noise",
+      "level": 0.45,
+      "decayMs": 70,
+      "filter": {
+        "type": "lowpass",
+        "hz": 600,
+        "toHz": 200
+      }
+    }
   ]
 }

@@ -12,37 +12,11 @@ The title, menu and fights share a looping [street theme](../../../src/sounds/st
 
 Each part has its own rhythm. Every new note is struck afresh, after a gap of a few milliseconds, so a run of equal notes is heard as separate notes. Only a slur or a held note carries on unbroken. A rest leaves the other voices playing. Held notes carry a sound forward, slides bend it toward another pitch and vibrato makes it waver. The sounding parts share the available volume. The game's clock advances the music even while a menu or stage card stays still.
 
-```mermaid
-flowchart TD
-    Bass[Bass pulse and answer] --> Mix[Voices sound together]
-    Chords[Broken chords and walking line] --> Mix
-    Lead[Upper melody and fanfare] --> Mix
-    Mix --> Theme[Street theme]
-    Theme -->|Effect takes over| Hold[Keep the place of every part]
-    Hold -->|Last part falls quiet, resume together| Mix
-```
-
-Listen for the accompaniment and melody playing the same walking pattern. The bass keeps its pulse as the melody branches off into the fanfare. The parts can overlap within the theme. A [pitched effect](effects.md) takes over from the whole theme. Listen for the notes sliding into the hit. The same voices can change from a square wave to a softer triangle or a raspy sawtooth as they bend. A part coming out of silence starts directly on its first note.
+Listen for the accompaniment and melody playing the same walking pattern. The bass keeps its pulse as the melody branches off into the fanfare. The parts can overlap within the theme. A [pitched effect](effects.md#pitched-sounds) takes over from the whole theme. Listen for the notes sliding into it. A part coming out of silence starts directly on its first note.
 
 ## What happens during a fight
 
-A [jump](../units/player.md#moving) can interrupt the music. The [priority of the new effect](effects.md#priority-order) decides whether it can replace the jump.
-
-```mermaid
-sequenceDiagram
-    participant P as Player
-    participant M as Theme
-    participant E as Effect
-    M->>M: Play the current phrase
-    P->>E: Jump
-    Note over M,E: Theme waits while jump sounds
-    P->>E: Land while jump still sounds
-    E->>E: Ignore the lower priority landing
-    E-->>M: Last part finishes
-    M->>M: Continue the phrase immediately
-```
-
-If the jump has already finished when you land, the landing can sound. A [shake](effects.md#the-sound-of-a-shake) can briefly cover either sound.
+The [percussive sounds](effects.md#percussive-sounds) of a fight play over the theme, which carries on. The few [pitched effects](effects.md#pitched-sounds) take over its voices for a moment and hand them back.
 
 ## Sound switches
 

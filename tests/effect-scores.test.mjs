@@ -3,7 +3,11 @@ import test from 'node:test';
 import { glideTo, hold, NO_OUTPUT, play, rest } from '../dist/audio/index.js';
 import { synthesizer } from '../dist/audio/synthesizer.js';
 import { effect } from '../dist/sounds/effects/index.js';
-import * as sounds from '../dist/sounds/index.js';
+import * as shippedSounds from '../dist/sounds/index.js';
+import { retired } from './audio-cues/retired-cues/index.mjs';
+
+// The sequencer is checked on every pitched score, including the retired ones.
+const sounds = { ...shippedSounds, ...retired };
 
 const {
   heldStrike,

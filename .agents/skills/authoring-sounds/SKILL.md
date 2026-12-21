@@ -39,6 +39,10 @@ Write positive durations in milliseconds. The score runs at 36 steps per second.
 
 The [game](../../../src/game/game.ts) enqueues the theme once. The [lobby](../../../src/lobby/lobby.ts) starts it after the splash. The shipped `entersAfterMs: 32222` advances the parts silently into the refrain. Preserve that entrance and the shared position across the title, menu and streets. Calling `enqueue` again creates fresh parts.
 
+## Fighting sounds are percussion
+
+Hits, grabs, swishes and falls are layered patches: see [writing a sound](../../../src/sounds/README.md#percussive-sounds). They mix over the theme and ignore priority. The pitched rules below apply to Granny's sounds, the award and the theme.
+
 ## Turn a phrase into a hit
 
 Write pitched effects in [effects/](../../../src/sounds/effects/). This hit answers the climb above with a quick drop from G to C. The second part gives it a short bass accent.
@@ -68,8 +72,8 @@ Write pitched effects in [effects/](../../../src/sounds/effects/). This hit answ
 Call `actor.sound(alleyHit, SoundPriority.blow, 'the glove connects')` where the move connects. Follow [the player](../../../src/units/player.ts) for the distinction between swinging and landing a blow. Keep one [named priority](../../../src/units/sound-priority.ts) per effect and a reason at each call. Preserve the order and timing of requests.
 
 - The [synthesizer](../../../src/audio/synthesizer.ts) freezes all theme parts while the effect plays. Only a strictly higher priority replaces an effect. The winner starts fresh. Interrupted and rejected cues never queue. A landing during a jump loses. The 417 ms wait belongs to the first entrance. When the last sounding part ends or fades, the next audio tick continues the saved phrase.
-- Give percussive parts a `decayMs`. For a sweep, set `sustainMs` to hold full volume before the fade and `portamentoMs` to glide between successive pitches. Compare [knockback](../../../src/sounds/effects/knockback.json) with the [Thug’s thrust](../../../src/sounds/effects/thug-middle-strike.json). Check the volume of every audio tick with the bass attenuated. A quiet bass part can reserve the speaker while sounding silent on a laptop. Check the first resumed chord and try two cuts back to back.
-- A part plays `notes` once, then repeats its optional `loop`. Plan how every loop ends. The [held strike](../../../src/sounds/effects/held-strike.json) survives repeated requests. A throw replaces it with the higher-priority [finale](../../../src/sounds/effects/held-strike-finale.json). A broken hold calls `audio.stop(heldStrike)` so a newer sound survives. Reserve `playMusic()` for deliberate cancellation. Check the [extra-life exception](../../../docs/gameplay/music/effects.md#the-award-chord) before changing awards.
+- Give percussive parts a `decayMs`. For a sweep, set `sustainMs` to hold full volume before the fade and `portamentoMs` to glide between successive pitches. Compare [knockback](../../../tests/audio-cues/retired-cues/knockback.json) with the [Thug’s thrust](../../../tests/audio-cues/retired-cues/thug-middle-strike.json). Check the volume of every audio tick with the bass attenuated. A quiet bass part can reserve the speaker while sounding silent on a laptop. Check the first resumed chord and try two cuts back to back.
+- A part plays `notes` once, then repeats its optional `loop`. Plan how every loop ends. The [held strike](../../../src/sounds/effects/held-strike.json) loop survives repeated requests. A throw replaces it with the higher-priority [finale](../../../src/sounds/effects/held-strike-finale.json). A broken hold calls `audio.stop(heldStrike)` so a newer sound survives. Reserve `playMusic()` for deliberate cancellation. Check the [extra-life exception](../../../docs/gameplay/music/effects.md#the-award-chord) before changing awards.
 - The [80 ms impact](../../../src/sounds/effects/impact.json) belongs to a screen shake. `playNoise(impact)` briefly masks the sounding voices while their sequence advances. It keeps the selection and priority intact. Its duration affects the shake and each pulse consumes a random draw shared with gameplay.
 
 ## Listen and verify

@@ -2,9 +2,15 @@ import { ok } from '../utils.js';
 import { CENTS_PER_OCTAVE } from './pitch.js';
 import { validateFrequencies, validateNoise } from './validation.js';
 import type { AudioSink, NoiseBurst, Voicing } from './index.js';
+import { type Patch, renderPatch } from './percussion.js';
 
 /** The gain of the output, which the tone and the noise share (1 is full scale). */
 const OUTPUT_VOLUME = 0.18;
+/** The gain of the percussive patches, which skip the tone's filters so their snap comes through. */
+const PATCH_VOLUME = 0.55;
+/** Time constant of the fade that takes a patch out early or before its next strike, in seconds. */
+const PATCH_FADE_SECONDS = 0.003;
+const PATCH_STOP_SECONDS = 0.025;
 /** Below this level the master limiter leaves the mix untouched. */
 const LIMITER_KNEE = 0.35;
 /** Samples in the limiter's transfer curve across the input range from -1 to 1. */
@@ -231,6 +237,11 @@ export function browserAudioSink(): AudioSink {
   let activeThump: OscillatorNode | undefined;
   let tonePlays = false;
   const pulses = new Map<number, PeriodicWave>();
+  let patchGain: GainNode | undefined;
+  /** Where the patches join the mix: past the tone's filters, ahead of the output. */
+  let master: AudioNode | undefined;
+  const rendered = new WeakMap<Patch, AudioBuffer>();
+  const ringing = new Map<Patch, { source: AudioBufferSourceNode; gain: GainNode }>();
 
   function makePulse(audio: BaseAudioContext, duty: number): PeriodicWave {
     const wave = pulseWave(audio, duty);
@@ -268,6 +279,7 @@ export function browserAudioSink(): AudioSink {
       lowPass.frequency.value = LOW_PASS_HERTZ;
       lowPass.Q.value = LOW_PASS_Q;
       outputGain.connect(highPass).connect(lowPass).connect(limiter).connect(context.destination);
+      master = limiter;
       addTone();
       await context.resume();
     } catch (error) {
@@ -292,6 +304,14 @@ export function browserAudioSink(): AudioSink {
     previousVoicing = undefined;
     toneGain = undefined;
     outputGain = undefined;
+    patchGain = undefined;
+    master = undefined;
+
+    for (const { source } of ringing.values()) {
+      source.stop();
+    }
+
+    ringing.clear();
     context = undefined;
     tonePlays = false;
     pulses.clear();
@@ -478,7 +498,74 @@ export function browserAudioSink(): AudioSink {
     thump.stop(at + duration);
   }
 
-  return { activate, close, playTones, playNoise, silence };
+  /** The samples of a patch are worked out once and reused, so every strike is identical. */
+  function bufferOf(audio: AudioContext, patch: Patch): AudioBuffer {
+    let buffer = rendered.get(patch);
+
+    if (buffer?.sampleRate !== audio.sampleRate) {
+      const samples = renderPatch(patch, audio.sampleRate);
+
+      buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
+      buffer.copyToChannel(samples, 0);
+      rendered.set(patch, buffer);
+    }
+
+    return buffer;
+  }
+
+  function stopPatch(patch: Patch): void {
+    const voice = ringing.get(patch);
+
+    if (context && voice) {
+      const at = context.currentTime;
+
+      voice.gain.gain.setTargetAtTime(0, at, PATCH_FADE_SECONDS);
+      voice.source.stop(at + PATCH_STOP_SECONDS);
+      ringing.delete(patch);
+    }
+  }
+
+  function stopPatches(): void {
+    for (const patch of [...ringing.keys()]) {
+      stopPatch(patch);
+    }
+  }
+
+  function patchBus(audio: AudioContext, output: AudioNode): GainNode {
+    if (!patchGain) {
+      patchGain = audio.createGain();
+      patchGain.gain.value = PATCH_VOLUME;
+      patchGain.connect(output);
+    }
+
+    return patchGain;
+  }
+
+  function playPatch(patch: Patch): void {
+    if (!context || !master) {
+      return;
+    }
+
+    stopPatch(patch);
+
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+
+    source.buffer = bufferOf(context, patch);
+    source.loop = patch.loop === true;
+    source.connect(gain).connect(patchBus(context, master));
+
+    source.onended = () => {
+      if (ringing.get(patch)?.source === source) {
+        ringing.delete(patch);
+      }
+    };
+
+    ringing.set(patch, { source, gain });
+    source.start();
+  }
+
+  return { activate, close, playTones, playNoise, silence, playPatch, stopPatch, stopPatches };
 }
 
 /**

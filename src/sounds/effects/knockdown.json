@@ -1,55 +1,47 @@
 {
-  "bendMs": 30,
-  "gainDb": -2.5,
-  "parts": [
+  "layers": [
     {
-      "wave": "square",
-      "notes": [
-        { "note": "hold", "ms": 28 },
-        { "note": "D#4", "ms": 333, "vibrato": "fall" },
-        { "note": "hold", "ms": 111, "vibrato": "fall" },
-        { "note": "D4", "ms": 333, "vibrato": "fall" },
-        { "note": "hold", "ms": 111, "vibrato": "fall" },
-        { "note": "C#4", "ms": 333, "vibrato": "fall" },
-        { "note": "hold", "ms": 111, "vibrato": "fall" },
-        { "note": "C4", "ms": 667, "vibrato": "fall", "legato": true },
-        { "note": "C4", "ms": 222, "vibrato": "fall", "legato": true },
-        { "note": "C4", "ms": 222, "vibrato": "fall" }
-      ]
+      "wave": "sine",
+      "hz": 131,
+      "toHz": 41,
+      "level": 1,
+      "decayMs": 260,
+      "sweepMs": 120,
+      "attackMs": 2,
+      "drive": 1.5,
+      "curve": 2
     },
     {
-      "wave": "triangle",
-      "notes": [
-        { "note": "hold", "ms": 56 },
-        { "note": "C5", "ms": 333, "vibrato": "fall" },
-        { "note": "hold", "ms": 111, "vibrato": "fall" },
-        { "note": "B4", "ms": 333, "vibrato": "fall" },
-        { "note": "hold", "ms": 111, "vibrato": "fall" },
-        { "note": "A#4", "ms": 333, "vibrato": "fall" },
-        { "note": "hold", "ms": 111, "vibrato": "fall" },
-        { "note": "A4", "ms": 111, "vibrato": "fall", "times": 9 }
-      ]
+      "wave": "noise",
+      "level": 0.8,
+      "decayMs": 200,
+      "filter": {
+        "type": "lowpass",
+        "hz": 900,
+        "toHz": 150
+      }
     },
     {
-      "wave": "square",
-      "notes": [
-        { "note": "F#4", "ms": 333, "vibrato": "fall" },
-        { "note": "hold", "ms": 111, "vibrato": "fall" },
-        { "note": "F4", "ms": 333, "vibrato": "fall" },
-        { "note": "hold", "ms": 111, "vibrato": "fall" },
-        { "note": "E4", "ms": 333, "vibrato": "fall" },
-        { "note": "hold", "ms": 111, "vibrato": "fall" },
-        { "note": "D#4", "ms": 222, "vibrato": "fall", "times": 5 },
-        { "note": "hold", "ms": 667, "vibrato": "fall" }
-      ]
+      "wave": "sine",
+      "hz": 98,
+      "toHz": 41,
+      "level": 0.55,
+      "decayMs": 170,
+      "delayMs": 240,
+      "sweepMs": 80,
+      "attackMs": 2,
+      "curve": 2
     },
     {
-      "wave": "triangle",
-      "notes": [
-        { "note": "rest", "ms": 2444 },
-        { "note": "D3", "ms": 28, "legato": true },
-        { "glideTo": "G2", "ms": 639, "legato": true }
-      ]
+      "wave": "noise",
+      "level": 0.45,
+      "decayMs": 120,
+      "filter": {
+        "type": "lowpass",
+        "hz": 600,
+        "toHz": 150
+      },
+      "delayMs": 240
     }
   ]
 }

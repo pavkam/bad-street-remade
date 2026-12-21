@@ -1,17 +1,67 @@
 {
-  "bendMs": 16,
-  "gainDb": 3.5,
-  "parts": [
+  "layers": [
     {
-      "wave": "square",
-      "decayMs": 220,
-      "notes": [{ "note": "C2", "ms": 333, "vibrato": "growl" }]
+      "wave": "sine",
+      "hz": 175,
+      "toHz": 65,
+      "level": 0.9,
+      "decayMs": 160,
+      "sweepMs": 70,
+      "attackMs": 1,
+      "curve": 2
     },
     {
-      "wave": "triangle",
-      "decayMs": 92,
-      "notes": [{ "note": "C8", "ms": 333, "vibrato": "buzz" }]
+      "wave": "noise",
+      "level": 0.8,
+      "decayMs": 50,
+      "filter": {
+        "type": "bandpass",
+        "hz": 1400,
+        "toHz": 700,
+        "q": 1
+      }
     },
-    { "wave": "square", "decayMs": 220, "notes": [{ "note": "G2", "ms": 333 }] }
+    {
+      "wave": "noise",
+      "level": 0.7,
+      "decayMs": 70,
+      "filter": {
+        "type": "bandpass",
+        "hz": 500,
+        "toHz": 1300,
+        "q": 2.5
+      },
+      "delayMs": 90,
+      "attackMs": 60,
+      "curve": 1.5
+    },
+    {
+      "wave": "noise",
+      "level": 0.6,
+      "decayMs": 90,
+      "filter": {
+        "type": "bandpass",
+        "hz": 450,
+        "toHz": 1100,
+        "q": 2.5
+      },
+      "delayMs": 260,
+      "attackMs": 80,
+      "curve": 1.5
+    },
+    {
+      "wave": "noise",
+      "level": 0.45,
+      "decayMs": 110,
+      "filter": {
+        "type": "bandpass",
+        "hz": 400,
+        "toHz": 900,
+        "q": 2.5
+      },
+      "delayMs": 480,
+      "attackMs": 100,
+      "curve": 1.5
+    }
   ]
 }

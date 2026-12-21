@@ -1,27 +1,62 @@
 {
-  "bendMs": 13,
-  "gainDb": 1,
-  "parts": [
+  "layers": [
     {
-      "wave": "square",
-      "notes": [
-        { "note": "C2", "ms": 111, "vibrato": "growl" },
-        { "note": "hold", "ms": 56, "vibrato": "growl" }
-      ]
+      "wave": "sawtooth",
+      "hz": 196,
+      "toHz": 131,
+      "level": 0.7,
+      "decayMs": 120,
+      "attackMs": 12,
+      "drive": 2,
+      "filter": {
+        "type": "bandpass",
+        "hz": 750,
+        "toHz": 500,
+        "q": 1.4
+      },
+      "curve": 1.6
+    },
+    {
+      "wave": "noise",
+      "level": 0.45,
+      "decayMs": 90,
+      "filter": {
+        "type": "bandpass",
+        "hz": 1100,
+        "toHz": 700,
+        "q": 1.5
+      },
+      "attackMs": 8
     },
     {
       "wave": "sawtooth",
-      "notes": [
-        { "note": "C9", "ms": 111, "vibrato": "buzz" },
-        { "note": "hold", "ms": 56, "vibrato": "buzz" }
-      ]
+      "hz": 220,
+      "toHz": 139,
+      "level": 0.75,
+      "decayMs": 150,
+      "delayMs": 210,
+      "attackMs": 12,
+      "drive": 2,
+      "filter": {
+        "type": "bandpass",
+        "hz": 800,
+        "toHz": 500,
+        "q": 1.4
+      },
+      "curve": 1.6
     },
     {
-      "wave": "triangle",
-      "notes": [
-        { "note": "G1", "ms": 111 },
-        { "note": "hold", "ms": 56 }
-      ]
+      "wave": "noise",
+      "level": 0.45,
+      "decayMs": 110,
+      "filter": {
+        "type": "bandpass",
+        "hz": 1200,
+        "toHz": 700,
+        "q": 1.5
+      },
+      "delayMs": 210,
+      "attackMs": 8
     }
   ]
 }

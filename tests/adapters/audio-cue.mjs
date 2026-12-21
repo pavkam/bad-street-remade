@@ -18,6 +18,11 @@ export async function soundsOf(root) {
 
   nameSounds(shipped);
 
+  // The recordings describe the pitched scores: they stand in for the percussion that replaced them.
+  const { retired } = await import('../audio-cues/retired-cues/index.mjs');
+
+  nameSounds(retired);
+
   const unreachable = await Promise.all(
     UNREACHABLE_CUES.map(
       (name) => import(new URL(`../audio-cues/unreachable-cues/${name}.mjs`, import.meta.url)),
@@ -26,7 +31,7 @@ export async function soundsOf(root) {
 
   unreachable.forEach(nameSounds);
 
-  const all = [shipped, ...unreachable].flatMap((exported) => Object.values(exported));
+  const all = [retired, shipped, ...unreachable].flatMap((exported) => Object.values(exported));
   const sounds = RECORDED_CUES.map((name) => all.find((sound) => nameOfSound(sound) === name));
   const missing = RECORDED_CUES.filter((name, cue) => name !== 'silence' && !sounds[cue]);
 

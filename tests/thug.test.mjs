@@ -73,24 +73,12 @@ for (const [move, loss, cuts] of [
   }
 }
 
-test('the knife sweeps through repeated cuts and yields to contact, then the tune', () => {
+test('each knife stroke swishes once, and contact is heard beside the last swish', () => {
   function listen(move, x, updates) {
     const heard = [];
     const stage = startCast({
       cast: [{ preset: 'thug-from-right', x }],
-      speaker: {
-        ...NO_OUTPUT,
-        playTones(hz, voicing) {
-          assert.ok(hz.some((pitch) => pitch > 0));
-
-          if (heard.at(-1) !== voicing) {
-            heard.push(voicing);
-          }
-        },
-        silence() {
-          heard.push(null);
-        },
-      },
+      speaker: { ...NO_OUTPUT, playPatch: (patch) => heard.push(patch) },
     });
     const fighter = stage.game.playfield.units.present()[1];
     const { audio } = stage.game;
@@ -109,22 +97,13 @@ test('the knife sweeps through repeated cuts and yields to contact, then the tun
     return heard;
   }
 
-  const thrust = thugMiddleStrike.voicing;
-  const swing = thugOuterStrike.voicing;
-  const theme = undefined;
+  const thrust = thugMiddleStrike.patch;
+  const swing = thugOuterStrike.patch;
 
-  assert.deepEqual(listen('upperThrust', 152, 12), [thrust, spinningHit.voicing, theme]);
-  assert.deepEqual(listen('crossSlash', 152, 12), [swing, spinningHit.voicing, theme]);
+  assert.deepEqual(listen('upperThrust', 152, 12), [thrust, spinningHit.patch]);
+  assert.deepEqual(listen('crossSlash', 152, 12), [swing, spinningHit.patch]);
   // Just outside reach, each stroke is heard. The last two are back to back.
-  assert.deepEqual(listen('repeatedAttack', 220, 27), [
-    thrust,
-    theme,
-    swing,
-    theme,
-    thrust,
-    swing,
-    theme,
-  ]);
+  assert.deepEqual(listen('repeatedAttack', 220, 27), [thrust, swing, thrust, swing]);
 });
 
 test('a held knife and a thrown object exclude each other until the cut ends', () => {

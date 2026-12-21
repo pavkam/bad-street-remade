@@ -8,7 +8,8 @@ import { atOctave, parseNote, PITCH_RANGE, tuned, wrap } from '../dist/audio/pit
 import { synthesizer } from '../dist/audio/synthesizer.js';
 import { stepsFor } from '../dist/audio/time.js';
 import * as waves from '../dist/audio/vibrato.js';
-import { impact, jump, streetTheme } from '../dist/sounds/index.js';
+import { impact, streetTheme } from '../dist/sounds/index.js';
+import { jump } from './audio-cues/retired-cues/index.mjs';
 import { expect, ok } from '../dist/utils.js';
 
 test('ok and expect throw with the reason for a failed invariant', () => {

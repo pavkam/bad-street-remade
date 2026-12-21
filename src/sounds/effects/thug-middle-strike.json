@@ -1,38 +1,18 @@
 {
-  "bendMs": 13,
-  "portamentoMs": 50,
-  "gainDb": 1.5,
-  "sustainMs": 20,
-  "parts": [
-    { "wave": "square", "notes": [] },
+  "layers": [
     {
-      "wave": "triangle",
-      "decayMs": 25,
-      "notes": [
-        { "note": "G5", "ms": 83 },
-        { "note": "hold", "ms": 333 },
-        { "note": "hold", "ms": 56 }
-      ]
-    },
-    {
-      "wave": "square",
-      "decayMs": 35,
-      "notes": [
-        { "note": "A#5", "ms": 56, "vibrato": "swipe", "legato": true },
-        { "glideTo": "G6", "ms": 83, "cents": -28.3, "vibrato": "swipe", "legato": true },
-        { "glideTo": "D#6", "ms": 83, "cents": -8.2, "vibrato": "swipe", "legato": true },
-        { "glideTo": "A#5", "ms": 250, "overMs": 83.333, "vibrato": "swipe" }
-      ]
-    },
-    {
-      "wave": "triangle",
-      "decayMs": 145,
-      "notes": [
-        { "note": "rest", "ms": 56 },
-        { "note": "D5", "ms": 28, "legato": true },
-        { "glideTo": "D4", "ms": 56, "legato": true },
-        { "glideTo": "A3", "ms": 83, "legato": true }
-      ]
+      "wave": "noise",
+      "level": 0.8,
+      "decayMs": 90,
+      "filter": {
+        "type": "bandpass",
+        "hz": 1800,
+        "toHz": 4200,
+        "q": 3
+      },
+      "attackMs": 45,
+      "curve": 2
     }
-  ]
+  ],
+  "gainDb": 9
 }

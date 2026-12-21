@@ -2,53 +2,29 @@
 
 [Gameplay](../index.md) › [Music and effects](index.md)
 
-A pitched effect takes over from the [music](index.md). The theme waits at its current place. Only a higher-priority effect can take over from another effect. Equal or lower requests are discarded. Each effect starts fresh. An interrupted effect is lost. The first audio update after the last audible part returns to the next notes of the theme. A silent tail leaves the speaker free for the next request.
+There are two kinds of effect. **Percussive sounds** are the fighting: punches, throws, jumps, falls, knife swishes, barks and blasts. **Pitched sounds** are Granny turning, her flying purse and the award chord.
 
-## Priority order
+## Percussive sounds
 
-Read this table from the weakest requests to the strongest. Effects on the same row have equal priority.
+Every punch, grab, swish and fall is made of synthesized thumps, filtered noise and short glides, held as layers in [effects/](../../../src/sounds/effects/). Each one is rendered once and replayed, so it sounds the same every time. They mix: none is dropped or cut off because another is playing, and the tune carries on. A second strike of the same sound replaces the tail of the first with a fade of a few milliseconds.
 
-| Sound                        | What requests it                                                                                                 |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Punch, headbutt or knockback | A short punch, a successful headbutt, a spinning kick, a shove or the strain of lifting a heavy opponent         |
-| Footfall or turn             | A jump landing, a gorilla landing or Granny turning                                                              |
-| Knee drive                   | Repeated blows while holding a fighter                                                                           |
-| Knife swing or thrust        | The changing cuts of the [thug](../units/enemies.md#thug)                                                        |
-| Jump                         | Taking off for a [jump or jumping kick](../units/player.md)                                                      |
-| Award or purse               | Catching a heart, earning a life or Granny launching her purse                                                   |
-| Bark                         | The bulldog stopping to bark                                                                                     |
-| Heavy hit                    | A long punch landing, a low blow, an airborne hit or the player spinning back                                    |
-| Overhead hold                | Lifting and holding an opponent                                                                                  |
-| Blast or recovery            | A bomb going off, a motorcycle crashing or the rider recovering                                                  |
-| Finish                       | Throwing the [held fighter](../units/combat.md#holds-and-releases) or the player going down at the end of a life |
+| Sound                                                                                                                                                                  | What requests it                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| [Punch](../../../src/sounds/effects/punch.json) and [heavy punch](../../../src/sounds/effects/low-hit.json)                                                            | The two short punches; a long punch or low blow landing             |
+| [Shove](../../../src/sounds/effects/knockback.json) and [headbutt](../../../src/sounds/effects/headbutt.json)                                                          | A spin kick, a shove or a failed lift; the butt of the head         |
+| [Knee drive](../../../src/sounds/effects/knee-drive.json)                                                                                                              | Each blow while holding a fighter                                   |
+| [Jump](../../../src/sounds/effects/jump.json) and [landing](../../../src/sounds/effects/landing.json)                                                                  | Taking off and touching down                                        |
+| [Knife thrust](../../../src/sounds/effects/thug-middle-strike.json) and [slash](../../../src/sounds/effects/thug-outer-strike.json)                                    | The changing cuts of the [thug](../units/enemies.md#thug)           |
+| [Spin](../../../src/sounds/effects/spinning-hit.json) and [fall](../../../src/sounds/effects/knockdown.json)                                                           | A blow spinning the player round; the player going down for good    |
+| [Bark](../../../src/sounds/effects/bulldog-attack.json), [blast](../../../src/sounds/effects/fuse-impact.json) and [engine](../../../src/sounds/effects/recovery.json) | The bulldog; a bomb or a crashing motorcycle; the rider coming back |
 
-## A jump
+Lifting and holding a fighter rings a [whoosh](../../../src/sounds/effects/held-strike.json) that repeats with each turn of the arms. It stops when the throw, a blow or a pause ends the hold, and by itself if the move stops asking for it. The [throw](../../../src/sounds/effects/held-strike-finale.json) answers with a longer swish and a heavy thud.
 
-High and low parts rise together while another changes pitch in a step. The landing has lower priority than the jump. If the jump sound is still playing when you touch down, you won't hear the landing. See the [jump and landing timing diagram](index.md#what-happens-during-a-fight).
+## Pitched sounds
 
-## Impact sounds
+A pitched effect takes over from the theme. The theme waits at its current place. Only a higher-priority pitched effect can take over from another; equal or lower requests are discarded. The first audio update after the last audible part returns to the next notes of the theme.
 
-A low grab or spin kick triggers [knockback](../../../src/sounds/effects/knockback.json). A short thump leads into a falling sweep. The tune resumes as the sweep ends, about 220 ms after contact. Other punches and kicks use their own [decay times](../../../src/sounds/README.md#how-a-hit-takes-over-the-tune).
-
-## The Thug’s knife
-
-The [thrust](../../../src/sounds/effects/thug-middle-strike.json) and [slash](../../../src/sounds/effects/thug-outer-strike.json) start with a sharp chirp, followed by a lower, descending whistle. The thrust lasts about 220 ms and the wider slash about 390 ms. A heavy hit can take over when the blade connects.
-
-## A hold and throw
-
-A high accent and a sliding part fade as a changing lower pattern takes over. Asking for the hold again leaves the loop running. Releasing it brings in a separate finishing phrase with falling pitches. A broken hold can stop the loop early. Stopping a particular effect leaves a different effect alone.
-
-Follow the [hold and release](../units/combat.md#holds-and-releases) across the sound parts.
-
-| Part         | At the catch         | While you hold               | When you throw                            |
-| ------------ | -------------------- | ---------------------------- | ----------------------------------------- |
-| High notes   | A high note starts   | The accent fades away        | The phrase dips, rises and fades          |
-| Middle part  | A lower note answers | A short pattern repeats      | A sliding tone fades out                  |
-| Sliding part | A brief rest         | A glide joins in and fades   | The last slide dies away                  |
-| Bass accents | Enter between notes  | Mark the gaps in the pattern | Stop as the throw begins                  |
-| Theme        | Pauses in place      | Waits                        | Resumes as the finishing phrase fades out |
-
-A blast can interrupt the loop. Requests to repeat the loop during the blast are discarded. The finishing phrase has enough priority to cut across either sound.
+Granny turning has the priority of a footfall. The award and Granny's purse come above it.
 
 ## The award chord
 
@@ -58,19 +34,6 @@ A [heart](../units/objects.md#heart-or-bomb) and an [extra life](../scoring.md#e
 
 On a successful headbutt the view jumps at contact. An 80 ms burst covers the start of the rumble, which ends as the player pulls back after 167 ms. A miss produces neither sound nor shake.
 
-The short impact noise follows the [shake](../streets/scrolling.md#shaking-the-view) independently of pitched effects. The browser briefly mutes the tones while the noise plays. A bomb can therefore produce both the sharp impact and the pitched blast. The noise doesn't replace the selected tune or effect.
-
-```mermaid
-sequenceDiagram
-    participant B as Bomb
-    participant T as Pitched sound
-    participant V as View
-    B->>V: Request a shake
-    B->>T: Request the blast
-    V->>V: Shake the street
-    Note over T,V: Impact noise briefly covers the tones
-    V->>V: Settle the picture
-    Note over T,V: Any tone still playing becomes audible again
-```
+The short impact noise follows the [shake](../streets/scrolling.md#shaking-the-view) independently of pitched effects. The browser briefly mutes the tones while the noise plays. A bomb can therefore produce both the sharp impact and the blast. The noise doesn't replace the selected tune or effect.
 
 The [sound switches](index.md#sound-switches) let you listen to the effects with the theme turned off.

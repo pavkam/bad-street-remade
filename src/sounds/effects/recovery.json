@@ -1,36 +1,48 @@
 {
-  "bendMs": 22,
-  "gainDb": 0.5,
-  "parts": [
+  "layers": [
     {
-      "wave": "square",
-      "notes": [
-        { "note": "hold", "ms": 28 },
-        { "note": "hold", "ms": 500 },
-        { "note": "G#2", "ms": 28, "vibrato": "recovery", "legato": true },
-        { "note": "B3", "ms": 2000, "vibrato": "recovery" },
-        { "note": "hold", "ms": 667, "vibrato": "recovery" }
-      ]
-    },
-    {
-      "wave": "triangle",
-      "notes": [
-        { "note": "D1", "ms": 28, "legato": true },
-        { "glideTo": "G2", "ms": 500, "cents": 6 },
-        { "note": "C2", "ms": 28, "legato": true },
-        { "glideTo": "A2", "ms": 1333, "cents": 34, "legato": true },
-        { "glideTo": "D#3", "ms": 1333, "cents": 43 }
-      ]
+      "wave": "sawtooth",
+      "hz": 49,
+      "toHz": 131,
+      "level": 0.55,
+      "decayMs": 220,
+      "sweepMs": 450,
+      "attackMs": 80,
+      "holdMs": 220,
+      "drive": 2.5,
+      "filter": {
+        "type": "lowpass",
+        "hz": 500,
+        "toHz": 1200
+      },
+      "curve": 1.3
     },
     {
       "wave": "square",
-      "notes": [
-        { "note": "C2", "ms": 28, "legato": true },
-        { "glideTo": "F3", "ms": 500, "cents": -39 },
-        { "note": "C2", "ms": 28, "legato": true },
-        { "glideTo": "A2", "ms": 1333, "cents": 34, "legato": true },
-        { "glideTo": "D#3", "ms": 1333, "cents": 43 }
-      ]
+      "hz": 24.5,
+      "toHz": 65.4,
+      "level": 0.3,
+      "decayMs": 220,
+      "sweepMs": 450,
+      "attackMs": 80,
+      "holdMs": 220,
+      "filter": {
+        "type": "lowpass",
+        "hz": 400
+      },
+      "curve": 1.3
+    },
+    {
+      "wave": "noise",
+      "level": 0.25,
+      "decayMs": 300,
+      "filter": {
+        "type": "bandpass",
+        "hz": 600,
+        "toHz": 1400,
+        "q": 1.2
+      },
+      "attackMs": 200
     }
   ]
 }

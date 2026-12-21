@@ -1,30 +1,32 @@
 {
-  "bendMs": 16,
-  "gainDb": 5,
-  "parts": [
+  "layers": [
     {
-      "wave": "square",
-      "decayMs": 220,
-      "notes": [
-        { "note": "C2", "ms": 1333, "vibrato": "rumble", "legato": true },
-        { "note": "C2", "ms": 1333, "vibrato": "rumble" }
-      ]
+      "wave": "sine",
+      "hz": 220,
+      "toHz": 98,
+      "level": 0.8,
+      "decayMs": 160,
+      "sweepMs": 50,
+      "attackMs": 1,
+      "curve": 2
     },
     {
       "wave": "triangle",
-      "decayMs": 62,
-      "notes": [
-        { "note": "C9", "ms": 1333, "vibrato": "buzz", "legato": true },
-        { "note": "C9", "ms": 1333, "vibrato": "buzz" }
-      ]
+      "hz": 392,
+      "toHz": 196,
+      "level": 0.4,
+      "decayMs": 90,
+      "sweepMs": 30
     },
     {
-      "wave": "sine",
-      "decayMs": 47,
-      "notes": [
-        { "note": "G4", "ms": 1333, "legato": true },
-        { "note": "G4", "ms": 1333 }
-      ]
+      "wave": "noise",
+      "level": 0.6,
+      "decayMs": 35,
+      "filter": {
+        "type": "bandpass",
+        "hz": 900,
+        "q": 3
+      }
     }
   ]
 }

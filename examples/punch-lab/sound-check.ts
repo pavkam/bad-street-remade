@@ -2,11 +2,12 @@ import { browserAudioSink } from 'badstr/audio/browser-audio-sink.js';
 import { synthesizer } from 'badstr/audio/synthesizer.js';
 import { GameParameters } from 'badstr/parameters.js';
 import { AUDIO_INTERVAL_MS, AUDIO_POLL_MS } from 'badstr/audio/time.js';
-import { effect, type Score } from 'badstr/sounds/effects/index.js';
+import type { Patch } from 'badstr/audio/percussion.js';
+import { effect, percussion, type Score } from 'badstr/sounds/effects/index.js';
 import * as sounds from 'badstr/sounds/index.js';
 import { ok, requiredElement } from 'badstr/utils.js';
 
-function save(name: string, score: Score): void {
+function save(name: string, score: Score | Patch): void {
   const link = document.createElement('a');
   const json = new Blob([`${JSON.stringify(score, null, 2)}\n`], { type: 'application/json' });
   const file = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
@@ -43,8 +44,10 @@ export function soundCheck(): void {
   const trigger = requiredElement('#trigger', HTMLButtonElement);
   const impact = requiredElement('#impact', HTMLButtonElement);
   const playing = requiredElement('#playing', HTMLElement);
-  const originals = new Map<string, Score>();
-  const edits = new Map<string, Score>();
+  const originals = new Map<string, Score | Patch>();
+  const edits = new Map<string, Score | Patch>();
+  // The loop now being auditioned, kept so it can be released.
+  let looping: ReturnType<typeof percussion> | undefined;
 
   for (const [name, sound] of Object.entries(sounds)) {
     if ('score' in sound) {
@@ -55,7 +58,7 @@ export function soundCheck(): void {
     }
   }
 
-  function score(): Score {
+  function score(): Score | Patch {
     const current = edits.get(choice.value) ?? originals.get(choice.value);
 
     ok(current, 'Choose an effect');
@@ -64,7 +67,19 @@ export function soundCheck(): void {
   }
 
   function show(): void {
-    const { bendMs, parts: voices } = score();
+    const current = score();
+
+    // A percussive sound is shaped in its JSON file: it has no bend or waveforms to pick here.
+    bend.disabled = 'layers' in current;
+
+    if ('layers' in current) {
+      value.value = 'percussion';
+      parts.replaceChildren();
+
+      return;
+    }
+
+    const { bendMs, parts: voices } = current;
 
     bend.value = String(bendMs);
     value.value = `${String(bendMs)} ms`;
@@ -75,11 +90,14 @@ export function soundCheck(): void {
     const waves = parts.querySelectorAll('select');
     const bendMs = bend.valueAsNumber;
 
+    const current = score();
+
+    ok(!('layers' in current), 'Only a pitched score can be edited here');
     value.value = `${String(bendMs)} ms`;
     edits.set(choice.value, {
-      ...score(),
+      ...current,
       bendMs,
-      parts: score().parts.map((part, index) => ({ ...part, wave: waves.item(index).value })),
+      parts: current.parts.map((part, index) => ({ ...part, wave: waves.item(index).value })),
     });
   }
 
@@ -100,8 +118,17 @@ export function soundCheck(): void {
   const sink = browserAudioSink();
   let audio: ReturnType<typeof synthesizer> | undefined;
   let timer: number | undefined;
+  /** Keeps asking for the auditioned loop, as a held move does. */
+  let holding: number | undefined;
 
   function release(): void {
+    window.clearInterval(holding);
+
+    if (looping) {
+      audio?.stop(looping);
+      looping = undefined;
+    }
+
     audio?.playMusic();
     trigger.textContent = 'Trigger';
   }
@@ -165,6 +192,30 @@ export function soundCheck(): void {
     }
 
     const current = score();
+
+    if ('layers' in current) {
+      const held = current.loop === true && looping !== undefined;
+
+      release();
+
+      if (held) {
+        return;
+      }
+
+      const sound = percussion(current);
+
+      audio.play(sound, 0, choice.value);
+      playing.textContent = choice.selectedOptions.item(0)?.text ?? choice.value;
+
+      if (current.loop) {
+        looping = sound;
+        trigger.textContent = 'Release';
+        holding = window.setInterval(() => audio?.play(sound, 0, choice.value), AUDIO_INTERVAL_MS);
+      }
+
+      return;
+    }
+
     const loops = current.parts.some((part) => part.loop);
 
     if (loops && audio.reason === choice.value) {

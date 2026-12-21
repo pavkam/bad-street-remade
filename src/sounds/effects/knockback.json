@@ -1,25 +1,34 @@
 {
-  "bendMs": 16,
-  "portamentoMs": 50,
-  "gainDb": -2,
-  "sustainMs": 35,
-  "parts": [
-    { "wave": "square", "notes": [] },
+  "layers": [
     {
-      "wave": "square",
-      "decayMs": 20,
-      "notes": [{ "note": "C1", "ms": 667, "vibrato": "wobble" }]
-    },
-    { "wave": "square", "decayMs": 20, "notes": [{ "note": "C4", "ms": 667 }] },
-    {
-      "wave": "square",
+      "wave": "sine",
+      "hz": 147,
+      "toHz": 65,
+      "level": 0.75,
       "decayMs": 130,
-      "notes": [
-        { "note": "rest", "ms": 56 },
-        { "note": "A4", "ms": 28, "legato": true },
-        { "glideTo": "B3", "ms": 56, "legato": true },
-        { "glideTo": "C3", "ms": 83, "legato": true }
-      ]
+      "sweepMs": 70,
+      "attackMs": 1,
+      "curve": 2
+    },
+    {
+      "wave": "noise",
+      "level": 0.6,
+      "decayMs": 100,
+      "filter": {
+        "type": "lowpass",
+        "hz": 1100,
+        "toHz": 300
+      }
+    },
+    {
+      "wave": "noise",
+      "level": 0.3,
+      "decayMs": 45,
+      "filter": {
+        "type": "bandpass",
+        "hz": 900,
+        "q": 1.2
+      }
     }
   ]
 }

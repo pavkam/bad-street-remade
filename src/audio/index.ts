@@ -5,6 +5,7 @@
  */
 
 import { channel, type Channel } from './channel.js';
+import type { Patch } from './percussion.js';
 import { stepsFor } from './time.js';
 import { validateObject } from '../utils.js';
 import {
@@ -115,6 +116,8 @@ export interface Track {
   /** Steps to wait before music first starts. */
   readonly pauseSteps: number;
   readonly voicing?: Voicing;
+  /** A percussive sound: it plays beside the music and other sounds instead of taking the voices. */
+  readonly patch?: Patch;
   /** Start one independent channel per part. Each call starts from the beginning. */
   channels(): readonly Channel[];
 }
@@ -170,6 +173,12 @@ export interface AudioSink {
   playNoise(noise: NoiseBurst): void;
   /** Mute the tones. Any noise already playing runs to its end. */
   silence(): void;
+  /** Sound a percussive patch now. Another strike of the same patch replaces the one still ringing. */
+  playPatch?(patch: Patch): void;
+  /** Fade a patch out early. */
+  stopPatch?(patch: Patch): void;
+  /** Fade every patch out. */
+  stopPatches?(): void;
 }
 
 /** A silent sink for running the synthesizer without audio hardware. */

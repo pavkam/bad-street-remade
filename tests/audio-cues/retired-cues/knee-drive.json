@@ -1,0 +1,31 @@
+{
+  "bendMs": 12,
+  "gainDb": 4,
+  "parts": [
+    {
+      "wave": "triangle",
+      "decayMs": 105,
+      "notes": [
+        { "note": "hold", "ms": 83 },
+        { "note": "C0", "ms": 667 },
+        { "note": "hold", "ms": 333 }
+      ]
+    },
+    {
+      "wave": "sawtooth",
+      "decayMs": 220,
+      "notes": [
+        { "note": "D3", "ms": 28, "vibrato": "knee", "legato": true },
+        { "glideTo": "C3", "ms": 667, "cents": -19.5, "vibrato": "knee" }
+      ]
+    },
+    {
+      "wave": "square",
+      "decayMs": 160,
+      "notes": [
+        { "note": "F3", "ms": 28, "vibrato": "knee", "legato": true },
+        { "glideTo": "C#3", "ms": 667, "cents": 12, "vibrato": "knee" }
+      ]
+    }
+  ]
+}

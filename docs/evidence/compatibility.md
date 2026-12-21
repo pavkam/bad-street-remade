@@ -38,15 +38,15 @@ The tests check [specific rules and outcomes](../verifying-gameplay.md). A passi
 
 The [music rules](../gameplay/music/index.md) and [effect rules](../gameplay/music/effects.md) describe playback.
 
-- Punch, headbutt and knockback can interrupt the theme.
+- Since 2026-12-21 the fighting sounds are synthesized percussion that mixes over the theme, replacing the pitched speaker effects. Granny turning, her purse and the award chord keep their pitched scores. The retired scores are kept as [test evidence](../../tests/audio-cues/retired-cues/index.mjs), where the recordings still check the sequencer. [The percussion tests](../../tests/percussion.test.mjs) check that each sound renders the same every time, without a click, and that none is dropped.
+- Punch, headbutt and knockback can interrupt the theme in the sequencer evidence.
 - Each effect starts with its own pitch and vibrato, whatever played before it.
 - Cancelling an effect before its first step leaves the theme uninterrupted.
 - An extra life can start the fanfare again after it ends. Earning another life during the fanfare leaves the current one playing.
 - All supplied parts play together. Low pitches such as C1 in knockback are supported and each finished part falls silent. [The score tests](../../tests/audio-effects.test.mjs) cover the parts.
 - The street theme plays at 128 BPM in the game and Punch Lab. The [clock setting](../../src/parameters.ts) scales the 135 BPM score while preserving its pitches. Effects play at their written tempo. The [browser checks](../../tests/browser-e2e/audio.spec.mjs) compare the same pre-impact notes at that speed.
 - The 417 ms opening delay applies only once. The browser continues the saved phrase as soon as the last effect part ends or fades.
-- Knockback, both knife strokes, the held strike and knockdown have a fourth part. These parts carry the falling grab accent, the knife’s answer and the low notes between pulses. The [live score tests](../../tests/effect-scores.test.mjs) check the immediate return and the [Thug tests](../../tests/thug.test.mjs) check hits and repeated swipes.
-- A successful headbutt requests a shake and an impact burst on the frame the player's head moves forward. The player releases the sustained cue when that pose ends or is cancelled.
+- A successful headbutt requests a shake and an impact burst on the frame the player's head moves forward. The [Thug tests](../../tests/thug.test.mjs) check one swish for each knife stroke.
 
 ## History
 

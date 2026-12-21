@@ -1,10 +1,20 @@
 # Writing a sound
 
+## Percussive sounds
+
+Fighting sounds are **patches**: a JSON file with a list of `layers` that start together, rendered by [percussion.ts](../audio/percussion.ts) and exported with `percussion(score as Patch)`. A layer is a `sine`, `triangle`, `sawtooth`, `square` or `noise` wave with a `level` and a `decayMs`. Oscillators take `hz` and may glide `toHz` over `sweepMs`. Optional `delayMs`, `attackMs`, `holdMs`, `curve` and `drive` shape it, and `filter` (`lowpass`, `highpass` or `bandpass` with `hz`, `toHz` and `q`) colours it. A patch with `"loop": true` repeats while it keeps being requested. `gainDb` balances the whole sound.
+
+A thump is a sine gliding down, its bite a few milliseconds of band-passed noise. Keep part of every hit above 300 Hz so a laptop speaker plays it. `node tools/audio/percussion-levels.mjs` lists each patch's length, level and share above 300 Hz. The theme's loudest tick is about -21 dB.
+
+## Pitched sounds
+
+The rest of this page describes the pitched scores: the theme, Granny's two sounds and the award. The examples of hits are now [test evidence](../../tests/audio-cues/retired-cues/index.mjs).
+
 The [authoring-sounds skill](../../.agents/skills/authoring-sounds/SKILL.md) pairs a looping tune with a hit that answers it and shows how to check the return to the music.
 
 Run `npm run lab` and open [Sound check](http://127.0.0.1:8088/#sound) in [Punch Lab](../../examples/punch-lab/README.md#hear-a-move-take-over-the-music). Trigger a move during the theme, tune the pitch bend and waveforms, then save the score. Replace the matching file in [effects/](effects/) or edit the notes there directly. Rebuild with `npm run build`. The game and tests import the same JSON.
 
-The [punch](effects/punch.json) has one part.
+The [punch](../../tests/audio-cues/retired-cues/punch.json) has one part.
 
 ```json
 {
@@ -22,7 +32,7 @@ The [punch](effects/punch.json) has one part.
 }
 ```
 
-All parts start together. Read each part from top to bottom. In the [jump](effects/jump.json), the first part glides up from D2, the second from D5, and the third jumps straight from D1 to G2. Add as many parts as needed. Empty notes preserve a silent part. The last sounding part determines when the effect ends.
+All parts start together. Read each part from top to bottom. In the [jump](../../tests/audio-cues/retired-cues/jump.json), the first part glides up from D2, the second from D5, and the third jumps straight from D1 to G2. Add as many parts as needed. Empty notes preserve a silent part. The last sounding part determines when the effect ends.
 
 The game and Sound Check use [the same music rate](../parameters.ts) to play the street theme at 128 BPM. The score is written at 135 BPM. The [synthesizer timer](../audio/synthesizer.ts) changes pace only while the music plays. The entry position, 417 ms opening pause and effect durations use the written time.
 
@@ -32,13 +42,13 @@ A hit borrows the oscillators already playing the [street theme](street-theme.ts
 
 Give a part a positive integer `decayMs` for a percussive sound. Its gain falls linearly to zero. A pitch change carries the fade forward. A new effect or a return from a rest starts it again. Omit the field or use zero to sustain the part.
 
-For a moving sound, set `sustainMs` on the score to keep the attack at full volume before each part fades. In [knockback](effects/knockback.json), the original C1 and C4 notes last 667 ms on paper. In the browser they sound together for 35 ms at full volume and fade over 20 ms. The fourth part rests for that first tick, then slides from A4 through B3 toward C3. Giving the slide the full volume of the hit makes it audible on small speakers.
+For a moving sound, set `sustainMs` on the score to keep the attack at full volume before each part fades. In [knockback](../../tests/audio-cues/retired-cues/knockback.json), the original C1 and C4 notes last 667 ms on paper. In the browser they sound together for 35 ms at full volume and fade over 20 ms. The fourth part rests for that first tick, then slides from A4 through B3 toward C3. Giving the slide the full volume of the hit makes it audible on small speakers.
 
-The [Thug’s thrust](effects/thug-middle-strike.json) starts with a sharp square wave. The fourth part rests for 56 ms, then answers with a rounder descending triangle wave. The [wider slash](effects/thug-outer-strike.json) gives both parts longer to sound.
+The [Thug’s thrust](../../tests/audio-cues/retired-cues/thug-middle-strike.json) starts with a sharp square wave. The fourth part rests for 56 ms, then answers with a rounder descending triangle wave. The [wider slash](../../tests/audio-cues/retired-cues/thug-outer-strike.json) gives both parts longer to sound.
 
 The theme holds its place while an effect plays. A higher [priority](../units/sound-priority.ts) interrupts a lower one. Once the last sounding part ends or fades out, the next audio tick continues the suspended phrase. A silent tail releases priority too. If every effect part rests before a later entrance, the theme plays in the gap and the effect keeps its place. The opening pause only applies when queuing music. The [80 ms impact](effects/impact.json) that accompanies a screen shake briefly takes over the output while the score continues.
 
-The player starts the [headbutt](effects/headbutt.json) at contact and releases it when the impact pose ends, even if the move is interrupted.
+The player starts the [headbutt](../../tests/audio-cues/retired-cues/headbutt.json) at contact and releases it when the impact pose ends, even if the move is interrupted.
 
 ## Notes and timing
 
@@ -51,7 +61,7 @@ The player starts the [headbutt](effects/headbutt.json) at contact and releases 
 
 - Durations round to the nearest of 36 musical steps per second, with a minimum of one step. Longer notes release on their last step. Use `"legato": true` to sound through that step.
 - `cents` tunes the target pitch. A semitone is 100 cents. Negative values lower the pitch. Use `overMs` to end a glide early and sustain its target. The [turn](effects/granny-turn.json) preserves a high sweep that folds through the pitch range three times with `wraps`. Its hold uses `on` to settle on a new pitch.
-- `times` repeats a note a fixed number of times, as in the [knockdown](effects/knockdown.json). A part with a `loop` plays its `notes` once and repeats the loop until interrupted. The parts of the [held strike](effects/held-strike.json) loop at different rates.
+- `times` repeats a note a fixed number of times, as in the [knockdown](../../tests/audio-cues/retired-cues/knockdown.json). A part with a `loop` plays its `notes` once and repeats the loop until interrupted. The parts of the [held strike](../../tests/audio-cues/retired-cues/held-strike.json) loop at different rates.
 - `vibrato` names a [preset](effects/vibrato.json). `stepHz` is the pitch change each step and `periodMs` is the duration of a full swing. `begins` can set its initial direction to `rising` or `falling`. `stepped` publishes changes halfway through and at the end of each half cycle. `pullHz` draws the pitch back toward the note each step, doubling for each octave above zero.
 
 ## Adding and checking a sound

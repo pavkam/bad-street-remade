@@ -2,15 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { SoundPriority } from '../dist/units/sound-priority.js';
-import {
-  extraLife,
-  heldStrike,
-  jump,
-  knockback,
-  knockdown,
-  punch,
-  streetTheme,
-} from '../dist/sounds/index.js';
+import { extraLife, streetTheme } from '../dist/sounds/index.js';
+import { heldStrike, jump, knockback, knockdown, punch } from './audio-cues/retired-cues/index.mjs';
 import { startCue, startedCue } from './adapters/audio-cue.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 

@@ -11,6 +11,7 @@ import type { AudioSink, NoiseBurst, Track } from './index.js';
 import { mixer } from './mixer.js';
 import { HERTZ_PER_UNIT } from './pitch.js';
 import { validateNoise, validateParts } from './validation.js';
+import type { Patch } from './percussion.js';
 import { AUDIO_INTERVAL_MS, STEPS_PER_TICK } from './time.js';
 
 function validateTrack(track: Track): void {
@@ -44,6 +45,12 @@ function startChannels(track: Track): readonly Channel[] {
 
   return channels;
 }
+
+/**
+ * A looping patch lasts as long as it is asked for again: this many ticks after the last request it
+ * ends by itself, so an interrupted move cannot leave it ringing.
+ */
+const LOOP_LEASE_TICKS = 8;
 
 /**
  * Play tracks through the supplied sink. Each effect starts with fresh channels while music
@@ -91,6 +98,8 @@ export function synthesizer(output: AudioSink): {
   // How many notes each music part had struck at the last mix.
   const struckNotes: number[] = [];
   const soundingMs: number[] = [];
+  // The looping patches now ringing, with the ticks each has left.
+  const looping = new Map<Patch, number>();
   let endsBeforeNextTick = false;
 
   // Match the sink's attack and fade on every voice. Drop spent pitches from
@@ -145,6 +154,36 @@ export function synthesizer(output: AudioSink): {
 
       return struck;
     });
+  }
+
+  function playPatch(patch: Patch): void {
+    if (!audio.soundEnabled) {
+      return;
+    }
+
+    if (patch.loop) {
+      const sounding = looping.has(patch);
+
+      looping.set(patch, LOOP_LEASE_TICKS);
+
+      if (sounding) {
+        return;
+      }
+    }
+
+    output.playPatch?.(patch);
+  }
+
+  /** End the loops nothing has asked for lately. */
+  function expireLoops(): void {
+    for (const [patch, ticks] of looping) {
+      if (ticks > 1) {
+        looping.set(patch, ticks - 1);
+      } else {
+        looping.delete(patch);
+        output.stopPatch?.(patch);
+      }
+    }
   }
 
   const empty: readonly Channel[] = [];
@@ -251,6 +290,13 @@ export function synthesizer(output: AudioSink): {
         throw new TypeError('An effect needs a non-empty reason');
       }
 
+      // Percussive sounds mix freely; only the pitched effects share voices and take turns.
+      if (effect.patch) {
+        playPatch(effect.patch);
+
+        return;
+      }
+
       if (rank <= priority && !endsBeforeNextTick) {
         return;
       }
@@ -261,6 +307,11 @@ export function synthesizer(output: AudioSink): {
 
     stop(effect: Track): void {
       validateTrack(effect);
+
+      if (effect.patch) {
+        looping.delete(effect.patch);
+        audio.output.stopPatch?.(effect.patch);
+      }
 
       if (playing === effect) {
         audio.playMusic();
@@ -283,7 +334,10 @@ export function synthesizer(output: AudioSink): {
       audio.silence();
     },
 
+    /** Stop everything that is sounding, as a pause does. */
     silence(): void {
+      looping.clear();
+      audio.output.stopPatches?.();
       audio.output.silence();
     },
 
@@ -291,6 +345,8 @@ export function synthesizer(output: AudioSink): {
       if (!audio.soundEnabled) {
         return;
       }
+
+      expireLoops();
 
       if (endsBeforeNextTick) {
         audio.playMusic();
@@ -305,7 +361,7 @@ export function synthesizer(output: AudioSink): {
           started?.voicing === effect.voicing
         ) {
           // A repeat with no intervening music must strike a fresh envelope.
-          audio.silence();
+          audio.output.silence();
         }
 
         for (let count = 0; count < STEPS_PER_TICK && playing === effect; count++) {
@@ -322,7 +378,7 @@ export function synthesizer(output: AudioSink): {
       // Hand the entire tick back to the suspended music, even when a score
       // ran out halfway through the batch. Keep its own mixer and note phase.
       if (!theme || playing !== theme || !audio.musicEnabled) {
-        audio.silence();
+        audio.output.silence();
 
         return;
       }
@@ -402,7 +458,7 @@ export function synthesizer(output: AudioSink): {
 
     refresh(): void {
       if (started !== playing) {
-        audio.silence();
+        audio.output.silence();
 
         return;
       }
@@ -441,7 +497,7 @@ export function synthesizer(output: AudioSink): {
           sounding === theme ? takeAttacks(audio.music) : undefined,
         );
       } else {
-        audio.silence();
+        audio.output.silence();
       }
     },
   };

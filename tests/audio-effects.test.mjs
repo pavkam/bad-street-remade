@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { channel } from '../dist/audio/channel.js';
-import { jump } from '../dist/sounds/index.js';
+import { jump } from './audio-cues/retired-cues/index.mjs';
 import { synthesizer } from '../dist/audio/synthesizer.js';
 import { game as createGame } from '../dist/game/game.js';
 import { glideTo, NO_OUTPUT, play, rest, track } from '../dist/audio/index.js';

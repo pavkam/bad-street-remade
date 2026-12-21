@@ -1,0 +1,14 @@
+{
+  "bendMs": 18,
+  "gainDb": 3,
+  "parts": [
+    {
+      "wave": "triangle",
+      "decayMs": 110,
+      "notes": [
+        { "note": "G6", "ms": 56, "legato": true },
+        { "glideTo": "G6", "ms": 222, "cents": -45.94 }
+      ]
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { ScriptedClock } from '../dist/testing/scripted-clock.js';
 import { STEP_MS } from '../dist/timing.js';
-import { jump } from '../dist/sounds/index.js';
+import { jump } from './audio-cues/retired-cues/index.mjs';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
 /** A game on a clock the test moves: `frames(n)` gives the tick each of the next frames was shown on. */

@@ -239,7 +239,11 @@ for (const [name, move] of Object.entries(attacks)) {
 
     if (name === 'headbutt') {
       assert.deepEqual(hit.shakes, [500]);
-      assert.deepEqual(hit.rumble, [500, 556, 611]);
+      // The thud of the butt is asked for at contact and released as the pose ends.
+      assert.deepEqual(hit.rumble, [
+        ['play', 500],
+        ['stop', 667],
+      ]);
       assert.deepEqual(miss.shakes, []);
       assert.deepEqual(miss.rumble, []);
     }
@@ -339,23 +343,32 @@ function attack(name, move, kind, stance, distance) {
   const animation = [];
   const shakes = [];
   const rumble = [];
+  let time = 0;
+
+  for (const request of ['play', 'stop']) {
+    const ask = game.audio[request];
+
+    game.audio[request] = (sound, ...rest) => {
+      if (sound === headbutt) {
+        rumble.push([request, time]);
+      }
+
+      ask(sound, ...rest);
+    };
+  }
 
   for (let i = 0; i < simulationSteps(kind === 'biker' ? 1333 : 1000); i++) {
     if (i === simulationSteps(167)) {
       buttons.clear();
     }
 
+    time = Math.round(i * STEP_MS);
     stage.update();
     const pose = stage.player.shownPose?.image?.split('/').at(-1);
-    const time = Math.round(i * STEP_MS);
 
     if (game.playfield.camera.shakeRequested) {
       shakes.push(time);
       game.playfield.camera.cancelShake();
-    }
-
-    if (game.audio.playing === headbutt) {
-      rumble.push(time);
     }
 
     if (pose !== animation.at(-1)?.[1]) {

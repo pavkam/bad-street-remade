@@ -1,5 +1,6 @@
-import { effect } from './effects/index.js';
+import type { Patch } from '../audio/percussion.js';
+import { percussion } from './effects/index.js';
 import score from './effects/knockback.json' with { type: 'json' };
 
 /** A blow pushes someone back. */
-export const knockback = effect(score);
+export const knockback = percussion(score as Patch);

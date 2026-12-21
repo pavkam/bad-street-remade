@@ -1,37 +1,28 @@
 {
-  "bendMs": 23,
-  "gainDb": 0.5,
-  "parts": [
-    { "wave": "triangle", "decayMs": 98, "notes": [], "loop": [{ "note": "G5", "ms": 56 }] },
+  "loop": true,
+  "layers": [
     {
-      "wave": "triangle",
-      "notes": [],
-      "loop": [
-        { "note": "G4", "ms": 56 },
-        { "note": "hold", "ms": 83 },
-        { "note": "F3", "ms": 56 },
-        { "note": "hold", "ms": 56 },
-        { "note": "F1", "ms": 56 },
-        { "note": "C4", "ms": 56 },
-        { "note": "hold", "ms": 28 }
-      ]
+      "wave": "noise",
+      "level": 0.75,
+      "decayMs": 112,
+      "filter": {
+        "type": "bandpass",
+        "hz": 380,
+        "toHz": 1250,
+        "q": 2.8
+      },
+      "attackMs": 110,
+      "curve": 1.3
     },
     {
-      "wave": "triangle",
-      "decayMs": 290,
-      "notes": [{ "note": "rest", "ms": 28 }],
-      "loop": [{ "glideTo": "G2", "ms": 1333, "overMs": 655.2, "legato": true }]
-    },
-    {
-      "wave": "sawtooth",
-      "notes": [],
-      "loop": [
-        { "note": "rest", "ms": 111 },
-        { "note": "D3", "ms": 56 },
-        { "note": "rest", "ms": 111 },
-        { "note": "G2", "ms": 56 },
-        { "note": "rest", "ms": 56 }
-      ]
+      "wave": "sine",
+      "hz": 65.4,
+      "toHz": 98,
+      "level": 0.25,
+      "decayMs": 112,
+      "attackMs": 110,
+      "curve": 1.3
     }
-  ]
+  ],
+  "gainDb": 3
 }

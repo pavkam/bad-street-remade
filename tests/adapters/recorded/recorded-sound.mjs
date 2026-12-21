@@ -3,13 +3,8 @@ import { writtenSound } from './score.mjs';
 import { NO_OUTPUT, track } from '../../../dist/audio/index.js';
 import { synthesizer } from '../../../dist/audio/synthesizer.js';
 import { SoundPriority } from '../../../dist/units/sound-priority.js';
-import {
-  grannyProjectile,
-  heldStrikeFinale,
-  knockdown,
-  recovery,
-  streetTheme,
-} from '../../../dist/sounds/index.js';
+import { grannyProjectile, streetTheme } from '../../../dist/sounds/index.js';
+import { heldStrikeFinale, knockdown, recovery } from '../../audio-cues/retired-cues/index.mjs';
 
 /**
  * The sound the recordings were made with. The game departs from it in several ways

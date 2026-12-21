@@ -1,0 +1,38 @@
+{
+  "bendMs": 13,
+  "portamentoMs": 50,
+  "gainDb": 1,
+  "sustainMs": 60,
+  "parts": [
+    { "wave": "square", "notes": [] },
+    {
+      "wave": "square",
+      "decayMs": 48,
+      "notes": [
+        { "note": "A#5", "ms": 56, "vibrato": "swipe", "legato": true },
+        { "glideTo": "G6", "ms": 83, "cents": -28.3, "vibrato": "swipe", "legato": true },
+        { "glideTo": "D#6", "ms": 83, "cents": -8.2, "vibrato": "swipe", "legato": true },
+        { "glideTo": "A#5", "ms": 333, "overMs": 83.333, "vibrato": "swipe" }
+      ]
+    },
+    {
+      "wave": "triangle",
+      "decayMs": 40,
+      "notes": [
+        { "note": "G13", "ms": 83, "legato": true },
+        { "glideTo": "D#6", "ms": 250, "cents": 10.85, "wraps": -3 },
+        { "note": "hold", "ms": 333, "on": "G12" }
+      ]
+    },
+    {
+      "wave": "triangle",
+      "decayMs": 215,
+      "notes": [
+        { "note": "rest", "ms": 111 },
+        { "note": "D5", "ms": 28, "legato": true },
+        { "glideTo": "D4", "ms": 111, "legato": true },
+        { "glideTo": "A3", "ms": 139, "legato": true }
+      ]
+    }
+  ]
+}

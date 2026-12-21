@@ -11,6 +11,7 @@ import {
   type VibratoOptions,
   type Voicing,
 } from '../../audio/index.js';
+import { type Patch, patchMs, validatePatch } from '../../audio/percussion.js';
 import { HERTZ_PER_UNIT } from '../../audio/pitch.js';
 import { validateArray, validateInteger, validateNumber, validateObject } from '../../utils.js';
 import presets from './vibrato.json' with { type: 'json' };
@@ -171,6 +172,21 @@ function part(voice: Voice): Part {
       phrase = loop;
     }
   };
+}
+
+/** A percussive sound, read from its layers. Its one silent part only says how long it rings. */
+export interface Percussion extends Track {
+  readonly patch: Patch;
+  readonly score: Patch;
+}
+
+/** Check the layers and wrap them as a track, so it is requested and stopped like any sound. */
+export function percussion(score: Patch): Percussion {
+  validatePatch(score);
+  const duration = patchMs(score);
+  const silent: Part = () => [rest(duration)];
+
+  return { ...track([silent]), patch: score, score };
 }
 
 /** The track factory checks all waveform names and the entry bend before playback. */
