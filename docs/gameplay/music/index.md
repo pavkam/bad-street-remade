@@ -16,12 +16,12 @@ Listen for the accompaniment and melody playing the same walking pattern. The ba
 
 ## What happens during a fight
 
-Every sound plays when the fight asks for it, to its end, over the theme and over the other sounds. None is dropped, and none cuts another off, not even a second one of the same kind. A sound ends early only when its own owner ends it, as the whoosh does when the hold is over.
+Every sound plays when the fight asks for it, to its end, over the theme and over the other sounds. None is dropped, and none cuts another off, not even a second one of the same kind. A sound ends early only when its own owner ends it, as the whirl of an overhead hold does when the hold is over.
 
 Importance only decides how loud each sound sits. While one plays, everything that ranks under it is turned down a little, and swells back when it has passed. Nothing falls silent.
 
 - **The fighting** ranks highest: punches, kicks, grabs, slams, landings, shoves, barks, blasts and the hit of a shaking screen. Under a blow the music and the longer sounds drop to about three fifths of their level for as long as it rings.
-- **The long sounds** rank in the middle: Granny's purse [turning and flying](effects.md#pitched-sounds), the [whoosh of the overhead hold](effects.md#percussive-sounds), the jump, the fall that ends a life, the returning engine and the [award chord](effects.md#the-award-chord). Under them the music drops to about two fifths and loses its highest edge.
+- **The long sounds** rank in the middle: Granny's purse [turning and flying](effects.md#pitched-sounds), the [whirl of the overhead hold](effects.md#percussive-sounds), the jump, the fall that ends a life, the returning engine and the [award chord](effects.md#the-award-chord). Under them the music drops to about two fifths and loses its highest edge.
 - **The music** lies under everything.
 
 So a kick during Granny's purse turns her down for a moment, and the music stays under both. A drop takes a few milliseconds and the swell back about a quarter of a second. The melody stays bright enough to follow while ducked. The hit of a shaking screen sounds the same every time.

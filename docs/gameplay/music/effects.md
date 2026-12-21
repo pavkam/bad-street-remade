@@ -13,7 +13,7 @@ There are two kinds of effect. **Percussive sounds** are the fighting: punches, 
 | Your two-handed punch lands                                    | A heavy punch                                                  |
 | You headbutt                                                   | A grab, then the butt and a shake. A miss is silent            |
 | You grab low                                                   | A grab, then the shove as the opponent goes                    |
-| You lift someone overhead                                      | A grab, a whoosh with each turn of the arms, then the throw    |
+| You lift someone overhead                                      | A grab, a whirl with each turn of the arms, then the throw     |
 | The one you lift is too heavy                                  | A grab, then a shove as you collapse under them, with a shake  |
 | You slam someone                                               | A grab, then a slam                                            |
 | You swing someone                                              | A grab, then a swish for every swing                           |
@@ -52,7 +52,7 @@ Every punch, grab, swish and fall is made of synthesized thumps, filtered noise 
 | [Spin](../../../src/sounds/effects/spinning-hit.json) and [fall](../../../src/sounds/effects/knockdown.json)                                                           | A blow spinning the player round; the player going down for good       |
 | [Bark](../../../src/sounds/effects/bulldog-attack.json), [blast](../../../src/sounds/effects/fuse-impact.json) and [engine](../../../src/sounds/effects/recovery.json) | The bulldog; a bomb or a crashing motorcycle; the rider coming back    |
 
-Lifting and holding a fighter rings a [whoosh](../../../src/sounds/effects/held-strike.json) that repeats with each turn of the arms. It stops when the throw, a blow or a pause ends the hold, and by itself if the move stops asking for it. The [throw](../../../src/sounds/effects/held-strike-finale.json) answers with a longer swish and a heavy thud.
+Lifting and holding a fighter rings a [high whirl](../../../src/sounds/effects/held-strike.json) that repeats with each turn of the arms: mostly a G5 (784 Hz), dipping to a low G2 (98 Hz) twice a turn, over a faint rush of air. It stops when the throw, a blow or a pause ends the hold, and by itself if the move stops asking for it. The [throw](../../../src/sounds/effects/held-strike-finale.json) answers with a longer swish and a heavy thud.
 
 ## Holds, swings and slams
 
