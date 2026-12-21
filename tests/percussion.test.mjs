@@ -11,7 +11,7 @@ import * as sounds from '../dist/sounds/index.js';
 const RATE = 48000;
 const percussive = Object.entries(sounds).filter(([, sound]) => sound.patch);
 /** A fighting sound is over in a moment. These ones are longer, in milliseconds. */
-const LONGER_MS = { knockdown: 3200, recovery: 1500 };
+const LONGER_MS = { knockdown: 3200, recovery: 1500, fuseImpact: 1800 };
 
 test('every percussive sound renders the same samples each time, whatever chance does', (t) => {
   assert.ok(percussive.length >= 16);
