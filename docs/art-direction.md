@@ -36,7 +36,7 @@ Streets 1 and 6 share a layout. On the first, the pizza shop has enough empty bo
 
 Keep the same pools of light across a move. The player’s hair and boots share a lemon highlight and an amber shadow. Coral muscles meet burgundy shadow under the arm and jaw. Keep his teeth and shorts readable when he folds up for a kick. The Thug’s white quiff, Granny’s spotted dress and the Bruiser’s blue checks should stay recognizable even in a heap.
 
-Watch the planted foot, then follow the hand or weapon through the swing. Let the fist come back inside the same canvas. Keep the basketball seams turning in flight, give the purse a tilt and let the fuse flare. Speech bubbles stay still while the player reads them.
+Watch the planted foot, then follow the hand or weapon through the swing. Let the fist come back inside the same canvas. Keep the basketball seams turning in flight, give the purse a tilt and let the fuse flare. Speech bubbles stay over the spot where the words were said, bobbing gently upward so they can still be read.
 
 ## The scoreboard has teeth
 

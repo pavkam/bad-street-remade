@@ -1,6 +1,6 @@
 import { WorldView } from '../geometry.js';
 import type { Image, Surface } from '../rendering/index.js';
-import { simulationSteps } from '../timing.js';
+import { simulationSteps, STEP_MS } from '../timing.js';
 import { jumpHeight } from '../units/player.js';
 import { isDepleted, type UnitState } from '../units/state.js';
 import type { Unit } from '../units/unit.js';
@@ -19,6 +19,20 @@ const UNIT_QUIET_MS = 9000;
 const OPENING_MS = 2000;
 const IDLE_MS = 5000;
 const LULL_MS = 4000;
+
+/** A bubble pops up small, overshoots and settles. Each size lasts this long. */
+const POP_MS = 55;
+const POP_SMALL = 0.6;
+const POP_OVER = 1.15;
+const POP_SCALES = [POP_SMALL, POP_OVER] as const;
+/** How far it has risen by the end, and the gentle bob on the way (rows). */
+const RISE_ROWS = 16;
+const BOB_ROWS = 1.5;
+const BOB_MS = 900;
+/** It blinks out: gone, back and gone again, each for this long. */
+const BLINK_MS = 110;
+const BLINK_PHASES = 3;
+const BLINKS_MS = BLINK_PHASES * BLINK_MS;
 
 /** How long a bubble can be read. */
 export const BUBBLE_TURNS = simulationSteps(BUBBLE_MS);
@@ -171,14 +185,16 @@ export interface Chatter {
   /** A turn has passed: look at the street and perhaps say something. */
   turn(): void;
   /**
-   * Draw the bubble. Its place is taken once, over the speaker's head as the first picture shows it,
-   * and it stays there while the player reads it, moving only as the street scrolls.
+   * Draw the bubble at the animation time `timeMs`. Its place is taken once, over the speaker's head
+   * as the first picture shows it. From there it bobs and rises, stopping below the HUD, and moves
+   * sideways only as the street scrolls.
    */
   readonly draw: (
     surface: Surface,
     head: (speaker: Unit) => { left: number; top: number; width: number } | undefined,
     view: { left: number; top: number },
     turnView: { left: number; top: number },
+    timeMs: number,
   ) => void;
 }
 
@@ -189,6 +205,13 @@ interface Memory {
   side: number;
   /** The unit has been seen in the picture. */
   arrived: boolean;
+}
+
+/** A column of the street, the row a bubble starts from and the highest row it may rise to. */
+interface Place {
+  readonly street: number;
+  readonly row: number;
+  readonly ceiling: number;
 }
 
 interface Remark {
@@ -220,8 +243,10 @@ export function chatter(options: {
   let bubble:
     | (Bubble & {
         readonly until: number;
-        /** Where it hangs: a column of the street and a row, once a picture has shown it. */
-        at?: { readonly street: number; readonly row: number } | undefined;
+        /** The animation time it was said. */
+        readonly saidMs: number;
+        /** Where it was said, once a picture has shown it. */
+        at?: Place | undefined;
       })
     | undefined;
   let swings: { attacker: UnitState; landed: boolean }[] = [];
@@ -268,7 +293,7 @@ export function chatter(options: {
         heckle(present);
       }
     },
-    draw(surface, head, view, turnView) {
+    draw(surface, head, view, turnView, timeMs) {
       const picture = bubble && pictures.get(bubble.word);
 
       if (!bubble || !picture) {
@@ -284,7 +309,27 @@ export function chatter(options: {
         return;
       }
 
-      surface.draw(bubble.at.street - view.left, bubble.at.row, picture, { width, height });
+      // A picture between two turns can fall before the turn that said it.
+      const age = Math.max(0, timeMs - bubble.saidMs);
+      const blinking = age - (BUBBLE_TURNS * STEP_MS - BLINKS_MS);
+
+      if (blinking >= 0 && Math.floor(blinking / BLINK_MS) % 2 === 0) {
+        return;
+      }
+
+      const { street, row, ceiling } = bubble.at;
+      const risen = (RISE_ROWS * age) / (BUBBLE_TURNS * STEP_MS);
+      const bob = BOB_ROWS * Math.sin((2 * Math.PI * age) / BOB_MS);
+      const top = Math.max(ceiling, Math.round(row - risen - bob));
+      // The tip of the tail stays put while the bubble pops.
+      const scale = POP_SCALES[Math.floor(age / POP_MS)] ?? 1;
+
+      surface.draw(
+        street - view.left + TAIL_UNITS * (1 - scale),
+        top + height * (1 - scale),
+        picture,
+        { width: width * scale, height: height * scale },
+      );
     },
   };
 
@@ -293,7 +338,7 @@ export function chatter(options: {
     head: { left: number; top: number; width: number } | undefined,
     view: { left: number; top: number },
     { width, height }: Image,
-  ): { street: number; row: number } | undefined {
+  ): Place | undefined {
     if (!head) {
       return undefined;
     }
@@ -301,9 +346,12 @@ export function chatter(options: {
     const left = head.left + head.width / 2 - TAIL_UNITS;
     const right = WorldView.left + WorldView.width - width;
 
+    const ceiling = WorldView.top + view.top + HUD_ROWS;
+
     return {
       street: Math.round(Math.max(WorldView.left, Math.min(right, left))) + view.left,
-      row: Math.round(Math.max(WorldView.top + view.top + HUD_ROWS, head.top - height + 2)),
+      row: Math.round(Math.max(ceiling, head.top - height + 2)),
+      ceiling,
     };
   }
 
@@ -351,7 +399,7 @@ export function chatter(options: {
       return false;
     }
 
-    bubble = { speaker, word, until: now + BUBBLE_TURNS };
+    bubble = { speaker, word, until: now + BUBBLE_TURNS, saidMs: now * STEP_MS };
     lastWord = word;
     quiet = now + BUBBLE_TURNS + QUIET_TURNS;
     quietUntil.set(state, now + UNIT_QUIET_TURNS);

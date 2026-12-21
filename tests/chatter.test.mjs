@@ -196,7 +196,61 @@ test('whoever threw the thing gets the last laugh, and a bomb worries the player
   assert.equal(bomb.talk.bubble.word, 'yikes');
 });
 
-test('a bubble stays where it was said, and makes way for the street’s own bubbles', () => {
+/** The places a thug's bubble is drawn at, at each of the `ages` since he spoke. */
+function drawn(ages, { headTop = 150, view = { left: 0, top: 0 } } = {}) {
+  const play = street();
+  const thug = play.add('thug');
+
+  play.turns(OPENING_TURNS);
+  hurt(play, thug);
+
+  const said = (OPENING_TURNS + 1) * STEP_MS;
+  const head = () => ({ left: 200, top: headTop, width: 40 });
+
+  return ages.map((age) => {
+    let place;
+    const surface = { draw: (x, y, picture, size) => (place = { x, y, ...size }) };
+
+    play.talk.draw(surface, head, view, view, said + age);
+
+    return place;
+  });
+}
+
+test('a bubble pops up, then rises and bobs by the clock, and blinks out', () => {
+  const [small, big, settled] = drawn([0, 60, 120]);
+
+  assert.ok(small.width < settled.width && big.width > settled.width, 'small, over, settled');
+  assert.ok(
+    Math.abs(small.y + small.height - (settled.y + settled.height)) <= 2,
+    'the tail stays put while it pops',
+  );
+
+  const ages = Array.from({ length: BUBBLE_TURNS - 7 }, (_, turn) => (turn + 2) * STEP_MS);
+  const places = drawn(ages);
+
+  assert.equal(new Set(places.map(({ x }) => x)).size, 1, 'it does not follow anyone sideways');
+  assert.ok(places[0].y - places.at(-1).y >= 10, 'it goes up');
+  assert.ok(
+    places.some(({ y }, n) => n > 0 && y > places[n - 1].y),
+    'and bobs on the way',
+  );
+  assert.deepEqual(drawn(ages), places, 'the same times draw the same places');
+  assert.deepEqual(drawn([-40]), drawn([0]), 'a picture from just before the turn shows the start');
+
+  const blink = BUBBLE_TURNS * STEP_MS - 330;
+
+  assert.deepEqual(drawn([blink + 1, blink + 111, blink + 221]).map(Boolean), [false, true, false]);
+});
+
+test('a bubble stops rising below the HUD', () => {
+  // The HUD covers 34 rows.
+  for (const place of drawn([200, 900, 1500], { headTop: 68 })) {
+    assert.ok(place.y >= 34, `row ${place.y}`);
+  }
+});
+
+test('a bubble stays over its place, and makes way for the street’s own bubbles', () => {
   const play = street();
   const thug = play.add('thug');
 
@@ -206,13 +260,13 @@ test('a bubble stays where it was said, and makes way for the street’s own bub
   const places = [];
   const surface = { draw: (x, y) => places.push([x, y]) };
   const head = () => ({ left: thug.state.x, top: 150, width: 40 });
+  const later = (OPENING_TURNS + 8) * STEP_MS;
 
   // The first repaint falls between two turns. The place comes from the turn all the same.
-  play.talk.draw(surface, head, { left: -3, top: 0 }, { left: 0, top: 0 });
+  play.talk.draw(surface, head, { left: -3, top: 0 }, { left: 0, top: 0 }, later);
   thug.state.x = 250;
   thug.state.role = undefined;
-  play.turns(BUBBLE_TURNS - 1);
-  play.talk.draw(surface, head, { left: 8, top: 0 }, { left: 8, top: 0 });
+  play.talk.draw(surface, head, { left: 8, top: 0 }, { left: 8, top: 0 }, later);
 
   const [[x, y], after] = places;
 

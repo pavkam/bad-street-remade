@@ -125,7 +125,7 @@ export function streetScenery(options: {
           sprite(surface, between(from, sprites.get(unit), progress), at);
         }
 
-        overlay?.(surface, (unit) => headOf(sprites.get(unit)), { left, top }, view);
+        overlay?.(surface, (unit) => headOf(sprites.get(unit)), { left, top }, view, at);
 
         return;
       }
@@ -142,7 +142,7 @@ export function streetScenery(options: {
         );
       }
 
-      overlay?.(surface, (unit) => headOf(sprites.get(unit)), view, view);
+      overlay?.(surface, (unit) => headOf(sprites.get(unit)), view, view, next.timeMs);
 
       if (progress === 1) {
         previous = next;
