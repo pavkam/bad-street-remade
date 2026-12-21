@@ -13,7 +13,7 @@ const PLAYBACK_BPM = 128;
 const parameters = {
   /** What a session is played by (`SessionRules` in game/index.ts). */
   session: {
-    /** A new game gives each player this many lives. */
+    /** A new game gives the player this many lives. */
     startingLives: 5,
     /** The most lives a player can hold. A life is not earned beyond it. */
     maxLives: 5,

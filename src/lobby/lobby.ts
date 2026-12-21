@@ -212,7 +212,7 @@ export function lobby(game: Game): Lobby {
         return;
       }
 
-      // Only the first menu starts with a fresh one-player panel.
+      // Only the first menu starts with a fresh game's panel.
       game.audio.playMusic();
       game.beginScreen();
       game.playfield.stop();

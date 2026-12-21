@@ -28,7 +28,7 @@ function strip(pixels, x, y, width) {
   return ink;
 }
 
-test('the one-player card shows the leader next to the first player', async ({ page }) => {
+test('the stage card shows the leader next to the player', async ({ page }) => {
   const played = await PlayedPage.open(page);
 
   await page.addStyleTag({ content: 'main { flex: none; width: 960px; height: 720px; }' });

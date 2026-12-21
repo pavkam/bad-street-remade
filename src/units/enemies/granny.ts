@@ -61,7 +61,7 @@ const PURSE_COST = 2;
 /** The chance of throwing a purse grows one step for this many counts (a shift by two). */
 const CHANCE_STEP_SHIFT = 2;
 
-/** Each player builds up a separate bonus across all encounters with grannies. */
+/** The player builds up a bonus across all encounters with grannies. */
 export function purseProgress(): { progress: number; lastSeen: number } {
   return { progress: 0, lastSeen: 0 };
 }

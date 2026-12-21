@@ -22,7 +22,7 @@ Independent [gameplay checks](../../docs/verifying-gameplay.md) exercise the und
 
 [menu.spec.mjs](menu.spec.mjs) compares the displayed title and pause menus, settings, help, scores, exit confirmation and resumed fight with Node. It checks the yellow selection bar, holds the pause past the demo deadline and clicks menu rows on a resized canvas. [audio.spec.mjs](audio.spec.mjs) also checks the live Web Audio gain when a player uses the switches in both menus.
 
-[hud.spec.mjs](hud.spec.mjs) compares the menu, both player modes on the stage card, scrolling entry and first street. It checks the player panels, clock and enemy bar on Chromium screenshots and compares each complete frame with Node. It also samples the HUD again after resizing the canvas from 960 × 720 to 640 × 480. The PNGs go into the test’s folder under test-results/browser/ for inspection. [The HUD pixel tests](../hud-visual.test.mjs) use stand-in artwork to check every stamina level, blinking digits and the boundary with the street.
+[hud.spec.mjs](hud.spec.mjs) compares the menu, the stage card, scrolling entry and first street. It checks the player and leader panels, clock and enemy bar on Chromium screenshots and compares each complete frame with Node. It also samples the HUD again after resizing the canvas from 960 × 720 to 640 × 480. The PNGs go into the test’s folder under test-results/browser/ for inspection. [The HUD pixel tests](../hud-visual.test.mjs) use stand-in artwork to check every stamina level, blinking digits and the boundary with the street.
 
 ## Web Audio
 

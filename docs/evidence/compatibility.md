@@ -22,7 +22,7 @@ The tests check [specific rules and outcomes](../verifying-gameplay.md). A passi
 - The [HUD](../art-direction.md#the-scoreboard-has-teeth) animates teeth, portraits, spare lives and the clock fuse during play. A repaint leaves their state unchanged.
 - The [title and pause menus](../gameplay/modes.md) accept arrows, Enter and pointer input. Escape pauses a game and can resume it. The shortcut for starting play is 3. [Pause checks](../../tests/pause-menu.test.mjs) cover a stage card, opening scroll and fight.
 - The demo begins after nine seconds on an unchanged title menu. [Initials](../../tests/high-score-exit.test.mjs) are accepted after 30 seconds without input. A key restarts that wait. Empty names become `?`.
-- The game is for one player. It has no two-player mode, turns or second score (removed on December 21, 2026).
+- The game is for one player. It has no two-player mode, turns or second score.
 - Every [playthrough](../../src/game/session.ts) has its own player record and clock. A demo has no lives. The menu retains its choices and the game retains the high-score table.
 
 ### Encounters and scoring
