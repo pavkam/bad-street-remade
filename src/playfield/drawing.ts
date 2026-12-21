@@ -17,14 +17,16 @@ import { validateImage } from '../rendering/validation.js';
 import { validateInteger, validateMethods, validateNumber, validateObject } from '../utils.js';
 
 /**
- * A fighter shoved by a blow is moved by the rules in one turn (a knockback is a few nudges of 12 to
- * 67 units). The picture trails the rules' place by the part of a shove that is over this many
- * units and eases up to it with this time constant, so it slides and settles instead of jumping. Hit
- * boxes stay where the rules put them; the picture is never drawn more than `SHOVE_TRAIL_UNITS` behind.
+ * A blow moves a fighter by a few nudges of 7 to 67 units, with a rest after each. The picture trails
+ * the rules' place and eases up to it with this time constant, so the nudges run together into one
+ * slide that only ever slows down. Hit boxes stay where the rules put them; the picture is never drawn
+ * more than `SHOVE_TRAIL_UNITS` behind.
  */
 const SHOVE_TRAIL_UNITS = 32;
-const SHOVE_EASE_MS = 60;
-/** A nudge this small is a step of the stride; one over 128 is a teleport such as a re-entry. */
+const SHOVE_EASE_MS = 80;
+/** The part of a nudge shown at once. Showing none, or all, would make a later nudge a fresh start. */
+const SHOVE_LEAD = 0.3;
+/** A nudge this small is a step of the stride, unless a slide is under way; one over 128 is a teleport such as a re-entry. */
 const SHOVE_MIN_UNITS = 10;
 const SHOVE_MAX_UNITS = 128;
 
@@ -343,13 +345,13 @@ function shoveTrail(
   timeMs: number,
   travel: { scroll: number; moving: boolean; speed: number; framesLeft: number },
 ): number {
-  const decayed =
-    (prior.trail ?? 0) *
-    (timeMs > previousMs ? Math.exp((previousMs - timeMs) / SHOVE_EASE_MS) : 1);
+  const trail = prior.trail ?? 0;
 
   if (timeMs <= previousMs) {
-    return prior.trail ?? 0;
+    return trail;
   }
+
+  const decayed = trail * Math.exp((previousMs - timeMs) / SHOVE_EASE_MS);
 
   const planned = travel.moving
     ? travel.speed * Math.max(0, travel.framesLeft - 1) + travel.speed
@@ -360,14 +362,17 @@ function shoveTrail(
   const forward = placement.mirrored ? -1 : 1;
 
   if (
-    Math.abs(extra) < SHOVE_MIN_UNITS ||
+    Math.abs(extra) < (Math.abs(trail) < 1 ? SHOVE_MIN_UNITS : 1) ||
     Math.abs(extra) > SHOVE_MAX_UNITS ||
     extra * forward > 0
   ) {
     return decayed;
   }
 
-  return Math.max(-SHOVE_TRAIL_UNITS, Math.min(SHOVE_TRAIL_UNITS, decayed - extra));
+  return Math.max(
+    -SHOVE_TRAIL_UNITS,
+    Math.min(SHOVE_TRAIL_UNITS, decayed - extra * (1 - SHOVE_LEAD)),
+  );
 }
 
 /** The trail eased from one turn's value to the next's. */

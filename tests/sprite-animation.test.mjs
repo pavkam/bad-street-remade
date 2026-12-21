@@ -244,11 +244,12 @@ test('a shove backwards trails the rules and eases in, a shove towards the attac
     return { start, first: paint(STEP_MS)[0].left, second: paint(2 * STEP_MS)[0].left };
   };
 
-  // Facing left, being pushed right is backwards: 32 units at most behind the rules, easing up.
+  // Facing left, being pushed right is backwards: three tenths of the way at once, then easing up.
   const back = run(Facing.Left, 40);
 
-  assert.equal(back.first, back.start + 40 - 32);
-  assert.ok(Math.abs(back.second - (back.start + 40 - 32 * Math.exp(-STEP_MS / 60))) < 1e-9);
+  assert.ok(Math.abs(back.first - (back.start + 40 - 28)) < 1e-9);
+  assert.ok(Math.abs(back.second - (back.start + 40 - 28 * Math.exp(-STEP_MS / 80))) < 1e-9);
+  assert.equal(run(Facing.Left, 67).first, back.start + 67 - 32, 'never more than 32 units behind');
   assert.equal(run(Facing.Right, 40).first, back.start + 40, 'forward is shown as ruled');
   assert.equal(run(Facing.Left, 6).first, back.start + 6, 'a stride-sized step is not eased');
   assert.equal(run(Facing.Left, 200).first, back.start + 200, 'a teleport is not eased');
