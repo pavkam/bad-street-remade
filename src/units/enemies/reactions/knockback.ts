@@ -1,5 +1,5 @@
 import { UnitSize } from '../../unit-size.js';
-import { knockback, lowHit } from '../../../sounds/index.js';
+import { kick, knockback } from '../../../sounds/index.js';
 import { SoundPriority } from '../../sound-priority.js';
 import type { Fighter } from '../fighter.js';
 import { Contact } from '../index.js';
@@ -60,7 +60,7 @@ export function* linkedKnockback(unit: Fighter): UnitSequence {
 
 export function* lowHitReaction(unit: Fighter): UnitSequence {
   unit.face('attacker');
-  unit.sound(lowHit, SoundPriority.heavyHit, 'a low blow lands');
+  unit.sound(kick, SoundPriority.heavyHit, 'a low blow lands');
   yield unit.presentFrame(step('stance', { ground: true }));
   unit.payBlow(unit.game.rules.blows.low);
   yield unit.presentFrame(step('reel', { milliseconds: 111 }));
@@ -92,7 +92,7 @@ export function* airborneHitReaction(unit: Fighter): UnitSequence {
   yield unit.presentFrame(step('recoil', { shift: 10 }));
   unit.nudge(THROWN_BACK_SHIFT);
   yield unit.presentFrame(step('recoil', { milliseconds: 167, shift: -10 }));
-  unit.sound(lowHit, SoundPriority.heavyHit, 'a blow lands in the air');
+  unit.sound(kick, SoundPriority.heavyHit, 'a blow lands in the air');
   yield unit.presentFrame(step('recoil', { shift: 10 }));
   yield unit.presentFrame(step('recoil', { shift: 10, unitsPerSecond: 270 }));
   yield unit.presentFrame(step('recoil', { shift: 5 }));

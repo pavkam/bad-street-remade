@@ -6,6 +6,7 @@ import {
   heldStrike,
   heldStrikeFinale,
   jump,
+  kick,
   kneeDrive as kneeDriveSound,
   knockback,
   knockdown,
@@ -934,9 +935,15 @@ export function* jumpKick(player: PlayerUnit): UnitSequence {
   // the drop never takes him past the end of the page.
   player.state.y += kickDrop;
 
+  let landed = false;
+
   for (const frame of KICK_FLIGHT) {
     yield player.presentFrame(frame);
-    player.strike(hits.jumpKick);
+
+    if (player.strike(hits.jumpKick) && !landed) {
+      landed = true;
+      player.sound(kick, SoundPriority.heavyHit, 'the flying kick lands');
+    }
   }
 
   player.state.y -= kickDrop;
@@ -1094,7 +1101,7 @@ export function* spinKick(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.SpinKickLegExtended));
 
   if (player.strike(hits.spinKick)) {
-    player.sound(knockback, SoundPriority.blow, 'the spinning kick lands');
+    player.sound(kick, SoundPriority.heavyHit, 'the spinning kick lands');
   }
 
   yield player.presentFrame(step(poses.SpinKickLegExtended, { milliseconds: 167 }));

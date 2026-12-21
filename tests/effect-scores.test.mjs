@@ -7,7 +7,9 @@ import * as shippedSounds from '../dist/sounds/index.js';
 import { retired } from './audio-cues/retired-cues/index.mjs';
 
 // The sequencer is checked on every pitched score, including the retired ones.
-const sounds = { ...shippedSounds, ...retired };
+const sounds = Object.fromEntries(
+  Object.entries({ ...shippedSounds, ...retired }).filter(([, sound]) => !sound.patch),
+);
 
 const {
   heldStrike,

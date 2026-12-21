@@ -22,6 +22,8 @@ export const CUE_PRIORITIES = {
   'fuse-impact': SoundPriority.blast,
   recovery: SoundPriority.blast,
   knockdown: SoundPriority.finish,
+  // Percussion the original had no cue for.
+  kick: SoundPriority.heavyHit,
   'unused-rising-slide': placeOfRung(5),
   'unused-octave-sweep': placeOfRung(6),
   'unused-sustained-fifth': placeOfRung(0),
