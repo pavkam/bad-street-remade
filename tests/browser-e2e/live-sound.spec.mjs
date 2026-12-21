@@ -1,7 +1,7 @@
 // The shipped game played at its own speed in a real browser: every sound it asks for must be heard in full.
 // The page and the scenes are in live-sound/; it takes about two minutes.
 import { expect, test } from 'playwright/test';
-import { buildPage, HEARD, heard, playScene, playSolo } from './live-sound/run.mjs';
+import { buildPage, clicks, HEARD, heard, playScene, playSolo } from './live-sound/run.mjs';
 
 test.use({
   launchOptions: {
@@ -19,6 +19,8 @@ const UNDER_A_BLOW = 0.596;
 const UNDER_A_TUNE = 0.398;
 /** The tune's three voices and the most that the granny's cues add: none is left running. */
 const MOST_OSCILLATORS = 20;
+/** No sample at the output goes past this: nothing clips. */
+const HIGHEST_PEAK = 0.98;
 /** A loop is one instance however often it is asked for, and lasts as long as its hold. */
 const LOOPS = ['heldStrike'];
 
@@ -49,8 +51,15 @@ test('every sound a fight asks for is heard in full, under or over the others', 
   );
 
   let quietSamples = 0;
+  let cutsChecked = 0;
 
   for (const [scene, result] of results) {
+    const cuts = clicks(result);
+
+    expect(result.peak, `${scene}: the output never clips`).toBeLessThan(HIGHEST_PEAK);
+    expect(cuts.found, `${scene}: no cue clicks as it ends`).toEqual([]);
+    cutsChecked += cuts.checked;
+
     for (const name of new Set(result.requests.map((request) => request.name))) {
       const asked = result.requests.filter((request) => request.name === name);
       const sounded = result.instances.filter((instance) => instance.name === name);
@@ -107,6 +116,7 @@ test('every sound a fight asks for is heard in full, under or over the others', 
   }
 
   expect(quietSamples, 'there were quiet moments to check').toBeGreaterThan(0);
+  expect(cutsChecked, 'there were cues cut short to check').toBeGreaterThan(20);
   const [, showOff] = results.find(([scene]) => scene === 'showOff');
   const jingles = showOff.requests.filter(({ name }) => name === 'grannyTurn').length;
 
