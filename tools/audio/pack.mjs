@@ -173,7 +173,7 @@ const rows = [
     'jump-kick',
     'Jump kick, take-off and contact',
     one('jump'),
-    [...one('jump'), { id: 'kick', at: 1.8 }],
+    [...one('leap'), { id: 'kick', at: 1.8 }],
   ],
   ['punch', 'Punch', one('punch'), one('punch')],
   ['low-hit', 'Heavy punch', one('lowHit'), one('lowHit')],
