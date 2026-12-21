@@ -31,7 +31,7 @@ A pitched effect plays over the theme on voices of its own, while the theme keep
 
 The player's [jump](../../../src/sounds/effects/jump.json) is a rising pitched score. Taking off into a flying kick is the percussive leap instead, so no rising tone rings over the kick.
 
-Granny turning has the priority of a footfall. The jump, the award and Granny's purse come above it.
+Granny turning has the priority of a footfall. The jump, the award and Granny's purse come above it. The whistle of a thrown purse ends when the purse hits the player, so her next spin is heard.
 
 ## The award chord
 
