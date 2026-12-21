@@ -2,47 +2,65 @@
   "layers": [
     {
       "wave": "sawtooth",
-      "hz": 49,
-      "toHz": 131,
-      "level": 0.55,
-      "decayMs": 220,
-      "sweepMs": 450,
+      "hz": 62,
+      "toHz": 247,
+      "level": 0.34,
+      "sweepMs": 1100,
       "attackMs": 80,
-      "holdMs": 220,
-      "drive": 2.5,
+      "holdMs": 1000,
+      "decayMs": 300,
+      "drive": 2,
+      "curve": 1.3,
       "filter": {
         "type": "lowpass",
         "hz": 500,
-        "toHz": 1200
-      },
-      "curve": 1.3
+        "toHz": 2000
+      }
+    },
+    {
+      "wave": "sawtooth",
+      "hz": 67,
+      "toHz": 256,
+      "level": 0.22,
+      "sweepMs": 1100,
+      "attackMs": 80,
+      "holdMs": 1000,
+      "decayMs": 300,
+      "curve": 1.3,
+      "filter": {
+        "type": "lowpass",
+        "hz": 500,
+        "toHz": 2000
+      }
     },
     {
       "wave": "square",
-      "hz": 24.5,
-      "toHz": 65.4,
-      "level": 0.3,
-      "decayMs": 220,
-      "sweepMs": 450,
+      "hz": 31,
+      "toHz": 123.5,
+      "level": 0.16,
+      "sweepMs": 1100,
       "attackMs": 80,
-      "holdMs": 220,
+      "holdMs": 1000,
+      "decayMs": 300,
+      "curve": 1.3,
       "filter": {
         "type": "lowpass",
-        "hz": 400
-      },
-      "curve": 1.3
+        "hz": 500
+      }
     },
     {
       "wave": "noise",
-      "level": 0.25,
+      "level": 0.16,
+      "attackMs": 300,
+      "holdMs": 750,
       "decayMs": 300,
+      "curve": 1.3,
       "filter": {
         "type": "bandpass",
         "hz": 600,
-        "toHz": 1400,
+        "toHz": 1600,
         "q": 1.2
-      },
-      "attackMs": 200
+      }
     }
   ]
 }
