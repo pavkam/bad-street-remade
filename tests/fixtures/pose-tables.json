@@ -1183,7 +1183,8 @@
                 "image": "thug/flinch-knife-at-hip"
               },
               {
-                "image": "thug/flinch-head-back"
+                "image": "thug/flinch-head-back",
+                "offsetX": -3
               }
             ]
           }
@@ -1484,7 +1485,8 @@
                 "image": "thug/flinch-knife-at-hip"
               },
               {
-                "image": "thug/flinch-head-back"
+                "image": "thug/flinch-head-back",
+                "offsetX": -3
               }
             ]
           }

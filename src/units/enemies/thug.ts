@@ -110,7 +110,7 @@ export const thug = enemy({
       frames: ['slam-head-lowered'],
       hurt: { near: 6, far: 20, floor: 4, ceiling: 32 },
     },
-    FlinchKnifeAtHip: { frames: ['flinch-head-back'] },
+    FlinchKnifeAtHip: { frames: [{ picture: 'flinch-head-back', offsetX: -3 }] },
     KnifeThrustStraightArm: { frames: ['knife-thrust-retract'] },
     KnifeSwingWindup: { frames: ['knife-swing-overhead'] },
     KnifeSwingFollowThrough: { frames: ['knife-swing-retract'], bearing: 4 },

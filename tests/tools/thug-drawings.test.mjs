@@ -65,10 +65,20 @@ const STANDING_PAIRS = [
   ['knife-thrust-bent-arm', 'knife-thrust-draw-back'],
   ['knife-thrust-straight-arm', 'knife-thrust-retract'],
   ['knife-swing-follow-through', 'knife-swing-retract'],
+  ['flinch-knife-at-hip', 'flinch-head-back'],
 ];
 
+/** Where the game draws each of his pictures along the street, facing right. */
+function placements() {
+  const clip = capture({ unit: 'thug' }).clips.find(
+    ({ label, direction }) => label === 'pose sheet' && direction === 'right',
+  );
+
+  return new Map(clip.frames.map(({ image, left }) => [image, left]));
+}
+
 /** The height of his quiff above his soles, and the columns in which the soles are. */
-function footing(name) {
+function footing(name, shift = 0) {
   const file = `assets/graphics/sprites/thug/${name}.png`;
   const { pixels, width, height, palette, transparent } = decodeIndexedPng(
     readFileSync(file),
@@ -92,7 +102,7 @@ function footing(name) {
 
     // The low swing puts the point of the blade on the street, ahead of his shoes.
     if (row >= height - 4 && i % width < 36) {
-      soles.add(i % width);
+      soles.add((i % width) + shift);
     }
   }
 
@@ -101,8 +111,9 @@ function footing(name) {
 
 for (const [first, second] of STANDING_PAIRS) {
   test(`the thug stays on his feet from ${first} to ${second}`, () => {
+    const places = placements();
     const a = footing(first);
-    const b = footing(second);
+    const b = footing(second, places.get(`thug/${second}`) - places.get(`thug/${first}`));
     const shared = [...a.soles].filter((column) => b.soles.has(column)).length;
     const overlap = shared / new Set([...a.soles, ...b.soles]).size;
 
