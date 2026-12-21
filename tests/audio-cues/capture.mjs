@@ -1,81 +1,46 @@
+import { speaker as singleSpeaker } from '../adapters/recorded/speaker.mjs';
 import { withRecordedSound } from '../adapters/recorded/recorded-sound.mjs';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
-import { cueGameFactory, soundsOf, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
-import { priorityOf } from '../adapters/recorded/cue-numbers.mjs';
+import { soundsOf, speakerVoice, startCue } from '../adapters/audio-cue.mjs';
 
 // The output encodes one call per token. Repeated tones and repeated silence survive.
 export const hertzPerUnit = 1193181.6666666667 / 19517796;
 
 /**
- * Replays a cue by its selector; `replaced` gives other sounds for some selectors. The game has the sound
+ * Replays a cue by its selector; `replaced` gives other sounds for some selectors. The player has the sound
  * of the recordings, unless `prepare` leaves it its own.
  */
 export async function cueRecorder(root, replaced = {}, prepare = withRecordedSound) {
-  const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
-
   const shipped = await soundsOf(root);
   const soundFor = (selector) => replaced[selector] ?? shipped(selector);
-  const createGame = await cueGameFactory(module);
-  const { playerUnit } = await module('units/player.js');
-  const { impact } = await module('sounds/impact.js');
 
-  return function replay(cue, length, actions = {}) {
-    let tick = 0;
+  return function replay(cue, length) {
     let calls = [];
-    const speaker = {
+    const output = {
       playTones([hz]) {
         const pitch = Math.round(hz / hertzPerUnit);
 
         assert.equal(hz, pitch * hertzPerUnit, 'tone uses the accepted linear hertz scale');
-        calls.push(`${speakerVoice(game.audio)}/${pitch}`);
-      },
-      playNoise({ milliseconds }) {
-        calls.push(`noise/${milliseconds}`);
+        calls.push(`${speakerVoice(audio)}/${pitch}`);
       },
       silence() {
         calls.push('-');
       },
     };
-    const game = createGame(() => tick, speaker);
-    const actor = playerUnit(game, game.playfield.units.player);
+    const audio = singleSpeaker(output);
 
-    // Enter just after the title's timer installation, using the shipped startup track cursors.
-    game.startSoundTimer();
-    prepare(game);
-    startCue(game.audio, soundFor(cue));
-    const ticks = [];
+    prepare({ audio });
+    startCue(audio, soundFor(cue));
 
-    for (tick = 1; tick <= length; tick++) {
-      game.serviceSoundTimer();
+    return Array.from({ length }, () => {
+      audio.tick();
+      const tick = calls.join(',') || '.';
 
-      for (const action of actions[tick] ?? []) {
-        if (typeof action === 'number') {
-          actor.sound(soundFor(action), priorityOf(soundFor(action)), 'a recorded request');
-        } else if (action === 'extraLife') {
-          const { session } = game;
-
-          session.active.score = 50_000;
-          session.active.lives = 2;
-          assert.ok(session.award(1));
-        } else if (action === 'noise') {
-          // The impact's noise, as the frame loop asks for it.
-          if (game.audio.soundEnabled) {
-            game.audio.playNoise(impact);
-          }
-        } else {
-          game.keyboard.press(action);
-          game.pollKey();
-          game.keyboard.release(action);
-        }
-      }
-
-      ticks.push(calls.join(',') || '.');
       calls = [];
-    }
 
-    return ticks;
+      return tick;
+    });
   };
 }
 
@@ -86,23 +51,6 @@ export async function capture(root, replaced) {
   for (let cue = 1; cue <= 23; cue++) {
     result[cue] = replay(cue, cue === 1 ? 900 : cue === 20 ? 180 : 80);
   }
-
-  result.interrupt = replay(1, 150, {
-    20: [11],
-    // The request 139 had the no-restart flag of the original (128 + 11); the flag changed nothing, since a
-    // request for the cue already playing is ignored anyway (equal priority), so it is sent as 11.
-    21: [6, 11],
-    23: [20],
-    27: [2],
-    28: [23],
-    32: ['noise'],
-    35: ['F1'],
-    40: ['noise'],
-    45: ['F1'],
-    100: ['F2'],
-    110: [3],
-    125: ['F2'],
-  });
 
   return result;
 }

@@ -1,16 +1,14 @@
-import { testHost } from '../../dist/testing/test-host.js';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   nameOfSound,
   nameSounds,
-  priorityOf,
   RECORDED_CUES,
   UNREACHABLE_CUES,
 } from './recorded/cue-numbers.mjs';
 
-// Tests play the 23 cues of the recordings by selector, whatever their priority, and read what the
-// synthesizer has started and what each voice does. Only these adapters inspect playback internals.
+// Tests play the 23 cues of the recordings by selector, and read what the
+// single speaker (recorded/speaker.mjs) has started and what each voice does. Only these adapters inspect playback internals.
 
 /** What the build in `root` plays for a recorded selector: its sound, nothing for 0 (silence). */
 export async function soundsOf(root) {
@@ -44,7 +42,7 @@ export async function soundsOf(root) {
 
 /** Makes `sound` the one playing; `started` is the one whose voices count as started (nothing starts `sound` afresh). */
 export function startCue(audio, sound, ...started) {
-  audio.select(sound, priorityOf(sound));
+  audio.select(sound);
 
   if (started.length > 0) {
     audio.begin(started[0]);
@@ -102,35 +100,4 @@ export function refreshed(audio) {
   }
 
   return { voice: frequencyHz === null ? null : speakerVoice(audio), frequencyHz };
-}
-
-/** Build a game from the selected revision, including older constructor-based builds. */
-export async function cueGameFactory(load) {
-  const { game, Game } = await load('game/game.js').catch(() => load('game.js'));
-
-  if (game) {
-    return (readTick, speaker) => {
-      const { clock } = testHost();
-
-      clock.readTick = readTick;
-      // Earlier factories took a second argument with the full set of host callbacks.
-      const legacy = {
-        clock,
-        speaker,
-        render() {},
-        async waitMilliseconds() {},
-        async yieldInput() {},
-      };
-
-      return game({ clock, speaker, randomInteger: () => 0 }, legacy);
-    };
-  }
-
-  const { BrowserKeyboard } = await load('keyboard/browser-keyboard.js').catch(() => ({}));
-
-  return (readTick, speaker) =>
-    new Game(
-      { artwork: { sprites: new Map(), hud: new Map() } },
-      { clock: { readTick }, speaker, keyboard: BrowserKeyboard && new BrowserKeyboard() },
-    );
 }

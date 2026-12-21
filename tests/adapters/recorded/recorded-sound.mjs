@@ -1,15 +1,14 @@
 import { HERTZ_PER_UNIT, tuned } from '../../../dist/audio/pitch.js';
 import { writtenSound } from './score.mjs';
 import { NO_OUTPUT, track } from '../../../dist/audio/index.js';
-import { synthesizer } from '../../../dist/audio/synthesizer.js';
-import { SoundPriority } from '../../../dist/units/sound-priority.js';
+import { speaker } from './speaker.mjs';
 import { grannyProjectile, streetTheme } from '../../../dist/sounds/index.js';
 import { heldStrikeFinale, knockdown, recovery } from '../../audio-cues/retired-cues/index.mjs';
 
 /**
  * The sound the recordings were made with. The game departs from it in several ways
- * (docs/evidence/compatibility.md, tests/sound-departures.test.mjs); `withRecordedSound` takes them back
- * for one game, so that everything else of its sound is compared with the original.
+ * (docs/evidence/compatibility.md); `withRecordedSound` plays one game through the single speaker of the
+ * recordings and takes those departures back, so that its scores are compared with the original.
  */
 
 /** The theme's pause was used up when it came back, and grew again by a step for every this many it played. */
@@ -20,9 +19,7 @@ export function withRecordedSound(game) {
 
   withSingleSpeaker(game);
   carryVoices(audio);
-  muteBlows(audio);
   regrowPause(audio);
-  keepEndedFanfare(game);
 
   return game;
 }
@@ -34,6 +31,8 @@ export function withRecordedSound(game) {
 export function withSingleSpeaker(game) {
   const { audio } = game;
   let previousMixer;
+
+  speaker(audio.output, audio);
 
   // The speaker captures use the written tempo, one batch every 1/18 second.
   audio.enqueue(streetTheme);
@@ -182,27 +181,16 @@ function carryVoices(audio, left = voicesAfter(knockdown)) {
 
 /** What a sound that has been played to its end leaves of its voices, when nothing was left to it. */
 function voicesAfter(sound) {
-  const { audio } = withSingleSpeaker({ audio: synthesizer(NO_OUTPUT) });
+  const { audio } = withSingleSpeaker({ audio: speaker(NO_OUTPUT) });
   const { vibratos, current } = carryVoices(audio, { channels: emptyChannels(), vibratos: [] });
 
-  audio.play(sound, 0, 'what it leaves');
+  audio.play(sound);
 
   while (audio.playing === sound) {
     audio.tick();
   }
 
   return { channels: current(), vibratos };
-}
-
-/** The punch, the strike forward and the knockback had the priority of the theme, so they never cut in. */
-function muteBlows(audio) {
-  const play = audio.play.bind(audio);
-
-  audio.play = (effect, priority, reason) => {
-    if (priority > SoundPriority.blow) {
-      play(effect, priority, reason);
-    }
-  };
 }
 
 /** An effect called off before its first step left the theme to start again, after what its pause had regrown to. */
@@ -227,24 +215,5 @@ function regrowPause(audio) {
       played = 0;
       audio.pause++;
     }
-  };
-}
-
-/**
- * An extra life won when the fanfare was the last effect started did not start it again. No tape wins
- * one then, so only the session the game has now is changed, which is the one the recorder of the cues uses.
- */
-function keepEndedFanfare({ audio, session }) {
-  const award = session.award.bind(session);
-
-  session.award = (points) => {
-    const { restartPending } = audio;
-    const bonusLife = award(points);
-
-    if (bonusLife) {
-      audio.restartPending = restartPending;
-    }
-
-    return bonusLife;
   };
 }

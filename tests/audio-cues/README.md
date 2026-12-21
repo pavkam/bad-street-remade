@@ -1,6 +1,6 @@
 # BADSTR cue recordings
 
-The game differs from these recordings on purpose ([music and effects](../../docs/evidence/compatibility.md#music-and-effects)). The recorders and the tests here undo those differences first (`withRecordedSound`, `tests/adapters/recorded/recorded-sound.mjs`), so what follows describes the original's sound; `tests/sound-departures.test.mjs` tests the game's own.
+The game differs from these recordings on purpose ([music and effects](../../docs/evidence/compatibility.md#music-and-effects)). The recorders and the tests here undo those differences first (`withRecordedSound`, `tests/adapters/recorded/recorded-sound.mjs`), so what follows describes the original's sound. The game's own mix is tested by `tests/sound-mix.test.mjs` and the fingerprints.
 
 All 23 selectors start with the shipped track cursors, instrument state and music fade. In each isolated take the test selects a cue with the initialized selector cleared. These takes cover every defined cue, including effects which the game does not select.
 
@@ -19,11 +19,10 @@ From this checkout, point `EVIDENCE` at a clean checkout of the tag. The archive
 "$EVIDENCE/.analysis/venv/bin/python" tests/audio-cues/capture-original.py "$EVIDENCE" | diff tests/audio-cues/original.tsv -
 "$EVIDENCE/.analysis/venv/bin/python" tests/audio-cues/capture-original.py "$EVIDENCE" --phrasing | diff tests/audio-cues/phrasing.tsv -
 node tests/audio-cues/capture.mjs . | diff tests/audio-cues/requests.tsv -
-node tests/audio-cues/overlaps.mjs . | diff tests/audio-cues/overlaps.tsv -
 node --test tests/audio-cues.test.mjs
 ```
 
-The last three need `npm run build`. `capture.mjs` and `overlaps.mjs` drive a build that has `src/sounds/`. The frozen browser commits that `requests.tsv` and `overlaps.tsv` were recorded on have another layout; the recorders written for it are in the history (`git show 4595821:tests/audio-cues/capture.mjs`, `git show ad7f2b25:tests/audio-cues/overlaps.mjs`).
+The last two need `npm run build`. `capture.mjs` plays each cue through the single speaker (`tests/adapters/recorded/speaker.mjs`). The frozen browser commit that `requests.tsv` was recorded on has another layout; the recorder written for it is in the history (`git show 4595821:tests/audio-cues/capture.mjs`).
 
 ## Timing and tuning
 
@@ -54,9 +53,9 @@ The pitch names below describe the unshifted pitch before an instrument's octave
 
 ## Selection and interruption
 
-The synthesizer’s `play()` method requires strictly greater priority. Cues 5, 13 and 19 have no request in the browser unit content or direct selector assignments. Unit calls exist for 7, 15 and 17, but their priorities are zero and cannot exceed any current selector's priority. The original catalog and the direct-selector takes retain all six. Music and the extra life award also have direct selection paths. The controller and combat actors can restore music explicitly after cues 23 and 20.
+The original played one sound at a time and gave each a priority. Cues 5, 13 and 19 have no request in the browser unit content or direct selector assignments. Unit calls exist for 7, 15 and 17, but their priorities are zero and cannot exceed any current selector's priority. The original catalog and the direct-selector takes retain all six. Music and the extra life award also have direct selection paths. The controller and combat actors can restore music explicitly after cues 23 and 20.
 
-The interrupted take starts with music and submits requests after each indicated mix. Tick 20 requests jump (11). Tick 21 tries a lower-priority cue and the high-bit same selector. Tick 23 replaces jump with held strike (20). Tick 27 selects its finale (2), and tick 28's equal-priority knockdown (23) loses. Tick 32 adds the independent 80 ms impact. F1 at ticks 35 and 45 silences immediately and freezes sequencing while disabled. F2 at 100 and 125 pauses music, while the bulldog effect requested at 110 still plays. Repeated requests from the mixer retain the coarse pitch change, fine pitch change and held-trigger refresh order. The tests alter a real note's octave and duration and deliberately coalesce equal pitches to demonstrate that the independent comparison rejects each change.
+The takes that pinned how one cue cut another off (the interrupted take and `overlaps.tsv`) went with the priorities: the game mixes its sounds. The tests alter a real note's octave and duration and deliberately coalesce equal pitches to demonstrate that the independent comparison rejects each change.
 
 ## Instrument fields at the speaker boundary
 
@@ -80,7 +79,5 @@ The street theme enters after 1160 silent steps (`entersAfterMs: 32222`). The wa
 [The recording adapter](../adapters/recorded/recorded-sound.mjs) reproduces the single speaker for the historical comparisons. It alternates slots 0 and 2, allows a final pitch to linger and ignores pitches below 768 units (46.95015359316186 Hz). [The live sound tests](../audio-effects.test.mjs) check every restored middle part against the archived score and verify that it reaches the sink.
 
 Three measured properties remain audible in native units. Pitches are whole numbers of a 0.061133012491096164 Hz unit, wide sweeps fold at 65536 units (4006.413106616478 Hz), and crossing a coarse step of 256 units (15.650051197720618 Hz), settling the exact pitch and consuming a held onset are separate refreshes. Vibrato can carry its phase between targets an integral number of bands apart. Each voice remembers its last offered frequency and the frequency at its last settling adjustment.
-
-`overlaps.tsv` records all 529 ordered cue pairs on the accepted build at `4595821`. Each row contains the first selector, the interrupting selector and the SHA-256 of 210 ticks of ordered tone/silence requests including tick, chosen voice and IEEE-754 frequency. The tape mixes forced selection, actor priority, explicit return to music, and F1/F2 toggles. This supplements the individual DOS divider and half-step recordings. On the same frozen build, crediting a second extra life just after tick 37 of its cue keeps the following 25 refreshes silent until an actor selects cue 2 at tick 62. The score award selects the completed effect directly during its release tail. Music returns only on the transition of the last active part to its end.
 
 All 16 historical volume delays are positive. Each outer voice overwrites its delay before arbitration on every mix, so only its eligibility on the current tick reaches the speaker. Replacing all delays with one on the frozen player preserved every isolated request and all 529 pair recordings. Native playback carries gate and frequency eligibility directly. The Web Audio boundary receives a list of frequencies or silence on each active tick, and a separate timed impact request. Wall-clock scheduling, oscillator and gain lifetimes, focus changes and restart belong to the page.

@@ -10,7 +10,7 @@ import {
   startCue,
   startedCue,
 } from '../../adapters/audio-cue.mjs';
-import { recordedPriorities, selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
+import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 import { useMode } from '../../adapters/session-probe.mjs';
 import { game as createGame } from '../../../dist/game/game.js';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
@@ -41,7 +41,7 @@ async function audio() {
     traces[cue] = sha(rows);
   }
 
-  return { priorities: recordedPriorities(), traces };
+  return { traces };
 }
 
 /** Fourteen streets entered one after another from the first: what the player and the menu hold. */

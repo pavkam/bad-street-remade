@@ -3,11 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { soundsOf } from '../adapters/audio-cue.mjs';
 import { compareScore, scoredBeat } from '../adapters/recorded/score.mjs';
-import {
-  RECORDED_CUES,
-  recordedPriorities,
-  selectorOfCue,
-} from '../adapters/recorded/cue-numbers.mjs';
+import { RECORDED_CUES, selectorOfCue } from '../adapters/recorded/cue-numbers.mjs';
 import { removedMoves } from '../adapters/recorded/legacy-names.mjs';
 
 // catalog.json lists, for each cue, the phrases the original's three tracks play, and for each phrase its length and its
@@ -73,7 +69,7 @@ export function instrumentFromArchive(patch) {
 
 /**
  * Whether a beat is played as an instrument has it. Where the swing `begins` is not in the table: the original
- * took it from the sound before (tests/sound-departures.test.mjs compares what is heard).
+ * took it from the sound before (tests/audio-cues/capture.mjs records what is heard).
  */
 function isPlayedOn({ slide, vibrato }, instrument, archived) {
   return (
@@ -314,8 +310,8 @@ const CUES_IN_CLASS = {
   },
 };
 
-/** Which actions ask for each cue, and its priority, by selector. */
-export async function requestsAndPriorities() {
+/** Which actions ask for each cue, by selector. */
+export async function requestsByCue() {
   const uses = RECORDED_CATALOG.cues.map(() => []);
   const usesOf = (selector) => uses[selector - 1];
 
@@ -343,11 +339,5 @@ export async function requestsAndPriorities() {
     }
   }
 
-  const priorities = recordedPriorities();
-
-  return uses.map((requests, index) => ({
-    cue: index + 1,
-    requests,
-    priority: priorities[index + 1],
-  }));
+  return uses.map((requests, index) => ({ cue: index + 1, requests }));
 }

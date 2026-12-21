@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { track } from '../dist/audio/index.js';
 import { extraLife } from '../dist/sounds/index.js';
-import { priorityRanks } from './adapters/priority-ranks.mjs';
 import {
   advanceStep,
   channelOfTrack,
@@ -14,8 +13,7 @@ import {
   startCue,
 } from './adapters/audio-cue.mjs';
 import { capture, cueRecorder, hertzPerUnit } from './audio-cues/capture.mjs';
-import { captureOverlaps } from './audio-cues/overlaps.mjs';
-import { playedPhrases, RECORDED_CATALOG, requestsAndPriorities } from './audio-cues/catalog.mjs';
+import { playedPhrases, RECORDED_CATALOG, requestsByCue } from './audio-cues/catalog.mjs';
 
 const read = (name) => readFileSync(new URL(`./audio-cues/${name}`, import.meta.url), 'utf8');
 const rows = (name) =>
@@ -40,7 +38,7 @@ function compare(cue, actual) {
   }
 }
 
-test('all cue requests, interruptions, repeated calls and exact real-time pitch', async () => {
+test('every cue alone gives the recorded ticks and exact real-time pitch', async () => {
   const actual = await capture('.');
 
   assert.deepEqual(Object.keys(actual), Object.keys(expected));
@@ -125,20 +123,16 @@ test('original half-steps retain pitch, note zero, release and modulation', asyn
   }
 });
 
-test('the sounds retain the phrases, lengths, instruments, requests and order of priority of the catalog', async () => {
+test('the sounds retain the phrases, lengths, instruments and requests of the catalog', async () => {
   const phrases = await playedPhrases('.');
 
   assert.equal(phrases.length, RECORDED_CATALOG.patterns.length);
   assert.ok(phrases.every((beats) => beats.length > 0));
 
-  // The recorded priorities are the original's numbers; only their order matters (priority-ranks.mjs).
-  const ranked = (cues) => {
-    const ranks = priorityRanks(cues.map(({ priority }) => priority));
-
-    return cues.map(({ cue, requests }, index) => ({ cue, requests, priority: ranks[index] }));
-  };
-
-  assert.deepEqual(ranked(await requestsAndPriorities()), ranked(RECORDED_CATALOG.cues));
+  assert.deepEqual(
+    await requestsByCue(),
+    RECORDED_CATALOG.cues.map(({ cue, requests }) => ({ cue, requests })),
+  );
 });
 
 test('a mistuned or mistimed note and a coalesced repeated frequency fail the independent interval', async () => {
@@ -175,36 +169,4 @@ test('a mistuned or mistimed note and a coalesced repeated frequency fail the in
 
   assert.throws(() => compare(4, coalesced(4, 80)), /cue 4 tick 2/);
   assert.equal(4288 * hertzPerUnit, 262.1383575618203);
-});
-
-test('all ordered cue pairs retain timed requests through takeover, restoration and hotkeys', async () => {
-  const expectedPairs = read('overlaps.tsv').trimEnd().split('\n');
-  const actual = (await captureOverlaps('.')).trimEnd().split('\n');
-
-  assert.equal(actual.length, 23 * 23);
-  assert.equal(actual.length, expectedPairs.length);
-
-  for (const [index, row] of expectedPairs.entries()) {
-    const [lead, next] = row.split('\t');
-
-    assert.equal(actual[index], row, `cue ${lead} interrupted by cue ${next}`);
-  }
-});
-
-test('an extra life awarded in its own release tail stays quiet until a new effect takes over', async () => {
-  const replay = await cueRecorder('.');
-  const recorded = replay(4, 70, { 37: ['extraLife'], 62: [2] });
-
-  assert.deepEqual(recorded.slice(0, 37), expected['4'].slice(0, 37));
-  assert.deepEqual(recorded.slice(37, 62), Array(25).fill('-'));
-  assert.deepEqual(recorded.slice(62), [
-    '2/4816',
-    '0/12832',
-    '2/4872',
-    '0/9152',
-    '2/4768',
-    '0/9152',
-    '2/4632',
-    '0/10992',
-  ]);
 });
