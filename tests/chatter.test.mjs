@@ -245,7 +245,7 @@ test('a bubble pops up, then rises and bobs by the clock, and blinks out', () =>
 
 test('a bubble stops rising below the HUD', () => {
   // The HUD covers 34 rows.
-  for (const place of drawn([200, 900, 1500], { headTop: 68 })) {
+  for (const place of drawn([60, 200, 900, 1500], { headTop: 68 })) {
     assert.ok(place.y >= 34, `row ${place.y}`);
   }
 });

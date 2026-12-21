@@ -18,7 +18,9 @@ const QUIET_MS = 3000;
 const UNIT_QUIET_MS = 9000;
 const OPENING_MS = 2000;
 const IDLE_MS = 5000;
-const LULL_MS = 4000;
+const LULL_MS = 3000;
+/** The lull lasts up to this much longer, by lot, so the heckling keeps no beat. */
+const LULL_SPREAD_MS = 5000;
 
 /** A bubble pops up small, overshoots and settles. Each size lasts this long. */
 const POP_MS = 55;
@@ -44,8 +46,10 @@ export const UNIT_QUIET_TURNS = simulationSteps(UNIT_QUIET_MS);
 export const OPENING_TURNS = simulationSteps(OPENING_MS);
 /** Standing about this long draws a comment. */
 export const IDLE_TURNS = simulationSteps(IDLE_MS);
-/** When the quiet is over and this much more passes with nothing to remark on, an enemy heckles. */
+/** After the quiet, an enemy heckles once at least this long passes with nothing to remark on. */
 export const LULL_TURNS = simulationSteps(LULL_MS);
+/** The longest that wait can be. */
+export const LONGEST_LULL_TURNS = simulationSteps(LULL_MS + LULL_SPREAD_MS);
 
 /** An attack that lands nowhere is only funny when nobody is near (world units). */
 const NOBODY_NEAR_UNITS = 120;
@@ -238,6 +242,7 @@ export function chatter(options: {
   const quietUntil = new WeakMap<UnitState, number>();
   let now = 0;
   let quiet = OPENING_TURNS;
+  let lull = LULL_TURNS;
   let idleTurns = 0;
   let lastWord: string | undefined;
   let bubble:
@@ -289,7 +294,7 @@ export function chatter(options: {
         }
       }
 
-      if (now >= quiet + LULL_TURNS) {
+      if (now >= quiet + lull) {
         heckle(present);
       }
     },
@@ -326,7 +331,7 @@ export function chatter(options: {
 
       surface.draw(
         street - view.left + TAIL_UNITS * (1 - scale),
-        top + height * (1 - scale),
+        Math.max(ceiling, top + height * (1 - scale)),
         picture,
         { width: width * scale, height: height * scale },
       );
@@ -401,6 +406,7 @@ export function chatter(options: {
 
     bubble = { speaker, word, until: now + BUBBLE_TURNS, saidMs: now * STEP_MS };
     lastWord = word;
+    lull = LULL_TURNS + randomInteger(LONGEST_LULL_TURNS - LULL_TURNS + 1);
     quiet = now + BUBBLE_TURNS + QUIET_TURNS;
     quietUntil.set(state, now + UNIT_QUIET_TURNS);
 
