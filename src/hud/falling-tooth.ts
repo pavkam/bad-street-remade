@@ -1,12 +1,12 @@
 import { simulationSteps } from '../timing.js';
 
-// A tooth is gone well within a second.
-const FALL_MS = 778;
+// A quick little arc, over as soon as the tooth has cleared the panel.
+const FALL_MS = 556;
 const FALL_DURATION = simulationSteps(FALL_MS);
 
 // Native HUD pixels per update. It hops out of the gum, then gravity has its say.
 const LAUNCH_SPEED = 3;
-const GRAVITY = 1.1;
+const GRAVITY = 1.4;
 const TURNS = 4;
 const UPDATES_PER_TURN = 2;
 // Speeds repeat every third gap.

@@ -61,7 +61,7 @@ test('a lost tooth hops out of its gap, tumbles off the panel and is gone within
   });
   const gap = { x: 152 + 9 * 8, y: 12 };
 
-  assert.ok(flight.length >= 9 && flight.length < 18, `${flight.length} updates`);
+  assert.ok(flight.length >= 8 && flight.length <= 12, `${flight.length} updates`);
   assert.ok(Math.abs(flight[0].x - gap.x) <= 3 && Math.abs(flight[0].y - gap.y) <= 3);
   assert.ok(Math.min(...flight.map(({ y }) => y)) < gap.y, 'it pops up first');
   assert.ok(flight.at(-1).y > 32, 'it leaves the panel');

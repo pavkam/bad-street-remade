@@ -19,8 +19,14 @@ export interface Hud {
   showPlayerLabel(): void;
   showPlayer(values: { score?: number; lives?: number; stage?: number }): void;
   showLeader(leader: { name: string; score: number }): void;
-  /** One running update advances the clock warning, blinking, panting and hit reactions. Pausing settles both faces. */
+  /**
+   * One running update advances the clock warning, blinking, idle gags, hit reactions and falling
+   * teeth. Pausing settles both faces and clears the air.
+   */
   showTime(seconds: number, mode?: 'running' | 'paused'): void;
-  /** Snapshot both bars. A drop for the same fighter knocks out a tooth. Omit the opponent to hide its row. */
+  /**
+   * Snapshot both bars and the opponent's face. A drop for the same fighter knocks out a tooth. Omit
+   * the opponent to hide its row and bring back the bulldog.
+   */
   showStamina(health: number | undefined, opponent?: Unit): void;
 }
