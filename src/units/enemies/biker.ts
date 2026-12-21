@@ -59,7 +59,7 @@ export const biker = enemy({
       frames: ['ride-low-suspension-dip'],
       hurt: { near: 70, far: 80, floor: 40, ceiling: 110 },
     },
-    CrashArmsRaised: { frames: ['crash-hands-apart'], hurt: UNTOUCHABLE },
+    CrashArmsRaised: { frames: [{ picture: 'crash-hands-apart', offsetY: 1 }], hurt: UNTOUCHABLE },
     CrashLeaningBack: { frames: ['crash-front-wheel-lift'], hurt: UNTOUCHABLE },
     Hidden: {
       anchor: 96,

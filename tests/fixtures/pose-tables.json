@@ -4594,7 +4594,8 @@
                 "image": "biker/crash-arms-raised"
               },
               {
-                "image": "biker/crash-hands-apart"
+                "image": "biker/crash-hands-apart",
+                "offsetY": 1
               }
             ]
           }
