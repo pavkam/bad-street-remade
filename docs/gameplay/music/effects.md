@@ -71,7 +71,7 @@ A [heart](../units/objects.md#heart-or-bomb) and an [extra life](../scoring.md#e
 
 ## The sound of a shake
 
-On a successful headbutt the view jumps at contact. An 80 ms burst covers the start of the rumble, which ends as the player pulls back after 167 ms. A miss produces neither sound nor shake.
+On a successful headbutt the view jumps at contact. A short burst covers the start of the rumble, which ends as the player pulls back. A miss produces neither sound nor shake.
 
 The short impact noise follows the [shake](../streets/scrolling.md#shaking-the-view) independently of the effects. The theme and whatever else is sounding carry on under it. A bomb can therefore produce both the sharp impact and the blast. It doesn't replace the selected tune or effect.
 

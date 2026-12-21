@@ -2,7 +2,7 @@
 
 [Gameplay](index.md)
 
-Open the page to see the title credits. There is no launch screen to click through. Press a key to skip the credits or wait three seconds for the main menu. Click or tap an item, or use **Up** and **Down** to move the yellow bar. **Enter**, **Numpad 5** or letting go of **Ctrl** selects the highlighted item. **Left** and **Right** change the stage or audio setting. Choose **Start Game** when you're ready. The [number keys](units/player.md#controls) are shortcuts.
+Open the page to see the title credits. There is no launch screen to click through. Press a key to skip the credits or wait a few seconds for the main menu. Click or tap an item, or use **Up** and **Down** to move the yellow bar. **Enter**, **Numpad 5** or letting go of **Ctrl** selects the highlighted item. **Left** and **Right** change the stage or audio setting. Choose **Start Game** when you're ready. The [number keys](units/player.md#controls) are shortcuts.
 
 Browsers keep sound off until you interact with the page, so the game plays silently until your first key press or tap. That press or tap also reaches the game.
 
@@ -22,7 +22,7 @@ The game is for one player. You keep playing through clears and restarts until y
 
 ## Demo
 
-Leave the main menu idle for nine seconds and a demonstration starts on the opening street. The game chooses gestures at random, favoring some moves and holding some longer than others. An unfinished gesture can carry into the next demonstration. The demo skips the stage card and the normal player countdown. If the demo runs its course or the fighter dies, it shows the [score table](scoring.md#high-scores) without entering a score. Press any game key during the demo or the standings to return to the menu. Press **Enter** again to start playing.
+Leave the main menu idle for about ten seconds and a demonstration starts on the opening street. The game chooses gestures at random, favoring some moves and holding some longer than others. An unfinished gesture can carry into the next demonstration. The demo skips the stage card and the normal player countdown. If the demo runs its course or the fighter dies, it shows the [score table](scoring.md#high-scores) without entering a score. Press any game key during the demo or the standings to return to the menu. Press **Enter** again to start playing.
 
 ## Leaving and restarting
 

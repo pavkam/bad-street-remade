@@ -2,7 +2,7 @@
 
 [Gameplay](../index.md)
 
-The title, menu and fights share a looping [street theme](../../../src/sounds/street-theme.ts). The title picks up partway through the refrain. It is heard from your first key press or tap, wherever the tune has got to by then. The arrangement plays at 112 beats per minute. The melody is calling out a fanfare while the accompaniment is already walking underneath it. Switching [streets](../streets/index.md) keeps the theme's place.
+The title, menu and fights share a looping [street theme](../../../src/sounds/street-theme.ts). The title picks up partway through the refrain. It is heard from your first key press or tap, wherever the tune has got to by then. The arrangement plays at an easy marching pace, set by `PLAYBACK_BPM` in [the parameters](../../../src/parameters.ts). The melody is calling out a fanfare while the accompaniment is already walking underneath it. Switching [streets](../streets/index.md) keeps the theme's place.
 
 ## How the parts fit together
 
@@ -16,9 +16,9 @@ Listen for the accompaniment and melody playing the same walking pattern. The ba
 
 ## What happens during a fight
 
-The music never stops for a sound. It keeps time underneath and makes room: it drops to two fifths of its level and loses its bright top within a few milliseconds, then swells back over about a quarter of a second.
+The music never stops for a sound. It keeps time underneath and makes room: it drops to well under half its level and loses its bright top within a few milliseconds, then swells back over about a quarter of a second.
 
-- A [percussive sound](effects.md#percussive-sounds) holds the theme down for the first three fifths of its length. Its tail rings over the returning music.
+- A [percussive sound](effects.md#percussive-sounds) holds the theme down for a little over half its length. Its tail rings over the returning music.
 - A held strike holds the theme down for as long as the grip lasts.
 - A [pitched effect](effects.md#pitched-sounds) holds it down until its last note.
 - The hit of a shaking screen is heard with whatever else is playing. It sounds the same every time.
