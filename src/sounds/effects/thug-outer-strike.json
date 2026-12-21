@@ -25,6 +25,18 @@
       },
       "delayMs": 40,
       "attackMs": 50
+    },
+    {
+      "wave": "triangle",
+      "hz": 587.3,
+      "toHz": 220,
+      "level": 0.12,
+      "curve": 1,
+      "delayMs": 100,
+      "sweepMs": 220,
+      "attackMs": 8,
+      "holdMs": 140,
+      "decayMs": 130
     }
   ],
   "gainDb": 8
