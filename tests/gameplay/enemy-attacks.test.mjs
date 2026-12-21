@@ -4,7 +4,9 @@ import { simulationSteps, STEP_MS } from '../../dist/timing.js';
 import { purseProgress } from '../../dist/units/enemies/granny.js';
 import { Facing, headingOf } from '../../dist/units/facing.js';
 import { STRAIGHT_THROW } from '../../dist/units/projectiles/projectile.js';
-import { startCast } from '../adapters/play-stage.mjs';
+import { startCast, startStreet } from '../adapters/play-stage.mjs';
+import { bringIn, moveTo } from '../adapters/street-units.mjs';
+import { SpawnBehavior } from '../../dist/units/action.js';
 import { unitKinds, unitSpawns } from '../adapters/shipped.mjs';
 
 // Each stroke is [milliseconds, hit, connected]. A second contact can replace the
@@ -326,3 +328,80 @@ for (const phase of [0, 1, 2, 3]) {
     assert.ok(seen >= simulationSteps(350), `drawn for ${seen} updates`);
   });
 }
+
+/** A repeatable random source, so a street plays the same on every run. */
+function seeded(seed) {
+  let state = seed;
+
+  return (limit) => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+
+    return Math.floor((state / 4294967296) * limit);
+  };
+}
+
+// Street four opens with a gorilla that walks in from the right. The player stands and waits.
+for (const seed of [3, 4, 6, 9]) {
+  test(`street four's opening gorilla throws a banana on its way in, seed ${seed}`, () => {
+    const stage = startStreet({ streetIndex: 3, random: seeded(seed) });
+
+    stage.update();
+    moveTo(stage.game.playfield.units.unitOf(stage.player), 100);
+    assert.notEqual(
+      stage.until(() => stage.present('banana'), simulationSteps(6000)),
+      null,
+      'a throw within six seconds',
+    );
+    const distance = stage.first('gorilla').x - stage.player.x;
+    const { health } = stage.player;
+
+    assert.ok(distance >= 66 && distance < 170, `thrown from ${distance} units`);
+    assert.notEqual(
+      stage.until(() => stage.player.health < health, simulationSteps(1500)),
+      null,
+      'the banana lands',
+    );
+  });
+}
+
+test('a gorilla within reach swings its arms and throws nothing', () => {
+  const stage = startCast({ playerX: 100, cast: [{ preset: 'gorilla', x: 150 }] });
+
+  stage.update(simulationSteps(400));
+  assert.ok(!stage.present('banana'));
+});
+
+// Random draws of zero refuse every chance, so only the throw he always makes is left.
+test('a gorilla throws the first time the player is some way off, then only by chance', () => {
+  const stage = startCast({ playerX: 100, cast: [{ preset: 'gorilla', x: 220 }] });
+  let throws = 0;
+  let flying = false;
+
+  for (let i = 0; i < simulationSteps(6000); i++) {
+    stage.update();
+    throws += !flying && stage.present('banana') ? 1 : 0;
+    flying = stage.present('banana');
+  }
+
+  assert.equal(throws, 1);
+});
+
+test('a throw refused for want of room is made again on a later walk', () => {
+  const stage = startCast({ playerX: 100, cast: [{ preset: 'gorilla', x: 220 }] });
+  const thing = bringIn(stage.game, 'bomb', { behavior: SpawnBehavior.Bomb, at: 330 });
+  const [, gorilla] = stage.states;
+  const ground = gorilla.y;
+
+  assert.notEqual(
+    stage.until(() => gorilla.y < ground),
+    null,
+    'he jumps although the room is taken',
+  );
+  stage.until(() => gorilla.y === ground);
+  assert.ok(!stage.present('banana'));
+  stage.game.playfield.units.leave(thing.state);
+  assert.notEqual(
+    stage.until(() => stage.present('banana'), simulationSteps(3000)),
+    null,
+  );
+});

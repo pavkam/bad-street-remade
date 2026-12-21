@@ -21,6 +21,12 @@ const ARMS_RANGE = 66;
 /** He leaps at a player within this many world units. */
 const LEAP_RANGE = 90;
 
+/** He throws from where he is at a player out of arm's reach but closer than this many world units. */
+const THROW_RANGE = 170;
+
+/** How often, in percent, he stops to throw after a walk that leaves the player in throwing range. */
+const THROW_PERCENT = 25;
+
 /** How often, in percent, he jumps again on the spot instead of advancing on the player. */
 const JUMP_AGAIN_PERCENT = 50;
 
@@ -87,13 +93,14 @@ export const gorilla = enemy({
   },
   companions: [banana],
   hits: { arms: hit(Impact.Combination, { height: 30, near: 0, far: 34, damage: 3 }) },
-  /** Walks at the player and swings his arms, or jumps on the spot, throws a banana and leaps at him. */
+  /** Walks at the player, throwing bananas on the way, and swings his arms or leaps at him. */
   unit: ({ poses, hits }) => {
     /** A pause before each strike and a hold after it. */
     const swing = [null, hits.arms, null, null, hits.arms, null];
 
     return fighter((base) => {
       const shared = base.game.shared(gorillaState);
+      let thrown = false;
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.approach(),
         [SpawnBehavior.Patrol]: () => actor.boundaryApproach(),
@@ -107,6 +114,7 @@ export const gorilla = enemy({
             actor.setInterruption(Interruption.ByHitsOnly);
             actor.face('partner');
             yield* actor.walk();
+            yield* actor.throwNowAndThen();
             actor.react('interruptible', {
               when: () => actor.isPlayerWithinProjectileRange(),
               play: () => actor.nearAttack(),
@@ -162,6 +170,7 @@ export const gorilla = enemy({
 
             while (!actor.isPlayerWithinLeapRange()) {
               yield* actor.walk();
+              yield* actor.throwNowAndThen();
             }
 
             yield* actor.leap();
@@ -180,6 +189,7 @@ export const gorilla = enemy({
             }
 
             yield* actor.walk();
+            yield* actor.throwNowAndThen();
           }
         },
 
@@ -210,6 +220,17 @@ export const gorilla = enemy({
           yield actor.presentFrame(step(poses.WalkKnucklesDown));
         },
 
+        /**
+         * Between walks he stops to throw at a player who is some way off: the first chance he gets,
+         * so that nobody meets him without seeing it, and now and then after that.
+         */
+        *throwNowAndThen(): UnitSequence {
+          if (actor.isPlayerWithinThrowRange() && (!thrown || actor.chance(THROW_PERCENT))) {
+            actor.face('partner');
+            yield* actor.jumpAttack();
+          }
+        },
+
         /** Jumps on the spot and throws a banana from the top of the jump. */
         *jumpAttack(): UnitSequence {
           yield actor.presentFrame(step(poses.WalkKnucklesDown, { stop: true }));
@@ -217,13 +238,14 @@ export const gorilla = enemy({
           if (actor.changeSize({ size: UnitSize.Tall })) {
             actor.setInterruption(Interruption.ByNothing);
             yield* actor.rise();
-            actor.launch({
-              kind: banana.name,
-              behavior: SpawnBehavior.Default,
-              xOffset: 24,
-              yOffset: 49,
-              inheritFacing: true,
-            });
+            thrown =
+              actor.launch({
+                kind: banana.name,
+                behavior: SpawnBehavior.Default,
+                xOffset: 24,
+                yOffset: 49,
+                inheritFacing: true,
+              }) || thrown;
             yield* actor.comeDown();
           }
 
@@ -272,6 +294,13 @@ export const gorilla = enemy({
 
         isPlayerWithinLeapRange(): boolean {
           return actor.horizontalPlayerDistance() < LEAP_RANGE;
+        },
+
+        /** Never from the entry margin, where neither he nor the throw would be seen. */
+        isPlayerWithinThrowRange(): boolean {
+          const distance = actor.horizontalPlayerDistance();
+
+          return distance >= ARMS_RANGE && distance < THROW_RANGE && !actor.isBeyondEntryLimit();
         },
 
         requestBlowResponse(): void {
