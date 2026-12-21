@@ -440,7 +440,7 @@
       "height": -70,
       "heightBottom": -70,
       "near": 30,
-      "far": 100,
+      "far": 80,
       "action": "light",
       "damage": 0
     },
