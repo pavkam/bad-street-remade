@@ -70,6 +70,10 @@ export function validateGame(options: GameOptions): void {
     validateObject(artwork, 'artwork');
     validateMethods(artwork.sprites, 'artwork.sprites', 'get');
 
+    if (artwork.bubbles !== undefined) {
+      validateMethods(artwork.bubbles, 'artwork.bubbles', 'get');
+    }
+
     if (artwork.hud !== undefined) {
       validateMethods(artwork.hud, 'artwork.hud', 'get');
     }

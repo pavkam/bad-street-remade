@@ -4,6 +4,7 @@ import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
 import { pictureOf } from './picture-pack.mjs';
 
 const SPRITE_FOLDER = 'assets/graphics/sprites';
+const BUBBLE_FOLDER = 'assets/graphics/bubbles';
 
 /**
  * The names of every picture below a folder, as the poses name them (`player/walk-long-stride`, the
@@ -57,7 +58,16 @@ export async function shippedArtwork(root, spriteFiles) {
     return pictureOf(picture);
   }
 
+  const bubbles = new Map();
+
+  for (const name of await bitmapNames(join(root, BUBBLE_FOLDER))) {
+    const file = `${BUBBLE_FOLDER}/${name}.png`;
+
+    bubbles.set(name, pictureOf(decodeIndexedPng(await read(file), file)));
+  }
+
   return {
+    bubbles,
     sprites,
     splash: await card('splash'),
     title: await card('title'),

@@ -63,6 +63,8 @@ export interface GameArtwork {
   scores: Image;
   /** Every pose's picture, by the pose's image name (`player/walk-long-stride`). */
   sprites: ReadonlyMap<string, Image>;
+  /** The small-talk bubbles by name (`assets/graphics/bubbles`). */
+  bubbles?: ReadonlyMap<string, Image>;
   /** Optional replacements for HUD artwork, keyed by filename without its extension. */
   hud?: ReadonlyMap<string, Image>;
   /** Optional replacements for the streets' panoramas, keyed by picture name. */

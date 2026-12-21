@@ -49,6 +49,7 @@ test('music retains its note patterns and track commands', async () => {
 
 test('the artwork folder holds the pictures the build reads and nothing else', () => {
   assert.deepEqual(readdirSync('assets/graphics').sort(), [
+    'bubbles',
     'hud',
     'menu.png',
     'panoramas',
