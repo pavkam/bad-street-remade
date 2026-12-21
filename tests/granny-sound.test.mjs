@@ -2,10 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { grannyProjectile, grannyTurn } from '../dist/sounds/index.js';
 import { simulationSteps } from '../dist/timing.js';
-import { purseProgress } from '../dist/units/enemies/granny.js';
+import { granny, purseProgress } from '../dist/units/enemies/granny.js';
 import { fromRight, street } from '../dist/streets/engine/index.js';
 import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
-import { granny } from '../dist/units/enemies/granny.js';
 import { grannyPurse } from '../dist/units/projectiles/granny-purse.js';
 import { startStreet } from './adapters/play-stage.mjs';
 

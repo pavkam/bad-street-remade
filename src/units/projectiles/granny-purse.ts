@@ -25,7 +25,7 @@ export const grannyPurse = companion({
   /** The purse a granny throws: it flies straight until it hits the player or leaves the screen. */
   unit: () => (game, state) => {
     const base = projectile(game, state);
-    const { flyUntilHit } = base;
+    const flyUntilHit = base.flyUntilHit.bind(base);
     const actor = Object.assign(base, {
       initialBehavior(): ActionSelection {
         return actor.flyFromStart(STRAIGHT_THROW);
