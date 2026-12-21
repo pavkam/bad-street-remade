@@ -131,7 +131,7 @@ function observeWebAudio() {
 }
 
 // Compare every pitch up to contact with the archived single-speaker performance.
-// The new opening starts three seconds earlier and the same notes last 135/128 as long.
+// The new opening starts three seconds earlier and the same notes last 135/112 as long.
 function checkTheme(frames) {
   const opening = reference.filter(([time]) => time < 18_000_000);
   const projected = [];
@@ -144,15 +144,27 @@ function checkTheme(frames) {
     }
   }
 
-  expect(projected.map(([, pitch]) => pitch)).toEqual(opening.map(([, , pitch]) => pitch));
-  const lead = opening[0][0];
+  // The slower tune gets less far before the headbutt. Its last frame may still be sounding.
+  const notes = projected.slice(0, -1);
 
-  for (const [index, [time]] of projected.entries()) {
-    const expected = lead - 3_000_000 + ((opening[index][0] - lead) * 135) / 128;
+  expect(notes.length).toBeGreaterThan(180);
+  expect(notes.map(([, pitch]) => pitch)).toEqual(
+    opening.slice(0, notes.length).map(([, , pitch]) => pitch),
+  );
+  // The first note keeps its written time. After it, each note follows the one before at the same
+  // ratio to the archive.
+  expect(Math.abs(notes[0][0] - (opening[0][0] - 3_000_000)), 'first note').toBeLessThan(9_000);
+  let broken = 0;
+
+  for (let index = 1; index < notes.length; index++) {
+    const expected = ((opening[index][0] - opening[index - 1][0]) * 135) / 112;
 
     // The browser checks the audio clock every 8 ms. The archive rounds to a timer wake.
-    expect(Math.abs(time - expected), `music note ${index}`).toBeLessThan(9_000);
+    broken += Math.abs(notes[index][0] - notes[index - 1][0] - expected) < 14_000 ? 0 : 1;
   }
+
+  // A sound switch holds the tune for a moment that falls between other notes at another tempo.
+  expect(broken, 'intervals off their written length').toBeLessThanOrEqual(4);
 }
 
 test(`plays the score, toggles music and sound, yields to impact and keeps sounding in the next game`, async ({

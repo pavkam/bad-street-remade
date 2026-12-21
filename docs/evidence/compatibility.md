@@ -45,7 +45,7 @@ The [music rules](../gameplay/music/index.md) and [effect rules](../gameplay/mus
 - Cancelling an effect before its first step leaves the theme uninterrupted.
 - An extra life can start the fanfare again after it ends. Earning another life during the fanfare leaves the current one playing.
 - All supplied parts play together. Low pitches such as C1 in knockback are supported and each finished part falls silent. [The score tests](../../tests/audio-effects.test.mjs) cover the parts.
-- The street theme plays at 128 BPM in the game and Punch Lab. The [clock setting](../../src/parameters.ts) scales the 135 BPM score while preserving its pitches. Effects play at their written tempo. The [browser checks](../../tests/browser-e2e/audio.spec.mjs) compare the same pre-impact notes at that speed.
+- The street theme plays at 112 BPM, down from 128 since 2026-12-21, in the game and Punch Lab. The [clock setting](../../src/parameters.ts) scales the 135 BPM score while preserving its pitches. Effects play at their written tempo. The [browser checks](../../tests/browser-e2e/audio.spec.mjs) compare the same pre-impact notes at that speed.
 - The 417 ms opening delay applies only once. The browser continues the saved phrase as soon as the last effect part ends or fades.
 - A successful headbutt requests a shake and an impact burst on the frame the player's head moves forward. The [Thug tests](../../tests/thug.test.mjs) check one swish for each knife stroke.
 

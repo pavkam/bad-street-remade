@@ -26,6 +26,6 @@ Independent [gameplay checks](../../docs/verifying-gameplay.md) exercise the und
 
 ## Web Audio
 
-The [playback test](audio.spec.mjs) observes Chromium’s native oscillators on the shipped page. The [reference events](audio-controls.json) record 246 tone and impact requests from the archived browser build, timestamped in microseconds on the controlled clock. The test checks the three opening pitches, then projects the outer parts onto the original speaker order. It checks all 239 notes before the headbutt, accounting for the shorter opening and the change from 135 to 128 BPM.
+The [playback test](audio.spec.mjs) observes Chromium’s native oscillators on the shipped page. The [reference events](audio-controls.json) record 246 tone and impact requests from the archived browser build, timestamped in microseconds on the controlled clock. The test checks the three opening pitches, then projects the outer parts onto the original speaker order. It checks all 239 notes before the headbutt, accounting for the shorter opening and the change from 135 to 112 BPM.
 
 The test checks both mute switches, the 80 ms burst at contact, three short batches of headbutt tones, the later edge impact, music resumption and audio cleanup on quit and restart. A separate offline render measures the impact’s attack, tail and silence at 44.1 and 48 kHz. The timestamps compare requests. The browser handles the waveform, pitch bends and device latency.

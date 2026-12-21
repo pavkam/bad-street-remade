@@ -34,7 +34,7 @@ The [punch](../../tests/audio-cues/retired-cues/punch.json) has one part.
 
 All parts start together. Read each part from top to bottom. In the [jump](../../tests/audio-cues/retired-cues/jump.json), the first part glides up from D2, the second from D5, and the third jumps straight from D1 to G2. Add as many parts as needed. Empty notes preserve a silent part. The last sounding part determines when the effect ends.
 
-The game and Sound Check use [the same music rate](../parameters.ts) to play the street theme at 128 BPM. The score is written at 135 BPM. The [synthesizer timer](../audio/synthesizer.ts) changes pace only while the music plays. The entry position, 417 ms opening pause and effect durations use the written time.
+The game and Sound Check use [the same music rate](../parameters.ts) to play the street theme at 112 BPM. The score is written at 135 BPM. The [synthesizer timer](../audio/synthesizer.ts) changes pace only while the music plays. The entry position, 417 ms opening pause and effect durations use the written time.
 
 ## How a pitched effect plays over the tune
 
@@ -68,4 +68,4 @@ The player starts the [headbutt](../../tests/audio-cues/retired-cues/headbutt.js
 
 For a new effect, copy [jump.ts](jump.ts) and its JSON under new names. Export it from [index.ts](index.ts). A unit can request it with `this.sound(jump, SoundPriority.jump, 'the player jumps')`. Priorities and reasons belong to callers.
 
-The [score reader](effects/index.ts) checks both the introduction and the loop and uses the same `play`, `glideTo`, `rest` and `hold` instructions as the theme. Each performance has fresh channels. After building, run `node --test tests/effect-scores.test.mjs tests/audio*.test.mjs tests/sound*.test.mjs` to check the [recordings](../../tests/audio-cues/README.md), timing, looping and interruptions. Run `npm run test:e2e:browser` to check playback in Chromium. The [audio tests](../../tests/browser-e2e/audio.spec.mjs) measure every mixed interval with the bass attenuated and check for silent gaps, the two knife accents and the return to the next chord.
+The [score reader](effects/index.ts) checks both the introduction and the loop and uses the same `play`, `glideTo`, `rest` and `hold` instructions as the theme. Each performance has fresh channels. After building, run `node --test tests/effect-scores.test.mjs tests/audio*.test.mjs tests/sound*.test.mjs` to check the [recordings](../../tests/audio-cues/README.md), timing, looping and interruptions. Run `npm run test:e2e:browser` to check playback in Chromium. The [audio tests](../../tests/browser-e2e/audio.spec.mjs) render every percussive sound and check that it is heard over the tune, repeats identically, ends without a click and leaves the tune as it was.

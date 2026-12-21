@@ -39,7 +39,7 @@ test('a frame is shown each tick', async () => {
   assert.deepEqual(await pacedGame().frames(4), [1, 2, 3, 4]);
 });
 
-test('a late audio wake plays eight beats at 128 BPM then a jump at its written speed', (t) => {
+test('a late audio wake plays eight beats at 112 BPM then a jump at its written speed', (t) => {
   const { game, clock } = pacedGame();
   const tick = t.mock.method(game.audio, 'tick');
   let time = 0;
@@ -52,7 +52,7 @@ test('a late audio wake plays eight beats at 128 BPM then a jump at its written 
   game.serviceSoundTimer();
   assert.equal(tick.mock.callCount(), 8);
 
-  time += 8 * (60_000 / 128);
+  time += 8 * (60_000 / 112) + 1;
   game.serviceSoundTimer();
   assert.equal(tick.mock.callCount(), 8 + 64, 'eight mixer updates per beat');
   game.audio.play(jump, 1, 'a jump during music');

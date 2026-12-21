@@ -1,5 +1,5 @@
 const WRITTEN_BPM = 135;
-const PLAYBACK_BPM = 128;
+const PLAYBACK_BPM = 112;
 
 /**
  * The core game mechanics that several parts share: lives and health, what a blow costs and
