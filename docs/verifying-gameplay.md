@@ -30,6 +30,8 @@ The same button press also checks the player's primary pose sequence on contact 
 
 [Reaction cases](../tests/gameplay/reactions.test.mjs) isolate a delivered hit. They check recovery time, a key drawing, health and points, including fatal blows, the Bruiser breaking free and a Biker crash. [Interruptions](../tests/unit-transitions.test.mjs) check that a startled Thug resumes the unfinished stride and takes two more before returning to patrol. [Departures](../tests/gameplay/departures.test.mjs) cover knockdown holds, timeouts, missed projectiles, an uncollected heart and the delay before the HUD follows another opponent.
 
+The [grab and swing](../tests/gameplay/swing.test.mjs) has its own cases. What each event asks of the sound is listed in [the sound event test](../tests/sound-events.test.mjs), and speech bubbles are checked in [the small talk test](../tests/chatter.test.mjs).
+
 ## Streets
 
 [The itinerary](../tests/gameplay/streets.json) is in shipped street order. Each street lists its stretches starting at checkpoint zero. A stretch stores its restart column, seconds left on restart, end gate and the waves before the next checkpoint. Write these facts from the [intended play](gameplay/streets/index.md). A change near the exit belongs in one stretch even though the earlier starts all play through it.
@@ -52,13 +54,13 @@ Street 9 has a useful ordering case. The second checkpoint fight waits first for
 
 - [Script tests](../tests/gameplay/streets.test.mjs) advance to each mark and control whether a guard is still present. They verify the written sequence of waves, pauses, reinforcements, timeouts and checkpoint awards. The final fight on street one checks that the stage stays active at the gate until the script has finished and the last Thug leaves.
 - [Capacity tests](../tests/streets.test.mjs) run each entry with normal placement, forced stalls and a mixture of refusals and retries.
-- [Stage tests](../tests/streets-game.test.mjs) walk right through all ten streets from all 26 starting points. At each saved checkpoint they first lose a life and check the restart. They leave guards in place for several turns, then remove opponents directly to isolate scrolling, clear delay, bonus and the next street. On street ten the last Biker can occupy both places when the second guard is due. With no Dribbler to defeat the camera continues.
+- [Stage tests](../tests/streets-game.test.mjs) walk right through all ten streets from every starting point. At each saved checkpoint they first lose a life and check the restart. They leave guards in place for several turns, then remove opponents directly to isolate scrolling, clear delay, bonus and the next street. On street ten the last Biker can occupy both places when the second guard is due. With no Dribbler to defeat the camera continues.
 - [Menu starts](../tests/gameplay/menu-streets.test.mjs) play the three initial street choices with keyboard input alone. They react to nearby enemies, fight through the gate and check the bonus and successor. The later streets have separate combat and progression coverage.
 - [Session tests](../tests/session-lifecycle.test.mjs) check lost lives, time bonuses and demo exits. [Initials](../tests/name-entry.test.mjs) follow the player through the table and into a fresh game.
 
 ## Camera and shake
 
-[Camera tests](../tests/gameplay/camera.test.mjs) exercise both the camera alone and standing jumps, running jumps and jump kicks in a live street. They check prefill, partial steps, follow and release thresholds, alternating travel, edge contact, cancellation, overlapping requests and recovery after a failed presentation. A shake shifts the view up four world units while the callback is pending and leaves horizontal progress unchanged. [Frame tests](../tests/frame-shake.test.mjs) check that the HUD stays fixed, that four newly revealed rows come from the same panorama and that a jump moves scenery and opponents together between turns at two resolutions. [Panorama tests](../tests/panorama-surface.test.mjs) check every column as the street appears below the panel and behind the actors.
+[Camera tests](../tests/gameplay/camera.test.mjs) exercise both the camera alone and standing jumps, running jumps and jump kicks in a live street. They check prefill, partial steps, follow and release thresholds, alternating travel, edge contact, cancellation, overlapping requests and recovery after a failed presentation. A shake shifts the view up a little while the callback is pending and leaves horizontal progress unchanged. [Frame tests](../tests/frame-shake.test.mjs) check that the HUD stays fixed, that the newly revealed rows come from the same panorama and that a jump moves scenery and opponents together between turns at two resolutions. [Panorama tests](../tests/panorama-surface.test.mjs) check every column as the street appears below the panel and behind the actors.
 
 ## Review a change
 

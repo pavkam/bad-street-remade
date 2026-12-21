@@ -44,9 +44,9 @@ A pitched effect has oscillators of its own, beside those of the [street theme](
 
 Give a part a positive integer `decayMs` for a percussive sound. Its gain falls linearly to zero. A pitch change carries the fade forward. A new effect or a return from a rest starts it again. Omit the field or use zero to sustain the part.
 
-For a moving sound, set `sustainMs` on the score to keep the attack at full volume before each part fades. In [knockback](../../tests/audio-cues/retired-cues/knockback.json), the original C1 and C4 notes last 667 ms on paper. In the browser they sound together for 35 ms at full volume and fade over 20 ms. The fourth part rests for that first tick, then slides from A4 through B3 toward C3. Giving the slide the full volume of the hit makes it audible on small speakers.
+For a moving sound, set `sustainMs` on the score to keep the attack at full volume before each part fades. In [knockback](../../tests/audio-cues/retired-cues/knockback.json), the original C1 and C4 notes are much shorter on paper. In the browser they sound together for 35 ms at full volume and fade over 20 ms. The fourth part rests for that first tick, then slides from A4 through B3 toward C3. Giving the slide the full volume of the hit makes it audible on small speakers.
 
-The [Thug’s thrust](../../tests/audio-cues/retired-cues/thug-middle-strike.json) starts with a sharp square wave. The fourth part rests for 56 ms, then answers with a rounder descending triangle wave. The [wider slash](../../tests/audio-cues/retired-cues/thug-outer-strike.json) gives both parts longer to sound.
+The [Thug’s thrust](../../tests/audio-cues/retired-cues/thug-middle-strike.json) starts with a sharp square wave. The fourth part rests briefly, then answers with a rounder descending triangle wave. The [wider slash](../../tests/audio-cues/retired-cues/thug-outer-strike.json) gives both parts longer to sound.
 
 The theme plays on, ducked, under every effect: see [the music rules](../../docs/gameplay/music/index.md#what-happens-during-a-fight). A higher [priority](../units/sound-priority.ts) interrupts a lower pitched effect. Once the last sounding part ends or fades out, the next audio tick swells the theme back. A silent tail releases priority too. The opening pause only applies when queuing music. The [short impact](effects/impact.json) that accompanies a screen shake sounds over everything else.
 
@@ -61,7 +61,7 @@ The player starts the [headbutt](../../tests/audio-cues/retired-cues/headbutt.js
 | `{ "note": "rest", "ms": 100 }`  | Silence this part for 100 ms.                                |
 | `{ "note": "hold", "ms": 100 }`  | Continue the preceding note or silence without a new attack. |
 
-- Durations round to the nearest of 36 musical steps per second, with a minimum of one step. Longer notes release on their last step. Use `"legato": true` to sound through that step.
+- Durations round to the nearest of the fixed musical steps of the [synthesizer](../audio/synthesizer.ts), with a minimum of one step. Longer notes release on their last step. Use `"legato": true` to sound through that step.
 - `cents` tunes the target pitch. A semitone is 100 cents. Negative values lower the pitch. Use `overMs` to end a glide early and sustain its target. The [turn](effects/granny-turn.json) preserves a high sweep that folds through the pitch range three times with `wraps`. Its hold uses `on` to settle on a new pitch.
 - `times` repeats a note a fixed number of times, as in the [knockdown](../../tests/audio-cues/retired-cues/knockdown.json). A part with a `loop` plays its `notes` once and repeats the loop until interrupted. The parts of the [held strike](../../tests/audio-cues/retired-cues/held-strike.json) loop at different rates.
 - `vibrato` names a [preset](effects/vibrato.json). `stepHz` is the pitch change each step and `periodMs` is the duration of a full swing. `begins` can set its initial direction to `rising` or `falling`. `stepped` publishes changes halfway through and at the end of each half cycle. `pullHz` draws the pitch back toward the note each step, doubling for each octave above zero.
@@ -71,7 +71,7 @@ The player starts the [headbutt](../../tests/audio-cues/retired-cues/headbutt.js
 Three checks make a lost or changed sound fail by name.
 
 - [What asks for a sound](../../tests/sound-events.test.mjs): one table of game events and the exact cues each asks for. It runs in `npm run verify`. Every request in `src/units` and `src/game` needs an event there.
-- [What each cue sounds like](../../tests/browser-e2e/sound-fingerprints.spec.mjs): every cue rendered by the live synthesizer and browser sink, alone and over the theme, and compared with a file in [sound-fingerprints/](../../tests/sound-fingerprints/): length, peak, loudness every 10 ms, onsets, spectral centroid, band energies and pitch. A silent cue, or one lost under the theme, fails too. It runs in `npm run test:e2e:browser`.
+- [What each cue sounds like](../../tests/browser-e2e/sound-fingerprints.spec.mjs): every cue rendered by the live synthesizer and browser sink, alone and over the theme, and compared with a file in [sound-fingerprints/](../../tests/sound-fingerprints/): length, peak, loudness over time, onsets, spectral centroid, band energies and pitch. A silent cue, or one lost under the theme, fails too. It runs in `npm run test:e2e:browser`.
 - [That the two lists agree](../../tests/sound-fingerprint-files.test.mjs): every exported cue has a fingerprint.
 
 Each file also holds the cue's mix over the theme, so a change to the theme or the sink moves every fingerprint.

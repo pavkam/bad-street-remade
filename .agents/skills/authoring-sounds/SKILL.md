@@ -35,7 +35,7 @@ export const alleyTheme = track(
 );
 ```
 
-Write positive durations in milliseconds. The score runs at 36 steps per second. Each instruction rounds independently to the nearest step, with a minimum of one. Count rounded steps when lining up phrases. Two steps make one [audio tick](../../../src/audio/time.ts). Use `hold` to carry a note without striking it again and `legato: true` to sound through the last step of a longer note.
+Write positive durations in milliseconds. The score runs on the fixed steps of the [synthesizer](../../../src/audio/synthesizer.ts). Each instruction rounds independently to the nearest step, with a minimum of one. Count rounded steps when lining up phrases. Two steps make one [audio tick](../../../src/audio/time.ts). Use `hold` to carry a note without striking it again and `legato: true` to sound through the last step of a longer note.
 
 The [game](../../../src/game/game.ts) enqueues the theme once. The [lobby](../../../src/lobby/lobby.ts) starts it after the splash. The shipped `entersAfterMs: 32222` advances the parts silently into the refrain. Preserve that entrance and the shared position across the title, menu and streets. Calling `enqueue` again creates fresh parts.
 

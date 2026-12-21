@@ -16,7 +16,7 @@ The report points to both contact sheets. The `context` of each clip identifies 
 
 ![The eight drawings in the player's stride, aligned to the same moving origin.](player-stride.png)
 
-The [player's walk](../src/units/player.ts) uses four poses held for about 167 ms each, with a second drawing halfway through each hold. At 54 world units per second the body advances nine units per pose and 36 per stride. A wide step can become a narrow step without pulling the head back. Look closely at the heel coming down and the knees bending around 500 ms.
+The [player's walk](../src/units/player.ts) uses four short poses, with a second drawing halfway through each hold. The body advances the same distance with each pose, so a wide step can become a narrow step without pulling the head back. Look closely at the heel coming down and the knees bending in the middle of the stride.
 
 ## What belongs where
 
@@ -33,8 +33,11 @@ The [enemy guide](authoring-enemies.md) covers the factories, generators, hooks 
 
 1. Sketch the whole action from anticipation through contact and recovery. Pick the first and last drawings of a cycle together. Read the [art direction](art-direction.md) and check the silhouette at game size.
 2. Draw facing right. Choose a stable landmark, such as the belt buckle or the middle of a wheel. Put the planted foot on a common line. Keep the outline, costume, handedness and light source consistent. Check that the supporting leg changes when the other foot passes it. A standing toe should stay on the same spot of the street while the body moves over it. [The planted feet check](../tests/tools/planted-feet.test.mjs) lists each walk it holds to that; run `npm run check:tools`.
+3. Save an [indexed PNG](../assets/README.md#add-a-sprite) for each drawing. The shipped path for `WalkHeelFirst` is `assets/graphics/sprites/player/walk-heel-first.png`. Extra drawings share the base PNG's dimensions. Allow room for the highest knee and widest swing when choosing that canvas. Use transparent padding around the shorter drawings.
+4. Use a pose for a game decision, such as landing, changing speed or exposing a different hurt box. Add drawings to its `frames` for motion within that decision. A blank pose uses `picture: null` with an explicit anchor and hurt box.
+5. Express holds in milliseconds and speeds in world units per second. The game schedules the nearest simulation turn. Each pose divides its hold evenly among its drawings, starting with the base PNG. A one-shot keeps its last drawing. Use `durationMs` and `loop: true` for a repeating motion like a spinning ball.
 
-The screen stretches pixels a little taller than wide, so draw balls and wheels slightly squat in the PNG and check that they look round at the displayed shape. 3. Save an [indexed PNG](../assets/README.md#add-a-sprite) for each drawing. The shipped path for `WalkHeelFirst` is `assets/graphics/sprites/player/walk-heel-first.png`. Extra drawings share the base PNG's dimensions. Allow room for the highest knee and widest swing when choosing that canvas. Use transparent padding around the shorter drawings. 4. Use a pose for a game decision, such as landing, changing speed or exposing a different hurt box. Add drawings to its `frames` for motion within that decision. A blank pose uses `picture: null` with an explicit anchor and hurt box. 5. Express holds in milliseconds and speeds in world units per second. The game schedules the nearest simulation turn. Each pose divides its hold evenly among its drawings, starting with the base PNG. A one-shot keeps its last drawing. Use `durationMs` and `loop: true` for a repeating motion like a spinning ball.
+The screen stretches pixels a little taller than wide, so draw balls and wheels slightly squat in the PNG and check that they look round at the displayed shape.
 
 A shipped pixel spans one world unit at `artScale: 2`. A family's own pictures default to `artScale: 1`, where one pixel spans two units. Use `pictureOptions: { artScale: 2 }` when bringing your own drawings at the shipped density. The display scales the result to the screen.
 

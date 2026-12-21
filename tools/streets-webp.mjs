@@ -29,7 +29,15 @@ if (!GlobalFonts.register(Buffer.from(fontUrl.split(',')[1], 'base64'), 'Press S
 
 const font = canvasFont(createCanvas(1, 1).getContext('2d'));
 
-/** The pictures of one street, update by update, from a fresh game with nobody at the controls. */
+/** What the player does in an opening: the update at which each key goes down or comes up. */
+const PLAY = new Map([
+  [3, [['press', 'ArrowRight']]],
+  [14, [['press', 'Enter']]],
+  [30, [['release', 'Enter']]],
+  [33, [['release', 'ArrowRight']]],
+]);
+
+/** The pictures of one street, update by update, from a fresh game with a short scripted fight. */
 async function opening(streetIndex) {
   const pictures = [];
   let latest;
@@ -58,6 +66,10 @@ async function opening(streetIndex) {
       const { width, height, pixels } = latest;
 
       pictures.push({ width, height, pixels: new Uint8Array(pixels.slice().buffer) });
+
+      for (const [action, key] of PLAY.get(pictures.length) ?? []) {
+        game.keyboard[action](key);
+      }
 
       return pictures.length === UPDATES;
     },

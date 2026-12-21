@@ -91,14 +91,14 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 
 ## Numbers
 
-| Number                                | Unit                                                                                                               |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Distance, height, size                | World units, whatever resolution the pictures are drawn at. Up is positive.                                        |
-| Ahead and behind                      | Along the way the unit faces: positive is ahead, negative is behind.                                               |
-| `unitsPerSecond`                      | World units per second. A walk covers 54 to 72, a rush or throw covers 108 to 252.                                 |
-| `milliseconds`, `timeoutMilliseconds` | Pose durations use the nearest simulation step. Enemy timeouts use the nearest shared street pulse (about 889 ms). |
-| Chances                               | Percent.                                                                                                           |
-| `near` and `far` of a hit             | World units, even numbers (an odd one is refused).                                                                 |
+| Number                                | Unit                                                                                                                      |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Distance, height, size                | World units, whatever resolution the pictures are drawn at. Up is positive.                                               |
+| Ahead and behind                      | Along the way the unit faces: positive is ahead, negative is behind.                                                      |
+| `unitsPerSecond`                      | World units per second. A walk covers 54 to 72, a rush or throw covers 108 to 252.                                        |
+| `milliseconds`, `timeoutMilliseconds` | Pose durations use the nearest simulation step. Enemy timeouts use the nearest shared street pulse (about once a second). |
+| Chances                               | Percent.                                                                                                                  |
+| `near` and `far` of a hit             | World units, even numbers (an odd one is refused).                                                                        |
 
 ## The declaration
 
@@ -117,6 +117,8 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 | `unit`           | A function that gets `{ poses, hits }` and returns a factory for each arrival.                                                                      |
 
 In your [street](authoring-streets.md), set `units: [stomper]`. Inside a checkpoint write `yield* scene.spawn(stomper, 'Stomper')`. A single entrance needs no direction. The playfield chooses when there is space and creates a fresh actor for each arrival.
+
+An enemy added to the shipped cast also needs two things that live outside its file. Its [face on the status panel](../src/hud/hud.ts) is picked by name, with the bulldog standing in until it has one. Its [small talk](../src/playfield/chatter.ts) is listed there too; a kind with no lines keeps quiet.
 
 ## Attributes
 
@@ -150,7 +152,7 @@ The width and height come from the picture. Name each frame after the visible ac
 
 Follow [Authoring a unit in motion](authoring-units.md) to check alignment, run a move in both directions and extract individual drawings with `--at` or `--extract`.
 
-Keep the same pose while only the drawing changes. The [player](../src/units/player.ts) uses four walking poses, each with a second drawing halfway through its 167 ms hold. All eight drawings keep the original stride length. Give the pose its own PNG first, then list the other file names in order without their folder or extension.
+Keep the same pose while only the drawing changes. The [player](../src/units/player.ts) uses four walking poses, each with a second drawing halfway through its hold. All eight drawings keep the original stride length. Give the pose its own PNG first, then list the other file names in order without their folder or extension.
 
 ```ts
 WalkRearFootRaised: { frames: ['walk-foot-passing'] },

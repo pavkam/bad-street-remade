@@ -29,7 +29,7 @@ Use [ScreenLine](../../../src/game/index.ts) and [Surface](../../../src/renderin
 
 Start new art with the neighboring [indexed PNGs](../../../assets/README.md). Keep live text, selection, health and scores out of the backdrop. Register screen images in [the artwork build](../../../tools/build/shipped-artwork.mjs). HUD art is imported directly by the HUD. Check the longest text, the player label and disabled settings against the final picture.
 
-Use queued presses for menu actions and held buttons for play. Confirm hover, activation, left and right changes, Escape and returning to the parent row. Release held controls on blur and menu transitions. Verify a paused street remains still and that resume does not fire the key used to confirm.
+Use queued presses for menu actions and held buttons for play. Enter, Numpad 5 and either Ctrl attack and select; Ctrl counts in a menu only when let go on its own, so browser shortcuts stay with the browser. Confirm hover, activation, left and right changes, Escape and returning to the parent row. Release held controls on blur and menu transitions. Verify a paused street remains still and that resume does not fire the key used to confirm.
 
 ## Check the result
 
