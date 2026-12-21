@@ -81,6 +81,32 @@ const STANCES = [
     ],
   },
   {
+    unit: 'dribbler',
+    move: 'walk',
+    foot: 'first standing',
+    tolerance: 2,
+    drawings: [
+      ['dribble-ball-by-knee', 26, 40, 10],
+      ['dribble-ball-rising', 14, 46, 3],
+      ['dribble-ball-at-waist', 14, 48, 3],
+      ['dribble-ball-falling', 0, 30, 3],
+    ],
+  },
+  {
+    unit: 'dribbler',
+    move: 'walk',
+    foot: 'second standing',
+    first: 4,
+    tolerance: 2,
+    drawings: [
+      ['dribble-ball-by-shin', 15, 48, 3],
+      ['dribble-ball-near-ground', 12, 40, 3],
+      ['dribble-ball-on-ground', 10, 31, 3],
+      ['dribble-ball-rebound', 0, 28, 3],
+      ['dribble-ball-by-knee', 0, 20, 3],
+    ],
+  },
+  {
     unit: 'granny',
     move: 'walk',
     tolerance: 2,

@@ -26,7 +26,7 @@ export const dribbler = enemy({
     DribbleBallByKnee: {
       frames: [{ picture: 'dribble-ball-rising', offsetX: 1 }],
       hurt: { near: 12, far: 22, floor: 20, ceiling: 124 },
-      bearing: -1,
+      bearing: 5,
     },
     DribbleBallAtWaist: {
       bearing: 3,
