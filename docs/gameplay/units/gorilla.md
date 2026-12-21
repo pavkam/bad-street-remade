@@ -12,7 +12,7 @@ Medium. The exact values are `health` and `timeoutMilliseconds` in the file abov
 
 ## How it moves and decides
 
-It walks at about your pace. A plain gorilla walks up and swings. A patrolling one, on streets [Seven](../streets/index.md#street-seven) and [Nine](../streets/index.md#street-nine), jumps and lands hard enough to shake the street, leaps at you when close, and then keeps after you.
+It walks at about your pace. A plain gorilla walks up and swings. A patrolling one, on streets [Seven](../streets/index.md#street-seven) and [Nine](../streets/index.md#street-nine), jumps and lands hard enough to shake the street, leaps at you when close, and then keeps after you. It also jumps and throws a [banana](banana.md) as it comes in. It, and the gorilla that opens Street Nine, stop to throw the first time they have you some way off, then now and then.
 
 ## Attacks
 
