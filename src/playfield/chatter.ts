@@ -5,7 +5,7 @@ import { jumpHeight } from '../units/player.js';
 import { isDepleted, type UnitState } from '../units/state.js';
 import type { Unit } from '../units/unit.js';
 import { type RandomInteger, validateMethods, validateObject } from '../utils.js';
-import type { StreetUnits } from './index.js';
+import type { DrawnHead, StreetUnits } from './index.js';
 
 /**
  * Small talk: the odd speech bubble over the player or an enemy. It is picture only. It reads what the
@@ -189,15 +189,15 @@ export interface Chatter {
   /** A turn has passed: look at the street and perhaps say something. */
   turn(): void;
   /**
-   * Draw the bubble at the animation time `timeMs`. Its place is taken once, over the speaker's head
-   * as the first picture shows it. From there it bobs and rises, stopping below the HUD, and moves
-   * sideways only as the street scrolls.
+   * Draw the bubble at the animation time `timeMs`. It is hung over the speaker's head as the first
+   * picture shows it, then goes sideways with the speaker as drawn, so the two move together while
+   * the street scrolls. It bobs and rises from the height it was said at, stopping below the HUD. If
+   * the speaker is gone, it stays at that place on the street.
    */
   readonly draw: (
     surface: Surface,
-    head: (speaker: Unit) => { left: number; top: number; width: number } | undefined,
+    head: (speaker: Unit) => DrawnHead | undefined,
     view: { left: number; top: number },
-    turnView: { left: number; top: number },
     timeMs: number,
   ) => void;
 }
@@ -211,11 +211,13 @@ interface Memory {
   arrived: boolean;
 }
 
-/** A column of the street, the row a bubble starts from and the highest row it may rise to. */
+/** A column of the street and the row a bubble starts from. */
 interface Place {
-  readonly street: number;
+  street: number;
   readonly row: number;
-  readonly ceiling: number;
+  /** The speaker's own column of the street in the last picture, while it is in view. */
+  speaker?: number | undefined;
+  mirrored?: boolean | undefined;
 }
 
 interface Remark {
@@ -298,7 +300,7 @@ export function chatter(options: {
         heckle(present);
       }
     },
-    draw(surface, head, view, turnView, timeMs) {
+    draw(surface, head, view, timeMs) {
       const picture = bubble && pictures.get(bubble.word);
 
       if (!bubble || !picture) {
@@ -307,12 +309,15 @@ export function chatter(options: {
 
       const { width, height } = picture;
 
-      // Taken from the turn's own picture, so it does not depend on when the page repaints.
-      bubble.at ??= hang(head(bubble.speaker), turnView, picture);
+      const drawn = head(bubble.speaker);
+
+      bubble.at ??= hang(drawn, view, picture);
 
       if (!bubble.at) {
         return;
       }
+
+      follow(bubble.at, drawn, view);
 
       // A picture between two turns can fall before the turn that said it.
       const age = Math.max(0, timeMs - bubble.saidMs);
@@ -322,15 +327,24 @@ export function chatter(options: {
         return;
       }
 
-      const { street, row, ceiling } = bubble.at;
+      const { street, row } = bubble.at;
+      // The panel stays put while the camera rises with a jump.
+      const ceiling = WorldView.top + view.top + HUD_ROWS;
       const risen = (RISE_ROWS * age) / (BUBBLE_TURNS * STEP_MS);
       const bob = BOB_ROWS * Math.sin((2 * Math.PI * age) / BOB_MS);
       const top = Math.max(ceiling, Math.round(row - risen - bob));
       // The tip of the tail stays put while the bubble pops.
       const scale = POP_SCALES[Math.floor(age / POP_MS)] ?? 1;
 
+      // A speaker in the picture keeps its words in it.
+      const inView =
+        drawn && drawn.left >= WorldView.left && drawn.left < WorldView.left + WorldView.width;
+      const left = inView
+        ? Math.max(WorldView.left, Math.min(rightmost(picture), street - view.left))
+        : street - view.left;
+
       surface.draw(
-        street - view.left + TAIL_UNITS * (1 - scale),
+        left + TAIL_UNITS * (1 - scale),
         Math.max(ceiling, top + height * (1 - scale)),
         picture,
         { width: width * scale, height: height * scale },
@@ -338,26 +352,45 @@ export function chatter(options: {
     },
   };
 
+  function rightmost({ width }: Image): number {
+    return WorldView.left + WorldView.width - width;
+  }
+
   /** A place over a head, inside the picture and below the HUD. */
   function hang(
-    head: { left: number; top: number; width: number } | undefined,
+    head: DrawnHead | undefined,
     view: { left: number; top: number },
-    { width, height }: Image,
+    picture: Image,
   ): Place | undefined {
     if (!head) {
       return undefined;
     }
 
     const left = head.left + head.width / 2 - TAIL_UNITS;
-    const right = WorldView.left + WorldView.width - width;
-
     const ceiling = WorldView.top + view.top + HUD_ROWS;
 
     return {
-      street: Math.round(Math.max(WorldView.left, Math.min(right, left))) + view.left,
-      row: Math.round(Math.max(ceiling, head.top - height + 2)),
-      ceiling,
+      street: Math.round(Math.max(WorldView.left, Math.min(rightmost(picture), left))) + view.left,
+      row: Math.round(Math.max(ceiling, head.top - picture.height + 2)),
     };
+  }
+
+  /** Carry the bubble along the street by as far as the speaker was drawn to move. */
+  function follow(place: Place, head: DrawnHead | undefined, view: { left: number }): void {
+    const speaker = head && head.x + view.left;
+
+    if (speaker !== undefined && place.speaker !== undefined) {
+      const step = speaker - place.speaker;
+
+      // A turn on the spot moves the unit's origin across its picture, and a re-entry jumps the
+      // street: neither is the speaker going anywhere.
+      if (head?.mirrored === place.mirrored && Math.abs(step) < WorldView.width / 2) {
+        place.street += step;
+      }
+    }
+
+    place.speaker = speaker;
+    place.mirrored = head?.mirrored;
   }
 
   /** A lull: one of the enemies still standing, picked by lot, pipes up. */

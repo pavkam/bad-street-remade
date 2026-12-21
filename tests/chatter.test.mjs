@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import artwork from '../dist/compiled-artwork.js';
 import { game as createGame } from '../dist/game/game.js';
+import { streetScenery } from '../dist/playfield/drawing.js';
 import {
   BUBBLE_TURNS,
   chatter,
@@ -205,13 +206,13 @@ function drawn(ages, { headTop = 150, view = { left: 0, top: 0 } } = {}) {
   hurt(play, thug);
 
   const said = (OPENING_TURNS + 1) * STEP_MS;
-  const head = () => ({ left: 200, top: headTop, width: 40 });
+  const head = () => ({ left: 200, top: headTop, width: 40, x: 200, mirrored: false });
 
   return ages.map((age) => {
     let place;
     const surface = { draw: (x, y, picture, size) => (place = { x, y, ...size }) };
 
-    play.talk.draw(surface, head, view, view, said + age);
+    play.talk.draw(surface, head, view, said + age);
 
     return place;
   });
@@ -229,7 +230,7 @@ test('a bubble pops up, then rises and bobs by the clock, and blinks out', () =>
   const ages = Array.from({ length: BUBBLE_TURNS - 7 }, (_, turn) => (turn + 2) * STEP_MS);
   const places = drawn(ages);
 
-  assert.equal(new Set(places.map(({ x }) => x)).size, 1, 'it does not follow anyone sideways');
+  assert.equal(new Set(places.map(({ x }) => x)).size, 1, 'over a speaker who stands, it holds');
   assert.ok(places[0].y - places.at(-1).y >= 10, 'it goes up');
   assert.ok(
     places.some(({ y }, n) => n > 0 && y > places[n - 1].y),
@@ -250,7 +251,7 @@ test('a bubble stops rising below the HUD', () => {
   }
 });
 
-test('a bubble stays over its place, and makes way for the street’s own bubbles', () => {
+test('a bubble goes with its speaker, and makes way for the street’s own bubbles', () => {
   const play = street();
   const thug = play.add('thug');
 
@@ -259,18 +260,28 @@ test('a bubble stays over its place, and makes way for the street’s own bubble
 
   const places = [];
   const surface = { draw: (x, y) => places.push([x, y]) };
-  const head = () => ({ left: thug.state.x, top: 150, width: 40 });
+  let shown = true;
+  let mirrored = false;
+  let x = 200;
+  const head = () => (shown ? { left: x - 10, top: 150, width: 40, x, mirrored } : undefined);
   const later = (OPENING_TURNS + 8) * STEP_MS;
+  const draw = (left = 0) => play.talk.draw(surface, head, { left, top: 0 }, later);
 
-  // The first repaint falls between two turns. The place comes from the turn all the same.
-  play.talk.draw(surface, head, { left: -3, top: 0 }, { left: 0, top: 0 }, later);
-  thug.state.x = 250;
-  thug.state.role = undefined;
-  play.talk.draw(surface, head, { left: 8, top: 0 }, { left: 8, top: 0 }, later);
+  draw();
+  x = 230;
+  draw();
+  // Turning on the spot moves the unit's origin across its picture, not the unit.
+  x = 262;
+  mirrored = true;
+  draw();
+  shown = false;
+  draw(8);
 
-  const [[x, y], after] = places;
+  const [[start, y], walked, turned, gone] = places;
 
-  assert.deepEqual(after, [x - 11, y], 'only the scroll moves it, though the speaker has gone');
+  assert.deepEqual(walked, [start + 30, y], 'it walks along with the speaker');
+  assert.deepEqual(turned, walked, 'a turn does not throw it');
+  assert.deepEqual(gone, [start + 22, y], 'it stays on its place on the street when he has gone');
 
   const scripted = street();
   const granny = scripted.add('granny');
@@ -280,6 +291,92 @@ test('a bubble stays over its place, and makes way for the street’s own bubble
   scripted.add('speech-bubble', 130);
   scripted.talk.turn();
   assert.equal(scripted.talk.bubble, undefined);
+});
+
+test('while the camera follows its speaker, a bubble moves with the speaker and not the scenery', () => {
+  const picture = { width: 20, height: 60 };
+  // He walks as fast as the camera scrolls, so he keeps his place on the screen.
+  const state = {
+    role: 'thug',
+    x: 200,
+    y: 236,
+    health: 5,
+    motion: { speed: 0 },
+    shownFrame: { framesLeft: 1 },
+    shownPose: { image: 'thug/stand' },
+  };
+  const speaker = {
+    state,
+    sprite: () => ({
+      image: 'thug/stand',
+      left: state.x,
+      x: state.x,
+      top: 150,
+      bottom: 210,
+      mirrored: false,
+      turnOffset: 0,
+      artScale: 1,
+      verticalScale: 1,
+    }),
+  };
+  const player = { state: { role: 'player', x: 60, health: 5 }, sprite: () => undefined };
+  const units = {
+    present: () => [speaker, player],
+    player: player.state,
+    unitOf: (wanted) => [speaker, player].find((unit) => unit.state === wanted),
+  };
+  const camera = { view: { left: 0, top: 0, width: 320, height: 200 } };
+  const scenery = streetScenery({
+    camera,
+    units,
+    pictures: new Map([['thug/stand', picture]]),
+  });
+  const talk = chatter({ units, pictures: artwork.bubbles, randomInteger: () => 0 });
+  const apart = [];
+  let speakerAt;
+  let timeMs = 0;
+  const surface = {
+    view: () => surface,
+    fill: () => {},
+    draw: (x, y, drawn, size) => {
+      if (drawn === picture) {
+        speakerAt = x;
+      } else if (size.width === drawn.width) {
+        // The full-size bubble, after its pop.
+        apart.push(x - speakerAt);
+      }
+    },
+  };
+  const turn = () => {
+    timeMs += STEP_MS;
+    talk.turn();
+  };
+
+  for (let count = 0; count < OPENING_TURNS; count++) {
+    turn();
+  }
+
+  state.health--;
+  turn();
+  assert.equal(talk.bubble?.speaker, speaker);
+
+  for (let count = 0; count < 20; count++) {
+    // The camera takes a column every other turn.
+    camera.view = { ...camera.view, left: camera.view.left + (count % 2) * 8 };
+
+    for (const progress of [0.25, 0.5, 0.75, 1]) {
+      scenery.draw(surface, undefined, progress, timeMs, talk.draw);
+    }
+
+    turn();
+  }
+
+  assert.ok(apart.length > 50, 'the bubble was drawn');
+  assert.ok(camera.view.left >= 80, 'the camera scrolled');
+  assert.ok(
+    Math.max(...apart) - Math.min(...apart) < 1e-9,
+    `${Math.min(...apart)} to ${Math.max(...apart)}`,
+  );
 });
 
 test('in a lull a standing enemy heckles, never with the same word twice running', () => {

@@ -97,6 +97,16 @@ export interface Camera {
   cancelShake(): void;
 }
 
+/** Where a unit's picture was last drawn, on the screen. */
+export interface DrawnHead {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  /** The unit's own place along the street, which a change of pose does not move. */
+  readonly x: number;
+  readonly mirrored: boolean;
+}
+
 /** The panorama and the sprites that appear above it. */
 export interface StreetScenery {
   /** The current panorama and checkpoint, absent between streets. */

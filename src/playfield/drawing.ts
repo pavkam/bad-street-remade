@@ -2,7 +2,7 @@ import { STEP_MS } from '../timing.js';
 import { spotTurnsOf } from '../units/geometry.js';
 import type { Drawing, Pose } from '../units/shared/pose-sheet.js';
 import type { Unit } from '../units/unit.js';
-import type { Camera, StreetScenery, StreetUnits } from './index.js';
+import type { Camera, DrawnHead, StreetScenery, StreetUnits } from './index.js';
 import type { Area, Image, Surface } from '../rendering/index.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import {
@@ -121,11 +121,16 @@ export function streetScenery(options: {
 
         background(screen, { ...view, left, top }, outgoing);
 
+        const drawn = new Map<Unit, Sprite>();
+
         for (const [unit, from] of previous.sprites) {
-          sprite(surface, between(from, sprites.get(unit), progress), at);
+          const placement = between(from, sprites.get(unit), progress);
+
+          drawn.set(unit, placement);
+          sprite(surface, placement, at);
         }
 
-        overlay?.(surface, (unit) => headOf(sprites.get(unit)), { left, top }, view, at);
+        overlay?.(surface, (unit) => headOf(drawn.get(unit)), { left, top }, at);
 
         return;
       }
@@ -134,15 +139,17 @@ export function streetScenery(options: {
 
       background(screen, view, outgoing);
 
-      for (const placement of sprites.values()) {
-        sprite(
-          surface,
-          { ...placement, left: placement.left + (placement.trail ?? 0) },
-          next.timeMs,
-        );
+      const drawn = new Map<Unit, Sprite>();
+
+      for (const [unit, to] of sprites) {
+        const trail = to.trail ?? 0;
+        const placement = { ...to, left: to.left + trail, x: to.x + trail };
+
+        drawn.set(unit, placement);
+        sprite(surface, placement, next.timeMs);
       }
 
-      overlay?.(surface, (unit) => headOf(sprites.get(unit)), view, view, next.timeMs);
+      overlay?.(surface, (unit) => headOf(drawn.get(unit)), view, next.timeMs);
 
       if (progress === 1) {
         previous = next;
@@ -275,10 +282,8 @@ export function streetScenery(options: {
     }
   }
 
-  /** The top of a sprite's picture, for what floats above it. */
-  function headOf(
-    placement: Sprite | undefined,
-  ): { left: number; top: number; width: number } | undefined {
+  /** The top of a drawn sprite's picture, for what floats above it. */
+  function headOf(placement: Sprite | undefined): DrawnHead | undefined {
     const picture = placement && pictures.get(placement.image);
 
     return (
@@ -286,6 +291,8 @@ export function streetScenery(options: {
         left: placement.left,
         top: placement.top,
         width: artUnits(picture.width, placement.artScale),
+        x: placement.x,
+        mirrored: placement.mirrored,
       }
     );
   }
@@ -389,9 +396,12 @@ function between(from: Sprite, to: Sprite | undefined, progress: number): Sprite
     return from;
   }
 
+  const along = dx * progress + trailBetween(from, to, progress);
+
   return {
     ...from,
-    left: from.left + dx * progress + trailBetween(from, to, progress),
+    x: from.x + along,
+    left: from.left + along,
     top: from.top + dy * progress,
   };
 }
