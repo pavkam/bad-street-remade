@@ -61,7 +61,7 @@ const rows = await page.evaluate(async () => {
     }
 
     if (name) {
-      audio.play(sounds[name], 1, 'contact');
+      audio.play(sounds[name], 'contact');
     }
 
     audio.tick();
@@ -76,7 +76,7 @@ const rows = await page.evaluate(async () => {
 
     for (const stop of stops) {
       await stop;
-      active.push(Boolean(name) && audio.playing === sounds[name]);
+      active.push(Boolean(name) && audio.isPlaying(sounds[name]));
       audio.tick();
       await graph.resume();
     }

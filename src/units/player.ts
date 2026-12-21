@@ -50,7 +50,6 @@ import type { UnitContext } from './index.js';
 import { hop, step, type UnitFrame } from './shared/frames.js';
 import { type Pose, poseSheet } from './shared/pose-sheet.js';
 import { UnitSignal } from './signal.js';
-import { SoundPriority } from './sound-priority.js';
 import { Interruption, type UnitState } from './state.js';
 import type { UnitSequence } from './unit-script.js';
 import { UnitSize } from './unit-size.js';
@@ -671,20 +670,20 @@ const running = jumpArcs({ tucked: 108, raised: 54 });
 
 /** A standing jump keeps the current speed and alerts nearby enemies. */
 export function* standingJump(player: PlayerUnit): UnitSequence {
-  player.sound(jump, SoundPriority.jump, 'the player jumps');
+  player.sound(jump, 'the player jumps');
   player.broadcast(UnitSignal.Jump);
   yield* fly(player, standing);
 }
 
 /** A running jump sets its own horizontal speed. */
 export function* runningJump(player: PlayerUnit): UnitSequence {
-  player.sound(jump, SoundPriority.jump, 'the player jumps');
+  player.sound(jump, 'the player jumps');
   yield* fly(player, running);
 }
 
 function* fly(player: PlayerUnit, arcs: JumpArcs): UnitSequence {
   yield* player.presentFrames(selectJumpArc(player, arcs));
-  player.sound(landing, SoundPriority.footfall, 'the player lands');
+  player.sound(landing, 'the player lands');
   yield player.presentFrame(step(poses.WalkRearFootRaised, { milliseconds: 111 }));
   yield player.refresh();
 }
@@ -772,7 +771,7 @@ const RECOIL_SHIFT = 20;
 function* collapseUnderWeight(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   player.loseStamina(1);
-  player.sound(knockback, SoundPriority.blow, 'the victim is too heavy to lift');
+  player.sound(knockback, 'the victim is too heavy to lift');
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
@@ -782,7 +781,7 @@ function* collapseUnderWeight(player: PlayerUnit): UnitSequence {
 
 /** Two short punches, of which the first can hit. */
 export function* punchCombo(player: PlayerUnit): UnitSequence {
-  player.sound(punch, SoundPriority.blow, 'the player punches');
+  player.sound(punch, 'the player punches');
   yield player.presentFrame(step(poses.ComboFirstPunch));
   player.strike(hits.punchCombo);
   yield player.presentFrame(step(poses.ComboFirstPunch, { milliseconds: 111 }));
@@ -804,7 +803,7 @@ export function* twoHandedPunch(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.TwoHandedPunchLunge, { milliseconds: 111 }));
 
   if (player.strike(hits.twoHandedPunch)) {
-    player.sound(lowHit, SoundPriority.heavyHit, 'the long punch lands');
+    player.sound(lowHit, 'the long punch lands');
     yield player.presentFrame(step(poses.TwoHandedPunchLunge, { milliseconds: 111 }));
   }
 
@@ -818,13 +817,13 @@ export function* headbutt(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
 
   if (player.strike(hits.headbutt)) {
-    player.sound(grab, SoundPriority.blow, 'the player catches a head to butt');
+    player.sound(grab, 'the player catches a head to butt');
     yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 222 }));
     player.nudge(-RECOIL_SHIFT);
     yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 167 }));
     player.nudge(RECOIL_SHIFT);
     player.game.camera.requestShake();
-    player.sound(headbuttSound, SoundPriority.blow, 'the headbutt lands');
+    player.sound(headbuttSound, 'the headbutt lands');
 
     // The score sustains the rumble for seconds. Release it with the pose, even on cancellation.
     try {
@@ -855,7 +854,7 @@ export function* lowGrab(player: PlayerUnit): UnitSequence {
     return;
   }
 
-  player.sound(grab, SoundPriority.blow, 'the player grabs low');
+  player.sound(grab, 'the player grabs low');
   heldTarget(player)?.whenGrabbed(player);
 
   yield player.presentFrame(step(poses.LowGrabHandsClosed, { milliseconds: 167 }));
@@ -883,7 +882,7 @@ export function* overheadThrow(player: PlayerUnit): UnitSequence {
     yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
     player.nudge(-RECOIL_SHIFT);
     yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 111 }));
-    player.sound(grab, SoundPriority.blow, 'the player takes hold');
+    player.sound(grab, 'the player takes hold');
     player.nudge(LIFT_SHIFT);
     player.setInterruption(Interruption.ByAnything);
 
@@ -905,7 +904,7 @@ function* holdAndThrow(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.OverheadLiftStraightArms, { milliseconds: 167 }));
 
   for (;;) {
-    player.sound(heldStrike, SoundPriority.heldStrike, 'the player holds someone up');
+    player.sound(heldStrike, 'the player holds someone up');
     yield player.presentFrame(step(poses.OverheadLiftBentArms, { milliseconds: 111 }));
 
     if (!stillAsked(player)) {
@@ -920,7 +919,7 @@ function* holdAndThrow(player: PlayerUnit): UnitSequence {
   }
 
   player.endHeldStrikeSound();
-  player.sound(heldStrikeFinale, SoundPriority.finish, 'the player throws whom he held');
+  player.sound(heldStrikeFinale, 'the player throws whom he held');
   letGo(player);
   player.nudge(THROW_SHIFT);
   yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
@@ -939,7 +938,7 @@ const KICK_FLIGHT = [
 export function* jumpKick(player: PlayerUnit): UnitSequence {
   const { kickDrop } = player.game.rules.jump;
 
-  player.sound(leap, SoundPriority.jump, 'the player jumps into a kick');
+  player.sound(leap, 'the player jumps into a kick');
   player.broadcast(UnitSignal.ThrowRelease);
   yield player.presentFrame(step(poses.JumpTakeoff, { shift: 24, unitsPerSecond: 54 }));
   yield player.presentFrame(step(poses.JumpTakeoff, { shift: 10 }));
@@ -957,7 +956,7 @@ export function* jumpKick(player: PlayerUnit): UnitSequence {
 
     if (player.strike(hits.jumpKick) && !landed) {
       landed = true;
-      player.sound(kick, SoundPriority.heavyHit, 'the flying kick lands');
+      player.sound(kick, 'the flying kick lands');
     }
   }
 
@@ -982,14 +981,10 @@ export function* kneeDrive(player: PlayerUnit): UnitSequence {
     return;
   }
 
-  player.sound(grab, SoundPriority.blow, 'the player takes hold to drive the knee');
+  player.sound(grab, 'the player takes hold to drive the knee');
 
   do {
-    player.sound(
-      kneeDriveSound,
-      SoundPriority.kneeDrive,
-      'the player drives a knee into the opponent',
-    );
+    player.sound(kneeDriveSound, 'the player drives a knee into the opponent');
     yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
     yield player.presentFrame(step(poses.KneeDriveArmsBent, { milliseconds: 111 }));
   } while (player.commandUnchanged());
@@ -1008,7 +1003,7 @@ export function* bodySlam(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.GrabArmsExtended));
 
   if (player.strike(hits.bodySlam)) {
-    player.sound(grab, SoundPriority.blow, 'the player takes hold to slam');
+    player.sound(grab, 'the player takes hold to slam');
     yield* player.playSteps([
       { frame: step(poses.GrabArmsExtended, { milliseconds: 111 }) },
       { frame: step(poses.GrabLeanBack, { milliseconds: 111 }), shiftBefore: 4 },
@@ -1023,7 +1018,7 @@ export function* bodySlam(player: PlayerUnit): UnitSequence {
     }
 
     player.nudge(RAISED_DROP_SHIFT);
-    player.sound(slam, SoundPriority.heavyHit, 'the player slams whom he held');
+    player.sound(slam, 'the player slams whom he held');
     yield player.presentFrame(step(poses.SlamCrouch));
   }
 
@@ -1058,7 +1053,7 @@ export function* swingOpponent(player: PlayerUnit): UnitSequence {
     return;
   }
 
-  player.sound(grab, SoundPriority.blow, 'the player takes hold to swing');
+  player.sound(grab, 'the player takes hold to swing');
   makeRoomToSwing(player);
   yield* swing(player, { windUp: 222, swing: 222, recover: 222 });
 
@@ -1096,7 +1091,7 @@ function* swing(
 ): UnitSequence {
   yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: duration.windUp }));
   player.nudge(SWING_SHIFT);
-  player.sound(swingSound, SoundPriority.blow, 'the player swings whom he held');
+  player.sound(swingSound, 'the player swings whom he held');
   yield player.presentFrame(step(poses.TurnBackToCamera, { milliseconds: duration.swing }));
   player.turnOnTheSpot('backward');
   player.nudge(-SWING_SHIFT);
@@ -1117,7 +1112,7 @@ const RISING_STEPS = hop(RISING_CLIMB).map((height, update) => ({
 /** Jumps straight up and hits low on every step, then lands. */
 export function* risingLowBlow(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.FightingStance, { milliseconds: 111, stop: true }));
-  player.sound(swingSound, SoundPriority.blow, 'the player leaps into a low blow');
+  player.sound(swingSound, 'the player leaps into a low blow');
   yield* player.playSteps(RISING_STEPS, hits.risingLowBlow);
   yield* settle(player);
 }
@@ -1134,12 +1129,12 @@ export function* spinKick(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.SpinKickKneeRaised, { milliseconds: 111 }));
   player.nudge(SPIN_KICK_STEP_BACK);
   player.setInterruption(Interruption.ByAnything);
-  player.sound(swingSound, SoundPriority.blow, 'the leg comes round');
+  player.sound(swingSound, 'the leg comes round');
   yield player.presentFrame(step(poses.SpinKickTurn, { milliseconds: 111 }));
   yield player.presentFrame(step(poses.SpinKickLegExtended));
 
   if (player.strike(hits.spinKick)) {
-    player.sound(kick, SoundPriority.heavyHit, 'the spinning kick lands');
+    player.sound(kick, 'the spinning kick lands');
   }
 
   yield player.presentFrame(step(poses.SpinKickLegExtended, { milliseconds: 167 }));
@@ -1157,7 +1152,7 @@ export function* turningKnee(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
 
   if (player.strike(hits.turningKnee)) {
-    player.sound(grab, SoundPriority.blow, 'the player catches to turn with the knee');
+    player.sound(grab, 'the player catches to turn with the knee');
     yield* player.playSteps([
       { frame: step(poses.GrabArmsExtended, { milliseconds: 167 }) },
       { frame: step(poses.GrabLeanBack, { milliseconds: 167 }), shiftBefore: -20 },
@@ -1195,7 +1190,7 @@ function* lieDead(player: PlayerUnit): UnitSequence {
 /** He falls back, is hurt by whatever struck, and stands ready until the order changes. */
 function* fallFromBlow(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.KnockbackLeaning, { ground: true }));
-  player.sound(spinningHitSound, SoundPriority.heavyHit, 'a blow spins the player round');
+  player.sound(spinningHitSound, 'a blow spins the player round');
   player.loseStamina(damageOfBlow(player));
   yield player.presentFrame(step(poses.KnockbackLeaning, { milliseconds: 111 }));
 
@@ -1224,7 +1219,7 @@ function* death(player: PlayerUnit): UnitSequence {
   player.setInterruption(Interruption.ByNothing);
   yield player.presentFrame(step(poses.KnockbackLeaning, { milliseconds: 111, ground: true }));
   yield player.presentFrame(step(poses.KnockbackStumbling, { milliseconds: 111 }));
-  player.sound(knockdown, SoundPriority.finish, 'the player goes down');
+  player.sound(knockdown, 'the player goes down');
   yield* lieDead(player);
 }
 
@@ -1261,13 +1256,13 @@ function* heavyKnockdown(player: PlayerUnit): UnitSequence {
   );
 
   if (player.isStaminaDepleted()) {
-    player.sound(knockdown, SoundPriority.finish, 'the player goes down');
+    player.sound(knockdown, 'the player goes down');
     yield* lieDead(player);
 
     return;
   }
 
-  player.sound(slam, SoundPriority.heavyHit, 'the player hits the ground');
+  player.sound(slam, 'the player hits the ground');
   yield* stayDown(player, player.game.rules.player.lieDownMilliseconds, KNOCKDOWN_POSE_MS);
   yield player.refresh();
 }
@@ -1284,13 +1279,13 @@ function* slidingKnockdown(player: PlayerUnit): UnitSequence {
   player.loseStamina(player.game.rules.player.knockdownStamina);
 
   if (player.isStaminaDepleted()) {
-    player.sound(knockdown, SoundPriority.finish, 'the player goes down');
+    player.sound(knockdown, 'the player goes down');
     yield* lieDead(player);
 
     return;
   }
 
-  player.sound(slam, SoundPriority.heavyHit, 'the player hits the ground');
+  player.sound(slam, 'the player hits the ground');
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));

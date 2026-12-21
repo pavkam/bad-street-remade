@@ -1,6 +1,5 @@
 import * as shippedSounds from '../../../dist/sounds/index.js';
 import { currentName } from './names.mjs';
-import { CUE_PRIORITIES } from './cue-priorities.mjs';
 
 // The numbers the recordings hold for sound cues (their selectors). The game's sounds have neither a number nor
 // a name: here one is known by the name it is exported with (src/sounds/index.ts). The three cues nothing
@@ -53,11 +52,6 @@ export function nameOfSound(sound) {
   return NAMES.get(sound);
 }
 
-/** The priority the game gives a recorded sound; the music and silence have the lowest there is. */
-export function priorityOf(sound) {
-  return CUE_PRIORITIES[nameOfSound(sound)] ?? -Infinity;
-}
-
 /**
  * The selector a recording holds for a sound: a sound of the game, or none for silence. A build from before
  * the sounds were modules gives a cue's name, one from before the names the selector already.
@@ -75,9 +69,4 @@ export function selectorOfCue(cue) {
   }
 
   return selector;
-}
-
-/** The priority of each sound by its selector, as the recordings list them; silence and the music have 0. */
-export function recordedPriorities() {
-  return RECORDED_CUES.map((name) => CUE_PRIORITIES[name] ?? 0);
 }

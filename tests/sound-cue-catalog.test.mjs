@@ -1,18 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { soundsOf } from './adapters/audio-cue.mjs';
-import { priorityRanks } from './adapters/priority-ranks.mjs';
-import { readdirSync, readFileSync } from 'node:fs';
-import { SoundPriority } from '../dist/units/sound-priority.js';
-import * as shippedSounds from '../dist/sounds/index.js';
-import {
-  nameOfSound,
-  priorityOf,
-  RECORDED_CUES,
-  recordedPriorities,
-} from './adapters/recorded/cue-numbers.mjs';
+import { readdirSync } from 'node:fs';
+import { nameOfSound, RECORDED_CUES } from './adapters/recorded/cue-numbers.mjs';
 
-// The cue catalog as it was before ids, names and priorities came from one table.
+// The cue catalog as it was before ids and names came from one table.
 const CATALOG = {
   ids: {
     Silence: 0,
@@ -90,15 +82,11 @@ const CATALOG = {
     recovery: 22,
     knockdown: 23,
   },
-  // The original's numbers; only their order is pinned (tests/adapters/priority-ranks.mjs).
-  priorities: priorityRanks([
-    0, 0, 255, 127, 126, 100, 1, 0, 129, 129, 4, 90, 1, 120, 3, 0, 4, 0, 126, 0, 130, 160, 160, 255,
-  ]),
 };
 
 const sounds = await soundsOf('.');
 
-test('the sounds keep every selector, name and place in the order of priority', () => {
+test('the sounds keep every selector and name', () => {
   // Silence has no sound.
   const named = RECORDED_CUES.map((_, selector) => [nameOfSound(sounds(selector)), selector]).slice(
     1,
@@ -109,7 +97,6 @@ test('the sounds keep every selector, name and place in the order of priority', 
       ids: Object.fromEntries(RECORDED_CUES.map((name, selector) => [pascalCase(name), selector])),
       names: Object.fromEntries(named.map(([name, selector]) => [selector, name])),
       selectors: Object.fromEntries(named),
-      priorities: priorityRanks(recordedPriorities()),
     },
     CATALOG,
   );
@@ -128,35 +115,6 @@ test('every sound stands in the file of its name, and the index gives them all',
   }
 
   assert.equal(Object.keys(index).length, files.length - 1);
-});
-
-test('a sound is asked for with the same priority everywhere', () => {
-  const asked = new Map();
-
-  for (const path of readdirSync('src', { recursive: true }).filter((name) =>
-    name.endsWith('.ts'),
-  )) {
-    const source = readFileSync(`src/${path}`, 'utf8');
-
-    for (const [, sound, priority] of source.matchAll(
-      /\.(?:sound|play)\(\s*(\w+),\s*SoundPriority\.(\w+)/g,
-    )) {
-      const name = new RegExp(`(\\w+) as ${sound}\\b`).exec(source)?.[1] ?? sound;
-
-      asked.set(name, (asked.get(name) ?? new Set()).add(SoundPriority[priority]));
-    }
-  }
-
-  // These are the priorities the recordings are played with.
-  assert.deepEqual(
-    Object.fromEntries([...asked].map(([name, priorities]) => [name, [...priorities]]).sort()),
-    Object.fromEntries(
-      Object.entries(shippedSounds)
-        .filter(([, sound]) => Number.isFinite(priorityOf(sound)))
-        .map(([name, sound]) => [name, [priorityOf(sound)]])
-        .sort(),
-    ),
-  );
 });
 
 const pascalCase = (name) => name.replace(/(^|-)([a-z])/g, (_, __, letter) => letter.toUpperCase());

@@ -141,14 +141,13 @@ const DUCKED_HERTZ = 3000;
 /** Time constants of dropping under an effect and swelling back, in seconds. Neither clicks. */
 const DUCK_SECONDS = 0.004;
 const SWELL_SECONDS = 0.09;
-/** The tune swells back once a percussive sound is this far through: its tail rings over the music. */
+/** The tune swells back once a ducking percussive sound is this far through: its tail rings over the music. */
 const DUCK_SHARE = 0.6;
 
 /** One set of oscillators: the tune's, or those of the pitched effects that play over it. */
 interface Bank {
   readonly voices: Voice[];
   readonly gate: GainNode;
-  voicing: Voicing | undefined;
   plays: boolean;
 }
 
@@ -198,15 +197,16 @@ function tune(voice: Voice, hz: number, at: number, bendMs: number, smooth: bool
 }
 
 /**
- * Play each part through its own oscillator. The tune and the pitched effects have their own, so the
- * tune carries on, ducked, under anything else that sounds. Percussive sounds play from buffers.
+ * Play each part through its own oscillator. The tune and each pitched effect have their own, so they
+ * all mix, and the tune carries on, turned down under the cues that ask for it. Percussive sounds play from buffers.
  * Call `activate()` to open the Web Audio context and `close()` to release it. A browser keeps the
  * context suspended until a user gesture: calling `activate()` again from the gesture resumes it.
  */
 export function browserAudioSink(): AudioSink {
   let context: AudioContext | undefined;
   let music: Bank | undefined;
-  let effects: Bank | undefined;
+  /** The voices of each pitched effect now sounding, by its instruments. */
+  const effects = new Map<Voicing, Bank>();
   let outputGain: GainNode | undefined;
   /** Where the percussion joins the mix: past the tone's filters, ahead of the output. */
   let master: AudioNode | undefined;
@@ -234,7 +234,7 @@ export function browserAudioSink(): AudioSink {
     gate.gain.value = 0;
     gate.connect(output);
 
-    return { voices: [], gate, voicing: undefined, plays: false };
+    return { voices: [], gate, plays: false };
   }
 
   /** Without browser audio the sink stays silent. */
@@ -283,7 +283,7 @@ export function browserAudioSink(): AudioSink {
   async function close(): Promise<void> {
     const closing = context;
 
-    for (const bank of [music, effects]) {
+    for (const bank of [music, ...effects.values()]) {
       for (const { oscillator } of bank?.voices ?? []) {
         oscillator.stop();
       }
@@ -295,7 +295,7 @@ export function browserAudioSink(): AudioSink {
 
     ringing.clear();
     music = undefined;
-    effects = undefined;
+    effects.clear();
     outputGain = undefined;
     master = undefined;
     duckGain = undefined;
@@ -318,8 +318,8 @@ export function browserAudioSink(): AudioSink {
   }
 
   /**
-   * Keep the tune down while a pitched effect or a loop sounds, and until the last strike has mostly
-   * rung out. Each change eases from wherever the level is, so nothing clicks or restarts.
+   * Keep the tune down while a cue that ducks it sounds (`ducksMusic`), and until such a strike has
+   * mostly rung out. Each change eases from wherever the level is, so nothing clicks or restarts.
    */
   function duck(): void {
     if (!context || !duckGain || !duckFilter) {
@@ -327,7 +327,9 @@ export function browserAudioSink(): AudioSink {
     }
 
     const at = context.currentTime;
-    const held = (effects?.plays ?? false) || [...ringing.keys()].some((patch) => patch.loop);
+    const held =
+      [...effects].some(([voicing, bank]) => bank.plays && voicing.ducksMusic) ||
+      [...ringing.keys()].some((patch) => patch.loop && patch.ducksMusic);
     const params = [
       [duckGain.gain, DUCKED_LEVEL, 1],
       [duckFilter.frequency, DUCKED_HERTZ, context.sampleRate / 2],
@@ -391,8 +393,15 @@ export function browserAudioSink(): AudioSink {
     }
 
     const audio = context;
-    const bank = voicing ? (effects ??= bankInto(audio, ensureOutput())) : music;
-    const entering = !bank.plays || voicing !== bank.voicing;
+    let bank = voicing ? effects.get(voicing) : music;
+
+    if (!bank) {
+      ok(voicing, 'Only an effect makes its voices when it sounds');
+      bank = bankInto(audio, ensureOutput());
+      effects.set(voicing, bank);
+    }
+
+    const entering = !bank.plays;
 
     while (bank.voices.length < frequenciesHz.length) {
       addTone(audio, bank);
@@ -439,7 +448,7 @@ export function browserAudioSink(): AudioSink {
       const mix = voicing ? 1 : (MUSIC_LEVEL[index] ?? 1);
       const level = hz > 0 ? (voice.lift * mix * volume) / count : 0;
 
-      if (bank.voicing?.decayMs?.[index] || voice.shaped) {
+      if (voicing?.decayMs?.[index] || voice.shaped) {
         gain.cancelScheduledValues(at);
         voice.shaped = false;
       }
@@ -476,7 +485,6 @@ export function browserAudioSink(): AudioSink {
 
     const ducking = voicing && bank.plays !== count > 0;
 
-    bank.voicing = voicing;
     bank.plays = count > 0;
     openGate(bank, at);
 
@@ -491,12 +499,31 @@ export function browserAudioSink(): AudioSink {
     return outputGain;
   }
 
-  /** The pitched effect is over: close its voices and let the tune swell back. */
-  function releaseEffect(): void {
-    if (context && effects?.plays) {
-      effects.plays = false;
-      openGate(effects, context.currentTime);
-      duck();
+  /** An effect is over: close its voices, and let the tune swell back if it was ducked. Without one, all. */
+  function releaseEffect(voicing?: Voicing): void {
+    if (!context) {
+      return;
+    }
+
+    const at = context.currentTime;
+
+    for (const [key, bank] of effects) {
+      if (voicing !== undefined && key !== voicing) {
+        continue;
+      }
+
+      effects.delete(key);
+      bank.plays = false;
+      openGate(bank, at);
+
+      // The gate has faded the voices out by then.
+      for (const { oscillator } of bank.voices) {
+        oscillator.stop(at + PATCH_STOP_SECONDS);
+      }
+
+      if (key.ducksMusic) {
+        duck();
+      }
     }
   }
 
@@ -548,7 +575,10 @@ export function browserAudioSink(): AudioSink {
       voice.gain.gain.setTargetAtTime(0, at, PATCH_FADE_SECONDS);
       voice.source.stop(at + PATCH_STOP_SECONDS);
       ringing.delete(patch);
-      duck();
+
+      if (patch.ducksMusic) {
+        duck();
+      }
     }
   }
 
@@ -593,6 +623,10 @@ export function browserAudioSink(): AudioSink {
 
     ringing.set(patch, { source, gain });
     source.start();
+
+    if (!patch.ducksMusic) {
+      return;
+    }
 
     if (!patch.loop) {
       duckedUntil = Math.max(duckedUntil, context.currentTime + buffer.duration * DUCK_SHARE);

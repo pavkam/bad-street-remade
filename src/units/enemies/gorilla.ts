@@ -5,7 +5,6 @@ import { UnitSize } from '../unit-size.js';
 import { ENTER_FROM_RIGHT_X } from '../../geometry.js';
 import { Interruption } from '../state.js';
 import { landing } from '../../sounds/index.js';
-import { SoundPriority } from '../sound-priority.js';
 import { Impact } from '../impact.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { fighter } from './fighter.js';
@@ -299,7 +298,7 @@ export const gorilla = enemy({
           yield actor.presentFrame(step(poses.JumpLanding, { shift: -10 }));
           yield actor.presentFrame(step(poses.JumpLanding, { ground: true }));
           yield actor.presentFrame(step(poses.WalkRearArmDown));
-          actor.sound(landing, SoundPriority.footfall, 'the gorilla lands');
+          actor.sound(landing, 'the gorilla lands');
           yield actor.presentFrame(step(poses.WalkRearArmDown));
           actor.requestBlowResponse();
           actor.changeSize('previous');

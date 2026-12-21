@@ -111,7 +111,12 @@ async function render(build, seconds, cues) {
           if (id === 'impact' && starts) {
             audio.playNoise(sounds.impact);
           } else if (sounds[id] && (starts || repeats)) {
-            audio.play(sounds[id], 5, 'pack');
+            if (audio.play.length > 2) {
+              // A build from before the sounds mixed freely takes a priority.
+              audio.play(sounds[id], 5, 'pack');
+            } else {
+              audio.play(sounds[id], 'pack');
+            }
           } else if (held > 0 && previous < (at + held) * 1000 && ms >= (at + held) * 1000) {
             audio.stop(sounds[id]);
           }

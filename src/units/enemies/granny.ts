@@ -3,7 +3,6 @@ import { grannyPurse } from '../projectiles/granny-purse.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
 import { grannyProjectile, grannyTurn } from '../../sounds/index.js';
-import { SoundPriority } from '../sound-priority.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { fourFrameExit } from './walks.js';
 import { fighter } from './fighter.js';
@@ -302,7 +301,7 @@ export const granny = enemy({
           yield actor.presentFrame(step(poses.PurseSwingForward, { milliseconds: 111 }));
 
           do {
-            actor.sound(grannyTurn, SoundPriority.footfall, 'the granny turns');
+            actor.sound(grannyTurn, 'the granny turns');
             actor.face('partner');
             yield* actor.presentFrames(shake({ milliseconds: 111 }));
           } while (actor.carriedCountLeft(TURNS));
@@ -320,7 +319,7 @@ export const granny = enemy({
           });
 
           if (thrown) {
-            actor.sound(grannyProjectile, SoundPriority.award, 'the granny throws her purse');
+            actor.sound(grannyProjectile, 'the granny throws her purse');
             actor.spendBonusProgress();
           }
 

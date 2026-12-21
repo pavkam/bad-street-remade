@@ -36,7 +36,7 @@ test('its stamp has its own sound', () => {
   const play = startStreet({ streets, streetIndex: 0 });
 
   assert.notEqual(
-    play.until(() => play.game.audio.playing === thud),
+    play.until(() => play.game.audio.isPlaying(thud)),
     null,
   );
 });

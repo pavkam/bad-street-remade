@@ -39,25 +39,20 @@ function listen(game) {
   const { play, stop } = game.audio;
   const { requestShake } = game.playfield.camera;
 
-  game.audio.play = (sound, priority, reason) => {
+  game.audio.play = (sound, reason) => {
     note(NAMES.get(sound) ?? 'an unnamed sound');
     cues.add(NAMES.get(sound));
     reasons.add(reason);
-    play(sound, priority, reason);
+    play(sound, reason);
 
     if (sound.patch?.loop) {
       ringing = sound;
-    }
-
-    // A pitched cue takes its turn by priority: a request can be made and not heard.
-    if (!sound.patch && game.audio.playing !== sound) {
-      note(`${NAMES.get(sound)} (turned away)`);
     }
   };
 
   game.audio.stop = (sound) => {
     // Stopping what is not selected changes nothing, except for a loop of percussion.
-    if (ringing === sound || game.audio.playing === sound) {
+    if (ringing === sound || game.audio.isPlaying(sound)) {
       ringing = undefined;
       note(`stop ${NAMES.get(sound)}`);
     }
@@ -102,9 +97,9 @@ function standingThug(x = 144, preset = 'thug-from-right') {
   const { sound } = thug;
 
   thug.strike = () => false;
-  thug.sound = (cue, priority, reason) => {
+  thug.sound = (cue, reason) => {
     if (!reason.startsWith('the thug')) {
-      sound(cue, priority, reason);
+      sound(cue, reason);
     }
   };
 
@@ -305,7 +300,7 @@ const EXPECTED = {
   'granny spins and throws her purse':
     'grannyTurn x3, grannyProjectile, stop grannyProjectile, spinningHit',
   'granny spins again after her purse has landed':
-    'grannyTurn x3, grannyProjectile, grannyTurn, grannyTurn (turned away), stop grannyProjectile, spinningHit, grannyTurn x2',
+    'grannyTurn x3, grannyProjectile, grannyTurn, stop grannyProjectile, spinningHit, grannyTurn x2',
   'bulldog barks': 'bulldogAttack x5',
   'bomb goes off': 'shake, fuseImpact, slam',
   'biker struck off and crashing': 'knockback, fuseImpact',
@@ -328,9 +323,9 @@ test('the events above reach every request for a sound in the game', () => {
       .map((file) => readFileSync(new URL(`../src/${folder}/${file}`, import.meta.url), 'utf8')),
   );
   const asked = sources.flatMap((source) =>
-    [
-      ...source.matchAll(/(?:\.sound|audio\.play)\(\s*[\w.]+,\s*SoundPriority\.\w+,\s*'([^']+)'/g),
-    ].map(([, reason]) => reason),
+    [...source.matchAll(/(?:\.sound|audio\.play)\(\s*[\w.]+,\s*'([^']+)'/g)].map(
+      ([, reason]) => reason,
+    ),
   );
 
   assert.ok(asked.length > 30);

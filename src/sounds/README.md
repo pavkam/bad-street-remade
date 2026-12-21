@@ -48,7 +48,7 @@ For a moving sound, set `sustainMs` on the score to keep the attack at full volu
 
 The [Thug’s thrust](../../tests/audio-cues/retired-cues/thug-middle-strike.json) starts with a sharp square wave. The fourth part rests briefly, then answers with a rounder descending triangle wave. The [wider slash](../../tests/audio-cues/retired-cues/thug-outer-strike.json) gives both parts longer to sound.
 
-The theme plays on, ducked, under every effect: see [the music rules](../../docs/gameplay/music/index.md#what-happens-during-a-fight). A higher [priority](../units/sound-priority.ts) interrupts a lower pitched effect. Once the last sounding part ends or fades out, the next audio tick swells the theme back. A silent tail releases priority too. The opening pause only applies when queuing music. The [short impact](effects/impact.json) that accompanies a screen shake sounds over everything else.
+The theme plays on, ducked, under every effect: see [the music rules](../../docs/gameplay/music/index.md#what-happens-during-a-fight). Once the last sounding part ends or fades out, the next audio tick swells the theme back. The opening pause only applies when queuing music. The [short impact](effects/impact.json) that accompanies a screen shake sounds over everything else.
 
 The player starts the [headbutt](../../tests/audio-cues/retired-cues/headbutt.json) at contact and releases it when the impact pose ends, even if the move is interrupted.
 
@@ -80,6 +80,6 @@ A test run never writes a fingerprint. After an intended change run `npm run sou
 
 ## Adding and checking a sound
 
-For a new effect, copy [jump.ts](jump.ts) and its JSON under new names. Export it from [index.ts](index.ts). A unit can request it with `this.sound(jump, SoundPriority.jump, 'the player jumps')`. Priorities and reasons belong to callers.
+For a new effect, copy [jump.ts](jump.ts) and its JSON under new names. Export it from [index.ts](index.ts). A unit can request it with `this.sound(jump, 'the player jumps')`. Priorities and reasons belong to callers.
 
 The [score reader](effects/index.ts) checks both the introduction and the loop and uses the same `play`, `glideTo`, `rest` and `hold` instructions as the theme. Each performance has fresh channels. After building, run `node --test tests/effect-scores.test.mjs tests/audio*.test.mjs tests/sound*.test.mjs` to check the [recordings](../../tests/audio-cues/README.md), timing, looping and interruptions. Run `npm run test:e2e:browser` to check playback in Chromium. The [audio tests](../../tests/browser-e2e/audio.spec.mjs) render every percussive sound and check that it is heard over the tune, repeats identically, ends without a click and leaves the tune as it was.

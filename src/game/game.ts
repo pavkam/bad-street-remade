@@ -26,7 +26,6 @@ import { elapsedIntervals, nowMilliseconds, simulationSteps, STEP_MS } from '../
 import { GameParameters } from '../parameters.js';
 import { cast as buildCast } from '../playfield/cast.js';
 import { buttonOrders } from '../units/player.js';
-import { SoundPriority } from '../units/sound-priority.js';
 import { NO_OUTPUT } from '../audio/index.js';
 import { synthesizer } from '../audio/synthesizer.js';
 import { extraLife, impact, streetTheme } from '../sounds/index.js';
@@ -88,11 +87,8 @@ export function game(options: GameOptions = {}): Game {
   let pendingCard: (() => Surface) | undefined;
 
   function onExtraLife(): void {
-    // A second life earned while its cue plays must not restart it.
-    if (audio.playing !== extraLife) {
-      audio.playMusic();
-      audio.play(extraLife, SoundPriority.award, 'the player earns a life');
-    }
+    // The chord plays over whatever is sounding. A second life starts it again.
+    audio.play(extraLife, 'the player earns a life');
   }
 
   function newDemo(): Session {

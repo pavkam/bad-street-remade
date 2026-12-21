@@ -54,15 +54,16 @@ function listen() {
 test('percussive sounds mix: none is dropped, and the music and selection stay', () => {
   const { audio, heard } = listen();
 
-  audio.play(sounds.leap, 4, 'a leap');
-  audio.play(sounds.punch, 0, 'a punch during the leap');
-  audio.play(sounds.punch, 0, 'and another');
+  audio.play(sounds.leap, 'a leap');
+  audio.play(sounds.punch, 'a punch during the leap');
+  audio.play(sounds.punch, 'and another');
 
   assert.deepEqual(
     heard.map(([, patch]) => patch),
     [sounds.leap.patch, sounds.punch.patch, sounds.punch.patch],
   );
-  assert.equal(audio.playing, sounds.streetTheme);
+  assert.deepEqual(audio.sounding, []);
+  assert.ok(audio.musicPlaying);
 });
 
 test('a loop rings once while it is asked for and ends when stopped or forgotten', () => {
@@ -71,7 +72,7 @@ test('a loop rings once while it is asked for and ends when stopped or forgotten
 
   for (let tick = 0; tick < 24; tick++) {
     if (tick % 4 === 0) {
-      audio.play(sounds.heldStrike, 8, 'still holding');
+      audio.play(sounds.heldStrike, 'still holding');
     }
 
     audio.tick();
@@ -82,7 +83,7 @@ test('a loop rings once while it is asked for and ends when stopped or forgotten
   assert.deepEqual(heard.at(-1), ['stop', patch]);
 
   heard.length = 0;
-  audio.play(sounds.heldStrike, 8, 'a move that is then cut off');
+  audio.play(sounds.heldStrike, 'a move that is then cut off');
 
   for (let tick = 0; tick < 10; tick++) {
     audio.tick();
@@ -98,7 +99,7 @@ test('the sound switch stops the percussion and holds back new strikes', () => {
   const { audio, heard } = listen();
 
   audio.toggleSound();
-  audio.play(sounds.punch, 0, 'muted');
+  audio.play(sounds.punch, 'muted');
   assert.deepEqual(heard, [['stop all']]);
 });
 
@@ -124,13 +125,13 @@ test('at the playing tempo the tune keeps its time under a pitched effect', () =
 
     for (let ms = 1; ms <= 6000; ms++) {
       if (ms === 1000 && effect) {
-        audio.play(effect, 5, 'mid phrase');
+        audio.play(effect, 'mid phrase');
       }
 
       tick(ms);
     }
 
-    assert.equal(audio.playing, sounds.streetTheme);
+    assert.ok(audio.musicPlaying);
 
     return taken;
   }

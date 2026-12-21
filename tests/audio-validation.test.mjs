@@ -175,7 +175,7 @@ test('a rejected mix leaves the earlier channels and pitch history untouched', (
   assert.deepEqual(mix.next([first]), [7680]);
 });
 
-test('invalid playback requests preserve the selected music, effect and priority', () => {
+test('invalid playback requests leave the music and the effects as they were', () => {
   assert.throws(() => synthesizer({}), TypeError);
   const audio = synthesizer(NO_OUTPUT);
 
@@ -191,14 +191,13 @@ test('invalid playback requests preserve the selected music, effect and priority
   assert.throws(() => audio.enqueue({ ...jump, pauseSteps: -1 }), RangeError);
   assert.throws(() => audio.enqueue({ ...jump, channels: () => [] }), TypeError);
   audio.playMusic();
-  assert.equal(audio.playing, streetTheme);
-  audio.play(jump, 3, 'jump');
-  assert.throws(() => audio.play({}, 1, 'bad track'), TypeError);
-  assert.throws(() => audio.play(streetTheme, Infinity, 'bad priority'), RangeError);
-  assert.throws(() => audio.play(streetTheme, 4, '  '), TypeError);
+  assert.ok(audio.musicPlaying);
+  audio.play(jump, 'jump');
+  assert.throws(() => audio.play({}, 'bad track'), TypeError);
+  assert.throws(() => audio.play(streetTheme, 4, 'a priority no longer'), TypeError);
+  assert.throws(() => audio.play(streetTheme, '  '), TypeError);
   assert.throws(() => audio.stop(null), TypeError);
-  assert.equal(audio.playing, jump);
-  assert.equal(audio.reason, 'jump');
+  assert.deepEqual(audio.sounding, [jump]);
 });
 
 test('sinks validate frequencies before activation and allow silent slots', () => {

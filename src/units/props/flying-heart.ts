@@ -2,7 +2,6 @@ import { UnitSize } from '../unit-size.js';
 import { STREET_ROW } from '../../geometry.js';
 import { Interruption } from '../state.js';
 import { extraLife } from '../../sounds/index.js';
-import { SoundPriority } from '../sound-priority.js';
 import type { ActionSelection } from '../action.js';
 import { Impact } from '../impact.js';
 import { baseUnit } from '../unit.js';
@@ -97,7 +96,7 @@ export const flyingHeart = companion({
 
             actor.restorePlayerHealth();
             actor.award(PICKUP_SCORE);
-            actor.sound(extraLife, SoundPriority.award, 'the player catches the heart');
+            actor.sound(extraLife, 'the player catches the heart');
             yield actor.remove();
 
             return;

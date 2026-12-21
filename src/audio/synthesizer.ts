@@ -7,8 +7,8 @@ import {
   validateObject,
 } from '../utils.js';
 import type { Channel } from './channel.js';
-import type { AudioSink, NoiseBurst, Track } from './index.js';
-import { mixer } from './mixer.js';
+import type { AudioSink, NoiseBurst, Track, Voicing } from './index.js';
+import { type Mixer, mixer } from './mixer.js';
 import { HERTZ_PER_UNIT } from './pitch.js';
 import { validateNoise, validateParts } from './validation.js';
 import type { Patch } from './percussion.js';
@@ -52,24 +52,46 @@ function startChannels(track: Track): readonly Channel[] {
  */
 const LOOP_LEASE_TICKS = 8;
 
+/** One pitched effect in progress, with channels and a mix of its own. */
+interface Performance {
+  readonly voicing: Voicing;
+  /** Started on the first step, which sounds nothing. */
+  channels?: readonly Channel[];
+  readonly mixer: Mixer;
+  readonly soundingMs: number[];
+  /** Its last audible mix has been asked for. */
+  endsBeforeNextTick: boolean;
+}
+
+/** A score without instruments still needs voices of its own, apart from the tune's. */
+function voicingOf(track: Track): Voicing {
+  return track.voicing ?? { waves: track.parts.map(() => 'square' as const), bendMs: 0 };
+}
+
 /**
- * Play tracks through the supplied sink. Each effect starts with fresh channels while music
- * keeps its place. The timer advances both at their own pace.
+ * Play tracks through the supplied sink. Every effect sounds when it is asked for, over the music
+ * and over each other: nothing is turned away or cut off for another cue. Asking again for a cue
+ * that is still sounding starts it again, and its owner can stop it. The music keeps its own time,
+ * and the sink turns it down under the cues that say so (`ducksMusic`).
  */
 export function synthesizer(output: AudioSink): {
   readonly soundEnabled: boolean;
   readonly musicEnabled: boolean;
-  readonly playing: Track | undefined;
-  readonly reason: string | undefined;
+  /** Whether the theme has been started. */
+  readonly musicPlaying: boolean;
+  /** The pitched effects now performing, the oldest first. */
+  readonly sounding: readonly Track[];
+  /** Whether this pitched effect or held loop is sounding. */
+  isPlaying(effect: Track): boolean;
   /** Start at the current clock reading. Pass each later reading to the returned function. */
   timer(start: number): (time: number) => void;
   /** Prepare a theme at its entry point, optionally adjusting its playback speed. */
   enqueue(music: Track, rate?: number): void;
-  /** Resume the theme, cancelling any pending effect. */
+  /** Start or resume the theme, ending any pitched effect. */
   playMusic(): void;
-  /** Request an effect with strictly higher priority than the current selection. */
-  play(effect: Track, priority: number, reason: string): void;
-  /** Resume music only if this effect is selected. */
+  /** Sound an effect over everything else, in place of an earlier instance of itself. */
+  play(effect: Track, reason: string): void;
+  /** End this effect, if it is sounding. */
   stop(effect: Track): void;
   playNoise(noise: NoiseBurst): void;
   toggleSound(): void;
@@ -89,34 +111,37 @@ export function synthesizer(output: AudioSink): {
 
   let theme: Track | undefined;
   let musicInterval = AUDIO_INTERVAL_MS;
-  let playing: Track | undefined;
-  let priority = -Infinity;
-  let reason: string | undefined;
-  // A request can be cancelled between steps. Keep the last track we actually started.
-  let started: Track | undefined;
+  let musicOn = false;
+  // Whether the theme has sounded its first step since it was queued.
+  let musicStarted = false;
   let musicMixer = mixer();
+  const performances = new Map<Track, Performance>();
   // How many notes each music part had struck at the last mix.
   const struckNotes: number[] = [];
-  const soundingMs: number[] = [];
   // The looping patches now ringing, with the ticks each has left.
   const looping = new Map<Patch, number>();
   // Written steps the tune is owed while an effect's faster written-time ticks drive the clock.
   let musicSteps = 0;
-  let endsBeforeNextTick = false;
 
   // Match the sink's attack and fade on every voice. Drop spent pitches from
   // the mix so they cannot dilute a later entrance or hold the speaker open.
-  function effectPitches(track: Track, pitches: readonly number[]): readonly number[] {
+  function effectPitches(
+    track: Track,
+    performance: Performance,
+    channels: readonly Channel[],
+    pitches: readonly number[],
+  ): readonly number[] {
     const { decayMs, sustainMs = 0 } = track.voicing ?? {};
+    const { soundingMs } = performance;
 
     if (!decayMs) {
       return pitches;
     }
 
-    endsBeforeNextTick = true;
+    performance.endsBeforeNextTick = true;
 
     return pitches.map((pitch, index) => {
-      const channel = audio.effects[index];
+      const channel = channels[index];
 
       ok(channel, 'Each effect pitch needs its own channel');
 
@@ -127,7 +152,7 @@ export function synthesizer(output: AudioSink): {
       const decay = decayMs[index];
 
       if (!decay) {
-        endsBeforeNextTick = false;
+        performance.endsBeforeNextTick = false;
 
         return pitch;
       }
@@ -140,7 +165,7 @@ export function synthesizer(output: AudioSink): {
       // A rest can precede a fresh attack. A released note that the mixer
       // no longer offers is already quiet.
       if (!channel.heard.pitch || (pitch && elapsed + AUDIO_INTERVAL_MS < duration)) {
-        endsBeforeNextTick = false;
+        performance.endsBeforeNextTick = false;
       }
 
       return elapsed < duration ? pitch : 0;
@@ -159,10 +184,6 @@ export function synthesizer(output: AudioSink): {
   }
 
   function playPatch(patch: Patch): void {
-    if (!audio.soundEnabled) {
-      return;
-    }
-
     if (patch.loop) {
       const sounding = looping.has(patch);
 
@@ -188,28 +209,130 @@ export function synthesizer(output: AudioSink): {
     }
   }
 
+  /** Forget a performance and close its voices. */
+  function end(track: Track): void {
+    const performance = performances.get(track);
+
+    if (performance) {
+      performances.delete(track);
+      output.releaseEffect?.(performance.voicing);
+    }
+  }
+
+  /** Advance one effect by a step. False when that step finished it. */
+  function step(track: Track, performance: Performance): boolean {
+    const { channels } = performance;
+
+    if (!channels) {
+      performance.channels = startChannels(track);
+
+      return true;
+    }
+
+    const wasPlaying = channels.some((channel) => channel.playing);
+
+    for (const channel of channels) {
+      channel.step();
+    }
+
+    if (wasPlaying && !channels.some((channel) => channel.playing)) {
+      end(track);
+
+      return false;
+    }
+
+    return true;
+  }
+
+  /** Ask the sink for an effect's mix. */
+  function refresh(track: Track, performance: Performance): void {
+    const { channels, voicing } = performance;
+
+    ok(channels, 'An effect is prepared before it sounds');
+    const pitches = effectPitches(track, performance, channels, performance.mixer.next(channels));
+
+    if (pitches.some((pitch) => pitch > 0)) {
+      output.playTones(
+        pitches.map((pitch) => pitch * HERTZ_PER_UNIT),
+        voicing,
+      );
+    } else {
+      // A gap inside an effect.
+      output.releaseEffect?.(voicing);
+    }
+  }
+
+  /** Ask the sink for the tune's mix, rests included, on the tune's own voices. */
+  function mixMusic(): readonly number[] {
+    return musicMixer.next(audio.music).map((pitch) => pitch * HERTZ_PER_UNIT);
+  }
+
+  function stepMusic(): void {
+    for (const channel of audio.music) {
+      channel.step();
+    }
+
+    musicStarted = true;
+  }
+
+  /** Carry the tune on beneath the pitched effects, at its own tempo. */
+  function under(): void {
+    if (!musicOn || !theme || !audio.musicEnabled || audio.pause) {
+      return;
+    }
+
+    musicSteps += (STEPS_PER_TICK * AUDIO_INTERVAL_MS) / musicInterval;
+
+    for (; musicSteps >= 1; musicSteps--) {
+      stepMusic();
+    }
+
+    output.playTones(mixMusic(), undefined, takeAttacks(audio.music));
+  }
+
+  /** A tick of the tune alone. */
+  function playTheme(): void {
+    if (!musicOn || !theme || !audio.musicEnabled) {
+      output.silence();
+
+      return;
+    }
+
+    for (let count = 0; count < STEPS_PER_TICK; count++) {
+      if (audio.pause > 0) {
+        audio.pause--;
+      } else {
+        stepMusic();
+      }
+    }
+
+    const pitches = musicStarted ? mixMusic() : [];
+
+    if (pitches.some((pitch) => pitch > 0)) {
+      output.playTones(pitches, undefined, takeAttacks(audio.music));
+    } else {
+      output.silence();
+    }
+  }
+
   const empty: readonly Channel[] = [];
   const audio = {
     output,
     soundEnabled: true,
     musicEnabled: true,
-    restartPending: false,
     pause: 0,
     music: empty,
-    effects: empty,
-    audible: empty,
-    mixer: mixer(),
 
-    get playing(): Track | undefined {
-      return playing;
+    get musicPlaying(): boolean {
+      return musicOn && theme !== undefined;
     },
 
-    get reason(): string | undefined {
-      return reason;
+    get sounding(): readonly Track[] {
+      return [...performances.keys()];
     },
 
-    get started(): Track | undefined {
-      return started;
+    isPlaying(effect: Track): boolean {
+      return performances.has(effect) || (effect.patch !== undefined && looping.has(effect.patch));
     },
 
     timer(start: number): (time: number) => void {
@@ -224,7 +347,9 @@ export function synthesizer(output: AudioSink): {
 
         for (;;) {
           const next =
-            theme && playing === theme && audio.pause === 0 ? musicInterval : AUDIO_INTERVAL_MS;
+            audio.musicPlaying && performances.size === 0 && audio.pause === 0
+              ? musicInterval
+              : AUDIO_INTERVAL_MS;
 
           // Anchor each tempo change at the last tick. Derive deadlines from the
           // origin so late wakes and fractional milliseconds never accumulate.
@@ -254,13 +379,14 @@ export function synthesizer(output: AudioSink): {
 
       const music = startChannels(track);
 
-      for (let step = 0; step < track.entersAfterSteps; step++) {
+      for (let count = 0; count < track.entersAfterSteps; count++) {
         for (const channel of music) {
           channel.step();
         }
       }
 
       theme = track;
+      musicStarted = false;
       musicMixer = mixer();
       struckNotes.length = 0;
       musicInterval = AUDIO_INTERVAL_MS / rate;
@@ -268,44 +394,37 @@ export function synthesizer(output: AudioSink): {
       audio.music = music;
     },
 
-    select(track: Track | undefined, rank: number, why?: string): void {
-      ok(
-        Number.isFinite(rank) || rank === -Infinity,
-        'A selection needs a priority or the music sentinel',
-      );
-      playing = track;
-      priority = rank;
-      reason = why;
-      endsBeforeNextTick = false;
-    },
-
     playMusic(): void {
-      audio.output.releaseEffect?.();
-      audio.select(theme, -Infinity);
-      audio.restartPending = false;
+      performances.clear();
+      output.releaseEffect?.();
+      musicOn = true;
     },
 
-    play(effect: Track, rank: number, why: string): void {
+    play(effect: Track, why: string): void {
       validateTrack(effect);
-      validateNumber(rank, 'rank');
 
       if (typeof why !== 'string' || !why.trim()) {
         throw new TypeError('An effect needs a non-empty reason');
       }
 
-      // Percussive sounds mix freely; only the pitched effects share voices and take turns.
+      if (!audio.soundEnabled) {
+        return;
+      }
+
       if (effect.patch) {
         playPatch(effect.patch);
 
         return;
       }
 
-      if (rank <= priority && !endsBeforeNextTick) {
-        return;
-      }
-
-      audio.select(effect, rank, why);
-      audio.restartPending = true;
+      // A repeat replaces its own earlier instance, and starts from its beginning.
+      end(effect);
+      performances.set(effect, {
+        voicing: voicingOf(effect),
+        mixer: mixer(),
+        soundingMs: [],
+        endsBeforeNextTick: false,
+      });
     },
 
     stop(effect: Track): void {
@@ -313,22 +432,21 @@ export function synthesizer(output: AudioSink): {
 
       if (effect.patch) {
         looping.delete(effect.patch);
-        audio.output.stopPatch?.(effect.patch);
+        output.stopPatch?.(effect.patch);
       }
 
-      if (playing === effect) {
-        audio.playMusic();
-      }
+      end(effect);
     },
 
     playNoise(noise: NoiseBurst): void {
       validateNoise(noise);
 
-      audio.output.playNoise(noise);
+      output.playNoise(noise);
     },
 
     toggleSound(): void {
       audio.soundEnabled = !audio.soundEnabled;
+      performances.clear();
       audio.silence();
     },
 
@@ -337,11 +455,11 @@ export function synthesizer(output: AudioSink): {
       audio.silence();
     },
 
-    /** Stop everything that is sounding, as a pause does. */
+    /** Stop everything that is sounding, as a pause does. Pitched effects resume with the clock. */
     silence(): void {
       looping.clear();
-      audio.output.stopPatches?.();
-      audio.output.silence();
+      output.stopPatches?.();
+      output.silence();
     },
 
     tick(): void {
@@ -351,163 +469,30 @@ export function synthesizer(output: AudioSink): {
 
       expireLoops();
 
-      if (endsBeforeNextTick) {
-        audio.playMusic();
-      }
-
-      const effect = playing;
-
-      if (effect && effect !== theme) {
-        if (
-          audio.restartPending &&
-          effect.voicing?.decayMs &&
-          started?.voicing === effect.voicing
-        ) {
-          // A repeat with no intervening music must strike a fresh envelope.
-          audio.output.silence();
-        }
-
-        for (let count = 0; count < STEPS_PER_TICK && playing === effect; count++) {
-          audio.step();
-        }
-
-        if (playing === effect) {
-          audio.under();
-          audio.refresh();
-
-          return;
+      for (const [track, performance] of performances) {
+        if (performance.endsBeforeNextTick) {
+          end(track);
         }
       }
 
-      // Hand the entire tick back to the suspended music, even when a score
-      // ran out halfway through the batch. Keep its own mixer and note phase.
-      if (!theme || playing !== theme || !audio.musicEnabled) {
-        audio.output.silence();
-
-        return;
-      }
-
-      for (let count = 0; count < STEPS_PER_TICK; count++) {
-        audio.step();
-      }
-
-      audio.refresh();
-    },
-
-    /** Carry the tune on beneath a pitched effect, at its own tempo. */
-    under(): void {
-      if (!theme || !audio.musicEnabled || audio.pause) {
-        return;
-      }
-
-      musicSteps += (STEPS_PER_TICK * AUDIO_INTERVAL_MS) / musicInterval;
-
-      for (; musicSteps >= 1; musicSteps--) {
-        for (const channel of audio.music) {
-          channel.step();
+      for (const [track, performance] of performances) {
+        for (let count = 0; count < STEPS_PER_TICK; count++) {
+          if (!step(track, performance)) {
+            break;
+          }
         }
       }
 
-      // The same request as when the tune plays alone, rests included, on the tune's own voices.
-      output.playTones(
-        musicMixer.next(audio.music).map((pitch) => pitch * HERTZ_PER_UNIT),
-        undefined,
-        takeAttacks(audio.music),
-      );
-    },
-
-    begin(track: Track | undefined): void {
-      started = track;
-      audio.restartPending = track === undefined;
-    },
-
-    step(): void {
-      const track = playing;
-
-      if (!track) {
-        return;
-      }
-
-      const starts = audio.restartPending || started !== track;
-
-      if (track === theme) {
-        audio.stepMusic(track, starts);
+      if (performances.size === 0) {
+        playTheme();
 
         return;
       }
 
-      if (starts) {
-        // The first step prepares the effect. The next one sounds its first note.
-        const effects = startChannels(track);
+      under();
 
-        audio.begin(track);
-        soundingMs.length = 0;
-        audio.effects = effects;
-        audio.mixer = mixer();
-        audio.audible = audio.effects;
-
-        return;
-      }
-
-      // Resume music only on the step that finishes the last active part.
-      const wasPlaying = audio.effects.some((channel) => channel.playing);
-
-      for (const channel of audio.effects) {
-        channel.step();
-      }
-
-      if (wasPlaying && !audio.effects.some((channel) => channel.playing)) {
-        audio.playMusic();
-      }
-    },
-
-    stepMusic(track: Track, starts: boolean): void {
-      ok(track === theme, 'Only the queued theme can advance the music');
-      ok(audio.pause >= 0, 'The music pause cannot be negative');
-
-      if (starts && audio.pause > 0) {
-        audio.pause--;
-
-        return;
-      }
-
-      if (starts) {
-        audio.begin(track);
-      }
-
-      audio.audible = audio.music;
-
-      for (const channel of audio.music) {
-        channel.step();
-      }
-    },
-
-    refresh(): void {
-      if (started !== playing) {
-        audio.output.silence();
-
-        return;
-      }
-
-      const sounding = playing;
-      const pitched = sounding !== undefined && sounding !== theme;
-      const pitches = pitched
-        ? effectPitches(sounding, audio.mixer.next(audio.effects))
-        : musicMixer.next(audio.music);
-
-      ok(pitches.length === audio.audible.length, 'The mixer must preserve every channel slot');
-
-      if (pitches.some((pitch) => pitch > 0)) {
-        audio.output.playTones(
-          pitches.map((pitch) => pitch * HERTZ_PER_UNIT),
-          sounding?.voicing,
-          pitched ? undefined : takeAttacks(audio.music),
-        );
-      } else if (pitched) {
-        // A gap inside an effect: the tune is still going underneath.
-        audio.output.releaseEffect?.();
-      } else {
-        audio.output.silence();
+      for (const [track, performance] of performances) {
+        refresh(track, performance);
       }
     },
   };

@@ -583,14 +583,16 @@ test('an effect grows out of the notes of the tune, and a catch-up tick clears a
     [0, 2.01],
   ]);
   assert.deepEqual(high.detune.events, []);
+  // An effect that is over takes its voices with it: the next entrance has new ones.
+  const newest = () => contexts[0].oscillators.slice(-2);
+
   silence();
   playTones([440, 660], voicing);
-  assert.equal(bass.detune.events.length, 4, 'no bend out of silence');
-  releaseEffect();
+  assert.deepEqual(newest()[0].detune.events, [], 'no bend out of silence');
+  releaseEffect(voicing);
   playTones([220, 330]);
   playTones([440, 660], voicing);
-  assert.equal(bass.detune.events.length, 6, 'the next effect slides up from the tune again');
-  assert.deepEqual(high.detune.events[0], [-1200, 2.01]);
+  assert.deepEqual(newest()[0].detune.events[0], [-1200, 2.01], 'it slides up from the tune again');
 });
 
 test('a knife glide joins pitches inside the second sound and leaves the entrance sharp', async (t) => {
@@ -692,7 +694,7 @@ test('the sink shares volume across sounding parts, reuses their oscillators and
     ],
   );
   assert.deepEqual(volumes(), [0.25, 0.25, 0.25, 0.25]);
-  playTones([0, 333], { waves: ['square', 'square'], bendMs: 0 });
+  playTones([0, 333, 0, 0], voicing);
   assert.equal(oscillators.length, 5, 'one for the tune and four for the effect');
   assert.deepEqual(oscillators[2].frequency.events.at(-1), [333, 2]);
   assert.deepEqual(volumes(), [0, 1, 0, 0]);
@@ -757,8 +759,10 @@ test('an effect level in decibels scales every part of that cue only', async (t)
   const voicing = { waves: ['square', 'square'], bendMs: 0 };
 
   await activate();
+  // Each cue has voices of its own: read the first part of the newest.
   const level = () =>
-    levels(contexts[0])[1]
+    levels(contexts[0])
+      .at(-2)
       .filter(([kind]) => typeof kind === 'number')
       .at(-1)[0];
 

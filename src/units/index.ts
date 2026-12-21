@@ -80,7 +80,7 @@ export interface UnitContext {
   readonly rules: UnitRules;
   /** What plays the units' sounds (see `Unit.sound`). */
   readonly audio: {
-    play(effect: Track, priority: number, reason: string): void;
+    play(effect: Track, reason: string): void;
     stop(effect: Track): void;
   };
   /** What units read of the game being played, and award for what they score. */

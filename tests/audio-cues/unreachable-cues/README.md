@@ -6,8 +6,5 @@ independent recordings of the original (`tests/audio-cues/`) cover all 23 select
 them. They retain the step notation read by [the archived composer](../archived-composer.mjs).
 `soundsOf` (`tests/adapters/audio-cue.mjs`) puts them beside the shipped ones by their selector.
 
-Their `strength` is the priority the original recorded for them (rungs 5, 6 and 0 of its ladder) placed between
-the game's own (`placeOfRung` in `tests/adapters/recorded/ladder-rungs.mjs`).
-
 Provenance: transcribed from the original's sound table like the other cues; the recordings in
 `tests/audio-cues/original.tsv` are the evidence for each.

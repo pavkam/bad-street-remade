@@ -209,14 +209,13 @@ test(`plays the score, toggles music and sound, yields to impact and keeps sound
   expect(performance.events.find(({ tones }) => tones).tones).toEqual([
     77.76119188867432, 130.7635137184547, 526.1107054983736,
   ]);
-  // The shake's hit lasts 80 ms. The headbutt is heard with it and the tune ducks.
+  // The shake's hit lasts 80 ms. The headbutt is heard with it, and short hits leave the tune's level alone.
   const hit = performance.events.findIndex(({ sound }) => sound >= 80 && sound <= 81);
 
   expect(hit).toBeGreaterThan(0);
   expect(performance.events[hit].time).toBeCloseTo(15_777_778, -3);
   checkTheme(performance.events.slice(0, hit).filter(({ tones }) => tones));
-  expect(performance.ducks).toContain(0.4);
-  expect(performance.ducks.at(-1)).toBe(1);
+  expect(performance.ducks).toEqual([]);
   // The tune carries straight on under the hits: no gap longer than a few of its ticks.
   const after = performance.events.slice(hit).filter(({ tones }) => tones?.some(Boolean));
 
@@ -265,8 +264,8 @@ test('Down and Enter on the first street play a grab over the running tune', asy
   const tune = recent.filter(({ tones }) => tones?.some(Boolean));
 
   expect(sounds.length).toBeGreaterThanOrEqual(2);
-  expect(ducks).toContain(0.4);
-  expect(ducks.at(-1)).toBe(1);
+  // A grab is a short hit: it never turns the tune down.
+  expect(ducks).toEqual([]);
 
   for (const [index, { time }] of tune.slice(1).entries()) {
     expect(time - tune[index].time).toBeLessThan(300_000);
@@ -435,7 +434,7 @@ test('every percussive sound is heard over the tune, sounds the same each time a
         await stop;
 
         if (cue && strikes.includes(index)) {
-          audio.play(cue, 1, 'contact');
+          audio.play(cue, 'contact');
         }
 
         audio.tick();
@@ -575,7 +574,7 @@ test('pitched effects let the tune swell back, and a cut-off strike does not cli
       const ask = (audio, ms) => {
         // A looping turn is asked for again while the purse goes round.
         if (ms === 800 || (name === 'grannyTurn' && ms > 800 && ms < 2000 && ms % 56 === 0)) {
-          audio.play(sounds[name], 5, 'granny');
+          audio.play(sounds[name], 'granny');
         }
 
         if (name === 'grannyTurn' && ms === 2000) {
@@ -601,10 +600,10 @@ test('pitched effects let the tune swell back, and a cut-off strike does not cli
       ['fuseImpact', 104],
       ['kick', 80],
     ]) {
-      const once = await render((audio, ms) => ms === 800 && audio.play(sounds[name], 5, 'once'));
+      const once = await render((audio, ms) => ms === 800 && audio.play(sounds[name], 'once'));
       const often = await render((audio, ms) => {
         if (ms >= 800 && ms < 2000 && (ms - 800) % every === 0) {
-          audio.play(sounds[name], 5, 'again');
+          audio.play(sounds[name], 'again');
         }
       });
 

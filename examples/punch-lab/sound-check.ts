@@ -224,13 +224,13 @@ export function soundCheck(): void {
       const sound = percussion(current);
 
       auditioning = true;
-      audio.play(sound, 0, choice.value);
+      audio.play(sound, choice.value);
       playing.textContent = choice.selectedOptions.item(0)?.text ?? choice.value;
 
       if (current.loop) {
         looping = sound;
         trigger.textContent = 'Release';
-        holding = window.setInterval(() => audio?.play(sound, 0, choice.value), AUDIO_INTERVAL_MS);
+        holding = window.setInterval(() => audio?.play(sound, choice.value), AUDIO_INTERVAL_MS);
       } else {
         fading = window.setTimeout(release, patchMs(current));
       }
@@ -240,7 +240,7 @@ export function soundCheck(): void {
 
     const loops = current.parts.some((part) => part.loop);
 
-    if (loops && audio.reason === choice.value) {
+    if (loops && trigger.textContent === 'Release') {
       release();
 
       return;
@@ -249,7 +249,7 @@ export function soundCheck(): void {
     // Allow a new audition to interrupt even another copy of the same effect.
     release();
     auditioning = true;
-    audio.play(effect(current), 0, choice.value);
+    audio.play(effect(current), choice.value);
     playing.textContent = choice.selectedOptions.item(0)?.text ?? choice.value;
 
     if (loops) {

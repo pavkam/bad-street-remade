@@ -31,11 +31,7 @@ export const grannyPurse = companion({
         return actor.flyFromStart(STRAIGHT_THROW);
       },
 
-      /**
-       * Its whistle ends where its flight does, on the player. The blow's percussion mixes over the
-       * pitched effects and so cannot cut it, and a whistle left ringing would turn away the sound of
-       * the granny's next spin.
-       */
+      /** Its whistle belongs to the purse: it ends where the flight does, on the player. */
       *flyUntilHit(move: typeof STRAIGHT_THROW): UnitSequence {
         yield* flyUntilHit(move);
         actor.game.audio.stop(grannyProjectile);

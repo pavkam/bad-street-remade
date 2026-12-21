@@ -103,13 +103,13 @@ export async function capture(scenario, seconds) {
         const names = scenario.slice(7).split('+');
         let at = 1500;
         for (const [index, name] of names.entries()) {
-          const [id, rank = '5', gap = '2000'] = name.split('@');
+          const [id, gap = '2000'] = name.split('@');
           setTimeout(() => {
             mark(id);
             if (id === 'impact') {
               audio.playNoise(sounds.impact);
             } else {
-              audio.play(sounds[id], Number(rank), 'capture');
+              audio.play(sounds[id], 'capture');
             }
           }, at);
           at += Number(gap);

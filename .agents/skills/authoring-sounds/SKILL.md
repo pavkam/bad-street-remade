@@ -69,7 +69,7 @@ Write pitched effects in [effects/](../../../src/sounds/effects/). The shipped o
 
 ## Play effects over the tune
 
-Call `actor.sound(alleyHit, SoundPriority.blow, 'the glove connects')` where the move connects. Follow [the player](../../../src/units/player.ts) for the distinction between swinging and landing a blow. Keep one [named priority](../../../src/units/sound-priority.ts) per effect and a reason at each call. Preserve the order and timing of requests.
+Call `actor.sound(alleyHit, 'the glove connects')` where the move connects. Follow [the player](../../../src/units/player.ts) for the distinction between swinging and landing a blow. Give a reason at each call. Preserve the order and timing of requests.
 
 - The [synthesizer](../../../src/audio/synthesizer.ts) carries the theme on at its own tempo while a pitched effect plays, and the [sink](../../../src/audio/browser-audio-sink.ts) ducks it. Only a strictly higher priority replaces a pitched effect. The winner starts fresh. Interrupted and rejected cues never queue. A granny turning during a jump is not heard. The theme's opening wait belongs to the first entrance.
 - Give struck or plucked parts a `decayMs`. For a sweep, set `sustainMs` to hold full volume before the fade and `portamentoMs` to glide between successive pitches. Compare [knockback](../../../tests/audio-cues/retired-cues/knockback.json) with the [Thug’s thrust](../../../tests/audio-cues/retired-cues/thug-middle-strike.json). Check the volume of every audio tick with the bass attenuated. A quiet bass part can reserve the speaker while sounding silent on a laptop. Check the first resumed chord and try two cuts back to back.

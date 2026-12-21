@@ -8,8 +8,7 @@ import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 import { grannyPurse } from '../dist/units/projectiles/granny-purse.js';
 import { startStreet } from './adapters/play-stage.mjs';
 
-// The sound of the granny spinning her purse is heard again as soon as her thrown purse has landed.
-// While it flies, its whistle has the higher priority, as it always had.
+// The granny's spin is always heard, and the whistle of her thrown purse ends where the purse lands.
 
 test('a spin after a landed purse is heard, and the whistle of a thrown purse ends on the player', () => {
   const alley = street({
@@ -48,12 +47,12 @@ test('a spin after a landed purse is heard, and the whistle of a thrown purse en
         .present()
         .some((unit) => unit.state.role === grannyPurse.name);
 
-      spins.push({ heard: game.audio.playing === grannyTurn, aloft });
+      spins.push({ heard: game.audio.isPlaying(grannyTurn), aloft });
     }
   };
 
   game.audio.stop = (sound) => {
-    ended += sound === grannyProjectile && game.audio.playing === sound ? 1 : 0;
+    ended += sound === grannyProjectile && game.audio.isPlaying(sound) ? 1 : 0;
     stop(sound);
   };
 
@@ -70,7 +69,7 @@ test('a spin after a landed purse is heard, and the whistle of a thrown purse en
   assert.ok(ended >= 1, 'a purse that hits takes its whistle with it');
   assert.ok(landed.length > 3);
   assert.ok(
-    landed.every(({ heard }) => heard),
-    'once the purse has landed, no spin is turned away',
+    spins.every(({ heard }) => heard),
+    'no spin is turned away',
   );
 });

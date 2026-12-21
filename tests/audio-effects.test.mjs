@@ -74,7 +74,7 @@ for (const [name, original] of Object.entries(INNER_VOICES)) {
       },
     });
 
-    audio.play(sound, 1, name);
+    audio.play(sound, name);
 
     for (let step = 0; step < (name === 'street-theme' ? 3072 : 180); step++) {
       live.step();
@@ -113,7 +113,7 @@ test('a track accepts any positive number of simultaneous parts', () => {
   const audio = synthesizer({ ...NO_OUTPUT, playTones: (tones) => requests.push(tones) });
 
   assert.throws(() => track([]), RangeError);
-  audio.play(track(parts), 0, 'chord');
+  audio.play(track(parts), 'chord');
   audio.tick();
   assert.equal(new Set(requests[0]).size, 32);
   assert.ok(requests[0].every((hz) => hz > 0));
@@ -133,7 +133,7 @@ test('rests and shorter parts leave silent slots until the last part finishes', 
     () => [play('C1', 28)],
   ]);
 
-  audio.play(chord, 0, 'chord');
+  audio.play(chord, 'chord');
   audio.tick();
   const [[note, , octave, low]] = requests;
 
@@ -142,13 +142,13 @@ test('rests and shorter parts leave silent slots until the last part finishes', 
   assert.deepEqual(requests[0], [note, 0, octave, low]);
   audio.tick();
   audio.tick();
-  assert.equal(audio.playing, chord);
+  assert.ok(audio.isPlaying(chord));
   assert.deepEqual(requests.slice(1), [
     [0, note, octave, 0],
     [0, note, octave, 0],
   ]);
   audio.tick();
-  assert.equal(audio.playing, undefined);
+  assert.equal(audio.isPlaying(chord), false);
   assert.deepEqual(requests[3], []);
 });
 
@@ -159,7 +159,7 @@ test('the recorded speaker keeps the measured pitch limits to the bit', () => {
     const audio = synthesizer(NO_OUTPUT);
 
     withSingleSpeaker({ audio });
-    audio.play(track([() => [play(note, 111)]]), 0, 'one note');
+    audio.play(track([() => [play(note, 111)]]), 'one note');
     advanceStep(audio);
     advanceStep(audio);
 

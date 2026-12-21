@@ -6,7 +6,6 @@ import { enemy } from 'badstr/units/declaration.js';
 import { hit } from 'badstr/units/hit.js';
 import { Impact } from 'badstr/units/impact.js';
 import { step } from 'badstr/units/shared/frames.js';
-import { SoundPriority } from 'badstr/units/sound-priority.js';
 import { play, track } from 'badstr/audio/index.js';
 import type { UnitSequence } from 'badstr/units/unit-script.js';
 
@@ -56,8 +55,7 @@ export const stomper = enemy({
 
         *stomp(): UnitSequence {
           yield actor.presentFrame(step(poses.Stand, { milliseconds: 333, stop: true }));
-          // With the priority of a jump: it does not cut across one, nor one across it.
-          actor.sound(thud, SoundPriority.jump, 'the stomper stamps');
+          actor.sound(thud, 'the stomper stamps');
           actor.strike(hits.stomp);
           yield actor.presentFrame(step(poses.Stomp, { milliseconds: 444 }));
           yield actor.refresh();

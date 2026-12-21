@@ -82,12 +82,12 @@ async function fingerprints() {
       } else if (cue && cue.patch?.loop) {
         // A held sound is asked for again for as long as the hold lasts.
         if (ms >= askAt && ms < askAt + 1000 && (ms - askAt) % 56 === 0) {
-          audio.play(cue, 5, 'fingerprint');
+          audio.play(cue, 'fingerprint');
         } else if (ms === askAt + 1000) {
           audio.stop(cue);
         }
       } else if (cue && ms === askAt) {
-        audio.play(cue, 5, 'fingerprint');
+        audio.play(cue, 'fingerprint');
       }
 
       tick(ms);

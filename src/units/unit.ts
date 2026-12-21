@@ -101,7 +101,7 @@ export interface Unit {
   becomePartnerOf(other: Unit): void;
   broadcast(signal: UnitSignal): void;
   receiveSignal(sender: Unit, signal: UnitSignal): void;
-  sound(sound: Track, priority: number, reason: string): void;
+  sound(sound: Track, reason: string): void;
   award(points: number): void;
   changeSize(size: SizeRequest | 'previous'): boolean;
   select(
@@ -474,11 +474,11 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     },
 
     /**
-     * Asks for a sound. It is heard only over one of a lower priority (`SoundPriority`), so one already playing
-     * is not restarted. The reason says why, to whoever looks into what plays.
+     * Plays a sound over the music and every other sound. Asking again for a cue that is still sounding
+     * starts it again. The reason says why, to whoever looks into what plays.
      */
-    sound(sound: Track, priority: number, reason: string): void {
-      actor.game.audio.play(sound, priority, reason);
+    sound(sound: Track, reason: string): void {
+      actor.game.audio.play(sound, reason);
     },
 
     award(points: number): void {

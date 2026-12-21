@@ -16,7 +16,6 @@ const {
   heldStrikeFinale,
   jump,
   knockback,
-  punch,
   streetTheme,
   thugMiddleStrike,
   thugOuterStrike,
@@ -125,18 +124,18 @@ test('effects play over the tune on their own voices while it keeps time underne
     assert.deepEqual(tuneCalls(heard).at(-1), tuneCalls(continuous.heard).at(-1));
   };
 
-  for (const [rank, cue] of [jump, heldStrike, heldStrikeFinale].entries()) {
-    audio.play(cue, rank, 'fight');
+  for (const cue of [jump, heldStrike, heldStrikeFinale]) {
+    audio.stop(jump);
+    audio.stop(heldStrike);
+    audio.play(cue, 'fight');
     together();
     assert.equal(effectCalls(heard).at(-1).voicing, cue.voicing);
     assert.equal(effectCalls(heard).at(-1).hz.length, cue.parts.length);
   }
 
-  for (let tick = 1; tick <= 8; tick++) {
-    together();
-  }
-
-  assert.equal(audio.playing, streetTheme);
+  audio.stop(heldStrikeFinale);
+  together();
+  assert.deepEqual(audio.sounding, []);
 });
 
 test('every finite effect ends and leaves the tune where it would have been', () => {
@@ -148,14 +147,14 @@ test('every finite effect ends and leaves the tune where it would have been', ()
     const { audio, heard, position } = listen();
     const continuous = listen();
 
-    audio.play(cue, 1, name);
+    audio.play(cue, name);
 
-    for (let tick = 0; tick < 100 && audio.playing === cue; tick++) {
+    for (let tick = 0; tick < 100 && audio.isPlaying(cue); tick++) {
       audio.tick();
       continuous.audio.tick();
     }
 
-    assert.equal(audio.playing, streetTheme, name);
+    assert.equal(audio.isPlaying(cue), false, name);
     assert.ok(effectCalls(heard).length, `${name} sounded`);
     assert.deepEqual(position(), continuous.position(), name);
   }
@@ -169,7 +168,7 @@ test('each knife stroke opens sharply and answers with a longer, falling whistle
     const { audio, heard } = listen();
     const whistle = [];
 
-    audio.play(cue, 1, 'knife');
+    audio.play(cue, 'knife');
 
     for (let tick = 0; tick < attack; tick++) {
       audio.tick();
@@ -190,7 +189,7 @@ test('each knife stroke opens sharply and answers with a longer, falling whistle
 
     assert.ok(whistle.at(-1) < whistle[0] / 2);
     audio.tick();
-    assert.equal(audio.playing, streetTheme);
+    assert.equal(audio.isPlaying(cue), false);
   }
 });
 
@@ -216,7 +215,7 @@ test('a rest, a late entrance and a sustained part survive a shorter fade', () =
     silence: () => requests.push([]),
   });
 
-  audio.play(cue, 1, 'staggered voices');
+  audio.play(cue, 'staggered voices');
   audio.tick();
   audio.tick();
   audio.tick();
@@ -226,14 +225,14 @@ test('a rest, a late entrance and a sustained part survive a shorter fade', () =
   assert.equal(requests[1][0], 0);
   assert.ok(requests[1][1] > 0);
   audio.tick();
-  assert.equal(audio.playing, cue);
+  assert.ok(audio.isPlaying(cue));
   audio.tick();
-  assert.equal(audio.playing, undefined);
+  assert.equal(audio.isPlaying(cue), false);
 
   // With music, the gap plays one chord. The second voice still gets its entrance.
   const music = listen();
 
-  music.audio.play(cue, 1, 'staggered voices');
+  music.audio.play(cue, 'staggered voices');
   music.audio.tick();
   assert.equal(music.heard.at(-1).voicing, cue.voicing);
   music.audio.tick();
@@ -243,16 +242,16 @@ test('a rest, a late entrance and a sustained part survive a shorter fade', () =
   assert.equal(music.heard.at(-1).voicing, cue.voicing);
   assert.ok(music.heard.at(-1).hz[1] > 0);
 
-  audio.play(heldStrike, 1, 'continuous grip');
+  audio.play(heldStrike, 'continuous grip');
 
   for (let tick = 0; tick < 100; tick++) {
     audio.tick();
   }
 
-  assert.equal(audio.playing, heldStrike);
+  assert.ok(audio.isPlaying(heldStrike));
 });
 
-test('a fading hit releases priority by its last audible batch, even with music muted', () => {
+test('a fading hit ends at its last audible batch, even with music muted', () => {
   const { audio, heard, position } = listen();
 
   audio.toggleMusic();
@@ -263,24 +262,18 @@ test('a fading hit releases priority by its last audible batch, even with music 
     [thugOuterStrike, 7],
     [knockback, 4],
   ]) {
-    audio.play(cue, 3, 'take over');
-    audio.tick();
-    audio.play(punch, 0, 'too early');
-    assert.equal(audio.playing, cue);
+    audio.play(cue, 'fight');
 
-    for (let tick = 1; tick < ticks; tick++) {
+    for (let tick = 0; tick < ticks; tick++) {
       audio.tick();
       assert.equal(heard.at(-1).voicing, cue.voicing);
     }
+
+    audio.tick();
+    assert.equal(audio.isPlaying(cue), false);
+    assert.equal(heard.at(-1), null);
   }
 
-  audio.play(punch, 0, 'the last hit has faded');
-  audio.tick();
-  assert.equal(heard.at(-1).voicing, punch.voicing);
-  audio.tick();
-  audio.tick();
-  assert.equal(audio.playing, streetTheme);
-  assert.equal(heard.at(-1), null);
   assert.deepEqual(position(), before);
   audio.toggleMusic();
   audio.tick();

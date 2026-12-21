@@ -3,6 +3,7 @@
 // number while the sound is worked on elsewhere.
 import { createHash } from 'node:crypto';
 import { STEP_MS } from '../../../dist/timing.js';
+import { streetTheme } from '../../../dist/sounds/index.js';
 import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 import { game as createGame } from '../../../dist/game/game.js';
 import { SHIPPED_STREETS } from '../../../dist/streets/shipped-streets.js';
@@ -55,7 +56,7 @@ function timeBonusMatrix() {
           seconds,
           game.session.active.score,
           game.session.active.lives,
-          selectorOfCue(game.audio.playing),
+          selectorOfCue(heardLast(game.audio)),
           bonusLives,
         ]);
       }
@@ -64,6 +65,10 @@ function timeBonusMatrix() {
 
   return { rows: rows.length, digest: sha(rows) };
 }
+
+/** The newest effect still sounding, else the theme once it has started. */
+const heardLast = ({ sounding, musicPlaying }) =>
+  sounding.at(-1) ?? (musicPlaying ? streetTheme : undefined);
 
 function awardMatrix() {
   const rows = [];
@@ -85,7 +90,7 @@ function awardMatrix() {
           game.session.active.score,
           bonusLife,
           game.session.active.lives,
-          selectorOfCue(game.audio.playing),
+          selectorOfCue(heardLast(game.audio)),
         ]);
       }
     }

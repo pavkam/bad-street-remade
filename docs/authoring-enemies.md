@@ -15,7 +15,6 @@ import { enemy } from 'badstr/units/declaration.js';
 import { hit } from 'badstr/units/hit.js';
 import { Impact } from 'badstr/units/impact.js';
 import { step } from 'badstr/units/shared/frames.js';
-import { SoundPriority } from 'badstr/units/sound-priority.js';
 import { play, track } from 'badstr/audio/index.js';
 import type { UnitSequence } from 'badstr/units/unit-script.js';
 
@@ -65,8 +64,7 @@ export const stomper = enemy({
 
         *stomp(): UnitSequence {
           yield actor.presentFrame(step(poses.Stand, { milliseconds: 333, stop: true }));
-          // With the priority of a jump: it does not cut across one, nor one across it.
-          actor.sound(thud, SoundPriority.jump, 'the stomper stamps');
+          actor.sound(thud, 'the stomper stamps');
           actor.strike(hits.stomp);
           yield actor.presentFrame(step(poses.Stomp, { milliseconds: 444 }));
           yield actor.refresh();
@@ -174,7 +172,7 @@ A move is a generator. It shows one step after the other, and what it does betwe
 ```ts
 *stomp(): UnitSequence {
   yield actor.presentFrame(step(poses.Stand, { milliseconds: 333, stop: true }));
-  actor.sound(thud, SoundPriority.jump, 'the stomper stamps');
+  actor.sound(thud, 'the stomper stamps');
   actor.strike(hits.stomp);
   yield actor.presentFrame(step(poses.Stomp, { milliseconds: 444 }));
   yield actor.refresh();
@@ -340,7 +338,7 @@ _Act on others and on the world_
 - `loseStamina(damage)`: take health from this unit, never below zero.
 - `isStaminaDepleted()`: whether its health is gone.
 - `award(points)`: add to the player's score.
-- `sound(sound, priority, reason)`: ask for a sound (`src/sounds/`, or your own). A pitched sound is heard only over one of a lower `priority`, so an equal one does not interrupt; `SoundPriority` (`src/units/sound-priority.ts`) has those of the game. Percussive sounds mix with everything and ignore priority. The `reason` is a few words for whoever looks into what plays.
+- `sound(sound, reason)`: play a sound (`src/sounds/`, or your own). It mixes over the music and every other sound; asking again for a cue that is still sounding starts it again. The `reason` is a few words for whoever looks into what plays.
 - `endHeldStrikeSound()`: stop the sound of a held strike, which plays on until the hold is over.
 - `changeSize(request)`: borrow another size (`{ size }`, with the place to try first as `prefer`), or give it back with `'previous'`; returns `false` when the street has no room for it.
 - `alignPartnerAnchor(pose)`: line this unit up with the partner that holds or pushes it.

@@ -18,7 +18,6 @@ import { pebble, TUMBLE } from './pebble.js';
 import { fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
 import { step } from 'badstr/units/shared/frames.js';
-import { SoundPriority } from 'badstr/units/sound-priority.js';
 import { play, track } from 'badstr/audio/index.js';
 import type { UnitSequence } from 'badstr/units/unit-script.js';
 
@@ -177,8 +176,7 @@ export const lurker = enemy({
 
         *pounce(): UnitSequence {
           yield actor.presentFrame(moves.pounce.crouch);
-          // With the priority of a jump: it does not cut across one, nor one across it.
-          actor.sound(pounceSound, SoundPriority.jump, 'the lurker pounces');
+          actor.sound(pounceSound, 'the lurker pounces');
           yield* actor.presentFrames(moves.pounce.leap);
           actor.strike(hits.pounce);
           yield actor.presentFrame(moves.pounce.land);

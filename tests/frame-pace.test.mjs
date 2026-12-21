@@ -55,7 +55,7 @@ test('a late audio wake plays eight beats at 112 BPM then a jump at its written 
   time += 8 * (60_000 / 112) + 1;
   game.serviceSoundTimer();
   assert.equal(tick.mock.callCount(), 8 + 64, 'eight mixer updates per beat');
-  game.audio.play(jump, 1, 'a jump during music');
+  game.audio.play(jump, 'a jump during music');
   time += 1000;
   game.serviceSoundTimer();
   game.serviceSoundTimer();
