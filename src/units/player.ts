@@ -99,7 +99,7 @@ const sheet = poseSheet(
       frames: ['walk-foot-passing'],
       anchor: 44,
       hurt: { near: 16, far: 28, floor: 28, ceiling: 80 },
-      bearing: 8,
+      bearing: 6,
     },
     WalkHeelFirst: {
       frames: [{ picture: 'walk-heel-down', offsetX: -2, extraHeight: 1 }],
@@ -111,7 +111,7 @@ const sheet = poseSheet(
       frames: [{ picture: 'walk-knee-through', offsetX: -2 }],
       anchor: 44,
       hurt: { near: 14, far: 28, floor: 28, ceiling: 80 },
-      bearing: 8,
+      bearing: 6,
     },
     FightingStance: {
       frames: ['guard-breath', 'guard-fists-up', 'guard-breath'],
