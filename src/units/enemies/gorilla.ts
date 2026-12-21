@@ -43,6 +43,18 @@ export function gorillaState(): { armsKeepSwinging: boolean } {
   return { armsKeepSwinging: false };
 }
 
+declare module '../action.js' {
+  interface FamilyBehaviors {
+    'throwing-approach': true;
+  }
+}
+
+/**
+ * A street states this for a gorilla that walks in as usual and also throws bananas on the way. A
+ * patrolling gorilla throws without it; any other gorilla never throws.
+ */
+export const throwingBananas = { behavior: 'throwing-approach' } as const;
+
 /** He enters this far nearer the street than the usual entry from the right. */
 const ENTRY_NEARER_UNITS = 20;
 
@@ -93,7 +105,7 @@ export const gorilla = enemy({
   },
   companions: [banana],
   hits: { arms: hit(Impact.Combination, { height: 30, near: 0, far: 34, damage: 3 }) },
-  /** Walks at the player, throwing bananas on the way, and swings his arms or leaps at him. */
+  /** Walks at the player, swinging his arms or leaping at him; some streets have him throw bananas. */
   unit: ({ poses, hits }) => {
     /** A pause before each strike and a hold after it. */
     const swing = [null, hits.arms, null, null, hits.arms, null];
@@ -104,17 +116,22 @@ export const gorilla = enemy({
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.approach(),
         [SpawnBehavior.Patrol]: () => actor.boundaryApproach(),
+        [throwingBananas.behavior]: () => actor.approach({ throwsBananas: true }),
       };
       const actor = Object.assign(base, {
         starts,
 
-        *approach(): UnitSequence {
+        *approach({ throwsBananas = false } = {}): UnitSequence {
           for (;;) {
             actor.letArmsEnd();
             actor.setInterruption(Interruption.ByHitsOnly);
             actor.face('partner');
             yield* actor.walk();
-            yield* actor.throwNowAndThen();
+
+            if (throwsBananas) {
+              yield* actor.throwNowAndThen();
+            }
+
             actor.react('interruptible', {
               when: () => actor.isPlayerWithinProjectileRange(),
               play: () => actor.nearAttack(),

@@ -1,7 +1,7 @@
 import { overheadThrow, twoHandedPunch } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { bruiser } from '../units/enemies/bruiser.js';
-import { gorilla } from '../units/enemies/gorilla.js';
+import { gorilla, throwingBananas } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
 import { thug } from '../units/enemies/thug.js';
@@ -51,7 +51,7 @@ export const ninthStreet = street({
   checkpoints: [
     {
       *play(scene) {
-        yield* scene.spawn(gorilla, 'Opening gorilla');
+        yield* scene.spawn(gorilla, 'Opening gorilla', throwingBananas);
         yield* scene.spawn(gorilla, 'Patrolling gorilla', patrolling);
         yield* scene.arriveAt('black-belt-and-granny');
         yield* scene.spawn(blackBelt, 'Black Belt');

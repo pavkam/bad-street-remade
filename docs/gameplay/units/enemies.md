@@ -8,17 +8,17 @@ An enemy's approach depends on the [wave](../streets/encounters.md), the room av
 
 Stamina is how many fangs an enemy has on the panel. A light hit costs you a tooth or two, a medium one a few, and a heavy one close to half your mouth.
 
-| Enemy                     | Stamina                        | Attacks                                                          | What works on them                                                |
-| ------------------------- | ------------------------------ | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
-| [Thug](#thug)             | Low; a bit more from the left  | Knife thrusts and slashes, light                                 | Every attack                                                      |
-| [Granny](#granny)         | Low; a bit more from the right | Thrown purse, light                                              | Every attack                                                      |
-| [Bulldog](#bulldog)       | Medium                         | Leaping bite, medium; barking does no harm                       | The low grab; on the ground the other attacks miss                |
-| [Gorilla](#gorilla)       | Medium                         | Arm swings, medium; banana, light; a leap that shakes the street | Every attack but the body slam                                    |
-| [Black Belt](#black-belt) | Medium                         | Roll and blasts, light                                           | Upright only. Not the punching combination, low grab or body slam |
-| [Bruiser](#bruiser)       | Medium                         | Belly bump, heavy: knocks you flat                               | Every attack but the lift and the slam, which floor you           |
-| [Dribbler](#dribbler)     | High                           | Thrown basketball, heavy                                         | Every attack but the headbutt                                     |
-| [Biker](#biker)           | One kick is enough             | Runs you down, heavy                                             | The jumping kick                                                  |
-| [Shorty](#shorty)         | Cannot be beaten               | None; drops a heart or a bomb, whose blast is heavy              | Nothing                                                           |
+| Enemy                     | Stamina                        | Attacks                                                                          | What works on them                                                |
+| ------------------------- | ------------------------------ | -------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [Thug](#thug)             | Low; a bit more from the left  | Knife thrusts and slashes, light                                                 | Every attack                                                      |
+| [Granny](#granny)         | Low; a bit more from the right | Thrown purse, light                                                              | Every attack                                                      |
+| [Bulldog](#bulldog)       | Medium                         | Leaping bite, medium; barking does no harm                                       | The low grab; on the ground the other attacks miss                |
+| [Gorilla](#gorilla)       | Medium                         | Arm swings, medium; banana (later streets), light; a leap that shakes the street | Every attack but the body slam                                    |
+| [Black Belt](#black-belt) | Medium                         | Roll and blasts, light                                                           | Upright only. Not the punching combination, low grab or body slam |
+| [Bruiser](#bruiser)       | Medium                         | Belly bump, heavy: knocks you flat                                               | Every attack but the lift and the slam, which floor you           |
+| [Dribbler](#dribbler)     | High                           | Thrown basketball, heavy                                                         | Every attack but the headbutt                                     |
+| [Biker](#biker)           | One kick is enough             | Runs you down, heavy                                                             | The jumping kick                                                  |
+| [Shorty](#shorty)         | Cannot be beaten               | None; drops a heart or a bomb, whose blast is heavy                              | Nothing                                                           |
 
 | Enemy      | Sounds they make                                          | Small talk                                        |
 | ---------- | --------------------------------------------------------- | ------------------------------------------------- |
@@ -50,7 +50,7 @@ The bulldog bounds in from the left and bites during the leap. It can pause to b
 
 ## Gorilla
 
-The gorilla swings its arms up close or leaps toward you. The first time it has you some way off it stops, jumps in place and throws a banana from the top of the jump, and it does so again now and then. The banana tumbles across the street and comes down as it goes, at a rate that differs from throw to throw. The landing [shakes the street](../streets/scrolling.md#shaking-the-view). The gorilla resists the lift and slam. On [Street Seven](../streets/index.md#street-seven), reinforcements can keep arriving while the gorilla remains.
+The gorilla swings its arms up close or leaps toward you. On [Street Seven](../streets/index.md#street-seven) and [Street Nine](../streets/index.md#street-nine) it also throws bananas: it jumps in place and throws from the top of the jump. A patrolling gorilla jumps and throws as it comes in, and both it and the gorilla that opens Street Nine stop to throw the first time they have you some way off, then now and then. The gorillas of Streets Two and Four never throw. The banana tumbles across the street and comes down as it goes, at a rate that differs from throw to throw. The landing [shakes the street](../streets/scrolling.md#shaking-the-view). The gorilla resists the lift and slam. On [Street Seven](../streets/index.md#street-seven), reinforcements can keep arriving while the gorilla remains.
 
 ## Black Belt
 

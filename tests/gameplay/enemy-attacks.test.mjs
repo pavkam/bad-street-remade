@@ -8,6 +8,8 @@ import { startCast, startStreet } from '../adapters/play-stage.mjs';
 import { bringIn, moveTo } from '../adapters/street-units.mjs';
 import { SpawnBehavior } from '../../dist/units/action.js';
 import { unitKinds, unitSpawns } from '../adapters/shipped.mjs';
+import { gorilla, throwingBananas } from '../../dist/units/enemies/gorilla.js';
+import { SHIPPED_STREETS } from '../../dist/streets/shipped-streets.js';
 
 // Each stroke is [milliseconds, hit, connected]. A second contact can replace the
 // pending reaction. Check what the player actually loses independently.
@@ -340,29 +342,134 @@ function seeded(seed) {
   };
 }
 
-// Street four opens with a gorilla that walks in from the right. The player stands and waits.
+// Streets two and four: their gorillas walk in and never throw, however long the player waits.
+// Street two's first gorilla is its guard, so the view starts past his mark.
+for (const [streetIndex, percent] of [
+  [1, 70],
+  [3, 0],
+]) {
+  for (const seed of [3, 4, 6, 9]) {
+    test(`no banana flies on street ${streetIndex + 1}, seed ${seed}`, () => {
+      const stage = startStreet({ streetIndex, random: seeded(seed) });
+      const { camera } = stage.game.playfield;
+      let near = 0;
+
+      stage.update();
+      moveTo(stage.game.playfield.units.unitOf(stage.player), 100);
+      camera.worldColumn = SHIPPED_STREETS[streetIndex].columnAt(percent);
+
+      for (let i = 0; i < simulationSteps(20000); i++) {
+        stage.update();
+        stage.player.health = 10;
+        const distance = stage.present('gorilla') ? stage.first('gorilla').x - stage.player.x : 0;
+
+        near += distance >= 66 && distance < 170 ? 1 : 0;
+        assert.ok(!stage.present('banana'), `a banana at update ${i}`);
+      }
+
+      assert.ok(near > 0, 'a gorilla came within throwing range');
+    });
+  }
+}
+
+// Street nine opens with two gorillas; the first walks in as usual and the street has him throw.
+// The patrolling one is taken out, so that the throw is the walking one's.
 for (const seed of [3, 4, 6, 9]) {
-  test(`street four's opening gorilla throws a banana on its way in, seed ${seed}`, () => {
-    const stage = startStreet({ streetIndex: 3, random: seeded(seed) });
+  test(`street nine's walking gorilla throws a banana, seed ${seed}`, () => {
+    const stage = startStreet({ streetIndex: 8, random: seeded(seed) });
+    const { units } = stage.game.playfield;
+
+    assert.notEqual(
+      stage.until(() => stage.withKind('gorilla').length === 2),
+      null,
+    );
+    const [walking, patrolling] = stage.withKind('gorilla');
+
+    units.leave(patrolling);
+    moveTo(units.unitOf(stage.player), 100);
+    assert.notEqual(
+      stage.until(() => {
+        stage.player.health = 10;
+
+        return stage.present('banana');
+      }, simulationSteps(8000)),
+      null,
+    );
+    const distance = walking.x - stage.player.x;
+
+    assert.ok(distance >= 66 && distance < 170, `thrown from ${distance} units`);
+  });
+}
+
+// Street seven's first gorilla guards the fight at its mark, so the view starts past it.
+for (const seed of [3, 4, 6, 9]) {
+  test(`a banana flies on street seven, seed ${seed}`, () => {
+    const stage = startStreet({ streetIndex: 6, random: seeded(seed) });
 
     stage.update();
     moveTo(stage.game.playfield.units.unitOf(stage.player), 100);
+    stage.game.playfield.camera.worldColumn = SHIPPED_STREETS[6].columnAt(70);
     assert.notEqual(
-      stage.until(() => stage.present('banana'), simulationSteps(6000)),
-      null,
-      'a throw within six seconds',
-    );
-    const distance = stage.first('gorilla').x - stage.player.x;
-    const { health } = stage.player;
+      stage.until(() => {
+        stage.player.health = 10;
 
-    assert.ok(distance >= 66 && distance < 170, `thrown from ${distance} units`);
-    assert.notEqual(
-      stage.until(() => stage.player.health < health, simulationSteps(1500)),
+        return stage.present('banana');
+      }, simulationSteps(20000)),
       null,
-      'the banana lands',
     );
   });
 }
+
+/** Runs a stretch's script to its end, every wait answered at once, and lists how gorillas entered. */
+function gorillaBehaviors(street, stretch) {
+  const behaviors = [];
+  const done = () => [];
+  const scene = {
+    street,
+    spawn(cast, label, options = {}) {
+      if (cast === gorilla) {
+        behaviors.push(options.behavior ?? SpawnBehavior.Default);
+      }
+
+      return [];
+    },
+    *focus(label, body) {
+      yield* body(scene);
+    },
+    arriveAt: done,
+    defeated: () => false,
+    waitPast: () => false,
+    waitForEnemies: () => false,
+    repeatThrough: () => false,
+    repeatWhileEnemiesRemain: () => false,
+    triggerEnemyTimeouts: () => {},
+  };
+  const script = stretch.play(scene);
+
+  let step = script.next(false);
+
+  while (!step.done) {
+    step = script.next(false);
+  }
+
+  return behaviors;
+}
+
+test('every gorilla of streets seven and nine throws, and none of streets two and four', () => {
+  const streets = [1, 3, 6, 8].map((streetIndex) => {
+    const street = SHIPPED_STREETS[streetIndex];
+    const behaviors = street.checkpoints.flatMap((stretch) => gorillaBehaviors(street, stretch));
+
+    return [streetIndex + 1, [...new Set(behaviors)].sort()];
+  });
+
+  assert.deepEqual(streets, [
+    [2, ['default']],
+    [4, ['default']],
+    [7, ['patrol']],
+    [9, ['patrol', 'throwing-approach']],
+  ]);
+});
 
 test('a gorilla within reach swings its arms and throws nothing', () => {
   const stage = startCast({ playerX: 100, cast: [{ preset: 'gorilla', x: 150 }] });
@@ -372,8 +479,37 @@ test('a gorilla within reach swings its arms and throws nothing', () => {
 });
 
 // Random draws of zero refuse every chance, so only the throw he always makes is left.
+/** A player at 100 and a gorilla at 220 that entered as the given street behaviour has him. */
+function facingGorilla(behavior) {
+  const stage = startCast({ playerX: 100, cast: [] });
+
+  bringIn(stage.game, 'gorilla', { behavior, at: 220 });
+
+  return stage;
+}
+
+test('a gorilla of an early street walks up to the player and throws nothing', () => {
+  const stage = facingGorilla(SpawnBehavior.Default);
+
+  for (let i = 0; i < simulationSteps(6000); i++) {
+    stage.update();
+    assert.ok(!stage.present('banana'));
+  }
+});
+
+test('a patrolling gorilla still throws once he stalks the player after his leap', () => {
+  const stage = facingGorilla(SpawnBehavior.Patrol);
+  const actor = stage.game.playfield.units.present()[1];
+
+  actor.beginBehavior({ create: () => actor.stalk() });
+  assert.notEqual(
+    stage.until(() => stage.present('banana'), simulationSteps(3000)),
+    null,
+  );
+});
+
 test('a gorilla throws the first time the player is some way off, then only by chance', () => {
-  const stage = startCast({ playerX: 100, cast: [{ preset: 'gorilla', x: 220 }] });
+  const stage = facingGorilla(throwingBananas.behavior);
   let throws = 0;
   let flying = false;
 
@@ -387,7 +523,7 @@ test('a gorilla throws the first time the player is some way off, then only by c
 });
 
 test('a throw refused for want of room is made again on a later walk', () => {
-  const stage = startCast({ playerX: 100, cast: [{ preset: 'gorilla', x: 220 }] });
+  const stage = facingGorilla(throwingBananas.behavior);
   const thing = bringIn(stage.game, 'bomb', { behavior: SpawnBehavior.Bomb, at: 330 });
   const [, gorilla] = stage.states;
   const ground = gorilla.y;
