@@ -1,7 +1,7 @@
 // The shipped game played at its own speed in a real browser: every sound it asks for must be heard in full.
 // The page and the scenes are in live-sound/; it takes about two minutes.
 import { expect, test } from 'playwright/test';
-import { buildPage, clicks, HEARD, heard, playScene, playSolo } from './live-sound/run.mjs';
+import { buildPage, endings, HEARD, heard, playScene, playSolo } from './live-sound/run.mjs';
 
 test.use({
   launchOptions: {
@@ -51,14 +51,14 @@ test('every sound a fight asks for is heard in full, under or over the others', 
   );
 
   let quietSamples = 0;
-  let cutsChecked = 0;
+  let endsChecked = 0;
 
   for (const [scene, result] of results) {
-    const cuts = clicks(result);
+    const { count, cut } = endings(result);
 
     expect(result.peak, `${scene}: the output never clips`).toBeLessThan(HIGHEST_PEAK);
-    expect(cuts.found, `${scene}: no cue clicks as it ends`).toEqual([]);
-    cutsChecked += cuts.checked;
+    expect(cut, `${scene}: no cue clicks as it ends`).toEqual([]);
+    endsChecked += count;
 
     for (const name of new Set(result.requests.map((request) => request.name))) {
       const asked = result.requests.filter((request) => request.name === name);
@@ -116,7 +116,7 @@ test('every sound a fight asks for is heard in full, under or over the others', 
   }
 
   expect(quietSamples, 'there were quiet moments to check').toBeGreaterThan(0);
-  expect(cutsChecked, 'there were cues cut short to check').toBeGreaterThan(20);
+  expect(endsChecked, 'the ends of the cues were heard').toBeGreaterThan(100);
   const [, showOff] = results.find(([scene]) => scene === 'showOff');
   const jingles = showOff.requests.filter(({ name }) => name === 'grannyTurn').length;
 

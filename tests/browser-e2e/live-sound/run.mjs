@@ -97,9 +97,6 @@ function collect(page, from) {
         samples[index * 128 + offset] = Math.max(-1, Math.min(1, value)) * 32767;
       });
     });
-    // A chunk is stamped with the time of its last block.
-    const [first] = heardChunks;
-    const pcmAt = first ? first.t - ((first.held.length - 1) * 128) / context.sampleRate : start;
     const bytes = new Uint8Array(samples.buffer);
     let text = '';
 
@@ -116,17 +113,11 @@ function collect(page, from) {
       oscillators: { ...oscillators },
       swings,
       requests: after(requests),
-      instances: after(instances).map(({ name, at, levels, released }) => ({
-        name,
-        at,
-        released,
-        levels,
-      })),
+      instances: after(instances).map(({ name, at, levels, ends }) => ({ name, at, levels, ends })),
       stops: after(stops),
       ticks: ticks.filter((at) => at >= start),
       ducks: ducks.filter(([at]) => at >= start),
       pcm: globalThis.btoa(text),
-      pcmAt,
       peak,
     };
   }, from);
@@ -208,47 +199,15 @@ export function wave({ pcm, rate }) {
   return Buffer.concat([header, data]);
 }
 
-/** How long after its request a cue's end can still reach the output: the fade and the limiter's look-ahead. */
-const CUT_SECONDS = 0.035;
-/** The stretch before a cut that it is compared with. */
-const BEFORE_SECONDS = 0.06;
-/** A step this small cannot be heard, however quiet its surroundings. */
-const QUIET_STEP = 0.05;
+/** A cue whose own signal is still this large on its last sample was cut, not faded: that clicks. */
+const CUT_LEVEL = 0.02;
 
 /**
- * The cuts that click: each moment a cue was stopped or let go, where the largest step between two
- * samples right after it is more than twice as large as any just before it. Moments where another cue
- * starts are left out, as its attack is a step of its own.
+ * How the cues ended: how many times one fell silent, and each time it was cut off while still loud. This
+ * reads every cue's own signal. In the mix, the other voices take steps of their own at any moment.
  */
-export function clicks({ pcm, pcmAt, rate, instances, stops }) {
-  const data = Buffer.from(pcm, 'base64');
-  const sample = (index) => data.readInt16LE(index * 2) / 32768;
-  const largestStep = (from, to) => {
-    let most = 0;
-    const first = Math.max(1, Math.round((from - pcmAt) * rate));
-    const last = Math.min(data.length / 2, Math.round((to - pcmAt) * rate));
+export function endings({ instances }) {
+  const ends = instances.flatMap(({ name, ends }) => ends.map((end) => ({ name, ...end })));
 
-    for (let index = first; index < last; index++) {
-      most = Math.max(most, Math.abs(sample(index) - sample(index - 1)));
-    }
-
-    return most;
-  };
-
-  const cuts = [...instances.map(({ released }) => released), ...stops.map(({ at }) => at)].filter(
-    (at) =>
-      at !== undefined &&
-      instances.every((other) => other.at < at - CUT_SECONDS || other.at > at + CUT_SECONDS),
-  );
-
-  return {
-    checked: cuts.length,
-    found: cuts
-      .map((at) => ({
-        at,
-        before: largestStep(at - BEFORE_SECONDS, at),
-        after: largestStep(at, at + CUT_SECONDS),
-      }))
-      .filter(({ before, after }) => after > Math.max(2 * before, QUIET_STEP)),
-  };
+  return { count: ends.length, cut: ends.filter(({ last }) => last > CUT_LEVEL) };
 }

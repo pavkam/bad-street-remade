@@ -59,7 +59,22 @@ live.sounds = sounds;
 
 const METER = `
   class Meter extends AudioWorkletProcessor {
-    constructor(options) { super(); this.tap = options.processorOptions.tap; this.blocks = 0; this.sum = 0; this.held = []; }
+    constructor(options) {
+      super();
+      this.tap = options.processorOptions.tap; this.blocks = 0; this.sum = 0; this.held = [];
+      this.last = 0; this.quiet = 0;
+    }
+    /** Report each time the sound goes silent, with the size of its last sample before that. */
+    watchEnd(samples) {
+      for (let index = 0; index < 128; index++) {
+        const size = Math.abs(samples?.[index] ?? 0);
+        if (size > 1e-4) { this.last = size; this.quiet = 0; }
+        else if (this.last && ++this.quiet === 64) {
+          this.port.postMessage({ end: currentTime + (index - 64) / sampleRate, last: this.last });
+          this.last = 0;
+        }
+      }
+    }
     process(inputs) {
       const samples = inputs[0]?.[0];
       if (this.tap) {
@@ -67,6 +82,7 @@ const METER = `
         if (this.held.length === 32) { this.port.postMessage({ t: currentTime, held: this.held }); this.held = []; }
         return true;
       }
+      this.watchEnd(samples);
       if (samples) for (const value of samples) this.sum += value * value;
       if (++this.blocks === 4) {
         const rms = Math.sqrt(this.sum / 512);
@@ -180,9 +196,13 @@ function follow(instance) {
   instance.road = own.into;
   live.roads.add(instance.road);
   live.ready.then(() =>
-    meter(live.context, own, false, ({ t, rms }) =>
-      instance.levels.push([t, rms, instance.road.gain.value]),
-    ),
+    meter(live.context, own, false, ({ t, rms, end, last }) => {
+      if (end === undefined) {
+        instance.levels.push([t, rms, instance.road.gain.value]);
+      } else {
+        instance.ends.push({ at: end, last });
+      }
+    }),
   );
 }
 
@@ -204,7 +224,7 @@ function listen(speaker) {
   const { playTones, playPatch, playNoise, stopPatch, releaseEffect } = speaker;
 
   function begin(name, key) {
-    const instance = { name, key, at: now(), levels: [] };
+    const instance = { name, key, at: now(), levels: [], ends: [] };
 
     live.instances.push(instance);
     open.set(key, instance);
@@ -251,9 +271,8 @@ function listen(speaker) {
   };
 
   speaker.releaseEffect = (voicing) => {
-    for (const [key, instance] of open) {
+    for (const key of open.keys()) {
       if (voicing === undefined || key === voicing) {
-        instance.released = now();
         open.delete(key);
       }
     }
