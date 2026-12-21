@@ -115,14 +115,15 @@ export function soundCheck(): void {
     save(choice.value, score());
   });
 
-  /** The chosen sound turns the theme down here as it does in the game. */
-  function mixing(): { ducksMusic: boolean } {
+  /** The chosen sound sits in the mix here as it does in the game. */
+  function mixing(): { priority: number; duckDb: number } {
     const shipped = sounds[choice.value as keyof typeof sounds] as {
-      readonly voicing?: { readonly ducksMusic?: boolean };
-      readonly patch?: { readonly ducksMusic?: boolean };
+      readonly voicing?: { readonly priority?: number; readonly duckDb?: number };
+      readonly patch?: { readonly priority?: number; readonly duckDb?: number };
     };
+    const { priority = 1, duckDb = 0 } = shipped.voicing ?? shipped.patch ?? {};
 
-    return { ducksMusic: (shipped.voicing ?? shipped.patch)?.ducksMusic === true };
+    return { priority, duckDb };
   }
 
   const sink = browserAudioSink();

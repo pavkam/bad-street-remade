@@ -1,4 +1,6 @@
 import { ok, validateArray, validateNumber, validateObject } from '../utils.js';
+import type { Mixing } from './index.js';
+import { validateMixing } from './validation.js';
 
 /** One ingredient of a percussive sound: a gliding oscillator or filtered noise under its own envelope. */
 export interface Layer {
@@ -36,14 +38,12 @@ export interface Layer {
  * A percussive sound: layers that start together. Rendering it is pure arithmetic with its own
  * noise, so a sound is the same, sample for sample, every time it plays.
  */
-export interface Patch {
+export interface Patch extends Partial<Mixing> {
   readonly layers: readonly Layer[];
   /** Repeat the rendered sound until it is stopped. */
   readonly loop?: boolean;
   /** Level of the whole sound against the others, in decibels. */
   readonly gainDb?: number;
-  /** Turn the music down while this sound rings. Short hits leave it alone. */
-  readonly ducksMusic?: boolean;
 }
 
 const SHORTEST_ATTACK_MS = 0.5;
@@ -150,7 +150,7 @@ function validateLayer(layer: Layer): void {
 
 /** Check a patch read from data before a fight needs it. */
 export function validatePatch(patch: Patch): void {
-  checkFields(patch, ['layers', 'loop', 'gainDb', 'ducksMusic']);
+  checkFields(patch, ['layers', 'loop', 'gainDb', 'priority', 'duckDb']);
   validateArray(patch.layers, 'layers');
 
   if (!patch.layers.length) {
@@ -158,6 +158,8 @@ export function validatePatch(patch: Patch): void {
   }
 
   patch.layers.forEach(validateLayer);
+
+  validateMixing(patch);
 
   const { gainDb = 0 } = patch;
 

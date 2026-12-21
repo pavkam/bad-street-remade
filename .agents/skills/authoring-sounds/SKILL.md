@@ -1,6 +1,6 @@
 ---
 name: authoring-sounds
-description: Compose, edit or audition Bad Street music and sound effects. Use for the street theme, JSON scores, pitch bends, waveforms, impact noise, and how the tune ducks under effects. Use it to diagnose missing hits, stuck loops and music that restarts.
+description: Compose, edit or audition Bad Street music and sound effects. Use for the street theme, JSON scores, pitch bends, waveforms, impact noise, and how sounds duck under those of higher priority. Use it to diagnose missing hits, stuck loops and music that restarts.
 ---
 
 # Author music and sound effects
@@ -71,7 +71,7 @@ Write pitched effects in [effects/](../../../src/sounds/effects/). The shipped o
 
 Call `actor.sound(alleyHit, 'the glove connects')` where the move connects. Follow [the player](../../../src/units/player.ts) for the distinction between swinging and landing a blow. Give a reason at each call. Preserve the order and timing of requests.
 
-- Every effect sounds when asked for, over the theme and the other effects. Asking again for one that is still sounding restarts it; only its owner stops it, with `audio.stop`. The theme keeps its own time. Mark a long, held or tune-like cue `ducksMusic` where it is exported so the music turns down under it, and leave short hits alone. A granny turning during a jump is heard with it. The theme's opening wait belongs to the first entrance.
+- Every effect sounds when asked for, over the theme and the other effects. Asking again for one that is still sounding adds another beside it; only its owner stops it, with `audio.stop`. The theme keeps its own time. Say where a cue sits in [the mix](../../../src/sounds/README.md#the-mix) where it is exported: `HIT` for a blow, `TUNE` for a long, held or tune-like cue. A granny turning during a jump is heard with it. The theme's opening wait belongs to the first entrance.
 - Give struck or plucked parts a `decayMs`. For a sweep, set `sustainMs` to hold full volume before the fade and `portamentoMs` to glide between successive pitches. Compare [knockback](../../../tests/audio-cues/retired-cues/knockback.json) with the [Thug’s thrust](../../../tests/audio-cues/retired-cues/thug-middle-strike.json). Check the volume of every audio tick with the bass attenuated. A quiet bass part can sound silent on a laptop. Try two cuts back to back.
 - A part plays `notes` once, then repeats its optional `loop`. Plan how every loop ends. The [held strike](../../../src/sounds/effects/held-strike.json) patch has `"loop": true` and rings while it keeps being asked for. The player stops it with `audio.stop(heldStrike)` before the [finale](../../../src/sounds/effects/held-strike-finale.json), or when the hold breaks, and it also ends by itself when the requests stop. `playMusic()` starts the theme and ends the pitched effects, as the menu does.
 - The [short impact](../../../src/sounds/effects/impact.json) belongs to a screen shake. `playNoise(impact)` sounds over the other voices. It leaves the other sounds as they are. Its duration affects the shake and it consumes a random draw per pulse, shared with gameplay.

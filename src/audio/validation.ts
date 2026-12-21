@@ -1,5 +1,5 @@
 import { validateArray, validateInteger, validateNumber, validateObject } from '../utils.js';
-import type { NoiseBurst, Part, Voicing } from './index.js';
+import type { Mixing, NoiseBurst, Part, Voicing } from './index.js';
 import { AUDIO_INTERVAL_MS } from './time.js';
 
 /** Check a track without starting its parts, which may run indefinitely. */
@@ -37,6 +37,21 @@ export function validateFrequencies(frequencies: readonly number[], voicing?: Vo
 /** The most an effect can be raised or lowered against the others. */
 const MAX_GAIN_DB = 12;
 
+/** A priority is a whole rank above the music; a duck turns down by a number of decibels. */
+export function validateMixing({ priority, duckDb }: Partial<Mixing>): void {
+  if (priority !== undefined) {
+    validateInteger(priority, 'priority', 0);
+  }
+
+  if (duckDb !== undefined) {
+    validateNumber(duckDb, 'duckDb');
+
+    if (duckDb < 0) {
+      throw new RangeError('duckDb cannot be negative');
+    }
+  }
+}
+
 /** A bend must settle before the next chord. Every part keeps its own oscillator. */
 export function validateVoicing(voicing: Voicing, parts: number): void {
   validateObject(voicing, 'voicing');
@@ -66,6 +81,8 @@ export function validateVoicing(voicing: Voicing, parts: number): void {
       throw new RangeError('gainDb must stay within 12 decibels of the music');
     }
   }
+
+  validateMixing(voicing);
 
   if (voicing.sustainMs !== undefined) {
     validateInteger(voicing.sustainMs, 'sustainMs');

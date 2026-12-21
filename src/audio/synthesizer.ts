@@ -52,11 +52,14 @@ function startChannels(track: Track): readonly Channel[] {
  */
 const LOOP_LEASE_TICKS = 8;
 
+/** More pitched effects than this at once cannot be told apart: the oldest makes room. */
+const MOST_PERFORMANCES = 24;
+
 /** One pitched effect in progress, with channels and a mix of its own. */
 interface Performance {
+  readonly track: Track;
+  /** The sink tells performances apart by this object. */
   readonly voicing: Voicing;
-  /** Its predecessor's voices are still open. */
-  replaces: boolean;
   /** Started on the first step, which sounds nothing. */
   channels?: readonly Channel[];
   readonly mixer: Mixer;
@@ -87,10 +90,10 @@ function voicingOf(track: Track): Voicing {
 }
 
 /**
- * Play tracks through the supplied sink. Every effect sounds when it is asked for, over the music
- * and over each other: nothing is turned away or cut off for another cue. Asking again for a cue
- * that is still sounding starts it again, and its owner can stop it. The music keeps its own time,
- * and the sink turns it down under the cues that say so (`ducksMusic`).
+ * Play tracks through the supplied sink. Every effect sounds when it is asked for, to its end, over the
+ * music and over each other: nothing is turned away or cut off for another cue, not even for another
+ * request of the same one. Only its owner can stop it. The music keeps its own time, and the sink turns
+ * each sound down under those of a higher priority.
  */
 export function synthesizer(output: AudioSink): {
   readonly soundEnabled: boolean;
@@ -133,7 +136,8 @@ export function synthesizer(output: AudioSink): {
   // Whether the theme has sounded its first step since it was queued.
   let musicStarted = false;
   let musicMixer = mixer();
-  const performances = new Map<Track, Performance>();
+  /** The pitched effects now performing, the oldest first. */
+  const performances = new Set<Performance>();
   // How many notes each music part had struck at the last mix.
   const struckNotes: number[] = [];
   // The looping patches now ringing, with the ticks each has left.
@@ -144,13 +148,12 @@ export function synthesizer(output: AudioSink): {
   // Match the sink's attack and fade on every voice. Drop spent pitches from
   // the mix so they cannot dilute a later entrance or hold the speaker open.
   function effectPitches(
-    track: Track,
     performance: Performance,
     channels: readonly Channel[],
     pitches: readonly number[],
   ): readonly number[] {
+    const { track, soundingMs } = performance;
     const { decayMs, sustainMs = 0 } = track.voicing ?? {};
-    const { soundingMs } = performance;
 
     if (!decayMs) {
       return pitches;
@@ -228,27 +231,23 @@ export function synthesizer(output: AudioSink): {
   }
 
   /** Forget a performance and close its voices. */
-  function end(track: Track): void {
-    const performance = performances.get(track);
-
-    if (performance) {
-      performances.delete(track);
+  function end(performance: Performance): void {
+    if (performances.delete(performance)) {
       output.releaseEffect?.(performance.voicing);
     }
   }
 
+  /** The performances of this effect now sounding. */
+  function performing(track: Track): Performance[] {
+    return [...performances].filter((performance) => performance.track === track);
+  }
+
   /** Advance one effect by a step. False when that step finished it. */
-  function step(track: Track, performance: Performance): boolean {
+  function step(performance: Performance): boolean {
     const { channels } = performance;
 
     if (!channels) {
-      // Close an earlier instance in the tick that sounds the new one, so a ducked tune does not
-      // begin to swell back in between.
-      if (performance.replaces) {
-        output.releaseEffect?.(performance.voicing);
-      }
-
-      performance.channels = startChannels(track);
+      performance.channels = startChannels(performance.track);
 
       return true;
     }
@@ -260,7 +259,7 @@ export function synthesizer(output: AudioSink): {
     }
 
     if (wasPlaying && !channels.some((channel) => channel.playing)) {
-      end(track);
+      end(performance);
 
       return false;
     }
@@ -269,11 +268,11 @@ export function synthesizer(output: AudioSink): {
   }
 
   /** Ask the sink for an effect's mix. */
-  function refresh(track: Track, performance: Performance): void {
+  function refresh(performance: Performance): void {
     const { channels, voicing } = performance;
 
     ok(channels, 'An effect is prepared before it sounds');
-    const pitches = effectPitches(track, performance, channels, performance.mixer.next(channels));
+    const pitches = effectPitches(performance, channels, performance.mixer.next(channels));
 
     if (pitches.some((pitch) => pitch > 0)) {
       output.playTones(
@@ -352,11 +351,13 @@ export function synthesizer(output: AudioSink): {
     },
 
     get sounding(): readonly Track[] {
-      return [...performances.keys()];
+      return [...new Set([...performances].map(({ track }) => track))];
     },
 
     isPlaying(effect: Track): boolean {
-      return performances.has(effect) || (effect.patch !== undefined && looping.has(effect.patch));
+      return (
+        performing(effect).length > 0 || (effect.patch !== undefined && looping.has(effect.patch))
+      );
     },
 
     timer(start: number): (time: number) => void {
@@ -441,12 +442,19 @@ export function synthesizer(output: AudioSink): {
         return;
       }
 
-      // A repeat replaces its own earlier instance, and starts from its beginning.
-      const replaces = performances.delete(effect);
+      const [oldest] = performances;
 
-      performances.set(effect, {
-        replaces,
-        voicing: voicingOf(effect),
+      if (oldest && performances.size >= MOST_PERFORMANCES) {
+        end(oldest);
+      }
+
+      // A repeat sounds beside its earlier instance, so it needs a voicing of its own.
+      const voicing = voicingOf(effect);
+      const taken = performing(effect).some((performance) => performance.voicing === voicing);
+
+      performances.add({
+        track: effect,
+        voicing: taken ? { ...voicing } : voicing,
         mixer: mixer(),
         soundingMs: [],
         endsBeforeNextTick: false,
@@ -461,7 +469,7 @@ export function synthesizer(output: AudioSink): {
         output.stopPatch?.(effect.patch);
       }
 
-      end(effect);
+      performing(effect).forEach(end);
     },
 
     playNoise(noise: NoiseBurst): void {
@@ -495,15 +503,15 @@ export function synthesizer(output: AudioSink): {
 
       expireLoops();
 
-      for (const [track, performance] of performances) {
+      for (const performance of performances) {
         if (performance.endsBeforeNextTick) {
-          end(track);
+          end(performance);
         }
       }
 
-      for (const [track, performance] of performances) {
+      for (const performance of performances) {
         for (let count = 0; count < STEPS_PER_TICK; count++) {
-          if (!step(track, performance)) {
+          if (!step(performance)) {
             break;
           }
         }
@@ -517,9 +525,7 @@ export function synthesizer(output: AudioSink): {
 
       under();
 
-      for (const [track, performance] of performances) {
-        refresh(track, performance);
-      }
+      performances.forEach(refresh);
     },
   };
 

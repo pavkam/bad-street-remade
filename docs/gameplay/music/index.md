@@ -16,15 +16,15 @@ Listen for the accompaniment and melody playing the same walking pattern. The ba
 
 ## What happens during a fight
 
-Every sound plays when the fight asks for it, over the theme and over the other sounds. None is dropped, and none cuts another off. Asking again for a sound that is still ringing starts it again. A sound ends early only when its own owner ends it: the whistle when the purse lands, the whoosh when the hold is over.
+Every sound plays when the fight asks for it, to its end, over the theme and over the other sounds. None is dropped, and none cuts another off, not even a second one of the same kind. A sound ends early only when its own owner ends it: the whistle when the purse lands, the whoosh when the hold is over.
 
-The music never stops for a sound, and short hits leave its level alone: punches, kicks, grabs, slams, landings, shoves and the rest of the fighting ring over it. Only four long sounds turn it down, to well under half its level and without its highest edge. It drops within a few milliseconds and swells back over about a quarter of a second once the last of them ends:
+Importance only decides how loud each sound sits. While one plays, everything that ranks under it is turned down a little, and swells back when it has passed. Nothing falls silent.
 
-- the [whoosh of the overhead hold](effects.md#percussive-sounds), for as long as the grip lasts
-- Granny's purse [turning and flying](effects.md#pitched-sounds)
-- the [award chord](effects.md#the-award-chord)
+- **The fighting** ranks highest: punches, kicks, grabs, slams, landings, shoves, barks, blasts and the hit of a shaking screen. Under a blow the music and the longer sounds drop to about three fifths of their level for as long as it rings.
+- **The long sounds** rank in the middle: Granny's purse [turning and flying](effects.md#pitched-sounds), the [whoosh of the overhead hold](effects.md#percussive-sounds), the jump, the fall that ends a life, the returning engine and the [award chord](effects.md#the-award-chord). Under them the music drops to about two fifths and loses its highest edge.
+- **The music** lies under everything.
 
-The melody stays bright enough to follow while ducked. The hit of a shaking screen is heard with whatever else is playing and sounds the same every time.
+So a kick during Granny's purse turns her down for a moment, and the music stays under both. A drop takes a few milliseconds and the swell back about a quarter of a second. The melody stays bright enough to follow while ducked. The hit of a shaking screen sounds the same every time.
 
 ## Sound switches
 

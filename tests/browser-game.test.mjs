@@ -5,14 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import embedded from '../dist/compiled-artwork.js';
 import { browserGame } from '../dist/browser-game.js';
-import {
-  grannyProjectile,
-  heldStrike,
-  impact,
-  jump,
-  knockdown,
-  punch,
-} from '../dist/sounds/index.js';
+import { grannyProjectile, heldStrike, impact, punch } from '../dist/sounds/index.js';
 import { colorOf } from '../dist/rendering/color.js';
 
 /** Native browser services are mocked at the boundary; the real game components are assembled. */
@@ -379,7 +372,7 @@ test('sessions own input, native audio and timers, then release everything befor
     h.browser.speaker.playTones([220]);
     assert.deepEqual(tuneGate(audio).at(-1), [1, 2], 'the tune carries on under the impact');
     h.browser.speaker.playNoise(impact);
-    assert.equal(first.stopAt, 2.025, 'an earlier burst fades out under the next');
+    assert.equal(first.stopAt, undefined, 'an earlier burst rings on beside the next');
     const down = Object.assign(new Event('keydown', { cancelable: true }), {
       code: 'ArrowLeft',
       key: 'ArrowLeft',
@@ -709,43 +702,53 @@ test('the sink shares volume across sounding parts, reuses their oscillators and
   assert.ok(oscillators.every(({ stopped }) => stopped));
 });
 
-test('the tune ducks while any long cue sounds, and short hits leave its level alone', async (t) => {
+test('a sound turns down what ranks under it, never to silence, and lets it swell back', async (t) => {
   const { browser, contexts } = harness(t);
   const { activate, playTones, releaseEffect, playPatch, stopPatch, close } = browser.speaker;
 
   await activate();
   const [context] = contexts;
-  const duck = context.gains[1].gain.events;
-  /** The level the tune was last sent to. */
-  const level = () => duck.filter(([value]) => typeof value === 'number').at(-1)?.[0] ?? 1;
+  const music = context.gains[1].gain.events;
+  /** The levels sent to a gain since its schedule was last cancelled, with their times. */
+  const course = (events) =>
+    events.slice(events.findLastIndex(([value]) => value === 'cancel') + 1);
+  const long = 10 ** (-8 / 20);
+  const short = 10 ** (-4.5 / 20);
 
   playTones([220, 330, 440]);
-  playPatch(punch.patch);
-  playPatch(knockdown.patch);
-  stopPatch(knockdown.patch);
-  playTones([500, 600, 700], jump.voicing);
-
-  releaseEffect(jump.voicing);
-  assert.deepEqual(duck, [], 'short hits and the jump never touch it');
-
   playTones([500, 600], grannyProjectile.voicing);
-  assert.equal(level(), 0.4);
+  assert.deepEqual(course(music), [[long, 2]], 'held down for as long as the whistle plays');
+  // An oscillator plays into its own gain, then the cue's gate, then the road of the cue's rank.
+  const lower = context.oscillators.at(-1).target.target.target.gain.events;
+
+  playPatch(punch.patch);
+  const [[down, at], [up, later]] = course(lower);
+
+  assert.deepEqual([down, at, up], [short, 2, 1], 'the whistle is turned down under the blow');
+  assert.ok(later > 2 && later < 2.2, 'and is back as soon as the blow has rung');
+  assert.deepEqual(course(music), [[long, 2]], 'the music takes the deeper of the two');
+
+  releaseEffect(grannyProjectile.voicing);
+  assert.deepEqual(course(music), [
+    [short, 2],
+    [1, later],
+  ]);
+
+  // A held loop holds the mix down until it is stopped.
   playPatch(heldStrike.patch);
-  playPatch(punch.patch);
-  releaseEffect(grannyProjectile.voicing);
-  assert.equal(level(), 0.4, 'the hold still keeps it down');
+  assert.equal(course(music).at(-1)[0], long);
   stopPatch(heldStrike.patch);
-  assert.equal(level(), 1, 'and it swells back with the last one');
+  assert.equal(course(music).at(-1)[0], 1);
 
-  // A cue starting again closes its voices and opens new ones at once: the tune stays down.
-  playTones([500, 600], grannyProjectile.voicing);
-  releaseEffect(grannyProjectile.voicing);
-  playTones([500, 600], grannyProjectile.voicing);
-  assert.equal(level(), 0.4);
-  releaseEffect(grannyProjectile.voicing);
-
-  // Each change is an eased fade from wherever the level is, never a jump.
-  assert.ok(duck.every(([value]) => value === 'cancel' || value === 0.4 || value === 1));
+  assert.ok(
+    context.gains
+      .flatMap(({ gain }) => gain.events)
+      .every(([value]) => value === 'cancel' || value === 'ramp' || value >= 0),
+  );
+  assert.ok(
+    music.every(([value]) => value === 'cancel' || value >= long),
+    'never silenced',
+  );
   await close();
 });
 

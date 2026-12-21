@@ -43,7 +43,7 @@ The [music rules](../gameplay/music/index.md) and [effect rules](../gameplay/mus
 
 - Since 2026-12-21 the fighting sounds are synthesized percussion that mixes over the theme, replacing the pitched speaker effects. The player's jump, Granny turning, her purse and the award chord keep their pitched scores (the jump was briefly percussion on 2026-12-21 and went back at the owner's request). The retired scores are kept as [test evidence](../../tests/audio-cues/retired-cues/index.mjs), where the recordings still check the sequencer. [The percussion tests](../../tests/percussion.test.mjs) check that each sound renders the same every time, without a click, and that none is dropped.
 - Since 2026-12-21 the theme keeps playing under every sound and the impact. [The music rules](../gameplay/music/index.md#what-happens-during-a-fight) describe it. The sequencer evidence still plays one sound at a time, as the speaker did.
-- Since 2026-12-21 there are no sound priorities. The DOS game had one speaker and chose between sounds; here every effect sounds, a repeat restarts its own cue, and only the long cues (the overhead hold, Granny's purse and the award chord) turn the music down.
+- Since 2026-12-21 sound priorities only set loudness. The DOS game had one speaker and chose between sounds; here every request sounds to its end, and a [cue of higher priority turns down](../gameplay/music/index.md#what-happens-during-a-fight) the music and the cues under it while it rings.
 - Punch, headbutt and knockback can interrupt the theme in the sequencer evidence.
 - Each effect starts with its own pitch and vibrato, whatever played before it.
 - Cancelling an effect before its first step leaves the theme uninterrupted.

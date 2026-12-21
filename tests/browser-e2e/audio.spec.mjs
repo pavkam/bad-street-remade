@@ -209,13 +209,14 @@ test(`plays the score, toggles music and sound, yields to impact and keeps sound
   expect(performance.events.find(({ tones }) => tones).tones).toEqual([
     77.76119188867432, 130.7635137184547, 526.1107054983736,
   ]);
-  // The shake's hit lasts 80 ms. The headbutt is heard with it, and short hits leave the tune's level alone.
+  // The shake's hit lasts 80 ms. The headbutt is heard with it.
   const hit = performance.events.findIndex(({ sound }) => sound >= 80 && sound <= 81);
 
   expect(hit).toBeGreaterThan(0);
   expect(performance.events[hit].time).toBeCloseTo(15_777_778, -3);
   checkTheme(performance.events.slice(0, hit).filter(({ tones }) => tones));
-  expect(performance.ducks).toEqual([]);
+  // Each blow turns the tune down a little, never away, and it swells back.
+  expect([...new Set(performance.ducks)].sort()).toEqual([expect.closeTo(0.596, 3), 1]);
   // The tune carries straight on under the hits: no gap longer than a few of its ticks.
   const after = performance.events.slice(hit).filter(({ tones }) => tones?.some(Boolean));
 
@@ -264,8 +265,9 @@ test('Down and Enter on the first street play a grab over the running tune', asy
   const tune = recent.filter(({ tones }) => tones?.some(Boolean));
 
   expect(sounds.length).toBeGreaterThanOrEqual(2);
-  // A grab is a short hit: it never turns the tune down.
-  expect(ducks).toEqual([]);
+  // A grab is a blow: it turns the tune down a little while it rings, and the tune swells back.
+  expect([...new Set(ducks)].sort()).toEqual([expect.closeTo(0.596, 3), 1]);
+  expect(ducks.at(-1)).toBe(1);
 
   for (const [index, { time }] of tune.slice(1).entries()) {
     expect(time - tune[index].time).toBeLessThan(300_000);

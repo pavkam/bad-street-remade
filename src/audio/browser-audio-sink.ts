@@ -1,7 +1,7 @@
 import { ok } from '../utils.js';
 import { CENTS_PER_OCTAVE } from './pitch.js';
 import { validateFrequencies, validateNoise } from './validation.js';
-import type { AudioSink, NoiseBurst, Voicing } from './index.js';
+import type { AudioSink, Mixing, NoiseBurst, Voicing } from './index.js';
 import { type Patch, renderPatch } from './percussion.js';
 
 /** The gain of the output, which the tone and the noise share (1 is full scale). */
@@ -112,12 +112,18 @@ function pulseWave(context: BaseAudioContext, duty: number): PeriodicWave {
   return context.createPeriodicWave(real, imag);
 }
 
+/** Where the hit of a shaking screen sits in the mix: with the blows. */
+const IMPACT_MIXING: Mixing = { priority: 2, duckDb: 4.5 };
+/** A sound that says nothing of the mix sits over the music and turns nothing down. */
+const UNRANKED = 1;
+
 /**
  * The hit that goes with a shake of the screen: a low thump, a rounded body of noise and a short high
  * crack, as long as the burst asked for.
  */
 function impactPatch(milliseconds: number): Patch {
   return {
+    ...IMPACT_MIXING,
     layers: [
       { wave: 'sine', hz: 130, toHz: 50, level: 0.9, decayMs: milliseconds, curve: 1.3 },
       {
@@ -133,22 +139,67 @@ function impactPatch(milliseconds: number): Patch {
 }
 
 /**
- * While an effect sounds, the tune drops to this share of its level and loses only its highest
- * overtones. Fights keep the tune ducked most of the time, so its melody has to stay bright there.
+ * The mix: every sound plays to its end, and while it does, the music and every sound of a lower priority
+ * are turned down by its `duckDb`. The strongest duck from above applies. Nothing is silenced.
  */
-const DUCKED_LEVEL = 0.4;
-const DUCKED_HERTZ = 3000;
-/** Time constants of dropping under an effect and swelling back, in seconds. Neither clicks. */
+/** A duck this deep also takes the highest overtones off the music, so that the sound over it stands out. */
+const MUFFLE_DB = 6;
+const MUFFLED_HERTZ = 3000;
+/** Time constants of dropping under a sound and swelling back, in seconds. Neither clicks. */
 const DUCK_SECONDS = 0.004;
 const SWELL_SECONDS = 0.09;
-/** The tune swells back once a ducking percussive sound is this far through: its tail rings over the music. */
-const DUCK_SHARE = 0.6;
+/** A percussive sound holds the mix down while it is louder than this share of its peak. */
+const AUDIBLE_SHARE = 0.1;
+/** More strikes than this at once cannot be told apart: the oldest makes room. */
+const MOST_STRIKES = 32;
+
+/** A sound that is holding down what lies under it. */
+interface Holding {
+  readonly priority: number;
+  /** The level it leaves to lower priorities, as a factor. */
+  readonly level: number;
+  /** The context time it lets go; a held sound lets go when it is stopped. */
+  until: number;
+}
+
+/** The two roads of one priority to the output: pitched voices and percussion. */
+interface Rank {
+  readonly tone: GainNode;
+  readonly patch: GainNode;
+}
+
+/** One strike of a percussive sound, ringing. */
+interface Strike {
+  readonly patch: Patch;
+  readonly source: AudioBufferSourceNode;
+  readonly gain: GainNode;
+  readonly holding: Holding;
+}
+
+function holdingOf({ priority = UNRANKED, duckDb = 0 }: Partial<Mixing>): Holding {
+  return { priority, level: 10 ** (-duckDb / DECIBELS_PER_TEN_FOLD), until: Infinity };
+}
+
+/** How long a rendered sound stays loud enough to hold others down, in seconds. */
+function audibleSeconds(samples: Float32Array, sampleRate: number): number {
+  const floor = AUDIBLE_SHARE * samples.reduce((most, value) => Math.max(most, Math.abs(value)), 0);
+
+  let length = samples.length;
+
+  while (length > 0 && Math.abs(samples[length - 1] ?? 0) <= floor) {
+    length--;
+  }
+
+  return length / sampleRate;
+}
 
 /** One set of oscillators: the tune's, or those of the pitched effects that play over it. */
 interface Bank {
   readonly voices: Voice[];
   readonly gate: GainNode;
   plays: boolean;
+  /** An effect's hold on the mix while it plays. */
+  holding?: Holding;
 }
 
 interface Voice {
@@ -197,8 +248,9 @@ function tune(voice: Voice, hz: number, at: number, bendMs: number, smooth: bool
 }
 
 /**
- * Play each part through its own oscillator. The tune and each pitched effect have their own, so they
- * all mix, and the tune carries on, turned down under the cues that ask for it. Percussive sounds play from buffers.
+ * Play each part through its own oscillator. The tune and each pitched effect have their own, and every
+ * strike of a percussive sound plays from a buffer of its own, so all of them mix, each at the level that
+ * the sounds of higher priority leave it.
  * Call `activate()` to open the Web Audio context and `close()` to release it. A browser keeps the
  * context suspended until a user gesture: calling `activate()` again from the gesture resumes it.
  */
@@ -213,12 +265,16 @@ export function browserAudioSink(): AudioSink {
   let duckGain: GainNode | undefined;
   let duckFilter: BiquadFilterNode | undefined;
   let patchGain: GainNode | undefined;
-  /** The context time until which percussion keeps the tune down. */
-  let duckedUntil = 0;
+  const ranks = new Map<number, Rank>();
+  const holdings = new Set<Holding>();
+  /** The level each ducked parameter was last sent to. */
+  const levels = new Map<AudioParam, number>();
   const pulses = new Map<number, PeriodicWave>();
   const rendered = new WeakMap<Patch, AudioBuffer>();
+  const audible = new WeakMap<Patch, number>();
   const impacts = new Map<number, Patch>();
-  const ringing = new Map<Patch, { source: AudioBufferSourceNode; gain: GainNode }>();
+  /** The strikes now ringing, the oldest first. */
+  const ringing = new Set<Strike>();
 
   function makePulse(audio: BaseAudioContext, duty: number): PeriodicWave {
     const wave = pulseWave(audio, duty);
@@ -289,7 +345,7 @@ export function browserAudioSink(): AudioSink {
       }
     }
 
-    for (const { source } of ringing.values()) {
+    for (const { source } of ringing) {
       source.stop();
     }
 
@@ -302,7 +358,9 @@ export function browserAudioSink(): AudioSink {
     duckFilter = undefined;
     patchGain = undefined;
     context = undefined;
-    duckedUntil = 0;
+    ranks.clear();
+    holdings.clear();
+    levels.clear();
     pulses.clear();
 
     try {
@@ -317,35 +375,101 @@ export function browserAudioSink(): AudioSink {
     bank.gate.gain.setTargetAtTime(bank.plays ? 1 : 0, at, FADE_SECONDS);
   }
 
+  /** The level that the sounds above a priority leave it at a moment. */
+  function levelAt(priority: number, at: number): number {
+    let level = 1;
+
+    for (const holding of holdings) {
+      if (holding.priority > priority && holding.until > at) {
+        level = Math.min(level, holding.level);
+      }
+    }
+
+    return level;
+  }
+
+  /** Ease a parameter through its values at these moments, from wherever it is now. */
+  function glide(
+    param: AudioParam,
+    now: number,
+    ends: readonly number[],
+    value: (at: number) => number,
+  ): void {
+    const first = value(now);
+    let last = levels.get(param) ?? param.value;
+
+    param.cancelScheduledValues(now);
+    param.setTargetAtTime(first, now, first < last ? DUCK_SECONDS : SWELL_SECONDS);
+    levels.set(param, first);
+    last = first;
+
+    for (const at of ends) {
+      const next = value(at);
+
+      if (next !== last) {
+        param.setTargetAtTime(next, at, next < last ? DUCK_SECONDS : SWELL_SECONDS);
+        last = next;
+      }
+    }
+  }
+
   /**
-   * Keep the tune down while a cue that ducks it sounds (`ducksMusic`), and until such a strike has
-   * mostly rung out. Each change eases from wherever the level is, so nothing clicks or restarts.
+   * Set every level for the sounds now holding the mix down, and schedule the swells back as each lets
+   * go. Called whenever a sound starts or is stopped.
    */
-  function duck(): void {
+  function mix(): void {
     if (!context || !duckGain || !duckFilter) {
       return;
     }
 
-    const at = context.currentTime;
-    const held =
-      [...effects].some(([voicing, bank]) => bank.plays && voicing.ducksMusic) ||
-      [...ringing.keys()].some((patch) => patch.loop && patch.ducksMusic);
-    const params = [
-      [duckGain.gain, DUCKED_LEVEL, 1],
-      [duckFilter.frequency, DUCKED_HERTZ, context.sampleRate / 2],
-    ] as const;
+    const now = context.currentTime;
+    const open = context.sampleRate / 2;
+    const muffled = 10 ** (-MUFFLE_DB / DECIBELS_PER_TEN_FOLD);
 
-    for (const [param, ducked, open] of params) {
-      param.cancelScheduledValues(at);
-
-      if (held || duckedUntil > at) {
-        param.setTargetAtTime(ducked, at, DUCK_SECONDS);
-      }
-
-      if (!held) {
-        param.setTargetAtTime(open, Math.max(at, duckedUntil), SWELL_SECONDS);
+    for (const holding of holdings) {
+      if (holding.until <= now) {
+        holdings.delete(holding);
       }
     }
+
+    const ends = [...new Set([...holdings].map(({ until }) => until))]
+      .filter(Number.isFinite)
+      .sort((a, b) => a - b);
+
+    glide(duckGain.gain, now, ends, (at) => levelAt(0, at));
+    glide(duckFilter.frequency, now, ends, (at) =>
+      levelAt(0, at) < muffled ? MUFFLED_HERTZ : open,
+    );
+
+    for (const [priority, { tone, patch }] of ranks) {
+      glide(tone.gain, now, ends, (at) => levelAt(priority, at));
+      glide(patch.gain, now, ends, (at) => levelAt(priority, at));
+    }
+  }
+
+  /** The roads of a priority, made when a sound of it first plays. */
+  function rankOf(audio: BaseAudioContext, priority: number): Rank {
+    let rank = ranks.get(priority);
+
+    if (!rank) {
+      ok(master, 'A playing sink has an output');
+      patchGain ??= makePatchGain(audio, master);
+      rank = { tone: audio.createGain(), patch: audio.createGain() };
+      rank.tone.connect(ensureOutput());
+      rank.patch.connect(patchGain);
+      ranks.set(priority, rank);
+    }
+
+    return rank;
+  }
+
+  function makePatchGain(audio: BaseAudioContext, output: AudioNode): GainNode {
+    const gain = audio.createGain();
+
+    gain.gain.value = PATCH_VOLUME;
+    gain.connect(output);
+
+    return gain;
   }
 
   function addTone(audio: BaseAudioContext, bank: Bank): Voice {
@@ -397,7 +521,7 @@ export function browserAudioSink(): AudioSink {
 
     if (!bank) {
       ok(voicing, 'Only an effect makes its voices when it sounds');
-      bank = bankInto(audio, ensureOutput());
+      bank = bankInto(audio, rankOf(audio, voicing.priority ?? UNRANKED).tone);
       effects.set(voicing, bank);
     }
 
@@ -483,13 +607,19 @@ export function browserAudioSink(): AudioSink {
       }
     }
 
-    const ducking = voicing?.ducksMusic === true && bank.plays !== count > 0;
-
     bank.plays = count > 0;
     openGate(bank, at);
 
-    if (ducking) {
-      duck();
+    if (voicing && bank.plays !== Boolean(bank.holding)) {
+      if (bank.holding) {
+        holdings.delete(bank.holding);
+        delete bank.holding;
+      } else {
+        bank.holding = holdingOf(voicing);
+        holdings.add(bank.holding);
+      }
+
+      mix();
     }
   }
 
@@ -499,7 +629,7 @@ export function browserAudioSink(): AudioSink {
     return outputGain;
   }
 
-  /** An effect is over: close its voices, and let the tune swell back if it was ducked. Without one, all. */
+  /** An effect is over: close its voices, and let what lay under it swell back. Without one, all. */
   function releaseEffect(voicing?: Voicing): void {
     if (!context) {
       return;
@@ -521,10 +651,12 @@ export function browserAudioSink(): AudioSink {
         oscillator.stop(at + PATCH_STOP_SECONDS);
       }
 
-      if (key.ducksMusic) {
-        duck();
+      if (bank.holding) {
+        holdings.delete(bank.holding);
       }
     }
+
+    mix();
   }
 
   function silence(): void {
@@ -561,43 +693,41 @@ export function browserAudioSink(): AudioSink {
       buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
       buffer.copyToChannel(samples, 0);
       rendered.set(patch, buffer);
+      audible.set(patch, audibleSeconds(samples, audio.sampleRate));
     }
 
     return buffer;
   }
 
+  function stopStrike(strike: Strike): void {
+    if (!context) {
+      return;
+    }
+
+    const at = context.currentTime;
+
+    strike.gain.gain.setTargetAtTime(0, at, PATCH_FADE_SECONDS);
+    strike.source.stop(at + PATCH_STOP_SECONDS);
+    ringing.delete(strike);
+    holdings.delete(strike.holding);
+  }
+
   function stopPatch(patch: Patch): void {
-    const voice = ringing.get(patch);
-
-    if (context && voice) {
-      const at = context.currentTime;
-
-      voice.gain.gain.setTargetAtTime(0, at, PATCH_FADE_SECONDS);
-      voice.source.stop(at + PATCH_STOP_SECONDS);
-      ringing.delete(patch);
-
-      if (patch.ducksMusic) {
-        duck();
+    for (const strike of ringing) {
+      if (strike.patch === patch) {
+        stopStrike(strike);
       }
     }
+
+    mix();
   }
 
   function stopPatches(): void {
-    duckedUntil = 0;
-
-    for (const patch of [...ringing.keys()]) {
-      stopPatch(patch);
-    }
-  }
-
-  function patchBus(audio: AudioContext, output: AudioNode): GainNode {
-    if (!patchGain) {
-      patchGain = audio.createGain();
-      patchGain.gain.value = PATCH_VOLUME;
-      patchGain.connect(output);
+    for (const strike of ringing) {
+      stopStrike(strike);
     }
 
-    return patchGain;
+    mix();
   }
 
   function playPatch(patch: Patch): void {
@@ -605,34 +735,38 @@ export function browserAudioSink(): AudioSink {
       return;
     }
 
-    stopPatch(patch);
+    const audio = context;
 
-    const source = context.createBufferSource();
-    const gain = context.createGain();
-    const buffer = bufferOf(context, patch);
+    // A held loop has one voice. Too many strikes at once: the oldest makes room.
+    for (const strike of ringing) {
+      if ((patch.loop && strike.patch === patch) || ringing.size >= MOST_STRIKES) {
+        stopStrike(strike);
+      }
+    }
+
+    const rank = rankOf(audio, patch.priority ?? UNRANKED);
+    const source = audio.createBufferSource();
+    const gain = audio.createGain();
+    const buffer = bufferOf(audio, patch);
+    const holding = holdingOf(patch);
+    const strike = { patch, source, gain, holding };
 
     source.buffer = buffer;
     source.loop = patch.loop === true;
-    source.connect(gain).connect(patchBus(context, master));
+    source.connect(gain).connect(rank.patch);
 
     source.onended = () => {
-      if (ringing.get(patch)?.source === source) {
-        ringing.delete(patch);
-      }
+      ringing.delete(strike);
     };
 
-    ringing.set(patch, { source, gain });
-    source.start();
-
-    if (!patch.ducksMusic) {
-      return;
-    }
-
     if (!patch.loop) {
-      duckedUntil = Math.max(duckedUntil, context.currentTime + buffer.duration * DUCK_SHARE);
+      holding.until = audio.currentTime + (audible.get(patch) ?? buffer.duration);
     }
 
-    duck();
+    ringing.add(strike);
+    holdings.add(holding);
+    source.start();
+    mix();
   }
 
   return {

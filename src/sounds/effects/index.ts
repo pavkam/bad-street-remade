@@ -2,6 +2,7 @@ import {
   glideTo,
   hold,
   type Instruction,
+  type Mixing,
   type Note,
   type Part,
   play,
@@ -180,24 +181,32 @@ export interface Percussion extends Track {
   readonly score: Patch;
 }
 
-/** How the game mixes a cue with the rest, apart from what its score says. */
-export interface Mixing {
-  /** Turn the music down while the cue sounds: for long, held and tune-like cues only. */
-  readonly ducksMusic?: boolean;
-}
+/*
+ * How loud each cue sits in the mix (../README.md, "The mix"). Every cue asked for plays to its end. While one
+ * sounds, the music and every cue of a lower priority are turned down by its `duckDb` decibels, and they
+ * swell back after it. The music is priority 0.
+ */
+
+/** Long and tune-like cues: over the music, under the fighting. */
+export const TUNE: Mixing = { priority: 1, duckDb: 8 };
+
+/** Blows and other short sounds of the fight: on top. */
+export const HIT: Mixing = { priority: 2, duckDb: 4.5 };
 
 /** Check the layers and wrap them as a track, so it is requested and stopped like any sound. */
-export function percussion(score: Patch, { ducksMusic }: Mixing = {}): Percussion {
+export function percussion(score: Patch, mixing: Partial<Mixing> = {}): Percussion {
   validatePatch(score);
   const duration = patchMs(score);
   const silent: Part = () => [rest(duration)];
-  const patch = ducksMusic ? { ...score, ducksMusic } : score;
+  const patch = { ...score, ...mixing };
+
+  validatePatch(patch);
 
   return { ...track([silent]), patch, score };
 }
 
 /** The track factory checks all waveform names and the entry bend before playback. */
-export function effect(score: Score, { ducksMusic }: Mixing = {}): Effect {
+export function effect(score: Score, mixing: Partial<Mixing> = {}): Effect {
   checkFields(score, ['parts', 'bendMs', 'portamentoMs', 'sustainMs', 'gainDb']);
   validateArray(score.parts, 'parts');
   const parts = score.parts.map(part);
@@ -210,7 +219,7 @@ export function effect(score: Score, { ducksMusic }: Mixing = {}): Effect {
     ...(score.sustainMs !== undefined && { sustainMs: score.sustainMs }),
     ...(score.gainDb !== undefined && { gainDb: score.gainDb }),
     ...(decayMs.some((time) => time !== 0) && { decayMs }),
-    ...(ducksMusic && { ducksMusic }),
+    ...mixing,
   };
 
   return { ...track(parts, { voicing }), score };

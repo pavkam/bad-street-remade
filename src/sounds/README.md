@@ -4,11 +4,19 @@ Which event asks for which sound is listed in [Sounds](../../docs/gameplay/music
 
 ## Percussive sounds
 
-Fighting sounds are **patches**: a JSON file with a list of `layers` that start together, rendered by [percussion.ts](../audio/percussion.ts) and exported with `percussion(score as Patch)`. A layer is a `sine`, `triangle`, `sawtooth`, `square` or `noise` wave with a `level` and a `decayMs`. Oscillators take `hz` and may glide `toHz` over `sweepMs`. Optional `delayMs`, `attackMs`, `holdMs`, `curve` and `drive` shape it, and `filter` (`lowpass`, `highpass` or `bandpass` with `hz`, `toHz` and `q`) colours it. A patch with `"loop": true` repeats while it keeps being requested. `gainDb` balances the whole sound.
+Fighting sounds are **patches**: a JSON file with a list of `layers` that start together, rendered by [percussion.ts](../audio/percussion.ts) and exported with `percussion(score as Patch, HIT)`. A layer is a `sine`, `triangle`, `sawtooth`, `square` or `noise` wave with a `level` and a `decayMs`. Oscillators take `hz` and may glide `toHz` over `sweepMs`. Optional `delayMs`, `attackMs`, `holdMs`, `curve` and `drive` shape it, and `filter` (`lowpass`, `highpass` or `bandpass` with `hz`, `toHz` and `q`) colours it. A patch with `"loop": true` repeats while it keeps being requested. `gainDb` balances the whole sound.
 
-## Ducking the music
+## The mix
 
-Every sound mixes with every other. A long, held or tune-like cue also turns the music down while it sounds: say so where the cue is exported, with `effect(score, { ducksMusic: true })` or `percussion(score as Patch, { ducksMusic: true })`. Short hits leave it off. The cues that have it are listed in [the music rules](../../docs/gameplay/music/index.md#what-happens-during-a-fight), and [sound-mix.test.mjs](../../tests/sound-mix.test.mjs) pins the list.
+Every cue asked for plays to its end, each request on voices of its own, beside earlier strikes of the same cue. Priority only decides loudness. While a cue sounds, the music and every cue of a lower priority are turned down by its `duckDb` decibels, at most as far as the strongest one above them asks, and swell back after it. Nothing is silenced, turned away or cut off.
+
+| Priority | Cues                                                                                   | Turns what lies under it down by |
+| -------- | -------------------------------------------------------------------------------------- | -------------------------------- |
+| 2        | `HIT`: the blows and other short sounds of the fight, and the shake                    | 4.5 dB                           |
+| 1        | `TUNE`: Granny's two sounds, the overhead hold, jump, fall, engine and the award chord | 8 dB                             |
+| 0        | the music                                                                              |                                  |
+
+Say where a cue sits when it is exported, with `effect(score, TUNE)` or `percussion(score as Patch, HIT)` from the [score reader](effects/index.ts). [sound-mix.test.mjs](../../tests/sound-mix.test.mjs) pins the ranks. A percussive cue holds the mix down while it is louder than a tenth of its peak, a loop until it is stopped, a pitched cue for as long as it plays. A duck of 6 dB or more also takes the highest overtones off the music. The sink allows 32 strikes and 24 pitched effects at once, far more than a fight asks for, and drops the oldest beyond that.
 
 A thump is a sine gliding down, its bite a few milliseconds of band-passed noise. A cue that told the player something by its pitch keeps that line as oscillator layers over the thump. The tests hold a patch under 750 ms unless it is named as longer. Keep part of every hit above 300 Hz so a laptop speaker plays it. `node tools/audio/percussion-levels.mjs` lists each patch's length, level and share above 300 Hz. The theme's loudest tick is about -21 dB.
 
@@ -52,7 +60,7 @@ For a moving sound, set `sustainMs` on the score to keep the attack at full volu
 
 The [Thug’s thrust](../../tests/audio-cues/retired-cues/thug-middle-strike.json) starts with a sharp square wave. The fourth part rests briefly, then answers with a rounder descending triangle wave. The [wider slash](../../tests/audio-cues/retired-cues/thug-outer-strike.json) gives both parts longer to sound.
 
-Effects mix with each other, each on voices of its own, over the theme: see [the music rules](../../docs/gameplay/music/index.md#what-happens-during-a-fight). Asking again for an effect that is still sounding starts it again, and `stop` ends it. Once the last sounding part ends or fades out, the next audio tick swells the theme back. The opening pause only applies when queuing music. The [short impact](effects/impact.json) that accompanies a screen shake sounds over everything else.
+Effects mix with each other, each on voices of its own, over the theme: see [the music rules](../../docs/gameplay/music/index.md#what-happens-during-a-fight). Asking again for an effect that is still sounding adds another beside it, and `stop` ends them all. Once the last sounding part ends or fades out, what lay under it swells back. The opening pause only applies when queuing music. The [short impact](effects/impact.json) that accompanies a screen shake sounds over everything else.
 
 The player starts the [headbutt](../../tests/audio-cues/retired-cues/headbutt.json) at contact and releases it when the impact pose ends, even if the move is interrupted.
 

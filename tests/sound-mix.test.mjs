@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { NO_OUTPUT, play, track } from '../dist/audio/index.js';
+import { NO_OUTPUT } from '../dist/audio/index.js';
 import { synthesizer } from '../dist/audio/synthesizer.js';
 import * as sounds from '../dist/sounds/index.js';
 
@@ -57,37 +57,32 @@ test('overlapping effects all sound, over the music and over each other', () => 
   assert.deepEqual(heard.released, [], 'none was cut off');
 });
 
-test('a cue asked for again replaces its own instance, and no other', () => {
+test('a cue asked for again sounds beside its earlier instance', () => {
   const { audio, heard, tick } = listen();
 
   audio.play(extraLife, 'a life');
-  audio.play(grannyProjectile, 'a purse');
-
-  for (let count = 0; count < 4; count++) {
-    tick();
-  }
-
+  tick();
+  tick();
   audio.play(extraLife, 'another life');
-  assert.deepEqual(audio.sounding, [grannyProjectile, extraLife]);
-  assert.deepEqual(heard.released, [], 'the first chord sounds until the next tick');
+  tick();
+  const voicings = [...tick()].filter(Boolean);
 
-  // The old voices close in the very tick that sounds the new ones: the tune stays ducked.
-  assert.ok(tick().has(extraLife.voicing));
-  assert.deepEqual(heard.released, [extraLife.voicing]);
+  assert.equal(voicings.length, 2, 'both chords are asked of the sink');
+  assert.notEqual(voicings[0], voicings[1], 'each on voices of its own');
+  assert.deepEqual(heard.released, [], 'neither is cut off');
+  assert.deepEqual(audio.sounding, [extraLife]);
+
+  audio.stop(extraLife);
+  assert.deepEqual(heard.released, voicings, 'their owner stops both');
 });
 
-test('a score without instruments closes its earlier voices too', () => {
-  const { audio, heard, tick } = listen();
-  const beep = track([() => [play('A4', 500)]]);
+test('every strike of a percussive sound is asked of the sink', () => {
+  const { audio, heard } = listen();
 
-  audio.play(beep, 'once');
-  tick();
-  const [voicing] = [...tick()].filter(Boolean);
-
-  audio.play(beep, 'again');
-  tick();
-  assert.equal(heard.released.length, 1);
-  assert.equal(heard.released[0], voicing);
+  audio.play(punch, 'one');
+  audio.play(punch, 'two');
+  assert.deepEqual(heard.patches, [punch.patch, punch.patch]);
+  assert.deepEqual(heard.stopped, []);
 });
 
 test('an owner stops its own effect and leaves the others', () => {
@@ -102,10 +97,26 @@ test('an owner stops its own effect and leaves the others', () => {
   assert.deepEqual(heard.released, [grannyProjectile.voicing]);
 });
 
-test('the long cues, and only those, turn the music down', () => {
-  const ducking = Object.entries(sounds)
-    .filter(([, sound]) => sound.voicing?.ducksMusic || sound.patch?.ducksMusic)
-    .map(([name]) => name);
+test('the fighting ranks over the long cues, and every cue over the music', () => {
+  const ranks = { 1: [], 2: [] };
 
-  assert.deepEqual(ducking.sort(), ['extraLife', 'grannyProjectile', 'grannyTurn', 'heldStrike']);
+  for (const [name, sound] of Object.entries(sounds)) {
+    const mixing = sound.patch ?? sound.voicing;
+
+    if (mixing) {
+      assert.equal(mixing.duckDb > 0, true, `${name} turns down what lies under it`);
+      ranks[mixing.priority].push(name);
+    }
+  }
+
+  assert.deepEqual(ranks[1].sort(), [
+    'extraLife',
+    'grannyProjectile',
+    'grannyTurn',
+    'heldStrike',
+    'jump',
+    'knockdown',
+    'recovery',
+  ]);
+  assert.ok(ranks[2].includes('punch') && ranks[2].includes('kick'));
 });

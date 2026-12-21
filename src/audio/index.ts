@@ -84,8 +84,16 @@ export interface Instruction {
 /** One musical part. Each call starts a fresh sequence of instructions. */
 export type Part = () => Iterable<Instruction>;
 
+/** Where a cue sits in the mix. The music is priority 0. */
+export interface Mixing {
+  /** While it sounds, the cue turns down the music and every cue of a lower priority. */
+  readonly priority: number;
+  /** By how many decibels it turns them down. */
+  readonly duckDb: number;
+}
+
 /** Native oscillator shapes in part order and the bend into the first chord of a cue. */
-export interface Voicing {
+export interface Voicing extends Partial<Mixing> {
   readonly waves: readonly Exclude<OscillatorType, 'custom'>[];
   readonly bendMs: number;
   /** Smooth later pitch changes within a sounding part over this many milliseconds. */
@@ -96,8 +104,6 @@ export interface Voicing {
   readonly sustainMs?: number;
   /** Time for each sounding part to fade to silence. Zero or omitted sustains the part. */
   readonly decayMs?: readonly number[];
-  /** Turn the music down while this cue sounds. Short hits leave it alone. */
-  readonly ducksMusic?: boolean;
 }
 
 interface TrackOptions {
@@ -178,9 +184,9 @@ export interface AudioSink {
   silence(): void;
   /** End the pitched effect with these instruments, or without any, every one. */
   releaseEffect?(voicing?: Voicing): void;
-  /** Sound a percussive patch now. Another strike of the same patch replaces the one still ringing. */
+  /** Sound a percussive patch now, beside any strike of it still ringing. A loop has one voice. */
   playPatch?(patch: Patch): void;
-  /** Fade a patch out early. */
+  /** Fade every strike of a patch out early. */
   stopPatch?(patch: Patch): void;
   /** Fade every patch out. */
   stopPatches?(): void;
