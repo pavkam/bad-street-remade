@@ -1,37 +1,29 @@
 {
   "fresh": {
-    "players": [
-      {
-        "lives": 0,
-        "streetId": 0,
-        "passedStage": false,
-        "completion": 0,
-        "checkpoint": 0,
-        "score": 0,
-        "stageNumber": 0
-      },
-      {
-        "lives": 0,
-        "streetId": 0,
-        "passedStage": false,
-        "completion": 0,
-        "checkpoint": 0,
-        "score": 0,
-        "stageNumber": 0
-      }
-    ],
-    "ordinal": 0,
+    "player": {
+      "lives": 0,
+      "streetId": 0,
+      "passedStage": false,
+      "completion": 0,
+      "checkpoint": 0,
+      "score": 0,
+      "stageNumber": 0
+    },
     "stageSecondsRemaining": 0,
     "updatesToNextStageSecond": 0,
     "furthestStreetId": 0,
-    "purse": [
-      { "progress": 0, "lastSeen": 0 },
-      { "progress": 0, "lastSeen": 0 }
-    ],
-    "savedPlayerCount": 0,
+    "purse": {
+      "progress": 0,
+      "lastSeen": 0
+    },
     "menuIdlePolls": 0,
-    "demoPollsLeft": 0,
-    "playerCount": 0
+    "demoPollsLeft": 0
   },
-  "resetLeftDifferent": [{ "field": "session.players.0.stageNumber", "afterReset": 37, "fresh": 0 }]
+  "resetLeftDifferent": [
+    {
+      "field": "session.players.0.stageNumber",
+      "afterReset": 37,
+      "fresh": 0
+    }
+  ]
 }

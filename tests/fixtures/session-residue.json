@@ -1,7 +1,7 @@
 {
   "stageNumbers": {
     "rows": 400,
-    "digest": "a51522474f8720153c05616446e051e2b9f2dab180750ae6589769498ab124e7"
+    "digest": "a0c1eb030f7211d526590c0e89b4ac9583908b63b7fc0db72b7b731f29393e19"
   },
   "menuSelections": [
     [
@@ -9,14 +9,8 @@
       {
         "streetId": 1,
         "stageNumber": 1,
-        "alternate": {
-          "streetId": 1,
-          "stageNumber": 1
-        },
-        "twoPlayers": false,
         "menu": {
           "street": 1,
-          "players": 1,
           "furthest": 3
         }
       }
@@ -26,14 +20,8 @@
       {
         "streetId": 2,
         "stageNumber": 2,
-        "alternate": {
-          "streetId": 2,
-          "stageNumber": 2
-        },
-        "twoPlayers": false,
         "menu": {
           "street": 2,
-          "players": 1,
           "furthest": 3
         }
       }
@@ -43,14 +31,8 @@
       {
         "streetId": 3,
         "stageNumber": 3,
-        "alternate": {
-          "streetId": 3,
-          "stageNumber": 3
-        },
-        "twoPlayers": false,
         "menu": {
           "street": 3,
-          "players": 1,
           "furthest": 3
         }
       }
@@ -60,14 +42,8 @@
       {
         "streetId": 1,
         "stageNumber": 1,
-        "alternate": {
-          "streetId": 1,
-          "stageNumber": 1
-        },
-        "twoPlayers": false,
         "menu": {
           "street": 1,
-          "players": 1,
           "furthest": 3
         }
       }
@@ -77,14 +53,8 @@
       {
         "streetId": 3,
         "stageNumber": 3,
-        "alternate": {
-          "streetId": 3,
-          "stageNumber": 3
-        },
-        "twoPlayers": false,
         "menu": {
           "street": 3,
-          "players": 1,
           "furthest": 3
         }
       }
@@ -94,14 +64,8 @@
       {
         "streetId": 2,
         "stageNumber": 2,
-        "alternate": {
-          "streetId": 2,
-          "stageNumber": 2
-        },
-        "twoPlayers": false,
         "menu": {
           "street": 2,
-          "players": 1,
           "furthest": 3
         }
       }
@@ -111,65 +75,8 @@
       {
         "streetId": 1,
         "stageNumber": 1,
-        "alternate": {
-          "streetId": 1,
-          "stageNumber": 1
-        },
-        "twoPlayers": false,
         "menu": {
           "street": 1,
-          "players": 1,
-          "furthest": 3
-        }
-      }
-    ],
-    [
-      "23",
-      {
-        "streetId": 1,
-        "stageNumber": 1,
-        "alternate": {
-          "streetId": 1,
-          "stageNumber": 1
-        },
-        "twoPlayers": true,
-        "menu": {
-          "street": 1,
-          "players": 2,
-          "furthest": 3
-        }
-      }
-    ],
-    [
-      "223",
-      {
-        "streetId": 1,
-        "stageNumber": 1,
-        "alternate": {
-          "streetId": 1,
-          "stageNumber": 1
-        },
-        "twoPlayers": false,
-        "menu": {
-          "street": 1,
-          "players": 1,
-          "furthest": 3
-        }
-      }
-    ],
-    [
-      "123",
-      {
-        "streetId": 2,
-        "stageNumber": 2,
-        "alternate": {
-          "streetId": 2,
-          "stageNumber": 2
-        },
-        "twoPlayers": true,
-        "menu": {
-          "street": 2,
-          "players": 2,
           "furthest": 3
         }
       }

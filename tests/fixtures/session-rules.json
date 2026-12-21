@@ -33,25 +33,15 @@
     [10, 2, 110]
   ],
   "stageClockTicks": {
-    "rows": 96,
-    "digest": "7b191e3df286304118519e4350e65641016ff8b925180195c517123024a43ac1"
+    "rows": 64,
+    "digest": "175902065208bd5bda11372c290ceda84c29c82c31494bf2162981a85cb18430"
   },
-  "playerAlternation": [
-    [1, 0, "first", false, "first", [4, true, 3, 1, 1234], [0, true, 5, 0, 77700]],
-    [1, 0, "second", false, "second", [4, true, 3, 1, 1234], [0, true, 5, 0, 77700]],
-    [1, 3, "first", false, "first", [4, true, 3, 1, 1234], [3, true, 5, 0, 77700]],
-    [1, 3, "second", false, "second", [4, true, 3, 1, 1234], [3, true, 5, 0, 77700]],
-    [2, 0, "first", false, "first", [4, true, 3, 1, 1234], [0, true, 5, 0, 77700]],
-    [2, 0, "second", false, "second", [4, true, 3, 1, 1234], [0, true, 5, 0, 77700]],
-    [2, 3, "first", true, "second", [3, false, 5, 0, 77700], [4, true, 3, 1, 1234]],
-    [2, 3, "second", true, "first", [3, false, 5, 0, 77700], [4, true, 3, 1, 1234]]
-  ],
   "lifecycle": {
-    "rows": 576,
-    "digest": "c55d5fff0ad6378f14e6ef2c2139a54a9cf1ae3c598f109ed37cf44892bb5f94"
+    "rows": 192,
+    "digest": "a22f3a9b595d8502c3a58a28cdfcc381a8f166027862d21e975981d71fa0a1fc"
   },
   "timeBonus": {
-    "rows": 1800,
-    "digest": "6c691966df36401524202db3febb6c8c06622d8e2bb0e9109ee22a3365475eb2"
+    "rows": 900,
+    "digest": "00ccbe4920d2d87b481e056efaa7dffc76a66dde73e66ea9568baf8f46a78b1f"
   }
 }

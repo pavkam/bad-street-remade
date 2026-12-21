@@ -6,7 +6,7 @@ import { game as createGame } from '../dist/game/game.js';
 import { STEP_MS } from '../dist/timing.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
-import { ordinalOfTurn, recordedStreetOf, scoreOf } from './adapters/session-probe.mjs';
+import { recordedStreetOf, scoreOf } from './adapters/session-probe.mjs';
 import { byteOfCompletion } from './adapters/stage-completion.mjs';
 
 // The session used to be reset once, before the title menu, on the state the controller had just
@@ -14,7 +14,7 @@ import { byteOfCompletion } from './adapters/stage-completion.mjs';
 // made on 556056e, before the reset was deleted, from a freshly built game and from a game made dirty
 // in every field and then reset; the two agreed in every field but one, the stage number of the live
 // player (37 after the reset, 0 when built). Nothing shows it: the stage number is read only by the
-// stage card, after the title menu has set it for both players (docs/evidence/removed-actor-routines.md).
+// stage card, after the title menu has set it (docs/evidence/removed-actor-routines.md).
 const { fresh, resetLeftDifferent } = JSON.parse(
   readFileSync(new URL('./fixtures/fresh-session.json', import.meta.url), 'utf8'),
 );
@@ -34,32 +34,22 @@ function player(record) {
 test('a newly built game has the session state that the deleted reset left', () => {
   const { session } = createGame();
 
-  assert.deepEqual(
-    session.players.map((record) => player(record)),
-    fresh.players,
-  );
-  assert.equal(ordinalOfTurn(session.turn), fresh.ordinal);
+  assert.deepEqual(player(session.active), fresh.player);
   assert.equal(session.secondsRemaining, fresh.stageSecondsRemaining);
   assert.equal(
     Math.round(session.millisecondsToNextSecond / STEP_MS),
     Math.ceil(fresh.updatesToNextStageSecond / 3),
   );
-  assert.deepEqual(
-    session.players.map((record) => record.unitProgress(purseProgress)),
-    fresh.purse,
-  );
-  // No game yet: the number of players was 0, which is the demo's mode.
-  assert.equal(fresh.playerCount, 0);
+  assert.deepEqual(session.active.unitProgress(purseProgress), fresh.purse);
+  // No game yet, which is the demo's mode.
   assert.equal(session.isDemo, true);
 });
 
 test('the menu starts with no idle frames and the first streets, and a demo with its own length', async () => {
-  // These were session cells (and the saved player count, which the menu's own choice replaces). The menu
-  // holds its own now; it is built with the first three streets and a demo with its
+  // These were session cells. The menu holds its own now; it is built with the first three streets and a demo with its
   // starting poll count.
   assert.equal(fresh.menuIdlePolls, 0);
   assert.equal(fresh.demoPollsLeft, 0);
-  assert.equal(fresh.savedPlayerCount, 0);
   assert.equal(fresh.furthestStreetId, 0);
   const host = testHost();
   const { renderer } = host;

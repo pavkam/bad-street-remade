@@ -34,7 +34,6 @@ function stageNumbers() {
         streetId,
         active.streetIndex + 1,
         active.stageNumber,
-        active.earnsTimeBonus,
         game.lobby.furthestStreetIndex + 1,
       ]);
     }
@@ -43,7 +42,7 @@ function stageNumbers() {
   return { rows: rows.length, digest: sha(rows) };
 }
 
-/** The menu's keys: 1 changes the street, 2 the players, 3 starts. */
+/** The menu's keys: 1 changes the street, 3 starts. */
 const MENU_SCRIPTS = [
   ['3'],
   ['1', '3'],
@@ -52,9 +51,6 @@ const MENU_SCRIPTS = [
   ['1', '1', '1', '1', '1', '3'],
   ['1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '3'],
   ['1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '3'],
-  ['2', '3'],
-  ['2', '2', '3'],
-  ['1', '2', '3'],
 ];
 
 async function menuSelections() {
@@ -69,7 +65,9 @@ async function menuSelections() {
       const { session } = game;
 
       if (name === 'menu.ready') {
-        choices = menuChoices(game);
+        const { street, furthest } = menuChoices(game);
+
+        choices = { street, furthest };
         const key = script[step++];
 
         game.keyboard.press(`Digit${key}`, key);
@@ -80,14 +78,6 @@ async function menuSelections() {
         record = {
           streetId: session.active.streetIndex + 1,
           stageNumber: session.active.stageNumber,
-          alternate:
-            session.alternate === undefined
-              ? null
-              : {
-                  streetId: session.alternate.streetIndex + 1,
-                  stageNumber: session.alternate.stageNumber,
-                },
-          twoPlayers: session.isTwoPlayerGame,
           menu: choices,
         };
 
