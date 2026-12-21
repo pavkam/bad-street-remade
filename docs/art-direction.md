@@ -40,9 +40,9 @@ Watch the planted foot, then follow the hand or weapon through the swing. Let th
 
 ## The scoreboard has teeth
 
-![The brawler blinks, the bulldog pants and a star pops where each hit knocks a tooth loose.](hud.gif)
+![The brawler blinks, the right-hand portrait changes from bulldog to thug, granny and gorilla, and hits knock teeth that tumble off the panel.](hud.gif)
 
-This loop uses the game’s HUD with staged hits so you can see both reactions. It was recorded before two-player mode was removed, so it ends with the faces on swapped sides.
+This loop draws the game’s HUD through a staged fight, so you can see lost teeth, dazed faces and each change of opponent. Record it again with [the HUD recorder](../tools/hud-gif.mjs) after changing the panel.
 
 The [HUD](../src/hud/hud.ts) hangs on a brick wall. The grinning brawler stands for the player. Give him eyebrows thick enough to lift weights and a chin with its own biceps. Keep that jaw in place when he blinks or sees stars. The other end of the panel belongs to whoever is being fought, with a portrait that has its own idle gag and dazed face. The bulldog is the house mascot and stands in when nobody is.
 

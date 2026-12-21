@@ -19,6 +19,10 @@ node tools/motion/index.mjs --unit player --move walk --at 500 --out test-result
 
 [Capture](motion/capture.mjs) advances real unit scripts and samples both facings. The [CLI](motion/index.mjs) prints JSON and writes a contact sheet, a timeline and the requested PNG samples. Use `--compare` with a prior output directory or `--viewer` for an offline preview. See the [motion guide](../docs/authoring-units.md) for examples and the [tool tests](../tests/tools/motion.test.mjs) for the output contract.
 
+## The HUD loop
+
+[hud-gif.mjs](hud-gif.mjs) records [the loop in the art direction](../docs/art-direction.md#the-scoreboard-has-teeth) from the built panel. It needs ffmpeg. Run `npm run build`, then `node tools/hud-gif.mjs`.
+
 ## Verification
 
 [verify.mjs](gates/verify.mjs) builds once, checks that the build stays unchanged and runs the [standard checks](../tests/README.md). [test-files.mjs](gates/test-files.mjs) bounds test concurrency. [artwork-check.mjs](gates/artwork-check.mjs) checks the cast, occupied space and spawn requests in a street. See the [street guide](../docs/authoring-streets.md#the-scene) for interpreting a warning.
