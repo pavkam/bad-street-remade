@@ -296,7 +296,25 @@ function addLayer(out: Float32Array, layer: Layer, index: number, sampleRate: nu
   }
 }
 
-/** Render a patch to samples between -1 and 1. */
+/** Above this level a patch's layers, added together, are bent toward the ceiling. */
+const SOFT_KNEE = 0.7;
+/** No sample reaches full scale: a flat top is what a hard clip sounds like. */
+const CEILING = 0.98;
+
+/** Exactly linear up to the knee, then bending smoothly toward the ceiling without a corner. */
+function soften(value: number): number {
+  const over = Math.abs(value) - SOFT_KNEE;
+
+  if (over <= 0) {
+    return value;
+  }
+
+  const room = CEILING - SOFT_KNEE;
+
+  return Math.sign(value) * (SOFT_KNEE + room * Math.tanh(over / room));
+}
+
+/** Render a patch to samples short of full scale. */
 export function renderPatch(patch: Patch, sampleRate: number): Float32Array<ArrayBuffer> {
   validatePatch(patch);
   ok(sampleRate > 0, 'Sound needs a sample rate');
@@ -309,7 +327,7 @@ export function renderPatch(patch: Patch, sampleRate: number): Float32Array<Arra
   });
 
   for (let sample = 0; sample < out.length; sample++) {
-    out[sample] = Math.max(-1, Math.min(1, (out[sample] ?? 0) * gain));
+    out[sample] = soften((out[sample] ?? 0) * gain);
   }
 
   return out;

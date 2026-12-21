@@ -1,7 +1,7 @@
 {
   "startMs": 0,
   "durationMs": 80,
-  "peakDb": -7,
+  "peakDb": -7.1,
   "onsets": 1,
   "centroidHz": 129,
   "bandsDb": [0, -16, -16, -25, -38],

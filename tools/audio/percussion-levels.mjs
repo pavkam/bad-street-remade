@@ -39,7 +39,7 @@ for (const [name, { patch }] of Object.entries(sounds)) {
   console.log(
     name.padEnd(18),
     String(Math.round(patchMs(patch))).padStart(4),
-    db(Math.max(...x.map(Math.abs))).padStart(7),
+    db(x.reduce((most, v) => Math.max(most, Math.abs(v)), 0)).padStart(7),
     db(loudest || rms(x)).padStart(12),
     String(Math.round((100 * rms(high)) / rms(x))).padStart(11),
     String(Math.round((crossings * RATE) / 2 / x.length)).padStart(12),

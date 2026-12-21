@@ -1,9 +1,9 @@
 {
   "startMs": 0,
   "durationMs": 169,
-  "peakDb": -7,
+  "peakDb": -7.2,
   "onsets": 1,
-  "centroidHz": 97,
+  "centroidHz": 96,
   "bandsDb": [0, -18, -35, -37, -42],
   "envelopeDb": [
     -11, -10, -13, -12, -14, -17, -17, -19, -21, -22, -24, -27, -30, -33, -38, -44, -52
