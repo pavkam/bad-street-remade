@@ -115,6 +115,16 @@ export function soundCheck(): void {
     save(choice.value, score());
   });
 
+  /** The chosen sound turns the theme down here as it does in the game. */
+  function mixing(): { ducksMusic: boolean } {
+    const shipped = sounds[choice.value as keyof typeof sounds] as {
+      readonly voicing?: { readonly ducksMusic?: boolean };
+      readonly patch?: { readonly ducksMusic?: boolean };
+    };
+
+    return { ducksMusic: (shipped.voicing ?? shipped.patch)?.ducksMusic === true };
+  }
+
   const sink = browserAudioSink();
   let audio: ReturnType<typeof synthesizer> | undefined;
   let timer: number | undefined;
@@ -170,8 +180,8 @@ export function soundCheck(): void {
 
     const player = synthesizer({
       ...sink,
-      releaseEffect() {
-        sink.releaseEffect?.();
+      releaseEffect(voicing) {
+        sink.releaseEffect?.(voicing);
 
         // A pitched effect has ended. A percussive one gives the label back by its own timer.
         if (holding === undefined && fading === undefined) {
@@ -221,7 +231,7 @@ export function soundCheck(): void {
         return;
       }
 
-      const sound = percussion(current);
+      const sound = percussion(current, mixing());
 
       auditioning = true;
       audio.play(sound, choice.value);
@@ -249,7 +259,7 @@ export function soundCheck(): void {
     // Allow a new audition to interrupt even another copy of the same effect.
     release();
     auditioning = true;
-    audio.play(effect(current), choice.value);
+    audio.play(effect(current, mixing()), choice.value);
     playing.textContent = choice.selectedOptions.item(0)?.text ?? choice.value;
 
     if (loops) {

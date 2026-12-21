@@ -65,9 +65,25 @@ interface Performance {
   endsBeforeNextTick: boolean;
 }
 
-/** A score without instruments still needs voices of its own, apart from the tune's. */
+const plainVoicings = new WeakMap<Track, Voicing>();
+
+/**
+ * A score without instruments still needs voices of its own, apart from the tune's. The sink knows
+ * them by this object, so a track keeps the same one from one performance to the next.
+ */
 function voicingOf(track: Track): Voicing {
-  return track.voicing ?? { waves: track.parts.map(() => 'square' as const), bendMs: 0 };
+  if (track.voicing) {
+    return track.voicing;
+  }
+
+  const voicing = plainVoicings.get(track) ?? {
+    waves: track.parts.map(() => 'square' as const),
+    bendMs: 0,
+  };
+
+  plainVoicings.set(track, voicing);
+
+  return voicing;
 }
 
 /**

@@ -737,6 +737,13 @@ test('the tune ducks while any long cue sounds, and short hits leave its level a
   stopPatch(heldStrike.patch);
   assert.equal(level(), 1, 'and it swells back with the last one');
 
+  // A cue starting again closes its voices and opens new ones at once: the tune stays down.
+  playTones([500, 600], grannyProjectile.voicing);
+  releaseEffect(grannyProjectile.voicing);
+  playTones([500, 600], grannyProjectile.voicing);
+  assert.equal(level(), 0.4);
+  releaseEffect(grannyProjectile.voicing);
+
   // Each change is an eased fade from wherever the level is, never a jump.
   assert.ok(duck.every(([value]) => value === 'cancel' || value === 0.4 || value === 1));
   await close();

@@ -103,8 +103,8 @@ async function render(build, seconds, cues) {
       for (const [ms, stop] of stops) {
         await stop;
 
-        for (const { id, at, held = 0 } of cues) {
-          const starts = previous < at * 1000 && ms >= at * 1000;
+        for (const { id, at, held = 0, asks = [at] } of cues) {
+          const starts = asks.some((ask) => previous < ask * 1000 && ms >= ask * 1000);
           // A held sound is asked for again about every audio tick.
           const repeats = held > 0 && ms > at * 1000 && ms < (at + held) * 1000 && ms % 56 < 8;
 
@@ -171,6 +171,8 @@ const peakDb = (x) => 20 * Math.log10(x.reduce((m, v) => Math.max(m, Math.abs(v)
 
 /** Each row: clip name, what happens in the game, the cues of the old build and of the new one. */
 const one = (id, held) => [{ id, at: 1.5, held }];
+// The granny asks again with each turn of her purse, three times in all.
+const turning = [{ id: 'grannyTurn', at: 1.5, asks: [1.5, 1.722, 1.944] }];
 const rows = [
   ['kick', 'Spin kick and jump kick contact', one('knockback'), one('kick')],
   ['rising-low-blow', 'Rising low blow and turning knee contact', one('lowHit'), one('kick')],
@@ -240,8 +242,8 @@ const rows = [
   [
     'granny-turn',
     "Granny's purse turning (pitched score unchanged)",
-    one('grannyTurn', 1.2),
-    one('grannyTurn', 1.2),
+    turning,
+    turning,
   ],
   [
     'granny-purse',

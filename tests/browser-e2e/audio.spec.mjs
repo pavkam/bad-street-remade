@@ -572,8 +572,8 @@ test('pitched effects let the tune swell back, and a cut-off strike does not cli
 
     for (const name of ['jump', 'grannyTurn', 'grannyProjectile', 'extraLife']) {
       const ask = (audio, ms) => {
-        // A looping turn is asked for again while the purse goes round.
-        if (ms === 800 || (name === 'grannyTurn' && ms > 800 && ms < 2000 && ms % 56 === 0)) {
+        // The granny asks again with each turn of her purse, three times in all.
+        if (ms === 800 || (name === 'grannyTurn' && (ms === 1024 || ms === 1248))) {
           audio.play(sounds[name], 'granny');
         }
 

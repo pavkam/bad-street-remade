@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { NO_OUTPUT } from '../dist/audio/index.js';
+import { NO_OUTPUT, play, track } from '../dist/audio/index.js';
 import { synthesizer } from '../dist/audio/synthesizer.js';
 import * as sounds from '../dist/sounds/index.js';
 
@@ -74,6 +74,20 @@ test('a cue asked for again replaces its own instance, and no other', () => {
   // The old voices close in the very tick that sounds the new ones: the tune stays ducked.
   assert.ok(tick().has(extraLife.voicing));
   assert.deepEqual(heard.released, [extraLife.voicing]);
+});
+
+test('a score without instruments closes its earlier voices too', () => {
+  const { audio, heard, tick } = listen();
+  const beep = track([() => [play('A4', 500)]]);
+
+  audio.play(beep, 'once');
+  tick();
+  const [voicing] = [...tick()].filter(Boolean);
+
+  audio.play(beep, 'again');
+  tick();
+  assert.equal(heard.released.length, 1);
+  assert.equal(heard.released[0], voicing);
 });
 
 test('an owner stops its own effect and leaves the others', () => {
