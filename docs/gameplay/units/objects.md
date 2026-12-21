@@ -10,9 +10,13 @@ The [thug's blade](enemies.md#thug) stays in his hand and reaches ahead of the s
 
 ## Things that fly free
 
+Pages: [Granny's purse](granny-purse.md), [basketball](basketball.md), [banana](banana.md).
+
 [Granny's purse](enemies.md#granny) flies straight. The [dribbler's shot](enemies.md#dribbler) and the gorilla's banana can rise and fall unpredictably. Once launched they travel on their own until they hit or leave the play area. A weapon can outlast the enemy who launched it and delay a [street clear](../streets/checkpoints.md#clearing-a-street).
 
 ## Heart or bomb
+
+Pages: [flying heart](flying-heart.md), [bomb](bomb.md).
 
 [Shorty](enemies.md#shorty) can try a bomb first. Once a bomb is out, there's no room for a heart. If he skips the bomb, he can offer a heart instead. If another object already occupies the shared place, he drops nothing.
 
@@ -32,6 +36,8 @@ flowchart TD
 Touch the heart to refill stamina and earn [points](../scoring.md). The [award chord](../music/effects.md#the-award-chord) also plays for an extra life. Reach the sputtering bomb with [Down and Attack](player.md#attacks-by-street) to send it bouncing away for points. Otherwise the fuse burns down, the street [shakes](../streets/scrolling.md#shaking-the-view) and the blast can throw you off your feet.
 
 ## Speech bubbles
+
+[Speech bubbles in full](speech-bubbles.md).
 
 A bubble can mark progress toward Granny's next throw (**BRUTE!**), her show of the purse (**!**) or a successful grab on the bulldog (**NICE DOG!**). These bubbles use [overhead space](../streets/encounters.md#room-on-the-street) and can disappear when a taller fighter needs it.
 

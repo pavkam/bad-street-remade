@@ -2,6 +2,10 @@
 
 [Gameplay](../index.md) › [Units](index.md)
 
+![The blond brawler in his fighting stance](../../../assets/graphics/sprites/player/fighting-stance.png)
+
+A blond, bare-chested bruiser with a lot of chin. See the [sprites](../../../assets/graphics/sprites/player/). The rules live in [player.ts](../../../src/units/player.ts).
+
 ## Controls
 
 | Key                                    | In a fight                                            | In a menu                              |
@@ -64,3 +68,36 @@ On Streets Two and Seven, Up and Attack catches an opponent and swings them from
 ## Picking your moment
 
 Watch the opponent as well as your fighter. A [heavy opponent](enemies.md#bruiser) can make a lift backfire. A [black belt](enemies.md#black-belt) can check whether you've already crouched before deciding to follow up.
+
+## Every move
+
+| Move                    | How                                       | Streets                                                                                                                                                                                                   |
+| ----------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Walk                    | Left or Right                             | All                                                                                                                                                                                                       |
+| Crouch                  | Down                                      | All                                                                                                                                                                                                       |
+| Jump                    | Up, with Left or Right for a running jump | All                                                                                                                                                                                                       |
+| Low grab                | Down and Attack                           | All                                                                                                                                                                                                       |
+| Punching combination    | Up and Attack                             | [One](../streets/index.md#street-one), [Six](../streets/index.md#street-six)                                                                                                                              |
+| Headbutt                | Forward and Attack                        | [One](../streets/index.md#street-one), [Six](../streets/index.md#street-six)                                                                                                                              |
+| Grab and swing          | Up and Attack                             | [Two](../streets/index.md#street-two), [Seven](../streets/index.md#street-seven)                                                                                                                          |
+| Knee drive              | Forward and Attack                        | [Two](../streets/index.md#street-two), [Seven](../streets/index.md#street-seven)                                                                                                                          |
+| Rising low blow         | Up and Attack                             | [Three](../streets/index.md#street-three), [Eight](../streets/index.md#street-eight)                                                                                                                      |
+| Turning knee            | Forward and Attack                        | [Three](../streets/index.md#street-three), [Eight](../streets/index.md#street-eight)                                                                                                                      |
+| Overhead lift and throw | Up and Attack                             | [Four](../streets/index.md#street-four), [Nine](../streets/index.md#street-nine)                                                                                                                          |
+| Two-handed punch        | Forward and Attack                        | [Four](../streets/index.md#street-four), [Nine](../streets/index.md#street-nine)                                                                                                                          |
+| Jumping kick            | Up and Attack, or Up, Forward and Attack  | [Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten)                                                                                                                            |
+| Body slam               | Forward and Attack                        | [Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten)                                                                                                                            |
+| Spinning kick           | Back and Attack                           | [One](../streets/index.md#street-one), [Two](../streets/index.md#street-two), [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five) |
+
+## Health, lives and score
+
+- Your health is a mouthful of teeth. Most blows take a few; being knocked off your feet takes half. A [heart](flying-heart.md) restores them all, and so does a new life.
+- You start with a full stock of spare lives, which is also the most you can hold. Scores in certain ranges [earn one back](../scoring.md#extra-lives).
+- Beating enemies, bombs, hearts and time left on the clock all [score](../scoring.md).
+- When the [clock](../streets/checkpoints.md#running-out-of-time) runs out your teeth drain.
+
+The settings are `maxHealth`, `knockdownStamina`, `startingLives` and `maxLives` in [parameters.ts](../../../src/parameters.ts).
+
+## Face, sounds and words
+
+Your grinning face sits at the left of the panel, blinking and wincing when hit. The [sound list](../music/effects.md#what-you-hear-when) says what each move sounds like. You may grumble "oof", "ugh", "ow", "???", "huh", "meh", "hmph", "yikes", "zoinks", "nope", "ha", "lol" or "oi"; [when](objects.md#small-talk).

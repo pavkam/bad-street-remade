@@ -36,9 +36,13 @@ Blows you land make their own [sounds](../music/effects.md#what-you-hear-when). 
 
 ## Thug
 
+[Thug in full](thug.md).
+
 A thug can rush from either side, patrol, let you pass or turn back. Swings, thrusts and crossing slashes have different timing. The [blade](objects.md#attacks-that-stay-with-the-fighter) can reach beyond the fighter and disappears when he changes moves. A standing jump can make him flinch. He can then resume the interrupted move. Listen for the different [knife sounds](../music/effects.md#what-you-hear-when).
 
 ## Granny
+
+[Granny in full](granny.md).
 
 Granny patrols, turns and throws her purse straight ahead. Sometimes she shakes it, shows a bubble and even lifts off if there is [room overhead](../streets/encounters.md#room-on-the-street). Hitting grannies builds up the chance of a throw.
 
@@ -46,13 +50,19 @@ Your progress toward the purse carries across encounters. It can only grow so fa
 
 ## Bulldog
 
+[Bulldog in full](bulldog.md).
+
 The bulldog bounds in from the left and bites during the leap. It can pause to bark and turn. It resists the lift and slam. A [low grab](player.md#attacks-by-street) sends it away and can draw a compliment in a speech bubble.
 
 ## Gorilla
 
+[Gorilla in full](gorilla.md).
+
 The gorilla swings its arms up close or leaps toward you. On [Street Seven](../streets/index.md#street-seven) and [Street Nine](../streets/index.md#street-nine) it also throws bananas: it jumps in place and throws from the top of the jump. A patrolling gorilla jumps and throws as it comes in, and both it and the gorilla that opens Street Nine stop to throw the first time they have you some way off, then now and then. The gorillas of Streets Two and Four never throw. The banana tumbles across the street and comes down as it goes, at a rate that differs from throw to throw. The landing [shakes the street](../streets/scrolling.md#shaking-the-view). The gorilla resists the lift and slam. On [Street Seven](../streets/index.md#street-seven), reinforcements can keep arriving while the gorilla remains.
 
 ## Black Belt
+
+[Black Belt in full](black-belt.md).
 
 The black belt rolls into you or stands to fire diagonal and horizontal blasts. A blast with [no room to appear](objects.md) can send him back to rolling. He resists the opening punch of the combination, the low grab and the lift and slam.
 
@@ -60,16 +70,24 @@ Crouching with Down alone prevents a particular follow-up during a patrol. The b
 
 ## Bruiser
 
+[Bruiser in full](bruiser.md).
+
 Bruiser charges belly first, bumps you and backs away. Trying to hoist him overhead or lift and slam him costs you stamina and leaves you on the ground. A [low grab](combat.md#reactions-without-contact) can make him retreat before he bumps you.
 
 ## Dribbler
+
+[Dribbler in full](dribbler.md).
 
 The Dribbler sometimes takes a few extra strides before he throws the ball and turns away. His [shot](objects.md#things-that-fly-free) changes height unpredictably as it travels. He resists the headbutt.
 
 ## Biker
 
+[Biker in full](biker.md).
+
 The biker rides in from the left, bounces away on contact and can come back for another pass. A [jumping kick](player.md#attacks-by-street) flings the rider away. The crash at the edge earns points. Other walkers have to wait for the rider to [make room](../streets/encounters.md#room-on-the-street).
 
 ## Shorty
+
+[Shorty in full](shorty.md) (and [Invisible Shorty](invisible-shorty.md), on no street yet).
 
 Shorty usually opens his coat near the middle of the screen and drops [a heart or a bomb](objects.md#heart-or-bomb). Crowd him near the edge and he can run away, then resume his patrol. If his time runs out first, he leaves empty-handed.

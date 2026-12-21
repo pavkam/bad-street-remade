@@ -11,6 +11,26 @@ A unit is something that acts on the street. Your fighter, a flying purse and a 
 | [Enemies](enemies.md)             | How each opponent approaches, attacks and responds                             |
 | [Weapons and pickups](objects.md) | What flies freely, what stays with its owner and what you can collect or throw |
 
+## One page each
+
+- [Player](player.md)
+- [Thug](thug.md)
+- [Granny](granny.md)
+- [Shorty](shorty.md)
+- [Invisible Shorty](invisible-shorty.md)
+- [Bruiser](bruiser.md)
+- [Dribbler](dribbler.md)
+- [Biker](biker.md)
+- [Black Belt](black-belt.md)
+- [Gorilla](gorilla.md)
+- [Bulldog](bulldog.md)
+- [Basketball](basketball.md)
+- [Granny's purse](granny-purse.md)
+- [Banana](banana.md)
+- [Bomb](bomb.md)
+- [Flying heart](flying-heart.md)
+- [Speech bubbles](speech-bubbles.md)
+
 ## Who acts first
 
 The newest arrival acts first and the player acts last. A [strike](combat.md#choosing-a-target) checks potential targets in that same order. The picture draws older arrivals first, then newer arrivals, then the player on top. The drawing order can hide part of an opponent who's still able to hit you.
