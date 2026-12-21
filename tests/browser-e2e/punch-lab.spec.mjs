@@ -40,7 +40,7 @@ test('Sound Check borrows the theme, releases a held note and exports a playable
   await check.click();
   await expect(dialog).toBeVisible();
   await expect(trigger).toBeDisabled();
-  await expect(choice.locator('option')).toHaveCount(23);
+  await expect(choice.locator('option')).toHaveCount(24);
   await page.getByRole('button', { name: 'Play theme' }).click();
   await expect(page.locator('#theme')).toHaveText('Stop');
   await page.clock.runFor(1800);
