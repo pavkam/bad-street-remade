@@ -43,7 +43,7 @@ Use the [documentation index](docs/README.md) to find the guide and agent skill 
 
 - [Create a unit](docs/authoring-enemies.md) and [inspect its motion](docs/authoring-units.md). Try `npm run --silent motion -- --unit player --move walk --at 500` for the drawings around the heel plant, a contact sheet and measurements in JSON.
 - [Write a street](docs/authoring-streets.md) with its own cast, script, checkpoints and scenery.
-- [Work on the UI](.agents/skills/authoring-ui/SKILL.md) or [write music and effects](src/sounds/README.md). Listen to changes in [Punch Lab](examples/punch-lab/README.md#hear-a-move-take-over-the-music).
+- [Work on the UI](.agents/skills/authoring-ui/SKILL.md) or [write music and effects](src/sounds/README.md). Listen to changes in [Punch Lab](examples/punch-lab/README.md#hear-a-move-over-the-music).
 
 ## Check it
 

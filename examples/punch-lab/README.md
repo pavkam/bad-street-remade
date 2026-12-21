@@ -12,7 +12,7 @@ If the fighter keeps moving after you release a key, click the ring. This clears
 
 The ring stays on one screen. The camera follows jumps vertically and the ring stays open when empty. The ordinary rules for fighting, space, lives and the clock still apply. Invisible Shorty really is invisible. Watch for the drop.
 
-## Hear a move take over the music
+## Hear a move over the music
 
 Open [Sound check](http://127.0.0.1:8088/#sound) before a run. Click **Play theme**, wait for the tune, then **Trigger**. The theme plays on, ducked, under the sound. Compare **Low hit**, which is [percussion](../../src/sounds/README.md#percussive-sounds), with **Granny projectile**, which is pitched: its first notes slide out of the notes the theme is playing, **Pitch bend** sets how fast and the part selectors change its waveforms.
 

@@ -338,7 +338,7 @@ _Act on others and on the world_
 - `loseStamina(damage)`: take health from this unit, never below zero.
 - `isStaminaDepleted()`: whether its health is gone.
 - `award(points)`: add to the player's score.
-- `sound(sound, priority, reason)`: ask for a sound (`src/sounds/`, or your own). It is heard only over one of a lower `priority`, so an equal one does not interrupt; `SoundPriority` (`src/units/sound-priority.ts`) has those of the game. The `reason` is a few words for whoever looks into what plays.
+- `sound(sound, priority, reason)`: ask for a sound (`src/sounds/`, or your own). A pitched sound is heard only over one of a lower `priority`, so an equal one does not interrupt; `SoundPriority` (`src/units/sound-priority.ts`) has those of the game. Percussive sounds mix with everything and ignore priority. The `reason` is a few words for whoever looks into what plays.
 - `endHeldStrikeSound()`: stop the sound of a held strike, which plays on until the hold is over.
 - `changeSize(request)`: borrow another size (`{ size }`, with the place to try first as `prefer`), or give it back with `'previous'`; returns `false` when the street has no room for it.
 - `alignPartnerAnchor(pose)`: line this unit up with the partner that holds or pushes it.

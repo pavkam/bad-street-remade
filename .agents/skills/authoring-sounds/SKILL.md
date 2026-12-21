@@ -5,7 +5,7 @@ description: Compose, edit or audition Bad Street music and sound effects. Use f
 
 # Author music and sound effects
 
-Work from the repository root. Make the fight sound like a turn in the tune. Borrow a rhythm, an interval or a voice from the music and exaggerate it at the moment of contact. Keep the [slapstick](../../../docs/art-direction.md) short enough to hear the next move. Before changing an existing cue, capture where it starts, what it interrupts and where the music comes back.
+Work from the repository root. Make the fight sound like a turn in the tune. Borrow a rhythm, an interval or a voice from the music and exaggerate it at the moment of contact. Keep the [slapstick](../../../docs/art-direction.md) short enough to hear the next move. Before changing an existing cue, capture where it starts, what sounds with it and where the music comes back.
 
 ## Write the music
 
@@ -43,9 +43,9 @@ The [game](../../../src/game/game.ts) enqueues the theme once. The [lobby](../..
 
 Hits, grabs, swishes and falls are layered patches: see [writing a sound](../../../src/sounds/README.md#percussive-sounds). They mix over the theme and ignore priority. The pitched rules below apply to the jump, Granny's sounds, the award and the theme.
 
-## Turn a phrase into a hit
+## Write a pitched effect
 
-Write pitched effects in [effects/](../../../src/sounds/effects/). This hit answers the climb above with a quick drop from G to C. The second part gives it a short bass accent.
+Write pitched effects in [effects/](../../../src/sounds/effects/). The shipped ones are the jump, Granny's two sounds and the award chord. This hit answers the climb above with a quick drop from G to C. The second part gives it a short bass accent.
 
 ```json
 {
@@ -63,7 +63,7 @@ Write pitched effects in [effects/](../../../src/sounds/effects/). This hit answ
 }
 ```
 
-- Match voices by position. The [browser](../../../src/audio/browser-audio-sink.ts) reuses the oscillator in each slot. On entry, `bendMs` slides each sounding pitch into its new note within one tick (about 55.56 ms). Zero gives a straight attack. A silent or new slot starts directly. Try the hit during the example's rest and during its climb.
+- Match voices by position. A pitched effect has oscillators of its own in the [browser](../../../src/audio/browser-audio-sink.ts), and on entry `bendMs` slides them out of the notes the theme is playing into the effect's first notes, within one tick (about 55.56 ms). Zero gives a straight attack. A part coming out of silence starts directly. Try the hit during the example's rest and during its climb.
 - Use `glideTo` for movement inside the effect. The entry bend changes the sound without adding a score step. Choose `square`, `triangle`, `sawtooth` or `sine` per part. Leave `notes: []` for a silent slot when a later part needs to keep its place. See [notes, repeats and vibrato](../../../src/sounds/README.md#notes-and-timing). Let Web Audio generate and mix the waves.
 - Create `src/sounds/effects/<effect>.json` and `src/sounds/<effect>.ts` with the same base name. For this example use `alley-hit` and follow [jump.ts](../../../src/sounds/jump.ts). Export `alleyHit = effect(score)` once and re-export it through [the sound index](../../../src/sounds/index.ts). Keep the score independent of who requests it.
 
@@ -71,9 +71,9 @@ Write pitched effects in [effects/](../../../src/sounds/effects/). This hit answ
 
 Call `actor.sound(alleyHit, SoundPriority.blow, 'the glove connects')` where the move connects. Follow [the player](../../../src/units/player.ts) for the distinction between swinging and landing a blow. Keep one [named priority](../../../src/units/sound-priority.ts) per effect and a reason at each call. Preserve the order and timing of requests.
 
-- The [synthesizer](../../../src/audio/synthesizer.ts) carries the theme on at its own tempo while a pitched effect plays, and the [sink](../../../src/audio/browser-audio-sink.ts) ducks it. Only a strictly higher priority replaces a pitched effect. The winner starts fresh. Interrupted and rejected cues never queue. A landing during a jump loses. The 417 ms wait belongs to the first entrance.
-- Give percussive parts a `decayMs`. For a sweep, set `sustainMs` to hold full volume before the fade and `portamentoMs` to glide between successive pitches. Compare [knockback](../../../tests/audio-cues/retired-cues/knockback.json) with the [Thug’s thrust](../../../tests/audio-cues/retired-cues/thug-middle-strike.json). Check the volume of every audio tick with the bass attenuated. A quiet bass part can reserve the speaker while sounding silent on a laptop. Check the first resumed chord and try two cuts back to back.
-- A part plays `notes` once, then repeats its optional `loop`. Plan how every loop ends. The [held strike](../../../src/sounds/effects/held-strike.json) loop survives repeated requests. A throw replaces it with the higher-priority [finale](../../../src/sounds/effects/held-strike-finale.json). A broken hold calls `audio.stop(heldStrike)` so a newer sound survives. Reserve `playMusic()` for deliberate cancellation. Check the [extra-life exception](../../../docs/gameplay/music/effects.md#the-award-chord) before changing awards.
+- The [synthesizer](../../../src/audio/synthesizer.ts) carries the theme on at its own tempo while a pitched effect plays, and the [sink](../../../src/audio/browser-audio-sink.ts) ducks it. Only a strictly higher priority replaces a pitched effect. The winner starts fresh. Interrupted and rejected cues never queue. A granny turning during a jump is not heard. The 417 ms wait belongs to the first entrance.
+- Give struck or plucked parts a `decayMs`. For a sweep, set `sustainMs` to hold full volume before the fade and `portamentoMs` to glide between successive pitches. Compare [knockback](../../../tests/audio-cues/retired-cues/knockback.json) with the [Thug’s thrust](../../../tests/audio-cues/retired-cues/thug-middle-strike.json). Check the volume of every audio tick with the bass attenuated. A quiet bass part can reserve the speaker while sounding silent on a laptop. Check the first resumed chord and try two cuts back to back.
+- A part plays `notes` once, then repeats its optional `loop`. Plan how every loop ends. Percussion has no priority: it mixes with everything. The [held strike](../../../src/sounds/effects/held-strike.json) patch has `"loop": true` and rings while it keeps being asked for. The player stops it with `audio.stop(heldStrike)` before the [finale](../../../src/sounds/effects/held-strike-finale.json), or when the hold breaks, and it also ends by itself when the requests stop. Reserve `playMusic()` for deliberate cancellation. Check the [extra-life exception](../../../docs/gameplay/music/effects.md#the-award-chord) before changing awards.
 - The [80 ms impact](../../../src/sounds/effects/impact.json) belongs to a screen shake. `playNoise(impact)` sounds over the other voices. It keeps the selection and priority intact. Its duration affects the shake and it consumes a random draw per pulse, shared with gameplay.
 
 ## Listen and verify
@@ -82,7 +82,7 @@ Every cue has a [fingerprint](../../../tests/sound-fingerprints/) that the brows
 
 Run `npm run lab` and open [Sound Check](http://127.0.0.1:8088/#sound). It lists exported pitched effects and starts with the street theme. To audition the example pair in a scratch worktree, create `src/sounds/<theme>.ts` using `alley-theme` as the base name, export `alleyTheme` through the same index and enqueue `sounds.alleyTheme` in [Sound Check](../../../examples/punch-lab/sound-check.ts) before building the lab.
 
-Play the theme, trigger the effect at several points and compare the bend with zero. Try **Impact** during a move and **Release** during a held strike. **Save JSON** downloads the selected score. Replace the matching file and rebuild to use the edit. The [lab](../../../examples/punch-lab/README.md#hear-a-move-take-over-the-music) allows retriggering for audition. Check real priorities in play.
+Play the theme, trigger the effect at several points and compare the bend with zero. Try **Impact** during a move and **Release** during a looping sound. **Save JSON** downloads the selected score. Replace the matching file and rebuild to use the edit. The [lab](../../../examples/punch-lab/README.md#hear-a-move-over-the-music) allows retriggering for audition. Check real priorities in play.
 
 ```sh
 npm run build

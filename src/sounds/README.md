@@ -1,5 +1,7 @@
 # Writing a sound
 
+Which event asks for which sound is listed in [Sounds](../../docs/gameplay/music/effects.md#what-you-hear-when).
+
 ## Percussive sounds
 
 Fighting sounds are **patches**: a JSON file with a list of `layers` that start together, rendered by [percussion.ts](../audio/percussion.ts) and exported with `percussion(score as Patch)`. A layer is a `sine`, `triangle`, `sawtooth`, `square` or `noise` wave with a `level` and a `decayMs`. Oscillators take `hz` and may glide `toHz` over `sweepMs`. Optional `delayMs`, `attackMs`, `holdMs`, `curve` and `drive` shape it, and `filter` (`lowpass`, `highpass` or `bandpass` with `hz`, `toHz` and `q`) colours it. A patch with `"loop": true` repeats while it keeps being requested. `gainDb` balances the whole sound.
@@ -12,7 +14,7 @@ The rest of this page describes the pitched scores: the theme, the jump, Granny'
 
 The [authoring-sounds skill](../../.agents/skills/authoring-sounds/SKILL.md) pairs a looping tune with a hit that answers it and shows how to check the return to the music.
 
-Run `npm run lab` and open [Sound check](http://127.0.0.1:8088/#sound) in [Punch Lab](../../examples/punch-lab/README.md#hear-a-move-take-over-the-music). Trigger a move during the theme, tune the pitch bend and waveforms, then save the score. Replace the matching file in [effects/](effects/) or edit the notes there directly. Rebuild with `npm run build`. The game and tests import the same JSON.
+Run `npm run lab` and open [Sound check](http://127.0.0.1:8088/#sound) in [Punch Lab](../../examples/punch-lab/README.md#hear-a-move-over-the-music). Trigger a move during the theme, tune the pitch bend and waveforms, then save the score. Replace the matching file in [effects/](effects/) or edit the notes there directly. Rebuild with `npm run build`. The game and tests import the same JSON.
 
 The [punch](../../tests/audio-cues/retired-cues/punch.json) has one part.
 

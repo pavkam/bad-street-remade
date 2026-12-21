@@ -1,8 +1,40 @@
-# How effects interrupt each other
+# Sounds
 
 [Gameplay](../index.md) › [Music and effects](index.md)
 
-There are two kinds of effect. **Percussive sounds** are the fighting: punches, throws, leaps, falls, knife swishes, barks and blasts. **Pitched sounds** are the jump, Granny turning, her flying purse and the award chord.
+There are two kinds of effect. **Percussive sounds** are the fighting: punches, throws, leaps, falls, knife swishes, barks and blasts. **Pitched sounds** are the jump, Granny turning, her flying purse and the award chord. The music [carries on underneath](index.md#what-happens-during-a-fight) both kinds.
+
+## What you hear when
+
+| What happens                                                      | What you hear                                                 |
+| ----------------------------------------------------------------- | ------------------------------------------------------------- |
+| You jump, standing or running                                     | The rising jump tune, then a landing thud                     |
+| Your punching combination                                         | A punch, whether or not it connects                           |
+| Your two-handed punch lands                                       | A heavy punch                                                 |
+| You headbutt                                                      | A grab, then the butt and a shake. A miss is silent           |
+| You grab low                                                      | A grab, then the shove as the opponent goes                   |
+| You lift someone overhead                                         | A grab, a whoosh with each turn of the arms, then the throw   |
+| The one you lift is too heavy                                     | A grab, then a shove as you collapse under them, with a shake |
+| You slam someone                                                  | A grab, then a slam                                           |
+| You swing someone                                                 | A grab, then a swish for every swing                          |
+| You drive your knee                                               | A grab, then a knee for each blow                             |
+| You turn through with the knee                                    | A grab, then a kick                                           |
+| Your rising low blow                                              | A swish as you leap, a kick where it lands                    |
+| Your spinning kick                                                | A swish as the leg comes round, a kick where it lands         |
+| Your flying kick                                                  | A leap, then a kick where it lands                            |
+| An enemy is pushed back                                           | A shove                                                       |
+| An enemy is struck low or in the air                              | A kick                                                        |
+| You are spun round or knocked down where you stand                | A spin                                                        |
+| You are thrown or slide along the ground                          | A slam; a fall if it was your last stamina                    |
+| The [thug](../units/enemies.md#thug) thrusts                      | A knife swish                                                 |
+| The thug swings or slashes                                        | A heavier slash                                               |
+| [Granny](../units/enemies.md#granny) turns, then throws her purse | A jingle, then a whistle that stops when the purse hits you   |
+| The [bulldog](../units/enemies.md#bulldog) barks                  | Barks                                                         |
+| The [gorilla](../units/enemies.md#gorilla) lands                  | A thud and a shake                                            |
+| The [bomb](../units/objects.md#heart-or-bomb) goes off            | A shake, a blast and your slam                                |
+| The [biker](../units/enemies.md#biker) is flung away              | A shove, then a blast as the motorcycle crashes               |
+| The biker comes back                                              | The engine                                                    |
+| You catch a heart or [earn a life](../scoring.md#extra-lives)     | The award chord                                               |
 
 ## Percussive sounds
 
