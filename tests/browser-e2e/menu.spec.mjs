@@ -82,6 +82,7 @@ test('clicking the displayed rows works after resizing, including both stage arr
   const canvas = await openGame(page);
   const opening = await readFrame(canvas);
   const size = page.viewportSize();
+  const room = await canvas.boundingBox();
 
   async function click(x, y) {
     const box = await canvas.boundingBox();
@@ -126,6 +127,8 @@ test('clicking the displayed rows works after resizing, including both stage arr
   expect(await readFrame(canvas)).not.toEqual(opening);
   // A new game opens on its credits. Draw them at the size the page opened with.
   await page.setViewportSize(size);
+  // The canvas has to refit before the new game draws at that size.
+  await expect.poll(() => canvas.boundingBox()).toEqual(room);
   await click(18, 75);
   await click(18, 59);
   expect(await readFrame(canvas)).toEqual(opening);
