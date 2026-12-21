@@ -10,6 +10,8 @@ import * as sounds from '../dist/sounds/index.js';
 
 const RATE = 48000;
 const percussive = Object.entries(sounds).filter(([, sound]) => sound.patch);
+/** A fighting sound is over in a moment. These ones are longer, in milliseconds. */
+const LONGER_MS = { knockdown: 3200 };
 
 test('every percussive sound renders the same samples each time, whatever chance does', (t) => {
   assert.ok(percussive.length >= 16);
@@ -25,9 +27,9 @@ test('every percussive sound renders the same samples each time, whatever chance
 test('every percussive sound is short, in range and starts and ends without a click', () => {
   for (const [name, { patch }] of percussive) {
     const samples = renderPatch(patch, RATE);
-    const peak = Math.max(...samples.map(Math.abs));
+    const peak = samples.reduce((most, sample) => Math.max(most, Math.abs(sample)), 0);
 
-    assert.ok(patchMs(patch) <= 750, `${name} is short`);
+    assert.ok(patchMs(patch) <= (LONGER_MS[name] ?? 750), `${name} is short`);
     assert.ok(peak > 0.1 && peak <= 1, `${name} peaks at ${String(peak)}`);
     assert.ok(Math.abs(samples[0]) < 0.02, `${name} starts from silence`);
     assert.ok(Math.abs(samples.at(-1)) < 0.02, `${name} ends in silence`);
