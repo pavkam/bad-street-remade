@@ -139,7 +139,7 @@ const sheet = poseSheet(
       hurt: { near: 18, far: 34, floor: 28, ceiling: 78 },
     },
     DuckLow: {
-      frames: ['duck-rising'],
+      frames: [{ picture: 'duck-rising', offsetY: 2 }],
       anchor: 48,
       hurt: { near: 6, far: 42, floor: 6, ceiling: 36 },
     },
@@ -174,7 +174,7 @@ const sheet = poseSheet(
       hurt: { near: 10, far: 24, floor: 28, ceiling: 78 },
     },
     OverheadLiftStraightArms: {
-      frames: ['overhead-lift-hold'],
+      frames: [{ picture: 'overhead-lift-hold', offsetX: -1, offsetY: 1 }],
       hurt: { near: 10, far: 24, floor: 28, ceiling: 78 },
     },
     JumpTakeoff: {
@@ -218,13 +218,13 @@ const sheet = poseSheet(
       hurt: { near: 10, far: 36, floor: 6, ceiling: 22 },
     },
     SpinKickKneeRaised: {
-      frames: ['spin-kick-knee-turn'],
+      frames: [{ picture: 'spin-kick-knee-turn', offsetY: 1 }],
       anchor: 72,
       hurt: { near: 38, far: 56, floor: 28, ceiling: 72 },
       bearing: 26,
     },
     SlamCrouch: {
-      frames: ['slam-crouch-settle'],
+      frames: [{ picture: 'slam-crouch-settle', offsetX: -1 }],
       anchor: 40,
       hurt: { near: 6, far: 22, floor: 30, ceiling: 70 },
     },
@@ -234,7 +234,7 @@ const sheet = poseSheet(
       hurt: { near: 10, far: 32, floor: 24, ceiling: 58 },
     },
     LowGrabHandsClosed: {
-      frames: ['low-grab-lift'],
+      frames: [{ picture: 'low-grab-lift', offsetX: -1 }],
       anchor: 48,
       hurt: { near: 10, far: 32, floor: 24, ceiling: 58 },
     },
@@ -266,7 +266,7 @@ const sheet = poseSheet(
       hurt: { near: 14, far: 30, floor: 32, ceiling: 74 },
     },
     ComboSecondPunch: {
-      frames: ['combo-second-retract'],
+      frames: [{ picture: 'combo-second-retract', offsetX: -1 }],
       anchor: 56,
       hurt: { near: 18, far: 30, floor: 32, ceiling: 46 },
       bearing: 4,

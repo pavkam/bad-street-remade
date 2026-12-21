@@ -201,7 +201,8 @@
                 "image": "player/duck-low"
               },
               {
-                "image": "player/duck-rising"
+                "image": "player/duck-rising",
+                "offsetY": 2
               }
             ]
           }
@@ -391,7 +392,9 @@
                 "image": "player/overhead-lift-straight-arms"
               },
               {
-                "image": "player/overhead-lift-hold"
+                "image": "player/overhead-lift-hold",
+                "offsetX": -1,
+                "offsetY": 1
               }
             ]
           }
@@ -634,7 +637,8 @@
                 "image": "player/spin-kick-knee-raised"
               },
               {
-                "image": "player/spin-kick-knee-turn"
+                "image": "player/spin-kick-knee-turn",
+                "offsetY": 1
               }
             ]
           }
@@ -661,7 +665,8 @@
                 "image": "player/slam-crouch"
               },
               {
-                "image": "player/slam-crouch-settle"
+                "image": "player/slam-crouch-settle",
+                "offsetX": -1
               }
             ]
           }
@@ -715,7 +720,8 @@
                 "image": "player/low-grab-hands-closed"
               },
               {
-                "image": "player/low-grab-lift"
+                "image": "player/low-grab-lift",
+                "offsetX": -1
               }
             ]
           }
@@ -878,7 +884,8 @@
                 "image": "player/combo-second-punch"
               },
               {
-                "image": "player/combo-second-retract"
+                "image": "player/combo-second-retract",
+                "offsetX": -1
               }
             ]
           }
