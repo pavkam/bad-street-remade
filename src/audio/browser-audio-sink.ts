@@ -68,17 +68,17 @@ const SMOOTH_MAX_CENTS = 400;
 const PULSE_NARROW = 0.25;
 /** A zero duty means the native square wave. */
 const PULSE_SQUARE = 0;
-const PULSE_REEDY = 0.375;
 const HALF = 0.5;
 /**
  * Duty cycle of the music's pulse wave in each slot: accompaniment, bass, melody. The accompaniment
- * is thin and plucked, the bass a full square and the melody reedy. Effects keep plain squares.
+ * is thin and plucked, the bass a full square and the melody thin and bright, so its short notes stand
+ * out. Effects keep plain squares.
  */
-const MUSIC_DUTY = [PULSE_NARROW, PULSE_SQUARE, PULSE_REEDY] as const;
+const MUSIC_DUTY = [PULSE_NARROW, PULSE_SQUARE, PULSE_NARROW] as const;
 /** Levels of the music's parts against an even share of the volume. */
 const ACCOMPANIMENT_LEVEL = 0.65;
 const BASS_LEVEL = 0.5;
-const MELODY_LEVEL = 1.3;
+const MELODY_LEVEL = 1.5;
 /**
  * Level of the music's part in each slot: accompaniment, bass, melody. The tune leads. The other
  * parts sit under it, the bass lowest, as its long C3 would otherwise drone as loud as the melody.
@@ -132,9 +132,12 @@ function impactPatch(milliseconds: number): Patch {
   };
 }
 
-/** While an effect sounds, the tune drops to this share of its level and its top end closes. */
+/**
+ * While an effect sounds, the tune drops to this share of its level and loses only its highest
+ * overtones. Fights keep the tune ducked most of the time, so its melody has to stay bright there.
+ */
 const DUCKED_LEVEL = 0.4;
-const DUCKED_HERTZ = 900;
+const DUCKED_HERTZ = 3000;
 /** Time constants of dropping under an effect and swelling back, in seconds. Neither clicks. */
 const DUCK_SECONDS = 0.004;
 const SWELL_SECONDS = 0.09;

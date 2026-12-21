@@ -16,7 +16,7 @@ Listen for the accompaniment and melody playing the same walking pattern. The ba
 
 ## What happens during a fight
 
-The music never stops for a sound. It keeps time underneath and makes room: it drops to well under half its level and loses its bright top within a few milliseconds, then swells back over about a quarter of a second.
+The music never stops for a sound. It keeps time underneath and makes room: it drops to well under half its level and loses its highest edge within a few milliseconds, then swells back over about a quarter of a second. The melody stays bright enough to follow in the thick of a fight.
 
 - A [percussive sound](effects.md#percussive-sounds) holds the theme down for a little over half its length. Its tail rings over the returning music.
 - A held strike holds the theme down for as long as the grip lasts.

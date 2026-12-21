@@ -700,7 +700,7 @@ test('the sink shares volume across sounding parts, reuses their oscillators and
   assert.ok(oscillators.every(({ stopped }) => stopped));
 });
 
-test('the music gives each slot its own pulse width and lets the melody lead', async (t) => {
+test('the music gives its parts pulse or square waves and lets the melody lead', async (t) => {
   const { browser, contexts } = harness(t);
   const { activate, playTones, close } = browser.speaker;
 
@@ -712,11 +712,11 @@ test('the music gives each slot its own pulse width and lets the melody lead', a
     oscillators.map(({ type }) => type),
     ['custom', 'square', 'custom'],
   );
-  const [thin, full, reedy] = levels(contexts[0]).map(
+  const [thin, full, lead] = levels(contexts[0]).map(
     (events) => events.filter(([first]) => typeof first === 'number').at(-1)[0] * 3,
   );
 
-  assert.ok(reedy > thin && thin > full, 'the melody leads and the bass sits lowest');
+  assert.ok(lead > thin && thin > full, 'the melody leads and the bass sits lowest');
   assert.ok(Math.abs(thin / 0.65 - 1.5) < 1e-9, 'the narrow pulse is lifted');
   await close();
 });
