@@ -58,7 +58,7 @@ export function hudPictures() {
   }
 
   panel.reset();
-  panel.showPlayer('first', { lives: 1 });
+  panel.showPlayer({ lives: 1 });
   panel.showLeader({ name: 'ABC', score: 100 });
   panel.showStamina(5, opponent);
 

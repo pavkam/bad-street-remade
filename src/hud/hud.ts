@@ -18,8 +18,8 @@ import { SCREEN_COLORS } from '../rendering/color.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateFont } from '../rendering/validation.js';
 import { HUD_HEIGHT, TextCell } from '../geometry.js';
-import { CLOCK_DIGITS, type Hud, type Side, STAGE_DIGITS } from './index.js';
-import { formatCounter, ok, validateBoolean, validateInteger, validateObject } from '../utils.js';
+import { CLOCK_DIGITS, type Hud, STAGE_DIGITS } from './index.js';
+import { formatCounter, ok, validateInteger, validateObject } from '../utils.js';
 
 const LOW_TIME_SECONDS = 10;
 const FLASH_MS = 167;
@@ -29,7 +29,8 @@ const SCORE_DIGITS = 6;
 // The clothesline fits seven pairs of spare shorts.
 const LIFE_SLOTS = 7;
 const STAMINA_SEGMENTS = 10;
-const TURN_LABELS = { first: '1P ST', second: '2P ST' };
+// The original's header: the player's number and the stage.
+const PLAYER_LABEL = '1P ST';
 const BLINK_INTERVAL_MS = 2400;
 const BLINK_MS = 112;
 const PANT_MS = 335;
@@ -46,15 +47,10 @@ interface Jaw {
 }
 
 interface PlayerPanel {
-  header?: 'turn' | 'leader' | undefined;
+  labelled?: boolean;
   score?: number;
-  lives?: number | undefined;
-}
-
-function validatePlayer(player: unknown): void {
-  if (player !== 'first' && player !== 'second') {
-    throw new RangeError('player must be first or second');
-  }
+  lives?: number;
+  stage?: number;
 }
 
 /** A status panel that draws the supplied values without reading the game or advancing play. */
@@ -75,14 +71,13 @@ export function hud(look: {
   }
 
   const { font, pictures } = look;
-  const panels: Record<Side, PlayerPanel> = { first: {}, second: {} };
+  let playerPanel: PlayerPanel = {};
+  let leaderScore: number | undefined;
   let labelsVisible = false;
   let leaderInitials = 'TOP';
-  let stageNumber: { player: Side; number: number } | undefined;
   const player: Jaw = { health: undefined, recoil: 0 };
   const enemy: Jaw = { health: undefined, recoil: 0 };
   let lastOpponent: Unit | undefined;
-  let active: Side = 'first';
   let animationFrame = 0;
   let clock = ' '.repeat(CLOCK_DIGITS);
   let warningFrame = 0;
@@ -90,12 +85,10 @@ export function hud(look: {
   return {
     reset() {
       labelsVisible = true;
-      panels.first = {};
-      panels.second = {};
-      stageNumber = undefined;
+      playerPanel = {};
+      leaderScore = undefined;
       player.health = undefined;
       enemy.health = undefined;
-      active = 'first';
       rest();
       clock = ' '.repeat(CLOCK_DIGITS);
     },
@@ -119,19 +112,11 @@ export function hud(look: {
       enemy.recoil = Math.max(0, enemy.recoil - 1);
       warningFrame = seconds < LOW_TIME_SECONDS ? (warningFrame % (2 * FLASH_DURATION)) + 1 : 0;
     },
-    showTurn(player, twoPlayers) {
-      validatePlayer(player);
-      validateBoolean(twoPlayers, 'twoPlayers');
-
-      if (twoPlayers) {
-        panels[player === 'first' ? 'second' : 'first'].header = undefined;
-      }
-
-      active = player;
+    showPlayerLabel() {
       rest();
-      panels[player].header = 'turn';
+      playerPanel.labelled = true;
     },
-    showPlayer(player, values) {
+    showPlayer(values) {
       validateObject(values, 'values');
 
       const { score, lives, stage } = values;
@@ -148,25 +133,7 @@ export function hud(look: {
         validateInteger(stage, 'stage');
       }
 
-      if (player === undefined) {
-        return;
-      }
-
-      validatePlayer(player);
-
-      const panel = panels[player];
-
-      if (score !== undefined) {
-        panel.score = score;
-      }
-
-      if ('lives' in values) {
-        panel.lives = lives;
-      }
-
-      if (stage !== undefined) {
-        stageNumber = { player, number: stage };
-      }
+      Object.assign(playerPanel, values);
     },
     showLeader({ name, score }) {
       if (typeof name !== 'string') {
@@ -180,8 +147,7 @@ export function hud(look: {
         leaderInitials = name;
       }
 
-      panels.second.score = score;
-      panels.second.header = 'leader';
+      leaderScore = score;
     },
     showStamina(health, opponent) {
       if (health !== undefined) {
@@ -221,9 +187,9 @@ export function hud(look: {
     const { height, width: column } = TextCell;
     const clockDark = warningFrame > 0 && warningFrame <= FLASH_DURATION;
     const headerLine = 1;
-    const firstLeft = 10;
-    const secondLeft = 73.75;
-    const headerWidth = TURN_LABELS.first.length * column;
+    const playerLeft = 10;
+    const leaderLeft = 73.75;
+    const headerWidth = PLAYER_LABEL.length * column;
     const labelEnd = 45;
     const barStart = labelEnd + column;
     const scoreLine = 6;
@@ -246,44 +212,42 @@ export function hud(look: {
       surface.draw(left, top, artwork(picture), { width: column, height });
     }
 
-    function drawPlayer(side: Side, left: number): void {
-      const { header, lives, score } = panels[side];
+    function drawPlayer(): void {
+      const { labelled, lives, score, stage } = playerPanel;
 
-      if (header === 'turn') {
-        label(TURN_LABELS[side], left, headerLine, side === 'first' ? cyan : coral);
-      } else if (header === 'leader') {
-        ok(side === 'second');
-        const initials = leaderInitials.slice(0, INITIALS);
-
-        label(`HI  ${initials}`, left, headerLine, text);
-
-        if (!lives) {
-          const sausageLeft = 80;
-
-          surface.draw(sausageLeft, livesLine, artwork(sausage), { width: 8.75, height });
-        }
+      if (labelled) {
+        label(PLAYER_LABEL, playerLeft, headerLine, cyan);
       }
 
-      if (stageNumber?.player === side) {
-        label(
-          formatCounter(stageNumber.number, STAGE_DIGITS),
-          left + headerWidth,
-          headerLine,
-          highlight,
-        );
+      if (stage !== undefined) {
+        label(formatCounter(stage, STAGE_DIGITS), playerLeft + headerWidth, headerLine, highlight);
       }
 
       if (score !== undefined) {
-        label(formatCounter(score, SCORE_DIGITS), left, scoreLine, highlight);
+        label(formatCounter(score, SCORE_DIGITS), playerLeft, scoreLine, highlight);
       }
 
       if (lives !== undefined && lives > 0) {
         ok(Number.isInteger(lives) && lives <= LIFE_SLOTS);
 
         for (let i = 0; i < lives; i++) {
-          piece(life, left + i * column, livesLine);
+          piece(life, playerLeft + i * column, livesLine);
         }
       }
+    }
+
+    // The leading score to beat, with a sausage where the player's panel has spare lives.
+    function drawLeader(): void {
+      if (leaderScore === undefined) {
+        return;
+      }
+
+      const initials = leaderInitials.slice(0, INITIALS);
+      const sausageLeft = 80;
+
+      label(`HI  ${initials}`, leaderLeft, headerLine, text);
+      label(formatCounter(leaderScore, SCORE_DIGITS), leaderLeft, scoreLine, highlight);
+      surface.draw(sausageLeft, livesLine, artwork(sausage), { width: 8.75, height });
     }
 
     function drawStamina(top: number, { health, recoil }: Jaw, segment: Image): void {
@@ -306,11 +270,10 @@ export function hud(look: {
     }
 
     surface.draw(0, 0, artwork(background), { width: 100, height: HUD_HEIGHT });
-    drawPlayer('first', firstLeft);
-    drawPlayer('second', secondLeft);
+    drawPlayer();
+    drawLeader();
 
     if (labelsVisible) {
-      const mirrored = active === 'second';
       const width = 8.75;
       const right = 100 - width;
       const blinking = animationFrame % BLINK_PERIOD >= BLINK_PERIOD - BLINK_DURATION;
@@ -318,8 +281,8 @@ export function hud(look: {
       const hero = player.recoil ? ouch : blinking ? blink : grin;
       const dog = enemy.recoil ? yelp : panting ? pant : growl;
 
-      surface.draw(mirrored ? right : 0, 0, artwork(hero), { width, height: HUD_HEIGHT, mirrored });
-      surface.draw(mirrored ? 0 : right, 0, artwork(dog), { width, height: HUD_HEIGHT, mirrored });
+      surface.draw(0, 0, artwork(hero), { width, height: HUD_HEIGHT });
+      surface.draw(right, 0, artwork(dog), { width, height: HUD_HEIGHT });
 
       if (warningFrame ? clockDark : panting) {
         const fuseTip = 67.5;

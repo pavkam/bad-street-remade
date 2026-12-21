@@ -271,7 +271,7 @@ export function game(options: GameOptions = {}): Game {
             const { session } = instance;
 
             if (session.award(points) && !session.isDemo) {
-              panel.showPlayer('first', { lives: session.active.lives });
+              panel.showPlayer({ lives: session.active.lives });
             }
           },
           reachCheckpoint(index) {
@@ -335,7 +335,7 @@ export function game(options: GameOptions = {}): Game {
 
       const { active, secondsRemaining } = session;
 
-      panel.showPlayer('first', { score: active.score, lives: active.lives });
+      panel.showPlayer({ score: active.score, lives: active.lives });
       panel.showLeader(scores.leader);
 
       panel.showTime(secondsRemaining);

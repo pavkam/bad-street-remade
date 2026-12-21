@@ -143,10 +143,9 @@ test('reset erases player data and restores the idle faces without touching the 
   const edge = width * 32;
   const blank = draw(panel, screen).pixels.slice(0, edge);
 
-  panel.showTurn('second', true);
-  panel.showPlayer('second', { stage: 42 });
-  panel.showPlayer('first', { score: 123456 });
-  panel.showPlayer('second', { lives: 5 });
+  panel.showPlayerLabel();
+  panel.showPlayer({ stage: 42, score: 123456, lives: 5 });
+  panel.showLeader({ name: 'ABC', score: 789 });
   panel.showStamina(3, { state: { health: 5 } });
   draw(panel, screen);
   screen.pixels.fill(0, width * 30);
@@ -160,9 +159,9 @@ test('reset erases player data and restores the idle faces without touching the 
 test('the entire HUD scales independently on each axis, including right-aligned labels and bar ends', () => {
   const { panel, screen } = display();
 
-  panel.showTurn('second', true);
-  panel.showPlayer('first', { score: 123456, lives: 5 });
-  panel.showPlayer('second', { score: 789, lives: 3, stage: 42 });
+  panel.showPlayerLabel();
+  panel.showPlayer({ score: 123456, lives: 5, stage: 42 });
+  panel.showLeader({ name: 'ABC', score: 789 });
   panel.showTime(120);
   panel.showStamina(7, { state: { health: 4 } });
   const original = draw(panel, screen);

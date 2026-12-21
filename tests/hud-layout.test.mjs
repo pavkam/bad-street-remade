@@ -9,12 +9,12 @@ test("the stage sign and the player's panel agree for every displayed stage", ()
   const stages = [];
 
   game.startSession(game.newGame());
-  game.hud.showPlayer = (side, { stage }) => stages.push([side, stage]);
+  game.hud.showPlayer = ({ stage }) => stages.push(stage);
 
   for (let number = 0; number < 100; number++) {
     game.session.active.stageNumber = number;
     assert.equal(showStageCard(game), true);
-    assert.deepEqual(stages.shift(), ['first', number]);
+    assert.equal(stages.shift(), number);
     assert.deepEqual(
       screenLines(game).map(({ text }) => text),
       [`STAGE ${String(number).padStart(2)}`],

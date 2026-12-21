@@ -17,76 +17,74 @@ const PLACES = {
     stamina: { player: { left: 47.5, top: 6 }, opponent: { left: 47.5, top: 11 }, segments: 10 },
     opponentLabel: { x: 45, top: 11, align: 'right' },
   },
-  panels: {
-    first: {
-      turn: { x: 10, top: 1 },
-      score: { x: 10, top: 6 },
-      stage: { x: 22.5, top: 1 },
-      life: { left: 10, top: 11 },
-    },
-    second: {
-      turn: { x: 73.75, top: 1 },
-      score: { x: 73.75, top: 6 },
-      stage: { x: 86.25, top: 1 },
-      life: { left: 73.75, top: 11 },
-    },
+  player: {
+    label: { x: 10, top: 1 },
+    score: { x: 10, top: 6 },
+    stage: { x: 22.5, top: 1 },
+    life: { left: 10, top: 11 },
+  },
+  leader: {
+    initials: { x: 73.75, top: 1 },
+    score: { x: 73.75, top: 6 },
+    sausage: { left: 80, top: 11 },
   },
 };
 
 test('the panel draws its words, figures and bars at their places', () => {
   const hud = panel({ font });
-  const places = {};
 
-  for (const name of ['first', 'second']) {
-    hud.reset();
-    hud.showTime(45);
-    hud.showStamina(10, { state: { health: 10 } });
-    hud.showTurn(name, true);
-    hud.showPlayer(name, { score: 123456, lives: 1, stage: 42 });
+  hud.reset();
+  hud.showTime(45);
+  hud.showStamina(10, { state: { health: 10 } });
+  hud.showPlayerLabel();
+  hud.showPlayer({ score: 123456, lives: 1, stage: 42 });
+  hud.showLeader({ name: 'ABC', score: 654321 });
 
-    const drawn = drawnBy(hud);
-    const texts = drawn.filter(({ kind }) => kind === 'text');
-    const at = (wanted) => {
-      const { x, top, align } = texts.find(({ text }) => text === wanted);
+  const drawn = drawnBy(hud);
+  const texts = drawn.filter(({ kind }) => kind === 'text');
+  const at = (wanted) => {
+    const { x, top, align } = texts.find(({ text }) => text === wanted);
 
-      return align ? { x, top, align } : { x, top };
-    };
+    return align ? { x, top, align } : { x, top };
+  };
 
-    const stage = at('42');
-    const half = (x) => (name === 'first') === x < 50;
+  const picture = (name) => {
+    const { left, top } = drawn.find((row) => row.picture?.name === name);
 
-    places[name] = {
-      turn: at(name === 'first' ? '1P ST' : '2P ST'),
+    return { left, top };
+  };
+
+  const label = (text) => ({ at: at(text), text });
+  const segments = drawn.filter(({ picture }) =>
+    ['stamina-filled', 'stamina-enemy'].includes(picture?.name),
+  );
+
+  assert.deepEqual(
+    {
+      labels: [label('TIME'), label('PLAYER')],
+      timer: { at: at(' 45'), digits: 3 },
+      stamina: {
+        player: { left: segments[0].left, top: segments[0].top },
+        opponent: { left: segments[10].left, top: segments[10].top },
+        segments: segments.length / 2,
+      },
+      opponentLabel: at('ENEMY'),
+    },
+    PLACES.hudLayout,
+  );
+  assert.deepEqual(
+    {
+      label: at('1P ST'),
       score: at('123456'),
-      stage,
-      life: drawn
-        .filter(({ picture, left }) => picture?.name === 'life' && half(left))
-        .map(({ left, top }) => ({ left, top }))[0],
-    };
-
-    if (name === 'second') {
-      const label = (text) => ({ at: at(text), text });
-      const segments = drawn.filter(({ picture }) =>
-        ['stamina-filled', 'stamina-enemy'].includes(picture?.name),
-      );
-
-      assert.deepEqual(
-        {
-          labels: [label('TIME'), label('PLAYER')],
-          timer: { at: at(' 45'), digits: 3 },
-          stamina: {
-            player: { left: segments[0].left, top: segments[0].top },
-            opponent: { left: segments[10].left, top: segments[10].top },
-            segments: segments.length / 2,
-          },
-          opponentLabel: at('ENEMY'),
-        },
-        PLACES.hudLayout,
-      );
-    }
-  }
-
-  assert.deepEqual(places, PLACES.panels);
+      stage: at('42'),
+      life: picture('life'),
+    },
+    PLACES.player,
+  );
+  assert.deepEqual(
+    { initials: at('HI  ABC'), score: at('654321'), sausage: picture('sausage') },
+    PLACES.leader,
+  );
 });
 
 test('the HUD validates inputs before changing a readout', () => {
@@ -95,32 +93,27 @@ test('the HUD validates inputs before changing a readout', () => {
   assert.throws(() => panel(null), TypeError);
   const hud = panel({ font, pictures: new Map() });
 
-  assert.throws(() => hud.showPlayer('first', { score: '12' }), TypeError);
+  assert.throws(() => hud.showPlayer({ score: '12' }), TypeError);
   assert.throws(() => hud.showTime(null), TypeError);
   assert.throws(() => hud.showStamina('10'), {
     name: 'TypeError',
     message: 'health must be a number',
   });
-  hud.showPlayer('first', { lives: 3 });
+  hud.showPlayer({ lives: 3 });
 
   for (const invalid of [-1, 0.5, Infinity, NaN]) {
-    assert.throws(() => hud.showPlayer('first', { score: invalid }), RangeError);
-    assert.throws(() => hud.showPlayer('first', { stage: invalid }), RangeError);
-    assert.throws(() => hud.showPlayer('first', { lives: invalid }), RangeError);
+    assert.throws(() => hud.showPlayer({ score: invalid }), RangeError);
+    assert.throws(() => hud.showPlayer({ stage: invalid }), RangeError);
+    assert.throws(() => hud.showPlayer({ lives: invalid }), RangeError);
     assert.throws(() => hud.showTime(invalid), RangeError);
     assert.throws(() => stageStart(invalid), RangeError);
   }
 
-  assert.throws(() => hud.showPlayer('first', { lives: 4, stage: -1 }), RangeError);
+  assert.throws(() => hud.showPlayer({ lives: 4, stage: -1 }), RangeError);
   assert.equal(drawnBy(hud).filter(({ picture }) => picture?.name === 'life').length, 3);
-  assert.throws(() => hud.showPlayer('first', null), TypeError);
+  assert.throws(() => hud.showPlayer(null), TypeError);
   assert.throws(() => hud.showTime(9, 'fast'), RangeError);
-  assert.throws(() => hud.showPlayer('first', { lives: 100 }), RangeError);
-  assert.throws(() => hud.showTurn('third', true), RangeError);
-  assert.throws(() => hud.showTurn('first', 2), {
-    name: 'TypeError',
-    message: 'twoPlayers must be a boolean',
-  });
+  assert.throws(() => hud.showPlayer({ lives: 100 }), RangeError);
   assert.throws(() => hud.showLeader({ name: null, score: 100 }), TypeError);
   assert.throws(() => hud.showStamina(1.5), RangeError);
   assert.throws(() => hud.showStamina(3, 5), TypeError);
@@ -137,7 +130,7 @@ test('the stage counter wraps at 100 and keeps leading places blank', () => {
     [100, ' 0'],
     [101, ' 1'],
   ]) {
-    hud.showPlayer('first', { stage });
+    hud.showPlayer({ stage });
     assert.equal(drawnBy(hud).find((row) => row.x === 22.5 && row.top === 1).text, digits);
     assert.equal(stageStart(stage)[0].text, `STAGE ${digits}`);
   }
@@ -255,7 +248,7 @@ test('a lost tooth pops once, the face recovers, and a new opponent starts fresh
   assert.ok(names().includes('brawler-grin'));
 });
 
-test('the idle faces follow the active side, while pauses and resets settle the panel', () => {
+test('the idle faces stay on their sides, and pauses and resets settle the panel', () => {
   const hud = panel({ font });
   const poses = () =>
     drawnBy(hud).filter(
@@ -263,14 +256,14 @@ test('the idle faces follow the active side, while pauses and resets settle the 
     );
 
   hud.reset();
-  hud.showTurn('second', true);
+  hud.showPlayerLabel();
   const idle = poses();
 
   assert.deepEqual(
     idle.map(({ left, mirrored }) => [left, mirrored]),
     [
-      [91.25, true],
-      [0, true],
+      [0, undefined],
+      [91.25, undefined],
     ],
   );
   const seen = new Set();
@@ -289,9 +282,7 @@ test('the idle faces follow the active side, while pauses and resets settle the 
   assert.equal(poses()[0].picture.name, 'brawler-ouch');
   hud.showTime(50);
   assert.deepEqual(poses(), idle);
-  hud.showTurn('first', true);
-  assert.equal(poses()[0].left, 0);
-  hud.showPlayer('first', { lives: 7 });
+  hud.showPlayer({ lives: 7 });
   assert.equal(drawnBy(hud).filter(({ picture }) => picture?.name === 'life').length, 7);
   hud.reset();
   assert.ok(!drawnBy(hud).some(({ picture }) => picture?.name === 'life'));

@@ -81,7 +81,7 @@ export function showStageCard(state: StageScreen): boolean {
     return false;
   }
 
-  hud.showPlayer('first', { stage: session.active.stageNumber });
+  hud.showPlayer({ stage: session.active.stageNumber });
   const startWidth = 50;
 
   stageCard(state, stageStart(session.active.stageNumber), startWidth);
@@ -122,7 +122,7 @@ export class StagePlay {
     const { session } = this.game;
 
     if (!session.isDemo) {
-      this.game.hud.showTurn('first', false);
+      this.game.hud.showPlayerLabel();
     }
 
     this.game.beginScreen();
@@ -227,7 +227,7 @@ export class StagePlay {
       const { session, hud, playfield } = this.game;
 
       if (!session.isDemo) {
-        hud.showPlayer('first', { score: session.active.score });
+        hud.showPlayer({ score: session.active.score });
       }
 
       const outcome = await playfield.playTurn(async () => {
@@ -273,7 +273,7 @@ export class StagePlay {
 
       const exhausted = session.takeLife();
 
-      this.game.hud.showPlayer('first', { lives: session.active.lives });
+      this.game.hud.showPlayer({ lives: session.active.lives });
 
       if (exhausted) {
         this.game.hud.showTime(session.secondsRemaining);
@@ -361,12 +361,12 @@ export class StagePlay {
     // lives by hand shows the old bar through the count.
     if (session.awardTimeBonus(session.secondsRemaining)) {
       if (!session.isDemo) {
-        hud.showPlayer('first', { lives: session.active.lives });
+        hud.showPlayer({ lives: session.active.lives });
       }
     }
 
     if (!session.isDemo) {
-      hud.showPlayer('first', { score: session.active.score });
+      hud.showPlayer({ score: session.active.score });
     }
 
     if ((await this.game.wait(COMPLETE_BANNER_MS)) === 'to-menu') {

@@ -128,6 +128,6 @@ test('an actor awards points and the game refreshes lives only for an earned lif
   assert.equal(game.session.active.lives, 5);
   assert.deepEqual(
     panel.mock.calls.map((call) => call.arguments),
-    [['first', { lives: 5 }]],
+    [[{ lives: 5 }]],
   );
 });

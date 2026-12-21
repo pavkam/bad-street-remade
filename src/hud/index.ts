@@ -7,19 +7,17 @@ export const CLOCK_DIGITS = 3;
 /** Width shared by the stage card and the player panel. */
 export const STAGE_DIGITS = 2;
 
-/** The two player panels, from left to right. */
-export type Side = 'first' | 'second';
-
-/** Display updates from the game. A player update leaves omitted fields unchanged. */
+/**
+ * Display updates from the game. The player's panel is on the left and the leading score on the
+ * right. A player update leaves omitted fields unchanged.
+ */
 export interface Hud {
   /** Paint the current pose. Repeated draws never advance the animation. */
   draw(surface: Surface): void;
   reset(): void;
-  showTurn(player: Side, twoPlayers: boolean): void;
-  showPlayer(
-    player: Side | undefined,
-    values: { score?: number; lives?: number | undefined; stage?: number },
-  ): void;
+  /** Head the player's panel for play and settle both faces. */
+  showPlayerLabel(): void;
+  showPlayer(values: { score?: number; lives?: number; stage?: number }): void;
   showLeader(leader: { name: string; score: number }): void;
   /** One running update advances the clock warning, blinking, panting and hit reactions. Pausing settles both faces. */
   showTime(seconds: number, mode?: 'running' | 'paused'): void;

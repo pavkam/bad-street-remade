@@ -27,7 +27,7 @@ export function recordedStreetOf(player) {
  * calls of `services` ({ pollKey, redrawLives, markTimerTilesDirty, enterHighScore }).
  */
 export function stageOutcomeOf(components, services) {
-  components.hud.showPlayer = (_, values) => {
+  components.hud.showPlayer = (values) => {
     if ('lives' in values) {
       services.redrawLives();
     }
