@@ -68,8 +68,12 @@ test('a cue asked for again replaces its own instance, and no other', () => {
   }
 
   audio.play(extraLife, 'another life');
-  assert.deepEqual(heard.released, [extraLife.voicing]);
   assert.deepEqual(audio.sounding, [grannyProjectile, extraLife]);
+  assert.deepEqual(heard.released, [], 'the first chord sounds until the next tick');
+
+  // The old voices close in the very tick that sounds the new ones: the tune stays ducked.
+  assert.ok(tick().has(extraLife.voicing));
+  assert.deepEqual(heard.released, [extraLife.voicing]);
 });
 
 test('an owner stops its own effect and leaves the others', () => {

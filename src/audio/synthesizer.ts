@@ -55,6 +55,8 @@ const LOOP_LEASE_TICKS = 8;
 /** One pitched effect in progress, with channels and a mix of its own. */
 interface Performance {
   readonly voicing: Voicing;
+  /** Its predecessor's voices are still open. */
+  replaces: boolean;
   /** Started on the first step, which sounds nothing. */
   channels?: readonly Channel[];
   readonly mixer: Mixer;
@@ -224,6 +226,12 @@ export function synthesizer(output: AudioSink): {
     const { channels } = performance;
 
     if (!channels) {
+      // Close an earlier instance in the tick that sounds the new one, so a ducked tune does not
+      // begin to swell back in between.
+      if (performance.replaces) {
+        output.releaseEffect?.(performance.voicing);
+      }
+
       performance.channels = startChannels(track);
 
       return true;
@@ -418,8 +426,10 @@ export function synthesizer(output: AudioSink): {
       }
 
       // A repeat replaces its own earlier instance, and starts from its beginning.
-      end(effect);
+      const replaces = performances.delete(effect);
+
       performances.set(effect, {
+        replaces,
         voicing: voicingOf(effect),
         mixer: mixer(),
         soundingMs: [],
