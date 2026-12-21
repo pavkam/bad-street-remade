@@ -23,6 +23,10 @@ node tools/motion/index.mjs --unit player --move walk --at 500 --out test-result
 
 [hud-gif.mjs](hud-gif.mjs) records [the loop in the art direction](../docs/art-direction.md#the-scoreboard-has-teeth) from the built panel. It needs ffmpeg. Run `npm run build`, then `node tools/hud-gif.mjs`.
 
+## The street loop
+
+[streets-webp.mjs](streets-webp.mjs) records [the opening of every street](../docs/art-direction.md#ten-bad-neighborhoods) from the built game. It needs ImageMagick and libwebp. Run `npm run build`, then `node tools/streets-webp.mjs`.
+
 ## Verification
 
 [verify.mjs](gates/verify.mjs) builds once, checks that the build stays unchanged and runs the [standard checks](../tests/README.md). [test-files.mjs](gates/test-files.mjs) bounds test concurrency. [artwork-check.mjs](gates/artwork-check.mjs) checks the cast, occupied space and spawn requests in a street. See the [street guide](../docs/authoring-streets.md#the-scene) for interpreting a warning.

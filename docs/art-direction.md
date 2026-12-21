@@ -28,7 +28,7 @@ Check the art at the game's native size and at the displayed aspect ratio. Can y
 
 ![The brawler picks a fight outside the pizza shop, the zoo, the laundromat and seven more street landmarks.](streets.webp)
 
-This loop shows a couple of seconds from each [street](../assets/graphics/panoramas/README.md). Each clip starts a fresh game in Chromium so you can compare the openings in street number order.
+This loop shows a couple of seconds from each [street](../assets/graphics/panoramas/README.md). Each clip starts a fresh game, so you can compare the openings in street number order. Record it again with [the street recorder](../tools/streets-webp.mjs) after changing a street’s opening or the panel.
 
 Streets 1 and 6 share a layout. On the first, the pizza shop has enough empty boxes to build another floor. On the sixth, the cinema lights shine in the puddles and the rats have popcorn. Give each block a landmark you can recognize at a glance. Leave the scraps along the curb so you can still see a low kick coming.
 
