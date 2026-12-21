@@ -25,6 +25,18 @@ const STANCES = [
       ['walk-long-stride', 0, 14],
     ],
   },
+  {
+    unit: 'granny',
+    move: 'walk',
+    tolerance: 2,
+    drawings: [
+      ['walk-long-stride', 12, 30],
+      ['walk-heel-lift', 11, 30],
+      ['walk-feet-together', 0, 30],
+      ['walk-foot-passing', 0, 22],
+      ['walk-long-stride', 0, 14],
+    ],
+  },
 ];
 
 /** The column just past the front-most pixel of the shoe in the lowest rows between two columns. */
