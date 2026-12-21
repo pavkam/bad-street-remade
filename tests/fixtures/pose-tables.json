@@ -1028,7 +1028,8 @@
                 "image": "thug/knife-thrust-bent-arm"
               },
               {
-                "image": "thug/knife-thrust-draw-back"
+                "image": "thug/knife-thrust-draw-back",
+                "offsetX": -3
               }
             ]
           }
