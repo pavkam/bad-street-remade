@@ -131,14 +131,14 @@ export function menu(choices: {
         {
           x: CENTRE,
           top: 28,
-          text: paused ? 'YOU WILL LOSE' : 'RETURN TO THE',
+          text: paused ? 'YOU WILL LOSE' : 'BACK TO THE',
           color: white,
           align: 'centre',
         },
         {
           x: CENTRE,
           top: 35,
-          text: paused ? 'YOUR PROGRESS.' : 'PLAY SCREEN?',
+          text: paused ? 'YOUR PROGRESS.' : 'TITLE SCREEN?',
           color: white,
           align: 'centre',
         },
