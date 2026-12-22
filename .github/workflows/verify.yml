@@ -24,6 +24,11 @@ jobs:
           cp index.html "$site/"
           cp dist/{arcade.woff2,OFL.txt} "$site/dist/"
           sed '/^\/\/# sourceMappingURL=/d' dist/browser-bundle.js > "$site/dist/browser-bundle.js"
+          # The Punch Lab, which Control and F1 open from the game's page. Its page names its files
+          # from the root of the local server; the site lives in a folder, so they become relative.
+          node tools/build/build-lab.mjs
+          sed "s#\(['\"]\)/dist/#\1./#g" dist/punch-lab.html > "$site/dist/punch-lab.html"
+          sed '/^\/\/# sourceMappingURL=/d' dist/punch-lab.js > "$site/dist/punch-lab.js"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main'
         with:
