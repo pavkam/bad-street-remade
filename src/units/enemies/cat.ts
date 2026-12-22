@@ -1,7 +1,7 @@
 import type { Unit } from '../unit.js';
 import type { UnitState } from '../state.js';
 import type { BlowPrice } from './index.js';
-import { bulldogAttack } from '../../sounds/index.js';
+import { catYowl } from '../../sounds/index.js';
 import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import { fighter } from './fighter.js';
@@ -133,7 +133,7 @@ export const cat = enemy({
         },
 
         *leapAttack(): UnitSequence {
-          actor.sound(bulldogAttack, 'the cat yowls');
+          actor.sound(catYowl, 'the cat yowls');
           yield actor.presentFrame(step(poses.LeapingBite, { shift: 14, unitsPerSecond: 135 }));
           actor.scratchInFlight();
           yield* actor.presentFrames(LEAP.map((shift) => step(poses.LeapingBite, { shift })));

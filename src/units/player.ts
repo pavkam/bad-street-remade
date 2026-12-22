@@ -10,6 +10,8 @@ import {
 } from '../geometry.js';
 import { GameParameters } from '../parameters.js';
 import {
+  dustScuff,
+  earClapHit,
   grab,
   headbutt as headbuttSound,
   heldStrike,
@@ -24,8 +26,10 @@ import {
   lowHit,
   punch,
   slam,
+  slapHit,
   spinningHit as spinningHitSound,
   swing as swingSound,
+  uppercutHit,
 } from '../sounds/index.js';
 import { simulationSteps } from '../timing.js';
 import { ok, validateMethods, validateObject } from '../utils.js';
@@ -895,7 +899,7 @@ export function* slap(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.SlapAcross));
 
   if (player.strike(hits.slap)) {
-    player.sound(punch, 'the slap lands');
+    player.sound(slapHit, 'the slap lands');
   }
 
   yield player.presentFrame(step(poses.SlapAcross, { milliseconds: 111 }));
@@ -912,7 +916,7 @@ export function* earClap(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.EarClapPalmsMeet));
 
   if (player.strike(hits.earClap)) {
-    player.sound(lowHit, 'the palms clap his ears');
+    player.sound(earClapHit, 'the palms clap his ears');
   }
 
   yield player.presentFrame(step(poses.EarClapPalmsMeet, { milliseconds: 167 }));
@@ -929,7 +933,7 @@ export function* uppercut(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.UppercutRise));
 
   if (player.strike(hits.uppercut)) {
-    player.sound(lowHit, 'the uppercut lands');
+    player.sound(uppercutHit, 'the uppercut lands');
   }
 
   yield player.presentFrame(step(poses.UppercutRise, { milliseconds: 167 }));
@@ -942,7 +946,7 @@ export function* uppercut(player: PlayerUnit): UnitSequence {
  */
 export function* dustKick(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.DustKickFootBack, { milliseconds: 111 }));
-  player.sound(swingSound, 'the foot scuffs the street');
+  player.sound(dustScuff, 'the foot scuffs the street');
   yield player.presentFrame(step(poses.DustKickScuff));
   player.strike(hits.dustKick);
   yield player.presentFrame(step(poses.DustKickScuff, { milliseconds: 167 }));

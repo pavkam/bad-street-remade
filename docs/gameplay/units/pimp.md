@@ -34,7 +34,7 @@ Out of fangs, he lies still and disappears, and his [girls](street-girl.md) walk
 
 ## Face, sounds and words
 
-He has his own face on the panel. His cane and hand borrow the thug's sounds and his hat whistles like Granny's purse. Small talk: `oi`, `ha`, `meh`.
+He has his own face on the panel. His cane knocks like the Old man's, the back of his hand sounds like the thug's slash, and his hat whirrs as it flies. Small talk: `oi`, `ha`, `meh`.
 
 ## Where
 

@@ -1,6 +1,6 @@
 import { pimpCrew } from './pimp.js';
 import { Interruption } from '../state.js';
-import { grannyProjectile, grannyTurn } from '../../sounds/index.js';
+import { handbag, shoeWhistle } from '../../sounds/index.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import { stiletto } from '../projectiles/stiletto.js';
@@ -169,7 +169,7 @@ export const streetGirl = enemy({
         *swingHandbag(): UnitSequence {
           yield actor.presentFrame(step(poses.HandbagRaised, { milliseconds: 222, stop: true }));
           actor.setInterruption(Interruption.ByHitsOnly);
-          actor.sound(grannyTurn, 'the girl swings her handbag');
+          actor.sound(handbag, 'the girl swings her handbag');
           actor.strike(hits.handbag);
           yield actor.presentFrame(step(poses.HandbagDown, { milliseconds: 222 }));
           actor.setInterruption(Interruption.ByAnything);
@@ -198,7 +198,7 @@ export const streetGirl = enemy({
           });
 
           if (thrown) {
-            actor.sound(grannyProjectile, 'the girl throws her shoe');
+            actor.sound(shoeWhistle, 'the girl throws her shoe');
           }
 
           yield actor.presentFrame(step(poses.HandbagDown, { milliseconds: 222 }));

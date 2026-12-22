@@ -1,5 +1,5 @@
 import { Interruption } from '../state.js';
-import { grannyProjectile, thugMiddleStrike, thugOuterStrike } from '../../sounds/index.js';
+import { cane, hatWhirr, thugOuterStrike } from '../../sounds/index.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import { pimpHat } from '../projectiles/pimp-hat.js';
@@ -151,7 +151,7 @@ export const pimp = enemy({
         *pokeCane(): UnitSequence {
           yield actor.presentFrame(step(poses.CanePokeDrawBack, { milliseconds: 222, stop: true }));
           actor.setInterruption(Interruption.ByHitsOnly);
-          actor.sound(thugMiddleStrike, 'the pimp pokes with his cane');
+          actor.sound(cane, 'the pimp pokes with his cane');
           actor.strike(hits.cane);
           yield actor.presentFrame(step(poses.CanePoke, { milliseconds: 222 }));
           actor.setInterruption(Interruption.ByAnything);
@@ -185,7 +185,7 @@ export const pimp = enemy({
           });
 
           if (thrown) {
-            actor.sound(grannyProjectile, 'the pimp throws his hat');
+            actor.sound(hatWhirr, 'the pimp throws his hat');
           }
 
           yield actor.presentFrame(step(poses.CanePoke, { milliseconds: 222 }));

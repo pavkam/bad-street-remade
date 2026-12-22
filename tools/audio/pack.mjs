@@ -182,6 +182,17 @@ const rows = [
   ['granny-turn', "Granny's purse turning", every('grannyTurn', AT, 0.222, 3)],
   ['granny-projectile', "Granny's flying purse", one('grannyProjectile')],
   ['extra-life', 'The award chord', one('extraLife')],
+  ['cat-yowl', 'Yowl', one('catYowl')],
+  ['cane', 'Cane', one('cane')],
+  ['briefcase', 'Briefcase', one('briefcase')],
+  ['phone-ring', 'Flying phone', one('phoneRing')],
+  ['hat-whirr', 'Flying hat', one('hatWhirr')],
+  ['handbag', 'Handbag', one('handbag')],
+  ['shoe-whistle', 'Flying shoe', one('shoeWhistle')],
+  ['slap-hit', 'Slap', one('slapHit')],
+  ['ear-clap-hit', 'Ear clap', one('earClapHit')],
+  ['uppercut-hit', 'Uppercut', one('uppercutHit')],
+  ['dust-scuff', 'Dust kick', one('dustScuff')],
 ];
 
 /** Twenty seconds in which about every cue plays, most of them over others. */

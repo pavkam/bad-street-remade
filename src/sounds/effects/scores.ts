@@ -23,6 +23,17 @@ import spinningHit from './spinning-hit.json' with { type: 'json' };
 import swing from './swing.json' with { type: 'json' };
 import thugMiddleStrike from './thug-middle-strike.json' with { type: 'json' };
 import thugOuterStrike from './thug-outer-strike.json' with { type: 'json' };
+import catYowl from './cat-yowl.json' with { type: 'json' };
+import cane from './cane.json' with { type: 'json' };
+import briefcase from './briefcase.json' with { type: 'json' };
+import phoneRing from './phone-ring.json' with { type: 'json' };
+import hatWhirr from './hat-whirr.json' with { type: 'json' };
+import handbag from './handbag.json' with { type: 'json' };
+import shoeWhistle from './shoe-whistle.json' with { type: 'json' };
+import slapHit from './slap-hit.json' with { type: 'json' };
+import earClapHit from './ear-clap-hit.json' with { type: 'json' };
+import uppercutHit from './uppercut-hit.json' with { type: 'json' };
+import dustScuff from './dust-scuff.json' with { type: 'json' };
 import type { Patch } from '../../audio/percussion.js';
 import type { Score } from './index.js';
 
@@ -56,4 +67,15 @@ export const scores: Readonly<Record<string, Score | Patch>> = {
   swing: swing as Score | Patch,
   'thug-middle-strike': thugMiddleStrike as Score | Patch,
   'thug-outer-strike': thugOuterStrike as Score | Patch,
+  'cat-yowl': catYowl as Score | Patch,
+  cane: cane as Score | Patch,
+  briefcase: briefcase as Score | Patch,
+  'phone-ring': phoneRing as Score | Patch,
+  'hat-whirr': hatWhirr as Score | Patch,
+  handbag: handbag as Score | Patch,
+  'shoe-whistle': shoeWhistle as Score | Patch,
+  'slap-hit': slapHit as Score | Patch,
+  'ear-clap-hit': earClapHit as Score | Patch,
+  'uppercut-hit': uppercutHit as Score | Patch,
+  'dust-scuff': dustScuff as Score | Patch,
 };

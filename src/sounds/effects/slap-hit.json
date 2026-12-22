@@ -1,0 +1,35 @@
+{
+  "gainDb": 3,
+  "layers": [
+    {
+      "wave": "noise",
+      "level": 1,
+      "decayMs": 55,
+      "attackMs": 1,
+      "filter": {
+        "type": "bandpass",
+        "hz": 2900,
+        "toHz": 1600,
+        "q": 0.7
+      }
+    },
+    {
+      "wave": "noise",
+      "level": 0.5,
+      "decayMs": 24,
+      "filter": {
+        "type": "highpass",
+        "hz": 5000
+      }
+    },
+    {
+      "wave": "sine",
+      "hz": 420,
+      "toHz": 240,
+      "sweepMs": 30,
+      "level": 0.35,
+      "decayMs": 45,
+      "attackMs": 1
+    }
+  ]
+}

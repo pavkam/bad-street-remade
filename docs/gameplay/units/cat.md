@@ -34,7 +34,7 @@ Caught, it walks off. Out of fangs, it lies still and disappears. It also gives 
 
 ## Face, sounds and words
 
-It has its own face on the panel. Its leap borrows the bulldog's bark until it has a yowl of its own. It says nothing.
+It has its own face on the panel. It yowls as it leaps. It says nothing.
 
 ## Where
 

@@ -36,7 +36,7 @@ Out of fangs, he lies still and disappears. After twenty seconds or so, or when 
 
 ## Face, sounds and words
 
-He has his own face on the panel. His cane makes the sound of Granny's purse until it has its own. Small talk: `hmph`, `meh`, `wha`, `rude`, `oi`.
+He has his own face on the panel. His cane whooshes and knocks. Small talk: `hmph`, `meh`, `wha`, `rude`, `oi`.
 
 ## Where
 

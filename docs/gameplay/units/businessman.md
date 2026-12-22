@@ -33,7 +33,7 @@ Out of fangs, he lies still and disappears. He has no time limit of his own, but
 
 ## Face, sounds and words
 
-He has his own face on the panel. The briefcase swishes like a thug's swing and the phone whistles like Granny's purse, until he has sounds of his own. His small talk is curt: `hmph`, `meh`, `nope`, `rude`.
+He has his own face on the panel. The briefcase swooshes, thuds and clicks its clasp, and the phone rings as it flies. His small talk is curt: `hmph`, `meh`, `nope`, `rude`.
 
 ## Where
 

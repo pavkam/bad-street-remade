@@ -1,6 +1,6 @@
 import { HoldState } from '../hold.js';
 import { Interruption } from '../state.js';
-import { grannyTurn } from '../../sounds/index.js';
+import { cane } from '../../sounds/index.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import type { BlowPrice } from './index.js';
@@ -229,7 +229,7 @@ export const oldMan = enemy({
         *swingCane(): UnitSequence {
           yield actor.presentFrame(step(poses.CaneRaised, { milliseconds: 333, stop: true }));
           actor.setInterruption(Interruption.ByHitsOnly);
-          actor.sound(grannyTurn, 'the old man swings his cane');
+          actor.sound(cane, 'the old man swings his cane');
           actor.strike(hits.cane);
           yield actor.presentFrame(step(poses.CaneDown, { milliseconds: 222 }));
           actor.setInterruption(Interruption.ByAnything);

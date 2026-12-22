@@ -1,5 +1,5 @@
 import { Interruption } from '../state.js';
-import { grannyProjectile, thugOuterStrike } from '../../sounds/index.js';
+import { briefcase, phoneRing } from '../../sounds/index.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import { brickPhone } from '../projectiles/brick-phone.js';
@@ -129,7 +129,7 @@ export const businessman = enemy({
         *swingBriefcase(): UnitSequence {
           yield actor.presentFrame(step(poses.BriefcaseWindup, { milliseconds: 222, stop: true }));
           actor.setInterruption(Interruption.ByHitsOnly);
-          actor.sound(thugOuterStrike, 'the businessman swings his briefcase');
+          actor.sound(briefcase, 'the businessman swings his briefcase');
           actor.strike(hits.briefcase);
           yield actor.presentFrame(step(poses.BriefcaseSwing, { milliseconds: 222 }));
           actor.setInterruption(Interruption.ByAnything);
@@ -159,7 +159,7 @@ export const businessman = enemy({
           });
 
           if (thrown) {
-            actor.sound(grannyProjectile, 'the businessman throws his phone');
+            actor.sound(phoneRing, 'the businessman throws his phone');
           }
 
           yield actor.presentFrame(step(poses.PhoneThrow, { milliseconds: 222 }));

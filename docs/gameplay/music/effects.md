@@ -6,55 +6,66 @@ There are two kinds of effect. **Percussive sounds** are the fighting: punches, 
 
 ## What you hear when
 
-| What happens                                                   | What you hear                                                    |
-| -------------------------------------------------------------- | ---------------------------------------------------------------- |
-| You jump, standing or running                                  | The rising jump tune, then a landing thud                        |
-| Your punching combination                                      | A punch, whether or not it connects                              |
-| Your two-handed punch lands                                    | A heavy punch                                                    |
-| You headbutt                                                   | A grab, then the butt and a shake. A miss is silent              |
-| You grab low                                                   | A grab, then the shove as the opponent goes                      |
-| You lift someone overhead                                      | A grab, a whirl with each turn of the arms, then the throw       |
-| The one you lift is too heavy                                  | A grab, then a shove as you collapse under them, with a shake    |
-| You slam someone                                               | A grab, then a slam                                              |
-| You swing someone                                              | A grab, then a swish for every swing                             |
-| You drive your knee                                            | A grab, then a knee for each blow                                |
-| You turn through with the knee                                 | A grab, then a kick                                              |
-| Your rising low blow                                           | A swish as you leap, a kick where it lands                       |
-| Your spinning kick                                             | A swish as the leg comes round, a kick where it lands            |
-| Your slap                                                      | A swish as the hand comes round, a punch where it lands          |
-| Your ear clap                                                  | A swish as the arms swing in, a heavy punch where the palms land |
-| Your uppercut                                                  | A swish as the fist comes up, a heavy punch where it lands       |
-| Your dust kick                                                 | A swish as the foot scuffs the street                            |
-| Your flying kick                                               | A leap, then a kick where it lands                               |
-| An enemy is pushed back                                        | A shove                                                          |
-| An enemy is struck low or in the air                           | A kick                                                           |
-| You are spun round or knocked down where you stand             | A spin                                                           |
-| You are thrown or slide along the ground                       | A slam; a fall with a falling tune if it was your last stamina   |
-| The [thug](../units/enemies.md#thug) thrusts                   | A knife swish                                                    |
-| The thug swings or slashes                                     | A heavier slash                                                  |
-| [Granny](../units/enemies.md#granny) swings or turns her purse | A jingle for every turn of it                                    |
-| Granny throws her purse                                        | A whistle that plays out, even once the purse has landed         |
-| The [bulldog](../units/enemies.md#bulldog) barks               | Barks                                                            |
-| The [gorilla](../units/enemies.md#gorilla) lands               | A thud and a shake                                               |
-| The [bomb](../units/objects.md#heart-or-bomb) goes off         | A shake, a blast and your slam                                   |
-| The [biker](../units/enemies.md#biker) is flung away           | A shove, then a blast as the motorcycle crashes                  |
-| The biker comes back                                           | The engine                                                       |
-| You catch a heart or [earn a life](../scoring.md#extra-lives)  | The award chord                                                  |
+| What happens                                                                                    | What you hear                                                                  |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| You jump, standing or running                                                                   | The rising jump tune, then a landing thud                                      |
+| Your punching combination                                                                       | A punch, whether or not it connects                                            |
+| Your two-handed punch lands                                                                     | A heavy punch                                                                  |
+| You headbutt                                                                                    | A grab, then the butt and a shake. A miss is silent                            |
+| You grab low                                                                                    | A grab, then the shove as the opponent goes                                    |
+| You lift someone overhead                                                                       | A grab, a whirl with each turn of the arms, then the throw                     |
+| The one you lift is too heavy                                                                   | A grab, then a shove as you collapse under them, with a shake                  |
+| You slam someone                                                                                | A grab, then a slam                                                            |
+| You swing someone                                                                               | A grab, then a swish for every swing                                           |
+| You drive your knee                                                                             | A grab, then a knee for each blow                                              |
+| You turn through with the knee                                                                  | A grab, then a kick                                                            |
+| Your rising low blow                                                                            | A swish as you leap, a kick where it lands                                     |
+| Your spinning kick                                                                              | A swish as the leg comes round, a kick where it lands                          |
+| Your slap                                                                                       | A swish as the hand comes round, a slap where it lands                         |
+| Your ear clap                                                                                   | A swish as the arms swing in, a double clap and a ringing where the palms land |
+| Your uppercut                                                                                   | A swish as the fist comes up, a thump that rises where it lands                |
+| Your dust kick                                                                                  | A scuff of the shoe and a hiss of grit                                         |
+| Your flying kick                                                                                | A leap, then a kick where it lands                                             |
+| An enemy is pushed back                                                                         | A shove                                                                        |
+| An enemy is struck low or in the air                                                            | A kick                                                                         |
+| You are spun round or knocked down where you stand                                              | A spin                                                                         |
+| You are thrown or slide along the ground                                                        | A slam; a fall with a falling tune if it was your last stamina                 |
+| The [thug](../units/enemies.md#thug) thrusts                                                    | A knife swish                                                                  |
+| The thug swings or slashes                                                                      | A heavier slash                                                                |
+| [Granny](../units/enemies.md#granny) swings or turns her purse                                  | A jingle for every turn of it                                                  |
+| Granny throws her purse                                                                         | A whistle that plays out, even once the purse has landed                       |
+| The [bulldog](../units/enemies.md#bulldog) barks                                                | Barks                                                                          |
+| The [Cat](../units/cat.md) leaps                                                                | A yowl                                                                         |
+| The [Old man](../units/old-man.md) swings his cane; the [Pimp](../units/pimp.md) pokes with his | A thin whoosh and a woody knock                                                |
+| The Pimp backhands                                                                              | The thug's heavier slash                                                       |
+| The Pimp throws his hat                                                                         | A whirr that rises                                                             |
+| The [Businessman](../units/businessman.md) swings his briefcase                                 | A heavy swoosh, a thud and the click of the clasp                              |
+| The Businessman throws his phone                                                                | The phone ringing as it flies                                                  |
+| The [Street girl](../units/street-girl.md) swings her handbag                                   | A swish and the jingle of its chain                                            |
+| The Street girl throws her shoe                                                                 | A rising whistle                                                               |
+| The [gorilla](../units/enemies.md#gorilla) lands                                                | A thud and a shake                                                             |
+| The [bomb](../units/objects.md#heart-or-bomb) goes off                                          | A shake, a blast and your slam                                                 |
+| The [biker](../units/enemies.md#biker) is flung away                                            | A shove, then a blast as the motorcycle crashes                                |
+| The biker comes back                                                                            | The engine                                                                     |
+| You catch a heart or [earn a life](../scoring.md#extra-lives)                                   | The award chord                                                                |
 
 ## Percussive sounds
 
 Every punch, grab, swish and fall is made of synthesized thumps, filtered noise and short glides, held as layers in [effects/](../../../src/sounds/effects/). Several carry a short tune or tone over the thump, and three run longer than a blow: the fall that ends a life (a descending line), the blast (a ringing G) and the returning engine (a rising rev). They mix: none is dropped or cut off because another is playing, not even by a second strike of the same sound. What ranks under a sound is [turned down](index.md#what-happens-during-a-fight) while it rings.
 
-| Sound                                                                                                                                                                  | What requests it                                                       |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| [Punch](../../../src/sounds/effects/punch.json) and [heavy punch](../../../src/sounds/effects/low-hit.json)                                                            | The two short punches; a long punch landing                            |
-| [Kick](../../../src/sounds/effects/kick.json)                                                                                                                          | A jumping kick, spinning kick, turning knee or rising low blow landing |
-| [Shove](../../../src/sounds/effects/knockback.json) and [headbutt](../../../src/sounds/effects/headbutt.json)                                                          | A low grab, a push or a failed lift; the butt of the head              |
-| [Knee drive](../../../src/sounds/effects/knee-drive.json)                                                                                                              | Each blow while holding a fighter                                      |
-| [Leap](../../../src/sounds/effects/leap.json) and [landing](../../../src/sounds/effects/landing.json)                                                                  | Taking off into a flying kick; touching down                           |
-| [Knife thrust](../../../src/sounds/effects/thug-middle-strike.json) and [slash](../../../src/sounds/effects/thug-outer-strike.json)                                    | The changing cuts of the [thug](../units/enemies.md#thug)              |
-| [Spin](../../../src/sounds/effects/spinning-hit.json) and [fall](../../../src/sounds/effects/knockdown.json)                                                           | A blow spinning the player round; the player going down for good       |
-| [Bark](../../../src/sounds/effects/bulldog-attack.json), [blast](../../../src/sounds/effects/fuse-impact.json) and [engine](../../../src/sounds/effects/recovery.json) | The bulldog; a bomb or a crashing motorcycle; the rider coming back    |
+| Sound                                                                                                                                                                                                                            | What requests it                                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [Punch](../../../src/sounds/effects/punch.json) and [heavy punch](../../../src/sounds/effects/low-hit.json)                                                                                                                      | The two short punches; a long punch landing                                                |
+| [Kick](../../../src/sounds/effects/kick.json)                                                                                                                                                                                    | A jumping kick, spinning kick, turning knee or rising low blow landing                     |
+| [Shove](../../../src/sounds/effects/knockback.json) and [headbutt](../../../src/sounds/effects/headbutt.json)                                                                                                                    | A low grab, a push or a failed lift; the butt of the head                                  |
+| [Knee drive](../../../src/sounds/effects/knee-drive.json)                                                                                                                                                                        | Each blow while holding a fighter                                                          |
+| [Leap](../../../src/sounds/effects/leap.json) and [landing](../../../src/sounds/effects/landing.json)                                                                                                                            | Taking off into a flying kick; touching down                                               |
+| [Knife thrust](../../../src/sounds/effects/thug-middle-strike.json) and [slash](../../../src/sounds/effects/thug-outer-strike.json)                                                                                              | The changing cuts of the [thug](../units/enemies.md#thug)                                  |
+| [Spin](../../../src/sounds/effects/spinning-hit.json) and [fall](../../../src/sounds/effects/knockdown.json)                                                                                                                     | A blow spinning the player round; the player going down for good                           |
+| [Bark](../../../src/sounds/effects/bulldog-attack.json), [blast](../../../src/sounds/effects/fuse-impact.json) and [engine](../../../src/sounds/effects/recovery.json)                                                           | The bulldog; a bomb or a crashing motorcycle; the rider coming back                        |
+| [Slap](../../../src/sounds/effects/slap-hit.json), [ear clap](../../../src/sounds/effects/ear-clap-hit.json), [uppercut](../../../src/sounds/effects/uppercut-hit.json) and [scuff](../../../src/sounds/effects/dust-scuff.json) | The player's four newer moves: the first three where they land, the scuff as the foot goes |
+| [Yowl](../../../src/sounds/effects/cat-yowl.json), [cane](../../../src/sounds/effects/cane.json), [briefcase](../../../src/sounds/effects/briefcase.json) and [handbag](../../../src/sounds/effects/handbag.json)                | The Cat leaping; the Old man and the Pimp; the Businessman; the Street girl                |
+| [Flying phone](../../../src/sounds/effects/phone-ring.json), [hat](../../../src/sounds/effects/hat-whirr.json) and [shoe](../../../src/sounds/effects/shoe-whistle.json)                                                         | What the Businessman, the Pimp and the Street girl throw                                   |
 
 Lifting and holding a fighter rings a [high whirl](../../../src/sounds/effects/held-strike.json) that repeats with each turn of the arms: mostly a G5 (784 Hz), dipping to a low G2 (98 Hz) twice a turn, over a faint rush of air. It stops when the throw, a blow or a pause ends the hold, and by itself if the move stops asking for it. The [throw](../../../src/sounds/effects/held-strike-finale.json) answers with a longer swish and a heavy thud.
 
