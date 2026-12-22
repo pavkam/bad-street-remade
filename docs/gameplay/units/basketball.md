@@ -8,7 +8,7 @@ Orange, spinning, seams turning. See the [sprites](../../../assets/graphics/spri
 
 ## Flight
 
-The [Dribbler](dribbler.md) throws it. It flies very fast and drops as it goes, at a rate picked for each throw, and can wrap from the bottom of the picture to the top. It leaves when it hits you, leaves the screen or climbs too high. You cannot hit it. It can outlast its thrower and delay a [street clear](../streets/checkpoints.md#clearing-a-street).
+The [Dribbler](dribbler.md) throws it. It flies very fast and drops as it goes, at a rate picked for each throw. It leaves when it hits you. One that reaches the street rolls on along it until it is out of the picture. It can still catch you low down just after it lands, but once it is rolling it is spent. You cannot hit it. It can outlast its thrower and delay a [street clear](../streets/checkpoints.md#clearing-a-street).
 
 ## Damage
 

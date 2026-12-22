@@ -105,7 +105,7 @@ for (const preset of [
 }
 
 for (const [preset, duration] of [
-  ['basketball', 278],
+  ['basketball', 444],
   ['banana', 278],
   ['granny-purse', 500],
   ['invisible-projectile', 500],

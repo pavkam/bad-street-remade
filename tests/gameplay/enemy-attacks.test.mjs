@@ -192,7 +192,7 @@ const high = (limit) => limit - 1;
 // Each scenario gives the launch and removal times in ms, then the final health.
 for (const [owner, x, random, companion, launch, removal, health] of [
   ['dribbler', 240, high, 'basketball', 278, 556, 6],
-  ['dribbler', 240, low, 'basketball', 278, 556, 10],
+  ['dribbler', 240, low, 'basketball', 278, 1111, 10],
   ['gorilla', 180, low, 'banana', 500, 889, 8],
   ['gorilla', 180, high, 'banana', 500, 1056, 8],
   ['granny-from-right', 300, high, 'granny-purse', 1333, 1833, 8],

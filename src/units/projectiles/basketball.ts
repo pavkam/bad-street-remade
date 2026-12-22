@@ -1,4 +1,6 @@
 import { projectile } from './projectile.js';
+import { STREET_ROW } from '../../geometry.js';
+import { spritePlacement } from '../geometry.js';
 import { Impact } from '../impact.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { UnitSize } from '../unit-size.js';
@@ -27,7 +29,7 @@ export const basketball = companion({
       bottomInset: 1,
     },
   },
-  /** The thrown ball: it flies on, up and down at random, until it hits or leaves the play area. */
+  /** The thrown ball: it falls as it flies, at a rate picked for the throw, until it hits or is spent. */
   hits: {
     ball: hit(Impact.Combination, { height: { top: 30, bottom: 20 }, near: 0, far: 32, damage: 4 }),
   },
@@ -45,20 +47,40 @@ export const basketball = companion({
         *throwBasketball(): UnitSequence {
           actor.setInterruption(Interruption.ByNothing);
           const phase = actor.chooseRandomHeightPhase();
+          const flight = step(poses.ThrownBasketball, { unitsPerSecond: 378 });
 
           actor.copyPartnerMovementFacing();
           actor.leaveAtScreenEdge();
 
-          do {
-            if (actor.isAboveHighRowLimit()) {
-              break;
+          actor.applyRandomHeightOffsetAndResetMotionPhase(phase);
+
+          // Its row falls on past the street, and with it the height it strikes at, to the end of the page.
+          while (!actor.isAboveHighRowLimit()) {
+            yield actor.presentFrame(flight);
+
+            if (actor.strike(hits.ball)) {
+              yield actor.remove();
+
+              return;
             }
 
             actor.applyRandomHeightOffsetAndResetMotionPhase(phase);
-            yield actor.presentFrame(step(poses.ThrownBasketball, { unitsPerSecond: 378 }));
-          } while (!actor.strike(hits.ball));
+          }
 
-          yield actor.remove();
+          // Spent, it rolls out of the picture and hits nobody.
+          for (;;) {
+            actor.state.y = STREET_ROW;
+            actor.applyRandomHeightOffsetAndResetMotionPhase(phase);
+            yield actor.presentFrame(flight);
+          }
+        },
+
+        /** The street holds the ball up, however far its row has fallen. */
+        sprite(): ReturnType<typeof spritePlacement> {
+          const ball = spritePlacement(state);
+          const sunk = ball ? Math.max(0, ball.bottom - STREET_ROW) : 0;
+
+          return ball && { ...ball, top: ball.top - sunk, bottom: ball.bottom - sunk };
         },
       });
 
