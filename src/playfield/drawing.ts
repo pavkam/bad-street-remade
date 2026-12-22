@@ -9,7 +9,9 @@ import { SCREEN_COLORS } from '../rendering/color.js';
 import {
   artUnits,
   fromFractions,
+  OFFSCREEN_SPLIT_X,
   PanoramaRepeatX,
+  type Side,
   StreetColumnUnits,
   WORLD_WIDTH,
   WorldView,
@@ -30,6 +32,8 @@ const SHOVE_LEAD = 0.3;
 /** A nudge this small is a step of the stride, unless a slide is under way; one over 128 is a teleport such as a re-entry. */
 const SHOVE_MIN_UNITS = 10;
 const SHOVE_MAX_UNITS = 128;
+/** The rules can shove him clean out of the view. This much of his picture stays in it while he crashes. */
+const SEEN_AT_EDGE_UNITS = 2 * StreetColumnUnits;
 
 /**
  * A camera that follows goes forward by a whole column and then rests for a turn or two. The picture shows
@@ -214,6 +218,13 @@ export function streetScenery(options: {
       const prior = previous?.sprites.get(unit);
       const { motion, shownFrame, shownPose } = unit.state;
       const animation = shownPose?.animation;
+      const edge = unit.state === units.player ? undefined : edgeMet(unit.state);
+
+      // Count on below zero past the seam, so that the shove there is one way and not a new place.
+      if (edge === 'left') {
+        placement.left = leftOfSeam(placement.left);
+        placement.x = leftOfSeam(placement.x);
+      }
 
       placement.right =
         placement.left + artUnits(pictures.get(placement.image)?.width ?? 0, placement.artScale);
@@ -227,7 +238,7 @@ export function streetScenery(options: {
           moving: motion.framesLeft !== undefined && motion.speed !== 0,
           speed: fromFractions(motion.speed),
           framesLeft: shownFrame.framesLeft,
-          stopped: edgeMet(unit.state) !== undefined,
+          atEdge: edge && trailAtEdge(placement, edge, lag),
         });
       }
 
@@ -408,13 +419,25 @@ function travelBetween(from: number, to: number): number {
   return Math.abs(overSeam) <= SEAM_TRAVEL_UNITS ? overSeam : direct;
 }
 
+/** The place of one at the left edge, below zero once he is past the seam. */
+function leftOfSeam(place: number): number {
+  return place > OFFSCREEN_SPLIT_X ? place - WORLD_WIDTH : place;
+}
+
 /** Where the picture trails the rules' place after the shove of this turn, if there was one. */
 function shoveTrail(
   placement: Sprite,
   prior: Sprite,
   previousMs: number,
   timeMs: number,
-  travel: { scroll: number; moving: boolean; speed: number; framesLeft: number; stopped: boolean },
+  travel: {
+    scroll: number;
+    moving: boolean;
+    speed: number;
+    framesLeft: number;
+    /** What keeps him in sight at the edge that stops him, if one does. */
+    atEdge: number | undefined;
+  },
 ): number {
   const trail = prior.trail ?? 0;
 
@@ -423,8 +446,8 @@ function shoveTrail(
   }
 
   // The view shakes as he hits the edge, so he has to be seen there.
-  if (travel.stopped) {
-    return 0;
+  if (travel.atEdge !== undefined) {
+    return travel.atEdge;
   }
 
   const decayed = trail * Math.exp((previousMs - timeMs) / SHOVE_EASE_MS);
@@ -449,6 +472,19 @@ function shoveTrail(
     -SHOVE_TRAIL_UNITS,
     Math.min(SHOVE_TRAIL_UNITS, decayed - extra * (1 - SHOVE_LEAD)),
   );
+}
+
+/** How far to draw him from the rules' place, for a strip of him to stay in view at the edge that stops him. */
+function trailAtEdge(
+  { left, right = left }: Pick<Sprite, 'left' | 'right'>,
+  edge: Side,
+  lag: number,
+): number {
+  if (edge === 'left') {
+    return Math.max(0, WorldView.left + SEEN_AT_EDGE_UNITS - (right + lag));
+  }
+
+  return Math.min(0, WorldView.left + WorldView.width - SEEN_AT_EDGE_UNITS - (left + lag));
 }
 
 /**

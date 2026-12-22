@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import artwork from '../dist/compiled-artwork.js';
 import { streetScenery } from '../dist/playfield/drawing.js';
+import { WorldView } from '../dist/geometry.js';
 import { STEP_MS } from '../dist/timing.js';
 import { Facing } from '../dist/units/facing.js';
 import { hit } from '../dist/units/hit.js';
@@ -124,7 +125,7 @@ for (const kind of FIGHTERS) {
   }
 
   for (const [side, x, playerX] of [
-    ['right', 272, 216],
+    ['right', 244, 188],
     ['left', 80, 136],
   ]) {
     test(`${kind} is drawn at the ${side} edge as the crash shakes the view`, () => {
@@ -132,6 +133,67 @@ for (const kind of FIGHTERS) {
 
       assert.equal(crashed, true, 'the shove ends at the edge');
       assert.ok(Math.abs(shots[0].behind) < 1e-9, `the picture is ${shots[0].behind} units short`);
+    });
+  }
+}
+
+/** The least of a crashing fighter's picture that stays in view, and the most it goes in half a turn. */
+const SEEN_AT_EDGE = 8;
+const HALF_TURN_TRAVEL = 48;
+
+for (const kind of FIGHTERS) {
+  for (const [side, x, playerX] of [
+    ['right', 304, 248],
+    ['left', 40, 96],
+  ]) {
+    test(`${kind} shoved from close to the ${side} edge is seen to fly there and crash`, () => {
+      const { stage, strike } = confront({ kind, x, playerX });
+      const { camera, units } = stage.game.playfield;
+      const scenery = streetScenery({ camera, units, pictures: artwork.sprites });
+      const shown = [];
+      let timeMs = 0;
+      let crash;
+
+      function paint(progress) {
+        const draws = [];
+        const screen = {
+          view: () => screen,
+          fill() {},
+          draw(left, top, picture, size) {
+            draws.push({ left, right: left + size.width });
+          },
+        };
+
+        scenery.draw(screen, undefined, progress, timeMs);
+
+        // The player is drawn last.
+        return draws[0];
+      }
+
+      paint(1);
+      strike();
+
+      while (crash === undefined || shown.length < 2 * (crash + 2)) {
+        assert.ok(timeMs < 1000, `${kind} never reaches the edge`);
+        stage.update();
+        timeMs += STEP_MS;
+        shown.push(paint(0.5), paint(1));
+
+        if (crash === undefined && camera.shakeRequested) {
+          crash = shown.length / 2;
+        }
+      }
+
+      for (const [i, { left, right }] of shown.entries()) {
+        const seen =
+          Math.min(right, WorldView.left + WorldView.width) - Math.max(left, WorldView.left);
+
+        assert.ok(seen >= SEEN_AT_EDGE, `${seen} units of him show in picture ${i}`);
+
+        const step = Math.abs(left - (shown[i - 1]?.left ?? left));
+
+        assert.ok(step <= HALF_TURN_TRAVEL, `he jumps ${step} units in picture ${i}`);
+      }
     });
   }
 }
