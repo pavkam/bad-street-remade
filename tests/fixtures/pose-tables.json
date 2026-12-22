@@ -2703,8 +2703,8 @@
                 "image": "gorilla/walk-knuckles-down"
               },
               {
-                "image": "gorilla/walk-knuckles-lift",
-                "offsetX": -2
+                "image": "gorilla/walk-knuckles-bent",
+                "offsetX": -1
               }
             ]
           }
@@ -2731,9 +2731,9 @@
                 "image": "gorilla/walk-front-arm-down"
               },
               {
-                "image": "gorilla/walk-front-arm-bent",
-                "offsetX": -1,
-                "extraHeight": 3
+                "image": "gorilla/walk-front-arm-lift",
+                "offsetX": -3,
+                "extraHeight": 2
               }
             ]
           }
@@ -2982,8 +2982,8 @@
                 "image": "gorilla/walk-knuckles-down"
               },
               {
-                "image": "gorilla/walk-knuckles-lift",
-                "offsetX": -2
+                "image": "gorilla/walk-knuckles-bent",
+                "offsetX": -1
               }
             ]
           }
@@ -3010,9 +3010,9 @@
                 "image": "gorilla/walk-front-arm-down"
               },
               {
-                "image": "gorilla/walk-front-arm-bent",
-                "offsetX": -1,
-                "extraHeight": 3
+                "image": "gorilla/walk-front-arm-lift",
+                "offsetX": -3,
+                "extraHeight": 2
               }
             ]
           }

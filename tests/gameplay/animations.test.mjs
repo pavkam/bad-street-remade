@@ -94,9 +94,9 @@ const movements = [
     loop(
       slow,
       'walk-front-arm-down',
-      'walk-front-arm-bent',
+      'walk-front-arm-lift',
       'walk-knuckles-down',
-      'walk-knuckles-lift',
+      'walk-knuckles-bent',
       'walk-rear-arm-down',
       'walk-rear-arm-bent',
     ),
