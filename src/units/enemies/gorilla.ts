@@ -176,6 +176,8 @@ export const gorilla = enemy({
             yield* actor.jumpAttack();
 
             if (actor.chance(JUMP_AGAIN_PERCENT)) {
+              // The player may have gone past him while he was in the air.
+              actor.face('partner');
               continue;
             }
 
