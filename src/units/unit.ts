@@ -20,7 +20,7 @@ import {
   type UnitControl,
   unitControl,
 } from './action.js';
-import type { UnitSignal } from './signal.js';
+import { UnitSignal } from './signal.js';
 import type { Impact } from './impact.js';
 import type { Cue } from '../audio/index.js';
 import { refreshAction } from './action-cycle.js';
@@ -256,11 +256,19 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     },
 
     requestSignal(signal: UnitSignal, policy: Exclude<RequestPolicy, 'none'> = 'interrupt'): void {
-      actor.control.pending = { selection: actor.answerToSignal(signal), policy };
+      actor.control.pending = {
+        selection: actor.answerToSignal(signal),
+        policy,
+        struck: signal === UnitSignal.Blast,
+      };
     },
 
     requestImpact(impact: Impact): void {
-      actor.control.pending = { selection: actor.answerToImpact(impact), policy: 'forced' };
+      actor.control.pending = {
+        selection: actor.answerToImpact(impact),
+        policy: 'forced',
+        struck: true,
+      };
     },
 
     // ---- The hooks a family writes

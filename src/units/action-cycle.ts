@@ -29,7 +29,7 @@ export function prepareAction(unit: Unit): void {
       unit.control.next = {
         selection: request.selection,
         startsNow: true,
-        struck: request.policy === 'forced',
+        struck: request.struck,
       };
       unit.state.shownFrame.framesLeft = 0;
       unit.state.shownFrame.justStarted = false;

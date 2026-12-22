@@ -98,6 +98,8 @@ export interface UnitControl {
     /** What the request asks for; none when the unit does not react to it. */
     readonly selection: ActionSelection | undefined;
     readonly policy: Exclude<RequestPolicy, 'none'>;
+    /** It is a blow: whoever answers it is seen to be struck at once. */
+    readonly struck: boolean;
   } | null;
   /**
    * Whether a request that may interrupt was pending this update, taken or not. RULE (traced over

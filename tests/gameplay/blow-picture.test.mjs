@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import artwork from '../../dist/compiled-artwork.js';
-import { STEP_MS } from '../../dist/timing.js';
+import { simulationSteps, STEP_MS } from '../../dist/timing.js';
 import { Facing } from '../../dist/units/facing.js';
 import { step } from '../../dist/units/shared/frames.js';
 import { liveFight } from '../adapters/live-fight.mjs';
@@ -52,6 +52,32 @@ function onDisplay({ game, field }) {
   };
 }
 
+/** What the page shows of one body, picture by picture, in the turn after it has taken up a blow. */
+async function shownStruck(fight, state, pictures, buttons) {
+  const struck = state.shownPose;
+  const bodyOn = (sprites) => sprites.find((sprite) => sprite.name?.startsWith(`${state.role}/`));
+  const [last] = pictures().slice(-1);
+
+  await fight.turn(buttons);
+
+  // The picture that completes the turn already shows what he does after that.
+  const shown = pictures().slice(0, REFRESHES).map(bodyOn);
+  const drawings = struck.animation?.frames.map((frame) => frame.image) ?? [struck.image];
+
+  for (const { name } of shown) {
+    assert.ok(drawings.includes(name), `${name} instead of ${struck.image}`);
+  }
+
+  // The struck drawing starts where the body was, give or take the shape of the two drawings.
+  const places = [bodyOn(last), ...shown].map((sprite) => sprite.left);
+
+  for (let i = 1; i < places.length; i++) {
+    const moved = Math.abs(places[i] - places[i - 1]);
+
+    assert.ok(moved <= LARGEST_STEP, `the body jumps by ${moved} units`);
+  }
+}
+
 function* stand(thug) {
   for (;;) {
     yield thug.presentFrame(step(unitKinds.thug.poses.poses.WalkFeetTogether, { stop: true }));
@@ -96,28 +122,25 @@ for (const { name, streetIndex = 0, buttons = [], distance = 52, move = stand } 
     assert.ok(state.health < health, 'the tooth is out');
     assert.notEqual(struck.image, untouched.image);
 
-    const [last] = pictures().slice(-1);
-
-    await fight.turn(buttons);
-    const shown = pictures();
-    const bodyOn = (sprites) => sprites.find((sprite) => sprite.name?.startsWith(`${state.role}/`));
-    const drawings = struck.animation?.frames.map((frame) => frame.image) ?? [struck.image];
-
-    // The picture that completes the turn already shows what he does after that.
-    for (const sprites of shown.slice(0, REFRESHES)) {
-      assert.ok(
-        drawings.includes(bodyOn(sprites).name),
-        `${bodyOn(sprites).name} instead of ${struck.image}`,
-      );
-    }
-
-    // The struck drawing starts where the body was, give or take the shape of the two drawings.
-    const places = [last, ...shown.slice(0, REFRESHES)].map((sprites) => bodyOn(sprites).left);
-
-    for (let i = 1; i < places.length; i++) {
-      const moved = Math.abs(places[i] - places[i - 1]);
-
-      assert.ok(moved <= LARGEST_STEP, `the body jumps by ${moved} units`);
-    }
+    await shownStruck(fight, state, pictures, buttons);
   });
 }
+
+test("the blast of Shorty's bomb is seen on the player in the turn it costs him his teeth", async () => {
+  const fight = await liveFight({
+    playerX: 100,
+    facing: Facing.Right,
+    cast: [{ preset: 'shorty', x: 260, facing: Facing.Left }],
+  });
+  const pictures = onDisplay(fight);
+  const { state } = fight.player;
+  const { health } = state;
+
+  for (let turn = 0; turn < simulationSteps(9000) && state.health === health; turn++) {
+    pictures();
+    await fight.turn();
+  }
+
+  assert.ok(state.health < health, 'the bomb goes off');
+  await shownStruck(fight, state, pictures, []);
+});
