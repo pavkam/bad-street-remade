@@ -357,7 +357,7 @@
       "seconds": 240,
       "gate": 446,
       "waves": [
-        "businessman, pass 134",
+        "pass 134",
         "retire all, biker, repeat until pass 268",
         "biker, encounter-paused, thug-from-right margin-approach, thug-from-right repeated-approach, dribbler, clear dribbler",
         "scrolling, retire all, checkpoint 2"
@@ -368,7 +368,7 @@
       "seconds": 170,
       "gate": 436,
       "waves": [
-        "thug-from-right repeated-approach, granny-from-right, pass 321",
+        "businessman, granny-from-right, pass 321",
         "retire all, shorty, pimp, biker, repeat until pass 415",
         "biker, dribbler, bruiser, thug-from-right repeated-approach, thug-from-right margin-approach, biker, biker"
       ]

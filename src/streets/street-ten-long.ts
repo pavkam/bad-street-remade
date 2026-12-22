@@ -84,7 +84,6 @@ export const longTenthStreet = street({
       at: 19.06,
       timePenaltySeconds: 60,
       *play(scene) {
-        yield* scene.spawn(businessman, 'Manager on the phone');
         yield* scene.arriveAt('biker-wave');
         do {
           yield* scene.spawn(biker, 'Biker wave');
@@ -107,7 +106,7 @@ export const longTenthStreet = street({
       // The last gate holds ten columns early.
       gate: 97.76,
       *play(scene) {
-        yield* scene.spawn(thug, 'Final thug', repeatedFromRight);
+        yield* scene.spawn(businessman, 'Manager on the phone');
         yield* scene.spawn(granny, 'Final granny', fromRight);
         yield* scene.arriveAt('roadwork-alley');
         yield* scene.spawn(shorty, 'Shorty on his roadwork');
