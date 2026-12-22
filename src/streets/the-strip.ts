@@ -19,32 +19,55 @@ import lanterns from '../../assets/graphics/panoramas/lanterns.png';
 import noodleBar from '../../assets/graphics/panoramas/noodle-bar.png';
 import mirrors from '../../assets/graphics/panoramas/mirrors.png';
 import toScrap from '../../assets/graphics/panoramas/to-scrap.png';
+import cinema from '../../assets/graphics/panoramas/cinema.png';
+import maskShop from '../../assets/graphics/panoramas/mask-shop.png';
+import dojo from '../../assets/graphics/panoramas/dojo.png';
 
 /**
- * The Strip, between the Ritz and the scrapyard. A stand-in: the scenery is borrowed from other
- * streets and the cast is the old one, until the night clubs and their regulars are drawn.
+ * The Strip, between the Ritz and the scrapyard, where the pimp and his girls work. A street of
+ * double length: three stretches, two restart points and twice the time. Its scenery is still
+ * borrowed from other streets until the night clubs are drawn.
  */
 export const theStrip = street({
   units: [thug, dribbler, gorilla, granny, pimp, streetGirl],
-  timeLimitSeconds: 150,
+  timeLimitSeconds: 300,
   enemyReach: 64,
   fastMomentum: true,
+  // A life lost as the Ritz clears must not skip a stretch here.
+  ignoresCarriedRestartPoint: true,
   attacks: { up: earClap, forward: kneeDrive, back: dustKick },
-  panorama: panorama('the-strip', moonAlley, lanterns, noodleBar, mirrors, toScrap),
+  panorama: panorama(
+    'the-strip',
+    moonAlley,
+    lanterns,
+    cinema,
+    noodleBar,
+    maskShop,
+    mirrors,
+    dojo,
+    toScrap,
+  ),
   marks: [
-    { id: 'dribbler', percent: 37.7 },
-    { id: 'gorilla-fight', percent: 56 },
-    { id: 'granny-and-thugs', percent: 72 },
-    { id: 'last-dribbler', percent: 90 },
+    { id: 'girls', percent: 17 },
+    { id: 'pimp', percent: 26 },
+    { id: 'gorilla-fight', percent: 34 },
+    { id: 'granny-and-thugs', percent: 45 },
+    { id: 'pimp-and-girl', percent: 54 },
+    { id: 'bouncer-fight', percent: 64 },
+    { id: 'thug-wave', percent: 74 },
+    { id: 'last-pimp', percent: 89 },
   ],
   checkpoints: [
     {
       *play(scene) {
         yield* scene.spawn(thug, 'Margin thug', marginFromRight);
         yield* scene.spawn(granny, 'Opening granny', fromRight);
-        yield* scene.arriveAt('dribbler');
-        yield* scene.spawn(pimp, 'Pimp');
+        yield* scene.arriveAt('girls');
+        yield* scene.spawn(streetGirl, 'First girl', fromRight);
         yield* scene.spawn(streetGirl, 'Girl from behind', fromLeft);
+        yield* scene.arriveAt('pimp');
+        yield* scene.spawn(pimp, 'Pimp');
+        yield* scene.spawn(dribbler, 'Dribbler');
         yield* scene.arriveAt('gorilla-fight');
         yield* scene.focus('Gorilla checkpoint guard', function* (focus) {
           const guard = yield* focus.spawn(gorilla, 'Gorilla checkpoint guard');
@@ -54,16 +77,36 @@ export const theStrip = street({
       },
     },
     {
-      at: 28.6,
-      timePenaltySeconds: 30,
+      // Forty columns before the gorilla's mark, where the camera stood for that fight.
+      at: 19.03,
+      timePenaltySeconds: 60,
       *play(scene) {
         yield* scene.spawn(streetGirl, 'Checkpoint girl', fromRight);
         yield* scene.spawn(gorilla, 'Patrolling gorilla', patrolling);
         yield scene.waitPast('granny-and-thugs');
         yield* scene.spawn(granny, 'Granny', fromLeft);
+        yield* scene.spawn(thug, 'Thug with granny', fromRight);
+        yield* scene.arriveAt('pimp-and-girl');
+        yield* scene.spawn(pimp, 'Second pimp');
+        yield* scene.spawn(streetGirl, 'His girl', fromLeft);
+        yield* scene.arriveAt('bouncer-fight');
+        yield* scene.focus('Bouncer checkpoint guard', function* (focus) {
+          const guard = yield* focus.spawn(gorilla, 'Bouncer checkpoint guard');
+
+          yield focus.defeated(guard);
+        });
+      },
+    },
+    {
+      // Forty columns before the bouncer's mark.
+      at: 49.25,
+      timePenaltySeconds: 130,
+      *play(scene) {
+        yield* scene.spawn(dribbler, 'Dribbler after the bouncer');
+        yield scene.waitPast('thug-wave');
         do {
           yield* scene.spawn(thug, 'Repeated thug wave', repeatedFromRight);
-        } while (yield scene.repeatThrough('last-dribbler'));
+        } while (yield scene.repeatThrough('last-pimp'));
 
         scene.triggerEnemyTimeouts();
         yield* scene.spawn(pimp, 'Last pimp');

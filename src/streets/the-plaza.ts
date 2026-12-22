@@ -16,23 +16,42 @@ import sunsetBridge from '../../assets/graphics/panoramas/sunset-bridge.png';
 import cinema from '../../assets/graphics/panoramas/cinema.png';
 import maskShop from '../../assets/graphics/panoramas/mask-shop.png';
 import brownstones from '../../assets/graphics/panoramas/brownstones.png';
+import crownShutters from '../../assets/graphics/panoramas/crown-shutters.png';
+import boxingGym from '../../assets/graphics/panoramas/boxing-gym.png';
+import elStairs from '../../assets/graphics/panoramas/el-stairs.png';
 
 /**
- * The Plaza, after the gym: the last street of the route. A stand-in: the scenery is borrowed from
- * other streets and the cast is the old one, until the hotel and its guests are drawn.
+ * The Plaza, after the gym: the last street of the route, and of double length: three stretches,
+ * two restart points and twice the time. Its scenery is still borrowed from other streets until
+ * the hotel is drawn.
  */
 export const thePlaza = street({
   units: [thug, blackBelt, bruiser, biker, dribbler],
-  timeLimitSeconds: 160,
+  timeLimitSeconds: 320,
   enemyReach: 64,
   fastMomentum: true,
+  // A life lost as street ten clears must not skip a stretch here.
+  ignoresCarriedRestartPoint: true,
   attacks: { up: jumpKick, forward: bodySlam, upForward: jumpKick, back: dustKick },
-  panorama: panorama('the-plaza', sunsetBridge, cinema, maskShop, brownstones),
+  panorama: panorama(
+    'the-plaza',
+    sunsetBridge,
+    cinema,
+    crownShutters,
+    maskShop,
+    boxingGym,
+    elStairs,
+    brownstones,
+  ),
   marks: [
-    { id: 'black-belt', percent: 31.3 },
-    { id: 'bruiser-fight', percent: 50 },
-    { id: 'biker-wave', percent: 70 },
-    { id: 'last-fight', percent: 90 },
+    { id: 'black-belt', percent: 16 },
+    { id: 'dribbler', percent: 25 },
+    { id: 'bruiser-fight', percent: 33 },
+    { id: 'biker-wave', percent: 43 },
+    { id: 'bikers-gone', percent: 53 },
+    { id: 'black-belt-fight', percent: 63 },
+    { id: 'second-biker-wave', percent: 73 },
+    { id: 'last-fight', percent: 89 },
   ],
   checkpoints: [
     {
@@ -41,6 +60,9 @@ export const thePlaza = street({
         yield* scene.spawn(thug, 'Margin thug', marginFromRight);
         yield* scene.arriveAt('black-belt');
         yield* scene.spawn(blackBelt, 'Patrolling black belt', patrolling);
+        yield* scene.arriveAt('dribbler');
+        yield* scene.spawn(dribbler, 'Dribbler');
+        yield* scene.spawn(thug, 'Thug with the dribbler', marginFromRight);
         yield* scene.arriveAt('bruiser-fight');
         yield* scene.focus('Bruiser checkpoint guard', function* (focus) {
           const guard = yield* focus.spawn(bruiser, 'Bruiser checkpoint guard');
@@ -50,13 +72,34 @@ export const thePlaza = street({
       },
     },
     {
-      at: 27.27,
-      timePenaltySeconds: 30,
+      // Forty columns before the Bruiser's mark, where the camera stood for that fight.
+      at: 19.67,
+      timePenaltySeconds: 60,
       *play(scene) {
         yield* scene.spawn(thug, 'Checkpoint thug', repeatedFromRight);
         yield scene.waitPast('biker-wave');
         do {
           yield* scene.spawn(biker, 'Biker wave');
+        } while (yield scene.repeatThrough('bikers-gone'));
+
+        yield* scene.arriveAt('black-belt-fight');
+        yield* scene.focus('Black Belt checkpoint guard', function* (focus) {
+          const guard = yield* focus.spawn(blackBelt, 'Black Belt checkpoint guard');
+
+          yield focus.defeated(guard);
+        });
+      },
+    },
+    {
+      // Forty columns before the Black Belt's mark.
+      at: 49.67,
+      timePenaltySeconds: 130,
+      *play(scene) {
+        yield* scene.spawn(dribbler, 'Dribbler after the Black Belt');
+        yield* scene.spawn(thug, 'Thug after the Black Belt', marginFromRight);
+        yield scene.waitPast('second-biker-wave');
+        do {
+          yield* scene.spawn(biker, 'Second biker wave');
         } while (yield scene.repeatThrough('last-fight'));
 
         scene.triggerEnemyTimeouts();
@@ -65,7 +108,4 @@ export const thePlaza = street({
       },
     },
   ],
-  // The street before this one has a third restart point. Entered there, the game plays this
-  // street from its opening with that point's 40 seconds off the clock.
-  unlistedRestartPoint: { timePenaltySeconds: 40 },
 });

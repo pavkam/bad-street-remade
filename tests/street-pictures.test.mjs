@@ -61,9 +61,27 @@ const blocks = [
     'glove-truck',
     'sneaker-wall',
   ],
-  ['moon-alley', 'lanterns', 'noodle-bar', 'mirrors'],
-  ['laundromat', 'clothesline', 'park-bench', 'snack-cart', 'fire-escape'],
-  ['sunset-bridge', 'cinema', 'mask-shop', 'brownstones'],
+  ['moon-alley', 'lanterns', 'cinema', 'noodle-bar', 'mask-shop', 'mirrors', 'dojo'],
+  [
+    'laundromat',
+    'clothesline',
+    'park-bench',
+    'zoo-gate',
+    'snack-cart',
+    'fire-escape',
+    'pizza-shop',
+    'duck-mural',
+    'brownstones',
+  ],
+  [
+    'sunset-bridge',
+    'cinema',
+    'crown-shutters',
+    'mask-shop',
+    'boxing-gym',
+    'el-stairs',
+    'brownstones',
+  ],
 ];
 
 test('the street follows its blocks in order and points to the next district at every gate', () => {

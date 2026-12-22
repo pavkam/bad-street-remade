@@ -24,11 +24,11 @@ const guardedColumns = [
   [81, 141],
   [102, 195],
   [95],
-  // Bank Row is twice as long and holds the camera for two guards.
+  // The four named streets are twice as long and hold the camera for two guards each.
   [95, 180],
-  [83],
-  [79],
-  [89],
+  [92, 173],
+  [98, 186],
+  [100, 190],
 ];
 
 for (const [streetIndex, route] of routes.entries()) {

@@ -355,22 +355,35 @@
   [
     {
       "start": 0,
-      "seconds": 150,
-      "gate": 146,
+      "seconds": 300,
+      "gate": 268,
       "waves": [
-        "thug-from-right margin-approach, granny-from-right, pass 55",
-        "retire all, pimp, street-girl-from-left, pass 82",
+        "thug-from-right margin-approach, granny-from-right, pass 46",
+        "retire all, street-girl-from-right, street-girl-from-left, pass 70",
+        "retire all, pimp, dribbler, pass 91",
         "retire all, encounter-paused, gorilla, clear gorilla",
         "scrolling, checkpoint 1"
       ]
     },
     {
-      "start": 42,
-      "seconds": 120,
-      "gate": 146,
+      "start": 51,
+      "seconds": 240,
+      "gate": 268,
       "waves": [
-        "street-girl-from-right, gorilla patrol, pass 105",
-        "granny-from-left, thug-from-right repeated-approach, repeat until pass 131",
+        "street-girl-from-right, gorilla patrol, pass 121",
+        "granny-from-left, thug-from-right, pass 145",
+        "retire all, pimp, street-girl-from-left, pass 172",
+        "retire all, encounter-paused, gorilla, clear gorilla",
+        "scrolling, checkpoint 2"
+      ]
+    },
+    {
+      "start": 132,
+      "seconds": 170,
+      "gate": 268,
+      "waves": [
+        "dribbler, pass 198",
+        "thug-from-right repeated-approach, repeat until pass 239",
         "thug-from-right repeated-approach, retire all, pimp, street-girl-from-right"
       ]
     }
@@ -378,22 +391,35 @@
   [
     {
       "start": 0,
-      "seconds": 150,
-      "gate": 145,
+      "seconds": 300,
+      "gate": 293,
       "waves": [
-        "granny-from-right, old-man-from-left, pass 55",
-        "retire all, bulldog, thug-from-right margin-approach, pass 78",
+        "granny-from-right, old-man-from-left, pass 45",
+        "retire all, bulldog, thug-from-right margin-approach, pass 70",
+        "retire all, shorty patrol, thug-from-left fast-approach, pass 97",
         "retire all, encounter-paused, bruiser, clear bruiser",
         "scrolling, checkpoint 1"
       ]
     },
     {
-      "start": 38,
-      "seconds": 120,
-      "gate": 145,
+      "start": 57,
+      "seconds": 240,
+      "gate": 293,
       "waves": [
-        "cat, cat-lady-from-right, pass 107",
-        "granny-from-right, old-man-from-left, thug-from-right slow-approach, repeat until pass 132",
+        "cat, cat-lady-from-right, pass 129",
+        "granny-from-right, granny-from-left, pass 155",
+        "retire all, old-man-from-left, bulldog, pass 185",
+        "retire all, encounter-paused, bruiser, clear bruiser",
+        "scrolling, checkpoint 2"
+      ]
+    },
+    {
+      "start": 145,
+      "seconds": 170,
+      "gate": 293,
+      "waves": [
+        "thug-from-right margin-approach, old-man-from-right, pass 217",
+        "thug-from-right slow-approach, repeat until pass 261",
         "thug-from-right slow-approach, retire all, shorty, bulldog"
       ]
     }
@@ -401,22 +427,35 @@
   [
     {
       "start": 0,
-      "seconds": 160,
-      "gate": 176,
+      "seconds": 320,
+      "gate": 300,
       "waves": [
-        "thug-from-right fast-approach, thug-from-right margin-approach, pass 55",
-        "retire all, black-belt patrol, pass 88",
+        "thug-from-right fast-approach, thug-from-right margin-approach, pass 48",
+        "retire all, black-belt patrol, pass 75",
+        "retire all, dribbler, thug-from-right margin-approach, pass 99",
         "retire all, encounter-paused, bruiser, clear bruiser",
         "scrolling, checkpoint 1"
       ]
     },
     {
-      "start": 48,
-      "seconds": 130,
-      "gate": 176,
+      "start": 59,
+      "seconds": 260,
+      "gate": 300,
       "waves": [
-        "thug-from-right repeated-approach, pass 123",
-        "biker, repeat until pass 158",
+        "thug-from-right repeated-approach, pass 129",
+        "biker, repeat until pass 159",
+        "biker, pass 189",
+        "retire all, encounter-paused, black-belt, clear black-belt",
+        "scrolling, checkpoint 2"
+      ]
+    },
+    {
+      "start": 149,
+      "seconds": 190,
+      "gate": 300,
+      "waves": [
+        "dribbler, thug-from-right margin-approach, pass 219",
+        "biker, repeat until pass 267",
         "biker, retire all, dribbler, bruiser"
       ]
     }
