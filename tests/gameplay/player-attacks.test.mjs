@@ -288,27 +288,23 @@ const poses = {
     [444, ready],
   ],
   earClap: [
-    // Stand-ins: the long punch's wind-up and the grab.
-    [0, 'two-handed-punch-windup'],
-    [111, 'grab-arms-extended'],
+    [0, 'ear-clap-arms-wide'],
+    [111, 'ear-clap-palms-meet'],
     [333, ready],
   ],
   uppercut: [
-    // Stand-ins: the duck and the rising blow.
-    [0, 'duck-low'],
-    [167, 'rising-low-blow-knee-bent'],
+    [0, 'uppercut-crouch'],
+    [167, 'uppercut-rise'],
     [389, ready],
   ],
   dustKick: [
-    // Stand-ins: the spinning kick's first drawings.
-    [0, 'spin-kick-windup'],
-    [111, 'spin-kick-turn'],
+    [0, 'dust-kick-foot-back'],
+    [111, 'dust-kick-scuff'],
     [333, ready],
   ],
   slap: [
-    // Stand-ins: the two punches' drawings.
-    [0, 'combo-first-punch'],
-    [56, 'combo-second-punch'],
+    [0, 'slap-hand-back'],
+    [56, 'slap-across'],
     [222, ready],
   ],
   headbutt: [

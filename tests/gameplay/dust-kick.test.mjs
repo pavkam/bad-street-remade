@@ -176,7 +176,7 @@ test('dirt kicked through a leaping cat and its lady leaves both untouched: catc
   for (let kick = 0; kick < 12; kick++) {
     stage.game.keyboard.heldButtons = () => new Set(['attack', 'left']);
     stage.update(8);
-    kicked += Number(player.state.shownPose?.image?.includes('spin-kick') ?? false);
+    kicked += Number(player.state.shownPose?.image?.includes('dust-kick') ?? false);
     stage.game.keyboard.heldButtons = () => new Set();
     stage.update(10);
   }

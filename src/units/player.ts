@@ -289,46 +289,34 @@ const sheet = poseSheet(
       hurt: { near: 18, far: 30, floor: 32, ceiling: 46 },
       bearing: 4,
     },
-    // The dust kick borrows the spinning kick's first drawings until its own are made.
     DustKickFootBack: {
-      picture: 'SpinKickWindup',
       hurt: { near: 8, far: 32, floor: 28, ceiling: 72 },
     },
     DustKickScuff: {
-      picture: 'SpinKickTurn',
       anchor: 32,
       hurt: { near: 6, far: 20, floor: 30, ceiling: 74 },
     },
-    // The uppercut borrows the duck and the rising blow's drawings until its own are made.
     UppercutCrouch: {
-      picture: 'DuckLow',
       hurt: { near: 14, far: 30, floor: 28, ceiling: 60 },
     },
     UppercutRise: {
-      picture: 'RisingLowBlowKneeBent',
       anchor: 64,
       hurt: { near: 26, far: 46, floor: 28, ceiling: 78 },
       bearing: 6,
     },
-    // The ear clap borrows the long punch's wind-up and the grab until its own drawings are made.
     EarClapArmsWide: {
-      picture: 'TwoHandedPunchWindup',
       anchor: 72,
       hurt: { near: 28, far: 40, floor: 28, ceiling: 76 },
     },
     EarClapPalmsMeet: {
-      picture: 'GrabArmsExtended',
       anchor: 52,
       hurt: { near: 20, far: 34, floor: 28, ceiling: 78 },
     },
-    // The slap borrows the second punch's drawings until its own are made.
     SlapHandBack: {
-      picture: 'ComboFirstPunch',
       anchor: 56,
       hurt: { near: 18, far: 30, floor: 32, ceiling: 46 },
     },
     SlapAcross: {
-      picture: 'ComboSecondPunch',
       anchor: 56,
       hurt: { near: 18, far: 30, floor: 32, ceiling: 46 },
       bearing: 4,

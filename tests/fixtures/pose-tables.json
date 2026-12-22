@@ -946,7 +946,7 @@
           }
         },
         "DustKickFootBack": {
-          "image": "player/sweep-guard",
+          "image": "player/dust-kick-foot-back",
           "artScale": 2,
           "anchor": 36,
           "hurt": {
@@ -957,13 +957,13 @@
           },
           "drawn": {
             "bearing": 0,
-            "width": 42,
+            "width": 58,
             "bottomInset": 0,
-            "height": 84
+            "height": 82
           }
         },
         "DustKickScuff": {
-          "image": "player/sweep-turn",
+          "image": "player/dust-kick-scuff",
           "artScale": 2,
           "anchor": 32,
           "hurt": {
@@ -980,7 +980,7 @@
           }
         },
         "UppercutCrouch": {
-          "image": "player/crouch",
+          "image": "player/uppercut-crouch",
           "artScale": 2,
           "anchor": 36,
           "hurt": {
@@ -993,11 +993,11 @@
             "bearing": 0,
             "width": 48,
             "bottomInset": 0,
-            "height": 42
+            "height": 48
           }
         },
         "UppercutRise": {
-          "image": "player/rising",
+          "image": "player/uppercut-rise",
           "artScale": 2,
           "anchor": 64,
           "hurt": {
@@ -1014,7 +1014,7 @@
           }
         },
         "EarClapArmsWide": {
-          "image": "player/overhead-reach",
+          "image": "player/ear-clap-arms-wide",
           "artScale": 2,
           "anchor": 72,
           "hurt": {
@@ -1025,13 +1025,13 @@
           },
           "drawn": {
             "bearing": 0,
-            "width": 46,
+            "width": 72,
             "bottomInset": 0,
-            "height": 108
+            "height": 84
           }
         },
         "EarClapPalmsMeet": {
-          "image": "player/strike-extended",
+          "image": "player/ear-clap-palms-meet",
           "artScale": 2,
           "anchor": 52,
           "hurt": {
@@ -1048,7 +1048,7 @@
           }
         },
         "SlapHandBack": {
-          "image": "player/short-punch",
+          "image": "player/slap-hand-back",
           "artScale": 2,
           "anchor": 56,
           "hurt": {
@@ -1059,13 +1059,13 @@
           },
           "drawn": {
             "bearing": 0,
-            "width": 72,
+            "width": 50,
             "bottomInset": 0,
             "height": 82
           }
         },
         "SlapAcross": {
-          "image": "player/alternate-punch",
+          "image": "player/slap-across",
           "artScale": 2,
           "anchor": 56,
           "hurt": {
