@@ -14,7 +14,7 @@ const SLAM_CYCLES = 12;
 /** The lifted unit is thrown down: the slam costs it health and scores for the attacker. */
 function* slamDown(unit: Fighter): UnitSequence {
   unit.nudge(SLAM_SHIFT);
-  yield unit.presentFrame(step('flinch', { shift: -31 }));
+  yield unit.presentFrame(step('head', { shift: -31 }));
   unit.stopReaction('always');
   unit.payBlow(unit.game.rules.blows.slam);
 

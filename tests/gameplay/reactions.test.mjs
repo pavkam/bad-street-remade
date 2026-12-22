@@ -89,6 +89,26 @@ for (const [target, reactions] of [
   }
 }
 
+for (const [preset, held, head] of [
+  ['thug-from-right', 'thug/recoil-knee-raised', 'thug/slam-head-only'],
+  ['granny-from-right', 'granny/recoil-hunched', 'granny/slam-head-only'],
+  ['dribbler', 'dribbler/recoil-leaning-back', 'dribbler/slam-head-only'],
+]) {
+  test(`a slammed ${preset} goes from the hands onto his head without standing up between`, () => {
+    const stage = startCast({ cast: [{ preset, x: 208 }], playerX: 92 });
+    const victim = deliver(stage, preset, Impact.Lift);
+    const shown = [];
+
+    while (shown.at(-1) !== head && stage.updates < simulationSteps(3333)) {
+      stage.update();
+      shown.push(victim.state.shownPose.image);
+    }
+
+    assert.equal(shown.at(-1), head);
+    assert.equal(shown.at(-2), held);
+  });
+}
+
 for (const impact of [Impact.Knockdown, Impact.Linked, Impact.Combination]) {
   test(`a lethal ${impact} leaves the player down instead of restarting his attack`, () => {
     const stage = startCast({ cast: [{ preset: 'thug-from-right', x: 208 }] });
