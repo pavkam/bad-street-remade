@@ -888,6 +888,36 @@ test('a tick of the tune sounds a fixed moment after it was due, however late th
   await close();
 });
 
+test('an audio clock that reads behind after a stall does not move the tune', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, playTones, close } = browser.speaker;
+  const TICK = 67;
+
+  await activate();
+  const [context] = contexts;
+  const play = (index, now, behind = 0) => {
+    context.currentTime = (now - behind) / 1000 - 5;
+    playTones([220 + index], [true], { due: 7000 + index * TICK, now });
+
+    return context.oscillator.frequency.events.at(-1)[1] - (2.1 + (index * TICK) / 1000);
+  };
+
+  for (let index = 0; index < 5; index++) {
+    play(index, 7000 + index * TICK);
+  }
+
+  // Held up for four beats, the page then finds the audio clock still 200 ms behind.
+  for (let index = 5; index < 9; index++) {
+    play(index, 7000 + 8 * TICK, 200);
+  }
+
+  for (let index = 9; index < 40; index++) {
+    assert.ok(Math.abs(play(index, 7000 + index * TICK)) < 0.002, `beat ${index}`);
+  }
+
+  await close();
+});
+
 test('without cancelAndHoldAtTime a pluck is held at the level it will have sunk to', async (t) => {
   const { browser, contexts } = harness(t);
   const { activate, playTones, close } = browser.speaker;

@@ -113,6 +113,11 @@ const AHEAD_SECONDS = 0.1;
  * followed slowly, by this share of each new reading, which leaves the steps out.
  */
 const CLOCK_SHARE = 0.05;
+/**
+ * After a stall the audio clock can read behind for a moment, in Firefox by as long as the page was busy.
+ * So a reading that would move the tune forward counts for much less.
+ */
+const CLOCK_BEHIND_SHARE = 0.005;
 /** A larger difference, in seconds, is no unevenness: one of the clocks stood still or began again. */
 const CLOCK_JUMP_SECONDS = 0.25;
 
@@ -319,6 +324,8 @@ export function browserAudioSink(recordings: Recordings = {}): AudioSink {
   const ringing = new Set<Strike>();
   /** The audio clock less the clock that drives the music, in seconds. */
   let clockGap: number | undefined;
+  /** When the clocks were last compared. The beats that one late wake catches up on share a reading. */
+  let comparedAt = 0;
   /** The latest moment that the music is written to. */
   let written = 0;
 
@@ -330,10 +337,13 @@ export function browserAudioSink(recordings: Recordings = {}): AudioSink {
     if (beat) {
       const gap = now - beat.now / 1000;
 
-      clockGap =
-        clockGap === undefined || Math.abs(gap - clockGap) > CLOCK_JUMP_SECONDS
-          ? gap
-          : clockGap + (gap - clockGap) * CLOCK_SHARE;
+      if (clockGap === undefined || Math.abs(gap - clockGap) > CLOCK_JUMP_SECONDS) {
+        clockGap = gap;
+      } else if (beat.now !== comparedAt) {
+        clockGap += (gap - clockGap) * (gap < clockGap ? CLOCK_BEHIND_SHARE : CLOCK_SHARE);
+      }
+
+      comparedAt = beat.now;
       at = beat.due / 1000 + clockGap + AHEAD_SECONDS;
     }
 
