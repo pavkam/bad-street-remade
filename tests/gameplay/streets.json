@@ -322,7 +322,7 @@
       "seconds": 150,
       "gate": 147,
       "waves": [
-        "thug-from-right fast-approach, thug-from-right margin-approach, retire all, shorty patrol, thug-from-left fast-approach, pass 81",
+        "businessman, thug-from-right margin-approach, retire all, shorty patrol, thug-from-left fast-approach, pass 81",
         "retire all, encounter-paused, black-belt, clear black-belt",
         "scrolling, checkpoint 1"
       ]
@@ -332,9 +332,9 @@
       "seconds": 120,
       "gate": 147,
       "waves": [
-        "thug-from-right fast-approach, pass 110",
+        "businessman, pass 110",
         "bruiser, thug-from-right slow-approach, repeat until pass 135",
-        "thug-from-right slow-approach, retire all, shorty, thug-from-right fast-approach"
+        "thug-from-right slow-approach, retire all, shorty, businessman"
       ]
     }
   ],

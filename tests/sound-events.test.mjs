@@ -212,6 +212,10 @@ const EVENTS = {
     alone('thug-from-right', { act: doing('overheadSwing'), milliseconds: 700 }),
   "thug's crossing slash": () =>
     alone('thug-from-right', { act: doing('crossSlash'), milliseconds: 700 }),
+  'businessman swings his briefcase': () =>
+    alone('businessman', { act: doing('swingBriefcase'), milliseconds: 700 }),
+  'businessman throws his phone': () =>
+    alone('businessman', { x: 300, act: doing('throwPhone'), milliseconds: 400 }),
   'granny spins and throws her purse': () =>
     alone('granny-from-right', {
       milliseconds: 1500,
@@ -296,6 +300,8 @@ const EXPECTED = {
   "thug's thrust": 'thugMiddleStrike',
   "thug's overhead cut": 'thugOuterStrike',
   "thug's crossing slash": 'thugOuterStrike',
+  'businessman swings his briefcase': 'thugOuterStrike',
+  'businessman throws his phone': 'grannyProjectile',
   'granny spins and throws her purse': 'grannyTurn x3, grannyProjectile, spinningHit',
   'granny spins again after her purse has landed':
     'grannyTurn x3, grannyProjectile, grannyTurn, spinningHit, grannyTurn x2',

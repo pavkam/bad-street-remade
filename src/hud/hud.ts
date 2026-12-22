@@ -7,6 +7,9 @@ import ouch from '../../assets/graphics/hud/brawler-ouch.png';
 import growl from '../../assets/graphics/hud/bulldog-grin.png';
 import pant from '../../assets/graphics/hud/bulldog-pant.png';
 import yelp from '../../assets/graphics/hud/bulldog-ouch.png';
+import businessmanGrin from '../../assets/graphics/hud/businessman-grin.png';
+import businessmanIdle from '../../assets/graphics/hud/businessman-idle.png';
+import businessmanOuch from '../../assets/graphics/hud/businessman-ouch.png';
 import thugGrin from '../../assets/graphics/hud/thug-grin.png';
 import thugIdle from '../../assets/graphics/hud/thug-idle.png';
 import thugOuch from '../../assets/graphics/hud/thug-ouch.png';
@@ -102,6 +105,7 @@ const MUGSHOTS: ReadonlyMap<string, Mugshot> = new Map([
   ['black-belt', { rest: blackBeltGrin, idle: blackBeltIdle, dazed: blackBeltOuch }],
   ['gorilla', { rest: gorillaGrin, idle: gorillaIdle, dazed: gorillaOuch }],
   ['bulldog', MASCOT],
+  ['businessman', { rest: businessmanGrin, idle: businessmanIdle, dazed: businessmanOuch }],
 ]);
 
 const BLINK_PERIOD = simulationSteps(BLINK_INTERVAL_MS);

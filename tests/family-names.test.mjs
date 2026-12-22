@@ -32,7 +32,14 @@ test('every shipped class stops on a declared start it does not read, naming its
   const families = [...FAMILIES, { kinds: {}, spawns: {} }];
 
   // The thrown objects and the player's own record take no start: they never read the one they are given.
-  const ignoring = ['player', 'granny-purse', 'flying-heart', 'invisible-projectile', 'bomb'];
+  const ignoring = [
+    'player',
+    'granny-purse',
+    'flying-heart',
+    'invisible-projectile',
+    'bomb',
+    'brick-phone',
+  ];
 
   for (const preset of Object.keys(unitSpawns).filter((name) => !ignoring.includes(name))) {
     const { game } = startCast({ families, cast: [] });

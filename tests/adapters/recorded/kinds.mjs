@@ -18,4 +18,6 @@ export const UnitKind = {
   InvisibleProjectile: 'invisible-projectile',
   Shorty: 'shorty',
   Bomb: 'bomb',
+  Businessman: 'businessman',
+  BrickPhone: 'brick-phone',
 };

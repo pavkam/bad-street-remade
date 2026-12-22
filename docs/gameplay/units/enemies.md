@@ -8,17 +8,18 @@ An enemy's approach depends on the [wave](../streets/encounters.md), the room av
 
 Stamina is how many fangs an enemy has on the panel. A light hit costs you a tooth or two, a medium one a few, and a heavy one close to half your mouth.
 
-| Enemy                     | Stamina                        | Attacks                                                                          | What works on them                                                |
-| ------------------------- | ------------------------------ | -------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| [Thug](#thug)             | Low; a bit more from the left  | Knife thrusts and slashes, light                                                 | Every attack                                                      |
-| [Granny](#granny)         | Low; a bit more from the right | Thrown purse, light                                                              | Every attack                                                      |
-| [Bulldog](#bulldog)       | Medium                         | Leaping bite, medium; barking does no harm                                       | The low grab; on the ground the other attacks miss                |
-| [Gorilla](#gorilla)       | Medium                         | Arm swings, medium; banana (later streets), light; a leap that shakes the street | Every attack but the body slam                                    |
-| [Black Belt](#black-belt) | Medium                         | Roll and blasts, light                                                           | Upright only. Not the punching combination, low grab or body slam |
-| [Bruiser](#bruiser)       | Medium                         | Belly bump, heavy: knocks you flat                                               | Every attack but the lift and the slam, which floor you           |
-| [Dribbler](#dribbler)     | High                           | Thrown basketball, heavy                                                         | Every attack but the headbutt                                     |
-| [Biker](#biker)           | One kick is enough             | Runs you down, heavy                                                             | The jumping kick                                                  |
-| [Shorty](#shorty)         | Cannot be beaten               | None; drops a heart or a bomb, whose blast is heavy                              | Nothing                                                           |
+| Enemy                       | Stamina                        | Attacks                                                                          | What works on them                                                |
+| --------------------------- | ------------------------------ | -------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [Thug](#thug)               | Low; a bit more from the left  | Knife thrusts and slashes, light                                                 | Every attack                                                      |
+| [Granny](#granny)           | Low; a bit more from the right | Thrown purse, light                                                              | Every attack                                                      |
+| [Bulldog](#bulldog)         | Medium                         | Leaping bite, medium; barking does no harm                                       | The low grab; on the ground the other attacks miss                |
+| [Gorilla](#gorilla)         | Medium                         | Arm swings, medium; banana (later streets), light; a leap that shakes the street | Every attack but the body slam                                    |
+| [Black Belt](#black-belt)   | Medium                         | Roll and blasts, light                                                           | Upright only. Not the punching combination, low grab or body slam |
+| [Bruiser](#bruiser)         | Medium                         | Belly bump, heavy: knocks you flat                                               | Every attack but the lift and the slam, which floor you           |
+| [Dribbler](#dribbler)       | High                           | Thrown basketball, heavy                                                         | Every attack but the headbutt                                     |
+| [Biker](#biker)             | One kick is enough             | Runs you down, heavy                                                             | The jumping kick                                                  |
+| [Shorty](#shorty)           | Cannot be beaten               | None; drops a heart or a bomb, whose blast is heavy                              | Nothing                                                           |
+| [Businessman](#businessman) | Low                            | Briefcase swing, light; thrown phone, light                                      | Every attack; he answers a knee drive with the briefcase          |
 
 | Enemy      | Sounds they make                                          | Small talk                                   |
 | ---------- | --------------------------------------------------------- | -------------------------------------------- |
@@ -85,6 +86,12 @@ The Dribbler sometimes takes a few extra strides before he throws the ball and t
 [Biker in full](biker.md).
 
 The biker rides in from the left, bounces away on contact and can come back for another pass. A [jumping kick](player.md#attacks-by-street) flings the rider away. The crash at the edge earns points. Other walkers have to wait for the rider to [make room](../streets/encounters.md#room-on-the-street).
+
+## Businessman
+
+[Businessman in full](businessman.md).
+
+He walks at you with a phone at his ear, swings his briefcase up close and steps back, and from afar sometimes throws the [phone](brick-phone.md). He first appears on Bank Row.
 
 ## Shorty
 

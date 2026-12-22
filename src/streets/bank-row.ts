@@ -1,6 +1,7 @@
 import { punchCombo, twoHandedPunch } from '../units/player.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
 import { bruiser } from '../units/enemies/bruiser.js';
+import { businessman } from '../units/enemies/businessman.js';
 import { thug } from '../units/enemies/thug.js';
 import { shorty } from '../units/enemies/shorty.js';
 import {
@@ -8,7 +9,6 @@ import {
   panorama,
   patrolling,
   rushFromLeft,
-  rushFromRight,
   slowFromRight,
   street,
 } from './engine/index.js';
@@ -24,7 +24,7 @@ import filmPosters from '../../assets/graphics/panoramas/film-posters.png';
  * and the cast is the old one, until the bank and the businessman are drawn.
  */
 export const bankRow = street({
-  units: [thug, shorty, blackBelt, bruiser],
+  units: [thug, shorty, blackBelt, bruiser, businessman],
   timeLimitSeconds: 150,
   enemyReach: 64,
   fastMomentum: true,
@@ -47,7 +47,7 @@ export const bankRow = street({
   checkpoints: [
     {
       *play(scene) {
-        yield* scene.spawn(thug, 'Opening rush', rushFromRight);
+        yield* scene.spawn(businessman, 'Opening businessman');
         yield* scene.spawn(thug, 'Margin thug', marginFromRight);
         yield* scene.arriveAt('shorty-and-rush');
         yield* scene.spawn(shorty, 'Shorty', patrolling);
@@ -64,7 +64,7 @@ export const bankRow = street({
       at: 27.79,
       timePenaltySeconds: 30,
       *play(scene) {
-        yield* scene.spawn(thug, 'Checkpoint rush', rushFromRight);
+        yield* scene.spawn(businessman, 'Checkpoint businessman');
         yield scene.waitPast('bruiser');
         yield* scene.spawn(bruiser, 'Bruiser');
         do {
@@ -73,7 +73,7 @@ export const bankRow = street({
 
         scene.triggerEnemyTimeouts();
         yield* scene.spawn(shorty, 'Last shorty');
-        yield* scene.spawn(thug, 'Last rush', rushFromRight);
+        yield* scene.spawn(businessman, 'Last businessman');
       },
     },
   ],

@@ -108,6 +108,16 @@ const attacks = [
     2,
   ],
   ['granny-purse', null, [[56, 'straight throw', true]], 2],
+  ['businessman', 'swingBriefcase', [[222, 'briefcase', true]], 2],
+  [
+    'brick-phone',
+    null,
+    [
+      [56, 'phone', false],
+      [111, 'phone', true],
+    ],
+    1,
+  ],
   ['invisible-projectile', null, [[56, 'straight throw', true]], 2],
 ];
 
@@ -147,6 +157,7 @@ for (const [preset, move, expected, damage, reaction = 'knockback-leaning'] of a
       basketball: 190,
       banana: 190,
       'granny-purse': 216,
+      'brick-phone': 216,
       'invisible-projectile': 216,
     };
 

@@ -33,6 +33,8 @@ const moves = {
   'flying-heart': { flutter: travel(27, 8) },
   'speech-bubble': { drift: (actor) => actor.showNiceDogBubble() },
   bomb: { fuse: travel(0, 6) },
+  businessman: { walk: standardWalk },
+  'brick-phone': { flight: travel(216, 8) },
 };
 
 function travel(unitsPerSecond, turns, flip = false, drawingCount = 2) {

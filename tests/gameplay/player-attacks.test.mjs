@@ -27,9 +27,11 @@ const stances = {
   'flying-heart': 'HeartWingsUp',
   'invisible-projectile': 'Hidden',
   bomb: 'BombFuseLong',
+  businessman: 'WalkLongStride',
+  'brick-phone': 'ThrownPhone',
 };
 
-const standing = ['thug', 'dribbler', 'granny', 'gorilla', 'bruiser', 'guard'];
+const standing = ['thug', 'businessman', 'dribbler', 'granny', 'gorilla', 'bruiser', 'guard'];
 const counter = { damage: 0, points: 0, playerDamage: 1 };
 
 // The player faces right. Each attack uses an actual street binding. Attempts and
@@ -41,7 +43,7 @@ const attacks = {
     attempts: [56],
     damage: 2,
     points: 150,
-    targets: ['thug', 'dribbler', 'granny', 'gorilla', 'bruiser'],
+    targets: ['thug', 'businessman', 'dribbler', 'granny', 'gorilla', 'bruiser'],
   },
   headbutt: {
     street: 1,
@@ -49,7 +51,7 @@ const attacks = {
     attempts: [111],
     damage: 1,
     points: 225,
-    targets: ['thug', 'granny', 'gorilla', 'bruiser', 'guard'],
+    targets: ['thug', 'businessman', 'granny', 'gorilla', 'bruiser', 'guard'],
   },
   spinKick: {
     street: 1,
@@ -65,7 +67,7 @@ const attacks = {
     attempts: [56],
     damage: 0,
     points: 0,
-    targets: ['thug', 'dribbler', 'granny', 'gorilla', 'bruiser', 'bulldog', 'bomb'],
+    targets: ['thug', 'businessman', 'dribbler', 'granny', 'gorilla', 'bruiser', 'bulldog', 'bomb'],
     exceptions: { bulldog: { damage: 3, points: 50 }, bomb: { points: 500 } },
   },
   swingOpponent: {
@@ -84,7 +86,8 @@ const attacks = {
     damage: 1,
     points: 25,
     targets: standing,
-    exceptions: { bruiser: { playerDamage: 5 } },
+    // The businessman brings his briefcase down as soon as the hold lets go of him.
+    exceptions: { bruiser: { playerDamage: 5 }, businessman: { playerDamage: 2 } },
   },
   risingLowBlow: {
     street: 3,
@@ -93,7 +96,11 @@ const attacks = {
     damage: 2,
     points: 175,
     targets: standing,
-    exceptions: { thug: { contact: 222 }, dribbler: { contact: 278 } },
+    exceptions: {
+      thug: { contact: 222 },
+      businessman: { contact: 222 },
+      dribbler: { contact: 278 },
+    },
   },
   turningKnee: {
     street: 3,
@@ -135,7 +142,7 @@ const attacks = {
     attempts: [56],
     damage: 2,
     points: 425,
-    targets: ['thug', 'dribbler', 'granny', 'bruiser'],
+    targets: ['thug', 'businessman', 'dribbler', 'granny', 'bruiser'],
     exceptions: { bruiser: counter },
   },
 };

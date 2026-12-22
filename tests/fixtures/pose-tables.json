@@ -6010,6 +6010,573 @@
         }
       },
       "reactions": {}
+    },
+    "businessman": {
+      "folder": "businessman",
+      "poses": {
+        "WalkLongStride": {
+          "image": "businessman/walk-long-stride",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 12,
+            "far": 26,
+            "floor": 24,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 38,
+            "bottomInset": 0,
+            "height": 82
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/walk-long-stride"
+              },
+              {
+                "image": "businessman/walk-heel-lift"
+              }
+            ]
+          }
+        },
+        "WalkFeetTogether": {
+          "image": "businessman/walk-feet-together",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 16,
+            "far": 26,
+            "floor": 24,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 7,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 84
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/walk-feet-together"
+              },
+              {
+                "image": "businessman/walk-foot-passing",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "WalkFrontFootRaised": {
+          "image": "businessman/walk-front-foot-raised",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 16,
+            "far": 26,
+            "floor": 24,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 38,
+            "bottomInset": 0,
+            "height": 84
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/walk-front-foot-raised"
+              },
+              {
+                "image": "businessman/walk-heel-down",
+                "offsetX": -2
+              }
+            ]
+          }
+        },
+        "RecoilKneeRaised": {
+          "image": "businessman/recoil-knee-raised",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 20,
+            "far": 38,
+            "floor": 24,
+            "ceiling": 74
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 76
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/recoil-knee-raised"
+              },
+              {
+                "image": "businessman/recoil-head-back"
+              }
+            ]
+          }
+        },
+        "KnockdownFaceDown": {
+          "image": "businessman/knockdown-face-down",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 8,
+            "far": 38,
+            "floor": 4,
+            "ceiling": 26
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 28
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/knockdown-face-down"
+              },
+              {
+                "image": "businessman/knockdown-settle"
+              }
+            ]
+          }
+        },
+        "GettingUp": {
+          "image": "businessman/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 8,
+            "far": 38,
+            "floor": 4,
+            "ceiling": 26
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 68
+          }
+        },
+        "KnockbackSeated": {
+          "image": "businessman/knockback-seated",
+          "artScale": 2,
+          "anchor": 36,
+          "hurt": {
+            "near": 10,
+            "far": 24,
+            "floor": 24,
+            "ceiling": 74
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 76
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/knockback-seated"
+              },
+              {
+                "image": "businessman/knockback-feet-together"
+              }
+            ]
+          }
+        },
+        "SlamHeadOnly": {
+          "image": "businessman/slam-head-only",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 6,
+            "far": 20,
+            "floor": 4,
+            "ceiling": 32
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 24,
+            "bottomInset": 0,
+            "height": 34
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/slam-head-only"
+              },
+              {
+                "image": "businessman/slam-head-lowered"
+              }
+            ]
+          }
+        },
+        "BriefcaseWindup": {
+          "image": "businessman/briefcase-windup",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 16,
+            "far": 26,
+            "floor": 24,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 42,
+            "bottomInset": 0,
+            "height": 82
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/briefcase-windup"
+              },
+              {
+                "image": "businessman/briefcase-overhead"
+              }
+            ]
+          }
+        },
+        "BriefcaseSwing": {
+          "image": "businessman/briefcase-swing",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 16,
+            "far": 26,
+            "floor": 24,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 68,
+            "bottomInset": 0,
+            "height": 76
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/briefcase-swing"
+              },
+              {
+                "image": "businessman/briefcase-retract"
+              }
+            ]
+          }
+        },
+        "PhoneDrawBack": {
+          "image": "businessman/phone-draw-back",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 8,
+            "far": 22,
+            "floor": 24,
+            "ceiling": 72
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 78
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/phone-draw-back"
+              },
+              {
+                "image": "businessman/phone-wind",
+                "offsetX": -3
+              }
+            ]
+          }
+        },
+        "PhoneThrow": {
+          "image": "businessman/phone-throw",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 16,
+            "far": 26,
+            "floor": 24,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 72,
+            "bottomInset": 0,
+            "height": 78
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/phone-throw"
+              },
+              {
+                "image": "businessman/phone-release"
+              }
+            ]
+          }
+        }
+      },
+      "reactions": {
+        "stance": {
+          "image": "businessman/walk-long-stride",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 12,
+            "far": 26,
+            "floor": 24,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 38,
+            "bottomInset": 0,
+            "height": 82
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/walk-long-stride"
+              },
+              {
+                "image": "businessman/walk-heel-lift"
+              }
+            ]
+          }
+        },
+        "walkSecond": {
+          "image": "businessman/walk-feet-together",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 16,
+            "far": 26,
+            "floor": 24,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 7,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 84
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/walk-feet-together"
+              },
+              {
+                "image": "businessman/walk-foot-passing",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "walkThird": {
+          "image": "businessman/walk-front-foot-raised",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 16,
+            "far": 26,
+            "floor": 24,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 38,
+            "bottomInset": 0,
+            "height": 84
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/walk-front-foot-raised"
+              },
+              {
+                "image": "businessman/walk-heel-down",
+                "offsetX": -2
+              }
+            ]
+          }
+        },
+        "recoil": {
+          "image": "businessman/recoil-knee-raised",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 20,
+            "far": 38,
+            "floor": 24,
+            "ceiling": 74
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 76
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/recoil-knee-raised"
+              },
+              {
+                "image": "businessman/recoil-head-back"
+              }
+            ]
+          }
+        },
+        "grounded": {
+          "image": "businessman/knockdown-face-down",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 8,
+            "far": 38,
+            "floor": 4,
+            "ceiling": 26
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 28
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/knockdown-face-down"
+              },
+              {
+                "image": "businessman/knockdown-settle"
+              }
+            ]
+          }
+        },
+        "gettingUp": {
+          "image": "businessman/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 8,
+            "far": 38,
+            "floor": 4,
+            "ceiling": 26
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 68
+          }
+        },
+        "reel": {
+          "image": "businessman/knockback-seated",
+          "artScale": 2,
+          "anchor": 36,
+          "hurt": {
+            "near": 10,
+            "far": 24,
+            "floor": 24,
+            "ceiling": 74
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 76
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/knockback-seated"
+              },
+              {
+                "image": "businessman/knockback-feet-together"
+              }
+            ]
+          }
+        },
+        "head": {
+          "image": "businessman/slam-head-only",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 6,
+            "far": 20,
+            "floor": 4,
+            "ceiling": 32
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 24,
+            "bottomInset": 0,
+            "height": 34
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/slam-head-only"
+              },
+              {
+                "image": "businessman/slam-head-lowered"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "brick-phone": {
+      "folder": "brick-phone",
+      "poses": {
+        "ThrownPhone": {
+          "image": "businessman/thrown-phone",
+          "artScale": 2,
+          "anchor": 24,
+          "hurt": {
+            "near": 256,
+            "far": 256,
+            "floor": 254,
+            "ceiling": 254
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 24,
+            "bottomInset": 16,
+            "height": 18
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "businessman/thrown-phone"
+              },
+              {
+                "image": "businessman/thrown-phone-tilted"
+              }
+            ],
+            "durationMs": 220,
+            "loop": true
+          }
+        }
+      },
+      "reactions": {}
     }
   },
   "shared": {

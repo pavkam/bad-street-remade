@@ -99,6 +99,14 @@ const ENEMY_LINES: Readonly<Record<string, Lines>> = {
     arrive: ['oi'],
     banter: ['oi', 'meh', 'hmph', 'ha'],
   },
+  businessman: {
+    jumpedOver: ['wha', 'rude'],
+    defeated: ['nope'],
+    hurt: ['rude', 'yikes'],
+    gloat: ['ha', 'meh'],
+    arrive: ['hmph'],
+    banter: ['hmph', 'meh', 'nope'],
+  },
   bruiser: {
     jumpedOver: ['huh'],
     defeated: ['ugh'],
