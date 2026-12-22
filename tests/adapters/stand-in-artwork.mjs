@@ -169,6 +169,7 @@ const artwork = {
   menu: standIn('menu', shippedArtwork.menu),
   pause: standIn('pause', shippedArtwork.pause),
   scores: standIn('scores', shippedArtwork.scores),
+  won: standIn('won', shippedArtwork.won),
   // About a quarter of a sprite shows what is behind it.
   sprites: new Map(
     [...shippedArtwork.sprites].map(([name, picture]) => [

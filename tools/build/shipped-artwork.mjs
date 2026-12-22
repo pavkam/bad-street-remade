@@ -74,5 +74,6 @@ export async function shippedArtwork(root, spriteFiles) {
     menu: await card('menu'),
     pause: await card('pause'),
     scores: await card('scores'),
+    won: await card('won'),
   };
 }

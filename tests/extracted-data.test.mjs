@@ -58,6 +58,7 @@ test('the artwork folder holds the pictures the build reads and nothing else', (
     'splash.png',
     'sprites',
     'title.png',
+    'won.png',
   ]);
 });
 

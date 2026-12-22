@@ -66,6 +66,8 @@ export interface Keyboard {
 export interface GameArtwork {
   /** Brick wall illustration for the opening and stage changes. */
   splash: Image;
+  /** The celebration behind the banner of a won game. A game given none shows the splash. */
+  won?: Image;
   /** Launch art behind the opening credits. */
   title: Image;
   /** The brawler and his boombox beside the title menu. */

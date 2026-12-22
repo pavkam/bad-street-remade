@@ -6,7 +6,7 @@ import { CLOCK_DIGITS, STAGE_DIGITS } from '../hud/index.js';
 import { formatCounter, validateInteger } from '../utils.js';
 import { HUD_HEIGHT } from '../geometry.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
-import { image } from '../rendering/index.js';
+import { type Image, image } from '../rendering/index.js';
 
 /** The "STAGE n" message stays up this long. */
 export const START_MESSAGE_MS = 1389;
@@ -75,9 +75,17 @@ export function stageStart(stage: number): ScreenLine[] {
 
 type StageScreen = Pick<Game, 'hud' | 'assets' | 'showCard' | 'session'>;
 
-function stageCard(game: StageScreen, lines: readonly ScreenLine[], width: number): void {
+function stageCard(
+  game: StageScreen,
+  lines: readonly ScreenLine[],
+  width: number,
+  backdrop?: Image,
+): void {
   game.showCard(lines, (screen) => {
-    screen.draw(0, HUD_HEIGHT, game.assets.splash, { width: 100, height: 100 - HUD_HEIGHT });
+    screen.draw(0, HUD_HEIGHT, backdrop ?? game.assets.splash, {
+      width: 100,
+      height: 100 - HUD_HEIGHT,
+    });
     game.hud.draw(screen);
 
     // Match the black-on-white street sign above the title.
@@ -240,7 +248,7 @@ export class StagePlay {
 
     const wonWidth = 80;
 
-    stageCard(this.game, gameWon, wonWidth);
+    stageCard(this.game, gameWon, wonWidth, this.game.assets.won);
 
     if ((await this.game.wait(WON_BANNER_MS)) === 'to-menu' || this.game.isStopped()) {
       return 'to-menu';
