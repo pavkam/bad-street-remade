@@ -99,12 +99,28 @@ const METER = `
 let making;
 const NativeContext = globalThis.AudioContext;
 
-function meter(context, node, tap, heard) {
+function openMeter(context, tap) {
   const worklet = new globalThis.AudioWorkletNode(context, 'meter', { processorOptions: { tap } });
 
-  worklet.port.onmessage = (event) => heard(event.data);
-  node.connect(worklet);
   worklet.connect(context.destination);
+
+  return worklet;
+}
+
+/** Meters already running. A new one takes a while to start and would miss the first moment of a cue. */
+const spare = [];
+const SPARE_METERS = 16;
+
+function meter(context, node, tap, heard) {
+  const worklet = (tap ? undefined : spare.shift()) ?? openMeter(context, tap);
+
+  worklet.port.onmessage = (event) => heard(event.data);
+  // Past the tracking: a meter is not where the sink connected the node.
+  globalThis.AudioNode.prototype.connect.call(node, worklet);
+
+  while (!tap && spare.length < SPARE_METERS) {
+    spare.push(openMeter(context, false));
+  }
 }
 
 /** Remembers where a node was connected, which `AudioNode` does not say. */
@@ -124,9 +140,13 @@ globalThis.AudioContext = class extends NativeContext {
   constructor(...args) {
     super(...args);
     live.context = this;
-    live.ready = this.audioWorklet.addModule(
-      globalThis.URL.createObjectURL(new globalThis.Blob([METER], { type: 'text/javascript' })),
-    );
+    live.ready = this.audioWorklet
+      .addModule(
+        globalThis.URL.createObjectURL(new globalThis.Blob([METER], { type: 'text/javascript' })),
+      )
+      .then(() => {
+        spare.push(...Array.from({ length: SPARE_METERS }, () => openMeter(this, false)));
+      });
 
     const gain = this.createGain.bind(this);
     const source = this.createBufferSource.bind(this);
@@ -140,6 +160,12 @@ globalThis.AudioContext = class extends NativeContext {
       // The sink's second gain is the one that turns the music down.
       if (++gains === 2) {
         live.music = node;
+      }
+
+      // The first gain that the sink makes for a cue carries all of it.
+      if (making && !making.gain) {
+        making.gain = node;
+        follow(making);
       }
 
       return node;
@@ -179,27 +205,25 @@ globalThis.AudioContext = class extends NativeContext {
 };
 
 /**
- * Listen to the gain that carries all of one cue: the one its recording plays into. What that gain plays into
- * is the road of its rank, which turns it down.
+ * Listen to the gain that carries all of one cue. This has to happen before its recording starts, or a busy
+ * machine lets the first moment pass unheard. What the gain plays into is the road of the cue's rank, which
+ * turns it down.
  */
 function follow(instance) {
-  const own = instance.source?.into;
+  const listen = ({ t, rms, end, last }) => {
+    if (end === undefined) {
+      instance.levels.push([t, rms, instance.gain.into.gain.value]);
+    } else {
+      instance.ends.push({ at: end, last });
+    }
+  };
 
-  if (!own) {
-    return;
+  if (spare.length) {
+    meter(live.context, instance.gain, false, listen);
+  } else {
+    // The meters load just after the sound opens: only a cue of the demo can come before them.
+    live.ready.then(() => meter(live.context, instance.gain, false, listen));
   }
-
-  instance.road = own.into;
-  live.roads.add(instance.road);
-  live.ready.then(() =>
-    meter(live.context, own, false, ({ t, rms, end, last }) => {
-      if (end === undefined) {
-        instance.levels.push([t, rms, instance.road.gain.value]);
-      } else {
-        instance.ends.push({ at: end, last });
-      }
-    }),
-  );
 }
 
 const names = new Map();
@@ -222,7 +246,10 @@ function listen(speaker) {
       making = instance;
       start(...asked);
       making = undefined;
-      follow(instance);
+
+      if (instance.gain) {
+        live.roads.add(instance.gain.into);
+      }
     };
 
   speaker.play = watched(speaker.play, (cue) => cue);
@@ -232,6 +259,16 @@ function listen(speaker) {
 function watch(game) {
   live.game = game;
   const { play, stop, tick, playNoise } = game.audio;
+  const { boundary } = game;
+
+  // Every turn, for a page that falls behind plays several in a row and a timer would miss some.
+  game.boundary = (name) => {
+    boundary(name);
+
+    if (name === 'frame.after') {
+      watchSwings();
+    }
+  };
 
   game.audio.play = (cue, reason) => {
     live.requests.push({ name: names.get(cue), at: now() });
@@ -352,7 +389,6 @@ function watchDucks() {
 export function start() {
   globalThis.setInterval(sustain, 50);
   globalThis.setInterval(watchDucks, 10);
-  globalThis.setInterval(watchSwings, 5);
 
   if (scene === 'showOff') {
     eagerToShowOff();

@@ -70,8 +70,9 @@ const PLAY = {
 
 async function open(page, url, scene) {
   await page.goto(new URL(`dist/live-sound.html?scene=${scene}`, url).href);
+  // The page hears no key before its game has started, and the bundle takes a moment to read.
+  await page.waitForFunction(() => globalThis.liveSound?.game);
   await page.locator('#game').focus();
-  await page.waitForTimeout(500);
   // Any key unlocks the sound; this one does nothing else.
   await page.keyboard.press('KeyQ');
   await page.waitForFunction(() => globalThis.liveSound?.context?.state === 'running');
@@ -149,32 +150,35 @@ export async function playSolo(page, url, cues) {
   const from = await now(page);
 
   for (const name of cues) {
-    await page.evaluate((cue) => {
-      const { game, sounds } = globalThis.liveSound;
+    const seconds = await page.evaluate((cue) => {
+      const { game, sounds, instances } = globalThis.liveSound;
 
       if (cue === 'impact') {
         game.audio.playNoise(sounds.impact);
       } else {
         game.audio.play(sounds[cue], 'alone');
       }
+
+      return instances.at(-1).source.buffer.duration;
     }, name);
-    await page.waitForTimeout(name === 'heldStrike' ? 1200 : 3600);
+
+    // A loop lasts as long as its lease. Then a pause, so that each is heard by itself.
+    await page.waitForTimeout(name === 'heldStrike' ? 1200 : seconds * 1000 + 700);
   }
 
   return collect(page, from);
 }
 
-/** The first and last moment a cue was heard at its own nodes, and its loudest. */
+/**
+ * How long a cue sounded, by its own signal, and how loud it got in the mix. Whatever ranks over a cue turns
+ * its road down, which makes it quieter but no shorter.
+ */
 export function heard({ levels }) {
-  // A level is the cue's own, turned down by whatever its road is at.
-  const mixed = levels.map(([at, rms, road]) => [at, rms * road]);
-  const loud = mixed.filter(([, rms]) => rms > HEARD);
+  const loud = levels.filter(([, rms]) => rms > HEARD);
 
   return {
-    from: loud[0]?.[0],
-    to: loud.at(-1)?.[0],
     seconds: loud.length ? loud.at(-1)[0] - loud[0][0] : 0,
-    peak: Math.max(0, ...mixed.map(([, rms]) => rms)),
+    peak: Math.max(0, ...levels.map(([, rms, road]) => rms * road)),
   };
 }
 

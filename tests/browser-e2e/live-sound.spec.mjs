@@ -10,8 +10,8 @@ test.use({
 });
 
 const SCENES = ['granny', 'showOff', 'grannyBrawl', 'brawl', 'spin', 'jump'];
-/** Of the length a cue is heard for on its own, how much it must be heard for in a fight. */
-const MOST = 0.8;
+/** How much shorter than on its own a cue may measure in a fight. A level is read every 11 ms. */
+const SLACK_SECONDS = 0.03;
 /** How long after the last cue a level may take to be all the way back. */
 const SWELL_SECONDS = 0.7;
 /** The factors a blow and a long cue turn down what lies under them to. */
@@ -85,7 +85,7 @@ test('every sound a fight asks for is heard in full, under or over the others', 
           expect(
             heard(instance).seconds,
             `${scene}: ${name} at ${instance.at.toFixed(2)} s is heard in full`,
-          ).toBeGreaterThanOrEqual(length * MOST);
+          ).toBeGreaterThan(length - SLACK_SECONDS);
         }
       }
     }
