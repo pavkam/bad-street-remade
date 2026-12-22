@@ -1,32 +1,17 @@
-// The listening pack: every effect over the street theme, in the current build and an older one,
-// rendered offline by the shipped synthesizer and browser sink in headless Chromium.
+// The listening pack: every effect alone and over the street theme, and a busy fight, in this build and
+// an older one. Both get the same requests. Rendered offline by each build's own synthesizer and
+// browser sink in headless Chromium.
 // usage: node tools/audio/pack.mjs <older dist folder> [out folder]
 import { createServer } from 'node:http';
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { wav } from './wav.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const out = resolve(process.argv[3] ?? join(root, 'test-results/sfx'));
+const RATE = 48000;
 const dists = { before: resolve(process.argv[2]), after: join(root, 'dist') };
-
-// Tempo options: copies of this build with another playback rate.
-for (const bpm of [108, 112, 116, 128]) {
-  const copy = join(out, 'tempo-builds', String(bpm));
-
-  await rm(copy, { recursive: true, force: true });
-  await cp(dists.after, copy, { recursive: true });
-  const path = join(copy, 'parameters.js');
-  const source = await readFile(path, 'utf8');
-  const changed = source.replace(/PLAYBACK_BPM = \d+/, 'PLAYBACK_BPM = ' + bpm);
-
-  if (!/PLAYBACK_BPM = \d+/.test(source)) {
-    throw Error('No PLAYBACK_BPM in ' + path);
-  }
-
-  await writeFile(path, changed);
-  dists['t' + bpm] = copy;
-}
 
 const server = createServer(async (request, response) => {
   const [, build, ...rest] = request.url.split('?')[0].split('/');
@@ -55,10 +40,10 @@ const page = await browser.newPage();
 
 await page.goto('http://127.0.0.1:' + server.address().port + '/');
 
-/** Render the theme with the named cues asked for at their times, in seconds. */
-async function render(build, seconds, cues) {
+/** Render the named cues asked for at their times, in seconds, over the theme or over silence. */
+async function render(build, seconds, cues, music = true) {
   const data = await page.evaluate(
-    async ({ build, seconds, cues }) => {
+    async ({ build, seconds, cues, music }) => {
       const { browserAudioSink } = await import('/' + build + '/audio/browser-audio-sink.js');
       const { synthesizer } = await import('/' + build + '/audio/synthesizer.js');
       const { track } = await import('/' + build + '/audio/index.js');
@@ -82,14 +67,21 @@ async function render(build, seconds, cues) {
         async close() {}
       };
 
-      const sink = browserAudioSink();
+      // A build from before the effects were recordings has no such file, and needs none.
+      const { default: recordings } = await import('/' + build + '/compiled-sounds.js').catch(
+        () => ({}),
+      );
+      const sink = browserAudioSink(recordings);
       const audio = synthesizer(sink);
 
       await sink.activate();
       const theme = track(sounds.streetTheme.parts, { entersAfterMs: 32222 });
 
-      audio.enqueue(theme, GameParameters.clock.musicRate);
-      audio.playMusic();
+      if (music) {
+        audio.enqueue(theme, GameParameters.clock.musicRate);
+        audio.playMusic();
+      }
+
       const tick = audio.timer(0);
       const stops = [];
 
@@ -111,12 +103,7 @@ async function render(build, seconds, cues) {
           if (id === 'impact' && starts) {
             audio.playNoise(sounds.impact);
           } else if (sounds[id] && (starts || repeats)) {
-            if (audio.play.length > 2) {
-              // A build from before the sounds mixed freely takes a priority.
-              audio.play(sounds[id], 5, 'pack');
-            } else {
-              audio.play(sounds[id], 'pack');
-            }
+            audio.play(sounds[id], 'pack');
           } else if (held > 0 && previous < (at + held) * 1000 && ms >= (at + held) * 1000) {
             audio.stop(sounds[id]);
           }
@@ -139,166 +126,122 @@ async function render(build, seconds, cues) {
 
       return btoa(binary);
     },
-    { build, seconds, cues },
+    { build, seconds, cues, music },
   );
   const raw = Buffer.from(data, 'base64');
 
   return new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4);
 }
 
-async function save(name, samples) {
-  const bytes = Buffer.alloc(44 + samples.length * 2);
+const save = (name, samples) => writeFile(join(out, name), wav(samples, RATE));
 
-  bytes.write('RIFF', 0);
-  bytes.writeUInt32LE(36 + samples.length * 2, 4);
-  bytes.write('WAVEfmt ', 8);
-  bytes.writeUInt32LE(16, 16);
-  bytes.writeUInt16LE(1, 20);
-  bytes.writeUInt16LE(1, 22);
-  bytes.writeUInt32LE(48000, 24);
-  bytes.writeUInt32LE(96000, 28);
-  bytes.writeUInt16LE(2, 32);
-  bytes.writeUInt16LE(16, 34);
-  bytes.write('data', 36);
-  bytes.writeUInt32LE(samples.length * 2, 40);
-  samples.forEach((v, i) =>
-    bytes.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(v * 32767))), 44 + i * 2),
-  );
-  await writeFile(join(out, name), bytes);
+const db = (value) => (20 * Math.log10(Math.max(value, 1e-9))).toFixed(1);
+const peak = (x) => x.reduce((most, v) => Math.max(most, Math.abs(v)), 0);
+/** The loudness of a clip from the first request on. */
+function loudness(x) {
+  const heard = x.subarray(AT * RATE);
+
+  return Math.sqrt(heard.reduce((sum, v) => sum + v * v, 0) / heard.length);
 }
 
-const peakDb = (x) => 20 * Math.log10(x.reduce((m, v) => Math.max(m, Math.abs(v)), 1e-9));
+/** When each clip's sound is asked for, in seconds. */
+const AT = 1.5;
+const one = (id) => [{ id, at: AT }];
+const every = (id, from, apart, count) =>
+  Array.from({ length: count }, (_, i) => ({ id, at: from + i * apart }));
 
-/** Each row: clip name, what happens in the game, the cues of the old build and of the new one. */
-const one = (id, held) => [{ id, at: 1.5, held }];
-// The granny asks again with each turn of her purse, three times in all.
-const turning = [{ id: 'grannyTurn', at: 1.5, asks: [1.5, 1.722, 1.944] }];
+/** Each cue as the game asks for it: the clip's name, what happens, the requests. */
 const rows = [
-  ['kick', 'Spin kick and jump kick contact', one('knockback'), one('kick')],
-  ['rising-low-blow', 'Rising low blow and turning knee contact', one('lowHit'), one('kick')],
+  ['punch', 'Punch', one('punch')],
+  ['low-hit', 'Heavy punch', one('lowHit')],
+  ['kick', 'A kick lands', one('kick')],
+  ['knockback', 'Shove', one('knockback')],
+  ['headbutt', 'Headbutt', one('headbutt')],
+  ['impact', 'The shake', one('impact')],
+  ['grab', 'Taking hold', one('grab')],
+  ['swing', 'Swinging someone, three turns', every('swing', AT, 0.4, 3)],
   [
-    'jump-kick',
-    'Jump kick, take-off and contact',
-    one('jump'),
-    [...one('leap'), { id: 'kick', at: 1.8 }],
+    'held-strike',
+    'Held overhead for a second and a half',
+    [{ id: 'heldStrike', at: AT, held: 1.5 }],
   ],
-  ['punch', 'Punch', one('punch'), one('punch')],
-  ['low-hit', 'Heavy punch', one('lowHit'), one('lowHit')],
-  ['knockback', 'Being knocked back', one('knockback'), one('knockback')],
-  [
-    'headbutt',
-    'Headbutt: grab, contact and shake',
-    [
-      { id: 'headbutt', at: 1.8 },
-      { id: 'impact', at: 1.8 },
-    ],
-    [
-      { id: 'grab', at: 1.5 },
-      { id: 'headbutt', at: 1.8 },
-      { id: 'impact', at: 1.8 },
-    ],
-  ],
-  ['grab', 'Taking hold of an opponent', [], one('grab')],
-  [
-    'swing',
-    'Swinging an opponent round, three turns',
-    [],
-    [1.5, 1.9, 2.3].map((at) => ({ id: 'swing', at })),
-  ],
-  [
-    'overhead-throw',
-    'Grab, hold overhead, throw',
-    [
-      { id: 'heldStrike', at: 1.5, held: 1.5 },
-      { id: 'heldStrikeFinale', at: 3.05 },
-    ],
-    [
-      { id: 'grab', at: 1.3 },
-      { id: 'heldStrike', at: 1.5, held: 1.5 },
-      { id: 'heldStrikeFinale', at: 3.05 },
-    ],
-  ],
-  ['slam', 'Body slam and heavy knockdown landing', [], one('slam')],
-  ['knee-drive', 'Knee drive', one('kneeDrive'), one('kneeDrive')],
-  ['spinning-hit', 'Spinning hit', one('spinningHit'), one('spinningHit')],
-  [
-    'jump-landing',
-    'Jump and landing',
-    [
-      { id: 'jump', at: 1.5 },
-      { id: 'landing', at: 2.2 },
-    ],
-    [
-      { id: 'jump', at: 1.5 },
-      { id: 'landing', at: 2.2 },
-    ],
-  ],
-  ['knockdown', 'Knockdown', one('knockdown'), one('knockdown')],
-  ['knife-middle', "Thug's thrust", one('thugMiddleStrike'), one('thugMiddleStrike')],
-  ['knife-outer', "Thug's outer cut", one('thugOuterStrike'), one('thugOuterStrike')],
-  ['bulldog', "Bulldog's bark", one('bulldogAttack'), one('bulldogAttack')],
-  ['blast', 'Bomb or crashing motorcycle', one('fuseImpact'), one('fuseImpact')],
-  ['recovery', "Rider's engine", one('recovery'), one('recovery')],
-  ['granny-turn', "Granny's purse turning (pitched score unchanged)", turning, turning],
-  [
-    'granny-purse',
-    "Granny's flying purse (pitched score unchanged)",
-    one('grannyProjectile'),
-    one('grannyProjectile'),
-  ],
-  ['extra-life', 'Extra life', one('extraLife'), one('extraLife')],
-  [
-    'rapid-fire',
-    'Stress: punches and kicks every 110 ms',
-    Array.from({ length: 12 }, (_, i) => ({
-      id: i % 2 ? 'knockback' : 'punch',
-      at: 1.5 + i * 0.11,
-    })),
-    Array.from({ length: 12 }, (_, i) => ({ id: i % 2 ? 'kick' : 'punch', at: 1.5 + i * 0.11 })),
-  ],
+  ['held-strike-finale', 'The throw', one('heldStrikeFinale')],
+  ['slam', 'Slam', one('slam')],
+  ['knee-drive', 'Knee drive', one('kneeDrive')],
+  ['spinning-hit', 'Spun round', one('spinningHit')],
+  ['leap', 'Leap into a flying kick', one('leap')],
+  ['jump', 'Jump', one('jump')],
+  ['landing', 'Landing', one('landing')],
+  ['knockdown', 'The fall that ends a life', one('knockdown')],
+  ['thug-middle-strike', "The thug's thrust", one('thugMiddleStrike')],
+  ['thug-outer-strike', "The thug's slash", one('thugOuterStrike')],
+  ['bulldog-attack', 'Bark', one('bulldogAttack')],
+  ['fuse-impact', 'Blast', one('fuseImpact')],
+  ['recovery', 'The returning engine', one('recovery')],
+  // The granny asks again with each turn of her purse, three times in all.
+  ['granny-turn', "Granny's purse turning", every('grannyTurn', AT, 0.222, 3)],
+  ['granny-projectile', "Granny's flying purse", one('grannyProjectile')],
+  ['extra-life', 'The award chord', one('extraLife')],
+];
+
+/** Twenty seconds in which about every cue plays, most of them over others. */
+const fight = [
+  ...every('grannyTurn', 1, 0.222, 9),
+  ...every('punch', 1.5, 0.45, 12),
+  ...every('kick', 1.7, 0.9, 8),
+  ...every('thugOuterStrike', 2, 1.3, 9),
+  ...every('knockback', 2.4, 1.7, 8),
+  { id: 'grannyProjectile', at: 3.2 },
+  { id: 'jump', at: 4 },
+  { id: 'landing', at: 4.7 },
+  { id: 'grab', at: 7 },
+  { id: 'heldStrike', at: 7.3, held: 2 },
+  { id: 'heldStrikeFinale', at: 9.35 },
+  { id: 'slam', at: 9.8 },
+  { id: 'impact', at: 9.8 },
+  ...every('swing', 10.6, 0.4, 5),
+  ...every('kneeDrive', 13, 0.35, 5),
+  { id: 'fuseImpact', at: 14.5 },
+  { id: 'impact', at: 14.5 },
+  { id: 'jump', at: 15.4 },
+  ...every('bulldogAttack', 15.5, 0.6, 3),
+  { id: 'extraLife', at: 16.6 },
+  { id: 'knockdown', at: 17 },
 ];
 
 await mkdir(join(out, 'before'), { recursive: true });
 await mkdir(join(out, 'after'), { recursive: true });
-await mkdir(join(out, 'tempo'), { recursive: true });
 const table = [];
 
-for (const [name, what, before, after] of rows) {
-  const a = await render('before', 5, before);
-  const b = await render('after', 5, after);
+for (const [name, what, cues, seconds = 5] of [
+  ...rows,
+  ['busy-fight', '**A busy fight**, 20 seconds', fight, 20],
+]) {
+  const cells = [];
 
-  await save('before/' + name + '.wav', a);
-  await save('after/' + name + '.wav', b);
-  table.push(
-    `| ${what} | [before](before/${name}.wav) ${peakDb(a).toFixed(1)} | [after](after/${name}.wav) ${peakDb(b).toFixed(1)} |`,
-  );
+  for (const music of [false, true]) {
+    for (const build of ['before', 'after']) {
+      const clip = `${build}/${name}${music ? '-over-theme' : ''}.wav`;
+      const samples = await render(build, seconds, cues, music);
+
+      await save(clip, samples);
+      cells.push(`[${build}](${clip}) ${db(loudness(samples))} / ${db(peak(samples))}`);
+    }
+  }
+
+  table.push(`| ${what} | ${cells.join(' | ')} |`);
 }
 
-for (const bpm of [108, 112, 116, 128]) {
-  await save(`tempo/theme-${bpm}.wav`, await render('t' + bpm, 20, []));
-}
-
-await rm(join(out, 'tempo-builds'), { recursive: true });
 await writeFile(
-  join(out, 'index.md'),
+  join(out, 'clips.md'),
   `# Sound listening pack
 
-Each clip is five seconds of the street theme with the sound at 1.5 s. "Before" is the build this
-branch started from, "after" is this branch. The number is the clip's peak in dBFS. Clips with no
-effect before are the theme alone. Regenerate with \`node tools/audio/pack.mjs <old dist>\`.
+The sound of each clip starts at 1.5 s. Both builds get the same requests at the same moments. The
+numbers are the clip's loudness from there on and its peak, in dBFS.
 
-| Move | Before | After |
-| ---- | ------ | ----- |
+| What happens | Alone, before | Alone, after | Over the theme, before | Over the theme, after |
+| ------------ | ------------- | ------------ | ---------------------- | --------------------- |
 ${table.join('\n')}
-
-## Tempo
-
-The committed tempo is 112 BPM. The knob is \`PLAYBACK_BPM\` in \`src/parameters.ts\`.
-
-- [108 BPM](tempo/theme-108.wav)
-- [112 BPM, committed](tempo/theme-112.wav)
-- [116 BPM](tempo/theme-116.wav)
-- [128 BPM, the old tempo](tempo/theme-128.wav)
 `,
 );
 await browser.close();
