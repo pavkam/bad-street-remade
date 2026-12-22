@@ -301,5 +301,43 @@
         "thug-from-right repeated-approach, retire all, black-belt patrol, black-belt patrol, black-belt patrol"
       ]
     }
+  ],
+  "8": [
+    {
+      "start": 0,
+      "seconds": 300,
+      "gate": 462,
+      "waves": [
+        "gorilla throwing-approach, gorilla patrol, pass 51",
+        "retire all, black-belt, granny-from-right, pass 65",
+        "retire granny-from-right, black-belt patrol, pass 88",
+        "retire all, black-belt patrol, thug-from-right repeated-approach, pass 129",
+        "encounter-paused, gorilla patrol, black-belt patrol, repeat until clear gorilla",
+        "black-belt patrol, scrolling, retire all, checkpoint 1"
+      ]
+    },
+    {
+      "start": 89,
+      "seconds": 240,
+      "gate": 462,
+      "waves": [
+        "black-belt patrol, gorilla patrol, repeat until pass 222",
+        "gorilla patrol, retire all, shorty, thug-from-right repeated-approach, pass 277",
+        "retire all, encounter-paused, bruiser, bruiser, gorilla patrol, clear bruiser",
+        "repeat until clear gorilla",
+        "scrolling, checkpoint 2"
+      ]
+    },
+    {
+      "start": 237,
+      "seconds": 170,
+      "gate": 462,
+      "waves": [
+        "thug-from-right margin-approach, granny-from-left, bulldog, shorty, pass 333",
+        "retire all, gorilla throwing-approach, granny-from-right, pass 374",
+        "retire all, black-belt patrol, repeat until pass 448",
+        "black-belt patrol, black-belt patrol, bruiser, thug-from-right margin-approach"
+      ]
+    }
   ]
 }

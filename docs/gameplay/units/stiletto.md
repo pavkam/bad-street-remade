@@ -4,7 +4,7 @@
 
 ![A pink lump](../../../assets/graphics/sprites/street-girl/thrown-stiletto.png)
 
-A shoe with a heel like a nail. See the [sprites](../../../assets/graphics/sprites/street-girl/). The rules live in [stiletto.ts](../../../src/units/projectiles/stiletto.ts). The picture is a stand-in.
+A shoe with a heel like a nail. See the [sprites](../../../assets/graphics/sprites/street-girl/). The rules live in [stiletto.ts](../../../src/units/projectiles/stiletto.ts).
 
 ## Flight
 

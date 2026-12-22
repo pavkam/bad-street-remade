@@ -4,7 +4,7 @@
 
 ![A purple lump](../../../assets/graphics/sprites/pimp/thrown-hat.png)
 
-A wide-brimmed hat, thrown like a discus. See the [sprites](../../../assets/graphics/sprites/pimp/). The rules live in [pimp-hat.ts](../../../src/units/projectiles/pimp-hat.ts). The picture is a stand-in.
+A wide-brimmed hat, thrown like a discus. See the [sprites](../../../assets/graphics/sprites/pimp/). The rules live in [pimp-hat.ts](../../../src/units/projectiles/pimp-hat.ts).
 
 ## Flight
 

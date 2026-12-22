@@ -160,6 +160,20 @@ const longBlocks = {
     'dojo',
     'gong-shop',
   ],
+  8: [
+    'funhouse',
+    'strongman-bell',
+    'ticket-booth',
+    'candy-floss',
+    'ferris-wheel',
+    'ghost-train',
+    'carousel',
+    'duck-shoot',
+    'prize-booth',
+    'dodgems',
+    'mirrors',
+    'fish-bowl-stall',
+  ],
 };
 
 test('the street follows its blocks in order and points to the next district at every gate', () => {

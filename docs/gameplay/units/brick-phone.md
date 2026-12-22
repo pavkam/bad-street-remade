@@ -4,7 +4,7 @@
 
 ![A grey lump with an aerial](../../../assets/graphics/sprites/businessman/thrown-phone.png)
 
-A 1980s portable phone, airborne. See the [sprites](../../../assets/graphics/sprites/businessman/). The rules live in [brick-phone.ts](../../../src/units/projectiles/brick-phone.ts). The picture is a stand-in: Granny's purse in grey.
+A 1980s portable phone, airborne. See the [sprites](../../../assets/graphics/sprites/businessman/). The rules live in [brick-phone.ts](../../../src/units/projectiles/brick-phone.ts).
 
 ## Flight
 
