@@ -974,9 +974,9 @@
           },
           "drawn": {
             "bearing": 0,
-            "width": 48,
+            "width": 64,
             "bottomInset": 0,
-            "height": 72
+            "height": 82
           }
         },
         "UppercutCrouch": {
