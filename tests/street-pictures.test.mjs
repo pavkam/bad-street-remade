@@ -129,6 +129,16 @@ const longBlocks = {
     'dock-crane',
     'ferry-booth',
   ],
+  4: [
+    'sneaker-wall',
+    'pawn-shop',
+    'el-stairs',
+    'subway-entrance',
+    'basketball-court',
+    'handball-wall',
+    'moto-garage',
+    'hoop-alley',
+  ],
 };
 
 test('the street follows its blocks in order and points to the next district at every gate', () => {
@@ -151,6 +161,7 @@ test('the street follows its blocks in order and points to the next district at 
     if (
       next === 'ritz' ||
       street.panorama.name === 'street-5' ||
+      street.panorama.name === 'court' ||
       street.panorama.name === 'street-10'
     ) {
       sections.push('film-posters');

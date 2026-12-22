@@ -158,5 +158,41 @@
         "bruiser"
       ]
     }
+  ],
+  "4": [
+    {
+      "start": 0,
+      "seconds": 300,
+      "gate": 446,
+      "waves": [
+        "bruiser, thug-from-right slow-approach, pass 54",
+        "retire thug-from-right, thug-from-right slow-approach, repeat until pass 125",
+        "thug-from-right slow-approach, encounter-paused, thug-from-right repeated-approach, thug-from-right repeated-approach, clear thug-from-right",
+        "scrolling, shorty, checkpoint 1"
+      ]
+    },
+    {
+      "start": 85,
+      "seconds": 240,
+      "gate": 446,
+      "waves": [
+        "granny-from-left, pass 169",
+        "bruiser, thug-from-right slow-approach, repeat until pass 210",
+        "thug-from-right slow-approach, retire all, bulldog, thug-from-right repeated-approach, repeat until pass 268",
+        "thug-from-right repeated-approach, encounter-paused, dribbler, clear dribbler",
+        "scrolling, retire all, shorty, checkpoint 2"
+      ]
+    },
+    {
+      "start": 228,
+      "seconds": 170,
+      "gate": 436,
+      "waves": [
+        "granny-from-left, pass 321",
+        "retire all, bruiser, bulldog, pass 357",
+        "retire bulldog, thug-from-right slow-approach, repeat until pass 419",
+        "thug-from-right slow-approach, retire all, biker"
+      ]
+    }
   ]
 }
