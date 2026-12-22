@@ -52,19 +52,19 @@ Your progress toward the purse carries across encounters. It can only grow so fa
 
 [Bulldog in full](bulldog.md).
 
-The bulldog bounds in from the left and bites during the leap. It can pause to bark and turn. It resists the lift and slam. A [low grab](player.md#attacks-by-street) sends it away and can draw a compliment in a speech bubble.
+The bulldog bounds in from the left and bites during the leap. It can pause to bark and turn. It resists the body slam. A [low grab](player.md#attacks-by-street) sends it away and can draw a compliment in a speech bubble.
 
 ## Gorilla
 
 [Gorilla in full](gorilla.md).
 
-The gorilla swings its arms up close or leaps toward you. On [Street Seven](../streets/index.md#street-seven) and [Street Nine](../streets/index.md#street-nine) it also throws bananas: it jumps in place and throws from the top of the jump. A patrolling gorilla jumps and throws as it comes in, and both it and the gorilla that opens Street Nine stop to throw the first time they have you some way off, then now and then. The gorillas of Streets Two and Four never throw. The banana tumbles across the street and comes down as it goes, at a rate that differs from throw to throw. The landing [shakes the street](../streets/scrolling.md#shaking-the-view). The gorilla resists the lift and slam. On [Street Seven](../streets/index.md#street-seven), reinforcements can keep arriving while the gorilla remains.
+The gorilla swings its arms up close or leaps toward you. On [Street Seven](../streets/index.md#street-seven) and [Street Nine](../streets/index.md#street-nine) it also throws bananas: it jumps in place and throws from the top of the jump. A patrolling gorilla jumps and throws as it comes in, and both it and the gorilla that opens Street Nine stop to throw the first time they have you some way off, then now and then. The gorillas of Streets Two and Four never throw. The banana tumbles across the street and comes down as it goes, at a rate that differs from throw to throw. The landing [shakes the street](../streets/scrolling.md#shaking-the-view). The gorilla resists the body slam, but the overhead lift works on it. On [Street Seven](../streets/index.md#street-seven), reinforcements can keep arriving while the gorilla remains.
 
 ## Black Belt
 
 [Black Belt in full](black-belt.md).
 
-The black belt rolls into you or stands to fire diagonal and horizontal blasts. A blast with [no room to appear](objects.md) can send him back to rolling. He resists the opening punch of the combination, the low grab and the lift and slam.
+The black belt rolls into you or stands to fire diagonal and horizontal blasts. A blast with [no room to appear](objects.md) can send him back to rolling. He resists the opening punch of the combination, the low grab and the body slam.
 
 Crouching with Down alone prevents a particular follow-up during a patrol. The black belt reads the action you've already taken. A new key press waiting for your fighter to respond comes too late. Other attacks, including the roll itself, can still connect.
 
