@@ -23,7 +23,7 @@ The [thrown basketball](basketball.md): fast, wobbling up and down, and worth a 
 | Your move (streets where you meet)                                                            | What happens                                                              |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Jumping kick ([Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten)) | Loses a little and skids                                                  |
-| Body slam ([Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten))    | Is hoisted, dropped on the head and stays down a while                    |
+| Piledriver ([Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten))   | Is hoisted, dropped on the head and stays down a while                    |
 | Spinning kick ([Five](../streets/index.md#street-five))                                       | Is knocked skidding                                                       |
 | Low grab ([Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten))     | Is shoved to the floor and stays there while you hold, with no teeth lost |
 

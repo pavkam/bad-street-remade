@@ -13,7 +13,7 @@ Under the bridge at sunset, past the loading bay, a truck of gloves and the boxi
 | Clock                  | A little under two and a half minutes                                                                                                                                                     |
 | Restart points         | The start; one about a quarter of the way (half a minute); one a bit past halfway (a bit more than that)                                                                                  |
 | Up and Attack          | The jumping kick                                                                                                                                                                          |
-| Forward and Attack     | The body slam                                                                                                                                                                             |
+| Forward and Attack     | The piledriver                                                                                                                                                                            |
 | Back and Attack        | Nothing: the spinning kick is gone from here on                                                                                                                                           |
 | Shares its layout with | [Street Five](street-five.md)                                                                                                                                                             |
 | You meet               | [thugs](../units/thug.md), [grannies](../units/granny.md), [Dribblers](../units/dribbler.md), [Bikers](../units/biker.md), [Shorty](../units/shorty.md), a [Bruiser](../units/bruiser.md) |
@@ -45,7 +45,7 @@ Restarting on the third stretch moves the end gate a little earlier.
 
 A motorcycle needs the whole street, so it arrives only when there's room, and each one has to be kicked off with the jumping kick. The Dribbler's ball hits very hard.
 
-The body slam fails on the Bruiser, who is too heavy.
+The piledriver fails on the Bruiser, who is too heavy.
 
 ## Special events
 

@@ -19,7 +19,7 @@ export const SHIPPED_HITS = {
   knockdown: UNPLAYED_KNOCKDOWN,
   linked: hitsOf(UnitKind.Player).headbutt,
   airborne: hitsOf(UnitKind.Player).turningKnee,
-  lift: hitsOf(UnitKind.Player).bodySlam,
+  lift: hitsOf(UnitKind.Player).piledriver,
   combination: hitsOf(UnitKind.Player).kneeDrive,
   light: hitsOf(UnitKind.Player).jumpKick,
   stagger: hitsOf(UnitKind.Player).punchCombo,

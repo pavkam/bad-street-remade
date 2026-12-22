@@ -15,7 +15,7 @@ const PAIRS = [
   { up: actions.risingLowBlow, forward: actions.turningKnee },
   { up: actions.overheadThrow, forward: actions.twoHandedPunch },
   // The kick also answers attack with up and forward, which no other pair does.
-  { up: actions.jumpKick, forward: actions.bodySlam, upForward: actions.jumpKick },
+  { up: actions.jumpKick, forward: actions.piledriver, upForward: actions.jumpKick },
 ];
 
 test('each shipped street names the attacks the player had on it', () => {

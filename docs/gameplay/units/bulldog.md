@@ -29,7 +29,7 @@ It is low to the ground, so while it is trotting your upright blows pass over it
 | Your move          | What happens                                                                                    |
 | ------------------ | ----------------------------------------------------------------------------------------------- |
 | Low grab           | Reaches it on the ground: it loses teeth, is sent away for good, and you get a NICE DOG! bubble |
-| Body slam          | Never works                                                                                     |
+| Piledriver         | Never works                                                                                     |
 | Every other attack | Misses it on the ground; a blow that catches it in the air can land                             |
 
 ## Leaving and dying

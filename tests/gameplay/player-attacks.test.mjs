@@ -250,7 +250,7 @@ const attacks = {
     targets: [...standing, 'biker'],
     exceptions: { biker: { damage: 10, points: 0 } },
   },
-  bodySlam: {
+  piledriver: {
     street: 5,
     button: 'right',
     attempts: [56],
@@ -371,7 +371,7 @@ const poses = {
     [667, 'slam-crouch'],
     [778, ready],
   ],
-  bodySlam: [
+  piledriver: [
     [0, grab],
     [167, lean],
     [278, 'overhead-lift-straight-arms'],
@@ -548,7 +548,7 @@ function attack(name, move, kind, stance, distance) {
 
 for (const [name, streetIndex, button] of [
   ['overhead lift', 3, 'up'],
-  ['body slam', 9, 'forward'],
+  ['piledriver', 9, 'forward'],
 ]) {
   for (const facing of [Facing.Right, Facing.Left]) {
     const side = facing === Facing.Right ? 'right' : 'left';

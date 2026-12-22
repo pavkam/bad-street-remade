@@ -71,7 +71,7 @@ Lifting and holding a fighter rings a [high whirl](../../../src/sounds/effects/h
 
 ## Holds, swings and slams
 
-Catching an opponent for a headbutt, low grab, knee drive, turning knee, lift, slam or swing gives a [grab](../../../src/sounds/effects/grab.json). Every [swing](../../../src/sounds/effects/swing.json) of a held opponent swishes, as do the leg coming round in a spinning kick and the leap of a rising low blow. A body slam, and the player hitting the ground after a heavy blow, land with a [slam](../../../src/sounds/effects/slam.json).
+Catching an opponent for a headbutt, low grab, knee drive, turning knee, lift, slam or swing gives a [grab](../../../src/sounds/effects/grab.json). Every [swing](../../../src/sounds/effects/swing.json) of a held opponent swishes, as do the leg coming round in a spinning kick and the leap of a rising low blow. A piledriver, and the player hitting the ground after a heavy blow, land with a [slam](../../../src/sounds/effects/slam.json).
 
 ## Pitched sounds
 

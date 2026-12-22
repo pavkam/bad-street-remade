@@ -1,4 +1,4 @@
-import { bodySlam, jumpKick, spinKick } from '../units/player.js';
+import { jumpKick, piledriver, spinKick } from '../units/player.js';
 import { dribbler } from '../units/enemies/dribbler.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { bruiser } from '../units/enemies/bruiser.js';
@@ -37,7 +37,7 @@ export const longFifthStreet = street({
   enemyReach: 64,
   // Three restart points of its own: none comes in from the street before or goes on to the next.
   keepsRestartPointsToItself: true,
-  attacks: { up: jumpKick, forward: bodySlam, back: spinKick, upForward: jumpKick },
+  attacks: { up: jumpKick, forward: piledriver, back: spinKick, upForward: jumpKick },
   panorama: panorama(
     'court',
     sneakerWall,

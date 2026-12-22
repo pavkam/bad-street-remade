@@ -1,4 +1,4 @@
-import { bodySlam, jumpKick, spinKick } from '../units/player.js';
+import { jumpKick, piledriver, spinKick } from '../units/player.js';
 import { dribbler } from '../units/enemies/dribbler.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { bruiser } from '../units/enemies/bruiser.js';
@@ -25,7 +25,7 @@ export const fifthStreet = street({
   units: [bruiser, thug, shorty, granny, bulldog, dribbler, biker],
   timeLimitSeconds: 150,
   enemyReach: 64,
-  attacks: { up: jumpKick, forward: bodySlam, back: spinKick, upForward: jumpKick },
+  attacks: { up: jumpKick, forward: piledriver, back: spinKick, upForward: jumpKick },
   panorama: panorama(
     'street-5',
     sneakerWall,

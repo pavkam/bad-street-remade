@@ -69,7 +69,7 @@ for (const [name, street, button, sounds] of [
   ['kneeDrive', 2, 'right', [grab, kneeDrive]],
   ['turningKnee', 3, 'right', [grab]],
   ['overheadThrow', 4, 'up', [grab, heldStrike, heldStrikeFinale]],
-  ['bodySlam', 5, 'right', [grab, slam]],
+  ['piledriver', 5, 'right', [grab, slam]],
 ]) {
   test(`${name} is heard from the catch to the finish, and not on a miss`, () => {
     const asked = heard(street, button).filter((sound) => sounds.includes(sound));

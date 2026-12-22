@@ -121,7 +121,7 @@ test('every configured move can be swapped live, with facing, fixed low grabs an
   assert.equal(SHIPPED_STREETS[0].attacks.up, moves['Punch combo']);
   assert.throws(() => lab.spawn('Unknown', 'right'), RangeError);
   assert.throws(() => lab.spawn('Biker', 'right'), RangeError);
-  assert.throws(() => lab.bind('down', 'Body slam'), RangeError);
+  assert.throws(() => lab.bind('down', 'Piledriver'), RangeError);
   assert.throws(() => lab.bind('back', 'Unknown'), RangeError);
 });
 

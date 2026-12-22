@@ -87,7 +87,7 @@ Use the moves exported by [the player](../src/units/player.ts) in `attacks`. The
 | `jumpKick`       | Leaps and kicks in flight.                          |
 | `swingOpponent`  | Swings the opponent from side to side while held.   |
 | `overheadThrow`  | Holds the opponent overhead and throws on release.  |
-| `bodySlam`       | Lifts and slams the opponent down.                  |
+| `piledriver`     | Lifts and slams the opponent down.                  |
 
 ## The scene
 

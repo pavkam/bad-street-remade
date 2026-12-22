@@ -1,4 +1,4 @@
-import { bodySlam, dustKick, jumpKick } from '../units/player.js';
+import { dustKick, jumpKick, piledriver } from '../units/player.js';
 import { biker } from '../units/enemies/biker.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
 import { bruiser } from '../units/enemies/bruiser.js';
@@ -36,7 +36,7 @@ export const thePlaza = street({
   fastMomentum: true,
   // Three restart points of its own: none comes in from the street before or goes on to the next.
   keepsRestartPointsToItself: true,
-  attacks: { up: jumpKick, forward: bodySlam, upForward: jumpKick, back: dustKick },
+  attacks: { up: jumpKick, forward: piledriver, upForward: jumpKick, back: dustKick },
   panorama: panorama(
     'the-plaza',
     plazaArch,

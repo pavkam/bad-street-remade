@@ -362,7 +362,7 @@ const hits = {
     far: 90,
     contactAhead: 31,
   }),
-  bodySlam: hit(Impact.Lift, { height: 62, near: 50, far: 90, contactAhead: 50 }),
+  piledriver: hit(Impact.Lift, { height: 62, near: 50, far: 90, contactAhead: 50 }),
   swingOpponent: hit(Impact.HeldStrike, { height: 62, near: 50, far: 90, contactAhead: 48 }),
   risingLowBlow: hit(Impact.Low, { height: 54, near: 32, far: 60, contactAhead: 34 }),
   // The dirt flies farther than any limb reaches, at the height of a face.
@@ -1149,10 +1149,10 @@ export function* kneeDrive(player: PlayerUnit): UnitSequence {
 const RAISED_DROP_SHIFT = 6;
 
 /** Lifts the opponent overhead and slams them down. A heavy opponent makes him collapse. */
-export function* bodySlam(player: PlayerUnit): UnitSequence {
+export function* piledriver(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.GrabArmsExtended));
 
-  if (player.strike(hits.bodySlam)) {
+  if (player.strike(hits.piledriver)) {
     player.sound(grab, 'the player takes hold to slam');
     yield* player.playSteps([
       { frame: step(poses.GrabArmsExtended, { milliseconds: 111 }) },

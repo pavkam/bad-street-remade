@@ -287,7 +287,7 @@ const CUES_IN_CLASS = {
   },
   player: {
     spinKick: { hitCue: 'knockback' },
-    bodySlam: { hurtCue: 'knockback' },
+    piledriver: { hurtCue: 'knockback' },
     kneeDrive: { hitCue: 'knee-drive' },
     headbutt: { hitCue: 'headbutt' },
     twoHandedPunch: { hitCue: 'low-hit' },

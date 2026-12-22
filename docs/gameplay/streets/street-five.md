@@ -13,7 +13,7 @@ Under the elevated train to the basketball court and a motorcycle garage, ending
 | Clock                  | A little under two and a half minutes                                                                                                                                                                                     |
 | Restart points         | The start; one about a quarter of the way (half a minute); one a bit past halfway (a bit more than that)                                                                                                                  |
 | Up and Attack          | The jumping kick                                                                                                                                                                                                          |
-| Forward and Attack     | The body slam                                                                                                                                                                                                             |
+| Forward and Attack     | The piledriver                                                                                                                                                                                                            |
 | Back and Attack        | The spinning kick                                                                                                                                                                                                         |
 | Shares its layout with | [Street Ten](street-ten.md)                                                                                                                                                                                               |
 | You meet               | [Bruiser](../units/bruiser.md), [thugs](../units/thug.md), [Shorty](../units/shorty.md), [Granny](../units/granny.md), a [bulldog](../units/bulldog.md), a [Dribbler](../units/dribbler.md), a [Biker](../units/biker.md) |
@@ -45,7 +45,7 @@ Restarting on the third stretch moves the end gate a little earlier.
 
 The first street with the basketball and the motorcycle. The ball hits very hard, and only the jumping kick can stop the rider, so keep Up and Attack in mind.
 
-The body slam fails on the Bruiser, who is too heavy.
+The piledriver fails on the Bruiser, who is too heavy.
 
 ## Special events
 

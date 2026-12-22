@@ -1,4 +1,4 @@
-import { bodySlam, jumpKick } from '../units/player.js';
+import { jumpKick, piledriver } from '../units/player.js';
 import { dribbler } from '../units/enemies/dribbler.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { granny } from '../units/enemies/granny.js';
@@ -35,7 +35,7 @@ export const longTenthStreet = street({
   fastMomentum: true,
   // Three restart points of its own: none comes in from the street before or goes on to the next.
   keepsRestartPointsToItself: true,
-  attacks: { up: jumpKick, forward: bodySlam, upForward: jumpKick },
+  attacks: { up: jumpKick, forward: piledriver, upForward: jumpKick },
   panorama: panorama(
     'boxing',
     sunsetBridge,

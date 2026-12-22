@@ -15,13 +15,13 @@ import { shorty } from 'badstr/units/enemies/shorty.js';
 import { streetGirl } from 'badstr/units/enemies/street-girl.js';
 import { thug } from 'badstr/units/enemies/thug.js';
 import {
-  bodySlam,
   dustKick,
   earClap,
   headbutt,
   jumpKick,
   kneeDrive,
   overheadThrow,
+  piledriver,
   type PlayerAction,
   punchCombo,
   risingLowBlow,
@@ -60,7 +60,7 @@ export const moves = {
   Headbutt: headbutt,
   'Spin kick': spinKick,
   'Jump kick': jumpKick,
-  'Body slam': bodySlam,
+  Piledriver: piledriver,
   'Knee drive': kneeDrive,
   'Overhead throw': overheadThrow,
   'Rising low blow': risingLowBlow,

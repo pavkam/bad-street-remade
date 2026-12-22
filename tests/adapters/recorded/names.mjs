@@ -59,7 +59,7 @@ const playerActions = new Map([
   ['lowGrab', 'forwardThrow'],
   ['overheadThrow', 'heldLinkedStrike'],
   ['kneeDrive', 'liftStrike'],
-  ['bodySlam', 'raisedStrike'],
+  ['piledriver', 'raisedStrike'],
   ['swingOpponent', 'repeatedStrike'],
   ['risingLowBlow', 'risingStrike'],
   ['spinKick', 'sweep'],
