@@ -426,6 +426,33 @@
             ]
           }
         },
+        "JumpLanding": {
+          "image": "player/squat",
+          "artScale": 2,
+          "anchor": 44,
+          "hurt": {
+            "near": 16,
+            "far": 28,
+            "floor": 28,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 76
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "player/slam-crouch"
+              },
+              {
+                "image": "player/slam-crouch-settle"
+              }
+            ]
+          }
+        },
         "LeapBent": {
           "image": "player/leap-bent",
           "artScale": 2,
@@ -611,6 +638,34 @@
               },
               {
                 "image": "player/knockdown-settle"
+              }
+            ]
+          }
+        },
+        "GettingUp": {
+          "image": "player/crouch",
+          "artScale": 2,
+          "anchor": 52,
+          "hurt": {
+            "near": 10,
+            "far": 36,
+            "floor": 6,
+            "ceiling": 22
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 42
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "player/duck-low"
+              },
+              {
+                "image": "player/duck-rising",
+                "offsetY": 2
               }
             ]
           }
@@ -919,33 +974,6 @@
         }
       },
       "reactions": {
-        "grounded": {
-          "image": "player/grounded",
-          "artScale": 2,
-          "anchor": 52,
-          "hurt": {
-            "near": 10,
-            "far": 36,
-            "floor": 6,
-            "ceiling": 22
-          },
-          "drawn": {
-            "bearing": 0,
-            "width": 48,
-            "bottomInset": 0,
-            "height": 26
-          },
-          "animation": {
-            "frames": [
-              {
-                "image": "player/knockdown-face-down"
-              },
-              {
-                "image": "player/knockdown-settle"
-              }
-            ]
-          }
-        },
         "reel": {
           "image": "player/falling-back",
           "artScale": 2,
@@ -969,6 +997,33 @@
               },
               {
                 "image": "player/knockback-hands-open"
+              }
+            ]
+          }
+        },
+        "grounded": {
+          "image": "player/grounded",
+          "artScale": 2,
+          "anchor": 52,
+          "hurt": {
+            "near": 10,
+            "far": 36,
+            "floor": 6,
+            "ceiling": 22
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 26
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "player/knockdown-face-down"
+              },
+              {
+                "image": "player/knockdown-settle"
               }
             ]
           }
@@ -1141,6 +1196,23 @@
                 "image": "thug/knockdown-settle"
               }
             ]
+          }
+        },
+        "GettingUp": {
+          "image": "thug/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 8,
+            "far": 38,
+            "floor": 4,
+            "ceiling": 26
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 68
           }
         },
         "FallingSeated": {
@@ -1472,6 +1544,23 @@
             ]
           }
         },
+        "gettingUp": {
+          "image": "thug/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 8,
+            "far": 38,
+            "floor": 4,
+            "ceiling": 26
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 68
+          }
+        },
         "reel": {
           "image": "mafioso/falling-seated",
           "artScale": 2,
@@ -1695,6 +1784,23 @@
                 "image": "dribbler/knockdown-legs-raised"
               }
             ]
+          }
+        },
+        "GettingUp": {
+          "image": "dribbler/getting-up",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 6,
+            "far": 42,
+            "floor": 6,
+            "ceiling": 22
+          },
+          "drawn": {
+            "bearing": 3,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 86
           }
         },
         "SideOn": {
@@ -1973,6 +2079,23 @@
             ]
           }
         },
+        "gettingUp": {
+          "image": "dribbler/getting-up",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 6,
+            "far": 42,
+            "floor": 6,
+            "ceiling": 22
+          },
+          "drawn": {
+            "bearing": 3,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 86
+          }
+        },
         "reel": {
           "image": "basket-baller/upright",
           "artScale": 2,
@@ -2209,6 +2332,33 @@
             ]
           }
         },
+        "LiftedOverhead": {
+          "image": "granny/lean-forward",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 8,
+            "width": 40,
+            "bottomInset": 18,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "granny/recoil-hunched"
+              },
+              {
+                "image": "granny/recoil-knee-up"
+              }
+            ]
+          }
+        },
         "Grounded": {
           "image": "granny/grounded",
           "artScale": 2,
@@ -2234,6 +2384,23 @@
                 "image": "granny/knockdown-settle"
               }
             ]
+          }
+        },
+        "GettingUp": {
+          "image": "granny/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 26,
+            "far": 40,
+            "floor": 10,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 2,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 46
           }
         },
         "Seated": {
@@ -2340,6 +2507,143 @@
               },
               {
                 "image": "granny/purse-swing-high"
+              }
+            ]
+          }
+        },
+        "WalkLongStrideEmptyHanded": {
+          "image": "granny/walk-long-stride-empty-handed",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 16,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 11,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "granny/walk-long-stride-empty-handed"
+              },
+              {
+                "image": "granny/walk-heel-lift-empty-handed",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "WalkFeetTogetherEmptyHanded": {
+          "image": "granny/walk-feet-together-empty-handed",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 18,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 12,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "granny/walk-feet-together-empty-handed"
+              },
+              {
+                "image": "granny/walk-foot-passing-empty-handed",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "RecoilHunchedEmptyHanded": {
+          "image": "granny/recoil-hunched-empty-handed",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 8,
+            "width": 40,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "granny/recoil-hunched-empty-handed"
+              },
+              {
+                "image": "granny/recoil-knee-up-empty-handed"
+              }
+            ]
+          }
+        },
+        "PurseSwingForwardEmptyHanded": {
+          "image": "granny/purse-swing-forward-empty-handed",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 7,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 78
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "granny/purse-swing-forward-empty-handed"
+              },
+              {
+                "image": "granny/purse-swing-release-empty-handed"
+              }
+            ]
+          }
+        },
+        "PurseSwingBackEmptyHanded": {
+          "image": "granny/purse-swing-back-empty-handed",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 8,
+            "width": 34,
+            "bottomInset": 0,
+            "height": 78
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "granny/purse-swing-back-empty-handed"
+              },
+              {
+                "image": "granny/purse-swing-high-empty-handed"
               }
             ]
           }
@@ -2526,6 +2830,23 @@
                 "image": "granny/knockdown-settle"
               }
             ]
+          }
+        },
+        "gettingUp": {
+          "image": "granny/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 26,
+            "far": 40,
+            "floor": 10,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 2,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 46
           }
         },
         "reel": {
@@ -2822,6 +3143,23 @@
             ]
           }
         },
+        "GettingUp": {
+          "image": "gorilla/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 54
+          }
+        },
         "ArmDrawn": {
           "image": "gorilla/arm-drawn",
           "artScale": 2,
@@ -3072,6 +3410,23 @@
                 "image": "gorilla/knockdown-settle"
               }
             ]
+          }
+        },
+        "gettingUp": {
+          "image": "gorilla/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 54
           }
         },
         "reel": {
@@ -3351,6 +3706,23 @@
             ]
           }
         },
+        "GettingUp": {
+          "image": "bulldog/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 36
+          }
+        },
         "Bark": {
           "image": "bulldog/bark",
           "artScale": 2,
@@ -3588,6 +3960,23 @@
             ]
           }
         },
+        "gettingUp": {
+          "image": "bulldog/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 36
+          }
+        },
         "reel": {
           "image": "bulldog/bark",
           "artScale": 2,
@@ -3808,6 +4197,23 @@
                 "image": "black-belt/knockdown-settle"
               }
             ]
+          }
+        },
+        "GettingUp": {
+          "image": "karate-guy/throw-crouch",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 62
           }
         },
         "ThrowCrouch": {
@@ -4067,6 +4473,23 @@
             ]
           }
         },
+        "gettingUp": {
+          "image": "karate-guy/throw-crouch",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 62
+          }
+        },
         "reel": {
           "image": "karate-guy/throw-crouch",
           "artScale": 2,
@@ -4292,6 +4715,23 @@
             ]
           }
         },
+        "GettingUp": {
+          "image": "bruiser/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 46,
+            "bottomInset": 0,
+            "height": 66
+          }
+        },
         "BellyStrike": {
           "image": "fatty/belly-strike",
           "artScale": 2,
@@ -4458,6 +4898,23 @@
                 "image": "bruiser/knockdown-settle"
               }
             ]
+          }
+        },
+        "gettingUp": {
+          "image": "bruiser/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 46,
+            "bottomInset": 0,
+            "height": 66
           }
         },
         "reel": {
@@ -5445,10 +5902,10 @@
             "ceiling": 78
           },
           "drawn": {
-            "bearing": 0,
-            "width": 24,
-            "bottomInset": 22,
-            "height": 22
+            "bearing": -28,
+            "width": 80,
+            "bottomInset": 14,
+            "height": 52
           },
           "animation": {
             "frames": [

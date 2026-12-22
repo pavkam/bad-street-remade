@@ -17,7 +17,7 @@ const VERIFIED_HEIGHT_EXCEPTIONS = new Map([
   ['HeartWingsDown', 15],
   ['BombFuseLong', 22],
   ['BombFuseShort', 22],
-  ['BombExplosion', 22],
+  ['BombExplosion', 52],
 ]);
 
 test('a pose draws its picture at two units a pixel across and down, with the verified exceptions', () => {

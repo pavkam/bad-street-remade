@@ -8,7 +8,7 @@ Her handbag, airborne. See the [sprites](../../../assets/graphics/sprites/granny
 
 ## Flight
 
-[Granny](granny.md) throws it straight ahead at a steady, brisk pace, tilted. It goes until it hits you or leaves the screen, and cannot be hit back. Only one thrown thing or weapon can be out at a time.
+[Granny](granny.md) throws it straight ahead at a steady, brisk pace, tilted. It goes until it hits you or leaves the screen, and cannot be hit back. Granny goes empty-handed while it is in the air and has it on her arm again once it is gone. Only one thrown thing or weapon can be out at a time.
 
 ## Damage and sound
 

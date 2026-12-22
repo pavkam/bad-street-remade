@@ -54,8 +54,16 @@ export function* knockedBack(unit: Fighter): UnitSequence {
     yield unit.presentFrame(step('grounded', { milliseconds: 167 }));
   } while (unit.partnerActionActive());
 
-  yield unit.presentFrame(step('grounded', { milliseconds: 222 }));
+  yield* getUp(unit);
   yield unit.refresh();
+}
+
+/** The last moment on the ground: he is seen to get up, unless the blow took his last health. */
+function* getUp(unit: Fighter): UnitSequence {
+  const canRise = unit.definition.poses?.reactions.gettingUp && !isDepleted(unit.state.health);
+
+  yield unit.presentFrame(step('grounded', { milliseconds: 111 }));
+  yield unit.presentFrame(step(canRise ? 'gettingUp' : 'grounded', { milliseconds: 111 }));
 }
 
 export function* linkedKnockback(unit: Fighter): UnitSequence {

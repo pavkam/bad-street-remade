@@ -217,7 +217,7 @@ const poses = {
     [0, 'jump-knees-tucked'],
     [222, 'jump-kick-leg-extended'],
     [444, 'jump-knees-tucked'],
-    [667, 'walk-rear-foot-raised'],
+    [667, 'slam-crouch'],
     [778, ready],
   ],
   bodySlam: [

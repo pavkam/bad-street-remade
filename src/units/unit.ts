@@ -87,6 +87,8 @@ export interface Unit {
   whenStruck(): void;
   /** A grab succeeded. The holder is still at the point of contact. */
   whenGrabbed(holder: Unit): void;
+  /** What is drawn for the pose the rules show, where only the eye should notice a difference. */
+  drawnPose(shown: Pose | undefined): Pose | undefined;
   /** Request a projectile or effect from the playfield. */
   launch(move: Launch): boolean;
   presentFrame(frame: UnitFrame): UnitBeat;
@@ -355,6 +357,10 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
 
     whenGrabbed(): void {
       // Most units need only their reaction to the impact.
+    },
+
+    drawnPose(shown: Pose | undefined): Pose | undefined {
+      return shown;
     },
 
     // ---- The verbs its moves use -------------------------------------------------------------------

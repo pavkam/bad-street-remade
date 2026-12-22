@@ -26,6 +26,8 @@ export const bruiser = enemy({
     WalkKneesBent: { frames: [{ picture: 'walk-knee-through', offsetX: 1 }], bearing: 4 },
     BellyChargeWindup: { frames: ['belly-charge-lean'] },
     KnockdownFaceDown: { frames: ['knockdown-settle'], hurt: body(Span.broad, Band.low) },
+    // Still hit where he lay: only the drawing has started to rise.
+    GettingUp: { hurt: body(Span.broad, Band.low) },
     BellyChargeImpact: { frames: [{ picture: 'belly-charge-follow-through', offsetX: -2 }] },
   },
   reactions: {
@@ -34,6 +36,7 @@ export const bruiser = enemy({
     walkThird: 'WalkFrontFootRaised',
     recoil: 'BellyChargeWindup',
     grounded: 'KnockdownFaceDown',
+    gettingUp: 'GettingUp',
     reel: 'BellyChargeImpact',
   },
   pictureOptions: { common: { anchor: 48, hurt: body(Span.broad, Band.standing) } },

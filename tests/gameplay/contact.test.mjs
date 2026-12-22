@@ -242,7 +242,10 @@ test('a player who jumps as the ball comes still clears it at every rate it fall
 function ownPoses(kind) {
   return Object.entries(unitKinds[kind].poses.poses).filter(
     ([name, { image, hurt }]) =>
-      image && hurt?.ceiling > hurt?.floor && !/^(Knock|Recoil|Slam|Flinch)/.test(name),
+      image &&
+      hurt?.ceiling > hurt?.floor &&
+      // Only drawn: the rules show the granny with her purse in its place.
+      !/^(Knock|Recoil|Slam|Flinch|Lifted)|EmptyHanded$/.test(name),
   );
 }
 

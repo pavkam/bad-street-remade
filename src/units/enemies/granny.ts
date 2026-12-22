@@ -1,7 +1,7 @@
 import { speechBubble } from '../props/speech-bubble.js';
-import { grannyPurse } from '../projectiles/granny-purse.js';
-import { UnitSize } from '../unit-size.js';
-import { Interruption } from '../state.js';
+import { grannyPurse, lastPurse } from '../projectiles/granny-purse.js';
+import { isSize, UnitSize } from '../unit-size.js';
+import { hasActed, Interruption } from '../state.js';
 import { grannyProjectile, grannyTurn } from '../../sounds/index.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { fourFrameExit } from './walks.js';
@@ -9,6 +9,7 @@ import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { requiredAt } from '../../utils.js';
 import { step, type UnitFrame } from '../shared/frames.js';
+import type { Pose } from '../shared/pose-sheet.js';
 import type { UnitSequence } from '../unit-script.js';
 
 /** Laps she patrols, in all. */
@@ -99,10 +100,21 @@ export const granny = enemy({
       hurt: { near: 14, far: 38, floor: 10, ceiling: 64 },
       bearing: 8,
     },
+    // She is small: held over his head like the others, she would vanish behind it.
+    LiftedOverhead: {
+      frames: ['recoil-knee-up'],
+      anchor: 40,
+      hurt: { near: 14, far: 38, floor: 10, ceiling: 64 },
+      bearing: 8,
+      bottomInset: 18,
+      picture: 'RecoilHunched',
+    },
     KnockdownFaceDown: {
       frames: ['knockdown-settle'],
       hurt: { near: 26, far: 40, floor: 10, ceiling: 40 },
     },
+    // Still hit where she lay: only the drawing has started to rise.
+    GettingUp: { hurt: { near: 26, far: 40, floor: 10, ceiling: 40 }, bearing: 2 },
     KnockbackSeated: {
       frames: ['knockback-legs-forward'],
       hurt: { near: 26, far: 40, floor: 10, ceiling: 50 },
@@ -121,6 +133,33 @@ export const granny = enemy({
       frames: ['purse-swing-high'],
       hurt: { near: 14, far: 38, floor: 10, ceiling: 64 },
     },
+    // The same without the purse, for while it flies.
+    WalkLongStrideEmptyHanded: {
+      frames: [{ picture: 'walk-heel-lift-empty-handed', offsetX: -1 }],
+      hurt: { near: 16, far: 36, floor: 10, ceiling: 64 },
+      bearing: 11,
+    },
+    WalkFeetTogetherEmptyHanded: {
+      frames: [{ picture: 'walk-foot-passing-empty-handed', offsetX: -1 }],
+      hurt: { near: 18, far: 36, floor: 10, ceiling: 64 },
+      bearing: 12,
+    },
+    RecoilHunchedEmptyHanded: {
+      frames: ['recoil-knee-up-empty-handed'],
+      anchor: 40,
+      hurt: { near: 14, far: 38, floor: 10, ceiling: 64 },
+      bearing: 8,
+    },
+    PurseSwingForwardEmptyHanded: {
+      frames: ['purse-swing-release-empty-handed'],
+      hurt: { near: 14, far: 38, floor: 10, ceiling: 64 },
+      bearing: 7,
+    },
+    PurseSwingBackEmptyHanded: {
+      frames: ['purse-swing-high-empty-handed'],
+      hurt: { near: 14, far: 38, floor: 10, ceiling: 64 },
+      bearing: 8,
+    },
     Hidden: {
       anchor: 48,
       hurt: { near: 34, far: 48, floor: 0, ceiling: 0 },
@@ -134,6 +173,7 @@ export const granny = enemy({
     walkFourth: 'WalkReturnFeetTogether',
     recoil: 'RecoilHunched',
     grounded: 'KnockdownFaceDown',
+    gettingUp: 'GettingUp',
     reel: 'KnockbackSeated',
     head: 'SlamHeadOnly',
   },
@@ -146,6 +186,17 @@ export const granny = enemy({
   companions: [grannyPurse, speechBubble],
   /** Patrols with her purse. The more the player has hit grannies, the likelier she turns and throws it. */
   unit: ({ poses }) => {
+    /** How she looks without her purse. */
+    const EMPTY_HANDED: ReadonlyMap<Pose | undefined, Pose> = new Map([
+      [poses.WalkLongStride, poses.WalkLongStrideEmptyHanded],
+      [poses.WalkFeetTogether, poses.WalkFeetTogetherEmptyHanded],
+      [poses.WalkReturnStride, poses.WalkLongStrideEmptyHanded],
+      [poses.WalkReturnFeetTogether, poses.WalkFeetTogetherEmptyHanded],
+      [poses.RecoilHunched, poses.RecoilHunchedEmptyHanded],
+      [poses.PurseSwingForward, poses.PurseSwingForwardEmptyHanded],
+      [poses.PurseSwingBack, poses.PurseSwingBackEmptyHanded],
+    ]);
+
     /** She shakes the purse, holding each of its two poses for the given milliseconds. */
     function shake({ milliseconds }: { readonly milliseconds: number }): readonly UnitFrame[] {
       return [
@@ -179,6 +230,7 @@ export const granny = enemy({
     return fighter((base) => {
       const shared = base.game.shared(grannyState);
       const purse = base.game.forPlayer(purseProgress);
+      const thrownLast = base.game.shared(lastPurse);
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.patrol(),
       };
@@ -188,6 +240,26 @@ export const granny = enemy({
           purse.progress = Math.min(purse.progress + INTERACTION_COUNTS, MAXIMUM_PROGRESS);
         },
         starts,
+
+        drawnPose(shown: Pose | undefined): Pose | undefined {
+          if (shown === poses.RecoilHunched && isSize(actor.state.standing, UnitSize.Tall)) {
+            return poses.LiftedOverhead;
+          }
+
+          return actor.isPurseInFlight() ? (EMPTY_HANDED.get(shown) ?? shown) : shown;
+        },
+
+        /** Whether the purse she threw is still to be seen (its first picture is the one in her hand). */
+        isPurseInFlight(): boolean {
+          const { purse: thrown, thrower } = thrownLast;
+
+          return (
+            thrower === actor.state &&
+            thrown !== undefined &&
+            !thrown.removed &&
+            hasActed(thrown.state)
+          );
+        },
 
         *whenTimedOut(): UnitSequence {
           yield* fourFrameExit(actor);
@@ -334,6 +406,7 @@ export const granny = enemy({
           });
 
           if (thrown) {
+            thrownLast.thrower = actor.state;
             actor.sound(grannyProjectile, 'the granny throws her purse');
             actor.spendBonusProgress();
           }

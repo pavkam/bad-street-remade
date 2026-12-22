@@ -307,6 +307,7 @@ test('while the camera follows its speaker, a bubble moves with the speaker and 
   };
   const speaker = {
     state,
+    drawnPose: (shown) => shown,
     sprite: () => ({
       image: 'thug/stand',
       left: state.x,
@@ -319,7 +320,11 @@ test('while the camera follows its speaker, a bubble moves with the speaker and 
       verticalScale: 1,
     }),
   };
-  const player = { state: { role: 'player', x: 60, health: 5 }, sprite: () => undefined };
+  const player = {
+    state: { role: 'player', x: 60, health: 5 },
+    drawnPose: () => undefined,
+    sprite: () => undefined,
+  };
   const units = {
     present: () => [speaker, player],
     player: player.state,

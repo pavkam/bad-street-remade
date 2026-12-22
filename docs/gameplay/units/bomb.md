@@ -8,7 +8,7 @@ Black, round, grinning skull, fuse alight. See the [sprites](../../../assets/gra
 
 ## What it does
 
-[Shorty](shorty.md) sets it down. It sputters for a few seconds, then goes off with a shake and a bang. The blast throws you off your feet and costs half your teeth, wherever on the screen you stand; enemies are unhurt. It also ends any hold you have on someone.
+[Shorty](shorty.md) sets it down. It sputters for a few seconds, then goes off with a shake, a bang and a burst a good deal bigger than itself. The blast throws you off your feet and costs half your teeth, wherever on the screen you stand; enemies are unhurt. It also ends any hold you have on someone.
 
 ## Getting rid of it
 

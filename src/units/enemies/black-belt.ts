@@ -39,6 +39,8 @@ export const blackBelt = enemy({
       bearing: 2,
     },
     KnockdownOnBack: { frames: ['knockdown-settle'] },
+    // Knees under him, with the drawing of his roll. Still hit where he lay.
+    GettingUp: { picture: 'RollKneesTucked' },
     RollKneesTucked: {
       frames: ['roll-knees-high'],
       hurt: body(Span.broad, Band.standing),
@@ -57,6 +59,7 @@ export const blackBelt = enemy({
     walkThird: 'RollFeetForward',
     recoil: 'GuardFistsRaised',
     grounded: 'KnockdownOnBack',
+    gettingUp: 'GettingUp',
     reel: 'RollKneesTucked',
     head: 'PunchWindup',
   },

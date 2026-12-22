@@ -3,8 +3,14 @@ import { UNTOUCHABLE } from '../shared/bodies.js';
 import { projectile, STRAIGHT_THROW } from './projectile.js';
 import type { ActionSelection } from '../action.js';
 import { companion } from '../declaration.js';
-import { hasActed } from '../state.js';
+import { hasActed, type UnitState } from '../state.js';
+import type { Unit } from '../unit.js';
 import { spritePlacement } from '../geometry.js';
+
+/** The last purse thrown and who threw it. The street has room for one thrown thing at a time. */
+export function lastPurse(): { purse?: Unit; thrower?: UnitState } {
+  return {};
+}
 
 /** The purse the granny throws. */
 export const grannyPurse = companion({
@@ -34,6 +40,8 @@ export const grannyPurse = companion({
         return actor.flyFromStart(STRAIGHT_THROW);
       },
     });
+
+    game.shared(lastPurse).purse = actor;
 
     return actor;
   },

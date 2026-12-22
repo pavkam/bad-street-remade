@@ -254,7 +254,7 @@ export function streetScenery(options: {
 
     function capture(unit: Unit): void {
       const { motion, shownFrame, shownPose } = unit.state;
-      let pose = shownPose;
+      let pose = unit.drawnPose(shownPose);
       let placement = place(unit, pose);
 
       // The rules may have him lie already. He reels until he is seen to be down.

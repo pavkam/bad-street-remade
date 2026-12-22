@@ -78,6 +78,7 @@ const FIGHTER_ROLES: Readonly<Partial<Record<ReactionRole, keyof FighterPoses>>>
   walkThird: 'stand',
   recoil: 'hurt',
   grounded: 'fallen',
+  gettingUp: 'fallen',
   reel: 'hurt',
   head: 'hurt',
 };
@@ -112,6 +113,8 @@ export type ReactionRole =
   | 'recoil'
   /** Lying flat on the ground. */
   | 'grounded'
+  /** Halfway up again, on a knee or both hands. A sheet without one stays flat until it stands. */
+  | 'gettingUp'
   /** Reeling backwards while being pushed. */
   | 'reel'
   /** Standing on the head, shown from the moment a unit is slammed down. */

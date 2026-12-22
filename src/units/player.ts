@@ -184,6 +184,13 @@ const sheet = poseSheet(
       bottomInset: 10,
       picture: 'JumpKneesTucked',
     },
+    // His knees give as both feet touch down, with the drawings of the slam.
+    JumpLanding: {
+      frames: ['slam-crouch-settle'],
+      anchor: 44,
+      hurt: { near: 16, far: 28, floor: 28, ceiling: 80 },
+      picture: 'SlamCrouch',
+    },
     JumpArmsBack: {
       frames: ['jump-elbows-back'],
       anchor: 40,
@@ -216,6 +223,13 @@ const sheet = poseSheet(
       frames: ['knockdown-settle'],
       anchor: 52,
       hurt: { near: 10, far: 36, floor: 6, ceiling: 22 },
+    },
+    // He pushes himself up with the drawings of his crouch. Still hit where he lay.
+    GettingUp: {
+      frames: [{ picture: 'duck-rising', offsetY: 2 }],
+      anchor: 52,
+      hurt: { near: 10, far: 36, floor: 6, ceiling: 22 },
+      picture: 'DuckLow',
     },
     SpinKickKneeRaised: {
       frames: [{ picture: 'spin-kick-knee-turn', offsetY: 1 }],
@@ -711,7 +725,7 @@ export function* runningJump(player: PlayerUnit): UnitSequence {
 function* fly(player: PlayerUnit, arcs: JumpArcs): UnitSequence {
   yield* player.presentFrames(selectJumpArc(player, arcs));
   player.sound(landing, 'the player lands');
-  yield player.presentFrame(step(poses.WalkRearFootRaised, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.JumpLanding, { milliseconds: 111 }));
   yield player.refresh();
 }
 
@@ -992,7 +1006,7 @@ export function* jumpKick(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.JumpTakeoff, { shift: -6 }));
   yield player.presentFrame(step(poses.JumpTakeoff, { shift: -10 }));
   yield player.presentFrame(step(poses.JumpTakeoff, { shift: -24 }));
-  yield player.presentFrame(step(poses.WalkRearFootRaised, { milliseconds: 111 }));
+  yield player.presentFrame(step(poses.JumpLanding, { milliseconds: 111 }));
   yield* settle(player);
 }
 
@@ -1208,6 +1222,14 @@ function* stayDown(player: PlayerUnit, duration: number, milliseconds: number): 
   } while (cycles.another());
 }
 
+/** The last moment on the ground: he pushes himself up, unless the clock took his last tooth there. */
+function* getUp(player: PlayerUnit): UnitSequence {
+  yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 111 }));
+  const rise = player.isStaminaDepleted() ? poses.KnockdownFaceDown : poses.GettingUp;
+
+  yield player.presentFrame(step(rise, { milliseconds: 111 }));
+}
+
 /** He lies on the ground for a while, then the life is over. */
 function* lieDead(player: PlayerUnit): UnitSequence {
   yield* stayDown(player, player.game.rules.player.deathHoldMilliseconds, DEATH_POSE_MS);
@@ -1301,7 +1323,12 @@ function* heavyKnockdown(player: PlayerUnit): UnitSequence {
   }
 
   player.sound(slam, 'the player hits the ground');
-  yield* stayDown(player, player.game.rules.player.lieDownMilliseconds, KNOCKDOWN_POSE_MS);
+  yield* stayDown(
+    player,
+    player.game.rules.player.lieDownMilliseconds - KNOCKDOWN_POSE_MS,
+    KNOCKDOWN_POSE_MS,
+  );
+  yield* getUp(player);
   yield player.refresh();
 }
 
@@ -1327,7 +1354,7 @@ function* slidingKnockdown(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
-  yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
+  yield* getUp(player);
   yield player.presentFrame(step(poses.KnockbackStumbling, { milliseconds: 111 }));
   yield player.refresh();
 }

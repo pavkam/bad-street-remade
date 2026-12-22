@@ -97,6 +97,8 @@ export const thug = enemy({
       anchor: 48,
       hurt: { near: 8, far: 38, floor: 4, ceiling: 26 },
     },
+    // Still hit where he lay: only the drawing has started to rise.
+    GettingUp: { anchor: 48, hurt: { near: 8, far: 38, floor: 4, ceiling: 26 } },
     KnockbackSeated: {
       frames: ['knockback-feet-together'],
       anchor: 36,
@@ -121,6 +123,7 @@ export const thug = enemy({
     walkThird: 'WalkFrontFootRaised',
     recoil: 'RecoilKneeRaised',
     grounded: 'KnockdownFaceDown',
+    gettingUp: 'GettingUp',
     reel: 'KnockbackSeated',
     head: 'SlamHeadOnly',
   },

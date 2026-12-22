@@ -43,8 +43,10 @@ export const bomb = companion({
       picture: 'shorty/bomb-explosion',
       anchor: 24,
       hurt: { near: 10, far: 24, floor: 28, ceiling: 78 },
-      bottomInset: 22,
-      height: 22,
+      // The burst spreads all round the bomb; the blow it deals is no larger for it.
+      bearing: -28,
+      bottomInset: 14,
+      height: 52,
     },
   },
   /**

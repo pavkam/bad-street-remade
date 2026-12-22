@@ -260,7 +260,7 @@ Use `canStrike(target, hit)` to choose opponents per move and `acceptsHit(hit, a
 | `Upper`       | Struck high, skids away.                                                                                                     |
 | `Stagger`     | Struck, then a few steps of its own that stop where it is.                                                                   |
 | `Forward`     | Struck, then steps forward.                                                                                                  |
-| `Knockback`   | Flies back, lands and slides while the attacker still holds it, then gets up.                                                |
+| `Knockback`   | Flies back, lands and slides while the attacker still holds it, then gets up (through its `gettingUp` pose, if it has one).  |
 | `Linked`      | Held by the attacker's move: drops, reels, skids away; ends early when the attacker lets go.                                 |
 | `Airborne`    | Thrown into the air (takes the airborne size), tumbles, lands, and gets its own size back.                                   |
 | `Lift`        | Lifted by a grab (takes the held size) and released when the attacker lets go.                                               |
@@ -322,9 +322,9 @@ The function itself identifies the counter. Passing a new inline function on eve
 
 `fighter()` gives you a base object with the usual reactions to blows. Add your own hooks and moves with `Object.assign` and return the same object so shared moves can call the hooks you supply. Shorty and biker use `enemyUnit()` directly because they handle blows differently.
 
-- **Hooks:** `initialBehavior`, `answerToImpact`, `answerToSignal`, `answerToDeath`, `answerToTimeout`, `whenDead`, `whenTimedOut`, `hearsSignal`, `canStrike`, `acceptsHit`, `whenStruck`, `whenGrabbed`.
+- **Hooks:** `initialBehavior`, `answerToImpact`, `answerToSignal`, `answerToDeath`, `answerToTimeout`, `whenDead`, `whenTimedOut`, `hearsSignal`, `canStrike`, `acceptsHit`, `whenStruck`, `whenGrabbed`, `drawnPose`.
 
-`initialBehavior` reads `starts`; override it only when a start depends on more than its name. The four answers choose an action: `answerToSignal` when another unit sends a signal (a blast), the others as their names say. `whenDead` and `whenTimedOut` are the moves `answerToDeath` and `answerToTimeout` play. `whenGrabbed(holder)` runs after a successful grab. The bulldog uses it to show a speech bubble above the holder. `whenStruck` runs as a hit lands, before the reaction to it (the granny's purse comes nearer).
+`initialBehavior` reads `starts`; override it only when a start depends on more than its name. The four answers choose an action: `answerToSignal` when another unit sends a signal (a blast), the others as their names say. `whenDead` and `whenTimedOut` are the moves `answerToDeath` and `answerToTimeout` play. `whenGrabbed(holder)` runs after a successful grab. The bulldog uses it to show a speech bubble above the holder. `whenStruck` runs as a hit lands, before the reaction to it (the granny's purse comes nearer). `drawnPose(shown)` gives another drawing for the pose the rules show, for something only the eye should notice: the granny is empty-handed while her purse flies.
 
 A verb returns nothing, or a flag, unless it says that it yields a signal.
 

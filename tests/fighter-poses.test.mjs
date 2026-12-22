@@ -26,6 +26,7 @@ test('a fighter states three poses and the reaction roles it does not state foll
       reel: own.Hurt,
       head: own.Hurt,
       grounded: own.Down,
+      gettingUp: own.Down,
     },
   );
 });

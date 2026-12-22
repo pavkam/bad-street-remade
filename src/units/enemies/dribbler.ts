@@ -51,6 +51,8 @@ export const dribbler = enemy({
       frames: ['knockdown-legs-raised'],
       hurt: { near: 6, far: 46, floor: 6, ceiling: 22 },
     },
+    // Still hit as low as he lay: only the drawing has started to rise.
+    GettingUp: { hurt: { near: 6, far: 42, floor: 6, ceiling: 22 }, bearing: 3 },
     KnockbackLeaningBack: {
       frames: ['recoil-off-balance'],
       anchor: 40,
@@ -78,6 +80,7 @@ export const dribbler = enemy({
     walkFourth: 'DribbleBallOnGround',
     recoil: 'RecoilLeaningBack',
     grounded: 'KnockdownOnBack',
+    gettingUp: 'GettingUp',
     reel: 'KnockbackLeaningBack',
     head: 'SlamHeadOnly',
   },
