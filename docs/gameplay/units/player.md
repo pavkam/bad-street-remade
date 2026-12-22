@@ -102,4 +102,4 @@ The settings are `maxHealth`, `knockdownStamina`, `startingLives` and `maxLives`
 
 ## Face, sounds and words
 
-Your grinning face sits at the left of the panel, blinking and wincing when hit. The [sound list](../music/effects.md#what-you-hear-when) says what each move sounds like. You may grumble "oof", "ugh", "ow", "???", "huh", "meh", "hmph", "yikes", "zoinks", "nope", "ha", "lol" or "oi"; [when](objects.md#small-talk).
+Your grinning face sits at the left of the panel, blinking and wincing when hit. The [sound list](../music/effects.md#what-you-hear-when) says what each move sounds like. You may grumble "oof", "ugh", "ow", "???", "huh", "meh", "hmph", "yikes", "zoinks", "nope", "ha" or "oi"; [when](objects.md#small-talk).

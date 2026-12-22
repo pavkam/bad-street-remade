@@ -186,7 +186,7 @@ test('whoever threw the thing gets the last laugh, and a bomb worries the player
   purse.player.state.shownPose = { image: 'player/knockback-leaning' };
   hurt(purse, purse.player);
   assert.equal(purse.talk.bubble?.speaker, granny);
-  assert.equal(purse.talk.bubble.word, 'lol');
+  assert.equal(purse.talk.bubble.word, 'ha');
 
   const bomb = street();
 
@@ -650,5 +650,5 @@ test('on a real street a thrown purse that lands gets its granny a laugh', () =>
 
   assert.ok(stage.player.health < health, 'the purse lands');
   assert.equal(talk.bubble?.speaker, granny);
-  assert.equal(talk.bubble.word, 'lol');
+  assert.equal(talk.bubble.word, 'ha');
 });

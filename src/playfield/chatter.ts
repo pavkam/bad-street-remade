@@ -85,7 +85,7 @@ const PLAYER_LINES: Lines = {
   whiff: ['confused', 'huh'],
   idle: ['meh', 'hmph'],
   bomb: ['yikes', 'zoinks', 'nope'],
-  knockout: ['ha', 'meh', 'lol'],
+  knockout: ['ha', 'meh'],
   lift: ['hmph', 'oi', 'ha'],
 };
 
@@ -95,7 +95,7 @@ const ENEMY_LINES: Readonly<Record<string, Lines>> = {
     jumpedOver: ['wha', 'huh'],
     defeated: ['bruh'],
     hurt: ['yikes', 'ow'],
-    gloat: ['ha', 'lol'],
+    gloat: ['ha', 'meh'],
     arrive: ['oi'],
     banter: ['oi', 'meh', 'hmph', 'ha'],
   },
@@ -111,7 +111,7 @@ const ENEMY_LINES: Readonly<Record<string, Lines>> = {
     jumpedOver: ['wha', 'hmph'],
     defeated: ['rude'],
     hurt: ['rude', 'ow'],
-    gloat: ['lol', 'hmph'],
+    gloat: ['ha', 'hmph'],
     arrive: ['hmph'],
     banter: ['hmph', 'rude', 'wha'],
   },
@@ -127,9 +127,9 @@ const ENEMY_LINES: Readonly<Record<string, Lines>> = {
     jumpedOver: ['huh'],
     defeated: ['bruh', 'zoinks'],
     hurt: ['yikes', 'bruh'],
-    gloat: ['lol'],
+    gloat: ['ha'],
     arrive: ['oi', 'meh'],
-    banter: ['meh', 'oi', 'lol'],
+    banter: ['meh', 'oi'],
   },
   'black-belt': {
     jumpedOver: ['wha'],
@@ -151,9 +151,9 @@ const ENEMY_LINES: Readonly<Record<string, Lines>> = {
     jumpedOver: ['eek'],
     defeated: ['zoinks', 'eek'],
     hurt: ['eek'],
-    gloat: ['lol', 'ha'],
+    gloat: ['ha'],
     arrive: ['oi', 'eek'],
-    banter: ['oi', 'lol', 'eek'],
+    banter: ['oi', 'ha', 'eek'],
   },
 };
 

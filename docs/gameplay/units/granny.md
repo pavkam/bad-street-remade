@@ -43,7 +43,7 @@ Out of fangs, she lies still and disappears. After a quarter of a minute or so, 
 
 ## Face, sounds and words
 
-Her own portrait shows in the panel. Every swing of her purse jingles, whether she is winding up to throw it or showing it off, and the thrown purse whistles. Small talk: "hmph", "rude", "wha", "ow", "lol". Her own BRUTE! and ! bubbles are [described here](speech-bubbles.md).
+Her own portrait shows in the panel. Every swing of her purse jingles, whether she is winding up to throw it or showing it off, and the thrown purse whistles. Small talk: "hmph", "rude", "wha", "ow", "ha". Her own BRUTE! and ! bubbles are [described here](speech-bubbles.md).
 
 ## Where you meet them
 

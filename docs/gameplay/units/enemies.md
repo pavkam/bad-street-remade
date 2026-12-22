@@ -20,17 +20,17 @@ Stamina is how many fangs an enemy has on the panel. A light hit costs you a too
 | [Biker](#biker)           | One kick is enough             | Runs you down, heavy                                                             | The jumping kick                                                  |
 | [Shorty](#shorty)         | Cannot be beaten               | None; drops a heart or a bomb, whose blast is heavy                              | Nothing                                                           |
 
-| Enemy      | Sounds they make                                          | Small talk                                        |
-| ---------- | --------------------------------------------------------- | ------------------------------------------------- |
-| Thug       | A knife swish on each thrust, a heavier one on each slash | wha, huh, bruh, yikes, ow, ha, lol, oi, meh, hmph |
-| Granny     | A jingle as she swings her purse, a whistle as it flies   | wha, hmph, rude, ow, lol                          |
-| Bulldog    | Barks                                                     | woof, ???, ow, grr                                |
-| Gorilla    | A thud as he lands, with a shake                          | ook, ugh, ha, grr, huh                            |
-| Black Belt | None of his own                                           | wha, nope, yikes, ha, meh, hmph                   |
-| Bruiser    | None of his own                                           | huh, ugh, grr, ha, oi, hmph                       |
-| Dribbler   | None of his own                                           | huh, bruh, zoinks, yikes, lol, oi, meh            |
-| Biker      | A blast when the motorcycle crashes, the engine on return | Too fast to chat                                  |
-| Shorty     | None of his own; the bomb goes off with a blast           | eek, zoinks, lol, ha, oi                          |
+| Enemy      | Sounds they make                                          | Small talk                                   |
+| ---------- | --------------------------------------------------------- | -------------------------------------------- |
+| Thug       | A knife swish on each thrust, a heavier one on each slash | wha, huh, bruh, yikes, ow, ha, oi, meh, hmph |
+| Granny     | A jingle as she swings her purse, a whistle as it flies   | wha, hmph, rude, ow, ha                      |
+| Bulldog    | Barks                                                     | woof, ???, ow, grr                           |
+| Gorilla    | A thud as he lands, with a shake                          | ook, ugh, ha, grr, huh                       |
+| Black Belt | None of his own                                           | wha, nope, yikes, ha, meh, hmph              |
+| Bruiser    | None of his own                                           | huh, ugh, grr, ha, oi, hmph                  |
+| Dribbler   | None of his own                                           | huh, bruh, zoinks, yikes, ha, oi, meh        |
+| Biker      | A blast when the motorcycle crashes, the engine on return | Too fast to chat                             |
+| Shorty     | None of his own; the bomb goes off with a blast           | eek, zoinks, ha, oi                          |
 
 Blows you land make their own [sounds](../music/effects.md#what-you-hear-when). [Small talk](objects.md#small-talk) says when each word comes. Invisible Shorty behaves like Shorty, unseen and silent.
 

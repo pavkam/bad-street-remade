@@ -53,7 +53,7 @@ These bubbles are only pictures. They take no room on the street, change no hit,
 | Your blow hits thin air, with nobody near         | You        | ???, huh                                            |
 | You stand ready for a few seconds                 | You        | meh, hmph                                           |
 | A bomb appears                                    | You        | yikes, zoinks, nope                                 |
-| You have just beaten an enemy                     | You        | ha, meh, lol                                        |
+| You have just beaten an enemy                     | You        | ha, meh                                             |
 | You hoist an enemy overhead                       | You        | hmph, oi, ha                                        |
 | An enemy walks on, is hurt, is beaten or hits you | The enemy  | [Their own words](enemies.md#the-cast)              |
 | You jump over an enemy                            | The enemy  | [Their own words](enemies.md#the-cast)              |

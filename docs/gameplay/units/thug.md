@@ -53,7 +53,7 @@ Run him out of fangs and he lies still for a moment, then disappears. If he stay
 
 ## Face, sounds and words
 
-His portrait in the status panel is his own. You hear a knife swish for thrusts and a heavier one for swings and slashes. He may say "oi", "meh", "hmph", "ha", "wha", "huh", "yikes", "ow", "lol" or "bruh".
+His portrait in the status panel is his own. You hear a knife swish for thrusts and a heavier one for swings and slashes. He may say "oi", "meh", "hmph", "ha", "wha", "huh", "yikes", "ow" or "bruh".
 
 ## Where you meet them
 
