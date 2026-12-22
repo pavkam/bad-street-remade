@@ -15,7 +15,7 @@ Low; a bit more if he comes from the left. The exact values are `health` and `ti
 He walks a little faster than you, and can rush faster still. The street picks how he arrives:
 
 - **A plain walk-on** ambles up and then, nearly half the time, lets you pass instead of attacking; otherwise one thrust.
-- **A patrol** paces back and forth, turning around now and then, and sometimes stops to swing.
+- **A patrol** paces back and forth, turning around now and then, and sometimes stops to swing. He always comes into view before he does either.
 - **Blade up**, he steps just onto the screen and waits there with the knife raised. Come within his reach and he runs through the whole knife routine.
 - **A rush** closes fast, strikes from both sides and backs off.
 - **A slow or repeated approach** runs through the whole knife routine. Some end with crossing slashes, out and back.
