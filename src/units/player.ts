@@ -373,8 +373,12 @@ export function playerUnit(game: UnitContext, state: UnitState): PlayerUnit {
       }
     },
 
-    /** The order he starts on now; with none to give, the last one goes on. */
+    /** The order he starts on now; with none to give, the last one goes on. Out of stamina, he takes none. */
     readSelection(): ActionSelection {
+      if (actor.isStaminaDepleted()) {
+        return actor.answerToDeath();
+      }
+
       const selection = actor.askedFor();
 
       actor.game.orders.obeyed?.();
@@ -1209,12 +1213,18 @@ function* lieDead(player: PlayerUnit): UnitSequence {
   yield player.remove();
 }
 
-/** He falls back, is hurt by whatever struck, and stands ready until the order changes. */
+/** He falls back, hurt by whatever struck. He stands ready until the order changes, or goes down for good. */
 function* fallFromBlow(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.KnockbackLeaning, { ground: true }));
   player.sound(spinningHitSound, 'a blow spins the player round');
   player.loseStamina(damageOfBlow(player));
   yield player.presentFrame(step(poses.KnockbackLeaning, { milliseconds: 111 }));
+
+  if (player.isStaminaDepleted()) {
+    yield* collapse(player);
+
+    return;
+  }
 
   do {
     yield player.presentFrame(step(poses.FightingStance));
@@ -1240,6 +1250,11 @@ function* death(player: PlayerUnit): UnitSequence {
   player.endHeldStrikeSound();
   player.setInterruption(Interruption.ByNothing);
   yield player.presentFrame(step(poses.KnockbackLeaning, { milliseconds: 111, ground: true }));
+  yield* collapse(player);
+}
+
+/** The end of a fatal fall, from leaning back to lying still. */
+function* collapse(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.KnockbackStumbling, { milliseconds: 111 }));
   player.sound(knockdown, 'the player goes down');
   yield* lieDead(player);
