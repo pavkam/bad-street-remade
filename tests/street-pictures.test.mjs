@@ -139,6 +139,17 @@ const longBlocks = {
     'moto-garage',
     'hoop-alley',
   ],
+  5: ['cinema', 'ticket-queue', 'moon-alley', 'popcorn-stand', 'projection-booth', 'stage-door'],
+  6: [
+    'junk-cars',
+    'car-crusher',
+    'breaker-yard',
+    'hubcap-fence',
+    'pot-magnet',
+    'scrap-office',
+    'tyre-shop',
+    'exhaust-heap',
+  ],
 };
 
 test('the street follows its blocks in order and points to the next district at every gate', () => {

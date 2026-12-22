@@ -9,6 +9,10 @@ import { fourthStreet } from './street-four.js';
 import { longFourthStreet } from './street-four-long.js';
 import { fifthStreet } from './street-five.js';
 import { longFifthStreet } from './street-five-long.js';
+import { sixthStreet } from './street-six.js';
+import { longSixthStreet } from './street-six-long.js';
+import { seventhStreet } from './street-seven.js';
+import { longSeventhStreet } from './street-seven-long.js';
 import type { Street } from './engine/index.js';
 
 /** Each classic street that has been lengthened, with the long street that takes its place. */
@@ -18,6 +22,8 @@ const LENGTHENED = new Map<Street, Street>([
   [thirdStreet, longThirdStreet],
   [fourthStreet, longFourthStreet],
   [fifthStreet, longFifthStreet],
+  [sixthStreet, longSixthStreet],
+  [seventhStreet, longSeventhStreet],
 ]);
 
 /**
