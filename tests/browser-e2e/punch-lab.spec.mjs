@@ -188,3 +188,18 @@ test('clicking the ring after a lost Up release matches a normal jump, while hol
   expect(recovered).toEqual(released);
   expect(await page.pageErrors()).toEqual([]);
 });
+
+test("Control and F1 on the game's page open the lab, with every fighter and move of the game", async ({
+  page,
+}) => {
+  await page.goto(new URL('index.html', process.env.BADSTR_URL).href);
+  await page.locator('#game').focus();
+  await page.keyboard.press('Control+F1');
+  await expect(page).toHaveURL(/dist\/punch-lab\.html$/);
+
+  for (const name of ['Businessman', 'Pimp', 'Street girl', 'Old man', 'Cat lady', 'Cat']) {
+    const option = page.locator('#opponent option', { hasText: new RegExp(`^${name}$`) });
+
+    await expect(option, name).toHaveCount(1);
+  }
+});

@@ -213,6 +213,17 @@
     document.querySelector('.credits-button').addEventListener('click', () => {
       credits.showModal();
     });
+    // Control and F1 open the Punch Lab, the practice street. Nothing on the page says so.
+    addEventListener(
+      'keydown',
+      (event) => {
+        if (event.ctrlKey && event.key === 'F1') {
+          event.preventDefault();
+          location.assign('./dist/punch-lab.html');
+        }
+      },
+      true,
+    );
     // The keys belong to the game again.
     credits.addEventListener('close', () => {
       requestAnimationFrame(() => document.querySelector('#game').focus());

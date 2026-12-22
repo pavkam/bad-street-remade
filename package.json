@@ -8,7 +8,7 @@
   },
   "description": "Bad Street Brawler, rebuilt in TypeScript for the browser",
   "scripts": {
-    "start": "npm run build && node tools/build/serve.mjs",
+    "start": "npm run build:lab && node tools/build/serve.mjs",
     "build": "node tools/build/build.mjs",
     "build:lab": "npm run build && node tools/build/build-lab.mjs",
     "motion": "npm run build && node tools/motion/index.mjs",
