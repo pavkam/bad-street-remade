@@ -2,6 +2,8 @@ import { bodySlam, jumpKick } from '../units/player.js';
 import { dribbler } from '../units/enemies/dribbler.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { granny } from '../units/enemies/granny.js';
+import { pimp } from '../units/enemies/pimp.js';
+import { businessman } from '../units/enemies/businessman.js';
 import { thug } from '../units/enemies/thug.js';
 import { biker } from '../units/enemies/biker.js';
 import { shorty } from '../units/enemies/shorty.js';
@@ -25,8 +27,9 @@ import filmPosters from '../../assets/graphics/panoramas/film-posters.png';
  * stand between the classic's blocks. The classic's cast, blows, reach and its two guards, with
  * twice the time and a Shorty and a Bruiser in the roadwork alley.
  */
+// A manager on the phone and a promoter in a feathered hat hang about the gym.
 export const longTenthStreet = street({
-  units: [thug, granny, dribbler, biker, shorty, bruiser],
+  units: [thug, granny, dribbler, biker, shorty, bruiser, pimp, businessman],
   timeLimitSeconds: 300,
   enemyReach: 64,
   fastMomentum: true,
@@ -81,6 +84,7 @@ export const longTenthStreet = street({
       at: 19.06,
       timePenaltySeconds: 60,
       *play(scene) {
+        yield* scene.spawn(businessman, 'Manager on the phone');
         yield* scene.arriveAt('biker-wave');
         do {
           yield* scene.spawn(biker, 'Biker wave');
@@ -107,7 +111,7 @@ export const longTenthStreet = street({
         yield* scene.spawn(granny, 'Final granny', fromRight);
         yield* scene.arriveAt('roadwork-alley');
         yield* scene.spawn(shorty, 'Shorty on his roadwork');
-        yield* scene.spawn(bruiser, 'Bruiser on his roadwork');
+        yield* scene.spawn(pimp, 'The promoter');
         do {
           yield* scene.spawn(biker, 'Biker wave');
         } while (yield scene.repeatThrough('biker-finale'));

@@ -431,7 +431,7 @@
       "gate": 300,
       "waves": [
         "thug-from-right fast-approach, thug-from-right margin-approach, pass 48",
-        "retire all, black-belt patrol, pass 75",
+        "retire all, black-belt patrol, businessman, pass 75",
         "retire all, dribbler, thug-from-right margin-approach, pass 99",
         "retire all, encounter-paused, bruiser, clear bruiser",
         "scrolling, checkpoint 1"
@@ -442,7 +442,7 @@
       "seconds": 260,
       "gate": 300,
       "waves": [
-        "thug-from-right repeated-approach, pass 129",
+        "thug-from-right repeated-approach, pimp, pass 129",
         "biker, repeat until pass 159",
         "biker, pass 189",
         "retire all, encounter-paused, black-belt, clear black-belt",
@@ -454,9 +454,9 @@
       "seconds": 190,
       "gate": 300,
       "waves": [
-        "dribbler, thug-from-right margin-approach, pass 219",
+        "dribbler, street-girl-from-left, pass 219",
         "biker, repeat until pass 267",
-        "biker, retire all, dribbler, bruiser"
+        "biker, retire all, bruiser, businessman"
       ]
     }
   ]

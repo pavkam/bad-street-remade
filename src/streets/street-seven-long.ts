@@ -3,6 +3,8 @@ import { bruiser } from '../units/enemies/bruiser.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { gorilla } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';
+import { pimp } from '../units/enemies/pimp.js';
+import { streetGirl } from '../units/enemies/street-girl.js';
 import { thug } from '../units/enemies/thug.js';
 import { shorty } from '../units/enemies/shorty.js';
 import {
@@ -30,8 +32,9 @@ import toFair from '../../assets/graphics/panoramas/to-fair.png';
  * the fence warns of is loose. The classic's cast, blows, reach and its gorilla guard, with twice
  * the time and a Bruiser guarding the office.
  */
+// A girl and her Pimp have strayed in from the Strip, the street before.
 export const longSeventhStreet = street({
-  units: [granny, thug, gorilla, shorty, bruiser, bulldog],
+  units: [granny, thug, gorilla, shorty, bruiser, bulldog, pimp, streetGirl],
   timeLimitSeconds: 260,
   enemyReach: 64,
   fastMomentum: true,
@@ -92,7 +95,7 @@ export const longSeventhStreet = street({
         yield* scene.spawn(thug, 'Thug behind the dog', slowFromRight);
         yield* scene.arriveAt('office-thugs', bulldog);
         yield* scene.spawn(thug, 'Thug from the office', marginFromRight);
-        yield* scene.spawn(granny, 'Granny by the office', fromLeft);
+        yield* scene.spawn(streetGirl, 'Girl strayed from the Strip', fromLeft);
         yield* scene.arriveAt('second-guard');
         yield* scene.focus('Office Bruiser', function* (focus) {
           const guard = yield* focus.spawn(bruiser, 'Office Bruiser');
@@ -107,7 +110,7 @@ export const longSeventhStreet = street({
       timePenaltySeconds: 110,
       *play(scene) {
         yield* scene.spawn(shorty, 'Shorty among the tyres');
-        yield* scene.spawn(granny, 'Granny among the tyres', fromRight);
+        yield* scene.spawn(pimp, 'Pimp come looking for her');
         yield* scene.arriveAt('second-thug-wave');
         do {
           yield* scene.spawn(thug, 'Slow thug wave', slowFromRight);

@@ -2,6 +2,7 @@ import { risingLowBlow, turningKnee } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
+import { businessman } from '../units/enemies/businessman.js';
 import { thug } from '../units/enemies/thug.js';
 import { shorty } from '../units/enemies/shorty.js';
 import {
@@ -30,7 +31,7 @@ import toBingo from '../../assets/graphics/panoramas/to-bingo.png';
  * tea house.
  */
 export const longEighthStreet = street({
-  units: [blackBelt, thug, bulldog, granny, shorty],
+  units: [blackBelt, thug, bulldog, granny, shorty, businessman],
   timeLimitSeconds: 280,
   enemyReach: 64,
   fastMomentum: true,
@@ -115,7 +116,7 @@ export const longEighthStreet = street({
         yield* scene.spawn(shorty, 'Final shorty');
         yield* scene.arriveAt('tea-house-dog');
         yield* scene.spawn(bulldog, 'Bulldog by the tea house');
-        yield* scene.spawn(granny, 'Granny by the tea house', fromLeft);
+        yield* scene.spawn(businessman, 'Businessman at lunch');
         yield* scene.arriveAt('last-thug-wave', bulldog);
         do {
           yield* scene.spawn(thug, 'Repeated thug wave', repeatedFromRight);

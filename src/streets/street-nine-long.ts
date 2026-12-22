@@ -4,6 +4,7 @@ import { bruiser } from '../units/enemies/bruiser.js';
 import { gorilla, throwingBananas } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
+import { oldMan } from '../units/enemies/old-man.js';
 import { thug } from '../units/enemies/thug.js';
 import { shorty } from '../units/enemies/shorty.js';
 import {
@@ -36,7 +37,7 @@ import toRamen from '../../assets/graphics/panoramas/to-ramen.png';
  * gorilla throwing bananas on the midway.
  */
 export const longNinthStreet = street({
-  units: [gorilla, blackBelt, granny, thug, shorty, bruiser, bulldog],
+  units: [gorilla, blackBelt, granny, thug, shorty, bruiser, bulldog, oldMan],
   timeLimitSeconds: 300,
   enemyReach: 64,
   fastMomentum: true,
@@ -134,7 +135,7 @@ export const longNinthStreet = street({
         yield* scene.spawn(shorty, 'Final shorty');
         yield* scene.arriveAt('midway-gorilla');
         yield* scene.spawn(gorilla, 'Gorilla on the midway', throwingBananas);
-        yield* scene.spawn(granny, 'Granny on the midway', fromRight);
+        yield* scene.spawn(oldMan, 'Old man at the fair', fromRight);
         yield* scene.arriveAt('black-belt-wave');
         do {
           yield* scene.spawn(blackBelt, 'Patrolling Black Belt wave', patrolling);

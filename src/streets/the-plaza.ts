@@ -3,8 +3,12 @@ import { biker } from '../units/enemies/biker.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { dribbler } from '../units/enemies/dribbler.js';
+import { pimp } from '../units/enemies/pimp.js';
+import { streetGirl } from '../units/enemies/street-girl.js';
+import { businessman } from '../units/enemies/businessman.js';
 import { thug } from '../units/enemies/thug.js';
 import {
+  fromLeft,
   marginFromRight,
   panorama,
   patrolling,
@@ -26,7 +30,7 @@ import championsPodium from '../../assets/graphics/panoramas/champions-podium.pn
  * arch, a grand hotel, a fountain, city hall, a grandstand, statues and a winner's podium.
  */
 export const thePlaza = street({
-  units: [thug, blackBelt, bruiser, biker, dribbler],
+  units: [thug, blackBelt, bruiser, biker, dribbler, businessman, pimp, streetGirl],
   timeLimitSeconds: 320,
   enemyReach: 64,
   fastMomentum: true,
@@ -60,6 +64,7 @@ export const thePlaza = street({
         yield* scene.spawn(thug, 'Margin thug', marginFromRight);
         yield* scene.arriveAt('black-belt');
         yield* scene.spawn(blackBelt, 'Patrolling black belt', patrolling);
+        yield* scene.spawn(businessman, 'Businessman leaving the hotel');
         yield* scene.arriveAt('dribbler');
         yield* scene.spawn(dribbler, 'Dribbler');
         yield* scene.spawn(thug, 'Thug with the dribbler', marginFromRight);
@@ -77,6 +82,7 @@ export const thePlaza = street({
       timePenaltySeconds: 60,
       *play(scene) {
         yield* scene.spawn(thug, 'Checkpoint thug', repeatedFromRight);
+        yield* scene.spawn(pimp, 'Pimp on the hotel steps');
         yield scene.waitPast('biker-wave');
         do {
           yield* scene.spawn(biker, 'Biker wave');
@@ -96,15 +102,15 @@ export const thePlaza = street({
       timePenaltySeconds: 130,
       *play(scene) {
         yield* scene.spawn(dribbler, 'Dribbler after the Black Belt');
-        yield* scene.spawn(thug, 'Thug after the Black Belt', marginFromRight);
+        yield* scene.spawn(streetGirl, 'Girl after the Black Belt', fromLeft);
         yield scene.waitPast('second-biker-wave');
         do {
           yield* scene.spawn(biker, 'Second biker wave');
         } while (yield scene.repeatThrough('last-fight'));
 
         scene.triggerEnemyTimeouts();
-        yield* scene.spawn(dribbler, 'Last dribbler');
         yield* scene.spawn(bruiser, 'Last bruiser');
+        yield* scene.spawn(businessman, 'Last businessman');
       },
     },
   ],

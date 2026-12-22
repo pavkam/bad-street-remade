@@ -250,7 +250,7 @@
       "waves": [
         "shorty, granny-from-right, pass 126",
         "retire all, bulldog, thug-from-right slow-approach, pass 152",
-        "retire bulldog, thug-from-right margin-approach, granny-from-left, pass 180",
+        "retire bulldog, thug-from-right margin-approach, street-girl-from-left, pass 180",
         "retire all, encounter-paused, bruiser, clear bruiser",
         "scrolling, checkpoint 2"
       ]
@@ -260,7 +260,7 @@
       "seconds": 150,
       "gate": 286,
       "waves": [
-        "shorty, granny-from-right, pass 217",
+        "shorty, pimp, pass 217",
         "retire all, thug-from-right slow-approach, repeat until pass 275",
         "thug-from-right slow-approach, retire all, gorilla patrol, bruiser, granny-from-left"
       ]
@@ -296,7 +296,7 @@
       "gate": 338,
       "waves": [
         "shorty, pass 243",
-        "retire all, bulldog, granny-from-left, pass 270",
+        "retire all, bulldog, businessman, pass 270",
         "retire bulldog, thug-from-right repeated-approach, repeat until pass 318",
         "thug-from-right repeated-approach, retire all, black-belt patrol, black-belt patrol, black-belt patrol"
       ]
@@ -334,7 +334,7 @@
       "gate": 462,
       "waves": [
         "thug-from-right margin-approach, granny-from-left, bulldog, shorty, pass 333",
-        "retire all, gorilla throwing-approach, granny-from-right, pass 374",
+        "retire all, gorilla throwing-approach, old-man-from-right, pass 374",
         "retire all, black-belt patrol, repeat until pass 448",
         "black-belt patrol, black-belt patrol, bruiser, thug-from-right margin-approach"
       ]
@@ -357,7 +357,7 @@
       "seconds": 240,
       "gate": 446,
       "waves": [
-        "pass 134",
+        "businessman, pass 134",
         "retire all, biker, repeat until pass 268",
         "biker, encounter-paused, thug-from-right margin-approach, thug-from-right repeated-approach, dribbler, clear dribbler",
         "scrolling, retire all, checkpoint 2"
@@ -369,7 +369,7 @@
       "gate": 436,
       "waves": [
         "thug-from-right repeated-approach, granny-from-right, pass 321",
-        "retire all, shorty, bruiser, biker, repeat until pass 415",
+        "retire all, shorty, pimp, biker, repeat until pass 415",
         "biker, dribbler, bruiser, thug-from-right repeated-approach, thug-from-right margin-approach, biker, biker"
       ]
     }
