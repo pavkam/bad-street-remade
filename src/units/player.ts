@@ -285,6 +285,18 @@ const sheet = poseSheet(
       hurt: { near: 18, far: 30, floor: 32, ceiling: 46 },
       bearing: 4,
     },
+    // The slap borrows the second punch's drawings until its own are made.
+    SlapHandBack: {
+      picture: 'ComboFirstPunch',
+      anchor: 56,
+      hurt: { near: 18, far: 30, floor: 32, ceiling: 46 },
+    },
+    SlapAcross: {
+      picture: 'ComboSecondPunch',
+      anchor: 56,
+      hurt: { near: 18, far: 30, floor: 32, ceiling: 46 },
+      bearing: 4,
+    },
     SpinKickTurn: {
       frames: ['spin-kick-lean'],
       anchor: 32,
@@ -329,6 +341,8 @@ const hits = {
   bodySlam: hit(Impact.Lift, { height: 62, near: 50, far: 90, contactAhead: 50 }),
   swingOpponent: hit(Impact.HeldStrike, { height: 62, near: 50, far: 90, contactAhead: 48 }),
   risingLowBlow: hit(Impact.Low, { height: 54, near: 32, far: 60, contactAhead: 34 }),
+  // An open hand reaches as far as a fist.
+  slap: hit(Impact.Light, { height: 56, near: 48, far: 88, contactAhead: 44 }),
   spinKick: hit(Impact.Upper, { height: 48, near: 46, far: 86, contactAhead: 44 }),
   turningKnee: hit(Impact.Airborne, { height: 62, near: 50, far: 90, contactAhead: 52 }),
 };
@@ -829,6 +843,23 @@ export function* punchCombo(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.FightingStance, { milliseconds: 111 }));
   yield player.presentFrame(step(poses.ComboSecondPunch, { milliseconds: 167 }));
   yield player.presentFrame(step(poses.FightingStance));
+  yield* settle(player);
+}
+
+/**
+ * An open hand across the face: the quickest thing he has. It costs the victim little and sends him
+ * a step back, and it is over before most of them can answer.
+ */
+export function* slap(player: PlayerUnit): UnitSequence {
+  player.sound(swingSound, 'the open hand comes round');
+  yield player.presentFrame(step(poses.SlapHandBack, { milliseconds: 56 }));
+  yield player.presentFrame(step(poses.SlapAcross));
+
+  if (player.strike(hits.slap)) {
+    player.sound(punch, 'the slap lands');
+  }
+
+  yield player.presentFrame(step(poses.SlapAcross, { milliseconds: 111 }));
   yield* settle(player);
 }
 

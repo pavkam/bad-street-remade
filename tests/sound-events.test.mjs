@@ -173,6 +173,7 @@ const EVENTS = {
   'running jump and landing': () => playerMove('runningJump', 300),
   punch: () => playerMove('punchCombo'),
   'two-handed punch': () => playerMove('twoHandedPunch'),
+  slap: () => playerMove('slap'),
   headbutt: () => playerMove('headbutt'),
   'low grab': () => playerMove('lowGrab'),
   'overhead throw': () =>
@@ -285,6 +286,7 @@ const EXPECTED = {
   'running jump and landing': 'jump, landing',
   punch: 'punch',
   'two-handed punch': 'lowHit',
+  slap: 'swing, punch',
   headbutt: 'grab, shake, headbutt',
   'low grab': 'grab, knockback',
   'overhead throw': 'grab, heldStrike x7, stop heldStrike, heldStrikeFinale',

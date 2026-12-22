@@ -945,6 +945,40 @@
             ]
           }
         },
+        "SlapHandBack": {
+          "image": "player/short-punch",
+          "artScale": 2,
+          "anchor": 56,
+          "hurt": {
+            "near": 18,
+            "far": 30,
+            "floor": 32,
+            "ceiling": 46
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 72,
+            "bottomInset": 0,
+            "height": 82
+          }
+        },
+        "SlapAcross": {
+          "image": "player/alternate-punch",
+          "artScale": 2,
+          "anchor": 56,
+          "hurt": {
+            "near": 18,
+            "far": 30,
+            "floor": 32,
+            "ceiling": 46
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 66,
+            "bottomInset": 0,
+            "height": 82
+          }
+        },
         "SweepTurn": {
           "image": "player/sweep-turn",
           "artScale": 2,

@@ -80,6 +80,7 @@ Use the moves exported by [the player](../src/units/player.ts) in `attacks`. The
 | `turningKnee`    | Turns through the opponent with one raised knee.   |
 | `risingLowBlow`  | Rises while striking low.                          |
 | `spinKick`       | Steps back, turns and kicks from the ground.       |
+| `slap`           | An open hand across the face: quick and light.     |
 | `jumpKick`       | Leaps and kicks in flight.                         |
 | `swingOpponent`  | Swings the opponent from side to side while held.  |
 | `overheadThrow`  | Holds the opponent overhead and throws on release. |

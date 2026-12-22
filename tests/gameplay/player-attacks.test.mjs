@@ -73,8 +73,6 @@ const attacks = {
       'old-man',
       'cat-lady',
       'street-girl',
-      'cat-lady',
-      'street-girl',
       'gorilla',
       'bruiser',
     ],
@@ -93,8 +91,6 @@ const attacks = {
       'old-man',
       'cat-lady',
       'street-girl',
-      'cat-lady',
-      'street-girl',
       'gorilla',
       'bruiser',
       'guard',
@@ -107,6 +103,16 @@ const attacks = {
     damage: 2,
     points: 150,
     targets: standing,
+  },
+  slap: {
+    street: 11,
+    button: 'right',
+    attempts: [111],
+    damage: 1,
+    points: 25,
+    targets: [...standing, 'biker'],
+    // Like the flying kick, the other light blow, it takes a biker off his bike.
+    exceptions: { biker: { damage: 10, points: 500 } },
   },
   lowGrab: {
     street: 1,
@@ -121,8 +127,6 @@ const attacks = {
       'dribbler',
       'granny',
       'old-man',
-      'cat-lady',
-      'street-girl',
       'cat-lady',
       'street-girl',
       'gorilla',
@@ -246,6 +250,12 @@ const poses = {
     [167, ready],
     [278, 'combo-second-punch'],
     [444, ready],
+  ],
+  slap: [
+    // Stand-ins: the two punches' drawings.
+    [0, 'combo-first-punch'],
+    [56, 'combo-second-punch'],
+    [222, ready],
   ],
   headbutt: [
     [0, grab],

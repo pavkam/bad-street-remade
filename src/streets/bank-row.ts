@@ -1,4 +1,4 @@
-import { punchCombo, twoHandedPunch } from '../units/player.js';
+import { punchCombo, slap } from '../units/player.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { businessman } from '../units/enemies/businessman.js';
@@ -28,7 +28,7 @@ export const bankRow = street({
   timeLimitSeconds: 150,
   enemyReach: 64,
   fastMomentum: true,
-  attacks: { up: punchCombo, forward: twoHandedPunch },
+  attacks: { up: punchCombo, forward: slap },
   panorama: panorama(
     'bank-row',
     brownstones,

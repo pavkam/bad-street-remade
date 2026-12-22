@@ -21,6 +21,7 @@ There are two kinds of effect. **Percussive sounds** are the fighting: punches, 
 | You turn through with the knee                                 | A grab, then a kick                                            |
 | Your rising low blow                                           | A swish as you leap, a kick where it lands                     |
 | Your spinning kick                                             | A swish as the leg comes round, a kick where it lands          |
+| Your slap                                                      | A swish as the hand comes round, a punch where it lands        |
 | Your flying kick                                               | A leap, then a kick where it lands                             |
 | An enemy is pushed back                                        | A shove                                                        |
 | An enemy is struck low or in the air                           | A kick                                                         |
