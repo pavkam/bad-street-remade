@@ -174,10 +174,10 @@ export const gorilla = enemy({
 
           for (;;) {
             yield* actor.jumpAttack();
+            // The player may have gone past him while he was in the air.
+            actor.face('partner');
 
             if (actor.chance(JUMP_AGAIN_PERCENT)) {
-              // The player may have gone past him while he was in the air.
-              actor.face('partner');
               continue;
             }
 

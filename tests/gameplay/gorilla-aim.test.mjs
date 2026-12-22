@@ -45,4 +45,50 @@ for (const [side, behindX, facing] of [
 
     assert.deepEqual(headings, [-headingOf(facing), headingOf(facing)]);
   });
+
+  test(`a gorilla that has jumped leaps at a player who has moved to his ${side}`, async () => {
+    const fight = await liveFight({
+      streetIndex: 6,
+      playerX: 320 - behindX,
+      facing,
+      cast: [
+        {
+          preset: 'gorilla',
+          x: 160,
+          facing: facing === Facing.Left ? Facing.Right : Facing.Left,
+          // The lowest roll of every draw makes him leap after the first jump.
+          move: (gorilla) => gorilla.boundaryApproach(),
+        },
+      ],
+      randomInteger: () => 0,
+    });
+    const [gorilla] = fight.others;
+    const launch = gorilla.launch;
+    const leap = gorilla.leap;
+    let from;
+
+    gorilla.launch = (move) => {
+      // The player goes past while he is in the air, and stays within his leap.
+      fight.player.state.x = 160 + 60 * headingOf(facing);
+
+      return launch(move);
+    };
+
+    gorilla.leap = function* () {
+      from = gorilla.state.x;
+      yield* leap.call(gorilla);
+    };
+
+    for (let turn = 0; turn < 60 && from === undefined; turn++) {
+      await fight.turn();
+    }
+
+    assert.notEqual(from, undefined, 'he leaps');
+
+    for (let turn = 0; turn < 6; turn++) {
+      await fight.turn();
+    }
+
+    assert.equal(Math.sign(gorilla.state.x - from), headingOf(facing));
+  });
 }
