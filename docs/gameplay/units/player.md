@@ -39,7 +39,7 @@ A jump has a rising tune, and the [camera follows it](../streets/scrolling.md#fo
 
 Standing and running jumps build momentum. It fades as you move or wait. Closely spaced jumps can change a tucked jump into a higher jump, then a lower raised jump at peak momentum. Momentum fades faster from [Street Six](../streets/index.md#street-six) onward. Starting a street or restarting from a [checkpoint](../streets/checkpoints.md) clears it.
 
-A quick tap is never lost. If the fighter is in the middle of a step or finishing a move, the tap waits for him with the direction you held, for about a fifth of a second.
+A quick tap is never lost. A tap of Left or Right turns him on the spot; hold the arrow to walk. If the fighter is in the middle of a step or finishing a move, the tap waits for him with the direction you held, for about a fifth of a second.
 
 Opposite directions together leave the previous order in effect. Attack alone, Up and Back with Attack, and combinations the street leaves out all ask the fighter to stand ready. An action already under way can finish its current movement before accepting a new order.
 
