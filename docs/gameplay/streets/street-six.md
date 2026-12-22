@@ -4,7 +4,7 @@
 
 ![The Ritz cinema lit up at night beside torn film posters](../../../assets/graphics/panoramas/cinema.png)
 
-A night out: the Ritz, a moonlit alley and the projection booth, ending at the scrapyard sign. After [Street Ten](street-ten.md) the route comes back here. The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-six.ts](../../../src/streets/street-six.ts).
+A night out: the Ritz, a moonlit alley and the projection booth, ending at the scrapyard sign. The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-six.ts](../../../src/streets/street-six.ts).
 
 ## At a glance
 

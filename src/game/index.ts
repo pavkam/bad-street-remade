@@ -96,8 +96,11 @@ export interface GameOptions {
   readonly onBoundary?: (boundary: GameBoundary, game: Game) => void;
   /** The playable streets; the shipped ten by default. */
   readonly streets?: readonly Street[] | undefined;
-  /** Choose a zero-based successor on completion. Custom lists normally advance in order and loop. */
-  readonly nextStreetIndex?: ((index: number) => number) | undefined;
+  /**
+   * Choose a zero-based successor on completion, or nothing when the street cleared was the last
+   * one: the game is then won. Custom lists normally advance in order and loop.
+   */
+  readonly nextStreetIndex?: ((index: number) => number | undefined) | undefined;
   /** Shared families available alongside each street’s own units. Defaults to the shipped cast. */
   readonly families?: readonly UnitFamily[] | undefined;
   /** The game's pictures; a game without them plays but cannot draw. */
@@ -139,6 +142,7 @@ export type GameBoundary =
   | 'stage.setup'
   | 'stage.enter'
   | 'stage.frame.after'
+  | 'game.won'
   | 'high-score.key';
 
 /** What a step of the game's loop decides: carry on, or leave for the title menu. */

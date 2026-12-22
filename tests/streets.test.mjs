@@ -76,13 +76,16 @@ test('native stage progression preserves the shipped variant order and rejects i
   const order = [1];
   const game = createGame();
 
-  while (order.length < 11) {
+  while (order.length < 10) {
     game.session.active.streetIndex = order.at(-1) - 1;
     game.stagePlay.enterNextStreet();
     order.push(game.session.active.streetIndex + 1);
   }
 
-  assert.deepEqual(order, [1, 2, 3, 4, 5, 6, 7, 9, 8, 10, 6]);
+  assert.deepEqual(order, [1, 2, 3, 4, 5, 6, 7, 9, 8, 10]);
+  // The tenth street is the last one of the route.
+  assert.equal(game.stagePlay.enterNextStreet(), false);
+  assert.equal(game.session.active.streetIndex, 9);
 
   const original = game.playfield;
 

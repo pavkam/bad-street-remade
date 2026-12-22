@@ -20,7 +20,7 @@ The brawler's side of the panel shows your stage, score and lives. Each pair of 
 
 ## One player
 
-The game is for one player. You keep playing through clears and restarts until you run out of lives, and a lost life returns you to the saved [checkpoint](streets/checkpoints.md#restarting) with fresh stamina and a shorter clock. When the last life goes, your score gets a [high-score check](scoring.md#high-scores) and the game returns to the menu. The other side of the panel shows the leading score.
+The game is for one player. You keep playing through clears and restarts until you run out of lives or clear the last street, and a lost life returns you to the saved [checkpoint](streets/checkpoints.md#restarting) with fresh stamina and a shorter clock. When the last life goes, your score gets a [high-score check](scoring.md#high-scores) and the game returns to the menu. The other side of the panel shows the leading score.
 
 ## Demo
 

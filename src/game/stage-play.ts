@@ -13,6 +13,23 @@ export const START_MESSAGE_MS = 1389;
 /** The stage-complete banner stays up this long. */
 const COMPLETE_BANNER_MS = 2778;
 
+/** The banner of a won game stays up this long. */
+const WON_BANNER_MS = 5556;
+
+/** The banner of a won game: the last street of the route is cleared. */
+export const gameWon: readonly ScreenLine[] = [
+  {
+    x: 50,
+    top: 77,
+    color: SCREEN_COLORS.ink,
+    text: 'YOU WON',
+    align: 'centre',
+    width: 40,
+    height: 8,
+  },
+  { x: 50, top: 87, align: 'centre', color: SCREEN_COLORS.ink, text: 'BAD STREET IS SAFE' },
+];
+
 /** The banner of a finished stage. */
 export const stageComplete: readonly ScreenLine[] = [
   {
@@ -97,7 +114,7 @@ type LifecycleOutcome = FlowStep | 'restart-stage';
 export class StagePlay {
   constructor(
     private readonly game: Game,
-    private readonly nextStreetIndex: (index: number) => number,
+    private readonly nextStreetIndex: (index: number) => number | undefined,
   ) {}
 
   /** Play stage after stage until the game returns to the menu. */
@@ -157,7 +174,8 @@ export class StagePlay {
 
   /**
    * The street this entry plays: a new game's first, the next one after a cleared street (with the
-   * time bonus), or the same one again. 'to-menu' when a key leaves.
+   * time bonus), or the same one again. 'to-menu' when a key leaves, and when the cleared street was
+   * the route's last: the game is won.
    */
   private async startDueStreet(): Promise<FlowStep> {
     const { session } = this.game;
@@ -171,20 +189,59 @@ export class StagePlay {
         return 'to-menu';
       }
 
-      this.enterNextStreet();
+      if (!this.enterNextStreet()) {
+        return this.celebrateWin();
+      }
     }
 
     return 'continue';
   }
 
-  /** Resolve the route only on completion. Reject an invalid destination before changing progress. */
-  private enterNextStreet(): void {
+  /**
+   * Resolve the route only on completion. Reject an invalid destination before changing progress.
+   * False when the route ends here: progress stays on the last street.
+   */
+  private enterNextStreet(): boolean {
     const { session, streets, lobby } = this.game;
     const next = this.nextStreetIndex(session.active.streetIndex);
+
+    if (next === undefined) {
+      return false;
+    }
 
     validateInteger(next, 'nextStreetIndex', 0, streets.length - 1);
     session.moveOnTo(next);
     lobby.offerStreet(next);
+
+    return true;
+  }
+
+  /**
+   * The game is won: the banner, then the high scores take the score as they do for a lost game.
+   * Leaving the banner by the leave key drops the game without an entry, as it does anywhere else.
+   */
+  private async celebrateWin(): Promise<FlowStep> {
+    const { session } = this.game;
+
+    this.game.boundary('game.won');
+
+    if (session.isDemo) {
+      await this.game.lobby.finishDemo();
+
+      return 'to-menu';
+    }
+
+    const wonWidth = 80;
+
+    stageCard(this.game, gameWon, wonWidth);
+
+    if ((await this.game.wait(WON_BANNER_MS)) === 'to-menu' || this.game.isStopped()) {
+      return 'to-menu';
+    }
+
+    await this.game.highScores.show(session.active.score);
+
+    return 'to-menu';
   }
 
   private async leaveRequested(): Promise<boolean> {

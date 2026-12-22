@@ -25,12 +25,20 @@ export const SHIPPED_STREETS: readonly Street[] = [
   tenthStreet,
 ];
 
-/** The shipped game visits streets 7, 9, 8, 10 in that order, then loops back to street 6. */
-export function nextShippedStreetIndex(index: number): number {
+/**
+ * The shipped game visits streets 7, 9, 8, 10 in that order. Street 10 is the last: it leads
+ * nowhere, and clearing it wins the game.
+ */
+export function nextShippedStreetIndex(index: number): number | undefined {
   validateInteger(index, 'index', 0, SHIPPED_STREETS.length - 1);
+
+  if (index === LAST_STREET_INDEX) {
+    return undefined;
+  }
 
   return ROUTE_CHANGES[index] ?? index + 1;
 }
 
 // Only these positions depart from list order. Keys and destinations are zero-based.
-const ROUTE_CHANGES: Readonly<Partial<Record<number, number>>> = { 6: 8, 7: 9, 8: 7, 9: 5 };
+const ROUTE_CHANGES: Readonly<Partial<Record<number, number>>> = { 6: 8, 7: 9, 8: 7 };
+const LAST_STREET_INDEX = 9;

@@ -1,6 +1,7 @@
 // A life lost while the clear delay runs takes the player to the next street with the restart point
-// they had reached. After street 5 or 10 that is a third restart point on street 6, which has two:
-// the game plays street 6 from its opening with 80 seconds on the clock.
+// they had reached. After street 5 that is a third restart point on street 6, which has two:
+// the game plays street 6 from its opening with 80 seconds on the clock. Street 10 is the last of
+// the route, so there the life is lost and the game is won all the same.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
@@ -27,6 +28,12 @@ async function loseALifeInTheClearDelay(street, checkpoint, wonAtFrame) {
 
     if (setups <= 1) {
       enterAuthoredStreet(name, game, { streetIndex: street - 1, checkpoint });
+    }
+
+    if (name === 'game.won') {
+      Object.assign(seen, { won: true, lives: session.active.lives });
+
+      return true;
     }
 
     if (name === 'stage.enter' && setups === 2) {
@@ -67,17 +74,23 @@ async function loseALifeInTheClearDelay(street, checkpoint, wonAtFrame) {
   return seen;
 }
 
-for (const street of [5, 10]) {
-  test(`losing a life in the clear delay of street ${street} at its last restart point enters street 6`, async () => {
-    assert.deepEqual(await loseALifeInTheClearDelay(street, 2, 40), {
-      wasClearing: true,
-      street: 6,
-      restartPoint: 2,
-      clock: 80,
-      firstColumn: 0,
-    });
+test('losing a life in the clear delay of street 5 at its last restart point enters street 6', async () => {
+  assert.deepEqual(await loseALifeInTheClearDelay(5, 2, 40), {
+    wasClearing: true,
+    street: 6,
+    restartPoint: 2,
+    clock: 80,
+    firstColumn: 0,
   });
-}
+});
+
+test('losing a life in the clear delay of the last street still wins the game', async () => {
+  assert.deepEqual(await loseALifeInTheClearDelay(10, 2, 40), {
+    wasClearing: true,
+    won: true,
+    lives: 4,
+  });
+});
 
 /** The player loses a life with their street in `completion`; the game's own step runs. */
 async function loseALife(completion) {

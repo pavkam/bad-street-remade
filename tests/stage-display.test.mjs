@@ -10,33 +10,29 @@ test('the displayed stage number counts streets while the street index follows p
 
   startOnStreet(game.session, 1);
 
-  for (let step = 1; step < 14; step++) {
-    game.stagePlay.enterNextStreet();
+  for (let step = 1; step < 10; step++) {
+    assert.equal(game.stagePlay.enterNextStreet(), true);
     const { streetIndex } = game.session.active;
 
     walked.push([streetIndex + 1, game.session.active.stageNumber]);
   }
 
-  assert.deepEqual(
-    walked,
-    [
-      [1, 1],
-      [2, 2],
-      [3, 3],
-      [4, 4],
-      [5, 5],
-      [6, 6],
-      [7, 7],
-      // Street 7 leads to variant 9, which is the eighth street shown, then 8, the ninth.
-      [9, 8],
-      [8, 9],
-      [10, 10],
-    ].concat([
-      // Street 10 loops back to street 6 and the displayed count keeps rising.
-      [6, 11],
-      [7, 12],
-      [9, 13],
-      [8, 14],
-    ]),
-  );
+  assert.deepEqual(walked, [
+    [1, 1],
+    [2, 2],
+    [3, 3],
+    [4, 4],
+    [5, 5],
+    [6, 6],
+    [7, 7],
+    // Street 7 leads to variant 9, which is the eighth street shown, then 8, the ninth.
+    [9, 8],
+    [8, 9],
+    [10, 10],
+  ]);
+
+  // Street 10 is the last: the route ends, and the player's record stays on it.
+  assert.equal(game.stagePlay.enterNextStreet(), false);
+  assert.equal(game.session.active.streetIndex, 9);
+  assert.equal(game.session.active.stageNumber, 10);
 });

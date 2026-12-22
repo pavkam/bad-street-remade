@@ -39,7 +39,8 @@ const timeLimits = {
   9: 150,
   10: 150,
 };
-const successors = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 9, 8: 10, 9: 8, 10: 6 };
+// Street 10 is the last of the route and has no successor.
+const successors = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 9, 8: 10, 9: 8 };
 
 test('a street refuses a time limit the clock cannot count or the panel cannot show', () => {
   const withLimit = (timeLimitSeconds) => () => street({ ...TEN_STREETS[0], timeLimitSeconds });
@@ -118,9 +119,12 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
       startClock(game);
 
       assert.equal(game.session.secondsRemaining, seconds - penalty);
-      game.stagePlay.enterNextStreet();
-      assert.equal(game.session.active.streetIndex, successors[variant] - 1);
-      assert.equal(game.session.active.stageNumber, 10);
+      const successor = successors[variant];
+
+      // The last street has no successor: the record stays where it is.
+      assert.equal(game.stagePlay.enterNextStreet(), successor !== undefined);
+      assert.equal(game.session.active.streetIndex, (successor ?? variant) - 1);
+      assert.equal(game.session.active.stageNumber, successor === undefined ? 9 : 10);
     }
 
     // A restart point the street does not have is an error, not another street's penalty; street 6

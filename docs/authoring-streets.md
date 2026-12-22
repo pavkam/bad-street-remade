@@ -145,9 +145,9 @@ Keep restart points in percent. [Street scenery tests](../tests/street-scenery.t
 
 Pass a list to `game({ streets })` or `browserGame({ streets })`. For a custom list, finishing a street advances to the following entry and the last loops to the first. A one-street game starts at index `0` and repeats that street. The player's record keeps the `streetIndex` and checkpoint.
 
-For a different route, supply `nextStreetIndex(currentIndex)`. It runs when a player clears a street. Return an integer from `0` through `streets.length - 1`. The game checks the destination before it changes the player's progress. Restarting after a death keeps the same index.
+For a different route, supply `nextStreetIndex(currentIndex)`. It runs when a player clears a street. Return an integer from `0` through `streets.length - 1`, or `undefined` when the street just cleared is the last: the game is then won. The game checks the destination before it changes the player's progress. Restarting after a death keeps the same index.
 
-This example adds a street after the shipped ten and loops from it to street six. The other streets keep their [shipped order](../src/streets/shipped-streets.ts), including the turn from street seven to nine.
+This example adds a street after the shipped ten, where the shipped route ends, and loops from it to street six. The other streets keep their [shipped order](../src/streets/shipped-streets.ts), including the turn from street seven to nine.
 
 ```ts
 import { game } from '../game/game.js';

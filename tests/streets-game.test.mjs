@@ -6,8 +6,8 @@ import { screenLines } from './adapters/recording-surface.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
 
 const routes = JSON.parse(readFileSync(new URL('./gameplay/streets.json', import.meta.url)));
-// Street nine is displayed eighth, street eight ninth. The tenth loops back to six.
-const progression = [1, 2, 3, 4, 5, 6, 7, 9, 8, 10, 6];
+// Street nine is displayed eighth, street eight ninth. The tenth is the last: clearing it wins.
+const progression = [1, 2, 3, 4, 5, 6, 7, 9, 8, 10];
 
 // A stationary column for each guarded checkpoint. Six has a rolling checkpoint.
 // On ten the last biker occupies both places when the Dribbler is requested, so
@@ -31,7 +31,7 @@ for (const [streetIndex, route] of routes.entries()) {
   const next = progression[displayed];
 
   for (const [checkpoint, start] of route.entries()) {
-    test(`street ${level} from checkpoint ${checkpoint} ${checkpoint ? 'restarts after death and ' : ''}reaches street ${next}`, async () => {
+    test(`street ${level} from checkpoint ${checkpoint} ${checkpoint ? 'restarts after death and ' : ''}${next ? `reaches street ${next}` : 'wins the game'}`, async () => {
       const checkpoints = [];
       const pauses = [];
       const expected = route.slice(checkpoint);
@@ -40,6 +40,16 @@ for (const [streetIndex, route] of routes.entries()) {
       let clearing = 0;
       let bonus = false;
       let previousColumn;
+      let won = false;
+      const assertStreetWalked = () => {
+        assert.ok(clearing > 1, 'a clear delay precedes the bonus');
+        assert.ok(bonus, 'completion and remaining time shown before the next stage');
+        assert.deepEqual(
+          checkpoints,
+          expected.map((_, offset) => checkpoint + offset),
+        );
+        assert.deepEqual(pauses, guardedColumns[streetIndex].slice(checkpoint));
+      };
 
       await runSession((name, game) => {
         const { session, playfield, keyboard } = game;
@@ -67,6 +77,23 @@ for (const [streetIndex, route] of routes.entries()) {
           }
         }
 
+        if (name === 'game.won') {
+          assert.equal(next, undefined, 'only the last street of the route wins');
+          assert.equal(active.streetIndex, streetIndex);
+          assert.equal(active.stageNumber, displayed);
+          assertStreetWalked();
+          won = true;
+        }
+
+        if (name === 'frame.after' && won) {
+          const lines = screenLines(game).map(({ text }) => text);
+
+          assert.ok(lines.includes('YOU WON'), 'the banner of a won game');
+          assert.ok(lines.includes('BAD STREET IS SAFE'));
+
+          return true;
+        }
+
         if (name === 'stage.enter') {
           entries++;
           const restart = checkpoint > 0 && entries === 2;
@@ -83,13 +110,7 @@ for (const [streetIndex, route] of routes.entries()) {
           assert.equal(camera.worldColumn, opening.start + PREFILL_COLUMNS);
 
           if (advanced) {
-            assert.ok(clearing > 1, 'a clear delay precedes the bonus');
-            assert.ok(bonus, 'completion and remaining time shown before the next stage');
-            assert.deepEqual(
-              checkpoints,
-              expected.map((_, offset) => checkpoint + offset),
-            );
-            assert.deepEqual(pauses, guardedColumns[streetIndex].slice(checkpoint));
+            assertStreetWalked();
 
             return true;
           }

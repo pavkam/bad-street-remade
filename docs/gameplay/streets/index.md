@@ -6,7 +6,7 @@ Each street gives you a panorama to cross, [attacks](../units/player.md#attacks-
 
 ## Following the route
 
-Your stage counter starts at the selected street and advances with every clear. It rolls over when the display fills. The route takes a detour after Seven. On an uninterrupted run from the opening, the panel reads Stage Eight while you play Street Nine. After Ten you return to Six and repeat the later streets.
+Your stage counter starts at the selected street and advances with every clear. It rolls over when the display fills. The route takes a detour after Seven. On an uninterrupted run from the opening, the panel reads Stage Eight while you play Street Nine. Street Ten is the last. Clear it and you have won: the panel shows your last time bonus, the wall says **YOU WON** and your score goes to the [high scores](../scoring.md#high-scores).
 
 ```mermaid
 flowchart TD
@@ -15,7 +15,7 @@ flowchart TD
     Seven --> Nine
     Nine --> Eight
     Eight --> Ten
-    Ten -->|Repeat the later streets| Six
+    Ten -->|Cleared| Won[You won]
 ```
 
 Jump to [One](#street-one), [Two](#street-two), [Three](#street-three), [Four](#street-four), [Five](#street-five), [Six](#street-six), [Seven](#street-seven), [Nine](#street-nine), [Eight](#street-eight) or [Ten](#street-ten).

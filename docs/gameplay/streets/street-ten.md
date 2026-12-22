@@ -4,7 +4,7 @@
 
 ![A bridge silhouetted against a sunset behind iron girders](../../../assets/graphics/panoramas/sunset-bridge.png)
 
-Under the bridge at sunset, past the loading bay, a truck of gloves and the boxing gym to the Ritz. Clear it and the route returns to [Street Six](street-six.md). The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-ten.ts](../../../src/streets/street-ten.ts).
+Under the bridge at sunset, past the loading bay, a truck of gloves and the boxing gym to the Ritz. It is the last street: clear it and [the game is won](index.md#following-the-route). The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-ten.ts](../../../src/streets/street-ten.ts).
 
 ## At a glance
 

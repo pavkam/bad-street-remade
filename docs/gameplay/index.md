@@ -27,8 +27,11 @@ flowchart TD
     Start[Choose a street] --> Enter[Enter the street]
     Enter --> Fight[Advance and fight]
     Fight -->|Street cleared| Bonus[Check for a time bonus]
-    Bonus --> Next[Advance to the next street]
+    Bonus --> Last{Was it the last street?}
+    Last -->|No| Next[Advance to the next street]
     Next --> Enter
+    Last -->|Yes| Won[You won: enter the high scores]
+    Won --> Menu
     Fight -->|Life lost| Lives{Any lives left?}
     Lives -->|Yes| Restart[Restart at the checkpoint]
     Restart --> Enter
