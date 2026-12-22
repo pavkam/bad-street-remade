@@ -258,7 +258,8 @@ export function streetScenery(options: {
       }
 
       // Sample the original hold once. A hit can interrupt it, but a repaint cannot restart it.
-      const last = prior?.sequence;
+      // A turn on the spot shows the same pose the other way round, from its first drawing.
+      const last = prior?.spotTurns === placement.spotTurns ? prior.sequence : undefined;
       const sequence =
         last?.animation === animation
           ? last

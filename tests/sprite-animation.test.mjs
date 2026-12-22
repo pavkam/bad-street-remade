@@ -395,6 +395,37 @@ test('an idle guard breathes in milliseconds and holds still during repeated pai
   assert.throws(() => paint(NaN), RangeError);
 });
 
+test('a turn on the spot shows the pose from its first drawing, for the hands and for whom they swing', () => {
+  for (const [role, pose, later] of [
+    ['player', unitPoses.player.poses.GrabLeanBack, 'player/grab-head-back'],
+    ['thug-from-left', unitPoses.thug.poses.FlinchKnifeAtHip, 'thug/flinch-head-back'],
+  ]) {
+    const { actor, paint } = stage(role);
+    const { state } = actor;
+
+    state.shownPose = pose;
+    state.facing = Facing.Left;
+    state.seen.facing = Facing.Left;
+    state.shownFrame.framesLeft = 2;
+    assert.equal(paint(0)[0].picture, sprites.get(pose.image));
+    assert.equal(paint(2 * STEP_MS)[0].picture, sprites.get(later));
+
+    // Held on in the same pose, he does not start it again.
+    state.shownFrame.framesLeft = 2;
+    assert.equal(paint(3 * STEP_MS)[0].picture, sprites.get(later));
+
+    actor.turnOnTheSpot('forward');
+    assert.equal(state.facing, Facing.Right);
+    assert.equal(paint(4 * STEP_MS)[0].picture, sprites.get(pose.image), role);
+    assert.equal(
+      paint(4 * STEP_MS)[0].picture,
+      sprites.get(pose.image),
+      'a repaint changes nothing',
+    );
+    assert.equal(paint(6 * STEP_MS)[0].picture, sprites.get(later));
+  }
+});
+
 test('two Thugs taking the same step keep independent starting times and facing', () => {
   const { current, paint } = stage('thug-from-left');
   const [first] = paint(0);
