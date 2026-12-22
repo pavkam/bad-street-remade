@@ -2,7 +2,7 @@ import { ok } from '../utils.js';
 import { CENTS_PER_OCTAVE } from './pitch.js';
 import { readRecording, RECORDING_RATE, type Recordings } from './recording.js';
 import { validateCue, validateFrequencies, validateNoise } from './validation.js';
-import type { AudioSink, Cue, NoiseBurst } from './index.js';
+import type { AudioSink, Beat, Cue, NoiseBurst } from './index.js';
 
 /** The gain of the music (1 is full scale). */
 const MUSIC_VOLUME = 0.18;
@@ -101,6 +101,20 @@ const ARTICULATION_SECONDS = 0.015;
 const PITCH_SMOOTH_SECONDS = 0.012;
 /** Larger moves in one tick are separate notes and keep a sharp change. */
 const SMOOTH_MAX_CENTS = 400;
+
+/*
+ * The page's timers wake late whenever it is busy, and a note that starts when the page happens to wake
+ * stumbles. So the music is written ahead: each tick sounds this long after it was due, in seconds, and a
+ * wake that is late by less than that changes nothing. Nothing on the screen goes by the music.
+ */
+const AHEAD_SECONDS = 0.1;
+/**
+ * The page's clock and the audio clock each move in steps of their own. The difference between them is
+ * followed slowly, by this share of each new reading, which leaves the steps out.
+ */
+const CLOCK_SHARE = 0.05;
+/** A larger difference, in seconds, is no unevenness: one of the clocks stood still or began again. */
+const CLOCK_JUMP_SECONDS = 0.25;
 
 /** Duty cycles of the music's pulses. */
 const PULSE_NARROW = 0.25;
@@ -213,28 +227,35 @@ interface Voice {
   readonly oscillator: OscillatorNode;
   readonly gain: GainNode;
   hz: number;
-  /** True while a pluck's ramp is scheduled on the gain. */
-  shaped: boolean;
+  /** The pluck scheduled on the gain, if any. */
+  pluck: Pluck | undefined;
   /** Level multiplier that evens out the loudness of different waves. */
   lift: number;
 }
 
+/** A note that sinks from its level to a share of it between two moments. */
+interface Pluck {
+  readonly level: number;
+  readonly from: number;
+  readonly to: number;
+}
+
 /**
- * Take a gain over from whatever it is doing now. Cancelling a ramp in flight would put the gain
- * straight back to where the ramp began, which clicks: it has to be held where it is. Firefox has no
- * `cancelAndHoldAtTime`, so there its current value is written back by hand.
+ * Take a gain over from its pluck at a moment. Cancelling a ramp in flight would put the gain straight
+ * back to where the ramp began, which clicks: it has to be held where it will be by then. Firefox has no
+ * `cancelAndHoldAtTime`, so there that level is worked out and written by hand.
  */
-function holdAt(param: AudioParam, at: number): void {
+function endPluck(param: AudioParam, { level, from, to }: Pluck, at: number): void {
   if ('cancelAndHoldAtTime' in param) {
     param.cancelAndHoldAtTime(at);
 
     return;
   }
 
-  const { value } = param as AudioParam;
+  const share = Math.min(1, Math.max(0, (at - from) / (to - from)));
 
   (param as AudioParam).cancelScheduledValues(at);
-  (param as AudioParam).setValueAtTime(value, at);
+  (param as AudioParam).setValueAtTime(level * (1 - share * (1 - PLUCK_FLOOR)), at);
 }
 
 /** Give a sounding oscillator its next pitch. */
@@ -289,6 +310,30 @@ export function browserAudioSink(recordings: Recordings = {}): AudioSink {
   const takes = new Map<string | Cue, Take | undefined>();
   /** The strikes now ringing, the oldest first. */
   const ringing = new Set<Strike>();
+  /** The audio clock less the clock that drives the music, in seconds. */
+  let clockGap: number | undefined;
+  /** The latest moment that the music is written to. */
+  let written = 0;
+
+  /** When a tick of the music sounds. Never before the one in front of it, and never in the past. */
+  function timeOf(audio: BaseAudioContext, beat?: Beat): number {
+    const now = audio.currentTime;
+    let at = now;
+
+    if (beat) {
+      const gap = now - beat.now / 1000;
+
+      clockGap =
+        clockGap === undefined || Math.abs(gap - clockGap) > CLOCK_JUMP_SECONDS
+          ? gap
+          : clockGap + (gap - clockGap) * CLOCK_SHARE;
+      at = beat.due / 1000 + clockGap + AHEAD_SECONDS;
+    }
+
+    written = Math.max(now, written, at);
+
+    return written;
+  }
 
   /** The gate of the tune's voices. Each part's voice is made by its first mix at the latest, and then stays. */
   function openMusic(audio: BaseAudioContext, output: AudioNode): Bank {
@@ -300,7 +345,12 @@ export function browserAudioSink(recordings: Recordings = {}): AudioSink {
     return { voices: [], gate, plays: false };
   }
 
-  function openVoice(audio: BaseAudioContext, gate: GainNode, duty: number): Voice {
+  function openVoice(
+    audio: BaseAudioContext,
+    gate: GainNode,
+    duty: number,
+    at = audio.currentTime,
+  ): Voice {
     const oscillator = audio.createOscillator();
     const gain = audio.createGain();
 
@@ -312,13 +362,13 @@ export function browserAudioSink(recordings: Recordings = {}): AudioSink {
 
     gain.gain.value = 0;
     oscillator.connect(gain).connect(gate);
-    oscillator.start();
+    oscillator.start(at);
 
     return {
       oscillator,
       gain,
       hz: 0,
-      shaped: false,
+      pluck: undefined,
       lift: duty ? 1 + NARROW_PULSE_LIFT * (HALF / duty - 1) * HALF : 1,
     };
   }
@@ -401,6 +451,8 @@ export function browserAudioSink(recordings: Recordings = {}): AudioSink {
     ranks.clear();
     holdings.clear();
     levels.clear();
+    clockGap = undefined;
+    written = 0;
 
     try {
       await closing?.close();
@@ -499,7 +551,11 @@ export function browserAudioSink(recordings: Recordings = {}): AudioSink {
     return road;
   }
 
-  function playTones(frequenciesHz: readonly number[], attacks?: readonly boolean[]): void {
+  function playTones(
+    frequenciesHz: readonly number[],
+    attacks?: readonly boolean[],
+    beat?: Beat,
+  ): void {
     validateFrequencies(frequenciesHz);
 
     if (!context || !music) {
@@ -507,14 +563,14 @@ export function browserAudioSink(recordings: Recordings = {}): AudioSink {
     }
 
     const bank = music;
-    const at = context.currentTime;
+    const at = timeOf(context, beat);
     // Share the volume across the sounding parts. A rest never renumbers the other oscillators or
     // resets their phase.
     const count = frequenciesHz.filter((hz) => hz > 0).length;
     const entering = !bank.plays;
 
     while (bank.voices.length < frequenciesHz.length) {
-      bank.voices.push(openVoice(context, bank.gate, MUSIC_DUTY[bank.voices.length] ?? 0));
+      bank.voices.push(openVoice(context, bank.gate, MUSIC_DUTY[bank.voices.length] ?? 0, at));
     }
 
     for (const [index, voice] of bank.voices.entries()) {
@@ -536,9 +592,9 @@ export function browserAudioSink(recordings: Recordings = {}): AudioSink {
       const gain = voice.gain.gain;
       const level = hz > 0 ? (voice.lift * (MUSIC_LEVEL[index] ?? 1)) / count : 0;
 
-      if (voice.shaped) {
-        holdAt(gain, at);
-        voice.shaped = false;
+      if (voice.pluck) {
+        endPluck(gain, voice.pluck, at);
+        voice.pluck = undefined;
       }
 
       // Fade into each new level so that a part starting or stopping mid-wave cannot click.
@@ -551,9 +607,9 @@ export function browserAudioSink(recordings: Recordings = {}): AudioSink {
       gain.setTargetAtTime(level, from, FADE_SECONDS);
 
       if (pluck) {
-        gain.setValueAtTime(level, from + FADE_SETTLED_SECONDS);
-        gain.linearRampToValueAtTime(level * PLUCK_FLOOR, from + PLUCK_SECONDS);
-        voice.shaped = true;
+        voice.pluck = { level, from: from + FADE_SETTLED_SECONDS, to: from + PLUCK_SECONDS };
+        gain.setValueAtTime(level, voice.pluck.from);
+        gain.linearRampToValueAtTime(level * PLUCK_FLOOR, voice.pluck.to);
       }
     }
 
@@ -561,9 +617,18 @@ export function browserAudioSink(recordings: Recordings = {}): AudioSink {
     openGate(bank, at);
   }
 
-  function silence(): void {
-    if (context && music) {
-      music.plays = false;
+  function silence(beat?: Beat): void {
+    if (!context || !music) {
+      return;
+    }
+
+    music.plays = false;
+
+    if (beat) {
+      openGate(music, timeOf(context, beat));
+    } else {
+      // Muted this moment, with whatever is written ahead.
+      music.gate.gain.cancelScheduledValues(context.currentTime);
       openGate(music, context.currentTime);
     }
   }

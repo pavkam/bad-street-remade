@@ -12,6 +12,8 @@ The title, menu and fights share a looping [street theme](../../../src/sounds/st
 
 Each part has its own rhythm. Every new note is struck afresh, after a gap of a few milliseconds, so a run of equal notes is heard as separate notes. Only a slur or a held note carries on unbroken. A rest leaves the other voices playing. Held notes carry a sound forward, slides bend it toward another pitch and vibrato makes it waver. The sounding parts share the available volume. The game's clock advances the music even while a menu or stage card stays still.
 
+The tune keeps its written time however busy the page is. Each of its notes sounds a tenth of a second after it is due, so a page that wakes late by less than that still places it exactly. Effects do not wait: they sound the moment they are asked for. Muting the music or the sound also takes effect at once.
+
 Listen for the accompaniment and melody playing the same walking pattern. The bass keeps its pulse as the melody branches off into the fanfare. The parts can overlap within the theme. A [pitched effect](effects.md#pitched-sounds) plays beside it and starts the moment it is asked for.
 
 ## What happens during a fight

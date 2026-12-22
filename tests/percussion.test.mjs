@@ -3,6 +3,7 @@ import test from 'node:test';
 import { patchMs, renderPatch } from '../dist/audio/percussion.js';
 import { NO_OUTPUT } from '../dist/audio/index.js';
 import { synthesizer } from '../dist/audio/synthesizer.js';
+import { AUDIO_INTERVAL_MS } from '../dist/audio/time.js';
 import { GameParameters } from '../dist/parameters.js';
 import { scores } from '../dist/sounds/effects/scores.js';
 import * as sounds from '../dist/sounds/index.js';
@@ -126,6 +127,34 @@ test('the tune keeps its time whatever sounds over it', () => {
 
   assert.ok(alone.length > 80);
   assert.deepEqual(ticks([extraLife, grannyProjectile, heldStrike, punch]), alone);
+});
+
+test('the tune keeps its written time for ten minutes, however unevenly the page wakes', () => {
+  const due = [];
+  const note = (...asked) => due.push(asked.at(-1).due);
+  const audio = synthesizer({
+    ...NO_OUTPUT,
+    playTones: (tones, attacks, beat) => note(beat),
+    silence: note,
+  });
+  const tick = audio.timer(0);
+
+  audio.enqueue(sounds.streetTheme, GameParameters.clock.musicRate);
+  audio.playMusic();
+
+  for (let now = 0, wake = 0; now < 600_000; wake++) {
+    // Mostly every 8 ms, sometimes held up for as long as a slow street takes to load.
+    now += wake % 97 === 0 ? 310.7 : 8 + ((wake * 37) % 23);
+    tick(now);
+  }
+
+  const written = due.slice(1).map((time, index) => time - due[index]);
+  // The opening rest runs on the clock of the score, the tune at the speed of the game.
+  const played = written.slice(20);
+  const interval = AUDIO_INTERVAL_MS / GameParameters.clock.musicRate;
+
+  assert.ok(played.length > 8900);
+  assert.ok(played.every((gap) => Math.abs(gap - interval) < 1e-6));
 });
 
 test('bad patch data fails before a fight', () => {

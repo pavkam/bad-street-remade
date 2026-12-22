@@ -223,11 +223,11 @@ test(`plays the score, toggles music and sound, yields to impact and keeps sound
 
   expect(after.length).toBeGreaterThan(3);
   expect(after[0].time - performance.events[hit].time).toBeLessThan(150_000);
-  expect([performance.lookahead, performance.state, performance.lastGain]).toEqual([
-    0,
-    'running',
-    0,
-  ]);
+  expect([performance.state, performance.lastGain]).toEqual(['running', 0]);
+  // The tune is written a tenth of a second ahead. This page's clock is moved by hand, which the sink
+  // follows to within a quarter of a second.
+  expect(performance.lookahead).toBeGreaterThan(0);
+  expect(performance.lookahead).toBeLessThan(0.36);
   // The next game opens at the title by itself, on the same unlocked context.
   await page.clock.runFor(500);
   await expect(page.locator('canvas')).toBeFocused();
@@ -685,4 +685,74 @@ test('the browser decodes every recording to the very samples the page reads fro
     expect(padding, `${name} has nothing added at its ends`).toBe(0);
     expect(furthest, name).toBeLessThan(1.1 / 32768);
   }
+});
+
+test('a page that wakes late plays the same tune as a prompt one, sample for sample', async ({
+  page,
+}) => {
+  await page.goto(process.env.BADSTR_URL);
+  const { furthest, loudest } = await page.evaluate(async () => {
+    const { browserAudioSink } = await import('/dist/audio/browser-audio-sink.js');
+    const { synthesizer } = await import('/dist/audio/synthesizer.js');
+    const { GameParameters } = await import('/dist/parameters.js');
+    const { streetTheme } = await import('/dist/sounds/index.js');
+    const rate = 48000;
+    const seconds = 6;
+    let graph;
+
+    globalThis.AudioContext = class extends globalThis.OfflineAudioContext {
+      constructor() {
+        super(1, rate * seconds, rate);
+        graph = this;
+      }
+
+      async resume() {
+        if (this.currentTime > 0) {
+          await super.resume();
+        }
+      }
+
+      async close() {}
+    };
+
+    /** The tune with the page awake at these moments. 8 ms are a whole number of audio blocks. */
+    async function render(isAwake) {
+      const speaker = browserAudioSink();
+      const audio = synthesizer(speaker);
+
+      await speaker.activate();
+      audio.enqueue(streetTheme, GameParameters.clock.musicRate);
+      audio.playMusic();
+      const tick = audio.timer(0);
+      const stops = [];
+
+      for (let wake = 1; wake * 8 < seconds * 1000 - 8; wake++) {
+        if (isAwake(wake)) {
+          stops.push([wake * 8, graph.suspend((wake * 8) / 1000)]);
+        }
+      }
+
+      const rendering = graph.startRendering();
+
+      for (const [ms, stop] of stops) {
+        await stop;
+        tick(ms);
+        await graph.resume();
+      }
+
+      return (await rendering).getChannelData(0);
+    }
+
+    const prompt = await render(() => true);
+    // Held up for 24 to 88 ms at a time.
+    const late = await render((wake) => wake < 4 || [0, 4, 11, 22].includes(wake % 25));
+
+    return {
+      furthest: prompt.reduce((most, v, i) => Math.max(most, Math.abs(v - late[i])), 0),
+      loudest: prompt.reduce((most, v) => Math.max(most, Math.abs(v)), 0),
+    };
+  });
+
+  expect(loudest).toBeGreaterThan(0.05);
+  expect(furthest).toBeLessThan(0.001);
 });

@@ -846,6 +846,70 @@ test('the accompaniment plucks each note once and sinks while it sounds', async 
   await close();
 });
 
+test('a tick of the tune sounds a fixed moment after it was due, however late the page wakes', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, playTones, silence, close } = browser.speaker;
+  const TICK = 67;
+
+  await activate();
+  const [context] = contexts;
+  /** The page wakes this late for a tick. The clock of the page began 5 s before that of the sound. */
+  const play = (index, late, sound = playTones) => {
+    const due = 7000 + index * TICK;
+
+    context.currentTime = (due + late) / 1000 - 5;
+    sound(...(sound === playTones ? [[220 + index], [true]] : []), { due, now: due + late });
+  };
+
+  const last = () => context.oscillator.frequency.events.at(-1)[1];
+
+  for (const [index, late] of [0, 40, 3, 95, 8, 20, 0].entries()) {
+    play(index, late);
+    assert.ok(Math.abs(last() - (2.1 + (index * TICK) / 1000)) < 1e-9, `${late} ms late`);
+  }
+
+  // A rest waits for its beat too, so it does not cut the note in front of it short.
+  play(7, 30, silence);
+  const [level, rest] = tuneGate(context).at(-1);
+
+  assert.equal(level, 0);
+  assert.ok(Math.abs(rest - 2.1 - 0.469) < 1e-9);
+
+  // Too late to keep the beat: at once. A mute is always at once, and takes back what is written ahead.
+  play(8, 180);
+  assert.equal(last(), context.currentTime);
+  play(20, 0);
+  silence();
+  assert.deepEqual(tuneGate(context).slice(-2), [
+    ['cancel', context.currentTime],
+    [0, context.currentTime],
+  ]);
+  await close();
+});
+
+test('without cancelAndHoldAtTime a pluck is held at the level it will have sunk to', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, playTones, close } = browser.speaker;
+
+  await activate();
+  const [context] = contexts;
+  const [pluck] = levels(context);
+  const { gain } = context.oscillators[0].target;
+
+  delete gain.cancelAndHoldAtTime;
+  playTones([220]);
+  const start = pluck.filter(([kind]) => typeof kind === 'number').at(-1)[0];
+  const [, floor, end] = pluck.at(-1);
+
+  context.currentTime = 2 + (end - 2 + 0.0035) / 2;
+  playTones([0]);
+  const [held, at] = pluck[pluck.findIndex(([kind]) => kind === 'cancel') + 1];
+
+  assert.equal(at, context.currentTime);
+  assert.ok(Math.abs(held - (start + floor) / 2) < 1e-9, 'halfway down');
+  await close();
+});
+
 test('audio sink methods work independently of their receiver and activating again resumes the context', async (t) => {
   const { browser, contexts } = harness(t);
   const { activate, close, playTones, silence } = browser.speaker;
@@ -857,8 +921,10 @@ test('audio sink methods work independently of their receiver and activating aga
   assert.equal(contexts[0].resumed, true);
   playTones([440]);
   silence();
+  // A mute first takes back whatever of the tune is written ahead.
   assert.deepEqual(tuneGate(contexts[0]), [
     [1, 2],
+    ['cancel', 2],
     [0, 2],
   ]);
   await close();

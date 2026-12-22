@@ -65,7 +65,9 @@ async function fingerprints() {
       audio.playMusic();
     }
 
-    const tick = audio.timer(0);
+    // The sink writes the tune this many milliseconds ahead. Begun that much earlier, it meets each cue
+    // at the notes that the files were measured over.
+    const tick = audio.timer(-100);
     const stops = [];
 
     for (let ms = 8; ms < seconds * 1000 - 8; ms += 8) {

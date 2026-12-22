@@ -157,6 +157,14 @@ export interface NoiseBurst {
   readonly cue: Cue;
 }
 
+/** When a tick of the music belongs, in milliseconds of the clock that drives it. */
+export interface Beat {
+  /** The time at which the score has it. */
+  readonly due: number;
+  /** The time now, a little later: the page wakes when it can. */
+  readonly now: number;
+}
+
 /** Output for the tones of the music and the recordings of the effects. */
 export interface AudioSink {
   /** Prepare the sink for playback. */
@@ -165,13 +173,14 @@ export interface AudioSink {
   close(): Promise<void>;
   /**
    * Replace the mix of the music. Each part keeps its own slot. Zero means that part is silent. A part
-   * that has struck a new note since the last mix is marked in `attacks`.
+   * that has struck a new note since the last mix is marked in `attacks`. With a `beat` the mix changes
+   * a fixed moment after it was due, however late the call comes. Without one it changes now.
    */
-  playTones(frequenciesHz: readonly number[], attacks?: readonly boolean[]): void;
+  playTones(frequenciesHz: readonly number[], attacks?: readonly boolean[], beat?: Beat): void;
   /** Sound the hit of a shaking screen over everything else. */
   playNoise(noise: NoiseBurst): void;
-  /** Mute the music. The effects play on. */
-  silence(): void;
+  /** Mute the music now, or for a rest on its `beat`. The effects play on. */
+  silence(beat?: Beat): void;
   /** Sound a cue now, beside any earlier strike of it still ringing. A loop has one voice. */
   play?(cue: Cue): void;
   /** Fade every strike of a cue out early. */

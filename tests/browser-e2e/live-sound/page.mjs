@@ -285,9 +285,9 @@ function watch(game) {
     playNoise(noise);
   };
 
-  game.audio.tick = () => {
+  game.audio.tick = (beat) => {
     live.ticks.push(now());
-    tick();
+    tick(beat);
   };
 }
 

@@ -6,7 +6,7 @@ import {
   validateObject,
 } from '../utils.js';
 import type { Channel } from './channel.js';
-import type { AudioSink, Cue, NoiseBurst, Track } from './index.js';
+import type { AudioSink, Beat, Cue, NoiseBurst, Track } from './index.js';
 import { mixer } from './mixer.js';
 import { HERTZ_PER_UNIT } from './pitch.js';
 import { validateCue, validateNoise, validateParts } from './validation.js';
@@ -78,7 +78,8 @@ export function synthesizer(output: AudioSink): {
   toggleSound(): void;
   toggleMusic(): void;
   silence(): void;
-  tick(): void;
+  /** Play a tick of the music, on its `beat` if it has one. */
+  tick(beat?: Beat): void;
 } {
   validateObject(output, 'output');
 
@@ -138,7 +139,7 @@ export function synthesizer(output: AudioSink): {
   }
 
   /** A tick of the tune. */
-  function playTheme(): void {
+  function playTheme(beat?: Beat): void {
     if (!musicOn || !theme || !audio.musicEnabled) {
       output.silence();
 
@@ -156,9 +157,9 @@ export function synthesizer(output: AudioSink): {
     const pitches = musicStarted ? mixMusic() : [];
 
     if (pitches.some((pitch) => pitch > 0)) {
-      output.playTones(pitches, takeAttacks(audio.music));
+      output.playTones(pitches, takeAttacks(audio.music), beat);
     } else {
-      output.silence();
+      output.silence(beat);
     }
   }
 
@@ -204,7 +205,7 @@ export function synthesizer(output: AudioSink): {
           }
 
           ticks++;
-          audio.tick();
+          audio.tick({ due: origin + ticks * interval, now: time });
         }
       };
     },
@@ -292,13 +293,13 @@ export function synthesizer(output: AudioSink): {
       output.silence();
     },
 
-    tick(): void {
+    tick(beat?: Beat): void {
       if (!audio.soundEnabled) {
         return;
       }
 
       expireLoops();
-      playTheme();
+      playTheme(beat);
     },
   };
 

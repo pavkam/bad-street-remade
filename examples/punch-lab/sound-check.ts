@@ -204,8 +204,8 @@ export function soundCheck(): void {
 
     const player = synthesizer({
       ...sink,
-      playTones(frequencies, attacks) {
-        sink.playTones(frequencies, attacks);
+      playTones(frequencies, attacks, beat) {
+        sink.playTones(frequencies, attacks, beat);
 
         // Show the theme when its first note actually reaches the speaker.
         if (!auditioning && (trigger.disabled || playing.textContent !== 'Street theme')) {
