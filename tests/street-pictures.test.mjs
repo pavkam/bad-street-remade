@@ -174,6 +174,18 @@ const longBlocks = {
     'mirrors',
     'fish-bowl-stall',
   ],
+  9: [
+    'sunset-bridge',
+    'weigh-in',
+    'loading-bay',
+    'punchbag-yard',
+    'glove-truck',
+    'trophy-shop',
+    'crown-shutters',
+    'roadwork-alley',
+    'boxing-gym',
+    'cut-man',
+  ],
 };
 
 test('the street follows its blocks in order and points to the next district at every gate', () => {
@@ -197,6 +209,7 @@ test('the street follows its blocks in order and points to the next district at 
       next === 'ritz' ||
       street.panorama.name === 'street-5' ||
       street.panorama.name === 'court' ||
+      street.panorama.name === 'boxing' ||
       street.panorama.name === 'street-10'
     ) {
       sections.push('film-posters');

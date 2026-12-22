@@ -339,5 +339,39 @@
         "black-belt patrol, black-belt patrol, bruiser, thug-from-right margin-approach"
       ]
     }
+  ],
+  "9": [
+    {
+      "start": 0,
+      "seconds": 300,
+      "gate": 446,
+      "waves": [
+        "thug-from-right repeated-approach, granny-from-right, pass 49",
+        "retire all, dribbler, thug-from-right margin-approach, repeat until pass 125",
+        "thug-from-right margin-approach, encounter-paused, biker, clear biker",
+        "scrolling, shorty, checkpoint 1"
+      ]
+    },
+    {
+      "start": 85,
+      "seconds": 240,
+      "gate": 446,
+      "waves": [
+        "pass 134",
+        "retire all, biker, repeat until pass 268",
+        "biker, encounter-paused, thug-from-right margin-approach, thug-from-right repeated-approach, dribbler, clear dribbler",
+        "scrolling, retire all, checkpoint 2"
+      ]
+    },
+    {
+      "start": 228,
+      "seconds": 170,
+      "gate": 436,
+      "waves": [
+        "thug-from-right repeated-approach, granny-from-right, pass 321",
+        "retire all, shorty, bruiser, biker, repeat until pass 415",
+        "biker, dribbler, bruiser, thug-from-right repeated-approach, thug-from-right margin-approach, biker, biker"
+      ]
+    }
   ]
 }
