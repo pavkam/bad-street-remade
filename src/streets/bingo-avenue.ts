@@ -3,6 +3,8 @@ import { bulldog } from '../units/enemies/bulldog.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { granny } from '../units/enemies/granny.js';
 import { oldMan } from '../units/enemies/old-man.js';
+import { cat } from '../units/enemies/cat.js';
+import { catLady } from '../units/enemies/cat-lady.js';
 import { thug } from '../units/enemies/thug.js';
 import { shorty } from '../units/enemies/shorty.js';
 import {
@@ -25,7 +27,7 @@ import toGym from '../../assets/graphics/panoramas/to-gym.png';
  * streets and the cast is the old one, until the bingo hall and its patrons are drawn.
  */
 export const bingoAvenue = street({
-  units: [granny, bulldog, thug, shorty, bruiser, oldMan],
+  units: [granny, bulldog, thug, shorty, bruiser, oldMan, cat, catLady],
   timeLimitSeconds: 150,
   enemyReach: 64,
   fastMomentum: true,
@@ -65,7 +67,8 @@ export const bingoAvenue = street({
       at: 26.41,
       timePenaltySeconds: 30,
       *play(scene) {
-        yield* scene.spawn(shorty, 'Checkpoint shorty');
+        yield* scene.spawn(cat, 'Runaway cat');
+        yield* scene.spawn(catLady, 'Cat lady', fromRight);
         yield scene.waitPast('two-grannies');
         yield* scene.spawn(granny, 'Granny', fromRight);
         yield* scene.spawn(oldMan, 'Old man out again', fromLeft);

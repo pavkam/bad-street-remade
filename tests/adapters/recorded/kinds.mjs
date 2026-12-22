@@ -21,4 +21,6 @@ export const UnitKind = {
   Businessman: 'businessman',
   BrickPhone: 'brick-phone',
   OldMan: 'old-man',
+  Cat: 'cat',
+  CatLady: 'cat-lady',
 };

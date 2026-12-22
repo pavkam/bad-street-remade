@@ -7112,6 +7112,966 @@
           }
         }
       }
+    },
+    "cat": {
+      "folder": "cat",
+      "poses": {
+        "HopCrouched": {
+          "image": "cat/hop-crouched",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 40
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat/hop-crouched"
+              },
+              {
+                "image": "cat/hop-push-off",
+                "offsetX": 1
+              }
+            ]
+          }
+        },
+        "HopUpright": {
+          "image": "cat/hop-upright",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 5,
+            "width": 42,
+            "bottomInset": 0,
+            "height": 42
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat/hop-upright"
+              },
+              {
+                "image": "cat/hop-feet-tucked"
+              }
+            ]
+          }
+        },
+        "WalkCrouched": {
+          "image": "cat/hop-crouched",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 40
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat/hop-crouched"
+              },
+              {
+                "image": "cat/hop-push-off",
+                "offsetX": 1
+              }
+            ]
+          }
+        },
+        "LeapingBite": {
+          "image": "cat/leaping-bite",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 54
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat/leaping-bite"
+              },
+              {
+                "image": "cat/bite-paws-up"
+              }
+            ]
+          }
+        },
+        "KnockdownOnBack": {
+          "image": "cat/knockdown-on-back",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 2,
+            "width": 46,
+            "bottomInset": 0,
+            "height": 30
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat/knockdown-on-back"
+              },
+              {
+                "image": "cat/knockdown-paws-up"
+              }
+            ]
+          }
+        },
+        "GettingUp": {
+          "image": "cat/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 36
+          }
+        },
+        "BarkMouthOpen": {
+          "image": "cat/bark-mouth-open",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 6,
+            "width": 42,
+            "bottomInset": 0,
+            "height": 42
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat/bark-mouth-open"
+              },
+              {
+                "image": "cat/bark-jaw-raised",
+                "offsetX": 2
+              }
+            ]
+          }
+        },
+        "TurnFacingFront": {
+          "image": "cat/turn-facing-front",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 42
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat/turn-facing-front"
+              },
+              {
+                "image": "cat/turn-head-tipped"
+              }
+            ]
+          }
+        }
+      },
+      "reactions": {
+        "stance": {
+          "image": "cat/hop-crouched",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 40
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat/hop-crouched"
+              },
+              {
+                "image": "cat/hop-push-off",
+                "offsetX": 1
+              }
+            ]
+          }
+        },
+        "walkSecond": {
+          "image": "cat/hop-upright",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 5,
+            "width": 42,
+            "bottomInset": 0,
+            "height": 42
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat/hop-upright"
+              },
+              {
+                "image": "cat/hop-feet-tucked"
+              }
+            ]
+          }
+        },
+        "walkThird": {
+          "image": "cat/hop-crouched",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 40
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat/hop-crouched"
+              },
+              {
+                "image": "cat/hop-push-off",
+                "offsetX": 1
+              }
+            ]
+          }
+        },
+        "recoil": {
+          "image": "cat/leaping-bite",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 54
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat/leaping-bite"
+              },
+              {
+                "image": "cat/bite-paws-up"
+              }
+            ]
+          }
+        },
+        "grounded": {
+          "image": "cat/knockdown-on-back",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 2,
+            "width": 46,
+            "bottomInset": 0,
+            "height": 30
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat/knockdown-on-back"
+              },
+              {
+                "image": "cat/knockdown-paws-up"
+              }
+            ]
+          }
+        },
+        "gettingUp": {
+          "image": "cat/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 36
+          }
+        },
+        "reel": {
+          "image": "cat/bark-mouth-open",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 6,
+            "width": 42,
+            "bottomInset": 0,
+            "height": 42
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat/bark-mouth-open"
+              },
+              {
+                "image": "cat/bark-jaw-raised",
+                "offsetX": 2
+              }
+            ]
+          }
+        },
+        "head": {
+          "image": "cat/turn-facing-front",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 10,
+            "far": 34,
+            "floor": 24,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 4,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 42
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat/turn-facing-front"
+              },
+              {
+                "image": "cat/turn-head-tipped"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "cat-lady": {
+      "folder": "cat-lady",
+      "poses": {
+        "WalkLongStride": {
+          "image": "cat-lady/walk-long-stride",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 16,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 11,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/walk-long-stride"
+              },
+              {
+                "image": "cat-lady/walk-heel-lift",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "WalkFeetTogether": {
+          "image": "cat-lady/walk-feet-together",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 18,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 12,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/walk-feet-together"
+              },
+              {
+                "image": "cat-lady/walk-foot-passing",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "WalkReturnStride": {
+          "image": "cat-lady/walk-long-stride",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 16,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 11,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/walk-long-stride"
+              },
+              {
+                "image": "cat-lady/walk-heel-lift",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "WalkReturnFeetTogether": {
+          "image": "cat-lady/walk-feet-together",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 18,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 12,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/walk-feet-together"
+              },
+              {
+                "image": "cat-lady/walk-foot-passing",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "RecoilHunched": {
+          "image": "cat-lady/recoil-hunched",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 8,
+            "width": 40,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/recoil-hunched"
+              },
+              {
+                "image": "cat-lady/recoil-knee-up"
+              }
+            ]
+          }
+        },
+        "KnockdownFaceDown": {
+          "image": "cat-lady/knockdown-face-down",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 26,
+            "far": 40,
+            "floor": 10,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 26
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/knockdown-face-down"
+              },
+              {
+                "image": "cat-lady/knockdown-settle"
+              }
+            ]
+          }
+        },
+        "GettingUp": {
+          "image": "cat-lady/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 26,
+            "far": 40,
+            "floor": 10,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 2,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 46
+          }
+        },
+        "KnockbackSeated": {
+          "image": "cat-lady/knockback-seated",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 26,
+            "far": 40,
+            "floor": 10,
+            "ceiling": 50
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 40,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/knockback-seated"
+              },
+              {
+                "image": "cat-lady/knockback-legs-forward"
+              }
+            ]
+          }
+        },
+        "SlamHeadOnly": {
+          "image": "cat-lady/slam-head-only",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 0,
+            "far": 0,
+            "floor": 0,
+            "ceiling": 0
+          },
+          "drawn": {
+            "bearing": 14,
+            "width": 26,
+            "bottomInset": 0,
+            "height": 20
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/slam-head-only"
+              },
+              {
+                "image": "cat-lady/slam-head-lowered"
+              }
+            ]
+          }
+        },
+        "GrabReach": {
+          "image": "cat-lady/grab-reach",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 34,
+            "bottomInset": 0,
+            "height": 78
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/grab-reach"
+              },
+              {
+                "image": "cat-lady/grab-reach-high"
+              }
+            ]
+          }
+        },
+        "GrabMiss": {
+          "image": "cat-lady/grab-miss",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 8,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 78
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/grab-miss"
+              },
+              {
+                "image": "cat-lady/grab-miss-follow"
+              }
+            ]
+          }
+        }
+      },
+      "reactions": {
+        "stance": {
+          "image": "cat-lady/walk-long-stride",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 16,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 11,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/walk-long-stride"
+              },
+              {
+                "image": "cat-lady/walk-heel-lift",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "walkSecond": {
+          "image": "cat-lady/walk-feet-together",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 18,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 12,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/walk-feet-together"
+              },
+              {
+                "image": "cat-lady/walk-foot-passing",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "walkThird": {
+          "image": "cat-lady/walk-long-stride",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 16,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 11,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/walk-long-stride"
+              },
+              {
+                "image": "cat-lady/walk-heel-lift",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "walkFourth": {
+          "image": "cat-lady/walk-feet-together",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 18,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 12,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/walk-feet-together"
+              },
+              {
+                "image": "cat-lady/walk-foot-passing",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "recoil": {
+          "image": "cat-lady/recoil-hunched",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 8,
+            "width": 40,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/recoil-hunched"
+              },
+              {
+                "image": "cat-lady/recoil-knee-up"
+              }
+            ]
+          }
+        },
+        "grounded": {
+          "image": "cat-lady/knockdown-face-down",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 26,
+            "far": 40,
+            "floor": 10,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 26
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/knockdown-face-down"
+              },
+              {
+                "image": "cat-lady/knockdown-settle"
+              }
+            ]
+          }
+        },
+        "gettingUp": {
+          "image": "cat-lady/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 26,
+            "far": 40,
+            "floor": 10,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 2,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 46
+          }
+        },
+        "reel": {
+          "image": "cat-lady/knockback-seated",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 26,
+            "far": 40,
+            "floor": 10,
+            "ceiling": 50
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 40,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/knockback-seated"
+              },
+              {
+                "image": "cat-lady/knockback-legs-forward"
+              }
+            ]
+          }
+        },
+        "head": {
+          "image": "cat-lady/slam-head-only",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 0,
+            "far": 0,
+            "floor": 0,
+            "ceiling": 0
+          },
+          "drawn": {
+            "bearing": 14,
+            "width": 26,
+            "bottomInset": 0,
+            "height": 20
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/slam-head-only"
+              },
+              {
+                "image": "cat-lady/slam-head-lowered"
+              }
+            ]
+          }
+        }
+      }
     }
   },
   "shared": {

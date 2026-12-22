@@ -215,6 +215,33 @@ const movements = [
   ['bomb', 'fuse', 333, 0, loop(fast, ...fuse, ...fuse, ...fuse)],
   ['businessman', 'walk', 333, 22.5, thug],
   [
+    'cat',
+    'hop',
+    500,
+    55,
+    [
+      [0, 'hop-crouched'],
+      [56, 'hop-push-off'],
+      [111, 'hop-upright'],
+      [139, 'hop-feet-tucked'],
+      [389, 'hop-crouched'],
+      [444, 'hop-push-off'],
+    ],
+  ],
+  [
+    'cat-lady',
+    'trot',
+    333,
+    18,
+    loop(
+      [0, 83, 167, 250, 333],
+      'walk-long-stride',
+      'walk-heel-lift',
+      'walk-feet-together',
+      'walk-foot-passing',
+    ),
+  ],
+  [
     'old-man',
     'stroll',
     444,
@@ -303,7 +330,7 @@ for (const [unit, method, duration, travel, changes] of movements) {
 // The Gorilla rocks on his knuckles and the Bulldog actually leaves the ground.
 function checkAlignment(unit, frames, sign) {
   const floor = frames.map((frame) => frame.lowest);
-  const bounce = { gorilla: 2, bulldog: 4, 'flying-heart': 2 };
+  const bounce = { gorilla: 2, bulldog: 4, cat: 4, 'flying-heart': 2 };
 
   assert.equal(
     Math.max(...floor) - Math.min(...floor),
@@ -321,7 +348,7 @@ function checkAlignment(unit, frames, sign) {
 
     assert.ok((frame.center - previous.center) * sign >= -2, `backwards jump from ${where}`);
     // The heart's pictures are tall to show in proportion, so its wing tips sweep further.
-    const rise = unit === 'flying-heart' ? 7 : unit === 'bulldog' ? 3 : 2;
+    const rise = unit === 'flying-heart' ? 7 : unit === 'bulldog' || unit === 'cat' ? 3 : 2;
 
     assert.ok(previous.highest - frame.highest <= rise, `sudden rise from ${where}`);
   }

@@ -20,7 +20,9 @@
     "Bomb": "bomb",
     "Businessman": "businessman",
     "BrickPhone": "brick-phone",
-    "OldMan": "old-man"
+    "OldMan": "old-man",
+    "Cat": "cat",
+    "CatLady": "cat-lady"
   },
   "spawns": {
     "player": {
@@ -225,6 +227,33 @@
         "facing": 0
       },
       "timeoutFrames": 400
+    },
+    "cat": {
+      "role": "cat",
+      "health": 2,
+      "entry": {
+        "x": 380,
+        "facing": 1
+      },
+      "timeoutFrames": 480
+    },
+    "cat-lady-from-right": {
+      "role": "cat-lady",
+      "health": 3,
+      "entry": {
+        "x": 380,
+        "facing": 1
+      },
+      "timeoutFrames": 480
+    },
+    "cat-lady-from-left": {
+      "role": "cat-lady",
+      "health": 3,
+      "entry": {
+        "x": 400,
+        "facing": 0
+      },
+      "timeoutFrames": 480
     }
   },
   "roles": {
@@ -456,6 +485,29 @@
     "old-man": {
       "size": "ordinary",
       "sheet": "old-man",
+      "attributes": {
+        "size": "ordinary",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "unanswered": [],
+        "answersHoldWithBubble": false
+      }
+    },
+    "cat": {
+      "size": "ordinary",
+      "sheet": "cat",
+      "attributes": {
+        "size": "ordinary",
+        "health": 2,
+        "tooHeavyToLift": false,
+        "unanswered": [],
+        "answersHoldWithBubble": false,
+        "timeoutFrames": 480
+      }
+    },
+    "cat-lady": {
+      "size": "ordinary",
+      "sheet": "cat-lady",
       "attributes": {
         "size": "ordinary",
         "health": 3,

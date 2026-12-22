@@ -8,19 +8,21 @@ An enemy's approach depends on the [wave](../streets/encounters.md), the room av
 
 Stamina is how many fangs an enemy has on the panel. A light hit costs you a tooth or two, a medium one a few, and a heavy one close to half your mouth.
 
-| Enemy                       | Stamina                        | Attacks                                                                               | What works on them                                                |
-| --------------------------- | ------------------------------ | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| [Thug](#thug)               | Low; a bit more from the left  | Knife thrusts and slashes, light                                                      | Every attack                                                      |
-| [Granny](#granny)           | Low; a bit more from the right | Thrown purse, light                                                                   | Every attack                                                      |
-| [Bulldog](#bulldog)         | Medium                         | Leaping bite, medium; barking does no harm                                            | The low grab; on the ground the other attacks miss                |
-| [Gorilla](#gorilla)         | Medium                         | Arm swings, medium; banana (later streets), light; a leap that shakes the street      | Every attack but the body slam                                    |
-| [Black Belt](#black-belt)   | Medium                         | Roll and blasts, light                                                                | Upright only. Not the punching combination, low grab or body slam |
-| [Bruiser](#bruiser)         | Medium                         | Belly bump, heavy: knocks you flat                                                    | Every attack but the lift and the slam, which floor you           |
-| [Dribbler](#dribbler)       | High                           | Thrown basketball, heavy                                                              | Every attack but the headbutt                                     |
-| [Biker](#biker)             | One kick is enough             | Runs you down, heavy                                                                  | The jumping kick                                                  |
-| [Shorty](#shorty)           | Cannot be beaten               | None; drops a heart or a bomb, whose blast is heavy                                   | Nothing                                                           |
-| [Businessman](#businessman) | Low                            | Briefcase swing, light; thrown phone, light                                           | Every attack                                                      |
-| [Old man](#old-man)         | Low                            | Cane, light, and only once a fight near him has made him cross; it lands on thugs too | Every attack; best left alone                                     |
+| Enemy                         | Stamina                        | Attacks                                                                               | What works on them                                                |
+| ----------------------------- | ------------------------------ | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [Thug](#thug)                 | Low; a bit more from the left  | Knife thrusts and slashes, light                                                      | Every attack                                                      |
+| [Granny](#granny)             | Low; a bit more from the right | Thrown purse, light                                                                   | Every attack                                                      |
+| [Bulldog](#bulldog)           | Medium                         | Leaping bite, medium; barking does no harm                                            | The low grab; on the ground the other attacks miss                |
+| [Gorilla](#gorilla)           | Medium                         | Arm swings, medium; banana (later streets), light; a leap that shakes the street      | Every attack but the body slam                                    |
+| [Black Belt](#black-belt)     | Medium                         | Roll and blasts, light                                                                | Upright only. Not the punching combination, low grab or body slam |
+| [Bruiser](#bruiser)           | Medium                         | Belly bump, heavy: knocks you flat                                                    | Every attack but the lift and the slam, which floor you           |
+| [Dribbler](#dribbler)         | High                           | Thrown basketball, heavy                                                              | Every attack but the headbutt                                     |
+| [Biker](#biker)               | One kick is enough             | Runs you down, heavy                                                                  | The jumping kick                                                  |
+| [Shorty](#shorty)             | Cannot be beaten               | None; drops a heart or a bomb, whose blast is heavy                                   | Nothing                                                           |
+| [Businessman](#businessman)   | Low                            | Briefcase swing, light; thrown phone, light                                           | Every attack                                                      |
+| [Old man](#old-man)           | Low                            | Cane, light, and only once a fight near him has made him cross; it lands on thugs too | Every attack; best left alone                                     |
+| [Cat lady](#cat-lady-and-cat) | Low                            | None                                                                                  | Nothing you should use: she is nobody to hit                      |
+| [Cat](#cat-lady-and-cat)      | Very low                       | Leaps at your face, light                                                             | The low grab catches it; nothing else pays                        |
 
 | Enemy      | Sounds they make                                          | Small talk                                   |
 | ---------- | --------------------------------------------------------- | -------------------------------------------- |
@@ -99,6 +101,12 @@ He walks at you with a phone at his ear, swings his briefcase up close and steps
 [Old man in full](old-man.md).
 
 He strolls across the street and is no enemy until a fight breaks out near him or you touch him. Then he deals three blows of his cane to whoever is in front of it, you first, and walks on. He first appears on Bingo Avenue.
+
+## Cat lady and cat
+
+[Cat lady in full](cat-lady.md) and [cat in full](cat.md).
+
+The cat has got out and leaps at your face; its lady trots after it and never catches it. Neither is to be hit. Catch the cat with the low grab and it pays 1000 and goes home with her, and she adds 500, as long as you hit neither. They first appear on Bingo Avenue.
 
 ## Shorty
 

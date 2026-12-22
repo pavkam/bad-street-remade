@@ -214,6 +214,7 @@ const EVENTS = {
     alone('thug-from-right', { act: doing('crossSlash'), milliseconds: 700 }),
   'businessman swings his briefcase': () =>
     alone('businessman', { act: doing('swingBriefcase'), milliseconds: 700 }),
+  'cat leaps': () => alone('cat', { act: doing('leapAttack'), milliseconds: 700 }),
   'old man swings his cane': () =>
     alone('old-man-from-right', { act: doing('swingCane'), milliseconds: 700 }),
   'businessman throws his phone': () =>
@@ -303,6 +304,7 @@ const EXPECTED = {
   "thug's overhead cut": 'thugOuterStrike',
   "thug's crossing slash": 'thugOuterStrike',
   'businessman swings his briefcase': 'thugOuterStrike',
+  'cat leaps': 'bulldogAttack',
   'old man swings his cane': 'grannyTurn',
   'businessman throws his phone': 'grannyProjectile',
   'granny spins and throws her purse': 'grannyTurn x3, grannyProjectile, spinningHit',

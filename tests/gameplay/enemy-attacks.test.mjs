@@ -111,6 +111,15 @@ const attacks = [
   ['businessman', 'swingBriefcase', [[222, 'briefcase', true]], 2],
   ['old-man-from-right', 'swingCane', [[333, 'cane', true]], 1],
   [
+    'cat',
+    'nearAttack',
+    [
+      [167, 'scratch', false],
+      [222, 'scratch', true],
+    ],
+    1,
+  ],
+  [
     'brick-phone',
     null,
     [

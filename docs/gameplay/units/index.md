@@ -26,6 +26,8 @@ A unit is something that acts on the street. Your fighter, a flying purse and a 
 - [Bulldog](bulldog.md)
 - [Businessman](businessman.md)
 - [Old man](old-man.md)
+- [Cat lady](cat-lady.md)
+- [Cat](cat.md)
 - [Basketball](basketball.md)
 - [Granny's purse](granny-purse.md)
 - [Brick phone](brick-phone.md)

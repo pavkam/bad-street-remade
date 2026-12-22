@@ -25,6 +25,8 @@ import { bomb } from './props/bomb.js';
 import { businessman } from './enemies/businessman.js';
 import { brickPhone } from './projectiles/brick-phone.js';
 import { oldMan } from './enemies/old-man.js';
+import { cat } from './enemies/cat.js';
+import { catLady } from './enemies/cat-lady.js';
 import { flyingHeart } from './props/flying-heart.js';
 import { speechBubble } from './props/speech-bubble.js';
 
@@ -97,6 +99,8 @@ export const FAMILIES: readonly UnitFamily[] = [
   businessman,
   brickPhone,
   oldMan,
+  cat,
+  catLady,
 ];
 
 // The artwork build reads only the sheets supplied by each kind.

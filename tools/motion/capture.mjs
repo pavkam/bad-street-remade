@@ -36,6 +36,8 @@ const moves = {
   businessman: { walk: standardWalk },
   'brick-phone': { flight: travel(216, 8) },
   'old-man': { stroll: (actor) => actor.stride(27) },
+  cat: { hop: (actor) => actor.hop() },
+  'cat-lady': { trot: (actor) => actor.stride() },
 };
 
 function travel(unitsPerSecond, turns, flip = false, drawingCount = 2) {

@@ -29,6 +29,8 @@ const stances = {
   bomb: 'BombFuseLong',
   businessman: 'WalkLongStride',
   'old-man': 'WalkLongStride',
+  cat: 'HopCrouched',
+  'cat-lady': 'WalkLongStride',
   'brick-phone': 'ThrownPhone',
 };
 
@@ -38,13 +40,14 @@ const standing = [
   'dribbler',
   'granny',
   'old-man',
+  'cat-lady',
   'gorilla',
   'bruiser',
   'guard',
 ];
 const counter = { damage: 0, points: 0, playerDamage: 1 };
 /** Nobody to hit: a blow that lands on them scores nothing. */
-const unrewarded = ['old-man'];
+const unrewarded = ['old-man', 'cat-lady', 'cat', 'cat-lady'];
 
 // The player faces right. Each attack uses an actual street binding. Attempts and
 // successful contacts are distinct, including grabs with no damage or points.
@@ -55,7 +58,17 @@ const attacks = {
     attempts: [56],
     damage: 2,
     points: 150,
-    targets: ['thug', 'businessman', 'dribbler', 'granny', 'old-man', 'gorilla', 'bruiser'],
+    targets: [
+      'thug',
+      'businessman',
+      'dribbler',
+      'granny',
+      'old-man',
+      'cat-lady',
+      'cat-lady',
+      'gorilla',
+      'bruiser',
+    ],
   },
   headbutt: {
     street: 1,
@@ -63,7 +76,17 @@ const attacks = {
     attempts: [111],
     damage: 1,
     points: 225,
-    targets: ['thug', 'businessman', 'granny', 'old-man', 'gorilla', 'bruiser', 'guard'],
+    targets: [
+      'thug',
+      'businessman',
+      'granny',
+      'old-man',
+      'cat-lady',
+      'cat-lady',
+      'gorilla',
+      'bruiser',
+      'guard',
+    ],
   },
   spinKick: {
     street: 1,
@@ -85,12 +108,20 @@ const attacks = {
       'dribbler',
       'granny',
       'old-man',
+      'cat-lady',
+      'cat-lady',
       'gorilla',
       'bruiser',
       'bulldog',
+      'cat',
       'bomb',
     ],
-    exceptions: { bulldog: { damage: 3, points: 50 }, bomb: { points: 500 } },
+    // Caught, the cat goes home and the player is paid for it.
+    exceptions: {
+      bulldog: { damage: 3, points: 50 },
+      cat: { points: 1000 },
+      bomb: { points: 500 },
+    },
   },
   swingOpponent: {
     street: 2,
@@ -99,7 +130,7 @@ const attacks = {
     damage: 4,
     points: 575,
     targets: standing,
-    exceptions: { thug: { damage: 3 }, 'old-man': { damage: 3 } },
+    exceptions: { thug: { damage: 3 }, 'old-man': { damage: 3 }, 'cat-lady': { damage: 3 } },
   },
   kneeDrive: {
     street: 2,
@@ -164,7 +195,7 @@ const attacks = {
     attempts: [56],
     damage: 2,
     points: 425,
-    targets: ['thug', 'businessman', 'dribbler', 'granny', 'old-man', 'bruiser'],
+    targets: ['thug', 'businessman', 'dribbler', 'granny', 'old-man', 'cat-lady', 'bruiser'],
     exceptions: { bruiser: counter },
   },
 };
@@ -311,7 +342,7 @@ for (const [name, move] of Object.entries(attacks)) {
       assert.equal(close.damage, lands ? (expected?.damage ?? move.damage) : 0, 'target damage');
       assert.equal(
         close.points,
-        lands && !unrewarded.includes(target) ? (expected?.points ?? move.points) : 0,
+        lands ? (expected?.points ?? (unrewarded.includes(target) ? 0 : move.points)) : 0,
         'points',
       );
 

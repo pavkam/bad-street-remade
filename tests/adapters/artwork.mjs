@@ -49,6 +49,8 @@ export const MUGSHOT_ROLES = [
   'bulldog',
   'businessman',
   'old-man',
+  'cat',
+  'cat-lady',
 ];
 
 // Exercise idle poses and a hit on both sides to discover the HUD's imported pictures.
