@@ -691,7 +691,7 @@ test('a page that wakes late plays the same tune as a prompt one, sample for sam
   page,
 }) => {
   await page.goto(process.env.BADSTR_URL);
-  const { furthest, loudest } = await page.evaluate(async () => {
+  const { furthest, loudest, withoutHold } = await page.evaluate(async () => {
     const { browserAudioSink } = await import('/dist/audio/browser-audio-sink.js');
     const { synthesizer } = await import('/dist/audio/synthesizer.js');
     const { GameParameters } = await import('/dist/parameters.js');
@@ -747,12 +747,19 @@ test('a page that wakes late plays the same tune as a prompt one, sample for sam
     // Held up for 24 to 88 ms at a time.
     const late = await render((wake) => wake < 4 || [0, 4, 11, 22].includes(wake % 25));
 
+    const apart = (a, b) => a.reduce((most, v, i) => Math.max(most, Math.abs(v - b[i])), 0);
+
+    // Firefox has no such method. Its plucks have to sink just the same.
+    delete globalThis.AudioParam.prototype.cancelAndHoldAtTime;
+
     return {
-      furthest: prompt.reduce((most, v, i) => Math.max(most, Math.abs(v - late[i])), 0),
+      furthest: apart(prompt, late),
+      withoutHold: apart(prompt, await render(() => true)),
       loudest: prompt.reduce((most, v) => Math.max(most, Math.abs(v)), 0),
     };
   });
 
   expect(loudest).toBeGreaterThan(0.05);
   expect(furthest).toBeLessThan(0.001);
+  expect(withoutHold).toBeLessThan(0.001);
 });

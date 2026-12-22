@@ -903,8 +903,9 @@ test('without cancelAndHoldAtTime a pluck is held at the level it will have sunk
 
   context.currentTime = 2 + (end - 2 + 0.0035) / 2;
   playTones([0]);
-  const [held, at] = pluck[pluck.findIndex(([kind]) => kind === 'cancel') + 1];
+  const [kind, held, at] = pluck[pluck.findIndex(([event]) => event === 'cancel') + 1];
 
+  assert.equal(kind, 'ramp', 'it sinks until then');
   assert.equal(at, context.currentTime);
   assert.ok(Math.abs(held - (start + floor) / 2) < 1e-9, 'halfway down');
   await close();

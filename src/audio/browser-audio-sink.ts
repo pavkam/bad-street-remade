@@ -253,9 +253,16 @@ function endPluck(param: AudioParam, { level, from, to }: Pluck, at: number): vo
   }
 
   const share = Math.min(1, Math.max(0, (at - from) / (to - from)));
+  const held = level * (1 - share * (1 - PLUCK_FLOOR));
 
   (param as AudioParam).cancelScheduledValues(at);
-  (param as AudioParam).setValueAtTime(level * (1 - share * (1 - PLUCK_FLOOR)), at);
+
+  if (at > from) {
+    // The moment may lie ahead. Cancelling took away the whole ramp, so it still has to sink until then.
+    (param as AudioParam).linearRampToValueAtTime(held, at);
+  } else {
+    (param as AudioParam).setValueAtTime(held, at);
+  }
 }
 
 /** Give a sounding oscillator its next pitch. */
