@@ -526,14 +526,14 @@
     },
     "basketball": {
       "height": -30,
-      "heightBottom": -30,
+      "heightBottom": -20,
       "near": 0,
       "far": 32,
       "action": "combination",
       "damage": 4
     },
     "banana": {
-      "height": -32,
+      "height": -42,
       "heightBottom": -32,
       "near": 0,
       "far": 24,

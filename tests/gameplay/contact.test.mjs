@@ -122,3 +122,116 @@ for (const [side, x] of Object.entries({ left: 60, right: 280 })) {
     });
   }
 }
+
+/** What one throw costs the player. `rate` picks how fast it falls. */
+async function throwAt({
+  thrower,
+  thrown,
+  move,
+  streetIndex,
+  side,
+  distance,
+  rate,
+  buttons = () => [],
+}) {
+  const playerX = side === 'left' ? 230 : 90;
+  const fight = await liveFight({
+    streetIndex,
+    playerX,
+    facing: side === 'left' ? Facing.Left : Facing.Right,
+    randomInteger: (limit) => rate % limit,
+    cast: [
+      {
+        preset: thrower,
+        x: playerX + (side === 'left' ? -distance : distance),
+        facing: side === 'left' ? Facing.Right : Facing.Left,
+        move,
+      },
+    ],
+  });
+  const { health } = fight.player.state;
+  const inFlight = () => fight.field.units.present().some(({ state }) => state.role === thrown);
+
+  for (let turn = 0; turn < 40 && !inFlight(); turn++) {
+    await fight.turn(buttons(fight));
+  }
+
+  assert.ok(inFlight(), `the ${thrower} throws`);
+
+  while (inFlight()) {
+    await fight.turn(buttons(fight));
+  }
+
+  // The teeth go with the first drawing of his reaction.
+  await fight.turn();
+  await fight.turn();
+
+  return health - fight.player.state.health;
+}
+
+// A ball and a banana strike over the height they are drawn at, not at one line through them.
+for (const [side, distance, rate] of [
+  ['right', 100, 3],
+  ['right', 120, 3],
+  ['left', 80, 3],
+  ['left', 100, 3],
+]) {
+  test(`a ball thrown from ${distance} on the ${side} does not fly through a ducking player's head`, async () => {
+    const cost = await throwAt({
+      thrower: 'dribbler',
+      thrown: 'basketball',
+      streetIndex: 9,
+      side,
+      distance,
+      rate,
+      buttons: () => ['down'],
+    });
+
+    assert.equal(cost, 4);
+  });
+}
+
+for (const [side, distance, rate] of [
+  ['right', 200, 3],
+  ['left', 100, 0],
+  ['left', 160, 3],
+]) {
+  test(`a banana thrown from ${distance} on the ${side} does not sink through a standing player's legs`, async () => {
+    const cost = await throwAt({
+      thrower: 'gorilla',
+      thrown: 'banana',
+      move: (gorilla) => gorilla.jumpAttack(),
+      streetIndex: 6,
+      side,
+      distance,
+      rate,
+    });
+
+    assert.equal(cost, 2);
+  });
+}
+
+test('a player who jumps as the ball comes still clears it at every rate it falls', async () => {
+  const jumps = ({ field, player }) =>
+    field.units
+      .present()
+      .some(({ state }) => state.role === 'basketball' && Math.abs(state.x - player.state.x) < 110)
+      ? ['up']
+      : [];
+
+  for (const side of ['left', 'right']) {
+    for (const rate of [0, 1, 2, 3]) {
+      const cost = await throwAt({
+        thrower: 'dribbler',
+        thrown: 'basketball',
+        streetIndex: 9,
+        side,
+        distance: 100,
+        rate,
+        buttons: jumps,
+      });
+
+      assert.equal(cost, 0, `from the ${side} at rate ${rate}`);
+    }
+  }
+});

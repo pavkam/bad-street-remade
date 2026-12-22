@@ -29,7 +29,7 @@ export const basketball = companion({
   },
   /** The thrown ball: it flies on, up and down at random, until it hits or leaves the play area. */
   hits: {
-    ball: hit(Impact.Combination, { height: 30, near: 0, far: 32, damage: 4 }),
+    ball: hit(Impact.Combination, { height: { top: 30, bottom: 20 }, near: 0, far: 32, damage: 4 }),
   },
   unit:
     ({ poses, hits }) =>

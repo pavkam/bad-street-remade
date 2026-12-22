@@ -33,7 +33,14 @@ export const banana = companion({
       height: 18,
     },
   },
-  hits: { banana: hit(Impact.Combination, { height: 32, near: 0, far: 24, damage: 2 }) },
+  hits: {
+    banana: hit(Impact.Combination, {
+      height: { top: 42, bottom: 32 },
+      near: 0,
+      far: 24,
+      damage: 2,
+    }),
+  },
   unit:
     ({ poses, hits }) =>
     (game, state) => {

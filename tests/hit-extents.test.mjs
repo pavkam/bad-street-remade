@@ -60,5 +60,5 @@ test('vertical hit reach near the top and bottom of the picture, as it is today'
     'a hit at one edge of the picture reaches a body at the other',
   );
   assert.ok(results.some(([, , , hit]) => !hit));
-  assert.equal(hash, 'f6555d62e0b53c3bb1ccf157a9b24aa515bc6f6218970e05cff32b46079c6fb0');
+  assert.equal(hash, 'ed5dd41afd17265599552c3a3d54af616a9010373b1d969e3c77765f1ce06d2e');
 });
