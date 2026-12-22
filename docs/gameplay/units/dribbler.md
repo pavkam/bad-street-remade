@@ -24,13 +24,13 @@ He is also too tall to be had by the head. Try the knee drive, the ear clap or a
 
 Which street gives which move is in the [attack table](player.md#attacks-by-street).
 
-| Your move            | What happens                                                              |
-| -------------------- | ------------------------------------------------------------------------- |
-| Jumping kick         | Loses a little and skids                                                  |
-| Piledriver           | Is hoisted, dropped on the head and stays down a while                    |
-| Spinning kick        | Is knocked skidding                                                       |
-| Low grab             | Is shoved to the floor and stays there while you hold, with no teeth lost |
-| Knee drive, ear clap | Nothing: his head is out of reach, and you get the ball in your face      |
+| Your move                       | What happens                                                              |
+| ------------------------------- | ------------------------------------------------------------------------- |
+| Jumping kick                    | Loses a little and skids                                                  |
+| Piledriver                      | Is hoisted, dropped on the head and stays down a while                    |
+| Spinning kick                   | Is knocked skidding                                                       |
+| Low grab                        | Is shoved to the floor and stays there while you hold, with no teeth lost |
+| Knee drive, ear clap, dust kick | Nothing: his head is out of reach, and you get the ball in your face      |
 
 ## Leaving and dying
 

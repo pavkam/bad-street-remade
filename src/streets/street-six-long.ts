@@ -1,4 +1,4 @@
-import { earClap, headbutt, spinKick } from '../units/player.js';
+import { headbutt, spinKick, swingOpponent } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { businessman } from '../units/enemies/businessman.js';
 import { granny } from '../units/enemies/granny.js';
@@ -37,7 +37,7 @@ export const longSixthStreet = street({
   fastMomentum: true,
   // Three restart points of its own: none comes in from the street before or goes on to the next.
   keepsRestartPointsToItself: true,
-  attacks: { up: earClap, forward: headbutt, back: spinKick },
+  attacks: { up: swingOpponent, forward: headbutt, back: spinKick },
   panorama: panorama(
     'ritz',
     cinema,
