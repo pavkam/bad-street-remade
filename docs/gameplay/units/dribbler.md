@@ -18,6 +18,8 @@ He dribbles in until he is well onto the screen, usually throws at once (now and
 
 The [thrown basketball](basketball.md): fast, wobbling up and down, and worth a big bite of teeth.
 
+He is also too tall to be had by the head. Try the knee drive, the ear clap or a kick of dirt on him and nothing happens to him at all: he looks down, lifts the ball and puts it straight in your face. That one flies level, cannot be ducked from close by, and costs half of what a ball he throws on his own does.
+
 ## What your moves do
 
 | Your move (streets where you meet)                                                            | What happens                                                              |
@@ -26,6 +28,7 @@ The [thrown basketball](basketball.md): fast, wobbling up and down, and worth a 
 | Piledriver ([Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten))   | Is hoisted, dropped on the head and stays down a while                    |
 | Spinning kick ([Five](../streets/index.md#street-five))                                       | Is knocked skidding                                                       |
 | Low grab ([Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten))     | Is shoved to the floor and stays there while you hold, with no teeth lost |
+| Knee drive, ear clap (the Strip), dust kick (the Strip, the Plaza)                            | Nothing: his head is out of reach, and you get the ball in your face      |
 
 ## Leaving and dying
 

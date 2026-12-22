@@ -22,6 +22,13 @@ export function strike(units: StreetUnits, actor: Unit, hit: Hit, origin?: Strik
       continue;
     }
 
+    // He is in reach, but his head is not: the move does nothing to him, and he knows it was tried.
+    if (hit.atHead === true && target.isHeadOutOfReach()) {
+      target.whenHeadMissed(actor);
+
+      continue;
+    }
+
     if (actor.state === units.player && !landed) {
       units.opponent = target.state;
     }

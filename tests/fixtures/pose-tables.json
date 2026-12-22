@@ -561,6 +561,125 @@
             ]
           }
         },
+        "DirtSprayFirst": {
+          "image": "player/dirt-spray-first",
+          "artScale": 2,
+          "anchor": 36,
+          "hurt": {
+            "near": 256,
+            "far": 256,
+            "floor": 254,
+            "ceiling": 254
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 20,
+            "bottomInset": 0,
+            "height": 12
+          }
+        },
+        "DirtSpraySecond": {
+          "image": "player/dirt-spray-second",
+          "artScale": 2,
+          "anchor": 36,
+          "hurt": {
+            "near": 256,
+            "far": 256,
+            "floor": 254,
+            "ceiling": 254
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 36,
+            "bottomInset": 0,
+            "height": 24
+          }
+        },
+        "DirtSprayThird": {
+          "image": "player/dirt-spray-third",
+          "artScale": 2,
+          "anchor": 36,
+          "hurt": {
+            "near": 256,
+            "far": 256,
+            "floor": 254,
+            "ceiling": 254
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 30
+          }
+        },
+        "DirtInFaceFirst": {
+          "image": "player/dirt-in-face-first",
+          "artScale": 2,
+          "anchor": 36,
+          "hurt": {
+            "near": 256,
+            "far": 256,
+            "floor": 254,
+            "ceiling": 254
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 32,
+            "bottomInset": 0,
+            "height": 28
+          }
+        },
+        "DirtInFaceSecond": {
+          "image": "player/dirt-in-face-second",
+          "artScale": 2,
+          "anchor": 36,
+          "hurt": {
+            "near": 256,
+            "far": 256,
+            "floor": 254,
+            "ceiling": 254
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 32,
+            "bottomInset": 0,
+            "height": 28
+          }
+        },
+        "DirtInFaceThird": {
+          "image": "player/dirt-in-face-third",
+          "artScale": 2,
+          "anchor": 36,
+          "hurt": {
+            "near": 256,
+            "far": 256,
+            "floor": 254,
+            "ceiling": 254
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 32,
+            "bottomInset": 0,
+            "height": 28
+          }
+        },
+        "DirtInFaceFourth": {
+          "image": "player/dirt-in-face-fourth",
+          "artScale": 2,
+          "anchor": 36,
+          "hurt": {
+            "near": 256,
+            "far": 256,
+            "floor": 254,
+            "ceiling": 254
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 32,
+            "bottomInset": 0,
+            "height": 28
+          }
+        },
         "CatOnFaceFirst": {
           "image": "player/cat-on-face-first",
           "artScale": 2,

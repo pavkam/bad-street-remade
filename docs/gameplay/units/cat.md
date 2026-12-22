@@ -14,7 +14,7 @@ Very low. The exact value is `health` in the file above, with `RUN_SPEED` and `C
 
 ## How it moves and decides
 
-It runs at you, quicker than the bulldog, and from close by leaps at your face. If it lands there it stays: for about three seconds it clings, rakes you with both paws and screeches, and nothing you press gets it off. Nobody else can hit you while it is there. Then it drops off, bounces away two hops and comes again. Its [lady](cat-lady.md) is always a few steps behind it.
+It runs at you, quicker than the bulldog, and from close by leaps at your face. If it lands there it stays: for about three seconds it clings, rakes you with both paws and screeches, and nothing you press gets it off. Nobody else can hit you while it is there. Then it drops off, bounces away two hops and comes again. A leg already out when it leaps, the spinning kick or the flying one, meets it in the air: it is knocked away and never reaches your face. That is a blow like any other, so it forfeits what catching the cat pays. Its [lady](cat-lady.md) is always a few steps behind it.
 
 ## Attacks
 

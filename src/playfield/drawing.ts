@@ -419,6 +419,7 @@ export function streetScenery(options: {
         left: placement.left,
         top: placement.top,
         width: artUnits(picture.width, placement.artScale),
+        height: artUnits(picture.height, placement.verticalScale),
         x: placement.x,
         mirrored: placement.mirrored,
       }

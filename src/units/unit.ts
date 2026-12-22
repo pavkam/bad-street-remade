@@ -84,6 +84,10 @@ export interface Unit {
   canStrike(target: Unit, hit: Hit): boolean;
   /** Each opponent chooses which incoming contacts it accepts. */
   acceptsHit(hit: Hit, attacker: Unit): boolean;
+  /** Whether a move that needs its head (`Hit.atHead`) cannot get there. */
+  isHeadOutOfReach(): boolean;
+  /** A move that needed its head reached it and fell short. Nothing has happened to it. */
+  whenHeadMissed(attacker: Unit): void;
   whenStruck(): void;
   /** A grab succeeded. The holder is still at the point of contact. */
   whenGrabbed(holder: Unit): void;
@@ -348,6 +352,14 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
       return (
         actor.state === actor.game.play.player || actor.answerToImpact(hit.impact) !== undefined
       );
+    },
+
+    isHeadOutOfReach(): boolean {
+      return false;
+    },
+
+    whenHeadMissed(): void {
+      // Most units have a head within reach.
     },
 
     /** A blow has reached this unit, which it has yet to react to. */

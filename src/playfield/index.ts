@@ -104,6 +104,7 @@ export interface DrawnHead {
   readonly left: number;
   readonly top: number;
   readonly width: number;
+  readonly height: number;
   /** The unit's own place along the street, which a change of pose does not move. */
   readonly x: number;
   readonly mirrored: boolean;

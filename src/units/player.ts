@@ -48,7 +48,8 @@ import type { Unit } from './unit.js';
 import { enterFacingRightAt } from './entry.js';
 import { Facing, UnitDirection } from './facing.js';
 import { spritePlacement } from './geometry.js';
-import { hit } from './hit.js';
+import { type Hit, hit } from './hit.js';
+import { UNTOUCHABLE } from './shared/bodies.js';
 import { HoldState } from './hold.js';
 import { Impact } from './impact.js';
 import type { UnitContext } from './index.js';
@@ -215,6 +216,15 @@ const sheet = poseSheet(
       frames: ['spin-kick-weight-shift'],
       hurt: { near: 8, far: 32, floor: 28, ceiling: 72 },
     },
+    // Kicked dirt, drawn over the street by the playfield (src/playfield/dirt.ts): the spray off his
+    // boot and the cloud round a blinded head. Nobody stands in these.
+    DirtSprayFirst: { hurt: UNTOUCHABLE },
+    DirtSpraySecond: { hurt: UNTOUCHABLE },
+    DirtSprayThird: { hurt: UNTOUCHABLE },
+    DirtInFaceFirst: { hurt: UNTOUCHABLE },
+    DirtInFaceSecond: { hurt: UNTOUCHABLE },
+    DirtInFaceThird: { hurt: UNTOUCHABLE },
+    DirtInFaceFourth: { hurt: UNTOUCHABLE },
     // The cat is drawn into these: while it clings, its own picture is put away.
     CatOnFaceFirst: {
       hurt: { near: 8, far: 24, floor: 28, ceiling: 70 },
@@ -370,19 +380,27 @@ const hits = {
   overheadThrow: hit(Impact.Transform, { height: 62, near: 50, far: 90, contactAhead: 50 }),
   // It leaves the victim where he stands, so it reaches no further than the boot is drawn.
   jumpKick: hit(Impact.Light, { height: 70, near: 30, far: 80 }),
+  // He takes the victim by the neck to do it.
   kneeDrive: hit(Impact.Combination, {
     height: 62,
     near: 50,
     far: 90,
     contactAhead: 31,
+    atHead: true,
   }),
   piledriver: hit(Impact.Lift, { height: 62, near: 50, far: 90, contactAhead: 50 }),
   swingOpponent: hit(Impact.HeldStrike, { height: 62, near: 50, far: 90, contactAhead: 48 }),
   risingLowBlow: hit(Impact.Low, { height: 54, near: 32, far: 60, contactAhead: 34 }),
   // The dirt flies farther than any limb reaches, at the height of a face.
-  dustKick: hit(Impact.Dust, { height: 56, near: 40, far: 140 }),
+  dustKick: hit(Impact.Dust, { height: 56, near: 40, far: 140, atHead: true }),
   // Both palms meet at head height, where a headbutt lands.
-  earClap: hit(Impact.Stagger, { height: 62, near: 50, far: 90, contactAhead: 52 }),
+  earClap: hit(Impact.Stagger, {
+    height: 62,
+    near: 50,
+    far: 90,
+    contactAhead: 52,
+    atHead: true,
+  }),
   // The fist comes up under the jaw from close in.
   uppercut: hit(Impact.Forward, { height: 56, near: 46, far: 80, contactAhead: 40 }),
   // An open hand reaches as far as a fist.
@@ -511,6 +529,7 @@ export function playerUnit(game: UnitContext, state: UnitState): PlayerUnit {
             facingOnRefresh: Facing.Right,
           });
         case UnitSignal.ThrowRelease:
+        case UnitSignal.HeadMissed:
           return undefined;
       }
     },
@@ -1414,6 +1433,20 @@ function* knockedDown(player: PlayerUnit): UnitSequence {
   player.setInterruption(Interruption.ByNothing);
   player.alignPartnerAnchor(poses.KnockbackLeaning);
   yield* fallFromBlow(player);
+}
+
+/**
+ * The kick he has out in the picture he shows, with a leg for something that flies at him to meet:
+ * the spinning kick or the flying one. None while his leg is anywhere else.
+ */
+export function kickHeldOut(player: UnitState): Hit | undefined {
+  const { shownPose } = player;
+
+  if (shownPose === poses.SpinKickLegExtended || shownPose === poses.SpinKickTurn) {
+    return hits.spinKick;
+  }
+
+  return shownPose === poses.JumpKickLegExtended ? hits.jumpKick : undefined;
 }
 
 /** Whether the cat is on his face in the picture he shows. */

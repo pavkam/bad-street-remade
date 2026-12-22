@@ -34,6 +34,8 @@ export interface Attributes {
   readonly tooHeavyToLift: boolean;
   /** The blows that do not move it: they land, and it goes on as if they had not. */
   readonly unanswered: readonly Impact[];
+  /** It stands too tall for the player to get at its head: a move that needs the head (`Hit.atHead`) falls short. */
+  readonly headOutOfReach: boolean;
 }
 
 /** An ordinary figure, one of two that fit in the street, that stays until it is beaten and answers every blow. */
@@ -43,4 +45,5 @@ export const DEFAULT_ATTRIBUTES: Attributes = {
   timeoutMilliseconds: undefined,
   tooHeavyToLift: false,
   unanswered: [],
+  headOutOfReach: false,
 };

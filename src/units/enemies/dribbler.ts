@@ -10,9 +10,17 @@ import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
+import type { Unit } from '../unit.js';
 
 /** How often, in percent, he throws at once; otherwise he dribbles two more strides before the throw. */
 const THROW_AT_ONCE_PERCENT = 90;
+
+/** How high above his feet the ball leaves his hand in a throw, and how high when he aims at a face. */
+const HAND_HEIGHT = 41;
+const FACE_HEIGHT = 65;
+
+/** Milliseconds he holds the ball up before it goes in the face of one who tried for his head. */
+const SCORN_MS = 167;
 
 /** Milliseconds he stands with the arm out after the throw. */
 const THROW_MS = 389;
@@ -20,8 +28,13 @@ const THROW_MS = 389;
 /** The dribbler comes in from the right edge, dribbling. */
 export const dribbler = enemy({
   name: 'dribbler',
-  // A linked strike does not hold him.
-  attributes: { size: UnitSize.Tall, health: 6, unanswered: [Impact.Linked] },
+  // A linked strike does not hold him, and his head is where the player's hands do not reach.
+  attributes: {
+    size: UnitSize.Tall,
+    health: 6,
+    unanswered: [Impact.Linked],
+    headOutOfReach: true,
+  },
   poses: {
     DribbleBallByKnee: {
       frames: [{ picture: 'dribble-ball-rising', offsetX: 1 }],
@@ -93,13 +106,48 @@ export const dribbler = enemy({
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.patrol(),
       };
+      /** He is already answering a try for his head. */
+      let scorning = false;
       const actor = Object.assign(base, {
         starts,
 
         answerToSignal: responses(base.answerToSignal, {
           [UnitSignal.ThrowRelease]: (): ActionSelection =>
             actor.select(() => actor.retreat(), 'signal:ThrowRelease'),
+          [UnitSignal.HeadMissed]: (): ActionSelection =>
+            actor.select(() => actor.ballInFace(), 'signal:HeadMissed'),
         }),
+
+        /** Somebody tried for his head and came up short. He has the answer in his hands. */
+        whenHeadMissed(attacker: Unit): void {
+          if (scorning) {
+            return;
+          }
+
+          actor.takePartner(attacker.state);
+          actor.requestSignal(UnitSignal.HeadMissed);
+        },
+
+        /** He looks down at whoever tried it and puts the ball in his face. */
+        *ballInFace(): UnitSequence {
+          scorning = true;
+          actor.setInterruption(Interruption.ByHitsOnly);
+          actor.face('partner');
+          yield actor.presentFrame(
+            step(poses.ThrowBallWindup, { milliseconds: SCORN_MS, stop: true }),
+          );
+
+          if (actor.launchBall(SpawnBehavior.PointBlank, FACE_HEIGHT)) {
+            const throwFrames = actor.countedPasses(simulationSteps(THROW_MS));
+
+            do {
+              yield actor.presentFrame(step(poses.ThrowBallFollowThrough));
+            } while (throwFrames.another());
+          }
+
+          scorning = false;
+          yield actor.refresh();
+        },
 
         *whenTimedOut(): UnitSequence {
           yield* fourFrameExit(actor);
@@ -146,12 +194,15 @@ export const dribbler = enemy({
           }
         },
 
-        launchBall(): boolean {
+        launchBall(
+          behavior: SpawnBehavior = SpawnBehavior.Default,
+          yOffset = HAND_HEIGHT,
+        ): boolean {
           return actor.launch({
             kind: basketball.name,
-            behavior: SpawnBehavior.Default,
+            behavior,
             xOffset: 48,
-            yOffset: 41,
+            yOffset,
             inheritFacing: true,
           });
         },

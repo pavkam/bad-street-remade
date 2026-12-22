@@ -40,6 +40,11 @@ export interface Hit {
    * meets it (world units, along the way the striker faces). None: the victim is not moved to it.
    */
   readonly contactAhead: number | undefined;
+  /**
+   * The striker has to get at the victim's head: his hands round its neck, his palms on its ears, dirt
+   * in its eyes. One whose head is out of his reach is not struck by it at all.
+   */
+  readonly atHead?: true;
 }
 
 /** The blow that last struck a unit and where its attacker stood. A record starts with no hit. */
@@ -72,6 +77,7 @@ interface HitReach {
   /** The health cost defaults to zero. */
   readonly damage?: number;
   readonly contactAhead?: number;
+  readonly atHead?: true;
 }
 
 /**
@@ -88,7 +94,7 @@ export function hit(impact: Impact, reach: HitReach): Hit {
 
   validateObject(reach, 'reach');
 
-  const { height, near, far, damage = 0, contactAhead, targets } = reach;
+  const { height, near, far, damage = 0, contactAhead, targets, atHead } = reach;
 
   if (targets !== undefined && !['first', 'all'].includes(targets)) {
     throw new RangeError("targets must be 'first' or 'all'");
@@ -131,5 +137,6 @@ export function hit(impact: Impact, reach: HitReach): Hit {
     damage,
     contactAhead,
     ...(targets !== undefined && { targets }),
+    ...(atHead === true && { atHead }),
   };
 }

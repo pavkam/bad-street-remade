@@ -132,13 +132,14 @@ An enemy added to the shipped cast also needs two things that live outside its f
 
 What an enemy is like, apart from its pictures and its moves, is one value of the type `Attributes` ([`enemies/index.ts`](../src/units/enemies/index.ts)). State only what differs from `DEFAULT_ATTRIBUTES`:
 
-| Attribute             | Default        | What it says                                                                     |
-| --------------------- | -------------- | -------------------------------------------------------------------------------- |
-| `size`                | `Ordinary`     | How much of the street it needs. See [Sizes](#sizes).                            |
-| `health`              | 3              | The blows it can take, as the reactions count them.                              |
-| `timeoutMilliseconds` | none: it stays | Milliseconds before the street sends it away.                                    |
-| `tooHeavyToLift`      | `false`        | The player strains against it and collapses, and it shakes off a transformation. |
-| `unanswered`          | none           | The blows that do not move it: `unanswered: [Impact.Lift]`.                      |
+| Attribute             | Default        | What it says                                                                                                                 |
+| --------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `size`                | `Ordinary`     | How much of the street it needs. See [Sizes](#sizes).                                                                        |
+| `health`              | 3              | The blows it can take, as the reactions count them.                                                                          |
+| `timeoutMilliseconds` | none: it stays | Milliseconds before the street sends it away.                                                                                |
+| `tooHeavyToLift`      | `false`        | The player strains against it and collapses, and it shakes off a transformation.                                             |
+| `unanswered`          | none           | The blows that do not move it: `unanswered: [Impact.Lift]`.                                                                  |
+| `headOutOfReach`      | `false`        | Too tall to be had by the head: a hit marked `atHead` does nothing to it, and it is told through `whenHeadMissed(attacker)`. |
 
 A sound of its own is a value beside it (`thud` above), which a move passes to `actor.sound`: [The sounds of the game](../src/sounds/README.md) says how one is written. The shipped ones are imported from [`index.ts`](../src/sounds/index.ts) there.
 
@@ -322,9 +323,9 @@ The function itself identifies the counter. Passing a new inline function on eve
 
 `fighter()` gives you a base object with the usual reactions to blows. Add your own hooks and moves with `Object.assign` and return the same object so shared moves can call the hooks you supply. Shorty and biker use `enemyUnit()` directly because they handle blows differently.
 
-- **Hooks:** `initialBehavior`, `answerToImpact`, `answerToSignal`, `answerToDeath`, `answerToTimeout`, `whenDead`, `whenTimedOut`, `hearsSignal`, `canStrike`, `acceptsHit`, `whenStruck`, `whenGrabbed`, `drawnPose`.
+- **Hooks:** `initialBehavior`, `answerToImpact`, `answerToSignal`, `answerToDeath`, `answerToTimeout`, `whenDead`, `whenTimedOut`, `hearsSignal`, `canStrike`, `acceptsHit`, `isHeadOutOfReach`, `whenHeadMissed`, `whenStruck`, `whenGrabbed`, `drawnPose`.
 
-`initialBehavior` reads `starts`; override it only when a start depends on more than its name. The four answers choose an action: `answerToSignal` when another unit sends a signal (a blast), the others as their names say. `whenDead` and `whenTimedOut` are the moves `answerToDeath` and `answerToTimeout` play. `whenGrabbed(holder)` runs after a successful grab. The bulldog uses it to show a speech bubble above the holder. `whenStruck` runs as a hit lands, before the reaction to it (the granny's purse comes nearer). `drawnPose(shown)` gives another drawing for the pose the rules show, for something only the eye should notice: the granny is empty-handed while her purse flies.
+`initialBehavior` reads `starts`; override it only when a start depends on more than its name. The four answers choose an action: `answerToSignal` when another unit sends a signal (a blast), the others as their names say. `whenDead` and `whenTimedOut` are the moves `answerToDeath` and `answerToTimeout` play. `whenGrabbed(holder)` runs after a successful grab. The bulldog uses it to show a speech bubble above the holder. `isHeadOutOfReach()` says that a blow aimed at the head (a hit declared `atHead`) cannot land, and `whenHeadMissed(attacker)` runs when one was tried in reach: the dribbler answers with the ball. `whenStruck` runs as a hit lands, before the reaction to it (the granny's purse comes nearer). `drawnPose(shown)` gives another drawing for the pose the rules show, for something only the eye should notice: the granny is empty-handed while her purse flies.
 
 A verb returns nothing, or a flag, unless it says that it yields a signal.
 

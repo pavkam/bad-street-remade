@@ -148,8 +148,9 @@ const attacks = [
 ];
 
 test('every declared enemy strike has a contact test', () => {
-  // The heart contacts the player in the real pickup scenario below.
-  const covered = new Set(['flying-heart/touch']);
+  // The heart contacts the player in the real pickup scenario below, and the ball the dribbler
+  // answers with in tests/gameplay/out-of-reach.test.mjs.
+  const covered = new Set(['flying-heart/touch', 'basketball/inTheFace']);
 
   for (const [preset, , strokes] of attacks) {
     for (const [, hit] of strokes) {

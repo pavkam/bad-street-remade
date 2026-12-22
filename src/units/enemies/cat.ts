@@ -1,12 +1,13 @@
 import { speechBubble } from '../props/speech-bubble.js';
-import { CAT_CLING_RAKES, hasCatOnFace } from '../player.js';
+import { CAT_CLING_RAKES, hasCatOnFace, kickHeldOut } from '../player.js';
 import { Interruption } from '../state.js';
 import type { Unit } from '../unit.js';
 import type { UnitState } from '../state.js';
 import type { BlowPrice } from './index.js';
-import { catYowl } from '../../sounds/index.js';
+import { catYowl, kick } from '../../sounds/index.js';
 import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
+import { Facing } from '../facing.js';
 import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { hit } from '../hit.js';
@@ -52,6 +53,9 @@ export function catChase(): {
 /** Drawings of its paws for each time they go round, and how long each lasts. */
 const RAKE_DRAWINGS = 4;
 const RAKE_POSE_MS = 111;
+
+/** A kick held out meets the leaping cat from this far off, a leg and a bit. */
+const KICK_MEETS_FROM = 90;
 
 /** After a scratch it waits this many drawings for him to be shown with it on his face. */
 const GRIP_WAIT_DRAWINGS = 2;
@@ -233,7 +237,39 @@ export const cat = enemy({
           actor.setInterruption(Interruption.ByAnything);
         },
 
+        /**
+         * It leapt into a kick: a leg held out towards it meets it before its claws meet his face.
+         * It is a blow like any other, so catching it afterwards pays nothing.
+         */
+        meetsKick(): boolean {
+          const { player } = actor.game.play;
+          const boot = kickHeldOut(player);
+          const kicker = actor.game.play.unitOf(player);
+          const ahead = actor.state.seen.projectedX - player.seen.projectedX;
+          const facesIt = (player.seen.facing === Facing.Right) === ahead > 0;
+
+          if (
+            boot === undefined ||
+            kicker === undefined ||
+            !facesIt ||
+            Math.abs(ahead) > KICK_MEETS_FROM
+          ) {
+            return false;
+          }
+
+          actor.sound(kick, 'the kick meets the leaping cat');
+          actor.receiveHit(kicker, boot);
+
+          return true;
+        },
+
         *linkedAttack(): UnitSequence {
+          if (!chase.carried && actor.meetsKick()) {
+            yield actor.resume();
+
+            return;
+          }
+
           if (chase.carried || !actor.strike(hits.scratch)) {
             actor.scratchInFlight();
             yield actor.resume();

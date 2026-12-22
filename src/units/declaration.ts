@@ -166,7 +166,7 @@ function validateDeclaration<Poses extends string, Hits extends string>(
 
   if (attributes !== undefined) {
     validateObject(attributes, 'attributes');
-    const { size, tooHeavyToLift, unanswered } = attributes;
+    const { size, tooHeavyToLift, unanswered, headOutOfReach } = attributes;
 
     if (size !== undefined) {
       validateSize(size);
@@ -174,6 +174,10 @@ function validateDeclaration<Poses extends string, Hits extends string>(
 
     if (tooHeavyToLift !== undefined) {
       validateBoolean(tooHeavyToLift, 'tooHeavyToLift');
+    }
+
+    if (headOutOfReach !== undefined) {
+      validateBoolean(headOutOfReach, 'headOutOfReach');
     }
 
     if (unanswered !== undefined) {

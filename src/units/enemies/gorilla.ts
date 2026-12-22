@@ -61,7 +61,8 @@ const ENTRY_NEARER_UNITS = 20;
 export const gorilla = enemy({
   name: 'gorilla',
   // He is not lifted.
-  attributes: { health: 5, timeoutMilliseconds: 80000, unanswered: [Impact.Lift] },
+  // Dirt in the eyes is nothing to him: he does not so much as blink.
+  attributes: { health: 5, timeoutMilliseconds: 80000, unanswered: [Impact.Lift, Impact.Dust] },
   poses: {
     WalkKnucklesDown: { bearing: 2, frames: [{ picture: 'walk-knuckles-bent', offsetX: -1 }] },
     WalkFrontArmDown: {

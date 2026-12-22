@@ -172,6 +172,9 @@ const doing = (method) => (unit) => unit.beginBehavior({ create: () => unit[meth
 const struck = (impact) => (unit, stage) =>
   unit.receiveHit(unitsOf(stage)[0], hit(impact, { height: 32, near: 0, far: 40, damage: 1 }));
 
+/** The turn after the cat's entrance at which a spinning kick is out when it leaps. */
+const KICK_AT_TURN = 12;
+
 const EVENTS = {
   'standing jump and landing': () => playerMove('standingJump', 300),
   'running jump and landing': () => playerMove('runningJump', 300),
@@ -224,6 +227,18 @@ const EVENTS = {
     alone('businessman', { act: doing('swingBriefcase'), milliseconds: 700 }),
   'cat leaps': () => alone('cat', { act: doing('leapAttack'), milliseconds: 700 }),
   'cat on the face': () => alone('cat', { x: 150, milliseconds: 5000 }),
+  'cat leaps into a kick': () => {
+    const stage = startCast({ cast: [{ preset: 'cat', x: 240 }] });
+    const heard = listen(stage.game);
+
+    for (let turn = 0; turn < KICK_AT_TURN + 12; turn++) {
+      stage.game.keyboard.heldButtons = () =>
+        new Set(turn >= KICK_AT_TURN && turn < KICK_AT_TURN + 4 ? ['attack', 'left'] : []);
+      stage.update();
+    }
+
+    return heard();
+  },
   'old man loses his temper for nothing': () =>
     alone('old-man-from-right', {
       x: 140,
@@ -335,6 +350,7 @@ const EXPECTED = {
   'businessman swings his briefcase': 'briefcase',
   'cat leaps': 'catYowl',
   'cat on the face': 'catYowl, catScreech x7',
+  'cat leaps into a kick': 'swing, catYowl, kick',
   'old man loses his temper for nothing': 'cane, spinningHit',
   'pimp pokes with his cane': 'cane',
   'pimp backhands': 'thugOuterStrike',

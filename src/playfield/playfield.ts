@@ -19,6 +19,7 @@ import {
 } from '../utils.js';
 import { camera } from './camera.js';
 import { chatter } from './chatter.js';
+import { dirt } from './dirt.js';
 import { broadcast, strike } from './combat.js';
 import { streetScenery } from './drawing.js';
 import { encounter } from './encounter.js';
@@ -116,6 +117,7 @@ export function playfield(
 
   const talk = options.chatter && chatter({ units, ...options.chatter });
   const scenery = streetScenery({ camera: view, units, pictures: cast.pictures, replacements });
+  const grit = dirt({ units, pictures: cast.pictures });
   const motion = unitMotion(units, view);
   const script = encounter(
     {
@@ -315,7 +317,10 @@ export function playfield(
       }
     },
     draw(target, outgoing, progress) {
-      scenery.draw(target, outgoing, progress, animationMs, talk?.draw);
+      scenery.draw(target, outgoing, progress, animationMs, (surface, head, shown, timeMs) => {
+        grit.draw(surface, head, shown, timeMs);
+        talk?.draw(surface, head, shown, timeMs);
+      });
     },
     hide() {
       script.state.scrollGate = 'scrolling';

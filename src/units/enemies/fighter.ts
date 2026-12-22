@@ -169,6 +169,10 @@ function baseFighter(game: UnitContext, state: UnitState): Fighter {
       return beyondEntryLimit(actor.state.x);
     },
 
+    isHeadOutOfReach(): boolean {
+      return actor.definition.attributes.headOutOfReach;
+    },
+
     /** Whether its whole body is on the screen, so that words over its head can be read. */
     isInView(): boolean {
       const sprite = actor.sprite();

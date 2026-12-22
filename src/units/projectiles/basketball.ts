@@ -32,6 +32,14 @@ export const basketball = companion({
   /** The thrown ball: it falls as it flies, at a rate picked for the throw, until it hits or is spent. */
   hits: {
     ball: hit(Impact.Combination, { height: { top: 30, bottom: 20 }, near: 0, far: 32, damage: 4 }),
+    /** Put in the face of one who tried for the dribbler's head: it stings more than it hurts. */
+    // It flies at the height of his head, and takes him anywhere from the brow to the chest.
+    inTheFace: hit(Impact.Combination, {
+      height: { top: 30, bottom: -20 },
+      near: 0,
+      far: 32,
+      damage: 2,
+    }),
   },
   unit:
     ({ poses, hits }) =>
@@ -40,9 +48,23 @@ export const basketball = companion({
 
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.throwBasketball(),
+        // Level and at the height it left his hands, until it meets a face or the edge of the screen.
+        [SpawnBehavior.PointBlank]: () => actor.flyLevel(),
       };
       const actor = Object.assign(base, {
         starts,
+
+        *flyLevel(): UnitSequence {
+          actor.setInterruption(Interruption.ByNothing);
+          actor.copyPartnerMovementFacing();
+          actor.leaveAtScreenEdge();
+
+          do {
+            yield actor.presentFrame(step(poses.ThrownBasketball, { unitsPerSecond: 378 }));
+          } while (!actor.strike(hits.inTheFace));
+
+          yield actor.remove();
+        },
 
         *throwBasketball(): UnitSequence {
           actor.setInterruption(Interruption.ByNothing);

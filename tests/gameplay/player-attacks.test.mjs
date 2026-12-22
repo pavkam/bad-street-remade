@@ -109,11 +109,11 @@ const attacks = {
     attempts: [167],
     damage: 2,
     points: 150,
+    // The dribbler's head is out of reach of the palms.
     targets: [
       'thug',
       'businessman',
       'pimp',
-      'dribbler',
       'granny',
       'old-man',
       'cat-lady',
@@ -136,8 +136,11 @@ const attacks = {
     attempts: [167],
     damage: 0,
     points: 10,
-    // Dirt is no blow: the ones to leave alone do not so much as blink at it.
-    targets: standing.filter((kind) => kind !== 'old-man' && kind !== 'cat-lady'),
+    // Dirt is no blow: the ones to leave alone do not so much as blink at it. It falls short of
+    // the dribbler's eyes, and the gorilla does not mind it.
+    targets: standing.filter(
+      (kind) => !['old-man', 'cat-lady', 'dribbler', 'gorilla'].includes(kind),
+    ),
   },
   slap: {
     street: 11,
@@ -197,7 +200,8 @@ const attacks = {
     attempts: [56],
     damage: 1,
     points: 25,
-    targets: standing,
+    // He cannot pull the dribbler's head down to his knee.
+    targets: standing.filter((kind) => kind !== 'dribbler'),
     // A hand laid on the old man is answered with the cane as soon as he is let go.
     exceptions: { bruiser: { playerDamage: 5 }, 'old-man': { playerDamage: 1 } },
   },

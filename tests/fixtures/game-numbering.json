@@ -300,6 +300,7 @@
         "health": 10,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -311,6 +312,7 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -322,6 +324,7 @@
         "health": 6,
         "tooHeavyToLift": false,
         "unanswered": ["linked"],
+        "headOutOfReach": true,
         "answersHoldWithBubble": false
       }
     },
@@ -333,6 +336,7 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -344,6 +348,7 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -355,6 +360,7 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -365,7 +371,8 @@
         "size": "ordinary",
         "health": 5,
         "tooHeavyToLift": false,
-        "unanswered": ["lift"],
+        "unanswered": ["lift", "dust"],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false,
         "timeoutFrames": 1440
       }
@@ -378,6 +385,7 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -389,6 +397,7 @@
         "health": 5,
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
+        "headOutOfReach": false,
         "answersHoldWithBubble": true,
         "timeoutFrames": 480
       }
@@ -401,6 +410,7 @@
         "health": 4,
         "tooHeavyToLift": false,
         "unanswered": ["lift", "stagger", "knockback"],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false,
         "timeoutFrames": 1280
       }
@@ -413,6 +423,7 @@
         "health": 5,
         "tooHeavyToLift": true,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -424,6 +435,7 @@
         "health": 10,
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -435,6 +447,7 @@
         "health": 10,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false,
         "timeoutFrames": 128
       }
@@ -447,6 +460,7 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -458,6 +472,7 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false,
         "timeoutFrames": 48
       }
@@ -470,6 +485,7 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -481,6 +497,7 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -492,6 +509,7 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -503,6 +521,7 @@
         "health": 4,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -514,6 +533,7 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -525,6 +545,7 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -536,6 +557,7 @@
         "health": 2,
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false,
         "timeoutFrames": 480
       }
@@ -548,6 +570,7 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -559,6 +582,7 @@
         "health": 6,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -570,6 +594,7 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     },
@@ -581,6 +606,7 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
+        "headOutOfReach": false,
         "answersHoldWithBubble": false
       }
     }
