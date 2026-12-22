@@ -28,9 +28,12 @@ const BACKHAND_FROM = 40;
 /** Whenever he sets off he adjusts his coat first. */
 const COMPOSURE_MS = 667;
 
-/** The pimp and his girls: whether he is down. The girls work for nobody who is on the floor. */
-export function pimpCrew(): { pimpDown: boolean } {
-  return { pimpDown: false };
+/**
+ * The pimp and his girls: how many pimps have gone down in this game. A girl who sees the number
+ * rise walks off, for she works for nobody who is on the floor.
+ */
+export function pimpCrew(): { downs: number } {
+  return { downs: 0 };
 }
 
 /**
@@ -109,7 +112,7 @@ export const pimp = enemy({
 
         /** Down for good: the girls see it. */
         *whenDead(): UnitSequence {
-          crew.pimpDown = true;
+          crew.downs += 1;
           yield* fall();
         },
 
@@ -186,8 +189,6 @@ export const pimp = enemy({
           yield actor.presentFrame(step(poses.CanePoke, { milliseconds: 222 }));
         },
       });
-
-      crew.pimpDown = false;
 
       return actor;
     }),

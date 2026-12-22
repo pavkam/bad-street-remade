@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameParameters } from '../../dist/parameters.js';
 import { startCast, startStreet } from '../adapters/play-stage.mjs';
+import { bringIn } from '../adapters/street-units.mjs';
 
 const FULL = GameParameters.player.maxHealth;
 const always = (limit) => limit - 1;
@@ -71,7 +72,24 @@ test('when the pimp goes down his girls walk out on him', () => {
     null,
     'and so is she',
   );
-  assert.equal(stage.first === undefined, false);
+});
+
+test('a girl who arrives after a pimp went down stays and fights', () => {
+  const stage = startCast({ cast: [{ preset: 'pimp', x: 300 }] });
+
+  stage.update(10);
+  stage.first('pimp').health = 0;
+  assert.notEqual(
+    stage.until(() => !stage.present('pimp'), 900),
+    null,
+  );
+  bringIn(stage.game, 'street-girl-from-right', { at: 300 });
+  assert.notEqual(
+    stage.until(() => stage.player.health < FULL, 900),
+    null,
+    'she swings at him',
+  );
+  assert.equal(stage.present('street-girl'), true);
 });
 
 test('the Strip has a pimp and a girl', () => {

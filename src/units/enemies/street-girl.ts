@@ -116,6 +116,8 @@ export const streetGirl = enemy({
   unit: ({ poses, hits }) =>
     fighter((base) => {
       const crew = base.game.shared(pimpCrew);
+      /** The pimps already down when she arrived: those were not hers. */
+      const downsOnArrival = crew.downs;
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.approach(),
       };
@@ -133,7 +135,7 @@ export const streetGirl = enemy({
           );
 
           for (;;) {
-            if (crew.pimpDown) {
+            if (crew.downs !== downsOnArrival) {
               // Nobody is paying her to stay.
               actor.state.timeout.passed = true;
             }
