@@ -36,6 +36,13 @@ const SHOVE_MAX_UNITS = 128;
 const SEEN_AT_EDGE_UNITS = 2 * StreetColumnUnits;
 
 /**
+ * A blow puts a player who is in the air on the ground in one turn. The picture falls there instead,
+ * faster and faster: from the top of his highest jump in this time, in which he is seen to reel.
+ */
+const FALL_UNITS = 72;
+const FALL_MS = 222;
+
+/**
  * A camera that follows goes forward by a whole column and then rests for a turn or two. The picture shows
  * the street, and everyone on it, at the mean of the camera's places over this many turns: both of its
  * paces come out as one even glide.
@@ -59,6 +66,8 @@ type Sprite = NonNullable<ReturnType<Unit['sprite']>> & {
   spotTurns?: number;
   /** The blows the unit had started to react to when sampled; a new one changes the drawing at once. */
   blowsTaken?: number;
+  /** Where the feet were, and when, as a blow took him out of the air; while he is seen to fall. */
+  fall?: { readonly bottom: number; readonly startMs: number } | undefined;
   sequence?: {
     animation: NonNullable<Pose['animation']>;
     startMs: number;
@@ -161,12 +170,13 @@ export function streetScenery(options: {
 
           // Whoever is gone, or put elsewhere, keeps his last place on the street until the turn is over.
           // Only one who has been struck is seen to be struck from the first picture of the turn.
-          const placement = shifted(
+          const moved = shifted(
             to && to.blowsTaken !== from.blowsTaken
               ? struck(from, to, progress, (view.left - previous.view.left) * (1 - progress))
               : (between(from, to, progress) ?? shifted(from, -scroll)),
             lag - hold,
           );
+          const placement = falling(moved, to?.fall ?? from.fall, at);
 
           drawn.set(unit, placement);
           sprite(surface, placement, at);
@@ -186,7 +196,11 @@ export function streetScenery(options: {
       const drawn = new Map<Unit, Sprite>();
 
       for (const [unit, to] of sprites) {
-        const placement = shifted(to, (to.trail ?? 0) + lag - (to.hold ?? 0));
+        const placement = falling(
+          shifted(to, (to.trail ?? 0) + lag - (to.hold ?? 0)),
+          to.fall,
+          next.timeMs,
+        );
 
         drawn.set(unit, placement);
         sprite(surface, placement, next.timeMs);
@@ -236,6 +250,10 @@ export function streetScenery(options: {
       placement.hold = holdAtEdge(placement.right, lag, prior, previous?.lag ?? 0);
       placement.spotTurns = spotTurnsOf(unit.state);
       placement.blowsTaken = blowsTakenBy(unit.state);
+
+      if (unit.state === units.player && prior && previous) {
+        placement.fall = fallOf(placement, prior, previous.timeMs, timeMs);
+      }
 
       // A swing moves whom it holds from hand to hand: easing that would leave him behind.
       if (unit.state !== units.player && prior?.spotTurns === placement.spotTurns && previous) {
@@ -547,7 +565,36 @@ function struck(from: Sprite, to: Sprite, progress: number, scroll: number): Spr
   // Measured back from the new place, which may lie past the seam of the world.
   const along = trailBetween(from, to, progress) - travelBetween(from.x, to.x) * ahead;
 
-  return { ...shifted(to, along), top: to.top - (to.bottom - from.bottom) * ahead };
+  const above = (to.bottom - from.bottom) * ahead;
+
+  return { ...shifted(to, along), top: to.top - above, bottom: to.bottom - above };
+}
+
+/** The fall that goes on, or starts with the blow of this turn, until his feet are where the rules put them. */
+function fallOf(
+  placement: Sprite,
+  prior: Sprite,
+  previousMs: number,
+  timeMs: number,
+): Sprite['fall'] {
+  const fall =
+    placement.blowsTaken === prior.blowsTaken
+      ? prior.fall
+      : { bottom: falling(prior, prior.fall, previousMs).bottom, startMs: previousMs };
+
+  return falling(placement, fall, timeMs).bottom < placement.bottom ? fall : undefined;
+}
+
+/** The same drawing, no lower than he has fallen by then. */
+function falling(sprite: Sprite, fall: Sprite['fall'], timeMs: number): Sprite {
+  if (!fall) {
+    return sprite;
+  }
+
+  const fallen = fall.bottom + FALL_UNITS * ((timeMs - fall.startMs) / FALL_MS) ** 2;
+  const above = Math.max(0, sprite.bottom - fallen);
+
+  return { ...sprite, top: sprite.top - above, bottom: sprite.bottom - above };
 }
 
 /**
@@ -579,5 +626,6 @@ function between(from: Sprite, to: Sprite | undefined, progress: number): Sprite
     x: from.x + along,
     left: from.left + along,
     top: from.top + dy * progress,
+    bottom: from.bottom + dy * progress,
   };
 }

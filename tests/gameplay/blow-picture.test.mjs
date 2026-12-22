@@ -3,7 +3,9 @@ import test from 'node:test';
 import artwork from '../../dist/compiled-artwork.js';
 import { simulationSteps, STEP_MS } from '../../dist/timing.js';
 import { Facing } from '../../dist/units/facing.js';
+import { Impact } from '../../dist/units/impact.js';
 import { step } from '../../dist/units/shared/frames.js';
+import { UnitSignal } from '../../dist/units/signal.js';
 import { liveFight } from '../adapters/live-fight.mjs';
 import { unitKinds } from '../adapters/shipped.mjs';
 
@@ -34,7 +36,8 @@ function onDisplay({ game, field }) {
     const screen = {
       view: () => screen,
       fill() {},
-      draw: (left, _top, picture) => sprites.push({ left, name: nameOf.get(picture) }),
+      draw: (left, top, picture, { height }) =>
+        sprites.push({ left, foot: top + height, name: nameOf.get(picture) }),
     };
 
     field.draw(screen, outgoing, progress);
@@ -144,3 +147,100 @@ test("the blast of Shorty's bomb is seen on the player in the turn it costs him 
   assert.ok(state.health < health, 'the bomb goes off');
   await shownStruck(fight, state, pictures, []);
 });
+
+/** Within this many turns of the blow he is down, while he is still seen to reel. */
+const FALL_TURNS = 4;
+
+/** He jumps, and at the top `strike` meets him. Gives back his drawn feet, picture by picture, from there on. */
+async function feetFromTheTop(kind, strike) {
+  const fight = await liveFight({
+    streetIndex: 4,
+    playerX: 160,
+    facing: Facing.Right,
+    cast: [
+      {
+        preset: kind,
+        x: 300,
+        facing: Facing.Left,
+        *move(unit) {
+          for (;;) {
+            yield unit.presentFrame({
+              ...step(unit.definition.poses.reactions.stance),
+              stop: true,
+            });
+          }
+        },
+      },
+    ],
+  });
+  const pictures = onDisplay(fight);
+  const { state } = fight.player;
+  const feet = () =>
+    pictures().map((sprites) => sprites.find(({ name }) => name?.startsWith('player/')).foot);
+  const standing = state.y;
+  let before;
+
+  // The first turns only take the order.
+  do {
+    before = state.y;
+    await fight.turn(['up']);
+  } while (state.y < before || state.y === standing);
+
+  strike(fight.player, fight.others[0]);
+  feet();
+
+  const seen = [];
+
+  for (let turn = 0; turn < 12; turn++) {
+    await fight.turn();
+    seen.push(...feet());
+  }
+
+  return seen;
+}
+
+/** The farthest the feet come down from one picture to the next. */
+const fastestFall = (feet) =>
+  Math.max(...feet.slice(1).map((foot, picture) => foot - feet[picture]));
+
+const blowOf = (kind, impact) => (player, enemy) =>
+  player.receiveHit(
+    enemy,
+    Object.values(unitKinds[kind].hits).find((hit) => hit.impact === impact),
+  );
+
+for (const { name, kind, strike, flung = false } of [
+  { name: 'a knife', kind: 'thug-from-right', strike: blowOf('thug', Impact.Combination) },
+  { name: 'a rolling kick', kind: 'black-belt', strike: blowOf('black-belt', Impact.Lift) },
+  { name: 'a motorbike', kind: 'thug-from-right', strike: blowOf('biker', Impact.Knockdown) },
+  // These fling him up again from the ground.
+  { name: 'a belly', kind: 'bruiser', strike: blowOf('bruiser', Impact.Linked), flung: true },
+  {
+    name: 'a blast',
+    kind: 'thug-from-right',
+    strike: (player, sender) => player.receiveSignal(sender, UnitSignal.Blast),
+    flung: true,
+  },
+]) {
+  test(`a player whom ${name} strikes in the air is seen to fall no faster than he lands by himself`, async () => {
+    const own = await feetFromTheTop(kind, () => {});
+    const struck = await feetFromTheTop(kind, strike);
+    const street = own.at(-1);
+
+    assert.ok(street - struck[0] > 40, `he is struck ${street - struck[0]} units up`);
+    assert.ok(
+      fastestFall(struck) <= fastestFall(own),
+      `he falls ${fastestFall(struck)} units in a picture, and lands at ${fastestFall(own)}`,
+    );
+
+    if (!flung) {
+      // The blow is taken up in the turn after it lands.
+      const down = struck.slice((REFRESHES + 1) * (FALL_TURNS + 2));
+
+      assert.ok(
+        down.every((foot) => Math.abs(foot - street) <= 2),
+        `he is not down yet: ${struck.map(Math.round).join(' ')}`,
+      );
+    }
+  });
+}
