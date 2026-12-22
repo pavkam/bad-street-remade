@@ -90,19 +90,12 @@ test('after a pause the game goes on from where it is, however long the clock ha
   assert.deepEqual(await frames(3), [100_002, 100_003, 100_004]);
 });
 
-test('Play goes straight to the title for three seconds or until a key', async () => {
+test('Play goes straight to the menu: no card stands before it and no time passes', () => {
   const { game, clock, shown } = pacedGame();
 
-  await game.lobby.open();
-  assert.deepEqual(shown, [0]);
-  assert.equal(clock.tick, 54);
-
-  const hurried = pacedGame();
-
-  hurried.game.keyboard.press('Enter', '\r');
-  await hurried.game.lobby.open();
-  assert.deepEqual(hurried.shown, [0]);
-  assert.equal(hurried.clock.tick, 1);
+  game.lobby.open();
+  assert.deepEqual(shown, []);
+  assert.equal(clock.tick, 0);
 });
 
 test('the game holds a still picture without composing frames or advancing the stage', async (t) => {

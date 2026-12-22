@@ -3,6 +3,9 @@ import { PNG } from 'pngjs';
 import { seededRandom } from './seeded-random.mjs';
 import { frameOf, playInNode } from './node-game.mjs';
 
+/** A little more than one turn of the game, in milliseconds. */
+const FIRST_TURN_MS = 56;
+
 export async function openGame(page, url = process.env.BADSTR_URL) {
   // Seed only this browser context, before the shipped module or its audio code runs.
   await page.addInitScript(`Math.random = (${seededRandom})();`);
@@ -15,9 +18,13 @@ export async function openGame(page, url = process.env.BADSTR_URL) {
     globalThis.refreshTimes = {};
     let start;
 
-    prototype.putImageData = function (...args) {
-      start ??= performance.now();
+    // The clock stands still from here until the game has started, so this is the game's first moment.
+    // Its first picture comes a turn later.
+    globalThis.addEventListener('DOMContentLoaded', () => {
+      start = performance.now();
+    });
 
+    prototype.putImageData = function (...args) {
       if (globalThis.refreshing) {
         globalThis.refreshTimes[globalThis.shownFrames] = performance.now() - start;
       }
@@ -48,8 +55,11 @@ export async function openGame(page, url = process.env.BADSTR_URL) {
   await page.goto(url);
   const canvas = page.locator('#game');
 
-  await expect.poll(() => shownFrames(page)).toBeGreaterThan(0);
+  // The game takes the focus as it starts. It opens on its menu, which it draws on its first turn, and
+  // the clock stands still: pass that one turn.
   await expect(canvas).toBeFocused();
+  await page.clock.runFor(FIRST_TURN_MS);
+  await expect.poll(() => shownFrames(page)).toBeGreaterThan(0);
 
   return canvas;
 }

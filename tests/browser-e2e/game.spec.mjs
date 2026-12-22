@@ -4,14 +4,12 @@ import { playInNode } from './node-game.mjs';
 
 const SECOND = 1000;
 
-/** From the loaded page to the menu, through the title credits. */
+/** The loaded page, a quarter second on: the game opens on its menu. */
 async function openMenu(page) {
   const played = await PlayedPage.open(page);
 
-  const title = await played.see('title');
-
-  await page.clock.runFor(3.25 * SECOND);
-  expect(await played.see('menu')).not.toEqual(title);
+  await page.clock.runFor(0.25 * SECOND);
+  await played.see('menu');
 
   return played;
 }
@@ -40,17 +38,17 @@ test('the demo starts after nine seconds on the menu', async ({ page }) => {
   const played = await openMenu(page);
   const menu = await shownFrames(page);
 
-  // The page shows three seconds of credits. The menu has been visible for a quarter second.
-  await page.clock.runFor(8_749);
+  // The menu has been visible for a quarter second.
+  await page.clock.runFor(8_700);
   expect(await shownFrames(page)).toBe(menu);
 
-  await page.clock.runFor(150);
+  await page.clock.runFor(200);
   expect(await shownFrames(page)).toBeGreaterThan(menu);
 
   await page.keyboard.down('Enter');
   await page.clock.runFor(400);
   expect(await played.see('menu after holding Enter during the demo')).toEqual(
-    played.seen[1].frame,
+    played.seen[0].frame,
   );
   const returned = await shownFrames(page);
 
@@ -106,7 +104,7 @@ test('the menu and stage card stay on Canvas without repeated writes', async ({ 
   expect(await shownFrames(page)).toBeGreaterThan(menu + 2);
 });
 
-test('the first street: menu, walk, attack, score, quit back to the title', async ({ page }) => {
+test('the first street: menu, walk, attack, score, quit back to the menu', async ({ page }) => {
   const played = await openMenu(page);
 
   await played.press('Digit3');
@@ -148,7 +146,7 @@ test('the first street: menu, walk, attack, score, quit back to the title', asyn
   await page.clock.runFor(500);
   await expect(played.canvas).toBeFocused();
   await expect(page.getByRole('status')).toBeHidden();
-  expect(await played.see('title after Ctrl+X')).toEqual(played.seen[0].frame);
+  expect(await played.see('menu after Ctrl+X')).toEqual(played.seen[0].frame);
   expect(await page.pageErrors()).toEqual([]);
 });
 

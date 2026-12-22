@@ -345,7 +345,7 @@ test('browser timing rejects invalid deadlines and non-finite waits', async (t) 
   assert.throws(() => browser.waitMilliseconds('1'), TypeError);
 });
 
-// Let the real loop show its title and pause at the first clock wait.
+// Let the real loop reach its menu and pause at the first clock wait.
 function pauseOpening(t, browser) {
   let resume;
 
@@ -477,7 +477,7 @@ test('Control attacks with the arrows while Control shortcuts stay with the brow
   await session;
 });
 
-test('without a button the game starts silent, a gesture unlocks sound and every ending returns to the title', async (t) => {
+test('without a button the game starts silent, a gesture unlocks sound and every ending returns to the menu', async (t) => {
   const h = harness(t);
   const games = [];
   const { canvas, status } = h.elements;
@@ -989,7 +989,14 @@ test('unavailable audio and cleanup errors still leave the game restartable', as
   t.mock.method(globalThis.AudioContext.prototype, 'close', async () => {
     throw Error('Audio already closed');
   });
+  // The menu is drawn after a wait. Stop at the first wait that finds it on the screen.
+  const waitUntil = h.browser.waitUntil.bind(h.browser);
+
   t.mock.method(h.browser, 'waitUntil', async (deadline) => {
+    if (h.frames.length === 0) {
+      return waitUntil(deadline);
+    }
+
     h.games.at(-1).stop();
 
     return deadline;
@@ -997,7 +1004,7 @@ test('unavailable audio and cleanup errors still leave the game restartable', as
 
   await h.browser.initialize(embedded);
   await h.browser.start();
-  assert.equal(h.frames.length, 1, 'the title can run silently');
+  assert.equal(h.frames.length, 1, 'the menu can run silently');
   assert.equal(h.contexts[0].oscillator.stopped, true);
   assert.equal(warnings.mock.callCount(), 2);
   assert.equal(h.intervals.size, 0);
@@ -1053,7 +1060,7 @@ function sendKey(host, type, code, key, options = {}) {
   return event.defaultPrevented;
 }
 
-test('leaving the window, hiding the tab or opening the credits asks for a pause, coming back does not', async (t) => {
+test('leaving the window, hiding the tab or the page asking asks for a pause, coming back does not', async (t) => {
   const h = harness(t);
   const resume = pauseOpening(t, h.browser);
 

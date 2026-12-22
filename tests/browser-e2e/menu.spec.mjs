@@ -37,6 +37,9 @@ test('the title and pause menus match the game in Node, including selection, set
   }
 
   await page.clock.runFor(3500);
+  // The menu was drawn before the canvas took this size, and a still screen is not drawn again.
+  // Move the bar away and back.
+  await press('ArrowDown', 'ArrowUp');
   await see('start', 45);
   await press('ArrowDown', 'ArrowRight');
   await see('street two', 62);
@@ -48,6 +51,10 @@ test('the title and pause menus match the game in Node, including selection, set
   await see('controls', 156);
   await press('Escape', 'ArrowDown', 'Enter');
   await see('scores');
+  await press('Escape', 'ArrowDown', 'Enter');
+  await see('credits of the original');
+  await press('Enter');
+  await see('credits', 156);
   await press('Escape', 'ArrowDown', 'ArrowDown', 'Enter');
   await page.clock.runFor(4400);
   await press('Escape');
@@ -141,5 +148,49 @@ test('clicking the displayed rows works after resizing, including both stage arr
   await click(18, 59);
   expect(await readFrame(canvas)).toEqual(opening);
   await expect(page.getByRole('status')).toBeHidden();
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+test('the cat on the title menu opens the source in a new tab, from inside a frame too', async ({
+  page,
+  context,
+}) => {
+  const repository = 'https://github.com/pavkam/bad-street-remade';
+
+  // Nothing leaves the machine: the new tab gets a page of the test's own.
+  await context.route('https://github.com/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: 'the source' }),
+  );
+  await page.route('**/framed.html', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><style>body{margin:0}iframe{display:block;width:100%;height:100vh;border:0}</style><iframe src="/index.html" title="Bad Street Brawler Remade" allow="autoplay; fullscreen"></iframe>',
+    }),
+  );
+
+  async function clickTheCat(canvas) {
+    await expect(canvas).toBeFocused();
+    // The menu is drawn on the game's first turn.
+    await page.waitForTimeout(400);
+    const box = await canvas.boundingBox();
+    const cat = [box.x + box.width * 0.94, box.y + box.height * 0.92];
+
+    await page.mouse.move(...cat);
+    await expect(canvas).toHaveCSS('cursor', 'pointer');
+    const [opened] = await Promise.all([context.waitForEvent('page'), page.mouse.click(...cat)]);
+
+    expect(opened.url()).toBe(repository);
+    await opened.close();
+    // The picture beside the cat leads nowhere and chooses nothing.
+    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.5);
+    await expect(canvas).toHaveCSS('cursor', 'auto');
+  }
+
+  await page.goto(process.env.BADSTR_URL);
+  await clickTheCat(page.locator('#game'));
+  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
+
+  await page.goto(new URL('framed.html', process.env.BADSTR_URL).href);
+  await clickTheCat(page.frameLocator('iframe').locator('#game'));
   expect(await page.pageErrors()).toEqual([]);
 });

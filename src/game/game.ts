@@ -614,7 +614,7 @@ export function game(options: GameOptions = {}): Game {
       ok(scores, 'The high scores need a backdrop');
       ok(menu, 'The title menu needs a backdrop');
       ok(pause, 'The pause menu needs a backdrop');
-      await instance.lobby.open();
+      instance.lobby.open();
 
       while (!instance.isStopped()) {
         const session = await instance.lobby.choose();

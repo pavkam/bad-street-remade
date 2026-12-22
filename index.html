@@ -20,7 +20,6 @@
       height: 100dvh;
       display: flex;
       flex-direction: column;
-      gap: clamp(12px, 3vmin, 30px);
       padding: 20px;
       box-sizing: border-box;
       background:
@@ -70,104 +69,9 @@
     #status:empty {
       display: none;
     }
-    button {
-      font: inherit;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    .credits-button {
-      background: none;
-      color: #55ffff;
-      border: none;
-      padding: 0;
-    }
-    .credits-button:hover,
-    .credits-button:focus-visible {
-      color: #ffff55;
-      text-decoration: underline;
-    }
-    dialog {
-      color: white;
-      background: black;
-      border: 4px solid white;
-      box-shadow: 0 0 0 5px black;
-      padding: 0;
-      text-align: center;
-      font:
-        clamp(10px, 1.7vmin, 16px)/1.6 Arcade,
-        monospace;
-      max-width: 90vw;
-    }
-    dialog::backdrop {
-      background: #080818cc;
-    }
-    dialog h1 {
-      margin: 0;
-      padding: 0.7em;
-      color: #ffff55;
-      background: #0000aa;
-      font-size: 1.5em;
-    }
-    .billing {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 1.6em;
-      padding: 1.6em;
-    }
-    .billing section {
-      flex: 1 0 20em;
-    }
-    .billing h2 {
-      margin: 0;
-      color: #ffff55;
-      font-size: 1em;
-    }
-    .billing p {
-      margin: 0.8em 0 0;
-    }
-    .billing strong {
-      display: block;
-      color: #55ffff;
-      font-weight: normal;
-    }
-    dialog button {
-      margin-bottom: 1.2em;
-      background: #ffff55;
-      color: black;
-      border: none;
-      padding: 0.5em 1.5em;
-    }
-    footer {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.75em 1.8em;
-      font-size: clamp(11px, 1.65vmin, 16px);
-      font-weight: 600;
-    }
-    kbd {
-      display: inline-block;
-      padding: 0.15em 0.5em;
-      margin-right: 0.3em;
-      font:
-        bold 1em ui-monospace,
-        monospace;
-      text-transform: uppercase;
-      color: #ffff55;
-      border: 1px solid #7777cf;
-      border-bottom-width: 3px;
-      border-radius: 0;
-      background: #000073;
-    }
     @media (max-width: 640px) {
       body {
         padding: 10px;
-      }
-    }
-    @media (max-height: 440px) {
-      footer span {
-        display: none;
       }
     }
   </style>
@@ -181,38 +85,7 @@
     ></canvas>
     <p id="status" role="status">Loading...<small>Ironing the spare shorts</small></p>
   </main>
-  <dialog aria-labelledby="credits">
-    <h1 id="credits">CREDITS</h1>
-    <div class="billing">
-      <section>
-        <h2>ORIGINAL GAME</h2>
-        © 1987 Beam Software
-        <p><strong>Programming</strong>Andrew Davie<br />David Pentecost</p>
-        <p><strong>Art</strong>Russel Comte</p>
-        <p><strong>Publisher</strong>Mindscape</p>
-      </section>
-      <section>
-        <h2>REMADE</h2>
-        Bad Street Brawler
-        <p><strong>Browser remake</strong>Alexandru Ciobanu</p>
-        <p><strong>Illustration tool</strong>OpenAI ImageGen</p>
-        <p><strong>Press Start 2P font</strong>CodeMan38</p>
-      </section>
-    </div>
-    <form method="dialog"><button>Close</button></form>
-  </dialog>
-  <footer>
-    <span><kbd aria-label="Arrow keys">← ↑ ↓ →</kbd> Move</span>
-    <span><kbd>Enter</kbd><kbd>Ctrl</kbd> Select / Attack</span>
-    <span><kbd>Esc</kbd> Menu / Back</span>
-    <button class="credits-button" aria-haspopup="dialog">Credits</button>
-  </footer>
   <script>
-    const credits = document.querySelector('dialog');
-
-    document.querySelector('.credits-button').addEventListener('click', () => {
-      credits.showModal();
-    });
     // Control with F1, or with the key left of 1, opens the Punch Lab, the practice street; so does
     // #lab at the end of the address. Nothing on the page says so. Some keyboards and systems keep F1
     // for themselves, so the second key is there for them. The lab takes this page's place in the
@@ -247,10 +120,6 @@
       },
       true,
     );
-    // The keys belong to the game again.
-    credits.addEventListener('close', () => {
-      requestAnimationFrame(() => document.querySelector('#game').focus());
-    });
   </script>
   <script type="module">
     import { browserGame } from './dist/browser-bundle.js';
@@ -259,7 +128,5 @@
 
     await page.initialize();
     void page.start();
-    // Nobody fights with the credits open.
-    document.querySelector('.credits-button').addEventListener('click', () => page.pause());
   </script>
 </html>

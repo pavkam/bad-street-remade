@@ -14,7 +14,8 @@ import type { Lobby } from './index.js';
 /** Time from the first visible menu picture to the demo, in milliseconds. */
 export const DEMO_IDLE_MS = 9_000;
 
-const TITLE_MS = 3000;
+// The card of the original's authors stays this long, unless a key sends it away sooner.
+const ORIGINAL_CREDITS_MS = 6000;
 const DEMO_EXIT_MS = 5556;
 // The menu offers the first three streets of its order, and every street reached after them.
 const INITIAL_STREETS = 3;
@@ -147,6 +148,15 @@ export function lobby(game: Game): Lobby {
             case 'music':
               audio.toggleMusic();
               break;
+            case 'credits':
+              // The game's sign with the authors of the original comes first, then the page of this game's.
+              visible = undefined;
+              await game.showImage(game.assets.title, ORIGINAL_CREDITS_MS, CREDITS);
+              pointer = undefined;
+              parent = selected;
+              selected = 0;
+              page = 'credits';
+              break;
             case 'scores':
             case 'controls':
             case 'quit':
@@ -200,6 +210,12 @@ export function lobby(game: Game): Lobby {
 
       return true;
     },
+    linkAt(x, y) {
+      validateNumber(x, 'x');
+      validateNumber(y, 'y');
+
+      return visible?.link(x, y);
+    },
     get furthestStage() {
       return furthest;
     },
@@ -211,15 +227,9 @@ export function lobby(game: Game): Lobby {
         furthest = Math.max(furthest, reached);
       }
     },
-    async open() {
+    open() {
+      // No card stands before the menu: the game opens on its choices.
       game.startSoundTimer();
-      game.audio.playMusic();
-      await game.showImage(game.assets.title, TITLE_MS, CREDITS);
-
-      if (game.isStopped()) {
-        return;
-      }
-
       game.audio.playMusic();
       game.beginScreen();
       game.playfield.stop();

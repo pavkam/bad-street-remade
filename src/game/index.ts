@@ -68,7 +68,7 @@ export interface GameArtwork {
   splash: Image;
   /** The celebration behind the banner of a won game. A game given none shows the splash. */
   won?: Image;
-  /** Launch art behind the opening credits. */
+  /** The game's sign, behind the credits of the original's authors. */
   title: Image;
   /** The brawler and his boombox beside the title menu. */
   menu: Image;

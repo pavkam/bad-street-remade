@@ -22,7 +22,7 @@ export interface BrowserGame extends TimingProvider {
   /** Load the screen font, and enable Play on a page that has a button. */
   initialize(artwork?: GameArtwork): Promise<void>;
   /**
-   * With a button, run one game until the player quits. Without one, show the title at once
+   * With a button, run one game until the player quits. Without one, show the menu at once
    * and open a new game whenever one ends, until the page closes.
    */
   start(): Promise<void>;
@@ -218,7 +218,7 @@ export function browserGame(
             break;
           }
 
-          // Back to the title. Let the browser breathe between games.
+          // Back to the menu. Let the browser breathe between games.
           endSession();
           await page.waitMilliseconds(0);
         }
@@ -356,28 +356,37 @@ export function browserGame(
     }
   }
 
-  function point(event: MouseEvent, activate: boolean): boolean {
-    if (!active) {
-      return false;
-    }
-
+  /** Where the pointer is, in percentages of the canvas. */
+  function place(event: MouseEvent): { x: number; y: number } | undefined {
     const bounds = canvas.getBoundingClientRect();
 
-    return (
-      bounds.width > 0 &&
-      bounds.height > 0 &&
-      active.lobby.point(
-        ((event.clientX - bounds.left) * 100) / bounds.width,
-        ((event.clientY - bounds.top) * 100) / bounds.height,
-        activate,
-      )
-    );
+    if (bounds.width <= 0 || bounds.height <= 0) {
+      return undefined;
+    }
+
+    return {
+      x: ((event.clientX - bounds.left) * 100) / bounds.width,
+      y: ((event.clientY - bounds.top) * 100) / bounds.height,
+    };
+  }
+
+  function point(event: MouseEvent, activate: boolean): boolean {
+    const at = place(event);
+
+    return active !== undefined && at !== undefined && active.lobby.point(at.x, at.y, activate);
+  }
+
+  /** The address the picture under the pointer leads to, if it leads anywhere. */
+  function link(event: MouseEvent): string | undefined {
+    const at = place(event);
+
+    return active && at ? active.lobby.linkAt(at.x, at.y) : undefined;
   }
 
   canvas.addEventListener(
     'pointermove',
     (event) => {
-      canvas.style.cursor = point(event, false) ? 'pointer' : '';
+      canvas.style.cursor = link(event) !== undefined || point(event, false) ? 'pointer' : '';
     },
     { signal },
   );
@@ -385,6 +394,15 @@ export function browserGame(
     'click',
     (event) => {
       canvas.focus();
+      const address = link(event);
+
+      // A browser opens a new tab only while it handles the click itself, so this cannot wait for the menu's turn.
+      if (address !== undefined) {
+        window.open(address, '_blank', 'noopener');
+
+        return;
+      }
+
       point(event, true);
       canvas.style.cursor = '';
     },

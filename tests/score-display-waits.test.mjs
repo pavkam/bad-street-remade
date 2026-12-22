@@ -22,6 +22,11 @@ const cases = [
 
 const ANSWER_TURN = 12;
 
+// The digests were taken when a card stood before the menu for 54 turns (three seconds). The game now
+// opens on its menu, so the test waits there as long: the tune is as far on as it was. The menu takes
+// the key on the turn after it is pressed.
+const TURNS_BEFORE_START = 53;
+
 async function observe(scenario) {
   const start = Symbol('stage initialized');
   const sound = createHash('sha256');
@@ -32,6 +37,7 @@ async function observe(scenario) {
   let presented = 0;
   let entryTurns = 0;
   let tones = 0;
+  let menuTurns;
   const notes = (kind, value) => {
     if (observing) {
       sound.update(JSON.stringify([clock.tick - startTick, kind, value]));
@@ -58,6 +64,10 @@ async function observe(scenario) {
     },
     onBoundary(name, current) {
       if (name === 'menu.ready') {
+        menuTurns ??= 0;
+      }
+
+      if (name === 'frame.after' && menuTurns !== undefined && ++menuTurns === TURNS_BEFORE_START) {
         current.keyboard.press('Digit3', '3');
       }
 

@@ -11,8 +11,6 @@ test('the page reports loading, then shows the game without a start page', async
   await page.goto(process.env.BADSTR_URL, { waitUntil: 'commit' });
 
   const canvas = page.locator('#game');
-  const credits = page.getByRole('button', { name: 'Credits' });
-  const dialog = page.getByRole('dialog', { name: 'Credits' });
 
   await expect(page.getByRole('status')).toContainText('Loading');
   const loading = await canvas.boundingBox();
@@ -26,14 +24,9 @@ test('the page reports loading, then shows the game without a start page', async
 
   expect(Math.abs(ready.width - loading.width)).toBeLessThan(2);
 
-  await credits.click();
-  await expect(dialog).toContainText('Andrew Davie');
-  await expect(dialog).toContainText('David Pentecost');
-  await expect(dialog).toContainText('Russel Comte');
-  await expect(dialog).toContainText('Alexandru Ciobanu');
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
-  await expect(canvas).toBeFocused();
+  // The game's own screen carries the keys and the credits. The page has nothing under the canvas.
+  await expect(page.locator('footer, dialog, kbd')).toHaveCount(0);
+  await expect(page.getByText(/Andrew Davie|Codex/)).toHaveCount(0);
 });
 
 test('sound stays locked until the first key, which still plays the game', async ({ page }) => {
@@ -57,7 +50,7 @@ test('sound stays locked until the first key, which still plays the game', async
   await page.keyboard.press('Enter');
   await page.clock.runFor(200);
   await expect.poll(states).toEqual(['running']);
-  // The key that unlocked the sound also skipped the opening credits.
+  // The key that unlocked the sound also chose Start Game.
   expect(await readFrame(canvas)).not.toEqual(opening);
   expect(await page.pageErrors()).toEqual([]);
 });

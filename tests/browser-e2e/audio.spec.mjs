@@ -130,6 +130,11 @@ function observeWebAudio() {
   };
 }
 
+// The page is opened a turn into the game, and only then comes the gesture that unlocks the sound.
+// The sound's clock starts there, so the tune, which keeps the game's time, reads that much earlier
+// on it, in microseconds.
+const FIRST_TURN = 56_000;
+
 // Compare every pitch up to contact with the archived single-speaker performance.
 // The new opening starts three seconds earlier and the same notes last 135/112 as long.
 function checkTheme(frames) {
@@ -153,7 +158,10 @@ function checkTheme(frames) {
   );
   // The first note keeps its written time. After it, each note follows the one before at the same
   // ratio to the archive.
-  expect(Math.abs(notes[0][0] - (opening[0][0] - 3_000_000)), 'first note').toBeLessThan(9_000);
+  expect(
+    Math.abs(notes[0][0] - (opening[0][0] - 3_000_000 - FIRST_TURN)),
+    'first note',
+  ).toBeLessThan(9_000);
   let broken = 0;
 
   for (let index = 1; index < notes.length; index++) {
@@ -228,7 +236,7 @@ test(`plays the score, toggles music and sound, yields to impact and keeps sound
   // follows to within a quarter of a second.
   expect(performance.lookahead).toBeGreaterThan(0);
   expect(performance.lookahead).toBeLessThan(0.36);
-  // The next game opens at the title by itself, on the same unlocked context.
+  // The next game opens at the menu by itself, on the same unlocked context.
   await page.clock.runFor(500);
   await expect(page.locator('canvas')).toBeFocused();
   expect(

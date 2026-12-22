@@ -16,6 +16,7 @@ Every picture of the game lives here, and the recording of every effect. The sco
 | The screen font                 | [`fonts/press-start-2p-latin.woff2`](fonts/press-start-2p-latin.woff2)      | Press Start 2P at 8 px, with a one-pixel italic slant                                                 |
 | Opening and score illustrations | `graphics/title.png`, `graphics/splash.png`, `graphics/scores.png`          | Opaque 8:5 images, currently 320 × 200 each                                                           |
 | Title and pause menus           | `graphics/menu.png`, `graphics/pause.png`                                   | Opaque 640 × 400 pictures with room for a column of choices on the left                               |
+| The link to the source          | `graphics/menu-github.png`                                                  | 50 × 50 on a transparent background: GitHub's mark in boxing gloves, drawn by the title menu          |
 | A street's scenery              | `graphics/panoramas/<section>.png`                                          | 200 rows high, 8 pixels per world column. See [panoramas](graphics/panoramas/README.md)               |
 | The recording of an effect      | `sounds/<effect>.wav`                                                       | Mono, 16 bits, 48 kHz. Made by `npm run sounds:bake`                                                  |
 
@@ -23,7 +24,7 @@ Every picture is an 8-bit indexed PNG with its own palette of up to 256 colors: 
 
 ## Remade artwork
 
-The opening credits use the title illustration. Keep the lower left clear for the credits. The [menu](../src/lobby/menu.ts) draws the choices and highlights beside the brawler. The boombox belongs on the main menu and the crushed trash can on the pause screen. Leave the left 44% of both pictures black. The stage cards use `splash.png` to show the brawler crashing through the brick wall. The left side of the picture of Granny and her trophy holds the live standings and initials. The game places controls and text in screen percentages so they scale with the picture.
+The Credits choice of the main menu shows the title illustration with the authors of the original. Keep the lower left clear for them. The [menu](../src/lobby/menu.ts) draws the choices and highlights beside the brawler. The boombox belongs on the main menu and the crushed trash can on the pause screen. Leave the left 44% of both pictures black. The [cat](graphics/menu-github.png) that links to the source stands in the lower right corner of the main menu, so keep that corner of the pavement clear. The stage cards use `splash.png` to show the brawler crashing through the brick wall. The left side of the picture of Granny and her trophy holds the live standings and initials. The game places controls and text in screen percentages so they scale with the picture.
 
 The [HUD](../src/hud/hud.ts) imports each piece directly. Keep the brick wall opaque and the moving parts on transparent backgrounds. Use the same anchor for all poses of a face. Check the [art direction](../docs/art-direction.md) before adding anything. Everything has to be ridiculous.
 
