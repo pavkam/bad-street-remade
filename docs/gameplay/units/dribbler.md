@@ -8,7 +8,7 @@ All legs, long locks and one basketball he will not share politely. See the [spr
 
 ## Health
 
-High, the most of any opponent you can wear down on foot. He is tall, so he needs room overhead to come in. The exact values are `health` and `timeoutMilliseconds` in the file above, and his patience in `THROW_AT_ONCE_PERCENT`.
+High, the most of any opponent you can wear down on foot. He is tall, so he needs room overhead to come in. The exact value is `health` in the file above, and his patience is `THROW_AT_ONCE_PERCENT`.
 
 ## How he moves and decides
 
@@ -29,7 +29,7 @@ The [thrown basketball](basketball.md): fast, wobbling up and down, and worth a 
 
 ## Leaving and dying
 
-Out of fangs, he lies still and disappears. The street can send him walking off to the left.
+Out of fangs, he lies still and disappears. He has no time limit of his own and keeps coming back with the ball, but the street can call time and then he walks off to the left.
 
 ## Face, sounds and words
 

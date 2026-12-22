@@ -8,7 +8,7 @@ Blue checks, small head, enormous belly. The belly is the weapon. See the [sprit
 
 ## Health
 
-Medium. The exact values are `health` and `timeoutMilliseconds` in the file above.
+Medium. The exact value is `health` in the file above.
 
 ## How he moves and decides
 
