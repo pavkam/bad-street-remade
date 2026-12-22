@@ -4,7 +4,8 @@ import test from 'node:test';
 import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
 // The thug's white hair is the biggest light patch of any drawing of him on his feet. When three
-// steps of his walk carried a bigger head than the other three, it swelled and shrank as he walked.
+// steps of his walk carried a bigger head than the other three, it swelled and shrank as he walked,
+// and it grew from the first drawing of his thrust to the last.
 const SPRITES = new URL('../assets/graphics/sprites/thug/', import.meta.url);
 
 /** A colour this light on every channel is his hair, his teeth, his collar or his blade. */
@@ -79,17 +80,24 @@ function hair(name) {
   return best;
 }
 
-test('the thug carries one head through his walk and where he stands', () => {
+const THRUST = [
+  'knife-thrust-bent-arm',
+  'knife-thrust-draw-back',
+  'knife-thrust-straight-arm',
+  'knife-thrust-retract',
+];
+
+test('the thug carries one head through his walk, where he stands and through his thrust', () => {
   const widths = Object.fromEntries(
-    [...WALK, 'stand-knife-low'].map((name) => [name, hair(name).width]),
+    [...WALK, 'stand-knife-low', ...THRUST].map((name) => [name, hair(name).width]),
   );
   const [first] = Object.values(widths);
 
   assert.deepEqual(widths, Object.fromEntries(Object.keys(widths).map((name) => [name, first])));
 });
 
-test("the thug's hair keeps its size through his walk", () => {
-  const sizes = WALK.map((name) => hair(name).size);
+test("the thug's hair keeps its size through his walk and his thrust", () => {
+  const sizes = [...WALK, ...THRUST].map((name) => hair(name).size);
 
   // The drawings differ by a few shaded pixels along the edge of the hair, never by a whole rim.
   assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 12, sizes.join(' '));
