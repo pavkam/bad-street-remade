@@ -51,7 +51,16 @@ const blocks = [
   ['funhouse', 'ticket-booth', 'ferris-wheel', 'carousel', 'prize-booth', 'mirrors'],
   ['sunset-bridge', 'loading-bay', 'glove-truck', 'crown-shutters', 'boxing-gym'],
   // The four streets that joined the ten borrow their scenery until their own is painted.
-  ['brownstones', 'crown-shutters', 'projection-booth', 'loading-bay'],
+  [
+    'brownstones',
+    'crown-shutters',
+    'el-stairs',
+    'projection-booth',
+    'fire-escape',
+    'loading-bay',
+    'glove-truck',
+    'sneaker-wall',
+  ],
   ['moon-alley', 'lanterns', 'noodle-bar', 'mirrors'],
   ['laundromat', 'clothesline', 'park-bench', 'snack-cart', 'fire-escape'],
   ['sunset-bridge', 'cinema', 'mask-shop', 'brownstones'],

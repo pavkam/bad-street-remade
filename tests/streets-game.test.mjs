@@ -24,7 +24,8 @@ const guardedColumns = [
   [81, 141],
   [102, 195],
   [95],
-  [82],
+  // Bank Row is twice as long and holds the camera for two guards.
+  [95, 180],
   [83],
   [79],
   [89],

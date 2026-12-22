@@ -75,6 +75,13 @@ export interface StreetSpec<Mark extends string = string> {
     /** Penalty for replaying the opening from a carried checkpoint. */
     readonly timePenaltySeconds: number;
   };
+  /**
+   * A life lost in the clear delay of the street before brings that street's restart point along,
+   * and the ten streets take it as their own. A street that sets this is played from its opening
+   * all the same, so that no part of it is skipped: for a street with as many restart points as
+   * the one before it.
+   */
+  readonly ignoresCarriedRestartPoint?: boolean;
 }
 
 /** A street's script: what a wave reply (`Reply`) may answer, and what the step gives back (`Result`). */
@@ -243,6 +250,10 @@ export function street<const Mark extends string = string>(spec: StreetSpec<Mark
 
   if (spec.fastMomentum !== undefined) {
     validateBoolean(spec.fastMomentum, 'spec.fastMomentum');
+  }
+
+  if (spec.ignoresCarriedRestartPoint !== undefined) {
+    validateBoolean(spec.ignoresCarriedRestartPoint, 'spec.ignoresCarriedRestartPoint');
   }
 
   validateObject(spec.attacks, 'spec.attacks');

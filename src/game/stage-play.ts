@@ -211,6 +211,11 @@ export class StagePlay {
 
     validateInteger(next, 'nextStreetIndex', 0, streets.length - 1);
     session.moveOnTo(next);
+
+    if (streets[next]?.ignoresCarriedRestartPoint) {
+      session.active.checkpoint = 0;
+    }
+
     lobby.offerStreet(next);
 
     return true;

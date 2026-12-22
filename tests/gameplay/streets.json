@@ -319,22 +319,35 @@
   [
     {
       "start": 0,
-      "seconds": 150,
-      "gate": 147,
+      "seconds": 300,
+      "gate": 284,
       "waves": [
-        "businessman, thug-from-right margin-approach, pass 55",
-        "retire all, shorty patrol, thug-from-left fast-approach, pass 81",
+        "businessman, thug-from-right margin-approach, pass 45",
+        "retire all, thug-from-right slow-approach, thug-from-left fast-approach, pass 71",
+        "retire all, shorty patrol, businessman, pass 94",
         "retire all, encounter-paused, black-belt, clear black-belt",
         "scrolling, checkpoint 1"
       ]
     },
     {
-      "start": 41,
-      "seconds": 120,
-      "gate": 147,
+      "start": 54,
+      "seconds": 240,
+      "gate": 284,
       "waves": [
-        "businessman, pass 110",
-        "bruiser, thug-from-right slow-approach, repeat until pass 135",
+        "businessman, pass 125",
+        "bruiser, pass 148",
+        "retire all, businessman, businessman, pass 179",
+        "retire all, encounter-paused, bruiser, clear bruiser",
+        "scrolling, checkpoint 2"
+      ]
+    },
+    {
+      "start": 139,
+      "seconds": 170,
+      "gate": 284,
+      "waves": [
+        "shorty patrol, thug-from-right margin-approach, pass 210",
+        "thug-from-right slow-approach, repeat until pass 250",
         "thug-from-right slow-approach, retire all, shorty, businessman"
       ]
     }
