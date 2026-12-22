@@ -19,6 +19,7 @@ const BODY = { anchor: 48, hurt: body(Span.broad, Band.low) } as const;
 const SKIP_BARK_PERCENT = 75;
 
 const BARKS = 5;
+const WOOFS = 2;
 
 /** The kick that sends him away for good. */
 const KICKED_AWAY: BlowPrice = { stamina: 3, score: 50 };
@@ -175,8 +176,14 @@ export const bulldog = enemy({
 
           do {
             actor.sound(bulldogAttack, 'the bulldog barks');
-            yield actor.presentFrame(step(poses.StandUpright, { milliseconds: 167, stop: true }));
-            yield actor.presentFrame(step(poses.BarkMouthOpen, { milliseconds: 167 }));
+
+            // Each bark is two woofs, a fifth of a second apart, and his mouth is open for both.
+            for (let woof = 0; woof < WOOFS; woof++) {
+              yield actor.presentFrame(
+                step(poses.BarkMouthOpen, { milliseconds: 111, stop: true }),
+              );
+              yield actor.presentFrame(step(poses.StandUpright));
+            }
           } while (barks.another());
         },
 
