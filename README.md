@@ -27,7 +27,7 @@ Choose **Credits** below the game. The original title credits also appear during
 
 | Bad Street Brawler · © 1987 Beam Software          | Bad Street Brawler Remade                                                  |
 | -------------------------------------------------- | -------------------------------------------------------------------------- |
-| **Programming** · Andrew Davie and David Pentecost | **Browser remake** · Alexandru Ciobanu with OpenAI Codex                   |
+| **Programming** · Andrew Davie and David Pentecost | **Browser remake** · Alexandru Ciobanu                                     |
 | **Art** · Russel Comte                             | **New illustrations** · Made with OpenAI ImageGen and adapted for the game |
 | **Publisher** · Mindscape                          | **Font** · [Press Start 2P](assets/README.md#screen-text) by CodeMan38     |
 
