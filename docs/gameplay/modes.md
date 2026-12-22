@@ -24,7 +24,7 @@ The game is for one player. You keep playing through clears and restarts until y
 
 ## Demo
 
-Leave the main menu idle for about ten seconds and a demonstration starts on the opening street. The game chooses gestures at random, favoring some moves and holding some longer than others. An unfinished gesture can carry into the next demonstration. The demo skips the stage card and the normal player countdown. If the demo runs its course or the fighter dies, it shows the [score table](scoring.md#high-scores) without entering a score. Press any game key during the demo or the standings to return to the menu. Press **Enter** again to start playing.
+Leave the main menu idle for about ten seconds and a demonstration starts on the opening street. The game chooses gestures at random, favoring some moves and holding some longer than others. An unfinished gesture can carry into the next demonstration. The demo skips the stage card and the normal player countdown, and the panel shows a fresh game's values throughout. If the demo runs its course or the fighter dies, it shows the [score table](scoring.md#high-scores) without entering a score. Press any game key during the demo or the standings to return to the menu. Press **Enter** again to start playing.
 
 ## Leaving and restarting
 

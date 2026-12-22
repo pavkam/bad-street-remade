@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs';
 import { nameTilesOf, scoreOf, setScore } from './adapters/session-probe.mjs';
+import { drawnBy } from './adapters/recording-surface.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
 
 for (const insert of [false, true]) {
@@ -61,6 +62,45 @@ for (const insert of [false, true]) {
     });
   });
 }
+
+test('every demo starts with the panel of a fresh game, also after a game was played', async () => {
+  let frames = 0;
+  let fresh;
+  let played = false;
+
+  await runSession((name, game) => {
+    if (name === 'menu.ready' && fresh && !played) {
+      game.keyboard.press('Digit3', '3');
+      game.keyboard.release('Digit3');
+    }
+
+    if (name !== 'stage.frame.after' || ++frames < 5) {
+      return false;
+    }
+
+    frames = 0;
+
+    if (game.session.isDemo) {
+      fresh ??= drawnBy(game.hud);
+      assert.deepEqual(drawnBy(game.hud), fresh);
+    } else {
+      // Leave a panel behind that differs in every part.
+      played = true;
+      game.hud.showPlayer({ score: 4200, lives: 2, stage: 7 });
+      assert.notDeepEqual(drawnBy(game.hud), fresh);
+    }
+
+    if (played && game.session.isDemo) {
+      return true;
+    }
+
+    // The first demo and the game are left for the menu.
+    game.keyboard.press('Digit1', '1');
+    game.keyboard.release('Digit1');
+
+    return false;
+  });
+});
 
 for (const cause of ['countdown', 'death', 'key']) {
   test(`attract mode returns to the menu on ${cause}`, async () => {

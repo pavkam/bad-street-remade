@@ -177,6 +177,11 @@ export function lobby(game: Game): Lobby {
     }
   }
 
+  function showFreshPanel(): void {
+    game.hud.reset();
+    game.startSession(game.newGame());
+  }
+
   const screens: Lobby = {
     point(x, y, activate) {
       validateNumber(x, 'x');
@@ -214,12 +219,10 @@ export function lobby(game: Game): Lobby {
         return;
       }
 
-      // Only the first menu starts with a fresh game's panel.
       game.audio.playMusic();
       game.beginScreen();
       game.playfield.stop();
-      game.hud.reset();
-      game.startSession(game.newGame());
+      showFreshPanel();
     },
     async choose() {
       game.beginScreen();
@@ -237,7 +240,14 @@ export function lobby(game: Game): Lobby {
         return undefined;
       }
 
-      return action === 'demo' ? game.newDemo() : game.newGame(streetIndex);
+      if (action === 'demo') {
+        // The demo leaves the panel alone, so clear away the last game's street, time and opponent.
+        showFreshPanel();
+
+        return game.newDemo();
+      }
+
+      return game.newGame(streetIndex);
     },
     async pause() {
       return (await navigate(true)) === 'resume' ? 'continue' : 'to-menu';
