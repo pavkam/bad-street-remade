@@ -18,6 +18,15 @@ const THROW_PERCENT = 20;
 /** He throws only from farther than this, in world units: closer, the briefcase is quicker. */
 const THROW_FROM = 110;
 
+/** And from no farther than this: he has to see who he is throwing at. */
+const THROW_WITHIN = 220;
+
+/** He swings from this close, in world units. The briefcase reaches a little farther. */
+const SWING_FROM = 56;
+
+/** Whenever he sets off (walking in, or back on his feet) he straightens his tie first. */
+const COMPOSURE_MS = 667;
+
 /** Strides he backs away after a swing, to line up the next one. */
 const BACK_AWAY_STRIDES = 2;
 
@@ -92,14 +101,22 @@ export const businessman = enemy({
 
         /** Each stride he looks where the player is: within reach he swings, from afar he may throw. */
         *approach(): UnitSequence {
+          actor.face('partner');
+          yield actor.presentFrame(
+            step(poses.WalkLongStride, { milliseconds: COMPOSURE_MS, stop: true }),
+          );
+
           for (;;) {
             actor.face('partner');
 
-            if (actor.isPlayerWithinStageReach()) {
+            const distance = actor.horizontalPlayerDistance();
+
+            if (distance < SWING_FROM) {
               yield* actor.swingBriefcase();
               yield* actor.backAway();
             } else if (
-              actor.horizontalPlayerDistance() > THROW_FROM &&
+              distance > THROW_FROM &&
+              distance < THROW_WITHIN &&
               actor.chance(THROW_PERCENT)
             ) {
               yield* actor.throwPhone();

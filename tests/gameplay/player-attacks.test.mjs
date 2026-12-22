@@ -86,8 +86,7 @@ const attacks = {
     damage: 1,
     points: 25,
     targets: standing,
-    // The businessman brings his briefcase down as soon as the hold lets go of him.
-    exceptions: { bruiser: { playerDamage: 5 }, businessman: { playerDamage: 2 } },
+    exceptions: { bruiser: { playerDamage: 5 } },
   },
   risingLowBlow: {
     street: 3,

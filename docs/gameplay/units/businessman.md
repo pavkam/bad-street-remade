@@ -14,7 +14,7 @@ Low, like a thug from the left. The exact value is `health` in the file above.
 
 ## How he moves and decides
 
-He walks straight at you at a thug's pace. Each stride he looks where you are. Within reach he stops and swings the briefcase, then steps back two strides to line up the next swing. From farther away he sometimes stops, winds up and throws his [phone](brick-phone.md) instead, then walks on. He has another phone.
+Whenever he sets off, walking in or back on his feet, he straightens up for a moment first. Then he walks straight at you at a thug's pace. Each stride he looks where you are. Within reach he stops and swings the briefcase, then steps back two strides to line up the next swing. From farther away he sometimes stops, winds up and throws his [phone](brick-phone.md) instead, then walks on. He has another phone.
 
 ## Attacks
 
@@ -25,7 +25,7 @@ He walks straight at you at a thug's pace. Each stride he looks where you are. W
 
 ## What your moves do
 
-Every attack that works on a [thug](thug.md) works on him the same way. One difference: let go of him after a knee drive and the briefcase comes down before you have stepped away.
+Every attack that works on a [thug](thug.md) works on him the same way.
 
 ## Leaving and dying
 

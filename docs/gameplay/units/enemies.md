@@ -19,7 +19,7 @@ Stamina is how many fangs an enemy has on the panel. A light hit costs you a too
 | [Dribbler](#dribbler)       | High                           | Thrown basketball, heavy                                                         | Every attack but the headbutt                                     |
 | [Biker](#biker)             | One kick is enough             | Runs you down, heavy                                                             | The jumping kick                                                  |
 | [Shorty](#shorty)           | Cannot be beaten               | None; drops a heart or a bomb, whose blast is heavy                              | Nothing                                                           |
-| [Businessman](#businessman) | Low                            | Briefcase swing, light; thrown phone, light                                      | Every attack; he answers a knee drive with the briefcase          |
+| [Businessman](#businessman) | Low                            | Briefcase swing, light; thrown phone, light                                      | Every attack                                                      |
 
 | Enemy      | Sounds they make                                          | Small talk                                   |
 | ---------- | --------------------------------------------------------- | -------------------------------------------- |

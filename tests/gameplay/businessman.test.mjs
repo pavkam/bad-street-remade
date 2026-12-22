@@ -10,12 +10,29 @@ const FULL = GameParameters.player.maxHealth;
 /** Every chance comes up: he throws whenever he may. */
 const always = (limit) => limit - 1;
 
+// The streets he plays on differ in how close their enemies come; his swing keeps its own distance.
+for (const [street, streetIndex] of [
+  ['Street One', 0],
+  ['Bank Row', 10],
+  ['the Plaza', 13],
+]) {
+  test(`on ${street} his briefcase lands`, () => {
+    const stage = startCast({ streetIndex, cast: [{ preset: KIND, x: 300 }] });
+
+    assert.notEqual(
+      stage.until(() => stage.player.health < FULL),
+      null,
+    );
+    assert.equal(stage.player.health, FULL - 2);
+  });
+}
+
 test('the businessman walks up to the player and brings the briefcase down on him', () => {
   // No chance comes up, so the phone stays at his ear.
   const stage = startCast({ cast: [{ preset: KIND, x: 300 }] });
   const from = stage.first(KIND).x;
 
-  stage.update(30);
+  stage.update(50);
   assert.ok(stage.first(KIND).x < from, 'he closes in');
   assert.equal(stage.present(PHONE), false);
 
@@ -44,6 +61,7 @@ test('from afar he throws his phone, which costs one and is gone', () => {
   );
   assert.equal(stage.player.health, FULL, 'nothing has landed yet');
   assert.ok(stage.first(KIND).x - stage.player.x > 110, 'he threw from out of reach');
+  assert.ok(stage.first(KIND).x - stage.player.x < 220, 'and from where he can be seen');
 
   assert.notEqual(
     stage.until(() => stage.player.health < FULL),
