@@ -62,7 +62,15 @@ const blocks = [
     'shoe-shine',
     'glass-tower',
   ],
-  ['moon-alley', 'lanterns', 'cinema', 'noodle-bar', 'mask-shop', 'mirrors', 'dojo'],
+  [
+    'club-flamingo',
+    'neon-row',
+    'disco',
+    'all-night-diner',
+    'tattoo-parlour',
+    'cab-rank',
+    'casino-door',
+  ],
   [
     'laundromat',
     'clothesline',

@@ -14,19 +14,19 @@ import {
   repeatedFromRight,
   street,
 } from './engine/index.js';
-import moonAlley from '../../assets/graphics/panoramas/moon-alley.png';
-import lanterns from '../../assets/graphics/panoramas/lanterns.png';
-import noodleBar from '../../assets/graphics/panoramas/noodle-bar.png';
-import mirrors from '../../assets/graphics/panoramas/mirrors.png';
+import clubFlamingo from '../../assets/graphics/panoramas/club-flamingo.png';
+import neonRow from '../../assets/graphics/panoramas/neon-row.png';
+import disco from '../../assets/graphics/panoramas/disco.png';
+import allNightDiner from '../../assets/graphics/panoramas/all-night-diner.png';
+import tattooParlour from '../../assets/graphics/panoramas/tattoo-parlour.png';
+import cabRank from '../../assets/graphics/panoramas/cab-rank.png';
+import casinoDoor from '../../assets/graphics/panoramas/casino-door.png';
 import toScrap from '../../assets/graphics/panoramas/to-scrap.png';
-import cinema from '../../assets/graphics/panoramas/cinema.png';
-import maskShop from '../../assets/graphics/panoramas/mask-shop.png';
-import dojo from '../../assets/graphics/panoramas/dojo.png';
 
 /**
  * The Strip, between the Ritz and the scrapyard, where the pimp and his girls work. A street of
- * double length: three stretches, two restart points and twice the time. Its scenery is still
- * borrowed from other streets until the night clubs are drawn.
+ * double length: three stretches, two restart points and twice the time. Neon at night on wet
+ * paving: a club, a row of bars, a disco, a diner, a tattoo parlour, a cab rank and a casino.
  */
 export const theStrip = street({
   units: [thug, dribbler, gorilla, granny, pimp, streetGirl],
@@ -38,13 +38,13 @@ export const theStrip = street({
   attacks: { up: earClap, forward: kneeDrive, back: dustKick },
   panorama: panorama(
     'the-strip',
-    moonAlley,
-    lanterns,
-    cinema,
-    noodleBar,
-    maskShop,
-    mirrors,
-    dojo,
+    clubFlamingo,
+    neonRow,
+    disco,
+    allNightDiner,
+    tattooParlour,
+    cabRank,
+    casinoDoor,
     toScrap,
   ),
   marks: [
