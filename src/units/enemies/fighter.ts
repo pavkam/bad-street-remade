@@ -8,6 +8,7 @@ import { heldComboReaction, heldLiftReaction } from './reactions/lift.js';
 import { heldStrikeReaction } from './reactions/held-strike.js';
 import {
   airborneHitReaction,
+  dustedReaction,
   forwardHitReaction,
   linkedHitReaction,
   linkedKnockback,
@@ -94,6 +95,8 @@ function baseFighter(game: UnitContext, state: UnitState): Fighter {
           return actor.reaction(() => lowHitReaction(actor), 'impact:Low');
         case Impact.Transform:
           return actor.reaction(() => transformedHitReaction(actor), 'impact:Transform');
+        case Impact.Dust:
+          return actor.reaction(() => dustedReaction(actor), 'impact:Dust');
       }
     },
 

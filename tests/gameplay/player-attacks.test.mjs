@@ -131,6 +131,14 @@ const attacks = {
     points: 350,
     targets: standing,
   },
+  dustKick: {
+    street: 12,
+    button: 'left',
+    attempts: [167],
+    damage: 0,
+    points: 10,
+    targets: standing,
+  },
   slap: {
     street: 11,
     button: 'right',
@@ -289,6 +297,12 @@ const poses = {
     [0, 'duck-low'],
     [167, 'rising-low-blow-knee-bent'],
     [389, ready],
+  ],
+  dustKick: [
+    // Stand-ins: the spinning kick's first drawings.
+    [0, 'spin-kick-windup'],
+    [111, 'spin-kick-turn'],
+    [333, ready],
   ],
   slap: [
     // Stand-ins: the two punches' drawings.

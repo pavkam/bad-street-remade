@@ -176,6 +176,7 @@ const EVENTS = {
   slap: () => playerMove('slap'),
   'ear clap': () => playerMove('earClap'),
   uppercut: () => playerMove('uppercut'),
+  'dust kick': () => playerMove('dustKick'),
   headbutt: () => playerMove('headbutt'),
   'low grab': () => playerMove('lowGrab'),
   'overhead throw': () =>
@@ -291,6 +292,7 @@ const EXPECTED = {
   slap: 'swing, punch',
   'ear clap': 'swing, lowHit',
   uppercut: 'swing, lowHit',
+  'dust kick': 'swing',
   headbutt: 'grab, shake, headbutt',
   'low grab': 'grab, knockback',
   'overhead throw': 'grab, heldStrike x7, stop heldStrike, heldStrikeFinale',

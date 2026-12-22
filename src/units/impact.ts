@@ -16,6 +16,8 @@ export const Impact = {
   HeldStrike: 'held-strike',
   Low: 'low',
   Transform: 'transform',
+  /** Dirt in the eyes: no harm done, but the victim stands rubbing them. */
+  Dust: 'dust',
 } as const;
 /**
  * An impact of the shipped cast, or one a family brings: a family adds its name by declaration merging,

@@ -945,6 +945,40 @@
             ]
           }
         },
+        "DustKickFootBack": {
+          "image": "player/sweep-guard",
+          "artScale": 2,
+          "anchor": 36,
+          "hurt": {
+            "near": 8,
+            "far": 32,
+            "floor": 28,
+            "ceiling": 72
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 42,
+            "bottomInset": 0,
+            "height": 84
+          }
+        },
+        "DustKickScuff": {
+          "image": "player/sweep-turn",
+          "artScale": 2,
+          "anchor": 32,
+          "hurt": {
+            "near": 6,
+            "far": 20,
+            "floor": 30,
+            "ceiling": 74
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 72
+          }
+        },
         "UppercutCrouch": {
           "image": "player/crouch",
           "artScale": 2,

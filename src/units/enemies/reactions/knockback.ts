@@ -3,7 +3,7 @@ import { kick, knockback } from '../../../sounds/index.js';
 import type { Fighter } from '../fighter.js';
 import { Contact } from '../index.js';
 import { step, type UnitFrame } from '../../shared/frames.js';
-import { isDepleted } from '../../state.js';
+import { Interruption, isDepleted } from '../../state.js';
 import type { UnitSequence } from '../../unit-script.js';
 
 // What a blow does to a fighter that stays on its feet or is knocked away. The steps name parts of a sheet,
@@ -165,6 +165,25 @@ export function* stoppedHitReaction(unit: Fighter): UnitSequence {
     { frame: step('reel', { milliseconds: 167 }), shiftBefore: 14 },
     { frame: step('reel', { milliseconds: 167 }), shiftBefore: 5 },
   ]);
+  yield unit.refresh();
+}
+
+/** Dirt in the eyes hurts nobody; it scores a little for the cheek of it. */
+const DUST_PRICE = { stamina: 0, score: 10 };
+
+/** How long dirt in the eyes keeps a victim rubbing them. */
+const BLINDED_MS = 1333;
+
+/**
+ * Dirt in the eyes: the victim stops where it is and sees nothing for a while. It loses nothing,
+ * and any blow that lands meanwhile is answered as usual, which is what the dirt is for.
+ */
+export function* dustedReaction(unit: Fighter): UnitSequence {
+  unit.face('attacker');
+  unit.payBlow(DUST_PRICE);
+  yield unit.presentFrame(step('recoil', { ground: true, stop: true }));
+  unit.setInterruption(Interruption.ByHitsOnly);
+  yield unit.presentFrame(step('recoil', { milliseconds: BLINDED_MS, stop: true }));
   yield unit.refresh();
 }
 

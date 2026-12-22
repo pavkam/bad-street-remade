@@ -59,7 +59,7 @@ The same pairs of attacks return later in the [route](../streets/index.md). Use 
 | Bingo Avenue                                                                            | Sink low, then bring a fist up under the jaw. It is slow to start and throws the opponent back. | Catch the opponent and turn through them with the knee.     |
 
 - **Down and Attack** always reaches low for a grab, even if a sideways arrow is held. A miss goes through a short recovery. A catch can keep a fighter down until you change the order. Try it on a [bulldog](enemies.md#bulldog) or a [burning bomb](objects.md#heart-or-bomb).
-- **Back and Attack** on Streets One through Five steps back, turns and extends one leg for a spinning kick. The later streets drop this move.
+- **Back and Attack** on Streets One through Five steps back, turns and extends one leg for a spinning kick. The later streets drop this move. On the Strip and the Plaza it scuffs a foot along the street and sends the dirt into a face: it reaches farther than any blow, hurts nobody and leaves the opponent rubbing their eyes for a moment, open to whatever comes next. Dirt thrown at someone you should leave alone counts as laying a hand on them.
 - **Up, Forward and Attack** also gives the jumping kick on Streets Five and Ten.
 
 ## Holding an attack
@@ -96,6 +96,7 @@ Watch the opponent as well as your fighter. A [heavy opponent](enemies.md#bruise
 | Slap                    | Forward and Attack                        | Bank Row                                                                                                                                                                                                  |
 | Ear clap                | Up and Attack                             | The Strip                                                                                                                                                                                                 |
 | Uppercut                | Up and Attack                             | Bingo Avenue                                                                                                                                                                                              |
+| Dust kick               | Back and Attack                           | The Strip, the Plaza                                                                                                                                                                                      |
 
 ## Health, lives and score
 

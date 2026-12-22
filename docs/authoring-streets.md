@@ -82,6 +82,7 @@ Use the moves exported by [the player](../src/units/player.ts) in `attacks`. The
 | `spinKick`       | Steps back, turns and kicks from the ground.        |
 | `slap`           | An open hand across the face: quick and light.      |
 | `earClap`        | Both palms on the ears at once: stops the victim.   |
+| `dustKick`       | Scuffs dirt into a face from afar: blinds, no harm. |
 | `uppercut`       | Sinks, then a fist to the jaw that throws him back. |
 | `jumpKick`       | Leaps and kicks in flight.                          |
 | `swingOpponent`  | Swings the opponent from side to side while held.   |

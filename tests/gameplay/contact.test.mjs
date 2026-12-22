@@ -12,13 +12,13 @@ import { drawnRows, liveFight, visibleGap } from '../adapters/live-fight.mjs';
 const TOUCHING = 10;
 
 // Most blows bring the victim to the fist (`contactAhead`), which closes a small gap. The flying kick leaves
-// him where he stands, so the boot itself has to be there.
-test('only the flying kick leaves its victim where he stands', () => {
+// him where he stands, so the boot itself has to be there. So does kicked dirt, which flies to him.
+test('only the flying kick and the kicked dirt leave their victim where he stands', () => {
   const still = Object.entries(unitKinds.player.hits)
     .filter(([, { contactAhead }]) => contactAhead === undefined)
     .map(([name]) => name);
 
-  assert.deepEqual(still, ['jumpKick']);
+  assert.deepEqual(still, ['jumpKick', 'dustKick']);
 });
 
 for (const [bearing, facing] of Object.entries({ right: Facing.Right, left: Facing.Left })) {

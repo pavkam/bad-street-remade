@@ -1,4 +1,4 @@
-import { bodySlam, jumpKick } from '../units/player.js';
+import { bodySlam, dustKick, jumpKick } from '../units/player.js';
 import { biker } from '../units/enemies/biker.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
 import { bruiser } from '../units/enemies/bruiser.js';
@@ -26,7 +26,7 @@ export const thePlaza = street({
   timeLimitSeconds: 160,
   enemyReach: 64,
   fastMomentum: true,
-  attacks: { up: jumpKick, forward: bodySlam, upForward: jumpKick },
+  attacks: { up: jumpKick, forward: bodySlam, upForward: jumpKick, back: dustKick },
   panorama: panorama('the-plaza', sunsetBridge, cinema, maskShop, brownstones),
   marks: [
     { id: 'black-belt', percent: 31.3 },

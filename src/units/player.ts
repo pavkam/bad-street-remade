@@ -285,6 +285,16 @@ const sheet = poseSheet(
       hurt: { near: 18, far: 30, floor: 32, ceiling: 46 },
       bearing: 4,
     },
+    // The dust kick borrows the spinning kick's first drawings until its own are made.
+    DustKickFootBack: {
+      picture: 'SpinKickWindup',
+      hurt: { near: 8, far: 32, floor: 28, ceiling: 72 },
+    },
+    DustKickScuff: {
+      picture: 'SpinKickTurn',
+      anchor: 32,
+      hurt: { near: 6, far: 20, floor: 30, ceiling: 74 },
+    },
     // The uppercut borrows the duck and the rising blow's drawings until its own are made.
     UppercutCrouch: {
       picture: 'DuckLow',
@@ -363,6 +373,8 @@ const hits = {
   bodySlam: hit(Impact.Lift, { height: 62, near: 50, far: 90, contactAhead: 50 }),
   swingOpponent: hit(Impact.HeldStrike, { height: 62, near: 50, far: 90, contactAhead: 48 }),
   risingLowBlow: hit(Impact.Low, { height: 54, near: 32, far: 60, contactAhead: 34 }),
+  // The dirt flies farther than any limb reaches, at the height of a face.
+  dustKick: hit(Impact.Dust, { height: 56, near: 40, far: 140 }),
   // Both palms meet at head height, where a headbutt lands.
   earClap: hit(Impact.Stagger, { height: 62, near: 50, far: 90, contactAhead: 52 }),
   // The fist comes up under the jaw from close in.
@@ -475,6 +487,7 @@ export function playerUnit(game: UnitContext, state: UnitState): PlayerUnit {
         case Impact.HeldStrike:
         case Impact.Low:
         case Impact.Transform:
+        case Impact.Dust:
           return undefined;
       }
     },
@@ -920,6 +933,19 @@ export function* uppercut(player: PlayerUnit): UnitSequence {
   }
 
   yield player.presentFrame(step(poses.UppercutRise, { milliseconds: 167 }));
+  yield* settle(player);
+}
+
+/**
+ * Scuffs a foot along the street and sends the dirt into a face. It hurts nobody, reaches farther
+ * than any blow he has, and leaves the victim rubbing his eyes while the player walks up.
+ */
+export function* dustKick(player: PlayerUnit): UnitSequence {
+  yield player.presentFrame(step(poses.DustKickFootBack, { milliseconds: 111 }));
+  player.sound(swingSound, 'the foot scuffs the street');
+  yield player.presentFrame(step(poses.DustKickScuff));
+  player.strike(hits.dustKick);
+  yield player.presentFrame(step(poses.DustKickScuff, { milliseconds: 167 }));
   yield* settle(player);
 }
 
