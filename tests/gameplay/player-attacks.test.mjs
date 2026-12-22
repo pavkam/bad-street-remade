@@ -104,6 +104,25 @@ const attacks = {
     points: 150,
     targets: standing,
   },
+  earClap: {
+    street: 12,
+    button: 'up',
+    attempts: [167],
+    damage: 2,
+    points: 150,
+    targets: [
+      'thug',
+      'businessman',
+      'pimp',
+      'dribbler',
+      'granny',
+      'old-man',
+      'cat-lady',
+      'street-girl',
+      'gorilla',
+      'bruiser',
+    ],
+  },
   slap: {
     street: 11,
     button: 'right',
@@ -250,6 +269,12 @@ const poses = {
     [167, ready],
     [278, 'combo-second-punch'],
     [444, ready],
+  ],
+  earClap: [
+    // Stand-ins: the long punch's wind-up and the grab.
+    [0, 'two-handed-punch-windup'],
+    [111, 'grab-arms-extended'],
+    [333, ready],
   ],
   slap: [
     // Stand-ins: the two punches' drawings.

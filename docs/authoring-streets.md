@@ -81,6 +81,7 @@ Use the moves exported by [the player](../src/units/player.ts) in `attacks`. The
 | `risingLowBlow`  | Rises while striking low.                          |
 | `spinKick`       | Steps back, turns and kicks from the ground.       |
 | `slap`           | An open hand across the face: quick and light.     |
+| `earClap`        | Both palms on the ears at once: stops the victim.  |
 | `jumpKick`       | Leaps and kicks in flight.                         |
 | `swingOpponent`  | Swings the opponent from side to side while held.  |
 | `overheadThrow`  | Holds the opponent overhead and throws on release. |

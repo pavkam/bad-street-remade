@@ -945,6 +945,40 @@
             ]
           }
         },
+        "EarClapArmsWide": {
+          "image": "player/overhead-reach",
+          "artScale": 2,
+          "anchor": 72,
+          "hurt": {
+            "near": 28,
+            "far": 40,
+            "floor": 28,
+            "ceiling": 76
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 46,
+            "bottomInset": 0,
+            "height": 108
+          }
+        },
+        "EarClapPalmsMeet": {
+          "image": "player/strike-extended",
+          "artScale": 2,
+          "anchor": 52,
+          "hurt": {
+            "near": 20,
+            "far": 34,
+            "floor": 28,
+            "ceiling": 78
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 72,
+            "bottomInset": 0,
+            "height": 82
+          }
+        },
         "SlapHandBack": {
           "image": "player/short-punch",
           "artScale": 2,

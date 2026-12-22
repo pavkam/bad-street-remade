@@ -1,4 +1,4 @@
-import { kneeDrive, swingOpponent } from '../units/player.js';
+import { earClap, kneeDrive } from '../units/player.js';
 import { dribbler } from '../units/enemies/dribbler.js';
 import { gorilla } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';
@@ -29,7 +29,7 @@ export const theStrip = street({
   timeLimitSeconds: 150,
   enemyReach: 64,
   fastMomentum: true,
-  attacks: { up: swingOpponent, forward: kneeDrive },
+  attacks: { up: earClap, forward: kneeDrive },
   panorama: panorama('the-strip', moonAlley, lanterns, noodleBar, mirrors, toScrap),
   marks: [
     { id: 'dribbler', percent: 37.7 },

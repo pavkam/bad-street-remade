@@ -285,6 +285,17 @@ const sheet = poseSheet(
       hurt: { near: 18, far: 30, floor: 32, ceiling: 46 },
       bearing: 4,
     },
+    // The ear clap borrows the long punch's wind-up and the grab until its own drawings are made.
+    EarClapArmsWide: {
+      picture: 'TwoHandedPunchWindup',
+      anchor: 72,
+      hurt: { near: 28, far: 40, floor: 28, ceiling: 76 },
+    },
+    EarClapPalmsMeet: {
+      picture: 'GrabArmsExtended',
+      anchor: 52,
+      hurt: { near: 20, far: 34, floor: 28, ceiling: 78 },
+    },
     // The slap borrows the second punch's drawings until its own are made.
     SlapHandBack: {
       picture: 'ComboFirstPunch',
@@ -341,6 +352,8 @@ const hits = {
   bodySlam: hit(Impact.Lift, { height: 62, near: 50, far: 90, contactAhead: 50 }),
   swingOpponent: hit(Impact.HeldStrike, { height: 62, near: 50, far: 90, contactAhead: 48 }),
   risingLowBlow: hit(Impact.Low, { height: 54, near: 32, far: 60, contactAhead: 34 }),
+  // Both palms meet at head height, where a headbutt lands.
+  earClap: hit(Impact.Stagger, { height: 62, near: 50, far: 90, contactAhead: 52 }),
   // An open hand reaches as far as a fist.
   slap: hit(Impact.Light, { height: 56, near: 48, far: 88, contactAhead: 44 }),
   spinKick: hit(Impact.Upper, { height: 48, near: 46, far: 86, contactAhead: 44 }),
@@ -860,6 +873,23 @@ export function* slap(player: PlayerUnit): UnitSequence {
   }
 
   yield player.presentFrame(step(poses.SlapAcross, { milliseconds: 111 }));
+  yield* settle(player);
+}
+
+/**
+ * Both palms on the victim's ears at once. He opens his arms wide first, which takes a moment, and
+ * the clap stops the victim where he stands with his head ringing.
+ */
+export function* earClap(player: PlayerUnit): UnitSequence {
+  yield player.presentFrame(step(poses.EarClapArmsWide, { milliseconds: 111 }));
+  player.sound(swingSound, 'both arms swing in');
+  yield player.presentFrame(step(poses.EarClapPalmsMeet));
+
+  if (player.strike(hits.earClap)) {
+    player.sound(lowHit, 'the palms clap his ears');
+  }
+
+  yield player.presentFrame(step(poses.EarClapPalmsMeet, { milliseconds: 167 }));
   yield* settle(player);
 }
 
