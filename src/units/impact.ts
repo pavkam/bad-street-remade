@@ -18,6 +18,8 @@ export const Impact = {
   Transform: 'transform',
   /** Dirt in the eyes: no harm done, but the victim stands rubbing them. */
   Dust: 'dust',
+  /** A cat on the face: the victim staggers about blind until it lets go. Only the cat deals it. */
+  Smother: 'smother',
 } as const;
 /**
  * An impact of the shipped cast, or one a family brings: a family adds its name by declaration merging,

@@ -14,19 +14,19 @@ Very low. The exact value is `health` in the file above, with `RUN_SPEED` and `C
 
 ## How it moves and decides
 
-It runs at you, quicker than the bulldog, and from close by leaps at your face. Then it bounces away two hops and comes again. Its [lady](cat-lady.md) is always a few steps behind it.
+It runs at you, quicker than the bulldog, and from close by leaps at your face. If it lands there it stays: for about three seconds it clings, rakes you with both paws and screeches, and nothing you press gets it off. Nobody else can hit you while it is there. Then it drops off, bounces away two hops and comes again. Its [lady](cat-lady.md) is always a few steps behind it.
 
 ## Attacks
 
-| Attack  | Reach              | What it costs you |
-| ------- | ------------------ | ----------------- |
-| Scratch | Close, face height | A tooth           |
+| Attack  | Reach              | What it costs you                |
+| ------- | ------------------ | -------------------------------- |
+| Scratch | Close, face height | A tooth, and three seconds blind |
 
 ## What your moves do
 
 The cat is nobody to hit. A blow on it scores nothing and forfeits what catching it pays. It cannot be lifted.
 
-The [low grab](player.md) catches it. A caught cat pays 1000, if neither it nor its lady has been hit, and goes home; the lady follows.
+The [low grab](player.md) catches it. A caught cat pays 1000, if neither it nor its lady has been hit, and goes home with a **GOOD KITTY!**; the lady follows. If the cat runs into its lady after it has had a go at you, she catches it herself and carries it home, and you get only her thanks.
 
 ## Leaving and dying
 
@@ -34,7 +34,7 @@ Caught, it walks off. Out of fangs, it lies still and disappears. It also gives 
 
 ## Face, sounds and words
 
-It has its own face on the panel. It yowls as it leaps. It says nothing.
+It has its own face on the panel. It yowls as it leaps and screeches on your face. It says nothing.
 
 ## Where
 

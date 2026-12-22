@@ -122,6 +122,21 @@ test('an enemy on top of the player holds its tongue, so the words are not taken
   assert.equal(play.talk.bubble, undefined);
 });
 
+test('an enemy the player has in a long attack says nothing until he lets go', () => {
+  const play = street();
+  const thug = play.add('thug');
+
+  play.turns(OPENING_TURNS);
+  play.player.state.target = thug.state;
+  play.player.state.holdState = 'selected';
+  hurt(play, thug);
+  assert.equal(play.talk.bubble, undefined, 'held, it has no breath for a remark');
+
+  play.player.state.holdState = 'released';
+  hurt(play, thug);
+  assert.equal(play.talk.bubble?.speaker, thug, 'let go, it speaks again');
+});
+
 test('nobody speaks from the right edge, where a bubble has no room', () => {
   const play = street();
   const thug = play.add('thug', 320);

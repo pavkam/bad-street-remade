@@ -39,7 +39,7 @@ Touch the heart to refill stamina and earn [points](../scoring.md). The [award c
 
 [Speech bubbles in full](speech-bubbles.md).
 
-A bubble can mark progress toward Granny's next throw (**BRUTE!**), her show of the purse (**!**) or a successful grab on the bulldog (**NICE DOG!**). These bubbles use [overhead space](../streets/encounters.md#room-on-the-street) and can disappear when a taller fighter needs it.
+A bubble can mark progress toward Granny's next throw (**BRUTE!**), her show of the purse (**!**) a successful grab on the bulldog (**NICE DOG!**) or on the cat (**GOOD KITTY!**), the old man's warning before his cane (**DAMN KIDS!**) or the cat lady calling her cat (**HERE KITTY!**). These bubbles use [overhead space](../streets/encounters.md#room-on-the-street) and can disappear when a taller fighter needs it.
 
 ### Small talk
 

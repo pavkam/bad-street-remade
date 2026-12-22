@@ -10,6 +10,7 @@ import {
 } from '../geometry.js';
 import { GameParameters } from '../parameters.js';
 import {
+  catScreech,
   dustScuff,
   earClapHit,
   grab,
@@ -213,6 +214,19 @@ const sheet = poseSheet(
     SpinKickWindup: {
       frames: ['spin-kick-weight-shift'],
       hurt: { near: 8, far: 32, floor: 28, ceiling: 72 },
+    },
+    // The cat is drawn into these: while it clings, its own picture is put away.
+    CatOnFaceFirst: {
+      hurt: { near: 8, far: 24, floor: 28, ceiling: 70 },
+    },
+    CatOnFaceSecond: {
+      hurt: { near: 8, far: 24, floor: 28, ceiling: 70 },
+    },
+    CatOnFaceThird: {
+      hurt: { near: 8, far: 24, floor: 28, ceiling: 70 },
+    },
+    CatOnFaceFourth: {
+      hurt: { near: 8, far: 24, floor: 28, ceiling: 70 },
     },
     KnockbackLeaning: {
       frames: ['knockback-hands-open'],
@@ -469,6 +483,8 @@ export function playerUnit(game: UnitContext, state: UnitState): PlayerUnit {
           return actor.struckBy(spinningHit, 'impact:Lift');
         case Impact.Combination:
           return actor.struckBy(knockedDown, 'impact:Combination');
+        case Impact.Smother:
+          return actor.struckBy(catOnFace, 'impact:Smother');
         // The blows only he deals: nothing that fights him strikes with one.
         case Impact.Airborne:
         case Impact.Light:
@@ -1398,6 +1414,49 @@ function* knockedDown(player: PlayerUnit): UnitSequence {
   player.setInterruption(Interruption.ByNothing);
   player.alignPartnerAnchor(poses.KnockbackLeaning);
   yield* fallFromBlow(player);
+}
+
+/** The cat's paws go round this many times while it clings: about three seconds in all. */
+export const CAT_CLING_RAKES = 7;
+
+/** One drawing of the cat's paws lasts this long. */
+const RAKE_POSE_MS = 111;
+
+/**
+ * The cat has him by the face. He staggers about blind while it rakes him and screeches, and no
+ * button gets it off: it lets go when it has had enough. What it costs him, it costs at once.
+ */
+function* catOnFace(player: PlayerUnit): UnitSequence {
+  const rake = [
+    poses.CatOnFaceFirst,
+    poses.CatOnFaceSecond,
+    poses.CatOnFaceThird,
+    poses.CatOnFaceFourth,
+  ];
+
+  player.endHeldStrikeSound();
+  player.setInterruption(Interruption.ByNothing);
+  player.loseStamina(damageOfBlow(player));
+
+  for (let rakes = 0; rakes < CAT_CLING_RAKES; rakes++) {
+    player.sound(catScreech, 'the cat on his face screeches');
+
+    for (const drawing of rake) {
+      yield player.presentFrame(step(drawing, { milliseconds: RAKE_POSE_MS, ground: true }));
+    }
+  }
+
+  if (player.isStaminaDepleted()) {
+    yield* collapse(player);
+
+    return;
+  }
+
+  do {
+    yield player.presentFrame(step(poses.FightingStance));
+  } while (player.commandUnchanged());
+
+  yield player.refresh();
 }
 
 const KNOCKDOWN_POSE_MS = 222;

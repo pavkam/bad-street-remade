@@ -25,6 +25,7 @@ export { slam } from './slam.js';
 export { spinningHit } from './spinning-hit.js';
 export { swing } from './swing.js';
 export { streetTheme } from './street-theme.js';
+export { catScreech } from './cat-screech.js';
 export { catYowl } from './cat-yowl.js';
 export { cane } from './cane.js';
 export { briefcase } from './briefcase.js';

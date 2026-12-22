@@ -76,6 +76,71 @@ test('a fight near him makes him cross, and the cane lands on the thug too', () 
   );
 });
 
+const always = (limit) => limit - 1;
+const bubbleShown = (stage) =>
+  stage.present('speech-bubble') ? stage.first('speech-bubble').shownPose?.image : undefined;
+
+test('DAMN KIDS! comes before the cane: a player who stays close is warned, then hit once', () => {
+  const stage = startCast({ cast: [{ preset: 'old-man-from-right', x: 150 }], random: always });
+  const warned = stage.until(() => bubbleShown(stage) === 'old-man/bubble-damn-kids');
+
+  assert.notEqual(warned, null, 'he shouts');
+  assert.equal(stage.player.health, FULL, 'the words come first');
+
+  const struck = stage.until(() => stage.player.health < FULL);
+
+  assert.notEqual(struck, null, 'the cane comes down');
+  assert.ok(struck >= 12, `the warning lasted ${struck} turns`);
+
+  // He walks on: one blow, not the three of a cross spell.
+  stage.update(40);
+  assert.equal(stage.player.health, FULL - 1);
+});
+
+test('a player who steps away while the cane is up is not hit', () => {
+  const stage = startCast({ cast: [{ preset: 'old-man-from-right', x: 150 }], random: always });
+
+  assert.notEqual(
+    stage.until(() => bubbleShown(stage) === 'old-man/bubble-damn-kids'),
+    null,
+  );
+  stage.player.x -= 90;
+  stage.update(60);
+  assert.equal(stage.player.health, FULL);
+});
+
+test('he shouts at nobody who keeps his distance, and an outburst does not cost the 500', () => {
+  const far = startCast({ cast: [{ preset: 'old-man-from-right', x: 300 }], random: always });
+
+  far.update(40);
+  assert.equal(far.present('speech-bubble'), false);
+
+  const near = startCast({ cast: [{ preset: 'old-man-from-right', x: 150 }], random: always });
+
+  assert.notEqual(
+    near.until(() => near.player.health < FULL),
+    null,
+  );
+  near.timeout(KIND);
+  assert.notEqual(
+    near.until(() => !near.present(KIND)),
+    null,
+  );
+  assert.equal(near.game.session.active.score, 500);
+});
+
+test('a cross spell opens with the words too', () => {
+  const stage = startCast({ cast: [{ preset: 'old-man-from-right', x: 150 }] });
+  const [player, oldMan] = stage.game.playfield.units.present();
+
+  oldMan.receiveHit(player, hit(Impact.Combination, { height: 32, near: 0, far: 40, damage: 0 }));
+  assert.notEqual(
+    stage.until(() => bubbleShown(stage) === 'old-man/bubble-damn-kids'),
+    null,
+  );
+  assert.equal(stage.player.health, FULL);
+});
+
 test('left in peace he pays 500 as he leaves; struck, he pays nothing', () => {
   for (const [struck, points] of [
     [false, 500],

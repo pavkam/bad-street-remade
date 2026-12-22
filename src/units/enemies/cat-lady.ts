@@ -1,3 +1,4 @@
+import { speechBubble } from '../props/speech-bubble.js';
 import type { BlowPrice } from './index.js';
 import { catChase } from './cat.js';
 import { SpawnBehavior, type Starts } from '../action.js';
@@ -15,16 +16,20 @@ const CHASE_SPEED = 54;
 /** She makes a grab for the cat from this close, in world units. */
 const GRAB_FROM = 30;
 
+/** Her hands close on a cat this close to her, in world units: it has run into her. */
+const CATCH_FROM = 14;
+
 /** What the player scores when she leaves and neither she nor her cat was hit. */
 const LEFT_IN_PEACE_POINTS = 500;
 
 /**
  * The cat lady wants her cat back. She trots after it wherever it goes, grabs for it and misses, and
- * harms nobody. She is nobody to hit: a blow on her scores nothing. When
- * the cat is caught she goes home. Her pictures are stand-ins: Granny's drawings in purple.
+ * harms nobody, until it runs right into her: then she has it and carries it home. She calls it as she
+ * comes on. She is nobody to hit: a blow on her scores nothing. When the cat is caught she goes home. Her pictures are stand-ins: Granny's drawings in purple.
  */
 export const catLady = enemy({
   name: 'cat-lady',
+  companions: [speechBubble],
   // She has eyes only for the cat: kicked dirt does not reach them.
   attributes: { unanswered: [Impact.Dust] },
   poses: {
@@ -73,6 +78,17 @@ export const catLady = enemy({
       hurt: { near: 0, far: 0, floor: 0, ceiling: 0 },
       bearing: 14,
     },
+    // The cat is drawn into these: in her arms, its own picture is put away.
+    CarryLongStride: {
+      frames: [{ picture: 'carry-heel-lift', offsetX: -1 }],
+      hurt: { near: 16, far: 36, floor: 10, ceiling: 64 },
+      bearing: 11,
+    },
+    CarryFeetTogether: {
+      frames: [{ picture: 'carry-foot-passing', offsetX: -1 }],
+      hurt: { near: 18, far: 36, floor: 10, ceiling: 64 },
+      bearing: 12,
+    },
     GrabReach: {
       frames: ['grab-reach-high'],
       hurt: { near: 14, far: 38, floor: 10, ceiling: 64 },
@@ -102,6 +118,7 @@ export const catLady = enemy({
   unit: ({ poses }) =>
     fighter((base) => {
       const chase = base.game.shared(catChase);
+      let called = false;
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.chaseCat(),
       };
@@ -125,7 +142,45 @@ export const catLady = enemy({
             actor.award(LEFT_IN_PEACE_POINTS);
           }
 
-          yield* fourFrameExit(actor);
+          if (chase.carried) {
+            yield* actor.carryHome();
+          } else {
+            yield* fourFrameExit(actor);
+          }
+        },
+
+        /** With the cat in her arms she walks off the way everybody leaves, and takes it with her. */
+        *carryHome(): UnitSequence {
+          for (;;) {
+            actor.face('left');
+            actor.roamFreely();
+
+            if (actor.isInExitBand()) {
+              yield actor.remove();
+
+              return;
+            }
+
+            yield actor.presentFrame(
+              step(poses.CarryLongStride, { milliseconds: 167, unitsPerSecond: CHASE_SPEED }),
+            );
+            yield actor.presentFrame(step(poses.CarryFeetTogether, { milliseconds: 167 }));
+          }
+        },
+
+        /** HERE KITTY! once, as soon as she is far enough on for the words to be read. */
+        callCat(): void {
+          if (called || !actor.isBeyondEntryLimit()) {
+            return;
+          }
+
+          called = actor.launch({
+            kind: speechBubble.name,
+            behavior: SpawnBehavior.HereKittyBubble,
+            xOffset: 0,
+            yOffset: -1,
+            inheritFacing: false,
+          });
         },
 
         /** The cat she is after, while it is loose on the street. */
@@ -145,6 +200,10 @@ export const catLady = enemy({
           for (;;) {
             const cat = actor.looseCat();
 
+            if (cat !== undefined) {
+              actor.callCat();
+            }
+
             if (cat === undefined) {
               // No cat to catch: with it caught or gone, she goes home.
               actor.state.timeout.passed = true;
@@ -156,7 +215,13 @@ export const catLady = enemy({
                 actor.face('reverse');
               }
 
-              if (cat.distance < GRAB_FROM) {
+              if (cat.distance < CATCH_FROM && chase.leapt && !chase.clinging) {
+                // It ran into her: she has it, and it is going home.
+                chase.caught = true;
+                chase.carried = true;
+                actor.state.timeout.passed = true;
+                yield actor.presentFrame(step(poses.GrabReach, { milliseconds: 222, stop: true }));
+              } else if (cat.distance < GRAB_FROM) {
                 yield* actor.grabAndMiss();
               } else {
                 yield* actor.stride();

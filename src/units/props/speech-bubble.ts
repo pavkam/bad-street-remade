@@ -14,7 +14,7 @@ const DRIFT_STEPS = 9;
 /** How far right of the player the exclamation appears, in world units. */
 const OFFSET_UNITS = 24;
 
-/** The bubble the granny and the bulldog speak with. */
+/** The bubble the granny, the bulldog, the old man, the cat lady and the cat's catcher speak with. */
 export const speechBubble = companion({
   name: 'speech-bubble',
   attributes: { size: UnitSize.Bubble, timeoutMilliseconds: 2667 },
@@ -31,6 +31,21 @@ export const speechBubble = companion({
     },
     BubbleBrute: {
       picture: 'granny/bubble-brute',
+      anchor: 48,
+      hurt: UNTOUCHABLE,
+    },
+    BubbleDamnKids: {
+      picture: 'old-man/bubble-damn-kids',
+      anchor: 48,
+      hurt: UNTOUCHABLE,
+    },
+    BubbleGoodKitty: {
+      picture: 'cat/bubble-good-kitty',
+      anchor: 48,
+      hurt: UNTOUCHABLE,
+    },
+    BubbleHereKitty: {
+      picture: 'cat-lady/bubble-here-kitty',
       anchor: 48,
       hurt: UNTOUCHABLE,
     },
@@ -61,6 +76,9 @@ export const speechBubble = companion({
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.showBruteBubble(),
         [SpawnBehavior.NiceDogBubble]: () => actor.showNiceDogBubble(),
+        [SpawnBehavior.DamnKidsBubble]: () => actor.showWords(poses.BubbleDamnKids),
+        [SpawnBehavior.GoodKittyBubble]: () => actor.showWords(poses.BubbleGoodKitty),
+        [SpawnBehavior.HereKittyBubble]: () => actor.showWords(poses.BubbleHereKitty),
         [SpawnBehavior.ExclamationBubble]: {
           play: () => actor.showExclamationBubble(),
           policy: { allowsLinkedFollowup: false },
@@ -80,6 +98,11 @@ export const speechBubble = companion({
 
         *showBruteBubble(): UnitSequence {
           yield* actor.drift(step(poses.BubbleBrute, { shift: 2, stop: true }));
+        },
+
+        /** The words of the new cast rise at the pace of Granny's BRUTE!. */
+        *showWords(words: Parameters<typeof step>[0]): UnitSequence {
+          yield* actor.drift(step(words, { shift: 2, stop: true }));
         },
 
         *drift(rise: UnitFrame): UnitSequence {

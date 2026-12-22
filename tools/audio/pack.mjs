@@ -183,6 +183,7 @@ const rows = [
   ['granny-projectile', "Granny's flying purse", one('grannyProjectile')],
   ['extra-life', 'The award chord', one('extraLife')],
   ['cat-yowl', 'Yowl', one('catYowl')],
+  ['cat-screech', 'Screech', one('catScreech')],
   ['cane', 'Cane', one('cane')],
   ['briefcase', 'Briefcase', one('briefcase')],
   ['phone-ring', 'Flying phone', one('phoneRing')],

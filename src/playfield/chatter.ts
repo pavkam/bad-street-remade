@@ -1,6 +1,7 @@
 import { WorldView } from '../geometry.js';
 import type { Image, Surface } from '../rendering/index.js';
 import { simulationSteps, STEP_MS } from '../timing.js';
+import { isLinkedAttackInProgress } from '../units/hold.js';
 import { jumpHeight } from '../units/player.js';
 import { isDepleted, type UnitState } from '../units/state.js';
 import type { Unit } from '../units/unit.js';
@@ -427,6 +428,7 @@ export function chatter(options: {
       now < (quietUntil.get(state) ?? 0) ||
       !onScreen(speaker) ||
       (state !== units.player && Math.abs(state.x - units.player.x) < OWN_SPACE_UNITS) ||
+      inPlayersHands(state) ||
       randomInteger(100) >= CHANCES[occasion]
     ) {
       return false;
@@ -448,6 +450,16 @@ export function chatter(options: {
     quietUntil.set(state, now + UNIT_QUIET_TURNS);
 
     return true;
+  }
+
+  /**
+   * The player has this unit in an attack that is still going on: held, kneed, swung or driven into
+   * the pavement. It has no breath for a remark until he lets go.
+   */
+  function inPlayersHands(state: UnitState): boolean {
+    const { holdState, target } = units.player;
+
+    return target === state && isLinkedAttackInProgress(holdState);
   }
 
   function linesOf(state: UnitState): Lines | undefined {

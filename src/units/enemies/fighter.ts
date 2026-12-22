@@ -97,6 +97,9 @@ function baseFighter(game: UnitContext, state: UnitState): Fighter {
           return actor.reaction(() => lowHitReaction(actor), 'impact:Low');
         case Impact.Transform:
           return actor.reaction(() => transformedHitReaction(actor), 'impact:Transform');
+        // Only the cat deals it, and only the player has a face it wants.
+        case Impact.Smother:
+          return undefined;
         case Impact.Dust:
           // Fooled once: after the first handful he keeps an arm up, and more dirt does nothing.
           if (dusted) {

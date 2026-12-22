@@ -1,0 +1,59 @@
+{
+  "gainDb": 2,
+  "layers": [
+    {
+      "wave": "sawtooth",
+      "hz": 1500,
+      "toHz": 2300,
+      "sweepMs": 60,
+      "level": 0.55,
+      "attackMs": 5,
+      "holdMs": 50,
+      "decayMs": 50,
+      "filter": {
+        "type": "bandpass",
+        "hz": 2600,
+        "toHz": 3400,
+        "q": 3
+      }
+    },
+    {
+      "wave": "sawtooth",
+      "hz": 2100,
+      "toHz": 1400,
+      "sweepMs": 90,
+      "level": 0.5,
+      "delayMs": 130,
+      "attackMs": 5,
+      "holdMs": 40,
+      "decayMs": 80,
+      "filter": {
+        "type": "bandpass",
+        "hz": 3000,
+        "toHz": 2000,
+        "q": 3
+      }
+    },
+    {
+      "wave": "noise",
+      "level": 0.3,
+      "attackMs": 4,
+      "decayMs": 60,
+      "filter": {
+        "type": "highpass",
+        "hz": 4200
+      }
+    },
+    {
+      "wave": "noise",
+      "level": 0.25,
+      "delayMs": 130,
+      "attackMs": 4,
+      "decayMs": 70,
+      "filter": {
+        "type": "highpass",
+        "hz": 4200
+      }
+    }
+  ]
+}

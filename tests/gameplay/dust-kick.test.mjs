@@ -173,10 +173,15 @@ test('dirt kicked through a leaping cat and its lady leaves both untouched: catc
   let kicked = 0;
 
   // Kick while the cat runs up and leaps, again and again.
-  for (let kick = 0; kick < 12; kick++) {
+  // It ends on his face, where no button is any use: the kicks before that are the ones that count.
+  for (let kick = 0; kick < 12 && !player.state.shownPose?.image?.includes('cat-on-face'); kick++) {
     stage.game.keyboard.heldButtons = () => new Set(['attack', 'left']);
-    stage.update(8);
-    kicked += Number(player.state.shownPose?.image?.includes('dust-kick') ?? false);
+
+    for (let turn = 0; turn < 8; turn++) {
+      stage.update();
+      kicked += Number(player.state.shownPose?.image?.includes('dust-kick') ?? false);
+    }
+
     stage.game.keyboard.heldButtons = () => new Set();
     stage.update(10);
   }

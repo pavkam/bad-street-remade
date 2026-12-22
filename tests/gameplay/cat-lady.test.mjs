@@ -24,21 +24,65 @@ test('the cat runs up and leaps at the player: a scratch costs a tooth', () => {
   assert.ok(stage.first('cat').shownPose.image.startsWith('cat/'));
 });
 
-test('the lady goes after her cat, grabs for it and misses, and harms nobody', () => {
+test('the lady calls her cat, goes after it and has it when it runs into her', () => {
   const stage = pair();
-  let grabbed = false;
-  let nearest = Infinity;
+  let called = false;
+  let carried = false;
 
-  for (let turn = 0; turn < 300; turn++) {
+  const gone = stage.until(() => {
+    called ||=
+      stage.present('speech-bubble') &&
+      stage.first('speech-bubble').shownPose?.image === 'cat-lady/bubble-here-kitty';
+    carried ||=
+      stage.present('cat-lady') && stage.first('cat-lady').shownPose?.image?.includes('carry-');
+
+    return !stage.present('cat') && !stage.present('cat-lady');
+  }, 1500);
+
+  assert.equal(called, true, 'HERE KITTY!');
+  assert.notEqual(gone, null, 'both go home');
+  assert.equal(carried, true, 'the cat in her arms');
+  assert.equal(
+    score(stage),
+    500,
+    'her thanks, as nobody was hit; the 1000 is for catching it yourself',
+  );
+});
+
+test('the cat sticks to his face for about three seconds, whatever he does, and costs one tooth', () => {
+  const stage = pair();
+
+  assert.notEqual(
+    stage.until(() => stage.player.shownPose?.image?.startsWith('player/cat-on-face')),
+    null,
+  );
+
+  let turns = 0;
+
+  while (stage.player.shownPose?.image?.startsWith('player/cat-on-face') && turns < 200) {
     stage.update();
-    grabbed ||= stage.first('cat-lady').shownPose?.image?.includes('grab-');
-    nearest = Math.min(nearest, Math.abs(stage.first('cat-lady').x - stage.first('cat').x));
+    turns++;
   }
 
-  assert.ok(nearest < 30, "she got within arm's reach of it");
-  assert.equal(grabbed, true, 'and grabbed');
-  assert.equal(stage.present('cat'), true, 'and missed');
-  assert.equal(stage.first('cat-lady').health, 3);
+  // 18 turns a second.
+  assert.ok(turns >= 50 && turns <= 60, `it clung for ${turns} turns`);
+  assert.equal(stage.player.health, FULL - 1);
+  assert.equal(stage.present('cat'), true, 'it drops off and is loose again');
+});
+
+test('caught by the player, the cat gets a GOOD KITTY!', () => {
+  const stage = startCast({ cast: [{ preset: 'cat', x: 240 }] });
+  const [player, cat] = stage.game.playfield.units.present();
+
+  cat.whenGrabbed(player);
+  assert.notEqual(
+    stage.until(
+      () =>
+        stage.present('speech-bubble') &&
+        stage.first('speech-bubble').shownPose?.image === 'cat/bubble-good-kitty',
+    ),
+    null,
+  );
 });
 
 test('caught with the low grab, the cat pays 1000 and both go home; the lady adds 500', () => {

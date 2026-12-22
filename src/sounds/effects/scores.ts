@@ -23,6 +23,7 @@ import spinningHit from './spinning-hit.json' with { type: 'json' };
 import swing from './swing.json' with { type: 'json' };
 import thugMiddleStrike from './thug-middle-strike.json' with { type: 'json' };
 import thugOuterStrike from './thug-outer-strike.json' with { type: 'json' };
+import catScreech from './cat-screech.json' with { type: 'json' };
 import catYowl from './cat-yowl.json' with { type: 'json' };
 import cane from './cane.json' with { type: 'json' };
 import briefcase from './briefcase.json' with { type: 'json' };
@@ -67,6 +68,7 @@ export const scores: Readonly<Record<string, Score | Patch>> = {
   swing: swing as Score | Patch,
   'thug-middle-strike': thugMiddleStrike as Score | Patch,
   'thug-outer-strike': thugOuterStrike as Score | Patch,
+  'cat-screech': catScreech as Score | Patch,
   'cat-yowl': catYowl as Score | Patch,
   cane: cane as Score | Patch,
   briefcase: briefcase as Score | Patch,

@@ -561,6 +561,74 @@
             ]
           }
         },
+        "CatOnFaceFirst": {
+          "image": "player/cat-on-face-first",
+          "artScale": 2,
+          "anchor": 36,
+          "hurt": {
+            "near": 8,
+            "far": 24,
+            "floor": 28,
+            "ceiling": 70
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 64,
+            "bottomInset": 0,
+            "height": 94
+          }
+        },
+        "CatOnFaceSecond": {
+          "image": "player/cat-on-face-second",
+          "artScale": 2,
+          "anchor": 36,
+          "hurt": {
+            "near": 8,
+            "far": 24,
+            "floor": 28,
+            "ceiling": 70
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 64,
+            "bottomInset": 0,
+            "height": 88
+          }
+        },
+        "CatOnFaceThird": {
+          "image": "player/cat-on-face-third",
+          "artScale": 2,
+          "anchor": 36,
+          "hurt": {
+            "near": 8,
+            "far": 24,
+            "floor": 28,
+            "ceiling": 70
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 64,
+            "bottomInset": 0,
+            "height": 94
+          }
+        },
+        "CatOnFaceFourth": {
+          "image": "player/cat-on-face-fourth",
+          "artScale": 2,
+          "anchor": 36,
+          "hurt": {
+            "near": 8,
+            "far": 24,
+            "floor": 28,
+            "ceiling": 70
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 64,
+            "bottomInset": 0,
+            "height": 88
+          }
+        },
         "FallingBack": {
           "image": "player/falling-back",
           "artScale": 2,
@@ -5793,6 +5861,57 @@
             "height": 42
           }
         },
+        "BubbleDamnKids": {
+          "image": "old-man/bubble-damn-kids",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 256,
+            "far": 256,
+            "floor": 254,
+            "ceiling": 254
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 56,
+            "bottomInset": 0,
+            "height": 42
+          }
+        },
+        "BubbleGoodKitty": {
+          "image": "cat/bubble-good-kitty",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 256,
+            "far": 256,
+            "floor": 254,
+            "ceiling": 254
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 58,
+            "bottomInset": 0,
+            "height": 42
+          }
+        },
+        "BubbleHereKitty": {
+          "image": "cat-lady/bubble-here-kitty",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 256,
+            "far": 256,
+            "floor": 254,
+            "ceiling": 254
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 58,
+            "bottomInset": 0,
+            "height": 42
+          }
+        },
         "RiderCrouched": {
           "image": "motorcyclist/ride-crouched",
           "artScale": 2,
@@ -7910,6 +8029,62 @@
               },
               {
                 "image": "cat-lady/slam-head-lowered"
+              }
+            ]
+          }
+        },
+        "CarryLongStride": {
+          "image": "cat-lady/carry-long-stride",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 16,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 11,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/carry-long-stride"
+              },
+              {
+                "image": "cat-lady/carry-heel-lift",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "CarryFeetTogether": {
+          "image": "cat-lady/carry-feet-together",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 18,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 12,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "cat-lady/carry-feet-together"
+              },
+              {
+                "image": "cat-lady/carry-foot-passing",
+                "offsetX": -1
               }
             ]
           }

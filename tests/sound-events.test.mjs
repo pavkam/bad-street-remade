@@ -143,9 +143,13 @@ function playerStruck(impact, { health } = {}) {
 /** One enemy or prop, left to act; `act` starts what it is to do. */
 function alone(
   preset,
-  { x = 200, playerX = 96, milliseconds = 6000, act, behavior, untouchable = false } = {},
+  { x = 200, playerX = 96, milliseconds = 6000, act, behavior, untouchable = false, random } = {},
 ) {
-  const stage = startCast({ cast: behavior === undefined ? [{ preset, x }] : [], playerX });
+  const stage = startCast({
+    cast: behavior === undefined ? [{ preset, x }] : [],
+    playerX,
+    random,
+  });
 
   if (behavior !== undefined) {
     stage.game.playfield.spawn(stage.game.cast.spawns[preset], behavior);
@@ -219,6 +223,14 @@ const EVENTS = {
   'businessman swings his briefcase': () =>
     alone('businessman', { act: doing('swingBriefcase'), milliseconds: 700 }),
   'cat leaps': () => alone('cat', { act: doing('leapAttack'), milliseconds: 700 }),
+  'cat on the face': () => alone('cat', { x: 150, milliseconds: 5000 }),
+  'old man loses his temper for nothing': () =>
+    alone('old-man-from-right', {
+      x: 140,
+      act: doing('outburst'),
+      milliseconds: 1500,
+      random: (limit) => limit - 1,
+    }),
   'pimp pokes with his cane': () => alone('pimp', { act: doing('pokeCane'), milliseconds: 700 }),
   'pimp backhands': () => alone('pimp', { act: doing('backhand'), milliseconds: 700 }),
   'pimp throws his hat': () => alone('pimp', { x: 300, act: doing('throwHat'), milliseconds: 400 }),
@@ -320,6 +332,8 @@ const EXPECTED = {
   "thug's crossing slash": 'thugOuterStrike',
   'businessman swings his briefcase': 'briefcase',
   'cat leaps': 'catYowl',
+  'cat on the face': 'catYowl, catScreech x7',
+  'old man loses his temper for nothing': 'cane, spinningHit',
   'pimp pokes with his cane': 'cane',
   'pimp backhands': 'thugOuterStrike',
   'pimp throws his hat': 'hatWhirr',

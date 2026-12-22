@@ -1,3 +1,6 @@
+import { speechBubble } from '../props/speech-bubble.js';
+import { CAT_CLING_RAKES } from '../player.js';
+import { Interruption } from '../state.js';
 import type { Unit } from '../unit.js';
 import type { UnitState } from '../state.js';
 import type { BlowPrice } from './index.js';
@@ -28,17 +31,40 @@ const LEAP = [12, 10, 7, 2, 0, -2, -7, -10] as const;
  * The runaway cat and the lady after it: which cat is loose, whether it has been caught, and whether
  * the player has hit either of them. One chase is on the street at a time.
  */
-export function catChase(): { cat: UnitState | undefined; caught: boolean; touched: boolean } {
-  return { cat: undefined, caught: false, touched: false };
+export function catChase(): {
+  cat: UnitState | undefined;
+  caught: boolean;
+  touched: boolean;
+  /** The cat is on the player's face, drawn there with him. */
+  clinging: boolean;
+  /** Its lady has it in her arms, drawn there with her. */
+  carried: boolean;
+  /** It has gone for the player at least once. Until then it is too fresh for her to catch. */
+  leapt: boolean;
+} {
+  return {
+    cat: undefined,
+    caught: false,
+    touched: false,
+    clinging: false,
+    carried: false,
+    leapt: false,
+  };
 }
+
+/** Drawings of its paws for each time they go round, and how long it is put away for each. */
+const RAKE_DRAWINGS = 4;
+const RAKE_POSE_MS = 111;
 
 /**
  * The cat has got away from its lady and takes it out on the player: it runs up and leaps at his
- * face. It is nobody to hit. The low grab catches it, and a caught cat goes home. Its pictures are
+ * face, where it clings and claws for about three seconds whatever he does. It is nobody to hit. The
+ * low grab catches it, and so does its lady when it runs into her; a caught cat goes home. Its pictures are
  * stand-ins: the Bulldog's drawings in ginger.
  */
 export const cat = enemy({
   name: 'cat',
+  companions: [speechBubble],
   // Too low and too quick for kicked dirt, on the ground or in the air.
   attributes: { health: 2, timeoutMilliseconds: 26667, unanswered: [Impact.Dust] },
   poses: {
@@ -69,7 +95,7 @@ export const cat = enemy({
   enters: { right: {} },
   hits: {
     /** Claws in the face. */
-    scratch: hit(Impact.Combination, { height: 44, near: 14, far: 40, damage: 1 }),
+    scratch: hit(Impact.Smother, { height: 44, near: 14, far: 40, damage: 1 }),
   },
   unit: ({ poses, hits }) =>
     fighter((base) => {
@@ -77,15 +103,28 @@ export const cat = enemy({
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.approach(),
       };
+      const drawn = base.sprite.bind(base);
       const actor = Object.assign(base, {
         starts,
 
-        /** Caught: it goes home, and the player is paid if nobody was hit. */
-        whenGrabbed(_holder: Unit): void {
+        /** On the player's face or in its lady's arms it is part of their drawing, not its own. */
+        sprite(...pose: Parameters<typeof drawn>): ReturnType<typeof drawn> {
+          return chase.clinging || chase.carried ? undefined : drawn(...pose);
+        },
+
+        /** Caught: it goes home, and the player is paid if nobody was hit. GOOD KITTY! */
+        whenGrabbed(holder: Unit): void {
           if (chase.caught) {
             return;
           }
 
+          holder.launch({
+            kind: speechBubble.name,
+            behavior: SpawnBehavior.GoodKittyBubble,
+            xOffset: 24,
+            yOffset: -1,
+            inheritFacing: false,
+          });
           chase.caught = true;
           actor.state.timeout.passed = true;
 
@@ -107,11 +146,19 @@ export const cat = enemy({
 
         *approach(): UnitSequence {
           actor.react('interruptible', {
-            when: () => actor.isPlayerWithinStageReach(),
+            when: () => !chase.carried && actor.isPlayerWithinStageReach(),
             play: () => actor.nearAttack(),
           });
 
           for (;;) {
+            if (chase.carried) {
+              // Its lady walks off with it.
+              actor.setInterruption(Interruption.ByNothing);
+              yield actor.remove();
+
+              return;
+            }
+
             yield* actor.hop();
             actor.face('partner');
           }
@@ -133,6 +180,7 @@ export const cat = enemy({
         },
 
         *leapAttack(): UnitSequence {
+          chase.leapt = true;
           actor.sound(catYowl, 'the cat yowls');
           yield actor.presentFrame(step(poses.LeapingBite, { shift: 14, unitsPerSecond: 135 }));
           actor.scratchInFlight();
@@ -151,14 +199,33 @@ export const cat = enemy({
           });
         },
 
+        /**
+         * It has him by the face. It stays there, out of everybody's reach, for as long as he is
+         * drawn with it, then drops off.
+         */
+        *cling(): UnitSequence {
+          chase.clinging = true;
+          actor.setInterruption(Interruption.ByNothing);
+
+          for (let drawing = 0; drawing < CAT_CLING_RAKES * RAKE_DRAWINGS; drawing++) {
+            yield actor.presentFrame(
+              step(poses.LeapingBite, { milliseconds: RAKE_POSE_MS, stop: true }),
+            );
+          }
+
+          chase.clinging = false;
+          actor.setInterruption(Interruption.ByAnything);
+        },
+
         *linkedAttack(): UnitSequence {
-          if (!actor.strike(hits.scratch)) {
+          if (chase.carried || !actor.strike(hits.scratch)) {
             actor.scratchInFlight();
             yield actor.resume();
 
             return;
           }
 
+          yield* actor.cling();
           yield actor.presentFrame(step(poses.HopCrouched, { ground: true }));
           actor.face('reverse');
           yield* actor.hop();
@@ -170,6 +237,9 @@ export const cat = enemy({
       chase.cat = actor.state;
       chase.caught = false;
       chase.touched = false;
+      chase.clinging = false;
+      chase.carried = false;
+      chase.leapt = false;
 
       return actor;
     }),

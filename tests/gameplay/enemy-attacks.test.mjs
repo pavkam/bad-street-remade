@@ -140,6 +140,8 @@ const attacks = [
       [222, 'scratch', true],
     ],
     1,
+    // It does not knock him back: it stays on his face.
+    'cat-on-face-first',
   ],
   [
     'brick-phone',

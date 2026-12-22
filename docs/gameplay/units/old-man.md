@@ -16,7 +16,9 @@ Low. The exact value is `health` in the file above, with his habits in `STROLL_S
 
 He strolls across the street at half Granny's pace and minds his own business. He is not after you, and he is nobody to hit. Leave him alone and he walks past; when his walk is over and you never laid a hand on him, you score 500.
 
-A fight near him changes that. If you land a blow or lose teeth within his hearing, or lay a hand on him, he gets cross: he comes at you at Granny's pace and swings his cane from close by. Three blows make his point and he strolls on. A new fight sets him off again.
+He does not like the look of you all the same. When you walk close to him he may stop, shout **DAMN KIDS!** and raise his cane. Step away while it is up and nothing happens; stay where you are and it will probably come down on you, once. That costs you a tooth and nothing else: he walks on, and the 500 is still yours.
+
+A fight near him changes that. If you land a blow or lose teeth within his hearing, or lay a hand on him, he gets cross: he comes at you at Granny's pace and swings his cane from close by. The first blow comes with the same shout. Three blows make his point and he strolls on. A new fight sets him off again.
 
 ## Attacks
 

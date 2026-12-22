@@ -14,7 +14,7 @@ Low. The exact value is `health` in the file above, with `CHASE_SPEED`, `GRAB_FR
 
 ## How she moves and decides
 
-She trots after the cat wherever it goes. Within arm's reach she grabs for it, and the cat is never where her hands close. She does not attack anybody.
+She comes on calling **HERE KITTY!** and trots after the cat wherever it goes. Within arm's reach she grabs for it, and the cat is never where her hands close. Once the cat has had a go at you, though, it only has to run right into her: then she has it, hugs it and carries it home. She does not attack anybody.
 
 ## Attacks
 

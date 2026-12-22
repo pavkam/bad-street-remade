@@ -1,3 +1,4 @@
+import { speechBubble } from '../props/speech-bubble.js';
 import { HoldState } from '../hold.js';
 import { Interruption } from '../state.js';
 import { cane } from '../../sounds/index.js';
@@ -30,6 +31,21 @@ const CROSS_STRIDES = 12;
 /** What the player scores when the old man finishes his walk without a hand laid on him. */
 const LEFT_IN_PEACE_POINTS = 500;
 
+/** Calm, he may still take against a player who walks this close to him, in world units. */
+const OUTBURST_NEAR = 72;
+
+/** The chance, in percent and at each stride with the player that close, that he does. */
+const OUTBURST_PERCENT = 20;
+
+/** He holds the cane up this long before it can come down: the time there is to step away. */
+const OUTBURST_WARNING_MS = 889;
+
+/** The chance, in percent, that the raised cane comes down on a player who has not moved away. */
+const OUTBURST_STRIKE_PERCENT = 65;
+
+/** Strides he walks on in peace after an outburst. */
+const OUTBURST_REST_STRIDES = 10;
+
 /** Blows of the cane he deals for each fight he saw. Then he has made his point. */
 const CANE_SWINGS = 3;
 
@@ -43,6 +59,10 @@ interface Temper {
   seenHealth: number | undefined;
   /** The player has struck him. */
   touched: boolean;
+  /** Strides before he can take against the player again for nothing. */
+  restStrides: number;
+  /** He has said what he thinks of the player in this cross spell. */
+  spoken: boolean;
 }
 
 /**
@@ -53,6 +73,7 @@ interface Temper {
  */
 export const oldMan = enemy({
   name: 'old-man',
+  companions: [speechBubble],
   // Dirt kicked his way is not a hand laid on him: he does not so much as blink.
   attributes: { unanswered: [Impact.Dust] },
   poses: {
@@ -138,6 +159,8 @@ export const oldMan = enemy({
         swingsLeft: 0,
         seenHealth: undefined,
         touched: false,
+        restStrides: 0,
+        spoken: false,
       };
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.stroll(),
@@ -157,8 +180,66 @@ export const oldMan = enemy({
         },
 
         loseTemper(): void {
+          if (temper.swingsLeft === 0) {
+            temper.spoken = false;
+          }
+
           temper.crossStrides = CROSS_STRIDES;
           temper.swingsLeft = CANE_SWINGS;
+        },
+
+        /** DAMN KIDS! over his head. False when the street has no room for the words. */
+        shout(): boolean {
+          return actor.launch({
+            kind: speechBubble.name,
+            behavior: SpawnBehavior.DamnKidsBubble,
+            xOffset: 0,
+            yOffset: -1,
+            inheritFacing: false,
+          });
+        },
+
+        /**
+         * Calm, with the player close by: now and then he takes against him anyway. He never does it
+         * without the words, so the cane is never a surprise.
+         */
+        takesAgainstPlayer(): boolean {
+          if (temper.restStrides > 0) {
+            temper.restStrides--;
+
+            return false;
+          }
+
+          return (
+            actor.horizontalPlayerDistance() < OUTBURST_NEAR &&
+            actor.chance(OUTBURST_PERCENT) &&
+            actor.shout()
+          );
+        },
+
+        /**
+         * He shouts and holds the cane up. A player who is still in front of it when the wait is over
+         * may get it; one who has stepped away does not.
+         */
+        *outburst(): UnitSequence {
+          temper.restStrides = OUTBURST_REST_STRIDES;
+          actor.face('partner');
+          yield actor.presentFrame(
+            step(poses.CaneRaised, { milliseconds: OUTBURST_WARNING_MS, stop: true }),
+          );
+
+          const stayed = actor.horizontalPlayerDistance() < CANE_FROM;
+
+          if (stayed && actor.chance(OUTBURST_STRIKE_PERCENT)) {
+            actor.setInterruption(Interruption.ByHitsOnly);
+            actor.sound(cane, 'the old man brings his cane down');
+            actor.strike(hits.cane);
+          }
+
+          yield actor.presentFrame(step(poses.CaneDown, { milliseconds: 222 }));
+          actor.setInterruption(Interruption.ByAnything);
+          // The teeth his own cane cost are no news to him.
+          temper.seenHealth = actor.game.play.player.health;
         },
 
         /** Cross, he does not care whom the cane lands on. */
@@ -204,10 +285,22 @@ export const oldMan = enemy({
 
             if (temper.crossStrides === 0 || temper.swingsLeft === 0) {
               temper.crossStrides = 0;
-              yield* actor.stride(STROLL_SPEED);
+
+              if (actor.takesAgainstPlayer()) {
+                yield* actor.outburst();
+              } else {
+                yield* actor.stride(STROLL_SPEED);
+              }
             } else if (actor.horizontalPlayerDistance() < CANE_FROM) {
               actor.face('partner');
               temper.swingsLeft--;
+
+              // The first blow of a spell comes with the words.
+              if (!temper.spoken) {
+                temper.spoken = true;
+                actor.shout();
+              }
+
               yield* actor.swingCane();
               // The teeth his own cane cost are no news to him.
               temper.seenHealth = actor.game.play.player.health;

@@ -11,6 +11,9 @@ export const SpawnBehavior = {
   RepeatedApproach: 'repeated-approach',
   NiceDogBubble: 'nice-dog-bubble',
   ExclamationBubble: 'exclamation-bubble',
+  DamnKidsBubble: 'damn-kids-bubble',
+  GoodKittyBubble: 'good-kitty-bubble',
+  HereKittyBubble: 'here-kitty-bubble',
   Collectable: 'collectable',
   Bomb: 'bomb',
 } as const;
