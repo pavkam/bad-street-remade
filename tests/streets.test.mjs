@@ -111,3 +111,19 @@ test('a game given its own copy of the families still selects the authored sched
   custom.loadStreet();
   assert.equal(custom.playfield.encounter.street, firstStreet);
 });
+
+test('no shipped street has a mark inside its opening picture', async () => {
+  const { PREFILL_COLUMNS } = await import('../dist/geometry.js');
+  const { SHIPPED_STREETS: streets } = await import('../dist/streets/shipped-streets.js');
+
+  // The camera opens one screen in: a mark before that has been passed before the player moves, and
+  // an arrival there would send the opening enemies home at once.
+  for (const [index, definition] of streets.entries()) {
+    for (const mark of definition.marks) {
+      assert.ok(
+        definition.columnAt(mark.percent) > PREFILL_COLUMNS,
+        `street ${index + 1}: ${mark.id}`,
+      );
+    }
+  }
+});

@@ -40,7 +40,7 @@ export const bingoAvenue = street({
     toGym,
   ),
   marks: [
-    { id: 'bulldog', percent: 22 },
+    { id: 'bulldog', percent: 38 },
     { id: 'bruiser-fight', percent: 54 },
     { id: 'two-grannies', percent: 74 },
     { id: 'last-shorty', percent: 91 },

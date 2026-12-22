@@ -39,7 +39,7 @@ export const bankRow = street({
     filmPosters,
   ),
   marks: [
-    { id: 'shorty-and-rush', percent: 25 },
+    { id: 'shorty-and-rush', percent: 37.5 },
     { id: 'black-belt-fight', percent: 55 },
     { id: 'bruiser', percent: 75 },
     { id: 'last-rush', percent: 92 },

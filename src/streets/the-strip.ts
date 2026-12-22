@@ -31,7 +31,7 @@ export const theStrip = street({
   attacks: { up: swingOpponent, forward: kneeDrive },
   panorama: panorama('the-strip', moonAlley, lanterns, noodleBar, mirrors, toScrap),
   marks: [
-    { id: 'dribbler', percent: 24 },
+    { id: 'dribbler', percent: 37.7 },
     { id: 'gorilla-fight', percent: 56 },
     { id: 'granny-and-thugs', percent: 72 },
     { id: 'last-dribbler', percent: 90 },

@@ -29,7 +29,7 @@ export const thePlaza = street({
   attacks: { up: jumpKick, forward: bodySlam, upForward: jumpKick },
   panorama: panorama('the-plaza', sunsetBridge, cinema, maskShop, brownstones),
   marks: [
-    { id: 'black-belt', percent: 20 },
+    { id: 'black-belt', percent: 31.3 },
     { id: 'bruiser-fight', percent: 50 },
     { id: 'biker-wave', percent: 70 },
     { id: 'last-fight', percent: 90 },
