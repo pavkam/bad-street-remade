@@ -33,7 +33,7 @@ Out of fangs, she lies still and disappears. When the pimp is down, or the stree
 
 ## Face, sounds and words
 
-She has her own face on the panel (a stand-in too). Her handbag sounds like Granny's purse. Small talk: `meh`, `lol`, `hmph`, `rude`.
+She has her own face on the panel (a stand-in too). Her handbag sounds like Granny's purse. Small talk: `meh`, `hmph`, `rude`.
 
 ## Where
 
