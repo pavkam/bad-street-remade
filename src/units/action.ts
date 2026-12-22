@@ -84,6 +84,8 @@ export type RequestPolicy = 'none' | 'interrupt' | 'forced';
 interface NextAction {
   readonly selection: ActionSelection;
   readonly startsNow: boolean;
+  /** It answers a blow. */
+  readonly struck?: boolean;
 }
 
 export interface UnitControl {

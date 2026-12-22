@@ -1,4 +1,4 @@
-import { updateFloorStanding } from './geometry.js';
+import { takeBlow, updateFloorStanding } from './geometry.js';
 import { type ActionSelection, sameIdentity } from './action.js';
 import type { Unit } from './unit.js';
 import { headingOf } from './facing.js';
@@ -26,7 +26,11 @@ export function prepareAction(unit: Unit): void {
   ) {
     // A unit that does not react to the request keeps it pending and leaves everything else as it is.
     if (request.selection) {
-      unit.control.next = { selection: request.selection, startsNow: true };
+      unit.control.next = {
+        selection: request.selection,
+        startsNow: true,
+        struck: request.policy === 'forced',
+      };
       unit.state.shownFrame.framesLeft = 0;
       unit.state.shownFrame.justStarted = false;
     }
@@ -158,6 +162,10 @@ export function advanceAnimation(unit: Unit): void {
   const next = unit.control.next;
 
   if (next?.startsNow) {
+    if (next.struck) {
+      takeBlow(unit.state);
+    }
+
     beginAction(unit, next.selection);
   } else {
     unit.beforeFrame();

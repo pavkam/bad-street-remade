@@ -1,5 +1,5 @@
 import { STEP_MS } from '../timing.js';
-import { spotTurnsOf } from '../units/geometry.js';
+import { blowsTakenBy, spotTurnsOf } from '../units/geometry.js';
 import { edgeMet } from '../units/movement.js';
 import type { Drawing, Pose } from '../units/shared/pose-sheet.js';
 import type { Unit } from '../units/unit.js';
@@ -57,6 +57,8 @@ type Sprite = NonNullable<ReturnType<Unit['sprite']>> & {
   hold?: number;
   /** The unit's turns on the spot when sampled; a new one snaps the picture to the rules' place. */
   spotTurns?: number;
+  /** The blows the unit had started to react to when sampled; a new one changes the drawing at once. */
+  blowsTaken?: number;
   sequence?: {
     animation: NonNullable<Pose['animation']>;
     startMs: number;
@@ -158,8 +160,11 @@ export function streetScenery(options: {
           const hold = start + ((to?.hold ?? start) - start) * progress;
 
           // Whoever is gone, or put elsewhere, keeps his last place on the street until the turn is over.
+          // Only one who has been struck is seen to be struck from the first picture of the turn.
           const placement = shifted(
-            between(from, to, progress) ?? shifted(from, -scroll),
+            to && to.blowsTaken !== from.blowsTaken
+              ? struck(from, to, progress, (view.left - previous.view.left) * (1 - progress))
+              : (between(from, to, progress) ?? shifted(from, -scroll)),
             lag - hold,
           );
 
@@ -230,6 +235,7 @@ export function streetScenery(options: {
         placement.left + artUnits(pictures.get(placement.image)?.width ?? 0, placement.artScale);
       placement.hold = holdAtEdge(placement.right, lag, prior, previous?.lag ?? 0);
       placement.spotTurns = spotTurnsOf(unit.state);
+      placement.blowsTaken = blowsTakenBy(unit.state);
 
       // A swing moves whom it holds from hand to hand: easing that would leave him behind.
       if (unit.state !== units.player && prior?.spotTurns === placement.spotTurns && previous) {
@@ -529,6 +535,19 @@ function trailBetween(from: Sprite, to: Sprite, progress: number): number {
   const start = from.trail ?? 0;
 
   return start + ((to.trail ?? 0) - start) * progress;
+}
+
+/** The drawing of the blow, coming from where the body was to where the blow puts it. */
+function struck(from: Sprite, to: Sprite, progress: number, scroll: number): Sprite {
+  if (!between(from, to, progress)) {
+    return shifted(to, scroll + (to.trail ?? 0));
+  }
+
+  const ahead = 1 - progress;
+  // Measured back from the new place, which may lie past the seam of the world.
+  const along = trailBetween(from, to, progress) - travelBetween(from.x, to.x) * ahead;
+
+  return { ...shifted(to, along), top: to.top - (to.bottom - from.bottom) * ahead };
 }
 
 /**

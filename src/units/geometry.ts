@@ -100,6 +100,19 @@ export function snapshotPose(state: UnitState): void {
   }
 }
 
+/** Blows each unit has started to react to. Only the drawing reads it, so it is not part of the state. */
+const blowsTaken = new WeakMap<UnitState, number>();
+
+/** How many blows the unit has started to react to; the drawing shows such a start at once. */
+export function blowsTakenBy(state: UnitState): number {
+  return blowsTaken.get(state) ?? 0;
+}
+
+/** The unit starts to react to a blow. */
+export function takeBlow(state: UnitState): void {
+  blowsTaken.set(state, blowsTakenBy(state) + 1);
+}
+
 /** Turns on the spot so far, per unit. Only the drawing reads it, so it is not part of the state. */
 const spotTurns = new WeakMap<UnitState, number>();
 
