@@ -12,21 +12,21 @@ import {
   slowFromRight,
   street,
 } from './engine/index.js';
-import brownstones from '../../assets/graphics/panoramas/brownstones.png';
-import crownShutters from '../../assets/graphics/panoramas/crown-shutters.png';
-import projectionBooth from '../../assets/graphics/panoramas/projection-booth.png';
-import loadingBay from '../../assets/graphics/panoramas/loading-bay.png';
+import bankSteps from '../../assets/graphics/panoramas/bank-steps.png';
+import tickerWindow from '../../assets/graphics/panoramas/ticker-window.png';
+import revolvingDoor from '../../assets/graphics/panoramas/revolving-door.png';
+import vaultVan from '../../assets/graphics/panoramas/vault-van.png';
+import phoneBooths from '../../assets/graphics/panoramas/phone-booths.png';
+import officeLobby from '../../assets/graphics/panoramas/office-lobby.png';
+import shoeShine from '../../assets/graphics/panoramas/shoe-shine.png';
+import glassTower from '../../assets/graphics/panoramas/glass-tower.png';
 import toRitz from '../../assets/graphics/panoramas/to-ritz.png';
 import filmPosters from '../../assets/graphics/panoramas/film-posters.png';
-import elStairs from '../../assets/graphics/panoramas/el-stairs.png';
-import fireEscape from '../../assets/graphics/panoramas/fire-escape.png';
-import gloveTruck from '../../assets/graphics/panoramas/glove-truck.png';
-import sneakerWall from '../../assets/graphics/panoramas/sneaker-wall.png';
 
 /**
  * Bank Row, between the court and the Ritz, and the first street of double length: three stretches,
- * two restart points and twice the time. Its scenery is still borrowed from other streets until the
- * bank is drawn.
+ * two restart points and twice the time. The financial street at early evening: the bank's steps, a
+ * broker's ticker, an armoured van, phone booths and a tower of glass.
  */
 export const bankRow = street({
   units: [thug, shorty, blackBelt, bruiser, businessman],
@@ -38,14 +38,14 @@ export const bankRow = street({
   attacks: { up: punchCombo, forward: slap },
   panorama: panorama(
     'bank-row',
-    brownstones,
-    crownShutters,
-    elStairs,
-    projectionBooth,
-    fireEscape,
-    loadingBay,
-    gloveTruck,
-    sneakerWall,
+    bankSteps,
+    tickerWindow,
+    revolvingDoor,
+    vaultVan,
+    phoneBooths,
+    officeLobby,
+    shoeShine,
+    glassTower,
     toRitz,
     filmPosters,
   ),

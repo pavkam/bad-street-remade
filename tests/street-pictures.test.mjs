@@ -53,14 +53,14 @@ const blocks = [
   ['sunset-bridge', 'loading-bay', 'glove-truck', 'crown-shutters', 'boxing-gym'],
   // The four streets that joined the ten borrow their scenery until their own is painted.
   [
-    'brownstones',
-    'crown-shutters',
-    'el-stairs',
-    'projection-booth',
-    'fire-escape',
-    'loading-bay',
-    'glove-truck',
-    'sneaker-wall',
+    'bank-steps',
+    'ticker-window',
+    'revolving-door',
+    'vault-van',
+    'phone-booths',
+    'office-lobby',
+    'shoe-shine',
+    'glass-tower',
   ],
   ['moon-alley', 'lanterns', 'cinema', 'noodle-bar', 'mask-shop', 'mirrors', 'dojo'],
   [
