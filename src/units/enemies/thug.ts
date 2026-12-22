@@ -233,6 +233,12 @@ export const thug = enemy({
             yield* standardWalk(actor);
             yield* standardWalk(actor);
 
+            // Out of sight he neither turns away nor cuts: he comes in to the player first.
+            if (actor.isBeyondEntryLimit()) {
+              actor.face('partner');
+              continue;
+            }
+
             if (!actor.chance(KEEP_HEADING_PERCENT)) {
               actor.face('reverse');
             }
