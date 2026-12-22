@@ -35,6 +35,8 @@ export const bulldog = enemy({
   poses: {
     HopCrouched: { frames: [{ picture: 'hop-push-off', offsetX: 1 }], ...BODY, bearing: 4 },
     HopUpright: { frames: ['hop-feet-tucked'], ...BODY, bearing: 5 },
+    // Between barks he stands, so he has no drawing with his paws off the street.
+    StandUpright: { ...BODY, bearing: 5, picture: 'HopUpright' },
     WalkCrouched: {
       frames: [{ picture: 'hop-push-off', offsetX: 1 }],
       ...BODY,
@@ -174,7 +176,7 @@ export const bulldog = enemy({
 
           do {
             actor.sound(bulldogAttack, 'the bulldog barks');
-            yield actor.presentFrame(step(poses.HopUpright, { milliseconds: 167, stop: true }));
+            yield actor.presentFrame(step(poses.StandUpright, { milliseconds: 167, stop: true }));
             yield actor.presentFrame(step(poses.BarkMouthOpen, { milliseconds: 167 }));
           } while (barks.another());
         },

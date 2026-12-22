@@ -137,6 +137,27 @@ function heldPoses(unit, direction) {
   ]);
 }
 
+test('the paws of the Bulldog stay on the street while he barks, both ways', () => {
+  const { clips } = capture({ unit: 'bulldog', method: 'soundAttack' });
+  const barks = clips.filter(({ label }) => label === 'soundAttack');
+
+  assert.equal(barks.length, 2);
+
+  for (const { direction, frames } of barks) {
+    // The clip starts and ends in his hop.
+    const isBark = ({ pose }) => pose === 'BarkMouthOpen';
+    const barking = frames.slice(frames.findIndex(isBark), frames.findLastIndex(isBark) + 1);
+    const floors = barking.map((frame) => [frame.image, standing(frame).floor]);
+    const street = floors.find(([image]) => image === 'bulldog/bark-mouth-open')[1];
+
+    assert.deepEqual(
+      floors.filter(([, floor]) => floor !== street),
+      [],
+      direction,
+    );
+  }
+});
+
 for (const unit of UNITS) {
   test(`the feet of the ${unit} stay put while it holds a pose, both ways`, () => {
     const faults = [];
