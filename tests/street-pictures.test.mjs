@@ -34,6 +34,10 @@ const destinations = [
   'ramen',
   'fair',
   'gym',
+  'bank',
+  'strip',
+  'bingo',
+  'plaza',
 ];
 const blocks = [
   ['pizza-shop', 'fire-escape', 'clothesline', 'brownstones'],
@@ -46,18 +50,27 @@ const blocks = [
   ['noodle-bar', 'lanterns', 'mask-shop', 'dojo'],
   ['funhouse', 'ticket-booth', 'ferris-wheel', 'carousel', 'prize-booth', 'mirrors'],
   ['sunset-bridge', 'loading-bay', 'glove-truck', 'crown-shutters', 'boxing-gym'],
+  // The four streets that joined the ten borrow their scenery until their own is painted.
+  ['brownstones', 'crown-shutters', 'projection-booth', 'loading-bay'],
+  ['moon-alley', 'lanterns', 'noodle-bar', 'mirrors'],
+  ['laundromat', 'clothesline', 'park-bench', 'snack-cart', 'fire-escape'],
+  ['sunset-bridge', 'cinema', 'mask-shop', 'brownstones'],
 ];
 
 test('the street follows its blocks in order and points to the next district at every gate', () => {
   const used = new Set();
 
   for (const [index, street] of SHIPPED_STREETS.entries()) {
-    // The last street still shows the Ritz at its gate, from when the route went back there.
-    const RITZ = 5;
-    const next = destinations[nextShippedStreetIndex(index) ?? RITZ];
-    const sections = [...blocks[index], `to-${next}`];
+    // The last street leads nowhere and has no sign. Street 5 and street 10 keep the film posters
+    // that stood behind their sign when both led to the Ritz.
+    const next = destinations[nextShippedStreetIndex(index) ?? -1];
+    const sections = next ? [...blocks[index], `to-${next}`] : [...blocks[index]];
 
-    if (next === 'ritz') {
+    if (
+      next === 'ritz' ||
+      street.panorama.name === 'street-5' ||
+      street.panorama.name === 'street-10'
+    ) {
       sections.push('film-posters');
     }
 

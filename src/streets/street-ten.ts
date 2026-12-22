@@ -11,7 +11,7 @@ import loadingBay from '../../assets/graphics/panoramas/loading-bay.png';
 import gloveTruck from '../../assets/graphics/panoramas/glove-truck.png';
 import crownShutters from '../../assets/graphics/panoramas/crown-shutters.png';
 import boxingGym from '../../assets/graphics/panoramas/boxing-gym.png';
-import toRitz from '../../assets/graphics/panoramas/to-ritz.png';
+import toPlaza from '../../assets/graphics/panoramas/to-plaza.png';
 import filmPosters from '../../assets/graphics/panoramas/film-posters.png';
 
 export const tenthStreet = street({
@@ -27,7 +27,7 @@ export const tenthStreet = street({
     gloveTruck,
     crownShutters,
     boxingGym,
-    toRitz,
+    toPlaza,
     filmPosters,
   ),
   marks: [

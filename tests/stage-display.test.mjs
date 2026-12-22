@@ -3,14 +3,14 @@ import test from 'node:test';
 import { startOnStreet } from './adapters/session-probe.mjs';
 import { game as createGame } from '../dist/game/game.js';
 
-// After the seventh street the route diverges from the displayed stage number.
+// The route visits the streets in its own order, so the stage number and the street's place in the list differ.
 test('the displayed stage number counts streets while the street index follows progression', () => {
   const game = createGame({ randomInteger: () => 0 });
   const walked = [[1, 1]];
 
   startOnStreet(game.session, 1);
 
-  for (let step = 1; step < 10; step++) {
+  for (let step = 1; step < 14; step++) {
     assert.equal(game.stagePlay.enterNextStreet(), true);
     const { streetIndex } = game.session.active;
 
@@ -23,16 +23,21 @@ test('the displayed stage number counts streets while the street index follows p
     [3, 3],
     [4, 4],
     [5, 5],
-    [6, 6],
-    [7, 7],
-    // Street 7 leads to variant 9, which is the eighth street shown, then 8, the ninth.
-    [9, 8],
-    [8, 9],
-    [10, 10],
+    // Bank Row, the eleventh of the list, is the sixth street played, and the Strip the eighth.
+    [11, 6],
+    [6, 7],
+    [12, 8],
+    [7, 9],
+    // Street 9 comes before street 8, and Bingo Avenue after it.
+    [9, 10],
+    [8, 11],
+    [13, 12],
+    [10, 13],
+    [14, 14],
   ]);
 
-  // Street 10 is the last: the route ends, and the player's record stays on it.
+  // The Plaza is the last: the route ends, and the player's record stays on it.
   assert.equal(game.stagePlay.enterNextStreet(), false);
-  assert.equal(game.session.active.streetIndex, 9);
-  assert.equal(game.session.active.stageNumber, 10);
+  assert.equal(game.session.active.streetIndex, 13);
+  assert.equal(game.session.active.stageNumber, 14);
 });

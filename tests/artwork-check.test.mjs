@@ -58,6 +58,8 @@ const SHIPPED = [
   [10, 'Final dribbler', 'Final margin thug', 'enemy-limit', 'waits'],
   [10, 'Final dribbler', 'First closing biker', 'enemy-limit', 'waits'],
   [10, 'Final dribbler', 'Second closing biker', 'enemy-limit', 'waits'],
+  // Bingo Avenue, the thirteenth of the list: two grannies are in the street when the wave repeats.
+  [13, 'Granny', 'Slow thug wave', 'enemy-limit', 'skipped'],
 ];
 
 test('the shipped streets report exactly the listed waits and skips', () => {

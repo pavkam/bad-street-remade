@@ -9,6 +9,11 @@ const originals = readdirSync(STREET_LAYOUTS).filter((file) => file.endsWith('.j
 // Street dimensions determine camera travel even after a repaint.
 test('every street keeps its layout width and extends behind the HUD', () => {
   for (const [name, picture] of SHIPPED_PICTURES) {
+    // A street that joined the ten has no layout to keep: its width is its own.
+    if (!/^street-\d+/.test(name)) {
+      continue;
+    }
+
     const filename = `${layoutPictureOf(name)}.json`;
 
     assert.ok(originals.includes(filename), name);

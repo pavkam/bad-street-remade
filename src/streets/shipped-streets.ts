@@ -9,9 +9,16 @@ import { seventhStreet } from './street-seven.js';
 import { eighthStreet } from './street-eight.js';
 import { ninthStreet } from './street-nine.js';
 import { tenthStreet } from './street-ten.js';
+import { bankRow } from './bank-row.js';
+import { theStrip } from './the-strip.js';
+import { bingoAvenue } from './bingo-avenue.js';
+import { thePlaza } from './the-plaza.js';
 import type { Street } from './engine/index.js';
 
-/** Street selection uses this list's positions. The menu displays each index plus one. */
+/**
+ * Every shipped street. The first ten keep their places, so a street's index does not change when
+ * another street joins the game; the order they are played in is `SHIPPED_ROUTE`.
+ */
 export const SHIPPED_STREETS: readonly Street[] = [
   firstStreet,
   secondStreet,
@@ -23,22 +30,24 @@ export const SHIPPED_STREETS: readonly Street[] = [
   eighthStreet,
   ninthStreet,
   tenthStreet,
+  bankRow,
+  theStrip,
+  bingoAvenue,
+  thePlaza,
 ];
 
 /**
- * The shipped game visits streets 7, 9, 8, 10 in that order. Street 10 is the last: it leads
+ * The order the shipped streets are played in, as indexes of `SHIPPED_STREETS`: the pizza block,
+ * the zoo, the laundromat, the docks, the court, Bank Row, the Ritz, the Strip, the scrapyard, the
+ * fair, the noodle bars, Bingo Avenue, the gym and the Plaza. The Plaza is the last: it leads
  * nowhere, and clearing it wins the game.
  */
+/* eslint-disable-next-line @typescript-eslint/no-magic-numbers -- one index per stop */
+export const SHIPPED_ROUTE: readonly number[] = [0, 1, 2, 3, 4, 10, 5, 11, 6, 8, 7, 12, 9, 13];
+
+/** The street that follows on the shipped route, or nothing after the last one. */
 export function nextShippedStreetIndex(index: number): number | undefined {
   validateInteger(index, 'index', 0, SHIPPED_STREETS.length - 1);
 
-  if (index === LAST_STREET_INDEX) {
-    return undefined;
-  }
-
-  return ROUTE_CHANGES[index] ?? index + 1;
+  return SHIPPED_ROUTE[SHIPPED_ROUTE.indexOf(index) + 1];
 }
-
-// Only these positions depart from list order. Keys and destinations are zero-based.
-const ROUTE_CHANGES: Readonly<Partial<Record<number, number>>> = { 6: 8, 7: 9, 8: 7 };
-const LAST_STREET_INDEX = 9;

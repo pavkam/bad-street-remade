@@ -4,10 +4,11 @@ import test from 'node:test';
 import { PREFILL_COLUMNS } from '../dist/geometry.js';
 import { screenLines } from './adapters/recording-surface.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
+import { SHIPPED_ROUTE } from '../dist/streets/shipped-streets.js';
 
 const routes = JSON.parse(readFileSync(new URL('./gameplay/streets.json', import.meta.url)));
-// Street nine is displayed eighth, street eight ninth. The tenth is the last: clearing it wins.
-const progression = [1, 2, 3, 4, 5, 6, 7, 9, 8, 10];
+// The order the streets are played in, by their place in the list. Clearing the last one wins.
+const progression = SHIPPED_ROUTE.map((index) => index + 1);
 
 // A stationary column for each guarded checkpoint. Six has a rolling checkpoint.
 // On ten the last biker occupies both places when the Dribbler is requested, so
@@ -23,6 +24,10 @@ const guardedColumns = [
   [81, 141],
   [102, 195],
   [95],
+  [82],
+  [83],
+  [79],
+  [89],
 ];
 
 for (const [streetIndex, route] of routes.entries()) {

@@ -1,7 +1,7 @@
 // A life lost while the clear delay runs takes the player to the next street with the restart point
-// they had reached. After street 5 that is a third restart point on street 6, which has two:
-// the game plays street 6 from its opening with 80 seconds on the clock. Street 10 is the last of
-// the route, so there the life is lost and the game is won all the same.
+// they had reached. After street 5 that is a third restart point on Bank Row (street 11), which has
+// two: the game plays Bank Row from its opening with 110 seconds on the clock. The Plaza (street 14)
+// is the last of the route, so there the life is lost and the game is won all the same.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
@@ -74,18 +74,18 @@ async function loseALifeInTheClearDelay(street, checkpoint, wonAtFrame) {
   return seen;
 }
 
-test('losing a life in the clear delay of street 5 at its last restart point enters street 6', async () => {
+test('losing a life in the clear delay of street 5 at its last restart point enters street 11', async () => {
   assert.deepEqual(await loseALifeInTheClearDelay(5, 2, 40), {
     wasClearing: true,
-    street: 6,
+    street: 11,
     restartPoint: 2,
-    clock: 80,
+    clock: 110,
     firstColumn: 0,
   });
 });
 
 test('losing a life in the clear delay of the last street still wins the game', async () => {
-  assert.deepEqual(await loseALifeInTheClearDelay(10, 2, 40), {
+  assert.deepEqual(await loseALifeInTheClearDelay(14, 1, 40), {
     wasClearing: true,
     won: true,
     lives: 4,

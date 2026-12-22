@@ -21,7 +21,7 @@ test('street lookup returns the authored definitions with their reach and moment
     [54, 60, 60, 64, 64, 64, 64, 64, 64, 64].map((reach, index) => [reach, index >= 5]),
   );
 
-  for (const index of [-1, 10, 255, NaN]) {
+  for (const index of [-1, 14, 255, NaN]) {
     assert.throws(() => game.newGame(index), RangeError);
   }
 });
@@ -39,8 +39,8 @@ const timeLimits = {
   9: 150,
   10: 150,
 };
-// Street 10 is the last of the route and has no successor.
-const successors = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 9, 8: 10, 9: 8 };
+// Streets 11 to 14 (Bank Row, the Strip, Bingo Avenue and the Plaza) come between the ten.
+const successors = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 11, 6: 12, 7: 9, 8: 13, 9: 8, 10: 14 };
 
 test('a street refuses a time limit the clock cannot count or the panel cannot show', () => {
   const withLimit = (timeLimitSeconds) => () => street({ ...TEN_STREETS[0], timeLimitSeconds });

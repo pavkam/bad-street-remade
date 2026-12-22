@@ -16,7 +16,7 @@ import {
 import cinema from '../../assets/graphics/panoramas/cinema.png';
 import moonAlley from '../../assets/graphics/panoramas/moon-alley.png';
 import projectionBooth from '../../assets/graphics/panoramas/projection-booth.png';
-import toScrap from '../../assets/graphics/panoramas/to-scrap.png';
+import toStrip from '../../assets/graphics/panoramas/to-strip.png';
 
 export const sixthStreet = street({
   units: [thug, granny, bulldog, blackBelt],
@@ -24,7 +24,7 @@ export const sixthStreet = street({
   enemyReach: 64,
   fastMomentum: true,
   attacks: { up: punchCombo, forward: headbutt },
-  panorama: panorama('street-6', cinema, moonAlley, projectionBooth, toScrap),
+  panorama: panorama('street-6', cinema, moonAlley, projectionBooth, toStrip),
   marks: [
     { id: 'granny-and-slow-thugs', percent: 47.41 },
     { id: 'repeated-thug', percent: 68.97 },
@@ -67,7 +67,7 @@ export const sixthStreet = street({
       },
     },
   ],
-  // Streets 5 and 10 come before this one and have a third restart point. Entered there, the
-  // game plays this street from its opening with that point's 40 seconds off the clock.
+  // A game that puts a street with a third restart point before this one can enter it there: it
+  // plays this street from its opening with that point's 40 seconds off the clock.
   unlistedRestartPoint: { timePenaltySeconds: 40 },
 });

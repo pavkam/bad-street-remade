@@ -18,7 +18,7 @@ import sneakerWall from '../../assets/graphics/panoramas/sneaker-wall.png';
 import elStairs from '../../assets/graphics/panoramas/el-stairs.png';
 import basketballCourt from '../../assets/graphics/panoramas/basketball-court.png';
 import motoGarage from '../../assets/graphics/panoramas/moto-garage.png';
-import toRitz from '../../assets/graphics/panoramas/to-ritz.png';
+import toBank from '../../assets/graphics/panoramas/to-bank.png';
 import filmPosters from '../../assets/graphics/panoramas/film-posters.png';
 
 export const fifthStreet = street({
@@ -32,7 +32,7 @@ export const fifthStreet = street({
     elStairs,
     basketballCourt,
     motoGarage,
-    toRitz,
+    toBank,
     filmPosters,
   ),
   marks: [
