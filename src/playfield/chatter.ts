@@ -31,10 +31,6 @@ const POP_SCALES = [POP_SMALL, POP_OVER] as const;
 const RISE_ROWS = 16;
 const BOB_ROWS = 1.5;
 const BOB_MS = 900;
-/** It blinks out: gone, back and gone again, each for this long. */
-const BLINK_MS = 110;
-const BLINK_PHASES = 3;
-const BLINKS_MS = BLINK_PHASES * BLINK_MS;
 
 /** How long a bubble can be read. */
 export const BUBBLE_TURNS = simulationSteps(BUBBLE_MS);
@@ -190,9 +186,9 @@ export interface Chatter {
   turn(): void;
   /**
    * Draw the bubble at the animation time `timeMs`. It is hung over the speaker's head as the first
-   * picture shows it, then goes sideways with the speaker as drawn, so the two move together while
-   * the street scrolls. It bobs and rises from the height it was said at, stopping below the HUD. If
-   * the speaker is gone, it stays at that place on the street.
+   * picture shows it and stays at that place on the street: the speaker walks out from under it and
+   * the street carries it along as it scrolls. It bobs and rises from the height it was said at,
+   * stopping below the HUD, and shrinks away at the end.
    */
   readonly draw: (
     surface: Surface,
@@ -213,11 +209,8 @@ interface Memory {
 
 /** A column of the street and the row a bubble starts from. */
 interface Place {
-  street: number;
+  readonly street: number;
   readonly row: number;
-  /** The speaker's own column of the street in the last picture, while it is in view. */
-  speaker?: number | undefined;
-  mirrored?: boolean | undefined;
 }
 
 interface Remark {
@@ -279,10 +272,11 @@ export function chatter(options: {
 
       swings = [];
 
-      // The granny and the bulldog have their own bubbles. Theirs come first.
+      // The granny and the bulldog have their own bubbles. Nobody starts small talk over them; a
+      // remark already in the air is left to finish, or it would only flash.
       const scripted = present.some(({ state }) => state.role === 'speech-bubble');
 
-      if (bubble && (scripted || now >= bubble.until)) {
+      if (bubble && now >= bubble.until) {
         bubble = undefined;
       }
 
@@ -309,21 +303,17 @@ export function chatter(options: {
 
       const { width, height } = picture;
 
-      const drawn = head(bubble.speaker);
-
-      bubble.at ??= hang(drawn, view, picture);
+      bubble.at ??= hang(head(bubble.speaker), view, picture);
 
       if (!bubble.at) {
         return;
       }
 
-      follow(bubble.at, drawn, view);
-
       // A picture between two turns can fall before the turn that said it.
       const age = Math.max(0, timeMs - bubble.saidMs);
-      const blinking = age - (BUBBLE_TURNS * STEP_MS - BLINKS_MS);
+      const left = BUBBLE_TURNS * STEP_MS - age;
 
-      if (blinking >= 0 && Math.floor(blinking / BLINK_MS) % 2 === 0) {
+      if (left <= 0) {
         return;
       }
 
@@ -333,18 +323,11 @@ export function chatter(options: {
       const risen = (RISE_ROWS * age) / (BUBBLE_TURNS * STEP_MS);
       const bob = BOB_ROWS * Math.sin((2 * Math.PI * age) / BOB_MS);
       const top = Math.max(ceiling, Math.round(row - risen - bob));
-      // The tip of the tail stays put while the bubble pops.
-      const scale = POP_SCALES[Math.floor(age / POP_MS)] ?? 1;
-
-      // A speaker in the picture keeps its words in it.
-      const inView =
-        drawn && drawn.left >= WorldView.left && drawn.left < WorldView.left + WorldView.width;
-      const left = inView
-        ? Math.max(WorldView.left, Math.min(rightmost(picture), street - view.left))
-        : street - view.left;
+      // The tip of the tail stays put while the bubble pops up and while it shrinks away.
+      const scale = left <= POP_MS ? POP_SMALL : (POP_SCALES[Math.floor(age / POP_MS)] ?? 1);
 
       surface.draw(
-        left + TAIL_UNITS * (1 - scale),
+        street - view.left + TAIL_UNITS * (1 - scale),
         Math.max(ceiling, top + height * (1 - scale)),
         picture,
         { width: width * scale, height: height * scale },
@@ -373,24 +356,6 @@ export function chatter(options: {
       street: Math.round(Math.max(WorldView.left, Math.min(rightmost(picture), left))) + view.left,
       row: Math.round(Math.max(ceiling, head.top - picture.height + 2)),
     };
-  }
-
-  /** Carry the bubble along the street by as far as the speaker was drawn to move. */
-  function follow(place: Place, head: DrawnHead | undefined, view: { left: number }): void {
-    const speaker = head && head.x + view.left;
-
-    if (speaker !== undefined && place.speaker !== undefined) {
-      const step = speaker - place.speaker;
-
-      // A turn on the spot moves the unit's origin across its picture, and a re-entry jumps the
-      // street: neither is the speaker going anywhere.
-      if (head?.mirrored === place.mirrored && Math.abs(step) < WorldView.width / 2) {
-        place.street += step;
-      }
-    }
-
-    place.speaker = speaker;
-    place.mirrored = head?.mirrored;
   }
 
   /** A lull: one of the enemies still standing, picked by lot, pipes up. */

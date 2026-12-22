@@ -218,7 +218,7 @@ function drawn(ages, { headTop = 150, view = { left: 0, top: 0 } } = {}) {
   });
 }
 
-test('a bubble pops up, then rises and bobs by the clock, and blinks out', () => {
+test('a bubble pops up, then rises and bobs by the clock, and shrinks away', () => {
   const [small, big, settled] = drawn([0, 60, 120]);
 
   assert.ok(small.width < settled.width && big.width > settled.width, 'small, over, settled');
@@ -239,9 +239,16 @@ test('a bubble pops up, then rises and bobs by the clock, and blinks out', () =>
   assert.deepEqual(drawn(ages), places, 'the same times draw the same places');
   assert.deepEqual(drawn([-40]), drawn([0]), 'a picture from just before the turn shows the start');
 
-  const blink = BUBBLE_TURNS * STEP_MS - 330;
+  const end = BUBBLE_TURNS * STEP_MS;
+  const [last, , gone] = drawn([end - 30, end - 200, end + 1]);
 
-  assert.deepEqual(drawn([blink + 1, blink + 111, blink + 221]).map(Boolean), [false, true, false]);
+  assert.ok(last.width < settled.width, 'it shrinks at the end');
+  assert.equal(gone, undefined, 'and is gone');
+
+  // Once up it is in every picture until then: it never goes and comes back.
+  const everyPicture = Array.from({ length: Math.floor(end / 8) }, (_, n) => n * 8);
+
+  assert.ok(drawn(everyPicture).every(Boolean), 'no picture is without it');
 });
 
 test('a bubble stops rising below the HUD', () => {
@@ -251,7 +258,7 @@ test('a bubble stops rising below the HUD', () => {
   }
 });
 
-test('a bubble goes with its speaker, and makes way for the street’s own bubbles', () => {
+test('a bubble stays where it was said, and is not cut off by the street’s own bubbles', () => {
   const play = street();
   const thug = play.add('thug');
 
@@ -279,23 +286,31 @@ test('a bubble goes with its speaker, and makes way for the street’s own bubbl
 
   const [[start, y], walked, turned, gone] = places;
 
-  assert.deepEqual(walked, [start + 30, y], 'it walks along with the speaker');
-  assert.deepEqual(turned, walked, 'a turn does not throw it');
-  assert.deepEqual(gone, [start + 22, y], 'it stays on its place on the street when he has gone');
+  assert.deepEqual(walked, [start, y], 'the speaker walks out from under it');
+  assert.deepEqual(turned, [start, y], 'a turn does not throw it');
+  assert.deepEqual(gone, [start - 8, y], 'the street carries it along as it scrolls');
 
   const scripted = street();
   const granny = scripted.add('granny');
 
   scripted.turns(OPENING_TURNS);
   hurt(scripted, granny);
+
+  const remark = scripted.talk.bubble;
+
+  assert.ok(remark, 'she remarks on the blow');
   scripted.add('speech-bubble', 130);
   scripted.talk.turn();
+  assert.equal(scripted.talk.bubble, remark, 'a remark in the air finishes: it does not flash');
+  scripted.turns(BUBBLE_TURNS + QUIET_TURNS);
   assert.equal(scripted.talk.bubble, undefined);
+  hurt(scripted, scripted.player);
+  assert.equal(scripted.talk.bubble, undefined, 'nobody starts small talk over her bubble');
 });
 
-test('while the camera follows its speaker, a bubble moves with the speaker and not the scenery', () => {
+test('while the street scrolls, a bubble stays over the spot where it was said', () => {
   const picture = { width: 20, height: 60 };
-  // He walks as fast as the camera scrolls, so he keeps his place on the screen.
+  // He stands on the street, so the scrolling carries him across the screen.
   const state = {
     role: 'thug',
     x: 200,
@@ -366,8 +381,9 @@ test('while the camera follows its speaker, a bubble moves with the speaker and 
   assert.equal(talk.bubble?.speaker, speaker);
 
   for (let count = 0; count < 20; count++) {
-    // The camera takes a column every other turn.
+    // The camera takes a column every other turn, and what stands on the street moves back by it.
     camera.view = { ...camera.view, left: camera.view.left + (count % 2) * 8 };
+    state.x -= (count % 2) * 8;
 
     for (const progress of [0.25, 0.5, 0.75, 1]) {
       scenery.draw(surface, undefined, progress, timeMs, talk.draw);
