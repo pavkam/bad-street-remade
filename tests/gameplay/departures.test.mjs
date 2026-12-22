@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { simulationSteps } from '../../dist/timing.js';
+import { hit } from '../../dist/units/hit.js';
+import { Impact } from '../../dist/units/impact.js';
 import { startCast } from '../adapters/play-stage.mjs';
 import { bringIn } from '../adapters/street-units.mjs';
 
@@ -65,6 +67,39 @@ for (const [preset, exitMs, grounded] of departures) {
       stage.update();
       assert.equal(actor.removed, true);
       assert.equal(stage.game.playfield.units.countEnemies(), 0);
+    });
+  }
+}
+
+// The blow that takes the last health sends him from the skid straight to the ground.
+for (const preset of [
+  'thug-from-right',
+  'granny-from-right',
+  'black-belt',
+  'gorilla',
+  'dribbler',
+  'bruiser',
+]) {
+  for (const impact of [Impact.Light, Impact.Low, Impact.Upper, Impact.Airborne]) {
+    test(`${preset} does not straighten up after a last blow (${impact})`, () => {
+      const { stage, actor } = paired(preset);
+      const [hero] = stage.game.playfield.units.present();
+      const { stance } = actor.definition.poses.reactions;
+      const shown = [];
+
+      actor.state.health = 1;
+      actor.receiveHit(hero, hit(impact, { height: 32, near: 0, far: 32, damage: 1 }));
+
+      for (let turn = 0; turn < simulationSteps(4000) && !actor.removed; turn++) {
+        stage.update();
+
+        if (actor.state.health <= 0) {
+          shown.push(actor.state.shownPose);
+        }
+      }
+
+      assert.equal(actor.removed, true);
+      assert.equal(shown.includes(stance), false);
     });
   }
 }

@@ -2,7 +2,8 @@ import { UnitSize } from '../../unit-size.js';
 import { kick, knockback } from '../../../sounds/index.js';
 import type { Fighter } from '../fighter.js';
 import { Contact } from '../index.js';
-import { step } from '../../shared/frames.js';
+import { step, type UnitFrame } from '../../shared/frames.js';
+import { isDepleted } from '../../state.js';
 import type { UnitSequence } from '../../unit-script.js';
 
 // What a blow does to a fighter that stays on its feet or is knocked away. The steps name parts of a sheet,
@@ -12,6 +13,11 @@ import type { UnitSequence } from '../../unit-script.js';
 const LAUNCH_SHIFT = 67;
 const GLIDE_SHIFT = 25;
 const STOP_SHIFT = 7;
+
+/** Back on his feet after a blow. One that took his last health leaves him reeling until he drops. */
+function recovered(unit: Fighter, options: { stop?: boolean } = {}): UnitFrame {
+  return step(isDepleted(unit.state.health) ? 'reel' : 'stance', { ground: true, ...options });
+}
 
 /**
  * The shove along the ground that ends most hit reactions, ending on the recovery pose. The edge of the
@@ -28,7 +34,7 @@ export function* skidAway(unit: Fighter): UnitSequence {
   unit.nudge(STOP_SHIFT);
   yield unit.presentFrame(step('reel', { milliseconds: 111 }));
   unit.roamAndReturn();
-  yield unit.presentFrame(step('stance', { ground: true }));
+  yield unit.presentFrame(recovered(unit));
 }
 
 /** The victim is moved this far before it flies back, and this far before it lands. */
@@ -99,7 +105,7 @@ export function* airborneHitReaction(unit: Fighter): UnitSequence {
   yield unit.presentFrame(step('reel', { shift: -6 }));
   yield unit.presentFrame(step('reel', { shift: -10 }));
   unit.payBlow(unit.game.rules.blows.airborne);
-  yield unit.presentFrame(step('stance', { ground: true, stop: true }));
+  yield unit.presentFrame(recovered(unit, { stop: true }));
   unit.changeSize('previous');
   yield unit.refresh();
 }
@@ -122,7 +128,7 @@ export function* linkedHitReaction(unit: Fighter): UnitSequence {
 }
 
 export function* groundAndRefresh(unit: Fighter): UnitSequence {
-  yield unit.presentFrame(step('stance', { ground: true }));
+  yield unit.presentFrame(recovered(unit));
   yield unit.refresh();
 }
 
