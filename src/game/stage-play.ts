@@ -1,5 +1,6 @@
 import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from './index.js';
 import { STEP_MS } from '../timing.js';
+import { GameParameters } from '../parameters.js';
 import { knockdown } from '../sounds/index.js';
 import { CLOCK_DIGITS, STAGE_DIGITS } from '../hud/index.js';
 import { formatCounter, validateInteger } from '../utils.js';
@@ -131,10 +132,11 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    // The card already shows the time this attempt gives. It starts to run with the fight.
+    // The card already shows what this attempt starts with. The clock begins to run with the fight.
     if (!session.isDemo) {
       session.startClock(this.game.street.secondsFrom(session.active.checkpoint));
       this.game.hud.showTime(session.secondsRemaining);
+      this.game.hud.showStamina(GameParameters.player.maxHealth);
     }
 
     if (showStageCard(this.game) && (await this.game.wait(START_MESSAGE_MS)) === 'to-menu') {

@@ -63,6 +63,41 @@ for (const insert of [false, true]) {
   });
 }
 
+test('a stage begins with full teeth and no opponent on the panel, whatever the last one left', async () => {
+  const pictures = (game) => drawnBy(game.hud).filter(({ kind }) => kind === 'picture');
+  let first;
+  let frames = 0;
+
+  await runSession((name, game) => {
+    const { active } = game.session;
+
+    if (name === 'menu.ready') {
+      game.keyboard.press('Digit3', '3');
+    }
+
+    if (name === 'stage.enter') {
+      if (first) {
+        assert.equal(active.stageNumber, 2);
+        assert.deepEqual(pictures(game), first);
+
+        return true;
+      }
+
+      first = pictures(game);
+    }
+
+    if (name === 'stage.frame.after' && ++frames === 5) {
+      game.hud.showStamina(3, { state: { role: 'thug', health: 2 } });
+      assert.notDeepEqual(pictures(game), first);
+      game.playfield.units.player.health = 3;
+      active.stage = 'clearing';
+      active.clearMillisecondsLeft = 1;
+    }
+
+    return false;
+  });
+});
+
 test('every demo starts with the panel of a fresh game, also after a game was played', async () => {
   let frames = 0;
   let fresh;
