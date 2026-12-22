@@ -132,3 +132,22 @@ for (const [picture, behavior] of [
     }
   });
 }
+
+test('a bomb bursts with the bang and is not seen whole again', () => {
+  const stage = startCast({ playerX: 60, cast: [{ preset: 'shorty', x: 200 }] });
+  const { camera, units } = stage.game.playfield;
+  const drawn = [];
+
+  for (let i = 0; i < simulationSteps(9000); i++) {
+    // The bang asks for a shake, which shows in the next picture.
+    const bang = camera.shakeRequested;
+
+    turn(stage, () => {
+      if (bang && stage.present('bomb')) {
+        drawn.push(units.unitOf(stage.first('bomb')).sprite().image);
+      }
+    });
+  }
+
+  assert.deepEqual(drawn, Array(simulationSteps(278)).fill('shorty/bomb-explosion'));
+});

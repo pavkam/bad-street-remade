@@ -94,10 +94,7 @@ export const bomb = companion({
           actor.sound(fuseImpact, 'the bomb goes off');
           actor.broadcast(UnitSignal.Blast);
 
-          yield actor.presentFrame(step(poses.BombFuseLong));
-          yield actor.presentFrame(step(poses.BombExplosion, { shift: -5 }));
-          yield actor.presentFrame(step(poses.BombFuseLong, { shift: 5 }));
-          yield actor.presentFrame(step(poses.BombExplosion, { milliseconds: 111, shift: -5 }));
+          yield actor.presentFrame(step(poses.BombExplosion, { milliseconds: 278, shift: -5 }));
 
           yield actor.remove();
         },
