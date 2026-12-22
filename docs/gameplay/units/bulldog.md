@@ -42,4 +42,4 @@ When nobody else has a portrait, its face stands in the panel, panting. It barks
 
 ## Where you meet them
 
-Streets [One](../streets/index.md#street-one), [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five), [Six](../streets/index.md#street-six), [Eight](../streets/index.md#street-eight) and [Nine](../streets/index.md#street-nine).
+In the order of the route: [One](../streets/index.md#street-one), [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five), [Six](../streets/index.md#street-six), [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine), [Eight](../streets/index.md#street-eight) and Bingo Avenue.

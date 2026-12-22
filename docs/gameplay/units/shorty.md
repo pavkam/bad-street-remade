@@ -36,4 +36,4 @@ His portrait is a hat. He makes no sound of his own. Small talk: "oi", "eek", "h
 
 ## Where you meet them
 
-Streets [Two](../streets/index.md#street-two), [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five), [Seven](../streets/index.md#street-seven), [Eight](../streets/index.md#street-eight), [Nine](../streets/index.md#street-nine) and [Ten](../streets/index.md#street-ten).
+In the order of the route: [Two](../streets/index.md#street-two), [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five), Bank Row, [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine), [Eight](../streets/index.md#street-eight), Bingo Avenue and [Ten](../streets/index.md#street-ten).

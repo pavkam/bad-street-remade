@@ -1,4 +1,4 @@
-import { overheadThrow, twoHandedPunch } from '../units/player.js';
+import { spinKick, turningKnee, uppercut } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { gorilla, throwingBananas } from '../units/enemies/gorilla.js';
@@ -43,7 +43,7 @@ export const longNinthStreet = street({
   fastMomentum: true,
   // Three restart points of its own: none comes in from the street before or goes on to the next.
   keepsRestartPointsToItself: true,
-  attacks: { up: overheadThrow, forward: twoHandedPunch },
+  attacks: { up: uppercut, forward: turningKnee, back: spinKick },
   panorama: panorama(
     'fair',
     funhouse,

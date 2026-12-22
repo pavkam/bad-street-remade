@@ -22,13 +22,15 @@ He is also too tall to be had by the head. Try the knee drive, the ear clap or a
 
 ## What your moves do
 
-| Your move (streets where you meet)                                                            | What happens                                                              |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Jumping kick ([Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten)) | Loses a little and skids                                                  |
-| Piledriver ([Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten))   | Is hoisted, dropped on the head and stays down a while                    |
-| Spinning kick ([Five](../streets/index.md#street-five))                                       | Is knocked skidding                                                       |
-| Low grab ([Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten))     | Is shoved to the floor and stays there while you hold, with no teeth lost |
-| Knee drive, ear clap (the Strip), dust kick (the Strip, the Plaza)                            | Nothing: his head is out of reach, and you get the ball in your face      |
+Which street gives which move is in the [attack table](player.md#attacks-by-street).
+
+| Your move            | What happens                                                              |
+| -------------------- | ------------------------------------------------------------------------- |
+| Jumping kick         | Loses a little and skids                                                  |
+| Piledriver           | Is hoisted, dropped on the head and stays down a while                    |
+| Spinning kick        | Is knocked skidding                                                       |
+| Low grab             | Is shoved to the floor and stays there while you hold, with no teeth lost |
+| Knee drive, ear clap | Nothing: his head is out of reach, and you get the ball in your face      |
 
 ## Leaving and dying
 
@@ -40,4 +42,4 @@ His portrait is his own and he makes no sound of his own. Small talk: "oi", "meh
 
 ## Where you meet them
 
-Streets [Five](../streets/index.md#street-five) and [Ten](../streets/index.md#street-ten).
+In the order of the route: [Five](../streets/index.md#street-five), the Strip, [Ten](../streets/index.md#street-ten) and the Plaza.

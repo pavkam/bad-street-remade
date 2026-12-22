@@ -25,18 +25,20 @@ If there is no room for a blast, he goes back to rolling.
 
 ## What your moves do
 
+Which street gives which move is in the [attack table](player.md#attacks-by-street).
+
 While he is rolling he is too low for any of your moves. Wait until he stands up; then the table below applies.
 
-| Your move (streets where you meet)                                                                                                                                                                                       | What happens                                                         |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| Punching combination ([Six](../streets/index.md#street-six))                                                                                                                                                             | Nothing                                                              |
-| Headbutt ([Six](../streets/index.md#street-six))                                                                                                                                                                         | Is caught, butted and skids away                                     |
-| Rising low blow ([Three](../streets/index.md#street-three), [Eight](../streets/index.md#street-eight))                                                                                                                   | Is knocked skidding                                                  |
-| Turning knee ([Three](../streets/index.md#street-three), [Eight](../streets/index.md#street-eight))                                                                                                                      | Is flung up and over                                                 |
-| Overhead lift and throw ([Four](../streets/index.md#street-four), [Nine](../streets/index.md#street-nine))                                                                                                               | Goes overhead into a fight cloud that drains teeth, then gets thrown |
-| Two-handed punch ([Four](../streets/index.md#street-four), [Nine](../streets/index.md#street-nine))                                                                                                                      | Is sent sliding a long way                                           |
-| Spinning kick ([Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four))                                                                                                                       | Is knocked skidding                                                  |
-| Low grab ([Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Six](../streets/index.md#street-six), [Eight](../streets/index.md#street-eight), [Nine](../streets/index.md#street-nine)) | Nothing                                                              |
+| Your move               | What happens                                                         |
+| ----------------------- | -------------------------------------------------------------------- |
+| Punching combination    | Nothing                                                              |
+| Headbutt                | Is caught, butted and skids away                                     |
+| Rising low blow         | Is knocked skidding                                                  |
+| Turning knee            | Is flung up and over                                                 |
+| Overhead lift and throw | Goes overhead into a fight cloud that drains teeth, then gets thrown |
+| Two-handed punch        | Is sent sliding a long way                                           |
+| Spinning kick           | Is knocked skidding                                                  |
+| Low grab                | Nothing                                                              |
 
 ## Leaving and dying
 
@@ -48,4 +50,4 @@ His portrait is his own and he has no sound of his own. Small talk: "hmph", "meh
 
 ## Where you meet them
 
-Streets [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Six](../streets/index.md#street-six), [Eight](../streets/index.md#street-eight) and [Nine](../streets/index.md#street-nine).
+In the order of the route: [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), Bank Row, [Six](../streets/index.md#street-six), [Nine](../streets/index.md#street-nine), [Eight](../streets/index.md#street-eight) and the Plaza.

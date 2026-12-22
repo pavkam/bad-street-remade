@@ -8,6 +8,7 @@ import {
   panorama,
   patrolFromLeft,
   patrolFromRight,
+  rushFromLeft,
   rushFromRight,
   slowFromRight,
   street,
@@ -88,6 +89,7 @@ export const longFirstStreet = street({
         yield* scene.arriveAt('second-guard');
         yield* scene.focus('Barber shop guard', function* (focus) {
           yield* focus.spawn(thug, 'Barber shop guard', rushFromRight);
+          yield* focus.spawn(thug, 'Thug from the barber chair', rushFromLeft);
           yield focus.waitForEnemies(thug, 'Clear the barber shop', fromRight);
         });
       },

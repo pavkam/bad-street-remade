@@ -11,6 +11,7 @@ import {
   patrolFromLeft,
   patrolFromRight,
   patrolling,
+  rushFromLeft,
   rushFromRight,
   street,
 } from './engine/index.js';
@@ -81,6 +82,7 @@ export const longSecondStreet = street({
         yield* scene.arriveAt('first-guard');
         yield* scene.focus('Zoo gate guard', function* (focus) {
           yield* focus.spawn(thug, 'Zoo gate guard', rushFromRight);
+          yield* focus.spawn(thug, 'Thug from the ticket booth', rushFromLeft);
           yield focus.waitForEnemies(thug, 'Clear the zoo gate', fromRight);
         });
       },

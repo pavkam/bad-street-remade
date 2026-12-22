@@ -1,4 +1,4 @@
-import { risingLowBlow, turningKnee } from '../units/player.js';
+import { kneeDrive, risingLowBlow, spinKick } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
@@ -37,7 +37,7 @@ export const longEighthStreet = street({
   fastMomentum: true,
   // Three restart points of its own: none comes in from the street before or goes on to the next.
   keepsRestartPointsToItself: true,
-  attacks: { up: risingLowBlow, forward: turningKnee },
+  attacks: { up: risingLowBlow, forward: kneeDrive, back: spinKick },
   panorama: panorama(
     'noodle-bars',
     noodleBar,

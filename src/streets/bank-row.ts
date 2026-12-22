@@ -1,4 +1,4 @@
-import { punchCombo, slap } from '../units/player.js';
+import { slap, spinKick, uppercut } from '../units/player.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { businessman } from '../units/enemies/businessman.js';
@@ -35,7 +35,7 @@ export const bankRow = street({
   fastMomentum: true,
   // Three restart points of its own: none comes in from the street before or goes on to the next.
   keepsRestartPointsToItself: true,
-  attacks: { up: punchCombo, forward: slap },
+  attacks: { up: uppercut, forward: slap, back: spinKick },
   panorama: panorama(
     'bank-row',
     bankSteps,
@@ -53,7 +53,7 @@ export const bankRow = street({
     { id: 'thug-pair', percent: 16 },
     { id: 'shorty-and-rush', percent: 25 },
     { id: 'black-belt-fight', percent: 33 },
-    { id: 'bruiser', percent: 44 },
+    { id: 'armoured-van', percent: 44 },
     { id: 'conference-call', percent: 52 },
     { id: 'bruiser-fight', percent: 63 },
     { id: 'slow-thugs', percent: 74 },
@@ -84,8 +84,8 @@ export const bankRow = street({
       timePenaltySeconds: 60,
       *play(scene) {
         yield* scene.spawn(businessman, 'Checkpoint businessman');
-        yield scene.waitPast('bruiser');
-        yield* scene.spawn(bruiser, 'Bruiser');
+        yield scene.waitPast('armoured-van');
+        yield* scene.spawn(thug, 'Thug from behind the van', rushFromLeft);
         yield* scene.arriveAt('conference-call');
         yield* scene.spawn(businessman, 'First on the call');
         yield* scene.spawn(businessman, 'Second on the call');

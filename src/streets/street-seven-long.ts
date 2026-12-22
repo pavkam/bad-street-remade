@@ -1,4 +1,4 @@
-import { kneeDrive, swingOpponent } from '../units/player.js';
+import { punchCombo, slap, spinKick } from '../units/player.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { gorilla } from '../units/enemies/gorilla.js';
@@ -40,7 +40,7 @@ export const longSeventhStreet = street({
   fastMomentum: true,
   // Three restart points of its own: none comes in from the street before or goes on to the next.
   keepsRestartPointsToItself: true,
-  attacks: { up: swingOpponent, forward: kneeDrive },
+  attacks: { up: punchCombo, forward: slap, back: spinKick },
   panorama: panorama(
     'scrapyard',
     junkCars,
@@ -118,7 +118,7 @@ export const longSeventhStreet = street({
 
         scene.triggerEnemyTimeouts();
         yield* scene.spawn(gorilla, 'Closing gorilla', patrolling);
-        yield* scene.spawn(bruiser, 'Closing bruiser');
+        yield* scene.spawn(thug, 'Closing thug', slowFromRight);
         yield* scene.spawn(granny, 'Closing granny', fromLeft);
       },
     },

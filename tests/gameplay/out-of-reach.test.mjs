@@ -8,8 +8,10 @@ import { step } from '../../dist/units/shared/frames.js';
 import { startCast } from '../adapters/play-stage.mjs';
 
 const FULL = GameParameters.player.maxHealth;
-/** The Strip, where Up claps ears, Forward drives the knee and Back kicks dirt. */
+/** The Strip, where Forward kicks dirt; Bingo Avenue, where Up claps ears; Street Two, where Forward drives the knee. */
 const STRIP = 11;
+const BINGO = 12;
+const STREET_TWO = 1;
 /** Street One, where Up punches and Back is the spinning kick; Street Five, where Up is the flying kick. */
 const STREET_ONE = 0;
 const STREET_FIVE = 4;
@@ -55,14 +57,14 @@ function tryOn(kind, keys, { distance = 60, streetIndex = STRIP, turns = 30, pre
   };
 }
 
-for (const [move, keys, distance] of [
-  ['the knee drive', ['attack', 'right'], 60],
-  ['the ear clap', ['attack', 'up'], 60],
-  ['kicked dirt', ['attack', 'left'], 60],
-  ['dirt kicked from afar', ['attack', 'left'], 110],
+for (const [move, keys, distance, streetIndex] of [
+  ['the knee drive', ['attack', 'right'], 60, STREET_TWO],
+  ['the ear clap', ['attack', 'up'], 60, BINGO],
+  ['kicked dirt', ['attack', 'right'], 60, STRIP],
+  ['dirt kicked from afar', ['attack', 'right'], 110, STRIP],
 ]) {
   test(`${move} does not reach the dribbler's head, and he puts the ball in the player's face`, () => {
-    const { ball, lost, teeth, score } = tryOn('dribbler', keys, { distance });
+    const { ball, lost, teeth, score } = tryOn('dribbler', keys, { distance, streetIndex });
 
     assert.equal(lost, 0, 'nothing happens to him');
     assert.equal(score, 0);
@@ -84,22 +86,23 @@ test('a punch still lands on the dribbler, and earns no ball', () => {
 
 test('the same moves work on a thug, whose head is within reach', () => {
   assert.ok(
-    tryOn('thug', ['attack', 'right'], { preset: 'thug-from-right' }).lost > 0,
+    tryOn('thug', ['attack', 'right'], { preset: 'thug-from-right', streetIndex: STREET_TWO })
+      .lost > 0,
     'the knee drive',
   );
   assert.ok(
-    tryOn('thug', ['attack', 'up'], { preset: 'thug-from-right' }).lost > 0,
+    tryOn('thug', ['attack', 'up'], { preset: 'thug-from-right', streetIndex: BINGO }).lost > 0,
     'the ear clap',
   );
   assert.equal(
-    tryOn('thug', ['attack', 'left'], { preset: 'thug-from-right' }).score,
+    tryOn('thug', ['attack', 'right'], { preset: 'thug-from-right' }).score,
     10,
     'the dirt',
   );
 });
 
 test('dirt does not bother the gorilla', () => {
-  const { stage, score, teeth } = tryOn('gorilla', ['attack', 'left'], { distance: 70 });
+  const { stage, score, teeth } = tryOn('gorilla', ['attack', 'right'], { distance: 70 });
 
   assert.equal(score, 0);
   assert.equal(teeth, 0);

@@ -25,15 +25,17 @@ The gorillas of streets [Two](../streets/index.md#street-two) and [Four](../stre
 
 ## What your moves do
 
-| Your move (streets where you meet)                                                                                                                                            | What happens                                                              |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Grab and swing ([Two](../streets/index.md#street-two), [Seven](../streets/index.md#street-seven))                                                                             | Swings to and fro while you hold, then flies off; the throw hurts most    |
-| Knee drive ([Two](../streets/index.md#street-two), [Seven](../streets/index.md#street-seven))                                                                                 | Is held while your knee drains teeth round by round                       |
-| Overhead lift and throw ([Four](../streets/index.md#street-four), [Nine](../streets/index.md#street-nine))                                                                    | Goes overhead into a fight cloud that drains teeth, then gets thrown      |
-| Dust kick (the Strip)                                                                                                                                                         | Nothing: dirt in the eyes does not bother it                              |
-| Two-handed punch ([Four](../streets/index.md#street-four), [Nine](../streets/index.md#street-nine))                                                                           | Is sent sliding a long way                                                |
-| Spinning kick ([Two](../streets/index.md#street-two), [Four](../streets/index.md#street-four))                                                                                | Is knocked skidding                                                       |
-| Low grab ([Two](../streets/index.md#street-two), [Four](../streets/index.md#street-four), [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine)) | Is shoved to the floor and stays there while you hold, with no teeth lost |
+Which street gives which move is in the [attack table](player.md#attacks-by-street).
+
+| Your move               | What happens                                                              |
+| ----------------------- | ------------------------------------------------------------------------- |
+| Grab and swing          | Swings to and fro while you hold, then flies off; the throw hurts most    |
+| Knee drive              | Is held while your knee drains teeth round by round                       |
+| Overhead lift and throw | Goes overhead into a fight cloud that drains teeth, then gets thrown      |
+| Dust kick               | Nothing: dirt in the eyes does not bother it                              |
+| Two-handed punch        | Is sent sliding a long way                                                |
+| Spinning kick           | Is knocked skidding                                                       |
+| Low grab                | Is shoved to the floor and stays there while you hold, with no teeth lost |
 
 ## Leaving and dying
 
@@ -45,4 +47,4 @@ Its portrait is its own. You hear a thud when it lands. Small talk: "ook", "grr"
 
 ## Where you meet them
 
-Streets [Two](../streets/index.md#street-two), [Four](../streets/index.md#street-four), [Seven](../streets/index.md#street-seven) and [Nine](../streets/index.md#street-nine).
+In the order of the route: [Two](../streets/index.md#street-two), [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five), the Strip, [Seven](../streets/index.md#street-seven) and [Nine](../streets/index.md#street-nine).

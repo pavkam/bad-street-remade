@@ -1,4 +1,4 @@
-import { turningKnee, uppercut } from '../units/player.js';
+import { earClap, spinKick, twoHandedPunch } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { granny } from '../units/enemies/granny.js';
@@ -14,6 +14,7 @@ import {
   panorama,
   patrolling,
   rushFromLeft,
+  rushFromRight,
   slowFromRight,
   street,
 } from './engine/index.js';
@@ -41,7 +42,7 @@ export const bingoAvenue = street({
   fastMomentum: true,
   // Three restart points of its own: none comes in from the street before or goes on to the next.
   keepsRestartPointsToItself: true,
-  attacks: { up: uppercut, forward: turningKnee },
+  attacks: { up: earClap, forward: twoHandedPunch, back: spinKick },
   panorama: panorama(
     'bingo-avenue',
     bingoHall,
@@ -58,7 +59,7 @@ export const bingoAvenue = street({
   marks: [
     { id: 'bulldog', percent: 15.5 },
     { id: 'shorty', percent: 24 },
-    { id: 'bruiser-fight', percent: 33 },
+    { id: 'corner-fight', percent: 33 },
     { id: 'two-grannies', percent: 44 },
     { id: 'dog-walk', percent: 53 },
     { id: 'second-bruiser-fight', percent: 63 },
@@ -76,16 +77,16 @@ export const bingoAvenue = street({
         yield* scene.arriveAt('shorty');
         yield* scene.spawn(shorty, 'Shorty', patrolling);
         yield* scene.spawn(thug, 'Thug from behind', rushFromLeft);
-        yield* scene.arriveAt('bruiser-fight');
-        yield* scene.focus('Bruiser checkpoint guard', function* (focus) {
-          const guard = yield* focus.spawn(bruiser, 'Bruiser checkpoint guard');
-
-          yield focus.defeated(guard);
+        yield* scene.arriveAt('corner-fight');
+        yield* scene.focus('Corner thugs', function* (focus) {
+          yield* focus.spawn(thug, 'First corner thug', rushFromRight);
+          yield* focus.spawn(thug, 'Second corner thug', rushFromLeft);
+          yield focus.waitForEnemies(thug, 'Clear the corner', fromRight);
         });
       },
     },
     {
-      // Forty columns before the Bruiser's mark, where the camera stood for that fight.
+      // Forty columns before the corner fight's mark, where the camera stood for that fight.
       at: 19.45,
       timePenaltySeconds: 60,
       *play(scene) {

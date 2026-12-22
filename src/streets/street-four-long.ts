@@ -1,6 +1,5 @@
 import { overheadThrow, spinKick, twoHandedPunch } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
-import { bruiser } from '../units/enemies/bruiser.js';
 import { cat } from '../units/enemies/cat.js';
 import { catLady } from '../units/enemies/cat-lady.js';
 import { gorilla } from '../units/enemies/gorilla.js';
@@ -39,7 +38,7 @@ import toCourt from '../../assets/graphics/panoramas/to-court.png';
  * releases.
  */
 export const longFourthStreet = street({
-  units: [thug, gorilla, granny, bulldog, blackBelt, shorty, bruiser, cat, catLady],
+  units: [thug, gorilla, granny, bulldog, blackBelt, shorty, cat, catLady],
   timeLimitSeconds: 300,
   enemyReach: 64,
   // Three restart points of its own: none comes in from the street before or goes on to the next.
@@ -75,7 +74,7 @@ export const longFourthStreet = street({
     { id: 'quay-gorilla', percent: 77 },
     { id: 'slow-thug-wave', percent: 85 },
     { id: 'final-margin-thug', percent: 91 },
-    { id: 'final-bruiser', percent: 96 },
+    { id: 'final-black-belt', percent: 96 },
   ],
   checkpoints: [
     {
@@ -84,9 +83,9 @@ export const longFourthStreet = street({
         yield* scene.spawn(gorilla, 'Opening gorilla');
         yield* scene.arriveAt('granny-and-gorilla');
         yield* scene.spawn(granny, 'Granny', fromRight);
-        yield* scene.spawn(gorilla, 'Gorilla with granny');
+        yield* scene.spawn(thug, 'Thug with granny', slowFromRight);
         yield* scene.arriveAt('gorilla-ambush');
-        yield* scene.spawn(gorilla, 'Gorilla ambush');
+        yield* scene.spawn(thug, 'Thug ambush', rushFromLeft);
         yield scene.waitPast('bulldog-ambush');
         yield* scene.spawn(bulldog, 'Bulldog ambush');
         yield* scene.arriveAt('cat-chase');
@@ -96,7 +95,7 @@ export const longFourthStreet = street({
         yield* scene.spawn(granny, 'Second granny', fromRight);
         yield* scene.spawn(gorilla, 'Gorilla with second granny');
         yield* scene.arriveAt('last-gorilla-before-black-belt');
-        yield* scene.spawn(gorilla, 'Last gorilla before the black belt');
+        yield* scene.spawn(thug, 'Last thug before the black belt', rushFromRight);
         yield* scene.arriveAt('first-guard');
         yield* scene.focus('Black Belt checkpoint guard', function* (focus) {
           const guard = yield* focus.spawn(blackBelt, 'Black Belt checkpoint guard');
@@ -130,15 +129,15 @@ export const longFourthStreet = street({
         yield* scene.spawn(bulldog, 'Bulldog with slow thug');
         yield* scene.spawn(thug, 'Slow thug', slowFromRight);
         yield* scene.arriveAt('second-guard');
-        yield* scene.focus('Gorilla beside the bruiser', function* (focus) {
-          yield* focus.spawn(gorilla, 'Gorilla beside the bruiser');
-          yield* focus.spawn(bruiser, 'Bruiser checkpoint guard');
-          yield focus.waitForEnemies(bruiser, 'Clear the bruiser');
+        yield* scene.focus('Gorilla checkpoint guard', function* (focus) {
+          yield* focus.spawn(thug, 'Thug beside the gorilla', rushFromLeft);
+          yield* focus.spawn(gorilla, 'Gorilla checkpoint guard');
+          yield focus.waitForEnemies(gorilla, 'Clear the gorilla');
         });
       },
     },
     {
-      // Forty columns before the Bruiser's mark.
+      // Forty columns before the gorilla guard's mark.
       at: 51.3,
       timePenaltySeconds: 130,
       *play(scene) {
@@ -155,8 +154,8 @@ export const longFourthStreet = street({
         } while (yield scene.repeatThrough('final-margin-thug'));
 
         yield* scene.spawn(thug, 'Final margin thug', marginFromRight);
-        yield scene.waitPast('final-bruiser');
-        yield* scene.spawn(bruiser, 'Final bruiser');
+        yield scene.waitPast('final-black-belt');
+        yield* scene.spawn(blackBelt, 'Final black belt');
       },
     },
   ],

@@ -34,4 +34,4 @@ His portrait is his own. You hear the engine when he comes back, a shove when he
 
 ## Where you meet them
 
-Streets [Five](../streets/index.md#street-five) and [Ten](../streets/index.md#street-ten).
+In the order of the route: [Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten) and the Plaza.

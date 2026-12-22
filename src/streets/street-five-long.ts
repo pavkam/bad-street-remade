@@ -1,7 +1,7 @@
 import { jumpKick, piledriver, spinKick } from '../units/player.js';
 import { dribbler } from '../units/enemies/dribbler.js';
 import { bulldog } from '../units/enemies/bulldog.js';
-import { bruiser } from '../units/enemies/bruiser.js';
+import { gorilla } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';
 import { thug } from '../units/enemies/thug.js';
 import { biker } from '../units/enemies/biker.js';
@@ -11,6 +11,7 @@ import {
   fromRight,
   panorama,
   repeatedFromRight,
+  rushFromLeft,
   slowFromRight,
   street,
 } from './engine/index.js';
@@ -32,7 +33,7 @@ import filmPosters from '../../assets/graphics/panoramas/film-posters.png';
  * time, a second Bruiser by the subway and one with a bulldog on the last stretch.
  */
 export const longFifthStreet = street({
-  units: [bruiser, thug, shorty, granny, bulldog, dribbler, biker],
+  units: [gorilla, thug, shorty, granny, bulldog, dribbler, biker],
   timeLimitSeconds: 300,
   enemyReach: 64,
   // Three restart points of its own: none comes in from the street before or goes on to the next.
@@ -54,17 +55,17 @@ export const longFifthStreet = street({
   marks: [
     { id: 'slow-thug-wave', percent: 12 },
     { id: 'first-guard', percent: 28 },
-    { id: 'subway-bruiser', percent: 38 },
+    { id: 'subway-dribbler', percent: 38 },
     { id: 'bulldog-and-repeated-thugs', percent: 47 },
     { id: 'second-guard', percent: 60 },
-    { id: 'lot-bruiser', percent: 72 },
+    { id: 'lot-gorilla', percent: 72 },
     { id: 'last-thug-wave', percent: 80 },
     { id: 'biker-finale', percent: 94 },
   ],
   checkpoints: [
     {
       *play(scene) {
-        yield* scene.spawn(bruiser, 'Opening bruiser');
+        yield* scene.spawn(thug, 'Opening rush', rushFromLeft);
         yield* scene.spawn(thug, 'Opening thug', slowFromRight);
         yield scene.waitPast('slow-thug-wave');
         scene.triggerEnemyTimeouts(thug, fromRight);
@@ -87,8 +88,8 @@ export const longFifthStreet = street({
       timePenaltySeconds: 60,
       *play(scene) {
         yield* scene.spawn(granny, 'Checkpoint granny', fromLeft);
-        yield scene.waitPast('subway-bruiser');
-        yield* scene.spawn(bruiser, 'Bruiser by the subway');
+        yield scene.waitPast('subway-dribbler');
+        yield* scene.spawn(dribbler, 'Dribbler by the subway');
         do {
           yield* scene.spawn(thug, 'Slow thug wave', slowFromRight);
         } while (yield scene.repeatThrough('bulldog-and-repeated-thugs'));
@@ -117,8 +118,8 @@ export const longFifthStreet = street({
       gate: 97.76,
       *play(scene) {
         yield* scene.spawn(granny, 'Final granny', fromLeft);
-        yield* scene.arriveAt('lot-bruiser');
-        yield* scene.spawn(bruiser, 'Bruiser in the back lot');
+        yield* scene.arriveAt('lot-gorilla');
+        yield* scene.spawn(gorilla, 'Gorilla in the back lot');
         yield* scene.spawn(bulldog, 'Bulldog in the back lot');
         yield* scene.arriveAt('last-thug-wave', bulldog);
         do {

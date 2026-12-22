@@ -104,7 +104,7 @@ const attacks = {
     targets: standing,
   },
   earClap: {
-    street: 12,
+    street: 13,
     button: 'up',
     attempts: [167],
     damage: 2,
@@ -123,7 +123,7 @@ const attacks = {
     ],
   },
   uppercut: {
-    street: 13,
+    street: 11,
     button: 'up',
     attempts: [222],
     damage: 2,
@@ -132,7 +132,7 @@ const attacks = {
   },
   dustKick: {
     street: 12,
-    button: 'left',
+    button: 'right',
     attempts: [167],
     damage: 0,
     points: 10,

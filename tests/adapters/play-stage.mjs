@@ -127,6 +127,7 @@ export function startStreet({ streets, families, streetIndex, checkpoint = 0, ra
  * they come in after him (so the last of them plays first). One with an `x` stands and is seen there.
  */
 export function startCast({
+  streets,
   families,
   cast,
   playerX = 100,
@@ -141,7 +142,7 @@ export function startCast({
     );
   }
 
-  const game = newGame({ families, random, streetIndex, speaker, talk });
+  const game = newGame({ streets, families, random, streetIndex, speaker, talk });
 
   bringIn(game, 'player', { at: playerX });
 

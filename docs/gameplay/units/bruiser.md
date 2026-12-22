@@ -22,16 +22,18 @@ He walks at you faster than you walk and, once in range, winds up and charges, b
 
 ## What your moves do
 
-| Your move (streets where you meet)                                                                                                                                                                                     | What happens                                                              |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Grab and swing ([Seven](../streets/index.md#street-seven))                                                                                                                                                             | Swings to and fro while you hold, then flies off; the throw hurts most    |
-| Knee drive ([Seven](../streets/index.md#street-seven))                                                                                                                                                                 | Is held and kneed, but he can still knock you flat                        |
-| Overhead lift and throw ([Four](../streets/index.md#street-four), [Nine](../streets/index.md#street-nine))                                                                                                             | Too heavy: you collapse under him and lose a tooth, and he shakes free    |
-| Two-handed punch ([Four](../streets/index.md#street-four), [Nine](../streets/index.md#street-nine))                                                                                                                    | Is sent sliding a long way                                                |
-| Jumping kick ([Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten))                                                                                                                          | Loses a little and skids                                                  |
-| Piledriver ([Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten))                                                                                                                            | Too heavy: you collapse under him and lose a tooth                        |
-| Spinning kick ([Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five))                                                                                                                       | Is knocked skidding                                                       |
-| Low grab ([Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five), [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine), [Ten](../streets/index.md#street-ten)) | Is shoved to the floor and stays there while you hold, with no teeth lost |
+Which street gives which move is in the [attack table](player.md#attacks-by-street).
+
+| Your move               | What happens                                                              |
+| ----------------------- | ------------------------------------------------------------------------- |
+| Grab and swing          | Swings to and fro while you hold, then flies off; the throw hurts most    |
+| Knee drive              | Is held and kneed, but he can still knock you flat                        |
+| Overhead lift and throw | Too heavy: you collapse under him and lose a tooth, and he shakes free    |
+| Two-handed punch        | Is sent sliding a long way                                                |
+| Jumping kick            | Loses a little and skids                                                  |
+| Piledriver              | Too heavy: you collapse under him and lose a tooth                        |
+| Spinning kick           | Is knocked skidding                                                       |
+| Low grab                | Is shoved to the floor and stays there while you hold, with no teeth lost |
 
 ## Leaving and dying
 
@@ -43,4 +45,4 @@ His portrait is his own and he makes no sound of his own. Small talk: "grr", "oi
 
 ## Where you meet them
 
-Streets [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five), [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine) and [Ten](../streets/index.md#street-ten).
+In the order of the route: Bank Row, [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine), Bingo Avenue, [Ten](../streets/index.md#street-ten) and the Plaza.

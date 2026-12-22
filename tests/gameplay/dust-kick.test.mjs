@@ -36,7 +36,7 @@ function kickAt(cast, kicks = 1) {
   const scores = [];
 
   for (let kick = 0; kick < kicks; kick++) {
-    stage.game.keyboard.heldButtons = () => new Set(['attack', 'left']);
+    stage.game.keyboard.heldButtons = () => new Set(['attack', 'right']);
     stage.update(8);
     stage.game.keyboard.heldButtons = () => new Set();
     stage.update(10);
@@ -175,7 +175,7 @@ test('dirt kicked through a leaping cat and its lady leaves both untouched: catc
   // Kick while the cat runs up and leaps, again and again.
   // It ends on his face, where no button is any use: the kicks before that are the ones that count.
   for (let kick = 0; kick < 12 && !player.state.shownPose?.image?.includes('cat-on-face'); kick++) {
-    stage.game.keyboard.heldButtons = () => new Set(['attack', 'left']);
+    stage.game.keyboard.heldButtons = () => new Set(['attack', 'right']);
 
     for (let turn = 0; turn < 8; turn++) {
       stage.update();
