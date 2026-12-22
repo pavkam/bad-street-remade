@@ -213,13 +213,23 @@
     document.querySelector('.credits-button').addEventListener('click', () => {
       credits.showModal();
     });
-    // Control and F1 open the Punch Lab, the practice street. Nothing on the page says so.
+    // Control with F1, or with the key left of 1, opens the Punch Lab, the practice street; so does
+    // #lab at the end of the address. Nothing on the page says so. Some keyboards and systems keep F1
+    // for themselves, so the second key is there for them.
+    const openLab = () => location.assign('./dist/punch-lab.html');
+
+    if (location.hash === '#lab') {
+      openLab();
+    }
+
     addEventListener(
       'keydown',
       (event) => {
-        if (event.ctrlKey && event.key === 'F1') {
+        const hidden = event.key === 'F1' || event.code === 'F1' || event.code === 'Backquote';
+
+        if (event.ctrlKey && hidden) {
           event.preventDefault();
-          location.assign('./dist/punch-lab.html');
+          openLab();
         }
       },
       true,

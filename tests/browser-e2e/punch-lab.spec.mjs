@@ -203,3 +203,15 @@ test("Control and F1 on the game's page open the lab, with every fighter and mov
     await expect(option, name).toHaveCount(1);
   }
 });
+
+test("Control and the key left of 1 also open the lab from the game's page", async ({ page }) => {
+  await page.goto(new URL('index.html', process.env.BADSTR_URL).href);
+  await page.locator('#game').focus();
+  await page.keyboard.press('Control+Backquote');
+  await expect(page).toHaveURL(/dist\/punch-lab\.html$/);
+});
+
+test("#lab on the game's address opens the lab", async ({ page }) => {
+  await page.goto(new URL('index.html#lab', process.env.BADSTR_URL).href);
+  await expect(page).toHaveURL(/dist\/punch-lab\.html$/);
+});
