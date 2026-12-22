@@ -33,8 +33,8 @@ export const bankRow = street({
   timeLimitSeconds: 300,
   enemyReach: 64,
   fastMomentum: true,
-  // Street five has three restart points too: a life lost as it clears must not skip two stretches here.
-  ignoresCarriedRestartPoint: true,
+  // Three restart points of its own: none comes in from the street before or goes on to the next.
+  keepsRestartPointsToItself: true,
   attacks: { up: punchCombo, forward: slap },
   panorama: panorama(
     'bank-row',

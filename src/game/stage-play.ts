@@ -210,9 +210,11 @@ export class StagePlay {
     }
 
     validateInteger(next, 'nextStreetIndex', 0, streets.length - 1);
+    const left = streets[session.active.streetIndex];
+
     session.moveOnTo(next);
 
-    if (streets[next]?.ignoresCarriedRestartPoint) {
+    if (left?.keepsRestartPointsToItself || streets[next]?.keepsRestartPointsToItself) {
       session.active.checkpoint = 0;
     }
 

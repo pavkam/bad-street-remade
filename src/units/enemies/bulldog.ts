@@ -32,7 +32,8 @@ const LEAP = [9, 7, 5, 1, 0, -1, -5, -7] as const;
 export const bulldog = enemy({
   name: 'bulldog',
   companions: [speechBubble],
-  attributes: { health: 5, timeoutMilliseconds: 26667 },
+  // Kicked dirt goes over a dog's head, even one in the air.
+  attributes: { health: 5, timeoutMilliseconds: 26667, unanswered: [Impact.Dust] },
   poses: {
     HopCrouched: { frames: [{ picture: 'hop-push-off', offsetX: 1 }], ...BODY, bearing: 4 },
     HopUpright: { frames: ['hop-feet-tucked'], ...BODY, bearing: 5 },

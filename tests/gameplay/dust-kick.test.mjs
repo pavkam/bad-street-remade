@@ -141,3 +141,22 @@ for (const bystander of ['old-man-from-right', 'cat-lady-from-right']) {
     assert.equal(stage.game.session.active.score, 500, 'the bonus for leaving them in peace');
   });
 }
+
+test('kicked dirt is nothing to the cat, the dog or a biker, whatever they are doing', () => {
+  for (const preset of ['cat', 'bulldog', 'biker']) {
+    const stage = startCast({ cast: [{ preset, x: 160 }] });
+    const unit = stage.game.playfield.units.present()[1];
+
+    // A strike lands only on a unit that answers its impact.
+    for (let turn = 0; turn < 40; turn++) {
+      assert.equal(unit.answerToImpact(dust.impact), undefined, `${preset} at update ${turn}`);
+      stage.update();
+
+      if (!stage.present(preset)) {
+        break;
+      }
+    }
+
+    assert.equal(stage.game.session.active.score, 0, preset);
+  }
+});

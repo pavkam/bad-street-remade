@@ -397,7 +397,7 @@
         "size": "ordinary",
         "health": 5,
         "tooHeavyToLift": false,
-        "unanswered": [],
+        "unanswered": ["dust"],
         "answersHoldWithBubble": true,
         "timeoutFrames": 480
       }
@@ -432,7 +432,7 @@
         "size": "both-places",
         "health": 10,
         "tooHeavyToLift": false,
-        "unanswered": [],
+        "unanswered": ["dust"],
         "answersHoldWithBubble": false
       }
     },
@@ -544,7 +544,7 @@
         "size": "ordinary",
         "health": 2,
         "tooHeavyToLift": false,
-        "unanswered": [],
+        "unanswered": ["dust"],
         "answersHoldWithBubble": false,
         "timeoutFrames": 480
       }

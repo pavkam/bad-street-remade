@@ -30,8 +30,8 @@ export const thePlaza = street({
   timeLimitSeconds: 320,
   enemyReach: 64,
   fastMomentum: true,
-  // A life lost as street ten clears must not skip a stretch here.
-  ignoresCarriedRestartPoint: true,
+  // Three restart points of its own: none comes in from the street before or goes on to the next.
+  keepsRestartPointsToItself: true,
   attacks: { up: jumpKick, forward: bodySlam, upForward: jumpKick, back: dustKick },
   panorama: panorama(
     'the-plaza',

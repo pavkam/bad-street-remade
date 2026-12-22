@@ -52,7 +52,8 @@ export function riderState(): {
 /** The biker rides in from the left edge and through the street. */
 export const biker = enemy({
   name: 'biker',
-  attributes: { size: UnitSize.BothPlaces, health: 10 },
+  // A rider wears goggles: kicked dirt does nothing to him.
+  attributes: { size: UnitSize.BothPlaces, health: 10, unanswered: [Impact.Dust] },
   poses: {
     RideLeaningForward: {
       frames: ['ride-suspension-dip'],
