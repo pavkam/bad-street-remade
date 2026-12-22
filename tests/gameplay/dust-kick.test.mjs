@@ -160,3 +160,31 @@ test('kicked dirt is nothing to the cat, the dog or a biker, whatever they are d
     assert.equal(stage.game.session.active.score, 0, preset);
   }
 });
+
+test('dirt kicked through a leaping cat and its lady leaves both untouched: catching it still pays', () => {
+  const stage = startCast({
+    cast: [
+      { preset: 'cat-lady-from-right', x: 300 },
+      { preset: 'cat', x: 240 },
+    ],
+    streetIndex: STRIP,
+  });
+  const [player, , cat] = stage.game.playfield.units.present();
+  let kicked = 0;
+
+  // Kick while the cat runs up and leaps, again and again.
+  for (let kick = 0; kick < 12; kick++) {
+    stage.game.keyboard.heldButtons = () => new Set(['attack', 'left']);
+    stage.update(8);
+    kicked += Number(player.state.shownPose?.image?.includes('spin-kick') ?? false);
+    stage.game.keyboard.heldButtons = () => new Set();
+    stage.update(10);
+  }
+
+  assert.ok(kicked > 0, 'the kick was thrown');
+  assert.equal(stage.game.session.active.score, 0, 'no dirt landed on either');
+  cat.whenGrabbed(player);
+  assert.equal(stage.game.session.active.score, 1000, 'the cat was never touched');
+  stage.until(() => !stage.present('cat-lady'), 900);
+  assert.equal(stage.game.session.active.score, 1500, 'nor was its lady');
+});
