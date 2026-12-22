@@ -12,18 +12,18 @@ import {
   rushFromRight,
   street,
 } from './engine/index.js';
-import sunsetBridge from '../../assets/graphics/panoramas/sunset-bridge.png';
-import cinema from '../../assets/graphics/panoramas/cinema.png';
-import maskShop from '../../assets/graphics/panoramas/mask-shop.png';
-import brownstones from '../../assets/graphics/panoramas/brownstones.png';
-import crownShutters from '../../assets/graphics/panoramas/crown-shutters.png';
-import boxingGym from '../../assets/graphics/panoramas/boxing-gym.png';
-import elStairs from '../../assets/graphics/panoramas/el-stairs.png';
+import plazaArch from '../../assets/graphics/panoramas/plaza-arch.png';
+import grandHotel from '../../assets/graphics/panoramas/grand-hotel.png';
+import fountain from '../../assets/graphics/panoramas/fountain.png';
+import cityHall from '../../assets/graphics/panoramas/city-hall.png';
+import paradeStand from '../../assets/graphics/panoramas/parade-stand.png';
+import statueRow from '../../assets/graphics/panoramas/statue-row.png';
+import championsPodium from '../../assets/graphics/panoramas/champions-podium.png';
 
 /**
  * The Plaza, after the gym: the last street of the route, and of double length: three stretches,
- * two restart points and twice the time. Its scenery is still borrowed from other streets until
- * the hotel is drawn.
+ * two restart points and twice the time. The city's square at night, dressed for a celebration: an
+ * arch, a grand hotel, a fountain, city hall, a grandstand, statues and a winner's podium.
  */
 export const thePlaza = street({
   units: [thug, blackBelt, bruiser, biker, dribbler],
@@ -35,13 +35,13 @@ export const thePlaza = street({
   attacks: { up: jumpKick, forward: bodySlam, upForward: jumpKick, back: dustKick },
   panorama: panorama(
     'the-plaza',
-    sunsetBridge,
-    cinema,
-    crownShutters,
-    maskShop,
-    boxingGym,
-    elStairs,
-    brownstones,
+    plazaArch,
+    grandHotel,
+    fountain,
+    cityHall,
+    paradeStand,
+    statueRow,
+    championsPodium,
   ),
   marks: [
     { id: 'black-belt', percent: 16 },

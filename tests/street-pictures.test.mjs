@@ -83,13 +83,13 @@ const blocks = [
     'bus-shelter',
   ],
   [
-    'sunset-bridge',
-    'cinema',
-    'crown-shutters',
-    'mask-shop',
-    'boxing-gym',
-    'el-stairs',
-    'brownstones',
+    'plaza-arch',
+    'grand-hotel',
+    'fountain',
+    'city-hall',
+    'parade-stand',
+    'statue-row',
+    'champions-podium',
   ],
 ];
 
