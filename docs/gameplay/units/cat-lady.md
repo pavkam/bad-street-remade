@@ -6,7 +6,7 @@
 
 She wants her [cat](cat.md) back and has no time for anything else. See the [sprites](../../../assets/graphics/sprites/cat-lady/). The rules live in [cat-lady.ts](../../../src/units/enemies/cat-lady.ts).
 
-Her pictures are stand-ins for now: [Granny](granny.md)'s drawings in purple, until her own are drawn.
+She wears a purple dressing gown, pink slippers and a head full of curlers, and carries a tin of cat food.
 
 ## Health
 
@@ -30,7 +30,7 @@ Once the cat is caught or gone she goes home, off to the left. If neither she no
 
 ## Face, sounds and words
 
-She has her own face on the panel (a stand-in too). Small talk: `oi`, `wha`, `yikes`, `rude`.
+She has her own face on the panel. Small talk: `oi`, `wha`, `yikes`, `rude`.
 
 ## Where
 

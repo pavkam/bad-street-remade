@@ -6,7 +6,7 @@
 
 It got out, and it blames you. See the [sprites](../../../assets/graphics/sprites/cat/). The rules live in [cat.ts](../../../src/units/enemies/cat.ts).
 
-Its pictures are stand-ins for now: the [Bulldog](bulldog.md)'s drawings in ginger, until a cat is drawn.
+It is a smug orange tabby with a bell on its collar.
 
 ## Health
 
@@ -34,7 +34,7 @@ Caught, it walks off. Out of fangs, it lies still and disappears. It also gives 
 
 ## Face, sounds and words
 
-It has its own face on the panel (a stand-in too). Its leap borrows the bulldog's bark until it has a yowl of its own. It says nothing.
+It has its own face on the panel. Its leap borrows the bulldog's bark until it has a yowl of its own. It says nothing.
 
 ## Where
 

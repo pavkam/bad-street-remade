@@ -6,7 +6,7 @@
 
 He never hangs up. A briefcase in one hand, a phone the size of a brick in the other, and no time for you. See the [sprites](../../../assets/graphics/sprites/businessman/). The rules live in [businessman.ts](../../../src/units/enemies/businessman.ts).
 
-His pictures are stand-ins for now: the [Thug](thug.md)'s drawings in a brown suit, until his own are drawn.
+He wears a pinstripe suit and a red tie, with the phone at his ear in his near hand and the briefcase in the other.
 
 ## Health
 
@@ -33,7 +33,7 @@ Out of fangs, he lies still and disappears. He has no time limit of his own, but
 
 ## Face, sounds and words
 
-He has his own face on the panel (a stand-in too). The briefcase swishes like a thug's swing and the phone whistles like Granny's purse, until he has sounds of his own. His small talk is curt: `hmph`, `meh`, `nope`, `rude`.
+He has his own face on the panel. The briefcase swishes like a thug's swing and the phone whistles like Granny's purse, until he has sounds of his own. His small talk is curt: `hmph`, `meh`, `nope`, `rude`.
 
 ## Where
 

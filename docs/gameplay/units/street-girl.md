@@ -6,7 +6,7 @@
 
 One of the [pimp](pimp.md)'s girls, with a handbag and a spare shoe. See the [sprites](../../../assets/graphics/sprites/street-girl/). The rules live in [street-girl.ts](../../../src/units/enemies/street-girl.ts).
 
-Her pictures are stand-ins for now: [Granny](granny.md)'s drawings in pink, until her own are drawn.
+She has a mountain of teased blonde hair, hoop earrings, a pink leopard jacket, one shoe on and a handbag on a chain.
 
 ## Health
 
@@ -33,7 +33,7 @@ Out of fangs, she lies still and disappears. When the pimp is down, or the stree
 
 ## Face, sounds and words
 
-She has her own face on the panel (a stand-in too). Her handbag sounds like Granny's purse. Small talk: `meh`, `hmph`, `rude`.
+She has her own face on the panel. Her handbag sounds like Granny's purse. Small talk: `meh`, `hmph`, `rude`.
 
 ## Where
 

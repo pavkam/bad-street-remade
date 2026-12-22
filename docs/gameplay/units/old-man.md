@@ -6,7 +6,7 @@
 
 He is out for his walk and the street is in his way. See the [sprites](../../../assets/graphics/sprites/old-man/). The rules live in [old-man.ts](../../../src/units/enemies/old-man.ts).
 
-His pictures are stand-ins for now: [Granny](granny.md)'s drawings in a green coat, until his own are drawn.
+He wears a flat cap, round glasses, a white moustache and an old green overcoat, and leans on a walking cane.
 
 ## Health
 
@@ -36,7 +36,7 @@ Out of fangs, he lies still and disappears. After twenty seconds or so, or when 
 
 ## Face, sounds and words
 
-He has his own face on the panel (a stand-in too). His cane makes the sound of Granny's purse until it has its own. Small talk: `hmph`, `meh`, `wha`, `rude`, `oi`.
+He has his own face on the panel. His cane makes the sound of Granny's purse until it has its own. Small talk: `hmph`, `meh`, `wha`, `rude`, `oi`.
 
 ## Where
 

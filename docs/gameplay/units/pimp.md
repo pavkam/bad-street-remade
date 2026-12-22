@@ -6,7 +6,7 @@
 
 He owns the pavement outside the clubs, or says he does. See the [sprites](../../../assets/graphics/sprites/pimp/). The rules live in [pimp.ts](../../../src/units/enemies/pimp.ts).
 
-His pictures are stand-ins for now: the [Thug](thug.md)'s drawings in a purple suit, until his own are drawn.
+He is a short, fat man, 66 rows high to the plume of his hat where a Thug stands 82, and he waddles.
 
 ## Health
 
@@ -34,7 +34,7 @@ Out of fangs, he lies still and disappears, and his [girls](street-girl.md) walk
 
 ## Face, sounds and words
 
-He has his own face on the panel (a stand-in too). His cane and hand borrow the thug's sounds and his hat whistles like Granny's purse. Small talk: `oi`, `ha`, `meh`.
+He has his own face on the panel. His cane and hand borrow the thug's sounds and his hat whistles like Granny's purse. Small talk: `oi`, `ha`, `meh`.
 
 ## Where
 
