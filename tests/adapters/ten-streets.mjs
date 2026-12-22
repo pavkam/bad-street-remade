@@ -1,7 +1,8 @@
-import { SHIPPED_STREETS } from '../../dist/streets/shipped-streets.js';
+import { CLASSIC_STREETS } from '../../dist/streets/classic-streets.js';
 
 /**
- * The game's ten streets, whatever else the shipped list holds: the tests of what they are stay true when a
- * street is added to the list, and a change to one of the ten still fails them.
+ * The original game's ten streets, whatever the shipped list holds in their places: the tests of what
+ * they are stay true when a street is added to the list or a shipped street is lengthened, and a change
+ * to one of the ten still fails them.
  */
-export const TEN_STREETS = SHIPPED_STREETS.slice(0, 10);
+export const TEN_STREETS = CLASSIC_STREETS;
