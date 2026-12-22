@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { simulationSteps, STEP_MS } from '../../dist/timing.js';
-import { Facing } from '../../dist/units/facing.js';
+import { Facing, headingOf } from '../../dist/units/facing.js';
 import { headbutt } from '../../dist/sounds/index.js';
 import { step } from '../../dist/units/shared/frames.js';
 import { startCast } from '../adapters/play-stage.mjs';
@@ -389,6 +389,58 @@ function attack(name, move, kind, stance, distance) {
       playerDamage: playerHealth - stage.player.health,
     },
   };
+}
+
+for (const [name, streetIndex, button] of [
+  ['overhead lift', 3, 'up'],
+  ['body slam', 9, 'forward'],
+]) {
+  for (const facing of [Facing.Right, Facing.Left]) {
+    const side = facing === Facing.Right ? 'right' : 'left';
+
+    test(`leaning back for the ${name} to the ${side}, he keeps hold of whom he caught`, () => {
+      for (const kind of ['thug', 'dribbler', 'granny', 'bruiser']) {
+        const preset = Object.keys(unitSpawns).find((key) => unitSpawns[key].role === kind);
+        const stage = startCast({ cast: [{ preset, x: 250 }], playerX: 200, streetIndex });
+        const { game, player } = stage;
+        const [hero, target] = game.playfield.units.present();
+        const pose = unitKinds[kind].poses.poses[stances[kind]];
+        const right = facing === Facing.Right;
+
+        hero.appearAt({ x: 200, y: player.y, facing });
+        player.direction = headingOf(facing);
+        target.appearAt({
+          x: right ? 248 : 168,
+          y: target.state.y,
+          facing: right ? Facing.Left : Facing.Right,
+        });
+        target.beginBehavior({
+          *create() {
+            for (;;) {
+              yield target.presentFrame(step(pose, { stop: true }));
+            }
+          },
+        });
+        stage.update(simulationSteps(167));
+
+        const buttons = new Set(['attack', button === 'forward' ? side : button]);
+        const apart = [];
+
+        game.keyboard.heldButtons = () => buttons;
+
+        for (let i = 0; i < simulationSteps(500); i++) {
+          stage.update();
+
+          if (player.shownPose?.image === 'player/grab-lean-back') {
+            apart.push(Math.abs(target.state.x - player.x));
+          }
+        }
+
+        assert.equal(apart.length, simulationSteps(111), `${kind}: he leans back`);
+        assert.equal(new Set(apart).size, 1, `${kind}: ${apart.join(' then ')} apart`);
+      }
+    });
+  }
 }
 
 for (const delay of [444, 1333, 2778]) {

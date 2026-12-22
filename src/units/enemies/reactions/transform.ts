@@ -9,8 +9,8 @@ import type { UnitSequence } from '../../unit-script.js';
 
 const { LimbOutLeft, LimbOutBelow, LimbOutRight, LimbOutAbove } = fightCloudSheet.poses;
 
-/** How far the victim moves as it rises, as it is thrown, and along with the cloud. */
-const RISE_SHIFT = -25;
+/** How far the victim is pulled in as the player leans back, as it is thrown, and along with the cloud. */
+const PULL_SHIFT = -25;
 const THROW_SHIFT = -40;
 const CLOUD_SHIFT = 50;
 
@@ -99,8 +99,9 @@ export function* transformedHitReaction(unit: Fighter): UnitSequence {
   unit.face('attacker');
   yield unit.presentFrame(step('recoil'));
   unit.alignPartnerAnchor(Contact.upright);
+  // The player leans back in this same turn: a turn later, his hands would let go of the victim.
+  unit.nudge(PULL_SHIFT);
   yield unit.presentFrame(step('recoil', { ground: true }));
-  unit.nudge(RISE_SHIFT);
   yield unit.presentFrame(step('recoil'));
 
   if (unit.changeSize({ size: UnitSize.Tall })) {
