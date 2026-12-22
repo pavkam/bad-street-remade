@@ -2594,6 +2594,50 @@
             ]
           }
         },
+        "LiftedOverheadEmptyHanded": {
+          "image": "granny/recoil-hunched-empty-handed",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 8,
+            "width": 40,
+            "bottomInset": 18,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "granny/recoil-hunched-empty-handed"
+              },
+              {
+                "image": "granny/recoil-knee-up-empty-handed"
+              }
+            ]
+          }
+        },
+        "GettingUpEmptyHanded": {
+          "image": "granny/getting-up-empty-handed",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 26,
+            "far": 40,
+            "floor": 10,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 2,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 46
+          }
+        },
         "PurseSwingForwardEmptyHanded": {
           "image": "granny/purse-swing-forward-empty-handed",
           "artScale": 2,

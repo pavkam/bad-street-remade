@@ -20,20 +20,20 @@
       "hurt": [384, 384],
       "vertical": [2, 2, 1]
     },
-    "gorilla.Landing": {
+    "gorilla.SwingLevel": {
       "horizontal": false,
       "hurt": [138, 162],
       "vertical": [175, 232, 58]
     },
-    "bulldog.Bark": {
+    "bulldog.Grounded": {
       "horizontal": false,
       "hurt": [138, 162],
       "vertical": [215, 232, 18]
     },
-    "fatty.Grounded": {
+    "fatty.WalkBent": {
       "horizontal": false,
       "hurt": [138, 162],
-      "vertical": [215, 232, 18]
+      "vertical": [175, 232, 58]
     },
     "fightCloud.LimbTop": {
       "horizontal": false,
@@ -54,15 +54,15 @@
     "update": 4000
   },
   "chains": {
-    "horizontalOverlap": "1bd805d430e651d84a53a4da49ec6fafc94a498942a801b1f8953d03cede3dca",
-    "verticalOverlap": "2720c5874b0b3585642f002f1fbb07686f359b2c2986d6ac4b7bfa328417f8a3",
-    "nearAnchor": "e56d7a2f6fc8201ee212a363b9155218b8d863c2474a667c5c5e289cf859d411",
-    "farAnchor": "c4ef46feae02a2c482eefaad3f8417efb17c77393041bb8bcfdb70df721f35b9",
-    "floorStanding": "af82d1ca8ed813210a75b3ff60a5e95759c9dc89f9e3b91b2996eba2cf8fb0d7",
-    "scrollLeft": "fd2ccae51736bff932526e86958b7df8fe3621ab4d5b232e595c7c894e19d523",
-    "advanceMotion": "03516a45f162c110534f9a19c71195de0e8fca476a83c9c37ce64232a8026a31",
-    "snapshotGeometry": "c293133063c162333e70b19d38475ee5d0fde8bacaf154fa15c4a936b5b36904",
-    "projectPositions": "f4557ad7c8ac72ca968a0ecd63e219ea055f37c39133a4c22bc071d4a81ce39e",
-    "update": "daf314681143dbc98595e4b0eeca0efa1c9bc6327003632e7e05ed6c224449cc"
+    "horizontalOverlap": "7b18740fa177535d7a2c07dc45f3bd319cb422dc6d06c98f1c433138928f6370",
+    "verticalOverlap": "3704c9518fcf3473a5d3a8784d3b863a922716b0ba4aed287dcf003090d369d0",
+    "nearAnchor": "afdf1795f98a1ba23901c3851c8e28a439c4deea25dd3529b00f0b189a11ec45",
+    "farAnchor": "1254351428ccf4a83f28237638ce47a4f71d01fc7fd442a7601d073eaebac2c8",
+    "floorStanding": "73803dbf5145a5d845ca2b1069e535f36b0250cf7e870c05c2583b089c99f73d",
+    "scrollLeft": "7ce0996cc9a90fb7320f8691afb416690c7ea3fbf73a8d846dc59f397cede3f3",
+    "advanceMotion": "16dbf007c5a3d6e5b63b05363ac09e22132af8822923c6a01795b80e03ebb2f2",
+    "snapshotGeometry": "574c3a29ecadde48b93337404ac714484c0154e684aa3bd0798d0f42ac713b49",
+    "projectPositions": "84d3cef2ebf2356b1554db38a2a3124d3104127b9017581101f36802e7919c0e",
+    "update": "807c0c83edea31d7993493b9ba5fe41f0e31ad7aaf7cff956e1d8c33369eb8c9"
   }
 }

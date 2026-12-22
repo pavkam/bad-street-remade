@@ -150,6 +150,15 @@ export const granny = enemy({
       hurt: { near: 14, far: 38, floor: 10, ceiling: 64 },
       bearing: 8,
     },
+    LiftedOverheadEmptyHanded: {
+      frames: ['recoil-knee-up-empty-handed'],
+      anchor: 40,
+      hurt: { near: 14, far: 38, floor: 10, ceiling: 64 },
+      bearing: 8,
+      bottomInset: 18,
+      picture: 'RecoilHunchedEmptyHanded',
+    },
+    GettingUpEmptyHanded: { hurt: { near: 26, far: 40, floor: 10, ceiling: 40 }, bearing: 2 },
     PurseSwingForwardEmptyHanded: {
       frames: ['purse-swing-release-empty-handed'],
       hurt: { near: 14, far: 38, floor: 10, ceiling: 64 },
@@ -193,6 +202,8 @@ export const granny = enemy({
       [poses.WalkReturnStride, poses.WalkLongStrideEmptyHanded],
       [poses.WalkReturnFeetTogether, poses.WalkFeetTogetherEmptyHanded],
       [poses.RecoilHunched, poses.RecoilHunchedEmptyHanded],
+      [poses.LiftedOverhead, poses.LiftedOverheadEmptyHanded],
+      [poses.GettingUp, poses.GettingUpEmptyHanded],
       [poses.PurseSwingForward, poses.PurseSwingForwardEmptyHanded],
       [poses.PurseSwingBack, poses.PurseSwingBackEmptyHanded],
     ]);
@@ -242,11 +253,11 @@ export const granny = enemy({
         starts,
 
         drawnPose(shown: Pose | undefined): Pose | undefined {
-          if (shown === poses.RecoilHunched && isSize(actor.state.standing, UnitSize.Tall)) {
-            return poses.LiftedOverhead;
-          }
+          const lifted =
+            shown === poses.RecoilHunched && isSize(actor.state.standing, UnitSize.Tall);
+          const drawn = lifted ? poses.LiftedOverhead : shown;
 
-          return actor.isPurseInFlight() ? (EMPTY_HANDED.get(shown) ?? shown) : shown;
+          return actor.isPurseInFlight() ? (EMPTY_HANDED.get(drawn) ?? drawn) : drawn;
         },
 
         /** Whether the purse she threw is still to be seen (its first picture is the one in her hand). */

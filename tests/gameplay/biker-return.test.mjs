@@ -4,6 +4,50 @@ import { simulationSteps } from '../../dist/timing.js';
 import { Facing } from '../../dist/units/facing.js';
 import { liveFight } from '../adapters/live-fight.mjs';
 
+const VIEW_WIDTH = 320;
+const MOTORCYCLE_WIDTH = 96;
+/** How far he rides in one turn. */
+const TRAVEL = 27;
+
+const isOutOfTheView = (left) => left >= VIEW_WIDTH || left + MOTORCYCLE_WIDTH <= 0;
+
+test('the biker is clear of the picture before he stops to wait, whichever way he rides', async () => {
+  for (const playerX of [80, 120, 160, 200, 240]) {
+    const { player, others, turn } = await liveFight({
+      streetIndex: 9,
+      playerX,
+      facing: Facing.Right,
+      cast: [{ preset: 'biker', x: 400, facing: Facing.Right }],
+    });
+    const [biker] = others;
+    const waits = new Set();
+    let hits = 0;
+    let shown;
+
+    for (let count = 0; waits.size < 2; count++) {
+      const struck = (await turn()).some(({ landed }) => landed);
+      const sprite = biker.sprite();
+
+      player.state.health = 10;
+      hits += struck ? 1 : 0;
+
+      if (hits > 0 && shown && !sprite) {
+        const { facing, left } = shown;
+        const next = left + (facing === Facing.Right ? TRAVEL : -TRAVEL);
+
+        assert.ok(
+          [left, next].some(isOutOfTheView),
+          `he vanishes at ${left} with the player at ${playerX}`,
+        );
+        waits.add(facing);
+      }
+
+      shown = sprite && { facing: biker.state.facing, left: sprite.left };
+      assert.ok(count < 200, 'he rides out both ways');
+    }
+  }
+});
+
 test('after he has run the player down, the biker gives him time to stand before he is back', async () => {
   for (const playerX of [80, 120, 160, 200, 240]) {
     const fight = await liveFight({

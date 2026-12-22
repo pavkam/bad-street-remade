@@ -64,7 +64,7 @@ test('the rules see the same granny with and without her purse', async () => {
     }
   }
 
-  assert.equal(Object.keys(poses).filter((name) => name.endsWith('EmptyHanded')).length, 5);
+  assert.equal(Object.keys(poses).filter((name) => name.endsWith('EmptyHanded')).length, 7);
 });
 
 test('the granny is held above the head of the player, not behind it', async () => {

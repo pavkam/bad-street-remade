@@ -302,7 +302,7 @@ const EXPECTED = {
   'bulldog barks': 'bulldogAttack x5',
   'bomb goes off': 'shake, fuseImpact, slam',
   'biker struck off and crashing': 'knockback, fuseImpact',
-  'biker coming back': 'recovery x3',
+  'biker coming back': 'recovery x4',
   'gorilla jumps and lands': 'landing, shake',
   'heart caught': 'extraLife',
   'extra life earned': 'extraLife',

@@ -195,6 +195,8 @@ export const biker = enemy({
             yield actor.presentFrame(step('recoveryCrouched', { unitsPerSecond: 486 }));
           }
 
+          // The tail of the motorcycle is still to be seen: it slides out before he stops.
+          yield actor.presentFrame(step('recoveryRide', { unitsPerSecond: 486 }));
           yield actor.presentFrame(
             step('recoveryHidden', { milliseconds: RETURN_WAIT_MS, stop: true }),
           );
