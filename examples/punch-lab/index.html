@@ -115,6 +115,36 @@
       background: #ff8283;
       box-shadow: 0 4px #9b314e;
     }
+    #leave {
+      display: inline-block;
+      margin: 0.9rem 0 0.4rem;
+      padding: 0.6rem 0.9rem;
+      border: 2px solid black;
+      background: #ff8283;
+      box-shadow: 0 4px #9b314e;
+      color: #131227;
+      font:
+        0.85rem Arcade,
+        monospace;
+      text-decoration: none;
+    }
+    #leave:hover {
+      background: #fff;
+    }
+    #leave:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 3px;
+    }
+    kbd {
+      padding: 0.1em 0.4em;
+      border: 1px solid #6267a5;
+      border-bottom-width: 3px;
+      background: #282951;
+      color: #ffff55;
+      font:
+        bold 0.85em ui-monospace,
+        monospace;
+    }
     #feedback {
       min-height: 3em;
       color: #ffff95;
@@ -287,6 +317,8 @@
     <aside aria-label="Practice settings">
       <h1>PUNCH LAB</h1>
       <p>Bad Street Brawler Remade · Test build</p>
+      <a id="leave" href="../index.html">&lt; Back to the game</a>
+      <p><kbd>Ctrl</kbd> + <kbd>F1</kbd> or <kbd>Ctrl</kbd> + <kbd>`</kbd> also leaves the lab.</p>
       <p id="status" role="status">Loading…</p>
       <h2>Crash test volunteers</h2>
       <label
@@ -347,5 +379,29 @@
       <button id="save-sound">Save JSON</button>
     </footer>
   </dialog>
+  <script>
+    // The way back to the game: the link, or the keys that open the lab from the game's page. The game
+    // takes the lab's place in the browser's history, so Back does not return here. This runs before
+    // the lab itself has loaded, so the link never works any other way.
+    const leave = document.querySelector('#leave');
+    const leaveLab = () => location.replace(leave.href);
+
+    leave.addEventListener('click', (event) => {
+      event.preventDefault();
+      leaveLab();
+    });
+    addEventListener(
+      'keydown',
+      (event) => {
+        const hidden = event.key === 'F1' || event.code === 'F1' || event.code === 'Backquote';
+
+        if (event.ctrlKey && hidden) {
+          event.preventDefault();
+          leaveLab();
+        }
+      },
+      true,
+    );
+  </script>
   <script type="module" src="/dist/punch-lab.js"></script>
 </html>

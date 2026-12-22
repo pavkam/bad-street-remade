@@ -215,3 +215,52 @@ test("#lab on the game's address opens the lab", async ({ page }) => {
   await page.goto(new URL('index.html#lab', process.env.BADSTR_URL).href);
   await expect(page).toHaveURL(/dist\/punch-lab\.html$/);
 });
+
+/** The game's page, settled: no lab in its address and the game still on its canvas. */
+async function expectTheGameToStay(page) {
+  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page.locator('#game')).toBeFocused();
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page.locator('#opponent')).toHaveCount(0);
+}
+
+test('the lab leads back to the game by its link, and the game stays', async ({ page }) => {
+  await page.goto(new URL('index.html', process.env.BADSTR_URL).href);
+  const entries = await page.evaluate(() => globalThis.history.length);
+
+  await page.locator('#game').focus();
+  await page.keyboard.press('Control+Backquote');
+  await expect(page).toHaveURL(/dist\/punch-lab\.html$/);
+  await page.getByRole('link', { name: 'Back to the game' }).click();
+  await expectTheGameToStay(page);
+  // Neither way left a page behind, so Back cannot return to the lab.
+  expect(await page.evaluate(() => globalThis.history.length)).toBe(entries);
+});
+
+test('the keys that open the lab also leave it', async ({ page }) => {
+  await page.goto(new URL('index.html', process.env.BADSTR_URL).href);
+  await page.locator('#game').focus();
+  await page.keyboard.press('Control+F1');
+  await expect(page).toHaveURL(/dist\/punch-lab\.html$/);
+  await expect(page.getByRole('button', { name: 'Start lab' })).toBeEnabled();
+  await page.keyboard.press('Control+F1');
+  await expectTheGameToStay(page);
+});
+
+test('a lab opened by #lab does not come back once it is left', async ({ page }) => {
+  await page.goto(new URL('index.html#lab', process.env.BADSTR_URL).href);
+  await expect(page).toHaveURL(/dist\/punch-lab\.html$/);
+  await page.getByRole('link', { name: 'Back to the game' }).click();
+  await expectTheGameToStay(page);
+  await page.goBack().catch(() => undefined);
+  await expect(page).not.toHaveURL(/punch-lab|#lab/);
+});
+
+test('#lab added to the address of the open game opens the lab', async ({ page }) => {
+  await page.goto(new URL('index.html', process.env.BADSTR_URL).href);
+  await page.evaluate(() => {
+    globalThis.location.hash = '#lab';
+  });
+  await expect(page).toHaveURL(/dist\/punch-lab\.html$/);
+});

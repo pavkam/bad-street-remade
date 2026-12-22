@@ -215,12 +215,25 @@
     });
     // Control with F1, or with the key left of 1, opens the Punch Lab, the practice street; so does
     // #lab at the end of the address. Nothing on the page says so. Some keyboards and systems keep F1
-    // for themselves, so the second key is there for them.
-    const openLab = () => location.assign('./dist/punch-lab.html');
+    // for themselves, so the second key is there for them. The lab takes this page's place in the
+    // browser's history, and the lab's way back takes the lab's: Back never lands on a page that
+    // sends the player straight to the lab again, or on a game that has already shut down.
+    const openLab = () => location.replace('./dist/punch-lab.html');
+    const openLabByAddress = () => {
+      if (location.hash === '#lab') {
+        openLab();
+      }
+    };
 
-    if (location.hash === '#lab') {
-      openLab();
-    }
+    openLabByAddress();
+    addEventListener('hashchange', openLabByAddress);
+    // The game shuts down when its page is left. A browser that brings the kept page back shows a
+    // game that no longer runs, so load it again.
+    addEventListener('pageshow', (event) => {
+      if (event.persisted) {
+        location.reload();
+      }
+    });
 
     addEventListener(
       'keydown',
