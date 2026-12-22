@@ -59,7 +59,7 @@ The same pairs of attacks return later in the [route](../streets/index.md). Use 
 | Bingo Avenue                                                                            | Sink low, then bring a fist up under the jaw. It is slow to start and throws the opponent back. | Catch the opponent and turn through them with the knee.     |
 
 - **Down and Attack** always reaches low for a grab, even if a sideways arrow is held. A miss goes through a short recovery. A catch can keep a fighter down until you change the order. Try it on a [bulldog](enemies.md#bulldog) or a [burning bomb](objects.md#heart-or-bomb).
-- **Back and Attack** on Streets One through Five steps back, turns and extends one leg for a spinning kick. The later streets drop this move. On the Strip and the Plaza it scuffs a foot along the street and sends the dirt into a face: it reaches farther than any blow, hurts nobody and leaves the opponent rubbing their eyes for a moment, open to whatever comes next. Dirt thrown at someone you should leave alone counts as laying a hand on them.
+- **Back and Attack** on Streets One through Five steps back, turns and extends one leg for a spinning kick. The later streets drop this move. On the Strip and the Plaza it scuffs a foot along the street and sends the dirt into a face: it reaches farther than any blow, hurts nobody and leaves the opponent rubbing their eyes for a moment, open to whatever comes next. It works on each opponent once: after the first handful they keep an arm up. The ones you should leave alone do not blink at it, and the dirt flies past them to whoever is fighting. The dog, the biker and things that fly are not blinded either.
 - **Up, Forward and Attack** also gives the jumping kick on Streets Five and Ten.
 
 ## Holding an attack

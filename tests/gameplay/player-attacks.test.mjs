@@ -137,7 +137,8 @@ const attacks = {
     attempts: [167],
     damage: 0,
     points: 10,
-    targets: standing,
+    // Dirt is no blow: the ones to leave alone do not so much as blink at it.
+    targets: standing.filter((kind) => kind !== 'old-man' && kind !== 'cat-lady'),
   },
   slap: {
     street: 11,

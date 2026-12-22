@@ -1,7 +1,50 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { unitKinds } from '../adapters/shipped.mjs';
+import { Facing } from '../../dist/units/facing.js';
+import { step } from '../../dist/units/shared/frames.js';
 import { startCast } from '../adapters/play-stage.mjs';
+
+/** The Strip, where Back and Attack kicks dirt. */
+const STRIP = 11;
+const PLAYER_X = 96;
+
+/** The player kicks dirt `kicks` times at a cast standing still; the score after each kick. */
+function kickAt(cast, kicks = 1) {
+  const stage = startCast({
+    cast: cast.map(({ preset, distance }) => ({ preset, x: PLAYER_X + distance })),
+    playerX: PLAYER_X,
+    streetIndex: STRIP,
+  });
+  const units = stage.game.playfield.units.present().slice(1);
+
+  for (const unit of units) {
+    const pose = unitKinds[unit.state.role].poses.poses.WalkLongStride;
+
+    unit.appearAt({ x: unit.state.x, y: unit.state.y, facing: Facing.Left });
+    unit.beginBehavior({
+      *create() {
+        for (;;) {
+          yield unit.presentFrame(step(pose, { stop: true }));
+        }
+      },
+    });
+  }
+
+  stage.update(3);
+
+  const scores = [];
+
+  for (let kick = 0; kick < kicks; kick++) {
+    stage.game.keyboard.heldButtons = () => new Set(['attack', 'left']);
+    stage.update(8);
+    stage.game.keyboard.heldButtons = () => new Set();
+    stage.update(10);
+    scores.push(stage.game.session.active.score);
+  }
+
+  return { stage, scores, poses: units.map((unit) => unit.state.shownPose?.image) };
+}
 
 const dust = unitKinds.player.hits.dustKick;
 
@@ -46,16 +89,55 @@ test('a blinded thug can be struck: the blow is answered as usual', () => {
   assert.equal(thug.state.health, health - 1);
 });
 
-test('dirt thrown at the old man counts as laying a hand on him', () => {
-  const stage = startCast({ cast: [{ preset: 'old-man-from-right', x: 260 }] });
-  const [player, oldMan] = stage.game.playfield.units.present();
+test('the kicked dirt reaches a standing thug from 20 to 116 units away, and no farther', () => {
+  const reached = [];
 
-  oldMan.receiveHit(player, dust);
-  stage.update(40);
-  stage.timeout('old-man');
-  assert.notEqual(
-    stage.until(() => !stage.present('old-man')),
-    null,
-  );
-  assert.equal(stage.game.session.active.score, 0);
+  for (let distance = 12; distance <= 200; distance += 4) {
+    if (kickAt([{ preset: 'thug-from-right', distance }]).scores[0] === 10) {
+      reached.push(distance);
+    }
+  }
+
+  assert.equal(reached[0], 20);
+  assert.equal(reached.at(-1), 116);
+  assert.equal(reached.length, (116 - 20) / 4 + 1, 'and everywhere between');
 });
+
+test('dirt works on a fighter once: a second and third handful do nothing and score nothing', () => {
+  assert.deepEqual(kickAt([{ preset: 'thug-from-right', distance: 60 }], 3).scores, [10, 10, 10]);
+});
+
+for (const bystander of ['old-man-from-right', 'cat-lady-from-right']) {
+  test(`dirt passes ${bystander} by and lands on the thug, whoever came last`, () => {
+    for (const cast of [
+      [
+        { preset: bystander, distance: 110 },
+        { preset: 'thug-from-right', distance: 50 },
+      ],
+      [
+        { preset: 'thug-from-right', distance: 50 },
+        { preset: bystander, distance: 110 },
+      ],
+    ]) {
+      const { scores, poses } = kickAt(cast);
+      const thug = cast.findIndex(({ preset }) => preset === 'thug-from-right');
+
+      assert.deepEqual(scores, [10]);
+      assert.match(poses[thug], /thug\/recoil/);
+      assert.match(poses[1 - thug], /walk-long-stride/, 'the bystander does not blink');
+    }
+  });
+
+  test(`dirt kicked at ${bystander} alone is no hand laid on them`, () => {
+    const { stage, scores } = kickAt([{ preset: bystander, distance: 60 }]);
+    const kind = bystander.replace('-from-right', '');
+
+    assert.deepEqual(scores, [0]);
+    stage.timeout(kind);
+    assert.notEqual(
+      stage.until(() => !stage.present(kind)),
+      null,
+    );
+    assert.equal(stage.game.session.active.score, 500, 'the bonus for leaving them in peace');
+  });
+}

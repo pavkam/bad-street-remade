@@ -54,6 +54,8 @@ export interface Fighter extends Enemy {
 
 /** Build the shared combat moves and reactions. */
 function baseFighter(game: UnitContext, state: UnitState): Fighter {
+  /** Whether it has had dirt in its eyes already. */
+  let dusted = false;
   const actor = Object.assign(enemyUnit(game, state), {
     answerToImpact(impact: Impact): ActionSelection | undefined {
       if (actor.definition.attributes.unanswered.includes(impact)) {
@@ -96,8 +98,19 @@ function baseFighter(game: UnitContext, state: UnitState): Fighter {
         case Impact.Transform:
           return actor.reaction(() => transformedHitReaction(actor), 'impact:Transform');
         case Impact.Dust:
-          return actor.reaction(() => dustedReaction(actor), 'impact:Dust');
+          // Fooled once: after the first handful he keeps an arm up, and more dirt does nothing.
+          if (dusted) {
+            return undefined;
+          }
+
+          return actor.reaction(() => actor.blinded(), 'impact:Dust');
       }
+    },
+
+    /** Dirt in the eyes, which works on each fighter once. */
+    *blinded(): UnitSequence {
+      dusted = true;
+      yield* dustedReaction(actor);
     },
 
     /** A reaction to a blow or to dying: nothing interrupts it. */

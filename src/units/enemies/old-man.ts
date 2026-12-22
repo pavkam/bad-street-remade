@@ -53,6 +53,8 @@ interface Temper {
  */
 export const oldMan = enemy({
   name: 'old-man',
+  // Dirt kicked his way is not a hand laid on him: he does not so much as blink.
+  attributes: { unanswered: [Impact.Dust] },
   poses: {
     WalkLongStride: {
       frames: [{ picture: 'walk-heel-lift', offsetX: -1 }],

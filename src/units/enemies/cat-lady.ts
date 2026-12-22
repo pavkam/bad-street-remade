@@ -3,6 +3,7 @@ import { catChase } from './cat.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { fourFrameExit } from './walks.js';
 import { fighter } from './fighter.js';
+import { Impact } from '../impact.js';
 import { enemy } from '../declaration.js';
 import { step } from '../shared/frames.js';
 import type { Unit } from '../unit.js';
@@ -24,6 +25,8 @@ const LEFT_IN_PEACE_POINTS = 500;
  */
 export const catLady = enemy({
   name: 'cat-lady',
+  // She has eyes only for the cat: kicked dirt does not reach them.
+  attributes: { unanswered: [Impact.Dust] },
   poses: {
     WalkLongStride: {
       frames: [{ picture: 'walk-heel-lift', offsetX: -1 }],

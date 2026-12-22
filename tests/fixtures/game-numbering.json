@@ -533,7 +533,7 @@
         "size": "ordinary",
         "health": 3,
         "tooHeavyToLift": false,
-        "unanswered": [],
+        "unanswered": ["dust"],
         "answersHoldWithBubble": false
       }
     },
@@ -556,7 +556,7 @@
         "size": "ordinary",
         "health": 3,
         "tooHeavyToLift": false,
-        "unanswered": [],
+        "unanswered": ["dust"],
         "answersHoldWithBubble": false
       }
     },
