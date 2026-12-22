@@ -1,0 +1,39 @@
+{
+  "0": [
+    {
+      "start": 0,
+      "seconds": 320,
+      "gate": 233,
+      "waves": [
+        "thug-from-right, pass 47",
+        "thug-from-right, pass 63",
+        "retire all, thug-from-right, granny-from-right, pass 79",
+        "retire all, encounter-paused, thug-from-right fast-approach, clear thug-from-right",
+        "scrolling, checkpoint 1"
+      ]
+    },
+    {
+      "start": 39,
+      "seconds": 260,
+      "gate": 233,
+      "waves": [
+        "thug-from-right, pass 105",
+        "thug-from-right patrol, granny-from-left, pass 126",
+        "retire all, bulldog, thug-from-right slow-approach, pass 149",
+        "retire all, encounter-paused, thug-from-right fast-approach, clear thug-from-right",
+        "scrolling, checkpoint 2"
+      ]
+    },
+    {
+      "start": 109,
+      "seconds": 190,
+      "gate": 233,
+      "waves": [
+        "thug-from-right, pass 172",
+        "thug-from-left patrol, pass 205",
+        "retire all, granny-from-left, thug-from-right, bulldog, clear bulldog",
+        "thug-from-right slow-approach"
+      ]
+    }
+  ]
+}

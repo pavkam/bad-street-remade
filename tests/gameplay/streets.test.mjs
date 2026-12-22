@@ -4,6 +4,7 @@ import test from 'node:test';
 import { PREFILL_COLUMNS } from '../../dist/geometry.js';
 import { startStreet } from '../adapters/play-stage.mjs';
 import { encounter } from '../../dist/playfield/encounter.js';
+import { LONG_STREETS } from '../../dist/streets/long-streets.js';
 import { SHIPPED_STREETS } from '../../dist/streets/shipped-streets.js';
 import { unitSpawns } from '../adapters/shipped.mjs';
 
@@ -16,12 +17,36 @@ test('every shipped street and restart has an itinerary', () => {
   );
 });
 
-for (const [streetIndex, route] of routes.entries()) {
-  const street = SHIPPED_STREETS[streetIndex];
+/** The long streets' itineraries, by the place each takes in the list. */
+const longRoutes = JSON.parse(
+  readFileSync(new URL('./long-streets.json', import.meta.url), 'utf8'),
+);
+
+test('every long street and restart has an itinerary', () => {
+  assert.deepEqual(
+    Object.entries(longRoutes).map(([index, route]) => [Number(index), route.length]),
+    LONG_STREETS.flatMap((street, index) =>
+      street === SHIPPED_STREETS[index] ? [] : [[index, street.checkpoints.length]],
+    ),
+  );
+});
+
+const itineraries = [
+  ...routes.map((route, streetIndex) => ['street', SHIPPED_STREETS, streetIndex, route]),
+  ...Object.entries(longRoutes).map(([index, route]) => [
+    'long street',
+    LONG_STREETS,
+    Number(index),
+    route,
+  ]),
+];
+
+for (const [label, streets, streetIndex, route] of itineraries) {
+  const street = streets[streetIndex];
 
   for (const [checkpoint, { start, seconds, gate }] of route.entries()) {
-    test(`street ${streetIndex + 1} from checkpoint ${checkpoint} opens, plays the remaining waves and stops at its gate`, () => {
-      const { game } = startStreet({ streetIndex, checkpoint });
+    test(`${label} ${streetIndex + 1} from checkpoint ${checkpoint} opens, plays the remaining waves and stops at its gate`, () => {
+      const { game } = startStreet({ streets, streetIndex, checkpoint });
       const field = game.playfield;
 
       field.open();

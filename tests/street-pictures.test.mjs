@@ -12,6 +12,7 @@ import { testHost } from '../dist/testing/test-host.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 import { promenadeStreet } from '../dist/examples/promenade/street.js';
 import { panorama, street } from '../dist/streets/engine/index.js';
+import { LONG_STREETS } from '../dist/streets/long-streets.js';
 import { nextShippedStreetIndex, SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 import { StreetColumnUnits, WorldView } from '../dist/geometry.js';
 
@@ -84,14 +85,36 @@ const blocks = [
   ],
 ];
 
+/** The blocks of each long street, by the place it takes in the list. */
+const longBlocks = {
+  0: [
+    'pizza-shop',
+    'fire-escape',
+    'newsstand',
+    'corner-deli',
+    'clothesline',
+    'barber-shop',
+    'brownstones',
+    'video-arcade',
+  ],
+};
+
 test('the street follows its blocks in order and points to the next district at every gate', () => {
   const used = new Set();
 
-  for (const [index, street] of SHIPPED_STREETS.entries()) {
+  // Each shipped street, then each long street that stands in one's place, with its own row.
+  const walked = [
+    ...SHIPPED_STREETS.map((street, index) => [index, street, blocks[index]]),
+    ...LONG_STREETS.flatMap((street, index) =>
+      street === SHIPPED_STREETS[index] ? [] : [[index, street, longBlocks[index]]],
+    ),
+  ];
+
+  for (const [index, street, row] of walked) {
     // The last street leads nowhere and has no sign. Street 5 and street 10 keep the film posters
     // that stood behind their sign when both led to the Ritz.
     const next = destinations[nextShippedStreetIndex(index) ?? -1];
-    const sections = next ? [...blocks[index], `to-${next}`] : [...blocks[index]];
+    const sections = next ? [...row, `to-${next}`] : [...row];
 
     if (
       next === 'ritz' ||

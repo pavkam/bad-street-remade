@@ -3,6 +3,7 @@ import { font } from '../adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../dist/game/game.js';
+import { LONG_STREETS } from '../../dist/streets/long-streets.js';
 import artwork from '../../dist/compiled-artwork.js';
 import { cosmeticRandom } from '../../dist/playfield/chatter.js';
 import { impact } from '../../dist/sounds/impact.js';
@@ -78,7 +79,8 @@ export async function playInNode(keys, count, resolution, refreshTimes = {}) {
   };
 
   host.renderer.resolution = resolution;
-  const game = createGame({ artwork, font, ...host });
+  // The page plays the long streets.
+  const game = createGame({ artwork, font, streets: LONG_STREETS, ...host });
 
   await assert.rejects(game.run(), (error) => error === ended);
 
