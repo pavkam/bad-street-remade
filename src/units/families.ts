@@ -24,6 +24,7 @@ import { grannyPurse } from './projectiles/granny-purse.js';
 import { bomb } from './props/bomb.js';
 import { businessman } from './enemies/businessman.js';
 import { brickPhone } from './projectiles/brick-phone.js';
+import { oldMan } from './enemies/old-man.js';
 import { flyingHeart } from './props/flying-heart.js';
 import { speechBubble } from './props/speech-bubble.js';
 
@@ -95,6 +96,7 @@ export const FAMILIES: readonly UnitFamily[] = [
   // Kinds that joined the cast later go last: the places above are counted on.
   businessman,
   brickPhone,
+  oldMan,
 ];
 
 // The artwork build reads only the sheets supplied by each kind.

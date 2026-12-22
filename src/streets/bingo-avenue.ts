@@ -2,6 +2,7 @@ import { risingLowBlow, turningKnee } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { granny } from '../units/enemies/granny.js';
+import { oldMan } from '../units/enemies/old-man.js';
 import { thug } from '../units/enemies/thug.js';
 import { shorty } from '../units/enemies/shorty.js';
 import {
@@ -24,7 +25,7 @@ import toGym from '../../assets/graphics/panoramas/to-gym.png';
  * streets and the cast is the old one, until the bingo hall and its patrons are drawn.
  */
 export const bingoAvenue = street({
-  units: [granny, bulldog, thug, shorty, bruiser],
+  units: [granny, bulldog, thug, shorty, bruiser, oldMan],
   timeLimitSeconds: 150,
   enemyReach: 64,
   fastMomentum: true,
@@ -48,7 +49,7 @@ export const bingoAvenue = street({
     {
       *play(scene) {
         yield* scene.spawn(granny, 'Opening granny', fromRight);
-        yield* scene.spawn(granny, 'Second opening granny', fromLeft);
+        yield* scene.spawn(oldMan, 'Strolling old man', fromLeft);
         yield* scene.arriveAt('bulldog');
         yield* scene.spawn(bulldog, 'Bulldog');
         yield* scene.spawn(thug, 'Margin thug', marginFromRight);
@@ -67,7 +68,7 @@ export const bingoAvenue = street({
         yield* scene.spawn(shorty, 'Checkpoint shorty');
         yield scene.waitPast('two-grannies');
         yield* scene.spawn(granny, 'Granny', fromRight);
-        yield* scene.spawn(granny, 'Returning granny', fromLeft);
+        yield* scene.spawn(oldMan, 'Old man out again', fromLeft);
         do {
           yield* scene.spawn(thug, 'Slow thug wave', slowFromRight);
         } while (yield scene.repeatThrough('last-shorty'));

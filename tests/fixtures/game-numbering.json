@@ -19,7 +19,8 @@
     "Scalper": "scalper",
     "Bomb": "bomb",
     "Businessman": "businessman",
-    "BrickPhone": "brick-phone"
+    "BrickPhone": "brick-phone",
+    "OldMan": "old-man"
   },
   "spawns": {
     "player": {
@@ -206,6 +207,24 @@
         "x": 0,
         "facing": 0
       }
+    },
+    "old-man-from-right": {
+      "role": "old-man",
+      "health": 3,
+      "entry": {
+        "x": 380,
+        "facing": 1
+      },
+      "timeoutFrames": 400
+    },
+    "old-man-from-left": {
+      "role": "old-man",
+      "health": 3,
+      "entry": {
+        "x": 400,
+        "facing": 0
+      },
+      "timeoutFrames": 400
     }
   },
   "roles": {
@@ -428,6 +447,17 @@
       "sheet": "brick-phone",
       "attributes": {
         "size": "prop",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "unanswered": [],
+        "answersHoldWithBubble": false
+      }
+    },
+    "old-man": {
+      "size": "ordinary",
+      "sheet": "old-man",
+      "attributes": {
+        "size": "ordinary",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],

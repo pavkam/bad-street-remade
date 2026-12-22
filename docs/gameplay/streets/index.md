@@ -72,5 +72,5 @@ These four are stand-ins while their own scenery and characters are made: each b
 
 - **Bank Row** follows Street Five and is where the [Businessman](../units/businessman.md) first appears. He, a thug and Shorty lead to a Black Belt guard; another businessman, Bruiser and slow thugs lead to the last one. [Street script](../../../src/streets/bank-row.ts)
 - **The Strip** follows Street Six. A dribbler and Granny lead to a gorilla guard; a patrolling gorilla, Granny and repeated thugs lead to the last dribbler. [Street script](../../../src/streets/the-strip.ts)
-- **Bingo Avenue** follows Street Eight. Two grannies and a bulldog lead to a Bruiser guard; Shorty, two more grannies and slow thugs close it. [Street script](../../../src/streets/bingo-avenue.ts)
+- **Bingo Avenue** follows Street Eight and is where the [Old man](../units/old-man.md) takes his walk. A granny, the old man and a bulldog lead to a Bruiser guard; Shorty, a granny, the old man again and slow thugs close it. [Street script](../../../src/streets/bingo-avenue.ts)
 - **The Plaza** follows Street Ten and ends the game. A Black Belt patrol leads to a Bruiser guard; riders, a dribbler and Bruiser close it. [Street script](../../../src/streets/the-plaza.ts)

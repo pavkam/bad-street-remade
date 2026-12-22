@@ -109,6 +109,7 @@ const attacks = [
   ],
   ['granny-purse', null, [[56, 'straight throw', true]], 2],
   ['businessman', 'swingBriefcase', [[222, 'briefcase', true]], 2],
+  ['old-man-from-right', 'swingCane', [[333, 'cane', true]], 1],
   [
     'brick-phone',
     null,

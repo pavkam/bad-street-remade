@@ -6577,6 +6577,541 @@
         }
       },
       "reactions": {}
+    },
+    "old-man": {
+      "folder": "old-man",
+      "poses": {
+        "WalkLongStride": {
+          "image": "old-man/walk-long-stride",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 16,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 11,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/walk-long-stride"
+              },
+              {
+                "image": "old-man/walk-heel-lift",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "WalkFeetTogether": {
+          "image": "old-man/walk-feet-together",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 18,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 12,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/walk-feet-together"
+              },
+              {
+                "image": "old-man/walk-foot-passing",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "WalkReturnStride": {
+          "image": "old-man/walk-long-stride",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 16,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 11,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/walk-long-stride"
+              },
+              {
+                "image": "old-man/walk-heel-lift",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "WalkReturnFeetTogether": {
+          "image": "old-man/walk-feet-together",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 18,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 12,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/walk-feet-together"
+              },
+              {
+                "image": "old-man/walk-foot-passing",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "RecoilHunched": {
+          "image": "old-man/recoil-hunched",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 8,
+            "width": 40,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/recoil-hunched"
+              },
+              {
+                "image": "old-man/recoil-knee-up"
+              }
+            ]
+          }
+        },
+        "KnockdownFaceDown": {
+          "image": "old-man/knockdown-face-down",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 26,
+            "far": 40,
+            "floor": 10,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 26
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/knockdown-face-down"
+              },
+              {
+                "image": "old-man/knockdown-settle"
+              }
+            ]
+          }
+        },
+        "GettingUp": {
+          "image": "old-man/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 26,
+            "far": 40,
+            "floor": 10,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 2,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 46
+          }
+        },
+        "KnockbackSeated": {
+          "image": "old-man/knockback-seated",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 26,
+            "far": 40,
+            "floor": 10,
+            "ceiling": 50
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 40,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/knockback-seated"
+              },
+              {
+                "image": "old-man/knockback-legs-forward"
+              }
+            ]
+          }
+        },
+        "SlamHeadOnly": {
+          "image": "old-man/slam-head-only",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 0,
+            "far": 0,
+            "floor": 0,
+            "ceiling": 0
+          },
+          "drawn": {
+            "bearing": 14,
+            "width": 26,
+            "bottomInset": 0,
+            "height": 20
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/slam-head-only"
+              },
+              {
+                "image": "old-man/slam-head-lowered"
+              }
+            ]
+          }
+        },
+        "CaneRaised": {
+          "image": "old-man/cane-raised",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 42,
+            "bottomInset": 0,
+            "height": 84
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/cane-raised"
+              },
+              {
+                "image": "old-man/cane-raised-high"
+              }
+            ]
+          }
+        },
+        "CaneDown": {
+          "image": "old-man/cane-down",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 8,
+            "width": 40,
+            "bottomInset": 0,
+            "height": 84
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/cane-down"
+              },
+              {
+                "image": "old-man/cane-down-follow"
+              }
+            ]
+          }
+        }
+      },
+      "reactions": {
+        "stance": {
+          "image": "old-man/walk-long-stride",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 16,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 11,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/walk-long-stride"
+              },
+              {
+                "image": "old-man/walk-heel-lift",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "walkSecond": {
+          "image": "old-man/walk-feet-together",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 18,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 12,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/walk-feet-together"
+              },
+              {
+                "image": "old-man/walk-foot-passing",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "walkThird": {
+          "image": "old-man/walk-long-stride",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 16,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 11,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/walk-long-stride"
+              },
+              {
+                "image": "old-man/walk-heel-lift",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "walkFourth": {
+          "image": "old-man/walk-feet-together",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 18,
+            "far": 36,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 12,
+            "width": 30,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/walk-feet-together"
+              },
+              {
+                "image": "old-man/walk-foot-passing",
+                "offsetX": -1
+              }
+            ]
+          }
+        },
+        "recoil": {
+          "image": "old-man/recoil-hunched",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 8,
+            "width": 40,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/recoil-hunched"
+              },
+              {
+                "image": "old-man/recoil-knee-up"
+              }
+            ]
+          }
+        },
+        "grounded": {
+          "image": "old-man/knockdown-face-down",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 26,
+            "far": 40,
+            "floor": 10,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 26
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/knockdown-face-down"
+              },
+              {
+                "image": "old-man/knockdown-settle"
+              }
+            ]
+          }
+        },
+        "gettingUp": {
+          "image": "old-man/getting-up",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 26,
+            "far": 40,
+            "floor": 10,
+            "ceiling": 40
+          },
+          "drawn": {
+            "bearing": 2,
+            "width": 44,
+            "bottomInset": 0,
+            "height": 46
+          }
+        },
+        "reel": {
+          "image": "old-man/knockback-seated",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 26,
+            "far": 40,
+            "floor": 10,
+            "ceiling": 50
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 40,
+            "bottomInset": 0,
+            "height": 62
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/knockback-seated"
+              },
+              {
+                "image": "old-man/knockback-legs-forward"
+              }
+            ]
+          }
+        },
+        "head": {
+          "image": "old-man/slam-head-only",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 0,
+            "far": 0,
+            "floor": 0,
+            "ceiling": 0
+          },
+          "drawn": {
+            "bearing": 14,
+            "width": 26,
+            "bottomInset": 0,
+            "height": 20
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "old-man/slam-head-only"
+              },
+              {
+                "image": "old-man/slam-head-lowered"
+              }
+            ]
+          }
+        }
+      }
     }
   },
   "shared": {

@@ -119,14 +119,14 @@
   "counts": {
     "selection": 84258,
     "eviction": 14058,
-    "spawn": 2100,
+    "spawn": 2300,
     "capacity": 14762,
     "replace": 810
   },
   "hashes": {
     "selection": "3e11cc9d8e105876d6ab3a6a61129834a06a95e51296ac2e9aeee93bd3fb51b3",
     "eviction": "554bb6b5ad354b034f064cf00f291867c33f2c6bd5848a237b703771da400b10",
-    "spawn": "116a4dd16e44b694bc329c55282eaabcae8fb350532e13b42d2188776f31637d",
+    "spawn": "54bbfd9df06a07e226ed9eff174e90b89f2f2ccb79c7936039bc61f124fe9c7a",
     "capacity": "d668f852144ccf6c8105f67a6b10dfb980016db94974bdc1c4a6a88132767157",
     "replace": "fe4af384679d0cb4a2893c3942791becbc8078a4174835445d80e5e90297c1a9"
   }

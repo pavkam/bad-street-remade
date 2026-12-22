@@ -35,6 +35,7 @@ const moves = {
   bomb: { fuse: travel(0, 6) },
   businessman: { walk: standardWalk },
   'brick-phone': { flight: travel(216, 8) },
+  'old-man': { stroll: (actor) => actor.stride(27) },
 };
 
 function travel(unitsPerSecond, turns, flip = false, drawingCount = 2) {

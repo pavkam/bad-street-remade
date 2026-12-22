@@ -20,4 +20,5 @@ export const UnitKind = {
   Bomb: 'bomb',
   Businessman: 'businessman',
   BrickPhone: 'brick-phone',
+  OldMan: 'old-man',
 };

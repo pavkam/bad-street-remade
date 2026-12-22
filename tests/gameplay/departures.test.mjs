@@ -19,6 +19,8 @@ const departures = [
   ['dribbler', 2722, 'knockdown-on-back'],
   ['bruiser', 4389, 'knockdown-face-down'],
   ['businessman', 4389, 'knockdown-face-down'],
+  ['old-man-from-right', 2722, 'knockdown-face-down'],
+  ['old-man-from-left', 2722, 'knockdown-face-down'],
   ['shorty', 1444],
   ['invisible-shorty', 1444],
   ['biker', 56],

@@ -215,6 +215,19 @@ const movements = [
   ['bomb', 'fuse', 333, 0, loop(fast, ...fuse, ...fuse, ...fuse)],
   ['businessman', 'walk', 333, 22.5, thug],
   [
+    'old-man',
+    'stroll',
+    444,
+    12,
+    loop(
+      [0, 111, 222, 333, 444],
+      'walk-long-stride',
+      'walk-heel-lift',
+      'walk-feet-together',
+      'walk-foot-passing',
+    ),
+  ],
+  [
     'brick-phone',
     'flight',
     444,
