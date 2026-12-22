@@ -244,3 +244,74 @@ for (const { name, kind, strike, flung = false } of [
     }
   });
 }
+
+/** A bulldog leaps at the player, and at the top `impact` meets him. Gives back his drawn feet and the street's row. */
+async function dogFromTheTop(impact) {
+  const fight = await liveFight({
+    playerX: 160,
+    facing: Facing.Right,
+    cast: [{ preset: 'bulldog', x: 230, facing: Facing.Left, move: (dog) => dog.nearAttack() }],
+  });
+  const pictures = onDisplay(fight);
+  const [dog] = fight.others;
+  const { state } = dog;
+  const feet = () =>
+    pictures().map((sprites) => sprites.find(({ name }) => name?.startsWith('bulldog/'))?.foot);
+  const standing = state.y;
+  let before;
+
+  fight.player.acceptsHit = () => false;
+
+  // Up to where he no longer rises.
+  do {
+    before = state.y;
+    await fight.turn();
+  } while (state.y < before || state.y === standing);
+
+  const blow = Object.values(unitKinds.player.hits).find((hit) => hit.impact === impact);
+  const top = feet().at(-1);
+
+  dog.receiveHit(fight.player, blow);
+
+  // The blow is taken up in the turn after it lands, and seen in the one after that.
+  await fight.turn();
+  await fight.turn();
+  feet();
+
+  const turns = [];
+
+  for (let turn = 0; turn < 8; turn++) {
+    await fight.turn();
+    turns.push(feet().at(-1));
+  }
+
+  return { top, turns, street: turns.at(-1) };
+}
+
+for (const [name, impact] of [
+  ['the punches', Impact.Stagger],
+  ['the long punch', Impact.Forward],
+  ['a spinning kick', Impact.Upper],
+  ['a low blow', Impact.Low],
+  ['a flying kick', Impact.Light],
+]) {
+  test(`a bulldog struck in his leap by ${name} is seen to fall to the street`, async () => {
+    const { top, turns, street } = await dogFromTheTop(impact);
+    const height = street - top;
+    const seen = `from ${top}: ${turns.map(Math.round).join(' ')}`;
+
+    assert.ok(height > 20, `he is struck ${height} units up`);
+    assert.ok(turns[0] - top < height / 2, `he is put down at once, ${seen}`);
+    assert.ok(
+      turns.slice(FALL_TURNS - 1).every((foot) => Math.abs(foot - street) <= 2),
+      `he hangs in the air, ${seen}`,
+    );
+  });
+}
+
+test('a bulldog caught in his leap for a headbutt is in the hands at once', async () => {
+  const { top, turns, street } = await dogFromTheTop(Impact.Linked);
+
+  assert.ok(street - top > 20, `he is caught ${street - top} units up`);
+  assert.ok(Math.abs(turns[0] - street) <= 2, `he is still ${street - turns[0]} units up`);
+});

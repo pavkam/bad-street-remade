@@ -25,3 +25,18 @@ export const Impact = {
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- the shipped names, and open so that a family's declaration merges into it
 export interface FamilyImpacts extends Record<(typeof Impact)[keyof typeof Impact], true> {}
 export type Impact = Extract<keyof FamilyImpacts, string>;
+
+const HOLDING: ReadonlySet<Impact> = new Set([
+  Impact.Linked,
+  Impact.Airborne,
+  Impact.Lift,
+  Impact.Combination,
+  Impact.Knockback,
+  Impact.HeldStrike,
+  Impact.Transform,
+]);
+
+/** Whether the player keeps a hand on the enemy he strikes with it. No enemy keeps one on the player. */
+export function takesHold(impact: Impact): boolean {
+  return HOLDING.has(impact);
+}

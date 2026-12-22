@@ -21,7 +21,7 @@ import {
   unitControl,
 } from './action.js';
 import { UnitSignal } from './signal.js';
-import type { Impact } from './impact.js';
+import { type Impact, takesHold } from './impact.js';
 import type { Cue } from '../audio/index.js';
 import { refreshAction } from './action-cycle.js';
 import { step, type UnitFrame } from './shared/frames.js';
@@ -259,7 +259,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
       actor.control.pending = {
         selection: actor.answerToSignal(signal),
         policy,
-        struck: signal === UnitSignal.Blast,
+        ...(signal === UnitSignal.Blast && { struck: 'loose' }),
       };
     },
 
@@ -267,7 +267,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
       actor.control.pending = {
         selection: actor.answerToImpact(impact),
         policy: 'forced',
-        struck: true,
+        struck: actor.state !== game.play.player && takesHold(impact) ? 'held' : 'loose',
       };
     },
 

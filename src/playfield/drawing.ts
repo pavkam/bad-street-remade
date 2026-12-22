@@ -1,7 +1,9 @@
 import { STEP_MS } from '../timing.js';
-import { blowsTakenBy, spotTurnsOf } from '../units/geometry.js';
+import { blowsTakenBy, caughtByBlow, spotTurnsOf } from '../units/geometry.js';
 import { edgeMet } from '../units/movement.js';
 import type { Drawing, Pose } from '../units/shared/pose-sheet.js';
+import { heldStanding, type UnitState } from '../units/state.js';
+import { groundRowOf } from '../units/unit-size.js';
 import type { Unit } from '../units/unit.js';
 import type { Camera, DrawnHead, StreetScenery, StreetUnits } from './index.js';
 import type { Area, Image, Surface } from '../rendering/index.js';
@@ -36,8 +38,8 @@ const SHOVE_MAX_UNITS = 128;
 const SEEN_AT_EDGE_UNITS = 2 * StreetColumnUnits;
 
 /**
- * A blow puts a player who is in the air on the ground in one turn. The picture falls there instead,
- * faster and faster: from the top of his highest jump in this time, in which he is seen to reel.
+ * A blow puts whoever is in the air on the ground in one turn. The picture falls there instead, faster
+ * and faster: from the top of the player's highest jump in this time, in which he is seen to reel.
  */
 const FALL_UNITS = 72;
 const FALL_MS = 222;
@@ -68,6 +70,8 @@ type Sprite = NonNullable<ReturnType<Unit['sprite']>> & {
   blowsTaken?: number;
   /** Where the feet were, and when, as a blow took him out of the air; while he is seen to fall. */
   fall?: { readonly bottom: number; readonly startMs: number } | undefined;
+  /** The row above the ground that a blow has left him on; while he stays there he is drawn on the ground. */
+  leftOnRow?: number | undefined;
   sequence?: {
     animation: NonNullable<Pose['animation']>;
     startMs: number;
@@ -251,7 +255,9 @@ export function streetScenery(options: {
       placement.spotTurns = spotTurnsOf(unit.state);
       placement.blowsTaken = blowsTakenBy(unit.state);
 
-      if (unit.state === units.player && prior && previous) {
+      // Whoever is caught by a blow stays in the hands that hold him.
+      if (prior && previous && !caughtByBlow(unit.state)) {
+        putDown(placement, prior, unit.state);
         placement.fall = fallOf(placement, prior, previous.timeMs, timeMs);
       }
 
@@ -568,6 +574,23 @@ function struck(from: Sprite, to: Sprite, progress: number, scroll: number): Spr
   const above = (to.bottom - from.bottom) * ahead;
 
   return { ...shifted(to, along), top: to.top - above, bottom: to.bottom - above };
+}
+
+/** A flying kick leaves its victim at his height until he has skidded to a stop. The picture has him on the ground. */
+function putDown(placement: Sprite, prior: Sprite, state: UnitState): void {
+  const struckNow = placement.blowsTaken !== prior.blowsTaken;
+
+  if (!struckNow && prior.leftOnRow !== state.y) {
+    return;
+  }
+
+  const above = groundRowOf(heldStanding(state)) - state.y;
+
+  if (above > 0) {
+    placement.leftOnRow = state.y;
+    placement.top += above;
+    placement.bottom += above;
+  }
 }
 
 /** The fall that goes on, or starts with the blow of this turn, until his feet are where the rules put them. */

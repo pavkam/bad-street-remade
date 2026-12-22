@@ -80,12 +80,14 @@ export type Start =
 export type Starts = Readonly<Record<string, Start>>;
 
 export type RequestPolicy = 'none' | 'interrupt' | 'forced';
+/** A blow that lets go of the one it strikes, or one that takes hold of him. */
+export type Struck = 'loose' | 'held';
 /** The action a unit starts next, and whether it breaks in this update or waits for the running one to end. */
 interface NextAction {
   readonly selection: ActionSelection;
   readonly startsNow: boolean;
   /** It answers a blow. */
-  readonly struck?: boolean;
+  readonly struck?: Struck;
 }
 
 export interface UnitControl {
@@ -99,7 +101,7 @@ export interface UnitControl {
     readonly selection: ActionSelection | undefined;
     readonly policy: Exclude<RequestPolicy, 'none'>;
     /** It is a blow: whoever answers it is seen to be struck at once. */
-    readonly struck: boolean;
+    readonly struck?: Struck;
   } | null;
   /**
    * Whether a request that may interrupt was pending this update, taken or not. RULE (traced over

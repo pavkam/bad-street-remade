@@ -15,6 +15,7 @@ import {
   wrapPage,
 } from '../geometry.js';
 import type { Pose } from './shared/pose-sheet.js';
+import type { Struck } from './action.js';
 import { heldStanding, heldWidth, type UnitState } from './state.js';
 
 /** What a unit is measured by; one with no pose, by `UNINITIALIZED_POSE_GEOMETRY`. */
@@ -100,17 +101,22 @@ export function snapshotPose(state: UnitState): void {
   }
 }
 
-/** Blows each unit has started to react to. Only the drawing reads it, so it is not part of the state. */
-const blowsTaken = new WeakMap<UnitState, number>();
+/** Blows each unit has started to react to, and the last one's kind. Only the drawing reads it, so it is not part of the state. */
+const blowsTaken = new WeakMap<UnitState, { readonly count: number; readonly last: Struck }>();
 
 /** How many blows the unit has started to react to; the drawing shows such a start at once. */
 export function blowsTakenBy(state: UnitState): number {
-  return blowsTaken.get(state) ?? 0;
+  return blowsTaken.get(state)?.count ?? 0;
+}
+
+/** Whether the last of them took hold of the unit; the drawing keeps it in the hands that hold it. */
+export function caughtByBlow(state: UnitState): boolean {
+  return blowsTaken.get(state)?.last === 'held';
 }
 
 /** The unit starts to react to a blow. */
-export function takeBlow(state: UnitState): void {
-  blowsTaken.set(state, blowsTakenBy(state) + 1);
+export function takeBlow(state: UnitState, struck: Struck): void {
+  blowsTaken.set(state, { count: blowsTakenBy(state) + 1, last: struck });
 }
 
 /** Turns on the spot so far, per unit. Only the drawing reads it, so it is not part of the state. */

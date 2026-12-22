@@ -29,7 +29,7 @@ export function prepareAction(unit: Unit): void {
       unit.control.next = {
         selection: request.selection,
         startsNow: true,
-        struck: request.struck,
+        ...(request.struck && { struck: request.struck }),
       };
       unit.state.shownFrame.framesLeft = 0;
       unit.state.shownFrame.justStarted = false;
@@ -163,7 +163,7 @@ export function advanceAnimation(unit: Unit): void {
 
   if (next?.startsNow) {
     if (next.struck) {
-      takeBlow(unit.state);
+      takeBlow(unit.state, next.struck);
     }
 
     beginAction(unit, next.selection);
