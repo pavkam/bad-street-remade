@@ -1242,6 +1242,23 @@
             ]
           }
         },
+        "StandKnifeLow": {
+          "image": "thug/stand-knife-low",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 12,
+            "far": 26,
+            "floor": 24,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 38,
+            "bottomInset": 0,
+            "height": 82
+          }
+        },
         "BladeRaised": {
           "image": "mafioso/blade-raised",
           "artScale": 2,

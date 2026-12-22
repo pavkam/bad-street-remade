@@ -12,7 +12,7 @@ Low; a bit more if he comes from the left. The exact values are `health` and `ti
 
 ## How he moves and decides
 
-He walks a little faster than you, and can rush faster still. The street picks how he arrives:
+He walks a little faster than you, and can rush faster still. When he stops to pick a cut he plants both feet, knife low. The street picks how he arrives:
 
 - **A plain walk-on** ambles up and then, nearly half the time, lets you pass instead of attacking; otherwise one thrust.
 - **A patrol** paces back and forth, turning around now and then, and sometimes stops to swing. He always comes into view before he does either.

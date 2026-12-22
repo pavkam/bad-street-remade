@@ -104,6 +104,8 @@ export const thug = enemy({
       anchor: 36,
       hurt: { near: 10, far: 24, floor: 24, ceiling: 74 },
     },
+    // On both feet: where he stops to pick his cut. Struck as in his stride.
+    StandKnifeLow: { hurt: { near: 12, far: 26, ...Band.standing } },
     KnifeHeldUpright: {
       frames: ['knife-guard-shift'],
       hurt: { near: 10, far: 24, floor: 24, ceiling: 74 },
@@ -218,12 +220,12 @@ export const thug = enemy({
         },
 
         *nearAttack(): UnitSequence {
-          yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 111, stop: true }));
+          yield actor.presentFrame(step(poses.StandKnifeLow, { milliseconds: 111, stop: true }));
 
           if (!actor.chance(DECLINE_PERCENT)) {
-            yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 222 }));
+            yield actor.presentFrame(step(poses.StandKnifeLow, { milliseconds: 222 }));
             yield* actor.upperThrust();
-            yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 111 }));
+            yield actor.presentFrame(step(poses.StandKnifeLow, { milliseconds: 111 }));
           }
 
           yield actor.refresh();
@@ -248,10 +250,10 @@ export const thug = enemy({
 
             if (actor.chance(ATTACK_PERCENT)) {
               yield actor.presentFrame(
-                step(poses.WalkLongStride, { milliseconds: 167, stop: true }),
+                step(poses.StandKnifeLow, { milliseconds: 167, stop: true }),
               );
               yield* actor.overheadSwing();
-              yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 111 }));
+              yield actor.presentFrame(step(poses.StandKnifeLow, { milliseconds: 111 }));
 
               if (!actor.chance(SKIP_SECOND_STRIKE_PERCENT)) {
                 yield* actor.upperThrust();
@@ -288,11 +290,11 @@ export const thug = enemy({
         *marginAttack(): UnitSequence {
           actor.face('partner');
           yield actor.presentFrame(step(poses.KnifeHeldUpright, { stop: true }));
-          yield actor.presentFrame(step(poses.WalkLongStride, { stop: true }));
+          yield actor.presentFrame(step(poses.StandKnifeLow, { stop: true }));
           yield* actor.upperThrust();
-          yield actor.presentFrame(step(poses.WalkLongStride));
+          yield actor.presentFrame(step(poses.StandKnifeLow));
           yield* actor.overheadSwing();
-          yield actor.presentFrame(step(poses.WalkLongStride));
+          yield actor.presentFrame(step(poses.StandKnifeLow));
           actor.face('partner');
           yield* actor.lowerThrust();
 
@@ -321,14 +323,14 @@ export const thug = enemy({
         },
 
         *fastAttack(): UnitSequence {
-          yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 167, stop: true }));
+          yield actor.presentFrame(step(poses.StandKnifeLow, { milliseconds: 167, stop: true }));
           yield* actor.upperThrust();
           yield* actor.overheadSwing();
           actor.face('reverse');
-          yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 222, stop: true }));
+          yield actor.presentFrame(step(poses.StandKnifeLow, { milliseconds: 222, stop: true }));
           yield* actor.lowerThrust();
           yield* actor.upperThrust();
-          yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 167 }));
+          yield actor.presentFrame(step(poses.StandKnifeLow, { milliseconds: 167 }));
           actor.face('partner');
           actor.face('reverse');
 
@@ -352,11 +354,11 @@ export const thug = enemy({
         },
 
         *slowAttack(): UnitSequence {
-          yield actor.presentFrame(step(poses.WalkLongStride, { stop: true }));
+          yield actor.presentFrame(step(poses.StandKnifeLow, { stop: true }));
           yield* actor.upperThrust();
-          yield actor.presentFrame(step(poses.WalkLongStride));
+          yield actor.presentFrame(step(poses.StandKnifeLow));
           yield* actor.overheadSwing();
-          yield actor.presentFrame(step(poses.WalkLongStride, { milliseconds: 111 }));
+          yield actor.presentFrame(step(poses.StandKnifeLow, { milliseconds: 111 }));
           yield* actor.upperThrust();
 
           if (!actor.chance(SKIP_SLASHES_PERCENT)) {
@@ -380,11 +382,11 @@ export const thug = enemy({
         },
 
         *repeatedAttack(): UnitSequence {
-          yield actor.presentFrame(step(poses.WalkLongStride, { stop: true }));
+          yield actor.presentFrame(step(poses.StandKnifeLow, { stop: true }));
           yield* actor.upperThrust();
-          yield actor.presentFrame(step(poses.WalkLongStride));
+          yield actor.presentFrame(step(poses.StandKnifeLow));
           yield* actor.overheadSwing();
-          yield actor.presentFrame(step(poses.WalkLongStride));
+          yield actor.presentFrame(step(poses.StandKnifeLow));
           actor.face('partner');
           yield* actor.lowerThrust();
 
