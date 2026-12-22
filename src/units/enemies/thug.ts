@@ -123,7 +123,6 @@ export const thug = enemy({
     grounded: 'KnockdownFaceDown',
     reel: 'KnockbackSeated',
     head: 'SlamHeadOnly',
-    flinch: 'FlinchKnifeAtHip',
   },
   pictureOptions: { common: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing } } },
   // Two entries that differ in side, health (3 and 4) and timeout (40 and 30).

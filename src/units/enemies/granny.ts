@@ -136,7 +136,6 @@ export const granny = enemy({
     grounded: 'KnockdownFaceDown',
     reel: 'KnockbackSeated',
     head: 'SlamHeadOnly',
-    flinch: 'PurseSwingBack',
   },
   pictureOptions: { common: { anchor: 48 } },
   // Two entries that differ in side, health (4 and 3) and timeout (15 and 20).

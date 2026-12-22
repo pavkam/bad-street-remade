@@ -59,7 +59,6 @@ export const bulldog = enemy({
     grounded: 'KnockdownOnBack',
     reel: 'BarkMouthOpen',
     head: 'TurnFacingFront',
-    flinch: 'Hidden',
   },
   enters: { left: {} },
   /** Trots up to the player, leaps and bites; now and then he stops to bark. */

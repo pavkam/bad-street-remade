@@ -8,7 +8,6 @@ import crawlLow from './pictures/lurker/crawl-low.png';
 import crawlMid from './pictures/lurker/crawl-mid.png';
 import crawlWide from './pictures/lurker/crawl-wide.png';
 import down from './pictures/lurker/down.png';
-import flinch from './pictures/lurker/flinch.png';
 import pounce from './pictures/lurker/pounce.png';
 import stagger from './pictures/lurker/stagger.png';
 import { type ActionSelection, SpawnBehavior, type Starts } from 'badstr/units/action.js';
@@ -61,7 +60,6 @@ export const lurker = enemy({
     'crawl-mid': crawlMid,
     'crawl-wide': crawlWide,
     down,
-    flinch,
     pounce,
     stagger,
   },
@@ -74,7 +72,6 @@ export const lurker = enemy({
     Pounce: { anchor: 20, hurt: BODY },
     Stagger: { anchor: 20, hurt: BODY },
     Down: { anchor: 20, hurt: { near: 8, far: 36, floor: 4, ceiling: 26 } },
-    Flinch: { anchor: 20, hurt: BODY },
     Burrow: { anchor: 20, hurt: BODY },
   },
   reactions: {
@@ -85,7 +82,6 @@ export const lurker = enemy({
     grounded: 'Down',
     reel: 'Stagger',
     head: 'Stagger',
-    flinch: 'Flinch',
   },
   attributes: { timeoutMilliseconds: 17778 },
   enters: { right: {} },

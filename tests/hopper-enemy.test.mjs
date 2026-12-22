@@ -69,7 +69,6 @@ function makeHopper(pictures, artScale) {
       grounded: 'Down',
       reel: 'Hurt',
       head: 'Hurt',
-      flinch: 'Crouch',
     },
     { pictures, artScale },
   );

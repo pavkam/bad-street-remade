@@ -17,7 +17,6 @@ const reactionPoses = {
     grounded: 'KnockdownFaceDown',
     reel: 'KnockbackSeated',
     head: 'SlamHeadOnly',
-    flinch: 'FlinchKnifeAtHip',
   },
   [UnitKind.Dribbler]: {
     stance: 'DribbleBallByKnee',
@@ -28,7 +27,6 @@ const reactionPoses = {
     grounded: 'KnockdownOnBack',
     reel: 'KnockbackLeaningBack',
     head: 'SlamHeadOnly',
-    flinch: 'ThrowBallFollowThrough',
   },
   [UnitKind.Granny]: {
     stance: 'WalkLongStride',
@@ -39,7 +37,6 @@ const reactionPoses = {
     grounded: 'KnockdownFaceDown',
     reel: 'KnockbackSeated',
     head: 'SlamHeadOnly',
-    flinch: 'PurseSwingBack',
   },
   [UnitKind.Gorilla]: {
     stance: 'WalkKnucklesDown',
@@ -58,7 +55,6 @@ const reactionPoses = {
     grounded: 'KnockdownOnBack',
     reel: 'BarkMouthOpen',
     head: 'TurnFacingFront',
-    flinch: 'Hidden',
   },
   [UnitKind.BlackBelt]: {
     stance: 'RollSideways',

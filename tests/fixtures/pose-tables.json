@@ -1470,34 +1470,6 @@
               }
             ]
           }
-        },
-        "flinch": {
-          "image": "mafioso/knife-low",
-          "artScale": 2,
-          "anchor": 40,
-          "hurt": {
-            "near": 16,
-            "far": 26,
-            "floor": 24,
-            "ceiling": 80
-          },
-          "drawn": {
-            "bearing": 0,
-            "width": 42,
-            "bottomInset": 0,
-            "height": 82
-          },
-          "animation": {
-            "frames": [
-              {
-                "image": "thug/flinch-knife-at-hip"
-              },
-              {
-                "image": "thug/flinch-head-back",
-                "offsetX": -3
-              }
-            ]
-          }
         }
       }
     },
@@ -1996,33 +1968,6 @@
               },
               {
                 "image": "dribbler/slam-head-lowered"
-              }
-            ]
-          }
-        },
-        "flinch": {
-          "image": "basket-baller/raised-knee",
-          "artScale": 2,
-          "anchor": 40,
-          "hurt": {
-            "near": 6,
-            "far": 22,
-            "floor": 20,
-            "ceiling": 110
-          },
-          "drawn": {
-            "bearing": 0,
-            "width": 48,
-            "bottomInset": 0,
-            "height": 122
-          },
-          "animation": {
-            "frames": [
-              {
-                "image": "dribbler/throw-ball-follow-through"
-              },
-              {
-                "image": "dribbler/throw-ball-arm-low"
               }
             ]
           }
@@ -2578,33 +2523,6 @@
               },
               {
                 "image": "granny/slam-head-lowered"
-              }
-            ]
-          }
-        },
-        "flinch": {
-          "image": "granny/purse-drawn",
-          "artScale": 2,
-          "anchor": 48,
-          "hurt": {
-            "near": 34,
-            "far": 48,
-            "floor": 10,
-            "ceiling": 64
-          },
-          "drawn": {
-            "bearing": 0,
-            "width": 42,
-            "bottomInset": 0,
-            "height": 84
-          },
-          "animation": {
-            "frames": [
-              {
-                "image": "granny/purse-swing-back"
-              },
-              {
-                "image": "granny/purse-swing-high"
               }
             ]
           }
@@ -3667,22 +3585,6 @@
                 "image": "bulldog/turn-head-tipped"
               }
             ]
-          }
-        },
-        "flinch": {
-          "artScale": 2,
-          "anchor": 48,
-          "hurt": {
-            "near": 10,
-            "far": 34,
-            "floor": 24,
-            "ceiling": 40
-          },
-          "drawn": {
-            "bearing": 0,
-            "width": 0,
-            "bottomInset": 0,
-            "height": 0
           }
         }
       }

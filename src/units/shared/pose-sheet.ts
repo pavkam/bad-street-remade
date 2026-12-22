@@ -44,8 +44,8 @@ export interface Pose extends PoseGeometry {
 
 /**
  * The three poses every fighter needs, from which the reaction roles it does not state itself are
- * filled in: standing (the stance and every step of a walk), hurt (recoil, reel, flinch and the head
- * thrown overhead) and fallen (lying flat).
+ * filled in: standing (the stance and every step of a walk), hurt (recoil, reel and the head
+ * of one who is slammed) and fallen (lying flat).
  */
 export interface FighterPoses<Name extends string = string> {
   readonly stand: Name;
@@ -80,7 +80,6 @@ const FIGHTER_ROLES: Readonly<Partial<Record<ReactionRole, keyof FighterPoses>>>
   grounded: 'fallen',
   reel: 'hurt',
   head: 'hurt',
-  flinch: 'hurt',
 };
 
 /** The highest hurt floor or ceiling a pose may state: heights count rows within the 256 of a page. */
@@ -115,10 +114,8 @@ export type ReactionRole =
   | 'grounded'
   /** Reeling backwards while being pushed. */
   | 'reel'
-  /** The head drawn alone, shown while a unit is thrown overhead. */
+  /** Standing on the head, shown from the moment a unit is slammed down. */
   | 'head'
-  /** Doubling over from a body blow. */
-  | 'flinch'
   /**
    * The drawing the recovery waits behind, and the one it appears in. The recovery plays the
    * biker's own pose numbers on whichever sheet recovers (the speech bubble's included);

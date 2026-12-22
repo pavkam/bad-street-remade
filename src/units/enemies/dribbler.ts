@@ -80,7 +80,6 @@ export const dribbler = enemy({
     grounded: 'KnockdownOnBack',
     reel: 'KnockbackLeaningBack',
     head: 'SlamHeadOnly',
-    flinch: 'ThrowBallFollowThrough',
   },
   pictureOptions: { common: { anchor: 40 } },
   enters: { right: {} },
