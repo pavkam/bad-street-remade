@@ -215,6 +215,13 @@ const EVENTS = {
   'businessman swings his briefcase': () =>
     alone('businessman', { act: doing('swingBriefcase'), milliseconds: 700 }),
   'cat leaps': () => alone('cat', { act: doing('leapAttack'), milliseconds: 700 }),
+  'pimp pokes with his cane': () => alone('pimp', { act: doing('pokeCane'), milliseconds: 700 }),
+  'pimp backhands': () => alone('pimp', { act: doing('backhand'), milliseconds: 700 }),
+  'pimp throws his hat': () => alone('pimp', { x: 300, act: doing('throwHat'), milliseconds: 400 }),
+  'girl swings her handbag': () =>
+    alone('street-girl-from-right', { act: doing('swingHandbag'), milliseconds: 700 }),
+  'girl throws her shoe': () =>
+    alone('street-girl-from-right', { x: 300, act: doing('throwShoe'), milliseconds: 400 }),
   'old man swings his cane': () =>
     alone('old-man-from-right', { act: doing('swingCane'), milliseconds: 700 }),
   'businessman throws his phone': () =>
@@ -305,6 +312,11 @@ const EXPECTED = {
   "thug's crossing slash": 'thugOuterStrike',
   'businessman swings his briefcase': 'thugOuterStrike',
   'cat leaps': 'bulldogAttack',
+  'pimp pokes with his cane': 'thugMiddleStrike',
+  'pimp backhands': 'thugOuterStrike',
+  'pimp throws his hat': 'grannyProjectile',
+  'girl swings her handbag': 'grannyTurn',
+  'girl throws her shoe': 'grannyProjectile',
   'old man swings his cane': 'grannyTurn',
   'businessman throws his phone': 'grannyProjectile',
   'granny spins and throws her purse': 'grannyTurn x3, grannyProjectile, spinningHit',

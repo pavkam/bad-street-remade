@@ -38,6 +38,10 @@ const moves = {
   'old-man': { stroll: (actor) => actor.stride(27) },
   cat: { hop: (actor) => actor.hop() },
   'cat-lady': { trot: (actor) => actor.stride() },
+  pimp: { walk: standardWalk },
+  'pimp-hat': { flight: travel(162, 8) },
+  'street-girl': { walk: (actor) => actor.stride() },
+  stiletto: { flight: travel(270, 8) },
 };
 
 function travel(unitsPerSecond, turns, flip = false, drawingCount = 2) {

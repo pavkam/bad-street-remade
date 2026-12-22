@@ -23,4 +23,8 @@ export const UnitKind = {
   OldMan: 'old-man',
   Cat: 'cat',
   CatLady: 'cat-lady',
+  Pimp: 'pimp',
+  PimpHat: 'pimp-hat',
+  StreetGirl: 'street-girl',
+  Stiletto: 'stiletto',
 };

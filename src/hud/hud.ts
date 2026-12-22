@@ -16,6 +16,12 @@ import catOuch from '../../assets/graphics/hud/cat-ouch.png';
 import catLadyGrin from '../../assets/graphics/hud/cat-lady-grin.png';
 import catLadyIdle from '../../assets/graphics/hud/cat-lady-idle.png';
 import catLadyOuch from '../../assets/graphics/hud/cat-lady-ouch.png';
+import pimpGrin from '../../assets/graphics/hud/pimp-grin.png';
+import pimpIdle from '../../assets/graphics/hud/pimp-idle.png';
+import pimpOuch from '../../assets/graphics/hud/pimp-ouch.png';
+import streetGirlGrin from '../../assets/graphics/hud/street-girl-grin.png';
+import streetGirlIdle from '../../assets/graphics/hud/street-girl-idle.png';
+import streetGirlOuch from '../../assets/graphics/hud/street-girl-ouch.png';
 import oldManGrin from '../../assets/graphics/hud/old-man-grin.png';
 import oldManIdle from '../../assets/graphics/hud/old-man-idle.png';
 import oldManOuch from '../../assets/graphics/hud/old-man-ouch.png';
@@ -116,6 +122,8 @@ const MUGSHOTS: ReadonlyMap<string, Mugshot> = new Map([
   ['bulldog', MASCOT],
   ['cat', { rest: catGrin, idle: catIdle, dazed: catOuch }],
   ['cat-lady', { rest: catLadyGrin, idle: catLadyIdle, dazed: catLadyOuch }],
+  ['pimp', { rest: pimpGrin, idle: pimpIdle, dazed: pimpOuch }],
+  ['street-girl', { rest: streetGirlGrin, idle: streetGirlIdle, dazed: streetGirlOuch }],
   ['old-man', { rest: oldManGrin, idle: oldManIdle, dazed: oldManOuch }],
   ['businessman', { rest: businessmanGrin, idle: businessmanIdle, dazed: businessmanOuch }],
 ]);

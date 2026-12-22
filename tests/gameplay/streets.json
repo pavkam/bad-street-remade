@@ -346,7 +346,7 @@
       "gate": 146,
       "waves": [
         "thug-from-right margin-approach, granny-from-right, pass 55",
-        "retire all, dribbler, thug-from-left fast-approach, pass 82",
+        "retire all, pimp, street-girl-from-left, pass 82",
         "retire all, encounter-paused, gorilla, clear gorilla",
         "scrolling, checkpoint 1"
       ]
@@ -356,9 +356,9 @@
       "seconds": 120,
       "gate": 146,
       "waves": [
-        "gorilla patrol, pass 105",
+        "street-girl-from-right, gorilla patrol, pass 105",
         "granny-from-left, thug-from-right repeated-approach, repeat until pass 131",
-        "thug-from-right repeated-approach, retire all, dribbler"
+        "thug-from-right repeated-approach, retire all, pimp, street-girl-from-right"
       ]
     }
   ],

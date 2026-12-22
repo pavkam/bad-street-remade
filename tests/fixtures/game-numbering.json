@@ -22,7 +22,11 @@
     "BrickPhone": "brick-phone",
     "OldMan": "old-man",
     "Cat": "cat",
-    "CatLady": "cat-lady"
+    "CatLady": "cat-lady",
+    "Pimp": "pimp",
+    "PimpHat": "pimp-hat",
+    "StreetGirl": "street-girl",
+    "Stiletto": "stiletto"
   },
   "spawns": {
     "player": {
@@ -254,6 +258,46 @@
         "facing": 0
       },
       "timeoutFrames": 480
+    },
+    "pimp": {
+      "role": "pimp",
+      "health": 6,
+      "entry": {
+        "x": 380,
+        "facing": 1
+      }
+    },
+    "pimp-hat": {
+      "role": "pimp-hat",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      }
+    },
+    "street-girl-from-right": {
+      "role": "street-girl",
+      "health": 3,
+      "entry": {
+        "x": 380,
+        "facing": 1
+      }
+    },
+    "street-girl-from-left": {
+      "role": "street-girl",
+      "health": 3,
+      "entry": {
+        "x": 400,
+        "facing": 0
+      }
+    },
+    "stiletto": {
+      "role": "stiletto",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      }
     }
   },
   "roles": {
@@ -510,6 +554,50 @@
       "sheet": "cat-lady",
       "attributes": {
         "size": "ordinary",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "unanswered": [],
+        "answersHoldWithBubble": false
+      }
+    },
+    "pimp": {
+      "size": "ordinary",
+      "sheet": "pimp",
+      "attributes": {
+        "size": "ordinary",
+        "health": 6,
+        "tooHeavyToLift": false,
+        "unanswered": [],
+        "answersHoldWithBubble": false
+      }
+    },
+    "pimp-hat": {
+      "size": "prop",
+      "sheet": "pimp-hat",
+      "attributes": {
+        "size": "prop",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "unanswered": [],
+        "answersHoldWithBubble": false
+      }
+    },
+    "street-girl": {
+      "size": "ordinary",
+      "sheet": "street-girl",
+      "attributes": {
+        "size": "ordinary",
+        "health": 3,
+        "tooHeavyToLift": false,
+        "unanswered": [],
+        "answersHoldWithBubble": false
+      }
+    },
+    "stiletto": {
+      "size": "prop",
+      "sheet": "stiletto",
+      "attributes": {
+        "size": "prop",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],

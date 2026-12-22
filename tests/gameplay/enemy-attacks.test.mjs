@@ -110,6 +110,28 @@ const attacks = [
   ['granny-purse', null, [[56, 'straight throw', true]], 2],
   ['businessman', 'swingBriefcase', [[222, 'briefcase', true]], 2],
   ['old-man-from-right', 'swingCane', [[333, 'cane', true]], 1],
+  ['pimp', 'pokeCane', [[222, 'cane', true]], 1],
+  ['pimp', 'backhand', [[167, 'backhand', true]], 2],
+  ['street-girl-from-right', 'swingHandbag', [[222, 'handbag', true]], 1],
+  [
+    'pimp-hat',
+    null,
+    [
+      [56, 'hat', false],
+      [111, 'hat', false],
+      [167, 'hat', true],
+    ],
+    1,
+  ],
+  [
+    'stiletto',
+    null,
+    [
+      [56, 'heel', false],
+      [111, 'heel', true],
+    ],
+    1,
+  ],
   [
     'cat',
     'nearAttack',
@@ -168,6 +190,8 @@ for (const [preset, move, expected, damage, reaction = 'knockback-leaning'] of a
       banana: 190,
       'granny-purse': 216,
       'brick-phone': 216,
+      'pimp-hat': 216,
+      stiletto: 216,
       'invisible-projectile': 216,
     };
 

@@ -31,23 +31,29 @@ const stances = {
   'old-man': 'WalkLongStride',
   cat: 'HopCrouched',
   'cat-lady': 'WalkLongStride',
+  pimp: 'WalkLongStride',
+  'pimp-hat': 'ThrownHat',
+  'street-girl': 'WalkLongStride',
+  stiletto: 'ThrownStiletto',
   'brick-phone': 'ThrownPhone',
 };
 
 const standing = [
   'thug',
   'businessman',
+  'pimp',
   'dribbler',
   'granny',
   'old-man',
   'cat-lady',
+  'street-girl',
   'gorilla',
   'bruiser',
   'guard',
 ];
 const counter = { damage: 0, points: 0, playerDamage: 1 };
 /** Nobody to hit: a blow that lands on them scores nothing. */
-const unrewarded = ['old-man', 'cat-lady', 'cat', 'cat-lady'];
+const unrewarded = ['old-man', 'cat', 'cat-lady'];
 
 // The player faces right. Each attack uses an actual street binding. Attempts and
 // successful contacts are distinct, including grabs with no damage or points.
@@ -61,11 +67,14 @@ const attacks = {
     targets: [
       'thug',
       'businessman',
+      'pimp',
       'dribbler',
       'granny',
       'old-man',
       'cat-lady',
+      'street-girl',
       'cat-lady',
+      'street-girl',
       'gorilla',
       'bruiser',
     ],
@@ -79,10 +88,13 @@ const attacks = {
     targets: [
       'thug',
       'businessman',
+      'pimp',
       'granny',
       'old-man',
       'cat-lady',
+      'street-girl',
       'cat-lady',
+      'street-girl',
       'gorilla',
       'bruiser',
       'guard',
@@ -105,11 +117,14 @@ const attacks = {
     targets: [
       'thug',
       'businessman',
+      'pimp',
       'dribbler',
       'granny',
       'old-man',
       'cat-lady',
+      'street-girl',
       'cat-lady',
+      'street-girl',
       'gorilla',
       'bruiser',
       'bulldog',
@@ -130,7 +145,12 @@ const attacks = {
     damage: 4,
     points: 575,
     targets: standing,
-    exceptions: { thug: { damage: 3 }, 'old-man': { damage: 3 }, 'cat-lady': { damage: 3 } },
+    exceptions: {
+      thug: { damage: 3 },
+      'old-man': { damage: 3 },
+      'cat-lady': { damage: 3 },
+      'street-girl': { damage: 3 },
+    },
   },
   kneeDrive: {
     street: 2,
@@ -152,6 +172,7 @@ const attacks = {
     exceptions: {
       thug: { contact: 222 },
       businessman: { contact: 222 },
+      pimp: { contact: 222 },
       dribbler: { contact: 278 },
     },
   },
@@ -195,7 +216,17 @@ const attacks = {
     attempts: [56],
     damage: 2,
     points: 425,
-    targets: ['thug', 'businessman', 'dribbler', 'granny', 'old-man', 'cat-lady', 'bruiser'],
+    targets: [
+      'thug',
+      'businessman',
+      'pimp',
+      'dribbler',
+      'granny',
+      'old-man',
+      'cat-lady',
+      'street-girl',
+      'bruiser',
+    ],
     exceptions: { bruiser: counter },
   },
 };

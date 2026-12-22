@@ -3,6 +3,8 @@ import { dribbler } from '../units/enemies/dribbler.js';
 import { gorilla } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';
 import { thug } from '../units/enemies/thug.js';
+import { pimp } from '../units/enemies/pimp.js';
+import { streetGirl } from '../units/enemies/street-girl.js';
 import {
   fromLeft,
   fromRight,
@@ -10,7 +12,6 @@ import {
   panorama,
   patrolling,
   repeatedFromRight,
-  rushFromLeft,
   street,
 } from './engine/index.js';
 import moonAlley from '../../assets/graphics/panoramas/moon-alley.png';
@@ -24,7 +25,7 @@ import toScrap from '../../assets/graphics/panoramas/to-scrap.png';
  * streets and the cast is the old one, until the night clubs and their regulars are drawn.
  */
 export const theStrip = street({
-  units: [thug, dribbler, gorilla, granny],
+  units: [thug, dribbler, gorilla, granny, pimp, streetGirl],
   timeLimitSeconds: 150,
   enemyReach: 64,
   fastMomentum: true,
@@ -42,8 +43,8 @@ export const theStrip = street({
         yield* scene.spawn(thug, 'Margin thug', marginFromRight);
         yield* scene.spawn(granny, 'Opening granny', fromRight);
         yield* scene.arriveAt('dribbler');
-        yield* scene.spawn(dribbler, 'Dribbler');
-        yield* scene.spawn(thug, 'Rush from behind', rushFromLeft);
+        yield* scene.spawn(pimp, 'Pimp');
+        yield* scene.spawn(streetGirl, 'Girl from behind', fromLeft);
         yield* scene.arriveAt('gorilla-fight');
         yield* scene.focus('Gorilla checkpoint guard', function* (focus) {
           const guard = yield* focus.spawn(gorilla, 'Gorilla checkpoint guard');
@@ -56,6 +57,7 @@ export const theStrip = street({
       at: 28.6,
       timePenaltySeconds: 30,
       *play(scene) {
+        yield* scene.spawn(streetGirl, 'Checkpoint girl', fromRight);
         yield* scene.spawn(gorilla, 'Patrolling gorilla', patrolling);
         yield scene.waitPast('granny-and-thugs');
         yield* scene.spawn(granny, 'Granny', fromLeft);
@@ -64,7 +66,8 @@ export const theStrip = street({
         } while (yield scene.repeatThrough('last-dribbler'));
 
         scene.triggerEnemyTimeouts();
-        yield* scene.spawn(dribbler, 'Last dribbler');
+        yield* scene.spawn(pimp, 'Last pimp');
+        yield* scene.spawn(streetGirl, 'Last girl', fromRight);
       },
     },
   ],
