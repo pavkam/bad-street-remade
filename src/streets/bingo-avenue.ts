@@ -17,21 +17,22 @@ import {
   slowFromRight,
   street,
 } from './engine/index.js';
-import laundromat from '../../assets/graphics/panoramas/laundromat.png';
-import clothesline from '../../assets/graphics/panoramas/clothesline.png';
-import parkBench from '../../assets/graphics/panoramas/park-bench.png';
-import snackCart from '../../assets/graphics/panoramas/snack-cart.png';
-import fireEscape from '../../assets/graphics/panoramas/fire-escape.png';
+import bingoHall from '../../assets/graphics/panoramas/bingo-hall.png';
+import knittingShop from '../../assets/graphics/panoramas/knitting-shop.png';
+import teaRooms from '../../assets/graphics/panoramas/tea-rooms.png';
+import chemist from '../../assets/graphics/panoramas/chemist.png';
+import catFlapHouse from '../../assets/graphics/panoramas/cat-flap-house.png';
+import allotmentFence from '../../assets/graphics/panoramas/allotment-fence.png';
+import mobilityShop from '../../assets/graphics/panoramas/mobility-shop.png';
+import bandstand from '../../assets/graphics/panoramas/bandstand.png';
+import busShelter from '../../assets/graphics/panoramas/bus-shelter.png';
 import toGym from '../../assets/graphics/panoramas/to-gym.png';
-import zooGate from '../../assets/graphics/panoramas/zoo-gate.png';
-import pizzaShop from '../../assets/graphics/panoramas/pizza-shop.png';
-import duckMural from '../../assets/graphics/panoramas/duck-mural.png';
-import brownstones from '../../assets/graphics/panoramas/brownstones.png';
 
 /**
  * Bingo Avenue, between the noodle bars and the gym, where the old man strolls and the cat lady
  * chases her cat. A street of double length: three stretches, two restart points and twice the
- * time. Its scenery is still borrowed from other streets until the bingo hall is drawn.
+ * time. A sleepy street on a sunny afternoon: the bingo hall, a wool shop, tea rooms, a
+ * chemist, a house of cat flaps, an allotment, a bandstand and a bus that is late.
  */
 export const bingoAvenue = street({
   units: [granny, bulldog, thug, shorty, bruiser, oldMan, cat, catLady],
@@ -43,15 +44,15 @@ export const bingoAvenue = street({
   attacks: { up: uppercut, forward: turningKnee },
   panorama: panorama(
     'bingo-avenue',
-    laundromat,
-    clothesline,
-    parkBench,
-    zooGate,
-    snackCart,
-    fireEscape,
-    pizzaShop,
-    duckMural,
-    brownstones,
+    bingoHall,
+    knittingShop,
+    teaRooms,
+    chemist,
+    catFlapHouse,
+    allotmentFence,
+    mobilityShop,
+    bandstand,
+    busShelter,
     toGym,
   ),
   marks: [
