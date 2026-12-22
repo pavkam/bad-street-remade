@@ -74,5 +74,45 @@
         "retire all"
       ]
     }
+  ],
+  "2": [
+    {
+      "start": 0,
+      "seconds": 300,
+      "gate": 338,
+      "waves": [
+        "thug-from-right fast-approach, thug-from-left fast-approach, pass 47",
+        "retire all, shorty, thug-from-right fast-approach, pass 64",
+        "retire all, thug-from-right patrol, granny-from-right, pass 81",
+        "retire all, granny-from-left, thug-from-right, pass 101",
+        "retire all, encounter-paused, thug-from-right fast-approach, thug-from-left fast-approach, clear thug-from-right",
+        "scrolling, checkpoint 1"
+      ]
+    },
+    {
+      "start": 61,
+      "seconds": 240,
+      "gate": 338,
+      "waves": [
+        "thug-from-right fast-approach, bulldog, pass 125",
+        "retire all, thug-from-right patrol, bulldog, pass 142",
+        "retire bulldog, thug-from-right slow-approach, pass 162",
+        "retire all, granny-from-right, thug-from-right patrol, pass 183",
+        "retire all, shorty, bulldog, pass 206",
+        "retire bulldog, encounter-paused, black-belt, clear black-belt",
+        "scrolling, checkpoint 2"
+      ]
+    },
+    {
+      "start": 166,
+      "seconds": 170,
+      "gate": 338,
+      "waves": [
+        "retire all, thug-from-right, thug-from-left slow-approach, granny-from-left, pass 243",
+        "retire all, shorty, bulldog, pass 270",
+        "retire bulldog, thug-from-right fast-approach, repeat until pass 308",
+        "thug-from-right fast-approach, retire all, granny-from-left, black-belt"
+      ]
+    }
   ]
 }

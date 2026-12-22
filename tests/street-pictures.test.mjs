@@ -107,6 +107,16 @@ const longBlocks = {
     'snack-cart',
     'ice-cream-van',
   ],
+  2: [
+    'laundromat',
+    'dry-cleaner',
+    'lost-socks',
+    'soap-alley',
+    'duck-mural',
+    'tailor',
+    'spin-dryers',
+    'sock-stall',
+  ],
 };
 
 test('the street follows its blocks in order and points to the next district at every gate', () => {
