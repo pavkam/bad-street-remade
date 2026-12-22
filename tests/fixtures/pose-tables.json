@@ -1071,8 +1071,8 @@
             "ceiling": 80
           },
           "drawn": {
-            "bearing": 6,
-            "width": 32,
+            "bearing": 7,
+            "width": 30,
             "bottomInset": 0,
             "height": 84
           },
@@ -1083,7 +1083,7 @@
               },
               {
                 "image": "thug/walk-foot-passing",
-                "offsetX": -2
+                "offsetX": -1
               }
             ]
           }
@@ -1491,8 +1491,8 @@
             "ceiling": 80
           },
           "drawn": {
-            "bearing": 6,
-            "width": 32,
+            "bearing": 7,
+            "width": 30,
             "bottomInset": 0,
             "height": 84
           },
@@ -1503,7 +1503,7 @@
               },
               {
                 "image": "thug/walk-foot-passing",
-                "offsetX": -2
+                "offsetX": -1
               }
             ]
           }
