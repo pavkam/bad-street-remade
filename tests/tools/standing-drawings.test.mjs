@@ -137,6 +137,22 @@ function heldPoses(unit, direction) {
   ]);
 }
 
+test('the near arm of the Gorilla stays where he swings it in the air as on the street', () => {
+  for (const direction of ['right', 'left']) {
+    const { clips } = capture({
+      unit: 'gorilla',
+      poses: ['WalkKnucklesDown', 'JumpKneesTucked'],
+    });
+    const { frames } = clips.find((clip) => clip.direction === direction);
+    const drawn = (pose) => [
+      ...new Set(frames.filter((frame) => frame.pose === pose).map(({ image }) => image)),
+    ];
+
+    assert.equal(drawn('JumpKneesTucked').length, 2);
+    assert.deepEqual(drawn('JumpKneesTucked'), drawn('WalkKnucklesDown'));
+  }
+});
+
 test('the paws of the Bulldog stay on the street while he barks, both ways', () => {
   const { clips } = capture({ unit: 'bulldog', method: 'soundAttack' });
   const barks = clips.filter(({ label }) => label === 'soundAttack');

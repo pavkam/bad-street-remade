@@ -2707,7 +2707,8 @@
                 "image": "gorilla/walk-knuckles-down"
               },
               {
-                "image": "gorilla/walk-knuckles-lift"
+                "image": "gorilla/walk-knuckles-bent",
+                "offsetX": -1
               }
             ]
           }

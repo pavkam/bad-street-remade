@@ -70,7 +70,7 @@ export const gorilla = enemy({
     },
     WalkRearArmDown: { frames: [{ picture: 'walk-rear-arm-bent', offsetX: -4, extraHeight: 1 }] },
     JumpKneesTucked: {
-      frames: ['walk-knuckles-lift'],
+      frames: [{ picture: 'walk-knuckles-bent', offsetX: -1 }],
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
       bottomInset: 42,
