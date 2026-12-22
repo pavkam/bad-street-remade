@@ -71,21 +71,22 @@ A position is a percent of the street's length with two decimals; the engine tur
 
 Use the moves exported by [the player](../src/units/player.ts) in `attacks`. The keys `up`, `forward`, `back` and `upForward` choose what happens when the player holds that direction and presses Attack. Forward follows the player’s facing. Down always selects `lowGrab`.
 
-| Move             | What the player does                               |
-| ---------------- | -------------------------------------------------- |
-| `punchCombo`     | Throws two short punches. Only the first can hit.  |
-| `twoHandedPunch` | Winds up and lunges with both fists.               |
-| `headbutt`       | Grabs, leans back and strikes with the forehead.   |
-| `kneeDrive`      | Knees a held opponent repeatedly.                  |
-| `turningKnee`    | Turns through the opponent with one raised knee.   |
-| `risingLowBlow`  | Rises while striking low.                          |
-| `spinKick`       | Steps back, turns and kicks from the ground.       |
-| `slap`           | An open hand across the face: quick and light.     |
-| `earClap`        | Both palms on the ears at once: stops the victim.  |
-| `jumpKick`       | Leaps and kicks in flight.                         |
-| `swingOpponent`  | Swings the opponent from side to side while held.  |
-| `overheadThrow`  | Holds the opponent overhead and throws on release. |
-| `bodySlam`       | Lifts and slams the opponent down.                 |
+| Move             | What the player does                                |
+| ---------------- | --------------------------------------------------- |
+| `punchCombo`     | Throws two short punches. Only the first can hit.   |
+| `twoHandedPunch` | Winds up and lunges with both fists.                |
+| `headbutt`       | Grabs, leans back and strikes with the forehead.    |
+| `kneeDrive`      | Knees a held opponent repeatedly.                   |
+| `turningKnee`    | Turns through the opponent with one raised knee.    |
+| `risingLowBlow`  | Rises while striking low.                           |
+| `spinKick`       | Steps back, turns and kicks from the ground.        |
+| `slap`           | An open hand across the face: quick and light.      |
+| `earClap`        | Both palms on the ears at once: stops the victim.   |
+| `uppercut`       | Sinks, then a fist to the jaw that throws him back. |
+| `jumpKick`       | Leaps and kicks in flight.                          |
+| `swingOpponent`  | Swings the opponent from side to side while held.   |
+| `overheadThrow`  | Holds the opponent overhead and throws on release.  |
+| `bodySlam`       | Lifts and slams the opponent down.                  |
 
 ## The scene
 

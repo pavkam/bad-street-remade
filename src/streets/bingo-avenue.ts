@@ -1,4 +1,4 @@
-import { risingLowBlow, turningKnee } from '../units/player.js';
+import { turningKnee, uppercut } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { granny } from '../units/enemies/granny.js';
@@ -31,7 +31,7 @@ export const bingoAvenue = street({
   timeLimitSeconds: 150,
   enemyReach: 64,
   fastMomentum: true,
-  attacks: { up: risingLowBlow, forward: turningKnee },
+  attacks: { up: uppercut, forward: turningKnee },
   panorama: panorama(
     'bingo-avenue',
     laundromat,

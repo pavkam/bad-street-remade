@@ -945,6 +945,40 @@
             ]
           }
         },
+        "UppercutCrouch": {
+          "image": "player/crouch",
+          "artScale": 2,
+          "anchor": 36,
+          "hurt": {
+            "near": 14,
+            "far": 30,
+            "floor": 28,
+            "ceiling": 60
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 48,
+            "bottomInset": 0,
+            "height": 42
+          }
+        },
+        "UppercutRise": {
+          "image": "player/rising",
+          "artScale": 2,
+          "anchor": 64,
+          "hurt": {
+            "near": 26,
+            "far": 46,
+            "floor": 28,
+            "ceiling": 78
+          },
+          "drawn": {
+            "bearing": 6,
+            "width": 42,
+            "bottomInset": 0,
+            "height": 84
+          }
+        },
         "EarClapArmsWide": {
           "image": "player/overhead-reach",
           "artScale": 2,

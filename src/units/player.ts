@@ -285,6 +285,17 @@ const sheet = poseSheet(
       hurt: { near: 18, far: 30, floor: 32, ceiling: 46 },
       bearing: 4,
     },
+    // The uppercut borrows the duck and the rising blow's drawings until its own are made.
+    UppercutCrouch: {
+      picture: 'DuckLow',
+      hurt: { near: 14, far: 30, floor: 28, ceiling: 60 },
+    },
+    UppercutRise: {
+      picture: 'RisingLowBlowKneeBent',
+      anchor: 64,
+      hurt: { near: 26, far: 46, floor: 28, ceiling: 78 },
+      bearing: 6,
+    },
     // The ear clap borrows the long punch's wind-up and the grab until its own drawings are made.
     EarClapArmsWide: {
       picture: 'TwoHandedPunchWindup',
@@ -354,6 +365,8 @@ const hits = {
   risingLowBlow: hit(Impact.Low, { height: 54, near: 32, far: 60, contactAhead: 34 }),
   // Both palms meet at head height, where a headbutt lands.
   earClap: hit(Impact.Stagger, { height: 62, near: 50, far: 90, contactAhead: 52 }),
+  // The fist comes up under the jaw from close in.
+  uppercut: hit(Impact.Forward, { height: 56, near: 46, far: 80, contactAhead: 40 }),
   // An open hand reaches as far as a fist.
   slap: hit(Impact.Light, { height: 56, near: 48, far: 88, contactAhead: 44 }),
   spinKick: hit(Impact.Upper, { height: 48, near: 46, far: 86, contactAhead: 44 }),
@@ -890,6 +903,23 @@ export function* earClap(player: PlayerUnit): UnitSequence {
   }
 
   yield player.presentFrame(step(poses.EarClapPalmsMeet, { milliseconds: 167 }));
+  yield* settle(player);
+}
+
+/**
+ * A fist from below to the jaw. He sinks first, which is slow enough to be answered, and the blow
+ * lifts the victim off his feet and throws him back.
+ */
+export function* uppercut(player: PlayerUnit): UnitSequence {
+  yield player.presentFrame(step(poses.UppercutCrouch, { milliseconds: 167, stop: true }));
+  player.sound(swingSound, 'the fist comes up');
+  yield player.presentFrame(step(poses.UppercutRise));
+
+  if (player.strike(hits.uppercut)) {
+    player.sound(lowHit, 'the uppercut lands');
+  }
+
+  yield player.presentFrame(step(poses.UppercutRise, { milliseconds: 167 }));
   yield* settle(player);
 }
 

@@ -123,6 +123,14 @@ const attacks = {
       'bruiser',
     ],
   },
+  uppercut: {
+    street: 13,
+    button: 'up',
+    attempts: [222],
+    damage: 2,
+    points: 350,
+    targets: standing,
+  },
   slap: {
     street: 11,
     button: 'right',
@@ -275,6 +283,12 @@ const poses = {
     [0, 'two-handed-punch-windup'],
     [111, 'grab-arms-extended'],
     [333, ready],
+  ],
+  uppercut: [
+    // Stand-ins: the duck and the rising blow.
+    [0, 'duck-low'],
+    [167, 'rising-low-blow-knee-bent'],
+    [389, ready],
   ],
   slap: [
     // Stand-ins: the two punches' drawings.

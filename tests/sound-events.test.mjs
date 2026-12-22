@@ -175,6 +175,7 @@ const EVENTS = {
   'two-handed punch': () => playerMove('twoHandedPunch'),
   slap: () => playerMove('slap'),
   'ear clap': () => playerMove('earClap'),
+  uppercut: () => playerMove('uppercut'),
   headbutt: () => playerMove('headbutt'),
   'low grab': () => playerMove('lowGrab'),
   'overhead throw': () =>
@@ -289,6 +290,7 @@ const EXPECTED = {
   'two-handed punch': 'lowHit',
   slap: 'swing, punch',
   'ear clap': 'swing, lowHit',
+  uppercut: 'swing, lowHit',
   headbutt: 'grab, shake, headbutt',
   'low grab': 'grab, knockback',
   'overhead throw': 'grab, heldStrike x7, stop heldStrike, heldStrikeFinale',

@@ -47,15 +47,16 @@ Opposite directions together leave the previous order in effect. Attack alone, U
 
 The same pairs of attacks return later in the [route](../streets/index.md). Use the street name here even when the stage counter has moved on.
 
-| Street                                                                                  | Up and Attack                                                                              | Forward and Attack                                          |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| [One](../streets/index.md#street-one) and [Six](../streets/index.md#street-six)         | Throw a short punching combination. Only the opening punch can connect.                    | Catch the opponent, lean back and deliver a headbutt.       |
-| [Two](../streets/index.md#street-two) and [Seven](../streets/index.md#street-seven)     | Catch and [swing](#grab-and-swing) the opponent from side to side while held.              | Hold the opponent and keep driving a knee into them.        |
-| [Three](../streets/index.md#street-three) and [Eight](../streets/index.md#street-eight) | Rise into the air, striking low throughout the move.                                       | Catch the opponent and turn through them with the knee.     |
-| [Four](../streets/index.md#street-four) and [Nine](../streets/index.md#street-nine)     | Lift the opponent overhead. Keep holding to prolong the struggle, then release to throw.   | Draw back and punch with both fists together.               |
-| [Five](../streets/index.md#street-five) and [Ten](../streets/index.md#street-ten)       | Leap into a kick that can connect during flight.                                           | Lift the opponent and slam them down.                       |
-| Bank Row                                                                                | Throw the short punching combination.                                                      | Slap with an open hand: the quickest blow, and a light one. |
-| The Strip                                                                               | Open both arms and clap both palms on the opponent's ears. It stops them where they stand. | Hold the opponent and keep driving a knee into them.        |
+| Street                                                                                  | Up and Attack                                                                                   | Forward and Attack                                          |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [One](../streets/index.md#street-one) and [Six](../streets/index.md#street-six)         | Throw a short punching combination. Only the opening punch can connect.                         | Catch the opponent, lean back and deliver a headbutt.       |
+| [Two](../streets/index.md#street-two) and [Seven](../streets/index.md#street-seven)     | Catch and [swing](#grab-and-swing) the opponent from side to side while held.                   | Hold the opponent and keep driving a knee into them.        |
+| [Three](../streets/index.md#street-three) and [Eight](../streets/index.md#street-eight) | Rise into the air, striking low throughout the move.                                            | Catch the opponent and turn through them with the knee.     |
+| [Four](../streets/index.md#street-four) and [Nine](../streets/index.md#street-nine)     | Lift the opponent overhead. Keep holding to prolong the struggle, then release to throw.        | Draw back and punch with both fists together.               |
+| [Five](../streets/index.md#street-five) and [Ten](../streets/index.md#street-ten)       | Leap into a kick that can connect during flight.                                                | Lift the opponent and slam them down.                       |
+| Bank Row                                                                                | Throw the short punching combination.                                                           | Slap with an open hand: the quickest blow, and a light one. |
+| The Strip                                                                               | Open both arms and clap both palms on the opponent's ears. It stops them where they stand.      | Hold the opponent and keep driving a knee into them.        |
+| Bingo Avenue                                                                            | Sink low, then bring a fist up under the jaw. It is slow to start and throws the opponent back. | Catch the opponent and turn through them with the knee.     |
 
 - **Down and Attack** always reaches low for a grab, even if a sideways arrow is held. A miss goes through a short recovery. A catch can keep a fighter down until you change the order. Try it on a [bulldog](enemies.md#bulldog) or a [burning bomb](objects.md#heart-or-bomb).
 - **Back and Attack** on Streets One through Five steps back, turns and extends one leg for a spinning kick. The later streets drop this move.
@@ -94,6 +95,7 @@ Watch the opponent as well as your fighter. A [heavy opponent](enemies.md#bruise
 | Spinning kick           | Back and Attack                           | [One](../streets/index.md#street-one), [Two](../streets/index.md#street-two), [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five) |
 | Slap                    | Forward and Attack                        | Bank Row                                                                                                                                                                                                  |
 | Ear clap                | Up and Attack                             | The Strip                                                                                                                                                                                                 |
+| Uppercut                | Up and Attack                             | Bingo Avenue                                                                                                                                                                                              |
 
 ## Health, lives and score
 
