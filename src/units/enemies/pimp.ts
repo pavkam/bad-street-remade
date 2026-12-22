@@ -7,7 +7,6 @@ import { standardWalk } from './walks.js';
 import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { hit } from '../hit.js';
-import { Band } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
 
@@ -25,6 +24,9 @@ const POKE_FROM = 76;
 /** Closer than this he uses the back of his hand, rings and all. */
 const BACKHAND_FROM = 40;
 
+/** He is a short man: his hat's plume is 66 rows up, where a Thug's hair is at 82. */
+const SHORT_STANDING = { floor: 24, ceiling: 66 };
+
 /** Whenever he sets off he adjusts his coat first. */
 const COMPOSURE_MS = 667;
 
@@ -39,8 +41,8 @@ export function pimpCrew(): { downs: number } {
 /**
  * The pimp owns the pavement outside the clubs, or says he does. He keeps the player at the end of
  * his cane, backhands him up close with a fistful of rings, and from afar sometimes throws his hat.
- * When he goes down, his girls walk out on him. His pictures are stand-ins: the Thug's drawings in
- * a purple suit.
+ * When he goes down, his girls walk out on him. A short, fat man in a
+ * feathered hat, he waddles.
  */
 export const pimp = enemy({
   name: 'pimp',
@@ -50,14 +52,14 @@ export const pimp = enemy({
   poses: {
     WalkLongStride: {
       frames: ['walk-heel-lift'],
-      hurt: { near: 12, far: 26, ...Band.standing },
+      hurt: { near: 12, far: 26, ...SHORT_STANDING },
     },
     WalkFeetTogether: { frames: [{ picture: 'walk-foot-passing', offsetX: -1 }], bearing: 7 },
     WalkFrontFootRaised: { frames: [{ picture: 'walk-heel-down', offsetX: -2 }], bearing: 4 },
     RecoilKneeRaised: {
       frames: ['recoil-head-back'],
       anchor: 48,
-      hurt: { near: 20, far: 38, floor: 24, ceiling: 74 },
+      hurt: { near: 20, far: 38, floor: 24, ceiling: 60 },
     },
     KnockdownFaceDown: {
       frames: ['knockdown-settle'],
@@ -69,7 +71,7 @@ export const pimp = enemy({
     KnockbackSeated: {
       frames: ['knockback-feet-together'],
       anchor: 36,
-      hurt: { near: 10, far: 24, floor: 24, ceiling: 74 },
+      hurt: { near: 10, far: 24, floor: 24, ceiling: 60 },
     },
     SlamHeadOnly: {
       frames: ['slam-head-lowered'],
@@ -77,7 +79,7 @@ export const pimp = enemy({
     },
     CanePokeDrawBack: {
       frames: [{ picture: 'cane-poke-wind', offsetX: -3 }],
-      hurt: { near: 8, far: 22, floor: 24, ceiling: 72 },
+      hurt: { near: 8, far: 22, floor: 24, ceiling: 60 },
     },
     CanePoke: { frames: ['cane-poke-retract'] },
     BackhandWindup: { frames: ['backhand-overhead'] },
@@ -93,12 +95,12 @@ export const pimp = enemy({
     reel: 'KnockbackSeated',
     head: 'SlamHeadOnly',
   },
-  pictureOptions: { common: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing } } },
+  pictureOptions: { common: { anchor: 40, hurt: { near: 16, far: 26, ...SHORT_STANDING } } },
   hits: {
     /** The cane keeps the player at arm's length and a bit more. */
-    cane: hit(Impact.Combination, { height: 40, near: 30, far: 100, damage: 1 }),
+    cane: hit(Impact.Combination, { height: 30, near: 30, far: 100, damage: 1 }),
     /** The back of the hand, with the rings on it. */
-    backhand: hit(Impact.Combination, { height: 56, near: 10, far: 70, damage: 2 }),
+    backhand: hit(Impact.Combination, { height: 42, near: 10, far: 70, damage: 2 }),
   },
   unit: ({ poses, hits }) =>
     fighter((base) => {
@@ -178,7 +180,7 @@ export const pimp = enemy({
             kind: pimpHat.name,
             behavior: SpawnBehavior.Default,
             xOffset: 10,
-            yOffset: 60,
+            yOffset: 48,
             inheritFacing: true,
           });
 

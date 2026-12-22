@@ -8220,13 +8220,13 @@
             "near": 12,
             "far": 26,
             "floor": 24,
-            "ceiling": 80
+            "ceiling": 66
           },
           "drawn": {
             "bearing": 0,
-            "width": 38,
+            "width": 46,
             "bottomInset": 0,
-            "height": 82
+            "height": 66
           },
           "animation": {
             "frames": [
@@ -8247,13 +8247,13 @@
             "near": 16,
             "far": 26,
             "floor": 24,
-            "ceiling": 80
+            "ceiling": 66
           },
           "drawn": {
             "bearing": 7,
-            "width": 30,
+            "width": 40,
             "bottomInset": 0,
-            "height": 84
+            "height": 68
           },
           "animation": {
             "frames": [
@@ -8275,13 +8275,13 @@
             "near": 16,
             "far": 26,
             "floor": 24,
-            "ceiling": 80
+            "ceiling": 66
           },
           "drawn": {
             "bearing": 4,
-            "width": 38,
+            "width": 44,
             "bottomInset": 0,
-            "height": 84
+            "height": 68
           },
           "animation": {
             "frames": [
@@ -8303,13 +8303,13 @@
             "near": 20,
             "far": 38,
             "floor": 24,
-            "ceiling": 74
+            "ceiling": 60
           },
           "drawn": {
             "bearing": 0,
             "width": 48,
             "bottomInset": 0,
-            "height": 76
+            "height": 62
           },
           "animation": {
             "frames": [
@@ -8361,9 +8361,9 @@
           },
           "drawn": {
             "bearing": 0,
-            "width": 48,
+            "width": 50,
             "bottomInset": 0,
-            "height": 68
+            "height": 54
           }
         },
         "KnockbackSeated": {
@@ -8374,13 +8374,13 @@
             "near": 10,
             "far": 24,
             "floor": 24,
-            "ceiling": 74
+            "ceiling": 60
           },
           "drawn": {
             "bearing": 0,
             "width": 48,
             "bottomInset": 0,
-            "height": 76
+            "height": 62
           },
           "animation": {
             "frames": [
@@ -8405,9 +8405,9 @@
           },
           "drawn": {
             "bearing": 0,
-            "width": 24,
+            "width": 28,
             "bottomInset": 0,
-            "height": 34
+            "height": 30
           },
           "animation": {
             "frames": [
@@ -8428,13 +8428,13 @@
             "near": 8,
             "far": 22,
             "floor": 24,
-            "ceiling": 72
+            "ceiling": 60
           },
           "drawn": {
             "bearing": 0,
-            "width": 48,
+            "width": 56,
             "bottomInset": 0,
-            "height": 78
+            "height": 64
           },
           "animation": {
             "frames": [
@@ -8456,13 +8456,13 @@
             "near": 16,
             "far": 26,
             "floor": 24,
-            "ceiling": 80
+            "ceiling": 66
           },
           "drawn": {
             "bearing": 0,
             "width": 72,
             "bottomInset": 0,
-            "height": 78
+            "height": 64
           },
           "animation": {
             "frames": [
@@ -8483,13 +8483,13 @@
             "near": 16,
             "far": 26,
             "floor": 24,
-            "ceiling": 80
+            "ceiling": 66
           },
           "drawn": {
             "bearing": 0,
-            "width": 42,
+            "width": 48,
             "bottomInset": 0,
-            "height": 82
+            "height": 66
           },
           "animation": {
             "frames": [
@@ -8510,13 +8510,13 @@
             "near": 16,
             "far": 26,
             "floor": 24,
-            "ceiling": 80
+            "ceiling": 66
           },
           "drawn": {
             "bearing": 4,
             "width": 68,
             "bottomInset": 0,
-            "height": 76
+            "height": 62
           },
           "animation": {
             "frames": [
@@ -8539,13 +8539,13 @@
             "near": 12,
             "far": 26,
             "floor": 24,
-            "ceiling": 80
+            "ceiling": 66
           },
           "drawn": {
             "bearing": 0,
-            "width": 38,
+            "width": 46,
             "bottomInset": 0,
-            "height": 82
+            "height": 66
           },
           "animation": {
             "frames": [
@@ -8566,13 +8566,13 @@
             "near": 16,
             "far": 26,
             "floor": 24,
-            "ceiling": 80
+            "ceiling": 66
           },
           "drawn": {
             "bearing": 7,
-            "width": 30,
+            "width": 40,
             "bottomInset": 0,
-            "height": 84
+            "height": 68
           },
           "animation": {
             "frames": [
@@ -8594,13 +8594,13 @@
             "near": 16,
             "far": 26,
             "floor": 24,
-            "ceiling": 80
+            "ceiling": 66
           },
           "drawn": {
             "bearing": 4,
-            "width": 38,
+            "width": 44,
             "bottomInset": 0,
-            "height": 84
+            "height": 68
           },
           "animation": {
             "frames": [
@@ -8622,13 +8622,13 @@
             "near": 20,
             "far": 38,
             "floor": 24,
-            "ceiling": 74
+            "ceiling": 60
           },
           "drawn": {
             "bearing": 0,
             "width": 48,
             "bottomInset": 0,
-            "height": 76
+            "height": 62
           },
           "animation": {
             "frames": [
@@ -8680,9 +8680,9 @@
           },
           "drawn": {
             "bearing": 0,
-            "width": 48,
+            "width": 50,
             "bottomInset": 0,
-            "height": 68
+            "height": 54
           }
         },
         "reel": {
@@ -8693,13 +8693,13 @@
             "near": 10,
             "far": 24,
             "floor": 24,
-            "ceiling": 74
+            "ceiling": 60
           },
           "drawn": {
             "bearing": 0,
             "width": 48,
             "bottomInset": 0,
-            "height": 76
+            "height": 62
           },
           "animation": {
             "frames": [
@@ -8724,9 +8724,9 @@
           },
           "drawn": {
             "bearing": 0,
-            "width": 24,
+            "width": 28,
             "bottomInset": 0,
-            "height": 34
+            "height": 30
           },
           "animation": {
             "frames": [
