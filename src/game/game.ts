@@ -33,7 +33,11 @@ import { hud } from '../hud/hud.js';
 import { session as createSession, demoButtons } from './session.js';
 import type { HighScores, Lobby } from '../lobby/index.js';
 import { highScores } from '../lobby/high-scores.js';
-import { nextShippedStreetIndex, SHIPPED_STREETS } from '../streets/shipped-streets.js';
+import {
+  nextShippedStreetIndex,
+  SHIPPED_ROUTE,
+  SHIPPED_STREETS,
+} from '../streets/shipped-streets.js';
 import { StagePlay } from './stage-play.js';
 import { lobby } from '../lobby/lobby.js';
 
@@ -56,6 +60,13 @@ export function game(options: GameOptions = {}): Game {
     chatterInteger,
   } = options;
   const draw = source ? checkedRandom(source) : randomInteger;
+  const streetOrder =
+    options.streetOrder ??
+    (streets === SHIPPED_STREETS ? SHIPPED_ROUTE : streets.map((_, index) => index));
+
+  for (const index of streetOrder) {
+    validateInteger(index, 'streetOrder', 0, streets.length - 1);
+  }
 
   const cast = buildCast(options.families, streets, artwork?.sprites);
   const audio = synthesizer(speaker);
@@ -230,6 +241,7 @@ export function game(options: GameOptions = {}): Game {
 
   const instance = {
     streets,
+    streetOrder,
     randomInteger: draw,
     keyboard: keyboard(),
     audio,
@@ -329,7 +341,15 @@ export function game(options: GameOptions = {}): Game {
     newGame(streetIndex = FIRST_STREET): Session {
       validateInteger(streetIndex, 'streetIndex', 0, streets.length - 1);
 
-      return createSession({ rules: GameParameters.session, streetIndex, onExtraLife });
+      // A street outside the menu's order is counted by its place in the list.
+      const place = streetOrder.indexOf(streetIndex);
+
+      return createSession({
+        rules: GameParameters.session,
+        streetIndex,
+        stageNumber: (place < 0 ? streetIndex : place) + 1,
+        onExtraLife,
+      });
     },
 
     startSession(session: Session): void {

@@ -16,9 +16,9 @@ export const DEMO_IDLE_MS = 9_000;
 
 const TITLE_MS = 3000;
 const DEMO_EXIT_MS = 5556;
-// The original menu offers the first three streets and remembers progress only below street eight.
+// The menu offers the first three streets of its order and remembers progress only below the eighth.
 const INITIAL_STREETS = 3;
-const FIRST_UNLISTED_INDEX = 7;
+const FIRST_UNLISTED_STAGE = 7;
 
 const { cyan, text: gold, highlight: white } = SCREEN_COLORS;
 const CREDITS: readonly ScreenLine[] = [
@@ -35,8 +35,9 @@ const CREDITS: readonly ScreenLine[] = [
 export function lobby(game: Game): Lobby {
   validateObject(game, 'game');
 
-  let streetIndex = 0;
-  let furthest = Math.min(INITIAL_STREETS, game.streets.length) - 1;
+  // The choice is a place in the menu's order of streets, not in the list of streets.
+  let stage = 0;
+  let furthest = Math.min(INITIAL_STREETS, game.streetOrder.length) - 1;
 
   let visible: ReturnType<typeof menu> | undefined;
   let pointer: { row: number; activate: boolean; previous: boolean } | undefined;
@@ -55,7 +56,7 @@ export function lobby(game: Game): Lobby {
     try {
       while (!game.isStopped()) {
         const card = menu({
-          street: streetIndex + 1,
+          street: stage + 1,
           sound: audio.soundEnabled,
           music: audio.musicEnabled,
           paused,
@@ -137,7 +138,7 @@ export function lobby(game: Game): Lobby {
             case 'stage': {
               const delta = key === 'ArrowLeft' || click?.previous ? -1 : 1;
 
-              streetIndex = (streetIndex + delta + furthest + 1) % (furthest + 1);
+              stage = (stage + delta + furthest + 1) % (furthest + 1);
               break;
             }
 
@@ -200,14 +201,15 @@ export function lobby(game: Game): Lobby {
 
       return true;
     },
-    get furthestStreetIndex() {
+    get furthestStage() {
       return furthest;
     },
     offerStreet(streetIndex) {
       validateInteger(streetIndex, 'streetIndex', 0, game.streets.length - 1);
+      const reached = game.streetOrder.indexOf(streetIndex);
 
-      if (streetIndex < FIRST_UNLISTED_INDEX) {
-        furthest = Math.max(furthest, streetIndex);
+      if (reached >= 0 && reached < FIRST_UNLISTED_STAGE) {
+        furthest = Math.max(furthest, reached);
       }
     },
     async open() {
@@ -247,7 +249,7 @@ export function lobby(game: Game): Lobby {
         return game.newDemo();
       }
 
-      return game.newGame(streetIndex);
+      return game.newGame(requiredAt(game.streetOrder, stage));
     },
     async pause() {
       return (await navigate(true)) === 'resume' ? 'continue' : 'to-menu';

@@ -63,6 +63,6 @@ export function menuChoices(game) {
 
   return {
     street: Number(labels.find((label) => label.startsWith('STAGE ')).slice(6)),
-    furthest: game.lobby.furthestStreetIndex + 1,
+    furthest: game.lobby.furthestStage + 1,
   };
 }

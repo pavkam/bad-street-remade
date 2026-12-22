@@ -6,19 +6,23 @@ Each street gives you a panorama to cross, [attacks](../units/player.md#attacks-
 
 ## Following the route
 
-Your stage counter starts at the selected street and advances with every clear. It rolls over when the display fills. The route takes a detour after Seven. On an uninterrupted run from the opening, the panel reads Stage Eight while you play Street Nine. Street Ten is the last. Clear it and you have won: the panel shows your last time bonus, the wall says **YOU WON** and your score goes to the [high scores](../scoring.md#high-scores).
+Your stage counter starts at the selected street and advances with every clear. It rolls over when the display fills. The streets keep the numbers they were made with, and four named streets come between them, so the stage on the panel and the street's number differ from the sixth stage on: Bank Row is Stage Six and the Ritz, Street Six, is Stage Seven. Street Nine comes before Street Eight. The Plaza is the last. Clear it and you have won: the panel shows your last time bonus, the wall says **YOU WON** and your score goes to the [high scores](../scoring.md#high-scores).
 
 ```mermaid
 flowchart TD
-    Opening[One → Two → Three → Four → Five] --> Six
-    Six --> Seven
+    Opening[One → Two → Three → Four → Five] --> Bank[Bank Row]
+    Bank --> Six
+    Six --> Strip[The Strip]
+    Strip --> Seven
     Seven --> Nine
     Nine --> Eight
-    Eight --> Ten
-    Ten -->|Cleared| Won[You won]
+    Eight --> Bingo[Bingo Avenue]
+    Bingo --> Ten
+    Ten --> Plaza[The Plaza]
+    Plaza -->|Cleared| Won[You won]
 ```
 
-Jump to [One](#street-one), [Two](#street-two), [Three](#street-three), [Four](#street-four), [Five](#street-five), [Six](#street-six), [Seven](#street-seven), [Nine](#street-nine), [Eight](#street-eight) or [Ten](#street-ten).
+Jump to [One](#street-one), [Two](#street-two), [Three](#street-three), [Four](#street-four), [Five](#street-five), [Six](#street-six), [Seven](#street-seven), [Nine](#street-nine), [Eight](#street-eight), [Ten](#street-ten) or [the four new streets](#bank-row-the-strip-bingo-avenue-and-the-plaza).
 
 ## Street One
 
@@ -60,4 +64,13 @@ Jump to [One](#street-one), [Two](#street-two), [Three](#street-three), [Four](#
 
 [Street Ten in full](street-ten.md). A dribbler and thugs lead to a [motorcycle guard](../units/enemies.md#biker) and Shorty. Riders keep coming before a dribbler holds the next fight. A final-stretch restart moves the gate forward. A mixed group gives way to successive riders. [Street script](../../../src/streets/street-ten.ts)
 
-If you lose a life as the last rider leaves, the [clear delay](checkpoints.md#losing-a-life-at-the-gate) can affect where you enter Street Six.
+If you lose a life as the last rider leaves, the [clear delay](checkpoints.md#losing-a-life-at-the-gate) can affect where you enter the Plaza.
+
+## Bank Row, the Strip, Bingo Avenue and the Plaza
+
+These four are stand-ins while their own scenery and characters are made: each borrows its blocks from the other streets, fields the existing cast and has two stretches with one guard fight.
+
+- **Bank Row** follows Street Five. Rushes and Shorty lead to a Black Belt guard; Bruiser and slow thugs close it. [Street script](../../../src/streets/bank-row.ts)
+- **The Strip** follows Street Six. A dribbler and Granny lead to a gorilla guard; a patrolling gorilla, Granny and repeated thugs lead to the last dribbler. [Street script](../../../src/streets/the-strip.ts)
+- **Bingo Avenue** follows Street Eight. Two grannies and a bulldog lead to a Bruiser guard; Shorty, two more grannies and slow thugs close it. [Street script](../../../src/streets/bingo-avenue.ts)
+- **The Plaza** follows Street Ten and ends the game. A Black Belt patrol leads to a Bruiser guard; riders, a dribbler and Bruiser close it. [Street script](../../../src/streets/the-plaza.ts)

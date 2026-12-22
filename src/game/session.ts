@@ -35,10 +35,11 @@ function timeLeft(remaining: number, milliseconds: number): number {
 /** Start a fresh playthrough. Only the demo's gesture reader survives across playthroughs. */
 export function session(options: SessionOptions): Session {
   validateObject(options, 'options');
-  const { rules, streetIndex, onExtraLife } = options;
+  const { rules, streetIndex, onExtraLife, stageNumber = streetIndex + 1 } = options;
 
   validateRules(rules);
   validateInteger(streetIndex, 'streetIndex');
+  validateInteger(stageNumber, 'stageNumber', 1);
 
   if (typeof onExtraLife !== 'function') {
     throw new TypeError('onExtraLife must be a function');
@@ -53,7 +54,7 @@ export function session(options: SessionOptions): Session {
   const current = {
     active: player({
       streetIndex,
-      stageNumber: isDemo ? 0 : streetIndex + 1,
+      stageNumber: isDemo ? 0 : stageNumber,
       lives: isDemo ? 0 : rules.startingLives,
     }),
     isDemo,

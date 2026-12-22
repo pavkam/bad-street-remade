@@ -54,7 +54,7 @@ test('the menu starts with no idle frames and the first streets, and a demo with
   const { renderer } = host;
   const game = createGame({ ...STAND_IN_DISPLAY, ...host });
 
-  assert.equal(game.lobby.furthestStreetIndex, 2);
+  assert.equal(game.lobby.furthestStage, 2);
   const demo = await game.lobby.choose();
 
   // The first wait displays the menu. The idle clock starts there.

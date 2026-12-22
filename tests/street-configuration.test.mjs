@@ -210,5 +210,5 @@ test('the game checks a route only at completion and rejects an invalid result b
   assert.deepEqual(calls, [1]);
   assert.equal(game.session.active.streetIndex, 1);
   assert.equal(game.session.active.stageNumber, 2);
-  assert.equal(game.lobby.furthestStreetIndex, 1);
+  assert.equal(game.lobby.furthestStage, 1);
 });

@@ -11,10 +11,10 @@ export interface Lobby {
   pause(): Promise<FlowStep>;
   /** Hover or select a visible row, in percentages of the game canvas. */
   point(x: number, y: number, activate: boolean): boolean;
-  /** Unlock a menu choice for a reached list position, up to the seventh street. */
+  /** Unlock the menu choice of a reached street, up to the seventh of the menu's order. */
   offerStreet(streetIndex: number): void;
-  /** Highest selectable zero-based position in the street list. */
-  readonly furthestStreetIndex: number;
+  /** Highest selectable zero-based place in the menu's order of streets. */
+  readonly furthestStage: number;
   checkDemoExit(): Promise<FlowStep>;
   finishDemo(): Promise<void>;
 }

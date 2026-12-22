@@ -34,7 +34,7 @@ function stageNumbers() {
         streetId,
         active.streetIndex + 1,
         active.stageNumber,
-        game.lobby.furthestStreetIndex + 1,
+        game.lobby.furthestStage + 1,
       ]);
     }
   }

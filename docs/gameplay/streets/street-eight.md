@@ -4,7 +4,7 @@
 
 ![A noodle bar with red lanterns and steaming pots](../../../assets/graphics/panoramas/noodle-bar.png)
 
-The noodle bar, a lantern street, a mask shop and the dojo, ending at the gym sign. You reach it after [Street Nine](street-nine.md). The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-eight.ts](../../../src/streets/street-eight.ts).
+The noodle bar, a lantern street, a mask shop and the dojo, ending at the sign for [Bingo Avenue](index.md#bank-row-the-strip-bingo-avenue-and-the-plaza). You reach it after [Street Nine](street-nine.md). The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-eight.ts](../../../src/streets/street-eight.ts).
 
 ## At a glance
 

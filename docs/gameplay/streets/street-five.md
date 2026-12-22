@@ -4,7 +4,7 @@
 
 ![A wall painted with a winged sneaker under the elevated train](../../../assets/graphics/panoramas/sneaker-wall.png)
 
-Under the elevated train to the basketball court and a motorcycle garage, ending at the Ritz. The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-five.ts](../../../src/streets/street-five.ts).
+Under the elevated train to the basketball court and a motorcycle garage, ending at the sign for [Bank Row](index.md#bank-row-the-strip-bingo-avenue-and-the-plaza). The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-five.ts](../../../src/streets/street-five.ts).
 
 ## At a glance
 

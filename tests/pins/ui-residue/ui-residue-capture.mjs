@@ -56,7 +56,7 @@ function streets() {
     game.stagePlay.enterNextStreet();
     chain.push([
       game.session.active.streetIndex + 1,
-      game.lobby.furthestStreetIndex + 1,
+      game.lobby.furthestStage + 1,
       game.session.active.stageNumber,
     ]);
   }

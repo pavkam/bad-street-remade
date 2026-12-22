@@ -147,7 +147,7 @@ Pass a list to `game({ streets })` or `browserGame({ streets })`. For a custom l
 
 For a different route, supply `nextStreetIndex(currentIndex)`. It runs when a player clears a street. Return an integer from `0` through `streets.length - 1`, or `undefined` when the street just cleared is the last: the game is then won. The game checks the destination before it changes the player's progress. Restarting after a death keeps the same index.
 
-This example adds a street after the shipped ten, where the shipped route ends, and loops from it to street six. The other streets keep their [shipped order](../src/streets/shipped-streets.ts), including the turn from street seven to nine.
+This example adds a street after the last of the shipped route and loops from it to street six. The other streets keep their [shipped order](../src/streets/shipped-streets.ts), including the turn from street seven to nine.
 
 ```ts
 import { game } from '../game/game.js';
@@ -158,16 +158,17 @@ const extra = SHIPPED_STREETS.length;
 const instance = game({
   streets: [...SHIPPED_STREETS, guardStreet],
   nextStreetIndex(index) {
-    if (index === extra - 1) {
-      return extra;
+    if (index === extra) {
+      return 5;
     }
-    return index === extra ? 5 : nextShippedStreetIndex(index);
+    // The shipped route ends with nothing to follow: go on to the extra street instead.
+    return nextShippedStreetIndex(index) ?? extra;
   },
 });
 instance.startSession(instance.newGame(extra));
 ```
 
-The [title menu](../src/lobby/lobby.ts) shows index plus one. It initially offers up to three streets and remembers progress through street seven. The displayed stage number advances after each clear, independently of the route.
+The [title menu](../src/lobby/lobby.ts) offers the streets in list order unless you pass `streetOrder`, a list of street indexes: its first street is the first of that order, and a game started on a street shows its place there as the stage number. The shipped streets use [their route](../src/streets/shipped-streets.ts). The menu initially offers up to three streets and remembers progress through the seventh of its order. The displayed stage number advances after each clear, independently of the route.
 
 ## Testing it
 

@@ -72,10 +72,11 @@ test('the menu rejects invalid street choice', () => {
   const { lobby } = createGame();
 
   assert.throws(() => lobby.offerStreet(1.5), RangeError);
-  lobby.offerStreet(6);
-  lobby.offerStreet(7);
+  // The Ritz is the seventh street played and the Strip the eighth, which the menu does not keep.
+  lobby.offerStreet(5);
+  lobby.offerStreet(11);
   lobby.offerStreet(1);
-  assert.equal(lobby.furthestStreetIndex, 6);
+  assert.equal(lobby.furthestStage, 6);
 });
 
 test('invalid lines cannot reach the renderer', async () => {

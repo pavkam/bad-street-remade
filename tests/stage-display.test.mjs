@@ -41,3 +41,44 @@ test('the displayed stage number counts streets while the street index follows p
   assert.equal(game.session.active.streetIndex, 13);
   assert.equal(game.session.active.stageNumber, 14);
 });
+
+test("a game started from the menu counts its stage by the street's place on the route", () => {
+  const game = createGame({ randomInteger: () => 0 });
+
+  // Bank Row is the eleventh street of the list and the sixth played; the Ritz follows it.
+  assert.equal(game.newGame(10).active.stageNumber, 6);
+  assert.equal(game.newGame(5).active.stageNumber, 7);
+  assert.equal(game.newGame(13).active.stageNumber, 14);
+  assert.deepEqual(game.streetOrder.slice(0, 7), [0, 1, 2, 3, 4, 10, 5]);
+});
+
+test('the menu unlocks streets by their place on the route, up to the seventh', () => {
+  const game = createGame({ randomInteger: () => 0 });
+
+  assert.equal(game.lobby.furthestStage, 2);
+  game.lobby.offerStreet(10);
+  assert.equal(game.lobby.furthestStage, 5, 'Bank Row is the sixth street');
+  game.lobby.offerStreet(5);
+  assert.equal(game.lobby.furthestStage, 6, 'the Ritz is the seventh');
+  game.lobby.offerStreet(11);
+  assert.equal(game.lobby.furthestStage, 6, 'the Strip is the eighth and is not remembered');
+});
+
+test('a game with its own streets orders its menu by the list unless it names an order', () => {
+  const [first, second, third] = createGame().streets;
+  const streets = [first, second, third];
+  const listed = createGame({ streets });
+
+  assert.deepEqual(listed.streetOrder, [0, 1, 2]);
+  assert.equal(listed.newGame(2).active.stageNumber, 3);
+
+  const ordered = createGame({ streets, streetOrder: [2, 0] });
+
+  assert.equal(ordered.newGame(2).active.stageNumber, 1);
+  assert.equal(ordered.newGame(0).active.stageNumber, 2);
+  // A street the order leaves out is counted by its place in the list.
+  assert.equal(ordered.newGame(1).active.stageNumber, 2);
+  assert.throws(() => createGame({ streets, streetOrder: [0, 0] }), /once/);
+  assert.throws(() => createGame({ streets, streetOrder: [3] }), RangeError);
+  assert.throws(() => createGame({ streets, streetOrder: [] }), RangeError);
+});

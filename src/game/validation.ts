@@ -48,6 +48,27 @@ export function validateGame(options: GameOptions): void {
     }
   }
 
+  if (options.streetOrder !== undefined) {
+    validateArray(options.streetOrder, 'streetOrder');
+
+    // Without a list of its own the game plays the shipped streets and checks each place itself.
+    for (const index of options.streetOrder) {
+      if (streets === undefined) {
+        validateInteger(index, 'streetOrder', 0);
+      } else {
+        validateInteger(index, 'streetOrder', 0, streets.length - 1);
+      }
+    }
+
+    if (new Set(options.streetOrder).size !== options.streetOrder.length) {
+      throw new RangeError('streetOrder must name each street once at most');
+    }
+
+    if (options.streetOrder.length === 0) {
+      throw new RangeError('streetOrder needs at least one street');
+    }
+  }
+
   if (options.nextStreetIndex !== undefined && typeof options.nextStreetIndex !== 'function') {
     throw new TypeError('nextStreetIndex must be a function');
   }

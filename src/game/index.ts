@@ -94,8 +94,14 @@ export interface GameOptions {
   readonly speaker?: AudioSink;
   /** Observe the loop to drive a replay or stop at a particular frame. */
   readonly onBoundary?: (boundary: GameBoundary, game: Game) => void;
-  /** The playable streets; the shipped ten by default. */
+  /** The playable streets; the shipped ones by default. */
   readonly streets?: readonly Street[] | undefined;
+  /**
+   * The order the title menu offers the streets in, as indexes of `streets`: the menu's first
+   * street is the first of this order, and a game started on a street shows its place here as the
+   * stage number. List order by default; the shipped streets use their route.
+   */
+  readonly streetOrder?: readonly number[] | undefined;
   /**
    * Choose a zero-based successor on completion, or nothing when the street cleared was the last
    * one: the game is then won. Custom lists normally advance in order and loop.
@@ -191,8 +197,10 @@ export interface SessionRules {
 /** A person plays the session unless it is given a demo's button reader. */
 export interface SessionOptions {
   readonly rules: SessionRules;
-  /** Opening list index. The player starts at the displayed stage number one higher. */
+  /** Opening list index. */
   readonly streetIndex: number;
+  /** The stage number the player starts at; one more than the list index when omitted. */
+  readonly stageNumber?: number | undefined;
   /** The player earned a life. */
   readonly onExtraLife: () => void;
   readonly demo?: () => ReadonlySet<Button>;
@@ -233,8 +241,10 @@ export interface Session {
 export interface Game {
   readonly clock: TimingProvider;
   readonly assets: GameArtwork;
-  /** Playable streets in menu order. A definition can appear more than once. */
+  /** Playable streets. A definition can appear more than once. */
   readonly streets: readonly Street[];
+  /** The order the menu offers the streets in, as indexes of `streets`. */
+  readonly streetOrder: readonly number[];
   readonly randomInteger: RandomInteger;
   readonly keyboard: Keyboard;
   readonly audio: Pick<
