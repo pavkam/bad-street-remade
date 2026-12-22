@@ -224,9 +224,14 @@ test('one rules step travels evenly through a held drawing, a repaint and camera
     current.playfield.camera.worldColumn++;
     state.x -= StreetColumnUnits;
     state.shownFrame.framesLeft--;
-    assert.equal(paint(2 * STEP_MS)[0].left, start + 2 * distance - StreetColumnUnits);
+    // The street is shown at the mean of the camera's places: a third of the column now, then two of four.
+    const [second] = paint(2 * STEP_MS);
+
+    assert.ok(Math.abs(second.left - (start + 2 * distance - StreetColumnUnits / 3)) < 1e-9);
     state.shownFrame.framesLeft--;
-    assert.equal(paint(3 * STEP_MS)[0].left, start + 3 * distance - StreetColumnUnits);
+    const [third] = paint(3 * STEP_MS);
+
+    assert.ok(Math.abs(third.left - (start + 3 * distance - StreetColumnUnits / 2)) < 1e-9);
   }
 });
 

@@ -31,12 +31,26 @@ const SHOVE_LEAD = 0.3;
 const SHOVE_MIN_UNITS = 10;
 const SHOVE_MAX_UNITS = 128;
 
+/**
+ * A camera that follows goes forward by a whole column and then rests for a turn or two. The picture shows
+ * the street, and everyone on it, at the mean of the camera's places over this many turns: both of its
+ * paces come out as one even glide.
+ */
+const GLIDE_TURNS = 6;
+
+/** How fast one who was held at the edge falls in with the street, in units each turn. */
+const EDGE_RELEASE_UNITS = 2;
+
 /** The farthest a unit travels in one turn. Any longer way over the seam of the world is a new place. */
 const SEAM_TRAVEL_UNITS = 32;
 
 type Sprite = NonNullable<ReturnType<Unit['sprite']>> & {
   /** How far the picture trails the rules' place along x when sampled (negative behind a push to the right). */
   trail?: number;
+  /** The right edge of the picture. */
+  right?: number;
+  /** How much less than the rest of the street he is shown behind the camera, to come in at the edge. */
+  hold?: number;
   /** The unit's turns on the spot when sampled; a new one snaps the picture to the rules' place. */
   spotTurns?: number;
   sequence?: {
@@ -70,6 +84,8 @@ export function streetScenery(options: {
   // A turn samples each live unit exactly once, however often the browser paints it.
   let previous: ReturnType<typeof snapshot> | undefined;
   let next: ReturnType<typeof snapshot> | undefined;
+  /** Where the camera was in the latest turns, for the glide. */
+  let places: number[] = [];
 
   return {
     get entry() {
@@ -88,6 +104,7 @@ export function streetScenery(options: {
 
       previous = undefined;
       next = undefined;
+      places = [];
       entry = { panorama, firstColumn };
     },
     leave() {
@@ -116,7 +133,8 @@ export function streetScenery(options: {
       const { view, sprites } = next;
 
       if (progress < 1 && previous) {
-        const left = previous.view.left + (view.left - previous.view.left) * progress;
+        const lag = previous.lag + (next.lag - previous.lag) * progress;
+        const left = previous.view.left + (view.left - previous.view.left) * progress - lag;
         // A shake shows an extra picture at the same instant. Release it immediately.
         const top =
           previous.timeMs === next.timeMs
@@ -124,13 +142,22 @@ export function streetScenery(options: {
             : previous.view.top + (view.top - previous.view.top) * progress;
         const at = previous.timeMs + (next.timeMs - previous.timeMs) * progress;
         const surface = screen.view({ ...WorldView, top: WorldView.top + top });
+        const scroll = (view.left - previous.view.left) * progress;
 
         background(screen, { ...view, left, top }, outgoing);
 
         const drawn = new Map<Unit, Sprite>();
 
         for (const [unit, from] of previous.sprites) {
-          const placement = between(from, sprites.get(unit), progress);
+          const to = sprites.get(unit);
+          const start = from.hold ?? 0;
+          const hold = start + ((to?.hold ?? start) - start) * progress;
+
+          // Whoever is gone, or put elsewhere, keeps his last place on the street until the turn is over.
+          const placement = shifted(
+            between(from, to, progress) ?? shifted(from, -scroll),
+            lag - hold,
+          );
 
           drawn.set(unit, placement);
           sprite(surface, placement, at);
@@ -142,20 +169,21 @@ export function streetScenery(options: {
       }
 
       const surface = screen.view({ ...WorldView, top: WorldView.top + view.top });
+      const { lag } = next;
+      const shown = { ...view, left: view.left - lag };
 
-      background(screen, view, outgoing);
+      background(screen, shown, outgoing);
 
       const drawn = new Map<Unit, Sprite>();
 
       for (const [unit, to] of sprites) {
-        const trail = to.trail ?? 0;
-        const placement = { ...to, left: to.left + trail, x: to.x + trail };
+        const placement = shifted(to, (to.trail ?? 0) + lag - (to.hold ?? 0));
 
         drawn.set(unit, placement);
         sprite(surface, placement, next.timeMs);
       }
 
-      overlay?.(surface, (unit) => headOf(drawn.get(unit)), view, next.timeMs);
+      overlay?.(surface, (unit) => headOf(drawn.get(unit)), shown, next.timeMs);
 
       if (progress === 1) {
         previous = next;
@@ -166,11 +194,14 @@ export function streetScenery(options: {
 
   function snapshot(timeMs: number): {
     view: Area;
+    /** How far the street is shown behind the camera. */
+    lag: number;
     sprites: ReadonlyMap<Unit, Sprite>;
     timeMs: number;
   } {
     const sprites = new Map<Unit, Sprite>();
     const view = camera.view;
+    const lag = glide(view.left, timeMs);
     let foreground: Unit | undefined;
 
     function capture(unit: Unit): void {
@@ -184,6 +215,9 @@ export function streetScenery(options: {
       const { motion, shownFrame, shownPose } = unit.state;
       const animation = shownPose?.animation;
 
+      placement.right =
+        placement.left + artUnits(pictures.get(placement.image)?.width ?? 0, placement.artScale);
+      placement.hold = holdAtEdge(placement.right, lag, prior, previous?.lag ?? 0);
       placement.spotTurns = spotTurnsOf(unit.state);
 
       // A swing moves whom it holds from hand to hand: easing that would leave him behind.
@@ -250,7 +284,24 @@ export function streetScenery(options: {
       capture(foreground);
     }
 
-    return { view, sprites, timeMs };
+    return { view, lag, sprites, timeMs };
+  }
+
+  /** How far the picture of the street stays behind the camera this turn. */
+  function glide(left: number, timeMs: number): number {
+    const sameTurn = previous?.timeMs === timeMs;
+
+    // The opening scrolls at an even pace while the clock of the street stands still.
+    if (sameTurn && left !== places.at(-1)) {
+      places = [];
+    }
+
+    // The extra picture of a shake belongs to the same turn.
+    if (!sameTurn || places.length === 0) {
+      places = [...places, left].slice(-GLIDE_TURNS);
+    }
+
+    return left - places.reduce((sum, place) => sum + place, 0) / places.length;
   }
 
   function background(screen: Surface, view: Area, outgoing?: Image): void {
@@ -399,6 +450,43 @@ function shoveTrail(
   );
 }
 
+/**
+ * The street is shown behind the camera, which would give away who waits just out of its view on the
+ * left. He is held at the edge until he comes in, and then falls in with the rest of the street.
+ */
+function holdAtEdge(
+  right: number,
+  lag: number,
+  prior: Sprite | undefined,
+  priorLag: number,
+): number {
+  if (right <= WorldView.left && !inPicture(prior, priorLag)) {
+    return Math.max(0, right + lag - WorldView.left);
+  }
+
+  return Math.min(lag, Math.max(0, (prior?.hold ?? 0) - EDGE_RELEASE_UNITS));
+}
+
+/** Whether any of him was in the picture when the street was shown `lag` units behind the camera. */
+function inPicture(sprite: Sprite | undefined, lag: number): boolean {
+  if (!sprite) {
+    return false;
+  }
+
+  const shift = lag + (sprite.trail ?? 0) - (sprite.hold ?? 0);
+  const { left, right = left } = sprite;
+
+  return (
+    right + shift > WorldView.left + Number.EPSILON * WORLD_WIDTH &&
+    left + shift < WorldView.left + WorldView.width
+  );
+}
+
+/** The same drawing this much farther right. */
+function shifted(sprite: Sprite, distance: number): Sprite {
+  return { ...sprite, left: sprite.left + distance, x: sprite.x + distance };
+}
+
 /** The trail eased from one turn's value to the next's. */
 function trailBetween(from: Sprite, to: Sprite, progress: number): number {
   const start = from.trail ?? 0;
@@ -406,23 +494,26 @@ function trailBetween(from: Sprite, to: Sprite, progress: number): number {
   return start + ((to.trail ?? 0) - start) * progress;
 }
 
-/** Move the old drawing by the body's travel. Its own bearing and height last until the swap. */
-function between(from: Sprite, to: Sprite | undefined, progress: number): Sprite {
+/**
+ * Move the old drawing by the body's travel. Its own bearing and height last until the swap. There is
+ * no way between two places when the unit is gone, turns round or is put elsewhere.
+ */
+function between(from: Sprite, to: Sprite | undefined, progress: number): Sprite | undefined {
   // A roll can flip the picture without moving the origin. A real turn can relocate it.
   if (!to || (from.mirrored !== to.mirrored && from.turnOffset !== 0)) {
-    return from;
+    return undefined;
   }
 
   // Sliding over to the other side would take a swung opponent through the one swinging him.
   if (from.spotTurns !== to.spotTurns) {
-    return from;
+    return undefined;
   }
 
   const dx = travelBetween(from.x, to.x);
   const dy = to.bottom - from.bottom;
 
   if (Math.abs(dx) > WorldView.width / 2 || Math.abs(dy) > WorldView.height / 2) {
-    return from;
+    return undefined;
   }
 
   const along = dx * progress + trailBetween(from, to, progress);

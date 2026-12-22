@@ -9,7 +9,6 @@ import {
   RULE_GRID_UNITS,
   STREET_LEFT_EDGE,
   STREET_ROW,
-  StreetColumnUnits,
   UNINITIALIZED_POSE_GEOMETRY,
   UNITS_PER_ART_PIXEL,
   worldCoordinate,
@@ -162,7 +161,7 @@ export function spritePlacement(
       UNITS_PER_ART_PIXEL,
     );
 
-    if (gridPosition(state.x, StreetColumnUnits) === 0 || anchor === 0) {
+    if (anchor === 0) {
       return undefined;
     }
 
