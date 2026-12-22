@@ -20,7 +20,7 @@ Stamina is how many fangs an enemy has on the panel. A light hit costs you a too
 | [Biker](#biker)                    | One kick is enough             | Runs you down, heavy                                                                  | The jumping kick                                                   |
 | [Shorty](#shorty)                  | Cannot be beaten               | None; drops a heart or a bomb, whose blast is heavy                                   | Nothing                                                            |
 | [Businessman](#businessman)        | Low                            | Briefcase swing, light; thrown phone, light                                           | Every attack                                                       |
-| [Pimp](#pimp-and-his-girls)        | High                           | Cane poke, light and long; backhand, light; thrown hat, light                         | Every attack                                                       |
+| [Pimp](#pimp-and-his-girls)        | High                           | Cane poke, light and long; backhand, light; calls his girls                           | Every attack                                                       |
 | [Street girl](#pimp-and-his-girls) | Low                            | Handbag, light; thrown shoe, light                                                    | Every attack                                                       |
 | [Old man](#old-man)                | Low                            | Cane, light, and only once a fight near him has made him cross; it lands on thugs too | Every attack; best left alone                                      |
 | [Cat lady](#cat-lady-and-cat)      | Low                            | None                                                                                  | Nothing you should use: she is nobody to hit                       |
@@ -114,7 +114,7 @@ The cat has got out and leaps at your face; its lady trots after it and never ca
 
 [Pimp in full](pimp.md) and [street girl in full](street-girl.md).
 
-The pimp keeps you at the end of his cane, backhands you up close and sometimes throws his [hat](pimp-hat.md). His girls swing handbags and throw a [shoe](stiletto.md). Put him on the floor for good and the girls walk off. They first appear on the Strip.
+The pimp keeps you at the end of his cane, backhands you up close and, from a safe distance, calls his girls on by name for as long as he is standing. The girls swing handbags, blow gum that bursts in your face and throw a [shoe](stiletto.md). Put him on the floor for good and the girls walk off. They first appear on the Strip.
 
 ## Shorty
 

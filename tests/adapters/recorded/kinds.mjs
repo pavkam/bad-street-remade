@@ -24,7 +24,6 @@ export const UnitKind = {
   Cat: 'cat',
   CatLady: 'cat-lady',
   Pimp: 'pimp',
-  PimpHat: 'pimp-hat',
   StreetGirl: 'street-girl',
   Stiletto: 'stiletto',
 };

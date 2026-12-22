@@ -10,7 +10,7 @@ The [thug's blade](enemies.md#thug) stays in his hand and reaches ahead of the s
 
 ## Things that fly free
 
-Pages: [Granny's purse](granny-purse.md), [brick phone](brick-phone.md), [pimp's hat](pimp-hat.md), [stiletto](stiletto.md), [basketball](basketball.md), [banana](banana.md).
+Pages: [Granny's purse](granny-purse.md), [brick phone](brick-phone.md), [stiletto](stiletto.md), [basketball](basketball.md), [banana](banana.md).
 
 [Granny's purse](enemies.md#granny) flies straight. The [dribbler's shot](enemies.md#dribbler) and the gorilla's banana can rise and fall unpredictably. Once launched they travel on their own until they hit or leave the play area. A weapon can outlast the enemy who launched it and delay a [street clear](../streets/checkpoints.md#clearing-a-street).
 

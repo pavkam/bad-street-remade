@@ -216,19 +216,6 @@ const movements = [
   ['businessman', 'walk', 333, 22.5, thug],
   ['pimp', 'walk', 333, 22.5, thug],
   [
-    'pimp-hat',
-    'flight',
-    444,
-    72,
-    loop(
-      [0, 111, 222, 333, 444],
-      'thrown-hat',
-      'thrown-hat-tilted',
-      'thrown-hat',
-      'thrown-hat-tilted',
-    ),
-  ],
-  [
     'street-girl',
     'walk',
     333,

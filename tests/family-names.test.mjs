@@ -39,7 +39,6 @@ test('every shipped class stops on a declared start it does not read, naming its
     'invisible-projectile',
     'bomb',
     'brick-phone',
-    'pimp-hat',
     'stiletto',
   ];
 

@@ -24,7 +24,6 @@
     "Cat": "cat",
     "CatLady": "cat-lady",
     "Pimp": "pimp",
-    "PimpHat": "pimp-hat",
     "StreetGirl": "street-girl",
     "Stiletto": "stiletto"
   },
@@ -265,14 +264,6 @@
       "entry": {
         "x": 380,
         "facing": 1
-      }
-    },
-    "pimp-hat": {
-      "role": "pimp-hat",
-      "health": 3,
-      "entry": {
-        "x": 0,
-        "facing": 0
       }
     },
     "street-girl-from-right": {
@@ -566,17 +557,6 @@
       "attributes": {
         "size": "ordinary",
         "health": 6,
-        "tooHeavyToLift": false,
-        "unanswered": [],
-        "answersHoldWithBubble": false
-      }
-    },
-    "pimp-hat": {
-      "size": "prop",
-      "sheet": "pimp-hat",
-      "attributes": {
-        "size": "prop",
-        "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
         "answersHoldWithBubble": false

@@ -14,6 +14,7 @@ export const SpawnBehavior = {
   DamnKidsBubble: 'damn-kids-bubble',
   GoodKittyBubble: 'good-kitty-bubble',
   HereKittyBubble: 'here-kitty-bubble',
+  GirlNameBubble: 'girl-name-bubble',
   Collectable: 'collectable',
   Bomb: 'bomb',
 } as const;

@@ -32,7 +32,6 @@ const stances = {
   cat: 'HopCrouched',
   'cat-lady': 'WalkLongStride',
   pimp: 'WalkLongStride',
-  'pimp-hat': 'ThrownHat',
   'street-girl': 'WalkLongStride',
   stiletto: 'ThrownStiletto',
   'brick-phone': 'ThrownPhone',

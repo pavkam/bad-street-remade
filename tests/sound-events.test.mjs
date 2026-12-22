@@ -233,7 +233,9 @@ const EVENTS = {
     }),
   'pimp pokes with his cane': () => alone('pimp', { act: doing('pokeCane'), milliseconds: 700 }),
   'pimp backhands': () => alone('pimp', { act: doing('backhand'), milliseconds: 700 }),
-  'pimp throws his hat': () => alone('pimp', { x: 300, act: doing('throwHat'), milliseconds: 400 }),
+  'pimp calls a girl': () => alone('pimp', { x: 300, act: doing('callGirl'), milliseconds: 400 }),
+  'girl blows her gum': () =>
+    alone('street-girl-from-right', { act: doing('blowGum'), milliseconds: 1600 }),
   'girl swings her handbag': () =>
     alone('street-girl-from-right', { act: doing('swingHandbag'), milliseconds: 700 }),
   'girl throws her shoe': () =>
@@ -336,7 +338,8 @@ const EXPECTED = {
   'old man loses his temper for nothing': 'cane, spinningHit',
   'pimp pokes with his cane': 'cane',
   'pimp backhands': 'thugOuterStrike',
-  'pimp throws his hat': 'hatWhirr',
+  'pimp calls a girl': 'pimpWhistle',
+  'girl blows her gum': 'gumPop',
   'girl swings her handbag': 'handbag',
   'girl throws her shoe': 'shoeWhistle',
   'old man swings his cane': 'cane',

@@ -33,7 +33,6 @@ A unit is something that acts on the street. Your fighter, a flying purse and a 
 - [Basketball](basketball.md)
 - [Granny's purse](granny-purse.md)
 - [Brick phone](brick-phone.md)
-- [Pimp's hat](pimp-hat.md)
 - [Stiletto](stiletto.md)
 - [Banana](banana.md)
 - [Bomb](bomb.md)

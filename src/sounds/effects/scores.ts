@@ -28,7 +28,8 @@ import catYowl from './cat-yowl.json' with { type: 'json' };
 import cane from './cane.json' with { type: 'json' };
 import briefcase from './briefcase.json' with { type: 'json' };
 import phoneRing from './phone-ring.json' with { type: 'json' };
-import hatWhirr from './hat-whirr.json' with { type: 'json' };
+import gumPop from './gum-pop.json' with { type: 'json' };
+import pimpWhistle from './pimp-whistle.json' with { type: 'json' };
 import handbag from './handbag.json' with { type: 'json' };
 import shoeWhistle from './shoe-whistle.json' with { type: 'json' };
 import slapHit from './slap-hit.json' with { type: 'json' };
@@ -73,7 +74,8 @@ export const scores: Readonly<Record<string, Score | Patch>> = {
   cane: cane as Score | Patch,
   briefcase: briefcase as Score | Patch,
   'phone-ring': phoneRing as Score | Patch,
-  'hat-whirr': hatWhirr as Score | Patch,
+  'gum-pop': gumPop as Score | Patch,
+  'pimp-whistle': pimpWhistle as Score | Patch,
   handbag: handbag as Score | Patch,
   'shoe-whistle': shoeWhistle as Score | Patch,
   'slap-hit': slapHit as Score | Patch,

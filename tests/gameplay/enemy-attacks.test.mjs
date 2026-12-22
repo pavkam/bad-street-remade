@@ -113,16 +113,8 @@ const attacks = [
   ['pimp', 'pokeCane', [[222, 'cane', true]], 1],
   ['pimp', 'backhand', [[167, 'backhand', true]], 2],
   ['street-girl-from-right', 'swingHandbag', [[222, 'handbag', true]], 1],
-  [
-    'pimp-hat',
-    null,
-    [
-      [56, 'hat', false],
-      [111, 'hat', false],
-      [167, 'hat', true],
-    ],
-    1,
-  ],
+  // The gum takes a second to swell.
+  ['street-girl-from-right', 'blowGum', [[1000, 'gum', true]], 1, 'knockback-leaning', 1300],
   [
     'stiletto',
     null,
@@ -174,7 +166,14 @@ test('every declared enemy strike has a contact test', () => {
   assert.deepEqual(covered, new Set(declared));
 });
 
-for (const [preset, move, expected, damage, reaction = 'knockback-leaning'] of attacks) {
+for (const [
+  preset,
+  move,
+  expected,
+  damage,
+  reaction = 'knockback-leaning',
+  milliseconds = 500,
+] of attacks) {
   test(`${preset} ${move ?? 'flight'} against the player checks each contact and the resulting reaction`, () => {
     const stage = startCast({ playerX: 96, cast: [{ preset, x: 144 }] });
     const [player, actor] = stage.game.playfield.units.present();
@@ -192,7 +191,6 @@ for (const [preset, move, expected, damage, reaction = 'knockback-leaning'] of a
       banana: 190,
       'granny-purse': 216,
       'brick-phone': 216,
-      'pimp-hat': 216,
       stiletto: 216,
       'invisible-projectile': 216,
     };
@@ -217,7 +215,7 @@ for (const [preset, move, expected, damage, reaction = 'knockback-leaning'] of a
 
     const seen = new Set();
 
-    for (let i = 0; i < simulationSteps(500); i++) {
+    for (let i = 0; i < simulationSteps(milliseconds); i++) {
       stage.update();
       seen.add(player.sprite()?.image);
     }

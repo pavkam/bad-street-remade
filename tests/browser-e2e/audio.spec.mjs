@@ -493,7 +493,7 @@ test('every cue is heard over the tune, sounds the same each time and ends', asy
     return results;
   });
 
-  expect(results.length).toBe(35);
+  expect(results.length).toBe(36);
 
   for (const { name, onset, difference, tail, under, later, jump } of results) {
     expect(onset, name).toBeGreaterThan(0.004);
@@ -679,7 +679,7 @@ test('the browser decodes every recording to the very samples the page reads fro
     );
   });
 
-  expect(files.length).toBe(37);
+  expect(files.length).toBe(38);
 
   for (const { name, padding, furthest } of files) {
     expect(padding, `${name} has nothing added at its ends`).toBe(0);

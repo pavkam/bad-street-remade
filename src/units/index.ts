@@ -54,6 +54,11 @@ export interface UnitPlay {
       readonly inheritFacing: boolean;
     },
   ): boolean;
+  /**
+   * Call somebody on from the edge of the street by the name of a way in ('street-girl-from-right').
+   * False when this street has no such way in or no room for another.
+   */
+  summon(preset: string): boolean;
   /** Ask to take another size or restore the previous one. */
   changeSize(state: UnitState, size: SizeRequest | 'previous'): boolean;
   /** The player's state; it stays, with what he left, when he is gone. */

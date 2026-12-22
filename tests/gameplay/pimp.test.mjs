@@ -16,20 +16,70 @@ test('the pimp keeps the player at the end of his cane: a poke costs a tooth, th
   );
   assert.equal(stage.player.health, FULL - 1);
   assert.ok(stage.first('pimp').x - stage.player.x > 56, "from beyond a briefcase's reach");
-  assert.equal(stage.present('pimp-hat'), false);
 });
 
-test('from afar he throws his hat, which costs a tooth', () => {
+test('from afar he shouts a name and a girl walks on from the edge; he keeps at most two about', () => {
   const stage = startCast({ cast: [{ preset: 'pimp', x: 300 }], random: always });
+  const girls = () =>
+    stage.game.playfield.units.present().filter(({ state }) => state.role === 'street-girl').length;
 
-  assert.notEqual(
-    stage.until(() => stage.present('pimp-hat')),
-    null,
+  assert.equal(girls(), 0);
+
+  const named = stage.until(
+    () =>
+      stage.present('speech-bubble') &&
+      /^pimp\/bubble-(candy|karma|bambi|roxy)$/.test(
+        stage.first('speech-bubble').shownPose?.image ?? '',
+      ),
   );
+
+  assert.notEqual(named, null, 'the name comes first');
+  assert.equal(girls(), 0);
   assert.notEqual(
-    stage.until(() => stage.player.health < FULL),
+    stage.until(() => girls() === 1),
     null,
+    'then the girl',
   );
+
+  // The street holds two fighters besides the player, so she is the only one while he stands.
+  const first = stage.first('street-girl');
+
+  stage.update(300);
+  assert.equal(girls(), 1);
+  assert.equal(stage.first('street-girl'), first);
+
+  // She goes; he calls the next one, for as long as he is standing.
+  stage.timeout('street-girl');
+  assert.notEqual(
+    stage.until(() => girls() === 1 && stage.first('street-girl') !== first, 1500),
+    null,
+    'another girl comes on',
+  );
+});
+
+test('a girl blows a bubble of gum that bursts in the face of a player who stands and watches', () => {
+  const stage = startCast({
+    cast: [{ preset: 'street-girl-from-right', x: 160 }],
+    random: always,
+  });
+  const shown = [];
+
+  stage.until(() => {
+    const image = stage.first('street-girl').shownPose?.image;
+
+    if (image?.includes('gum-') && shown.at(-1) !== image) {
+      shown.push(image);
+    }
+
+    return stage.player.health < FULL;
+  });
+
+  assert.deepEqual(shown, [
+    'street-girl/gum-chew',
+    'street-girl/gum-small',
+    'street-girl/gum-big',
+    'street-girl/gum-pop',
+  ]);
   assert.equal(stage.player.health, FULL - 1);
 });
 

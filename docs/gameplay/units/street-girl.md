@@ -14,13 +14,14 @@ Low. The exact value is `health` in the file above.
 
 ## How she moves and decides
 
-She fixes her hair, walks up at Granny's pace and swings her handbag from close by, then steps back two strides. From farther off she sometimes throws a [shoe](stiletto.md). She works for the pimp only while he is standing: once he is down she walks off to the left.
+She fixes her hair, walks up at Granny's pace and either swings her handbag or blows her gum, then steps back two strides. The gum takes its time: she chews, blows a small bubble, then one bigger than her head, and it bursts. Stand and watch and you get a faceful; step back, or hit her while it swells, and only her own nose gets it. From farther off she sometimes throws a [shoe](stiletto.md). She works for the pimp only while he is standing: once he is down she walks off to the left.
 
 ## Attacks
 
 | Attack  | Reach          | What it costs you |
 | ------- | -------------- | ----------------- |
 | Handbag | Close          | A tooth           |
+| Gum     | Close          | A tooth           |
 | Shoe    | Across the way | A tooth           |
 
 ## What your moves do

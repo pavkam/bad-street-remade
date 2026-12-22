@@ -39,7 +39,6 @@ const moves = {
   cat: { hop: (actor) => actor.hop() },
   'cat-lady': { trot: (actor) => actor.stride() },
   pimp: { walk: standardWalk },
-  'pimp-hat': { flight: travel(162, 8) },
   'street-girl': { walk: (actor) => actor.stride() },
   stiletto: { flight: travel(270, 8) },
 };

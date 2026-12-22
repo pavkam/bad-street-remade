@@ -49,6 +49,11 @@ export const speechBubble = companion({
       anchor: 48,
       hurt: UNTOUCHABLE,
     },
+    // The names the pimp calls. Which one comes up is drawn by lot.
+    BubbleCandy: { picture: 'pimp/bubble-candy', anchor: 48, hurt: UNTOUCHABLE },
+    BubbleKarma: { picture: 'pimp/bubble-karma', anchor: 48, hurt: UNTOUCHABLE },
+    BubbleBambi: { picture: 'pimp/bubble-bambi', anchor: 48, hurt: UNTOUCHABLE },
+    BubbleRoxy: { picture: 'pimp/bubble-roxy', anchor: 48, hurt: UNTOUCHABLE },
     // This picture is reached by the biker's pose number.
     BikerCrouched: {
       frames: ['ride-low-suspension-dip'],
@@ -79,6 +84,7 @@ export const speechBubble = companion({
         [SpawnBehavior.DamnKidsBubble]: () => actor.showWords(poses.BubbleDamnKids),
         [SpawnBehavior.GoodKittyBubble]: () => actor.showWords(poses.BubbleGoodKitty),
         [SpawnBehavior.HereKittyBubble]: () => actor.showWords(poses.BubbleHereKitty),
+        [SpawnBehavior.GirlNameBubble]: () => actor.showGirlName(),
         [SpawnBehavior.ExclamationBubble]: {
           play: () => actor.showExclamationBubble(),
           policy: { allowsLinkedFollowup: false },
@@ -103,6 +109,14 @@ export const speechBubble = companion({
         /** The words of the new cast rise at the pace of Granny's BRUTE!. */
         *showWords(words: Parameters<typeof step>[0]): UnitSequence {
           yield* actor.drift(step(words, { shift: 2, stop: true }));
+        },
+
+        /** One of the pimp's girls, by name. */
+        *showGirlName(): UnitSequence {
+          const names = [poses.BubbleCandy, poses.BubbleKarma, poses.BubbleBambi, poses.BubbleRoxy];
+          const name = names[actor.game.randomInteger(names.length)] ?? poses.BubbleCandy;
+
+          yield* actor.showWords(name);
         },
 
         *drift(rise: UnitFrame): UnitSequence {

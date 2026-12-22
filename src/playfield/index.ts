@@ -31,6 +31,7 @@ export interface Playfield {
   spawn(spawn: UnitSpawn, behavior?: SpawnBehavior): SpawnResult;
   /** Resolve the effect of a move, including the shared prop limit. */
   launch: UnitPlay['launch'];
+  summon: UnitPlay['summon'];
   /** Change a standing or restore the previous one. */
   changeSize: UnitPlay['changeSize'];
   /** Check whether the background can advance on this update. */

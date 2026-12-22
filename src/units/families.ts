@@ -28,7 +28,6 @@ import { oldMan } from './enemies/old-man.js';
 import { cat } from './enemies/cat.js';
 import { catLady } from './enemies/cat-lady.js';
 import { pimp } from './enemies/pimp.js';
-import { pimpHat } from './projectiles/pimp-hat.js';
 import { streetGirl } from './enemies/street-girl.js';
 import { stiletto } from './projectiles/stiletto.js';
 import { flyingHeart } from './props/flying-heart.js';
@@ -106,7 +105,6 @@ export const FAMILIES: readonly UnitFamily[] = [
   cat,
   catLady,
   pimp,
-  pimpHat,
   streetGirl,
   stiletto,
 ];

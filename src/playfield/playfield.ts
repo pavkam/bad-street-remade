@@ -108,6 +108,7 @@ export function playfield(
       canUseWeapon: () => units.canUseWeapon(),
       broadcast: (actor, signal) => broadcast(units, actor, signal),
       launch: (actor, move) => field.launch(actor, move),
+      summon: (preset) => field.summon(preset),
       changeSize: (state, size) => field.changeSize(state, size),
     },
   });
@@ -234,6 +235,11 @@ export function playfield(
       positionCompanion(owner, made, move);
 
       return true;
+    },
+    summon(preset) {
+      const spawn = cast.spawns[preset];
+
+      return spawn !== undefined && field.enter(spawn) === 'spawned';
     },
     changeSize(state, request) {
       return changeSize(units, state, request);

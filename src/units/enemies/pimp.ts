@@ -1,8 +1,9 @@
 import { Interruption } from '../state.js';
-import { cane, hatWhirr, thugOuterStrike } from '../../sounds/index.js';
+import { cane, pimpWhistle, thugOuterStrike } from '../../sounds/index.js';
+import { speechBubble } from '../props/speech-bubble.js';
+import type { UnitState } from '../state.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
-import { pimpHat } from '../projectiles/pimp-hat.js';
 import { standardWalk } from './walks.js';
 import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
@@ -11,12 +12,23 @@ import { step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
 
 // His choices, in percent.
-/** After a stride out of his cane's reach he stops and throws his hat. */
-const THROW_PERCENT = 15;
+/** At a stride with the player beyond the back of his hand, he stops and calls one of his girls. */
+const CALL_PERCENT = 30;
 
-/** He throws only from farther than this, in world units, and from where he can be seen. */
-const THROW_FROM = 120;
-const THROW_WITHIN = 220;
+/** He does not call while this many of his girls are on the street. */
+const MOST_GIRLS = 2;
+
+/** Strides between one call and the next. */
+const CALL_REST_STRIDES = 9;
+
+/** A girl he has called may still come on within this many strides, once there is room. */
+const CALL_HOLDS_STRIDES = 6;
+
+/** He stands with his hand up this long while he shouts the name. */
+const CALL_MS = 556;
+
+/** The ways in a girl can take when called. Which side she comes from is drawn by lot. */
+const GIRL_WAYS_IN = ['street-girl-from-right', 'street-girl-from-left'] as const;
 
 /** He pokes with the cane from this close, in world units. */
 const POKE_FROM = 76;
@@ -34,21 +46,22 @@ const COMPOSURE_MS = 667;
  * The pimp and his girls: how many pimps have gone down in this game. A girl who sees the number
  * rise walks off, for she works for nobody who is on the floor.
  */
-export function pimpCrew(): { downs: number } {
-  return { downs: 0 };
+export function pimpCrew(): { downs: number; girls: UnitState[] } {
+  return { downs: 0, girls: [] };
 }
 
 /**
  * The pimp owns the pavement outside the clubs, or says he does. He keeps the player at the end of
- * his cane, backhands him up close with a fistful of rings, and from afar sometimes throws his hat.
- * When he goes down, his girls walk out on him. A short, fat man in a
+ * his cane and backhands him up close with a fistful of rings. His big number is his girls: from
+ * beyond arm's reach he whistles and shouts a name, and one of them walks on from the edge of the street.
+ * He goes on calling for as long as he is standing. When he goes down, his girls walk out on him. A short, fat man in a
  * feathered hat, he waddles.
  */
 export const pimp = enemy({
   name: 'pimp',
   attributes: { health: 6 },
   enters: { right: {} },
-  companions: [pimpHat],
+  companions: [speechBubble],
   poses: {
     WalkLongStride: {
       frames: ['walk-heel-lift'],
@@ -106,6 +119,9 @@ export const pimp = enemy({
     fighter((base) => {
       const crew = base.game.shared(pimpCrew);
       const fall = base.whenDead.bind(base);
+      let restStrides = 0;
+      /** Strides he still waits for a girl he has called: the street had no room for her yet. */
+      let owedStrides = 0;
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.approach(),
       };
@@ -128,20 +144,20 @@ export const pimp = enemy({
           for (;;) {
             actor.face('partner');
 
+            if (owedStrides > 0) {
+              owedStrides = actor.bringGirlOn() ? 0 : owedStrides - 1;
+            }
+
             const distance = actor.horizontalPlayerDistance();
 
             if (distance < BACKHAND_FROM) {
               yield* actor.backhand();
               yield* actor.stepBack();
+            } else if (actor.mayCall()) {
+              yield* actor.callGirl();
             } else if (distance < POKE_FROM) {
               yield* actor.pokeCane();
               yield* actor.stepBack();
-            } else if (
-              distance > THROW_FROM &&
-              distance < THROW_WITHIN &&
-              actor.chance(THROW_PERCENT)
-            ) {
-              yield* actor.throwHat();
             } else {
               yield* standardWalk(actor);
             }
@@ -172,23 +188,70 @@ export const pimp = enemy({
           yield* standardWalk(actor);
         },
 
-        /** A street with a prop in it keeps the hat on his head. */
-        *throwHat(): UnitSequence {
-          yield actor.presentFrame(step(poses.BackhandWindup, { milliseconds: 222, stop: true }));
+        /** How many of his girls are on the street now. */
+        girlsAbout(): number {
+          crew.girls = crew.girls.filter(
+            (girl) => actor.game.play.unitOf(girl)?.removed === false && girl.role !== undefined,
+          );
 
-          const thrown = actor.launch({
-            kind: pimpHat.name,
-            behavior: SpawnBehavior.Default,
-            xOffset: 10,
-            yOffset: 48,
-            inheritFacing: true,
-          });
+          return crew.girls.length;
+        },
 
-          if (thrown) {
-            actor.sound(hatWhirr, 'the pimp throws his hat');
+        /** Rested, short of girls and in the mood. */
+        mayCall(): boolean {
+          if (restStrides > 0) {
+            restStrides--;
+
+            return false;
           }
 
-          yield actor.presentFrame(step(poses.CanePoke, { milliseconds: 222 }));
+          return actor.girlsAbout() < MOST_GIRLS && actor.chance(CALL_PERCENT);
+        },
+
+        /**
+         * He whistles and shouts a name, and she comes on from one edge of the street or the other.
+         * A street with no room for the name keeps him quiet; one with no room for her leaves him
+         * shouting at nobody.
+         */
+        *callGirl(): UnitSequence {
+          restStrides = CALL_REST_STRIDES;
+
+          const named = actor.launch({
+            kind: speechBubble.name,
+            behavior: SpawnBehavior.GirlNameBubble,
+            xOffset: 0,
+            yOffset: -1,
+            inheritFacing: false,
+          });
+
+          if (!named) {
+            yield* standardWalk(actor);
+
+            return;
+          }
+
+          actor.sound(pimpWhistle, 'the pimp whistles for a girl');
+          yield actor.presentFrame(
+            step(poses.BackhandWindup, { milliseconds: CALL_MS, stop: true }),
+          );
+
+          // His own shout can be what fills the street: she comes as soon as it has cleared.
+          owedStrides = actor.bringGirlOn() ? 0 : CALL_HOLDS_STRIDES;
+        },
+
+        /** One girl, from whichever edge the lot falls on, or from the other if that one is shut. */
+        bringGirlOn(): boolean {
+          const first = actor.game.randomInteger(GIRL_WAYS_IN.length);
+
+          for (let way = 0; way < GIRL_WAYS_IN.length; way++) {
+            const wayIn = GIRL_WAYS_IN[(first + way) % GIRL_WAYS_IN.length];
+
+            if (wayIn !== undefined && actor.game.play.summon(wayIn)) {
+              return true;
+            }
+          }
+
+          return false;
         },
       });
 

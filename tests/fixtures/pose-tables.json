@@ -5912,6 +5912,74 @@
             "height": 42
           }
         },
+        "BubbleCandy": {
+          "image": "pimp/bubble-candy",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 256,
+            "far": 256,
+            "floor": 254,
+            "ceiling": 254
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 64,
+            "bottomInset": 0,
+            "height": 42
+          }
+        },
+        "BubbleKarma": {
+          "image": "pimp/bubble-karma",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 256,
+            "far": 256,
+            "floor": 254,
+            "ceiling": 254
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 64,
+            "bottomInset": 0,
+            "height": 42
+          }
+        },
+        "BubbleBambi": {
+          "image": "pimp/bubble-bambi",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 256,
+            "far": 256,
+            "floor": 254,
+            "ceiling": 254
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 62,
+            "bottomInset": 0,
+            "height": 42
+          }
+        },
+        "BubbleRoxy": {
+          "image": "pimp/bubble-roxy",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 256,
+            "far": 256,
+            "floor": 254,
+            "ceiling": 254
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 58,
+            "bottomInset": 0,
+            "height": 42
+          }
+        },
         "RiderCrouched": {
           "image": "motorcyclist/ride-crouched",
           "artScale": 2,
@@ -8916,41 +8984,6 @@
         }
       }
     },
-    "pimp-hat": {
-      "folder": "pimp-hat",
-      "poses": {
-        "ThrownHat": {
-          "image": "pimp/thrown-hat",
-          "artScale": 2,
-          "anchor": 24,
-          "hurt": {
-            "near": 256,
-            "far": 256,
-            "floor": 254,
-            "ceiling": 254
-          },
-          "drawn": {
-            "bearing": 0,
-            "width": 24,
-            "bottomInset": 16,
-            "height": 18
-          },
-          "animation": {
-            "frames": [
-              {
-                "image": "pimp/thrown-hat"
-              },
-              {
-                "image": "pimp/thrown-hat-tilted"
-              }
-            ],
-            "durationMs": 220,
-            "loop": true
-          }
-        }
-      },
-      "reactions": {}
-    },
     "street-girl": {
       "folder": "street-girl",
       "poses": {
@@ -9189,6 +9222,74 @@
                 "image": "street-girl/slam-head-lowered"
               }
             ]
+          }
+        },
+        "GumChew": {
+          "image": "street-girl/gum-chew",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 38,
+            "bottomInset": 0,
+            "height": 62
+          }
+        },
+        "GumSmall": {
+          "image": "street-girl/gum-small",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 38,
+            "bottomInset": 0,
+            "height": 62
+          }
+        },
+        "GumBig": {
+          "image": "street-girl/gum-big",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 64,
+            "bottomInset": 0,
+            "height": 62
+          }
+        },
+        "GumPop": {
+          "image": "street-girl/gum-pop",
+          "artScale": 2,
+          "anchor": 48,
+          "hurt": {
+            "near": 14,
+            "far": 38,
+            "floor": 10,
+            "ceiling": 64
+          },
+          "drawn": {
+            "bearing": 8,
+            "width": 68,
+            "bottomInset": 0,
+            "height": 62
           }
         },
         "HandbagRaised": {

@@ -3,6 +3,7 @@ import { dribbler } from '../units/enemies/dribbler.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { granny } from '../units/enemies/granny.js';
 import { pimp } from '../units/enemies/pimp.js';
+import { streetGirl } from '../units/enemies/street-girl.js';
 import { businessman } from '../units/enemies/businessman.js';
 import { thug } from '../units/enemies/thug.js';
 import { biker } from '../units/enemies/biker.js';
@@ -29,7 +30,7 @@ import filmPosters from '../../assets/graphics/panoramas/film-posters.png';
  */
 // A manager on the phone and a promoter in a feathered hat hang about the gym.
 export const longTenthStreet = street({
-  units: [thug, granny, dribbler, biker, shorty, bruiser, pimp, businessman],
+  units: [thug, granny, dribbler, biker, shorty, bruiser, pimp, businessman, streetGirl],
   timeLimitSeconds: 300,
   enemyReach: 64,
   fastMomentum: true,
