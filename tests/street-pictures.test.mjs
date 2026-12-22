@@ -97,6 +97,16 @@ const longBlocks = {
     'brownstones',
     'video-arcade',
   ],
+  1: [
+    'park-bench',
+    'chess-tables',
+    'duck-pond',
+    'zoo-gate',
+    'bent-bars',
+    'monkey-house',
+    'snack-cart',
+    'ice-cream-van',
+  ],
 };
 
 test('the street follows its blocks in order and points to the next district at every gate', () => {

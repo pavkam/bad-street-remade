@@ -35,5 +35,44 @@
         "thug-from-right slow-approach"
       ]
     }
+  ],
+  "1": [
+    {
+      "start": 0,
+      "seconds": 300,
+      "gate": 286,
+      "waves": [
+        "thug-from-right, old-man-from-right, pass 49",
+        "retire all, thug-from-right patrol, repeat until pass 63",
+        "thug-from-right patrol, retire all, thug-from-right fast-approach, granny-from-right, pass 80",
+        "retire all, thug-from-right fast-approach, shorty patrol, pass 100",
+        "retire all, encounter-paused, thug-from-right fast-approach, clear thug-from-right",
+        "scrolling, checkpoint 1"
+      ]
+    },
+    {
+      "start": 60,
+      "seconds": 240,
+      "gate": 286,
+      "waves": [
+        "thug-from-right, pass 126",
+        "thug-from-right patrol, old-man-from-left, pass 152",
+        "retire all, thug-from-right fast-approach, pass 183",
+        "retire all, encounter-paused, gorilla, clear gorilla",
+        "scrolling, checkpoint 2"
+      ]
+    },
+    {
+      "start": 143,
+      "seconds": 170,
+      "gate": 286,
+      "waves": [
+        "retire all, thug-from-right fast-approach, thug-from-left patrol, pass 209",
+        "retire all, thug-from-left, thug-from-right fast-approach, pass 237",
+        "retire all, shorty, thug-from-right fast-approach, repeat until pass 269",
+        "thug-from-right fast-approach, retire all, thug-from-right fast-approach, gorilla, clear gorilla",
+        "retire all"
+      ]
+    }
   ]
 }
