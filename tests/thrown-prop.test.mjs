@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { simulationSteps } from '../dist/timing.js';
+import { SpawnBehavior } from '../dist/units/action.js';
 import { startCast } from './adapters/play-stage.mjs';
 
 // What each of them throws or drops, the move that does it (none: his own approach), what the dice say,
@@ -18,6 +19,18 @@ const launches = [
   { preset: 'shorty', kind: 'bomb', dice: 0 },
   { preset: 'shorty', kind: 'flying-heart', dice: 0.99 },
 ];
+
+/** One turn in the order of the game: the picture is taken once everyone has moved, before the next actions. */
+function turn(stage, picture) {
+  const { units } = stage.game.playfield;
+
+  stage.motion.update();
+  picture();
+  units.advanceAnimations();
+  units.showSelectedPoses();
+  units.unitsMovedSincePicture = true;
+  units.prepareActions();
+}
 
 /** The most units a thrown thing may be drawn away from its last place after one update. */
 const FASTEST_STEP = 24;
@@ -39,20 +52,14 @@ for (const { preset, kind, move, dice, heldIn } of launches) {
     }
 
     for (let i = 0; i < simulationSteps(6000) && updates.length < 5; i++) {
-      // The order of a real turn: the picture is taken once everyone has moved, before the next actions.
-      stage.motion.update();
-
-      if (stage.present(kind)) {
-        updates.push({
-          thrower: thrower.sprite().image,
-          prop: units.unitOf(stage.first(kind)).sprite(),
-        });
-      }
-
-      units.advanceAnimations();
-      units.showSelectedPoses();
-      units.unitsMovedSincePicture = true;
-      units.prepareActions();
+      turn(stage, () => {
+        if (stage.present(kind)) {
+          updates.push({
+            thrower: thrower.sprite().image,
+            prop: units.unitOf(stage.first(kind)).sprite(),
+          });
+        }
+      });
     }
 
     assert.equal(updates.length, 5, `the ${preset} let go of a ${kind}`);
@@ -74,6 +81,54 @@ for (const { preset, kind, move, dice, heldIn } of launches) {
       assert.equal(prop.verticalScale, last.verticalScale, `its size in update ${i}`);
       assert.ok(step <= FASTEST_STEP, `it moved ${step} units along in update ${i}`);
       assert.ok(fall <= FASTEST_FALL, `it moved ${fall} units up or down in update ${i}`);
+    }
+  });
+}
+
+/** The most units a bubble drifts up in one update. */
+const DRIFT = 2;
+
+for (const [picture, behavior] of [
+  ['granny/bubble-brute', SpawnBehavior.Default],
+  ['granny/bubble-exclamation', SpawnBehavior.ExclamationBubble],
+  ['bulldog/bubble-nice-dog', SpawnBehavior.NiceDogBubble],
+]) {
+  test(`${picture} comes up over the street with its own words from the first`, () => {
+    const stage = startCast({ playerX: 100, cast: [{ preset: 'granny-from-right', x: 200 }] });
+    const { units } = stage.game.playfield;
+    const speaker = units.present()[1];
+    const drawn = [];
+
+    speaker.launch({
+      kind: 'speech-bubble',
+      behavior,
+      xOffset: 0,
+      yOffset: -1,
+      inheritFacing: false,
+    });
+    units.prepareActions();
+
+    for (let i = 0; i < 4; i++) {
+      turn(stage, () => {
+        const bubble = units.unitOf(stage.first('speech-bubble')).sprite();
+
+        if (bubble) {
+          drawn.push(bubble);
+        }
+      });
+    }
+
+    assert.ok(drawn.length >= 3, 'it is in sight');
+
+    for (const [i, bubble] of drawn.entries()) {
+      const last = drawn[Math.max(0, i - 1)];
+
+      assert.equal(bubble.image, picture);
+      assert.ok(
+        Math.abs(bubble.top - last.top) <= DRIFT,
+        `it jumped from ${last.top} to ${bubble.top}`,
+      );
+      assert.equal(bubble.left, last.left);
     }
   });
 }

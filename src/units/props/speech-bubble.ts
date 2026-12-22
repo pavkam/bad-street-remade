@@ -1,5 +1,6 @@
 import { groundRowOf, UnitSize } from '../unit-size.js';
-import { heldStanding, Interruption } from '../state.js';
+import { hasActed, heldStanding, Interruption } from '../state.js';
+import { spritePlacement } from '../geometry.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { baseUnit } from '../unit.js';
 import { companion } from '../declaration.js';
@@ -67,6 +68,11 @@ export const speechBubble = companion({
       };
       const actor = Object.assign(base, {
         starts,
+
+        /** It chooses its words and its place in its first update. Until then there is nothing to read. */
+        sprite(): ReturnType<typeof spritePlacement> {
+          return hasActed(state) ? spritePlacement(state) : undefined;
+        },
 
         *showNiceDogBubble(): UnitSequence {
           yield* actor.drift(step(poses.BubbleNiceDog, { milliseconds: 111, shift: 1 }));
