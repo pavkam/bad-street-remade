@@ -76,8 +76,8 @@ export function* lowHitReaction(unit: Fighter): UnitSequence {
 export function* upperHitReaction(unit: Fighter): UnitSequence {
   unit.face('attacker');
   unit.alignPartnerAnchor(Contact.low);
-  yield unit.presentFrame(step('reel', { ground: true }));
   unit.payBlow(unit.game.rules.blows.upper);
+  yield unit.presentFrame(step('reel', { ground: true }));
   yield* skidAway(unit);
   yield unit.refresh();
 }
@@ -135,8 +135,8 @@ export function* groundAndRefresh(unit: Fighter): UnitSequence {
 export function* forwardHitReaction(unit: Fighter): UnitSequence {
   unit.face('attacker');
   unit.alignPartnerAnchor(Contact.low);
-  yield unit.presentFrame(step('reel', { ground: true }));
   unit.payBlow(unit.game.rules.blows.forward);
+  yield unit.presentFrame(step('reel', { ground: true }));
   yield* unit.playSteps([
     { frame: step('reel', { shift: 6 }), shiftBefore: 12 },
     { frame: step('reel', { milliseconds: 111, shift: -6 }), shiftBefore: 28 },
@@ -150,8 +150,8 @@ export function* forwardHitReaction(unit: Fighter): UnitSequence {
 export function* stoppedHitReaction(unit: Fighter): UnitSequence {
   unit.face('attacker');
   unit.alignPartnerAnchor(Contact.low);
-  yield unit.presentFrame(step('reel', { ground: true, stop: true }));
   unit.payBlow(unit.game.rules.blows.stopped);
+  yield unit.presentFrame(step('reel', { ground: true, stop: true }));
   yield* unit.playSteps([
     { frame: step('reel', { milliseconds: 111 }), shiftBefore: 20 },
     { frame: step('reel', { milliseconds: 167 }), shiftBefore: 14 },

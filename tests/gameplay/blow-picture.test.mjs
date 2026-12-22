@@ -69,7 +69,7 @@ for (const { name, streetIndex = 0, buttons = [], distance = 52, move = stand } 
   { name: 'a two-handed punch', streetIndex: 3, buttons: ['right', 'attack'] },
   { name: 'a thrust of the knife', distance: 48, move: thrust },
 ]) {
-  test(`${name} is seen on the victim as soon as he takes it up`, async () => {
+  test(`${name} is seen on the victim in the turn it costs him stamina`, async () => {
     const fight = await liveFight({
       streetIndex,
       playerX: 160,
@@ -86,13 +86,14 @@ for (const { name, streetIndex = 0, buttons = [], distance = 52, move = stand } 
 
     assert.ok(landed, 'the blow lands');
 
-    const { shownPose: untouched } = state;
+    const { health, shownPose: untouched } = state;
 
     // He takes the blow up in the next turn, and what follows on the screen shows him struck.
     pictures();
     await fight.turn(buttons);
     const struck = state.shownPose;
 
+    assert.ok(state.health < health, 'the tooth is out');
     assert.notEqual(struck.image, untouched.image);
 
     const [last] = pictures().slice(-1);

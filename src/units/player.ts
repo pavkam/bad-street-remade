@@ -1215,9 +1215,9 @@ function* lieDead(player: PlayerUnit): UnitSequence {
 
 /** He falls back, hurt by whatever struck. He stands ready until the order changes, or goes down for good. */
 function* fallFromBlow(player: PlayerUnit): UnitSequence {
-  yield player.presentFrame(step(poses.KnockbackLeaning, { ground: true }));
   player.sound(spinningHitSound, 'a blow spins the player round');
   player.loseStamina(damageOfBlow(player));
+  yield player.presentFrame(step(poses.KnockbackLeaning, { ground: true }));
   yield player.presentFrame(step(poses.KnockbackLeaning, { milliseconds: 111 }));
 
   if (player.isStaminaDepleted()) {
