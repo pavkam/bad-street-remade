@@ -109,6 +109,7 @@ export function playfield(
       broadcast: (actor, signal) => broadcast(units, actor, signal),
       launch: (actor, move) => field.launch(actor, move),
       summon: (preset) => field.summon(preset),
+      hasRoomToSummon: (preset) => field.hasRoomToSummon(preset),
       changeSize: (state, size) => field.changeSize(state, size),
     },
   });
@@ -235,6 +236,13 @@ export function playfield(
       positionCompanion(owner, made, move);
 
       return true;
+    },
+    hasRoomToSummon(preset) {
+      const spawn = cast.spawns[preset];
+
+      return (
+        spawn !== undefined && units.hasPlaceFor(spawn.role) && units.countPlaced() < PLACES.length
+      );
     },
     summon(preset) {
       const spawn = cast.spawns[preset];

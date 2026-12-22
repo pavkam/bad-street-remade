@@ -16,7 +16,7 @@ High. The exact value is `health` in the file above, with his distances in `POKE
 
 He adjusts his coat, then walks at you at a thug's pace and stops where his cane reaches and your fists do not. Each stride he looks where you are and picks what reaches: the cane from a few steps away and the back of his hand up close. After a blow he takes a stride back.
 
-His big number is his [girls](street-girl.md). Whenever you are beyond the back of his hand he may stop, whistles and shouts a name in a pink heart of a bubble (**CANDY!**, **KARMA!**, **BAMBI!** or **ROXY!**), and a girl walks on from one edge of the street or the other. A street holds two fighters besides you, so he has one girl beside him at a time, or none while somebody else is about; but whenever there is room, and after a few strides' rest, he calls the next. For as long as he is standing he goes on calling. Put him down first.
+His big number is his [girls](street-girl.md). Whenever you are beyond the back of his hand, he is in full view and the street has room for her, he may stop, whistle and shout a name in a pink heart of a bubble (**CANDY!**, **KARMA!**, **BAMBI!** or **ROXY!**), and a moment later a girl walks on from one edge of the street or the other. He never shouts for a girl who cannot come. A street holds two fighters besides you, so he has one girl beside him at a time, or none while somebody else is about; but whenever there is room, and after a few strides' rest, he calls the next. For as long as he is standing he goes on calling. Put him down first.
 
 ## Attacks
 

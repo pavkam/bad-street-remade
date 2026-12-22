@@ -1,6 +1,7 @@
 import { speechBubble } from '../props/speech-bubble.js';
 import type { BlowPrice } from './index.js';
 import { catChase } from './cat.js';
+import { hasCatOnFace } from '../player.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { fourFrameExit } from './walks.js';
 import { fighter } from './fighter.js';
@@ -170,7 +171,7 @@ export const catLady = enemy({
 
         /** HERE KITTY! once, as soon as she is far enough on for the words to be read. */
         callCat(): void {
-          if (called || !actor.isBeyondEntryLimit()) {
+          if (called || !actor.isInView()) {
             return;
           }
 
@@ -215,7 +216,11 @@ export const catLady = enemy({
                 actor.face('reverse');
               }
 
-              if (cat.distance < CATCH_FROM && chase.leapt && !chase.clinging) {
+              if (
+                cat.distance < CATCH_FROM &&
+                chase.leapt &&
+                !hasCatOnFace(actor.game.play.player)
+              ) {
                 // It ran into her: she has it, and it is going home.
                 chase.caught = true;
                 chase.carried = true;

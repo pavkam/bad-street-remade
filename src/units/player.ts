@@ -1416,6 +1416,11 @@ function* knockedDown(player: PlayerUnit): UnitSequence {
   yield* fallFromBlow(player);
 }
 
+/** Whether the cat is on his face in the picture he shows. */
+export function hasCatOnFace(player: UnitState): boolean {
+  return player.shownPose?.image?.startsWith('player/cat-on-face') === true;
+}
+
 /** The cat's paws go round this many times while it clings: about three seconds in all. */
 export const CAT_CLING_RAKES = 7;
 

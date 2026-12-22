@@ -208,6 +208,10 @@ for (const [picture, behavior] of [
   ['granny/bubble-brute', SpawnBehavior.Default],
   ['granny/bubble-exclamation', SpawnBehavior.ExclamationBubble],
   ['bulldog/bubble-nice-dog', SpawnBehavior.NiceDogBubble],
+  ['old-man/bubble-damn-kids', SpawnBehavior.DamnKidsBubble],
+  ['cat/bubble-good-kitty', SpawnBehavior.GoodKittyBubble],
+  ['cat-lady/bubble-here-kitty', SpawnBehavior.HereKittyBubble],
+  ['pimp/bubble-candy', SpawnBehavior.GirlNameBubble],
 ]) {
   test(`${picture} comes up over the street with its own words from the first`, () => {
     const stage = startCast({ playerX: 100, cast: [{ preset: 'granny-from-right', x: 200 }] });

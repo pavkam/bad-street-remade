@@ -70,6 +70,27 @@ test('the cat sticks to his face for about three seconds, whatever he does, and 
   assert.equal(stage.present('cat'), true, 'it drops off and is loose again');
 });
 
+test('the cat is out of sight on the street only while it is on his face or in her arms', () => {
+  const stage = startCast({ cast: [{ preset: 'cat', x: 240 }] });
+  const cat = () => stage.game.playfield.units.present().find(({ state }) => state.role === 'cat');
+  let hidden = 0;
+
+  for (let turn = 0; turn < 600 && stage.player.health > 0; turn++) {
+    stage.update();
+    const unit = cat();
+
+    if (unit !== undefined && unit.sprite() === undefined) {
+      hidden++;
+      assert.ok(
+        stage.player.shownPose?.image?.startsWith('player/cat-on-face'),
+        `turn ${turn}: the cat is drawn nowhere, and he shows ${stage.player.shownPose?.image}`,
+      );
+    }
+  }
+
+  assert.ok(hidden > 50, `it was on his face for ${hidden} turns`);
+});
+
 test('caught by the player, the cat gets a GOOD KITTY!', () => {
   const stage = startCast({ cast: [{ preset: 'cat', x: 240 }] });
   const [player, cat] = stage.game.playfield.units.present();

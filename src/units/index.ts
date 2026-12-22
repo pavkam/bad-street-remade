@@ -59,6 +59,8 @@ export interface UnitPlay {
    * False when this street has no such way in or no room for another.
    */
   summon(preset: string): boolean;
+  /** Whether `summon` would bring that one on now. */
+  hasRoomToSummon(preset: string): boolean;
   /** Ask to take another size or restore the previous one. */
   changeSize(state: UnitState, size: SizeRequest | 'previous'): boolean;
   /** The player's state; it stays, with what he left, when he is gone. */

@@ -1,5 +1,5 @@
 import { speechBubble } from '../props/speech-bubble.js';
-import { CAT_CLING_RAKES } from '../player.js';
+import { CAT_CLING_RAKES, hasCatOnFace } from '../player.js';
 import { Interruption } from '../state.js';
 import type { Unit } from '../unit.js';
 import type { UnitState } from '../state.js';
@@ -35,8 +35,6 @@ export function catChase(): {
   cat: UnitState | undefined;
   caught: boolean;
   touched: boolean;
-  /** The cat is on the player's face, drawn there with him. */
-  clinging: boolean;
   /** Its lady has it in her arms, drawn there with her. */
   carried: boolean;
   /** It has gone for the player at least once. Until then it is too fresh for her to catch. */
@@ -46,15 +44,17 @@ export function catChase(): {
     cat: undefined,
     caught: false,
     touched: false,
-    clinging: false,
     carried: false,
     leapt: false,
   };
 }
 
-/** Drawings of its paws for each time they go round, and how long it is put away for each. */
+/** Drawings of its paws for each time they go round, and how long each lasts. */
 const RAKE_DRAWINGS = 4;
 const RAKE_POSE_MS = 111;
+
+/** After a scratch it waits this many drawings for him to be shown with it on his face. */
+const GRIP_WAIT_DRAWINGS = 2;
 
 /**
  * The cat has got away from its lady and takes it out on the player: it runs up and leaps at his
@@ -104,12 +104,19 @@ export const cat = enemy({
         [SpawnBehavior.Default]: () => actor.approach(),
       };
       const drawn = base.sprite.bind(base);
+      /** Its last scratch landed, so the cat in the player's picture is this one. */
+      let gripping = false;
       const actor = Object.assign(base, {
         starts,
 
         /** On the player's face or in its lady's arms it is part of their drawing, not its own. */
         sprite(...pose: Parameters<typeof drawn>): ReturnType<typeof drawn> {
-          return chase.clinging || chase.carried ? undefined : drawn(...pose);
+          return actor.onFace() || chase.carried ? undefined : drawn(...pose);
+        },
+
+        /** The player is shown with this cat on his face. Read off his picture, so it cannot go stale. */
+        onFace(): boolean {
+          return gripping && hasCatOnFace(actor.game.play.player);
         },
 
         /** Caught: it goes home, and the player is paid if nobody was hit. GOOD KITTY! */
@@ -204,16 +211,25 @@ export const cat = enemy({
          * drawn with it, then drops off.
          */
         *cling(): UnitSequence {
-          chase.clinging = true;
+          const hold = step(poses.LeapingBite, { milliseconds: RAKE_POSE_MS, stop: true });
+
+          gripping = true;
           actor.setInterruption(Interruption.ByNothing);
 
-          for (let drawing = 0; drawing < CAT_CLING_RAKES * RAKE_DRAWINGS; drawing++) {
-            yield actor.presentFrame(
-              step(poses.LeapingBite, { milliseconds: RAKE_POSE_MS, stop: true }),
-            );
+          // His picture follows the scratch by a turn or two. One who was already down never shows it.
+          for (let wait = 0; wait < GRIP_WAIT_DRAWINGS && !actor.onFace(); wait++) {
+            yield actor.presentFrame(hold);
           }
 
-          chase.clinging = false;
+          for (
+            let drawing = 0;
+            drawing < CAT_CLING_RAKES * RAKE_DRAWINGS && actor.onFace();
+            drawing++
+          ) {
+            yield actor.presentFrame(hold);
+          }
+
+          gripping = false;
           actor.setInterruption(Interruption.ByAnything);
         },
 
@@ -237,7 +253,6 @@ export const cat = enemy({
       chase.cat = actor.state;
       chase.caught = false;
       chase.touched = false;
-      chase.clinging = false;
       chase.carried = false;
       chase.leapt = false;
 

@@ -21,8 +21,8 @@ const MOST_GIRLS = 2;
 /** Strides between one call and the next. */
 const CALL_REST_STRIDES = 9;
 
-/** A girl he has called may still come on within this many strides, once there is room. */
-const CALL_HOLDS_STRIDES = 6;
+/** A girl he has called comes on within this many strides. */
+const CALL_HOLDS_STRIDES = 8;
 
 /** He stands with his hand up this long while he shouts the name. */
 const CALL_MS = 556;
@@ -120,7 +120,7 @@ export const pimp = enemy({
       const crew = base.game.shared(pimpCrew);
       const fall = base.whenDead.bind(base);
       let restStrides = 0;
-      /** Strides he still waits for a girl he has called: the street had no room for her yet. */
+      /** Strides the girl he has called still has to come on, once his words have cleared. */
       let owedStrides = 0;
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.approach(),
@@ -197,8 +197,12 @@ export const pimp = enemy({
           return crew.girls.length;
         },
 
-        /** Rested, short of girls and in the mood. */
+        /** Far enough on for his words to be read, rested, short of girls and in the mood. */
         mayCall(): boolean {
+          if (!actor.isInView()) {
+            return false;
+          }
+
           if (restStrides > 0) {
             restStrides--;
 
@@ -209,20 +213,20 @@ export const pimp = enemy({
         },
 
         /**
-         * He whistles and shouts a name, and she comes on from one edge of the street or the other.
-         * A street with no room for the name keeps him quiet; one with no room for her leaves him
-         * shouting at nobody.
+         * He whistles and shouts a name, and she comes on from one edge of the street or the other
+         * as his words clear: the name and the girl cannot share the street's room. He shouts only
+         * when there is room for a girl; with none he walks on and tries again later.
          */
         *callGirl(): UnitSequence {
-          restStrides = CALL_REST_STRIDES;
-
-          const named = actor.launch({
-            kind: speechBubble.name,
-            behavior: SpawnBehavior.GirlNameBubble,
-            xOffset: 0,
-            yOffset: -1,
-            inheritFacing: false,
-          });
+          const named =
+            GIRL_WAYS_IN.some((wayIn) => actor.game.play.hasRoomToSummon(wayIn)) &&
+            actor.launch({
+              kind: speechBubble.name,
+              behavior: SpawnBehavior.GirlNameBubble,
+              xOffset: 0,
+              yOffset: -1,
+              inheritFacing: false,
+            });
 
           if (!named) {
             yield* standardWalk(actor);
@@ -230,13 +234,12 @@ export const pimp = enemy({
             return;
           }
 
+          restStrides = CALL_REST_STRIDES;
+          owedStrides = CALL_HOLDS_STRIDES;
           actor.sound(pimpWhistle, 'the pimp whistles for a girl');
           yield actor.presentFrame(
             step(poses.BackhandWindup, { milliseconds: CALL_MS, stop: true }),
           );
-
-          // His own shout can be what fills the street: she comes as soon as it has cleared.
-          owedStrides = actor.bringGirlOn() ? 0 : CALL_HOLDS_STRIDES;
         },
 
         /** One girl, from whichever edge the lot falls on, or from the other if that one is shut. */

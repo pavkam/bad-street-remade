@@ -24,8 +24,11 @@ import { Interruption, partnerOf } from '../state.js';
 import { Facing } from '../facing.js';
 import type { BehaviorFactory, UnitSequence } from '../unit-script.js';
 import { keepInsideStreet, roamAndReturn } from '../movement.js';
-import { beyondEntryLimit } from '../../geometry.js';
+import { beyondEntryLimit, WorldView } from '../../geometry.js';
 import type { BlowPrice } from './index.js';
+
+/** World units a body takes up at the right edge of the screen before all of it is in view. */
+const BODY_ROOM_UNITS = 48;
 
 /** World units added to a stage's enemy reach to decide whether the player is within marginal reach. */
 const REACH_MARGIN_UNITS = 16;
@@ -40,6 +43,7 @@ export interface Fighter extends Enemy {
   isPlayerWithinStageReach(): boolean;
   isPlayerWithinMarginalReach(): boolean;
   isBeyondEntryLimit(): boolean;
+  isInView(): boolean;
   payBlow(options: BlowPrice): void;
   roamAndReturn(): void;
   keepInsideStreet(): void;
@@ -163,6 +167,17 @@ function baseFighter(game: UnitContext, state: UnitState): Fighter {
     /** Whether the fighter has cleared its entry margin. */
     isBeyondEntryLimit(): boolean {
       return beyondEntryLimit(actor.state.x);
+    },
+
+    /** Whether its whole body is on the screen, so that words over its head can be read. */
+    isInView(): boolean {
+      const sprite = actor.sprite();
+
+      return (
+        sprite !== undefined &&
+        sprite.left >= WorldView.left &&
+        sprite.left < WorldView.left + WorldView.width - BODY_ROOM_UNITS
+      );
     },
 
     /** What a blow costs this unit in stamina, and what the player scores for it. */

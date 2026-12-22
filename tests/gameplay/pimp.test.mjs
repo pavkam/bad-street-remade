@@ -18,7 +18,7 @@ test('the pimp keeps the player at the end of his cane: a poke costs a tooth, th
   assert.ok(stage.first('pimp').x - stage.player.x > 56, "from beyond a briefcase's reach");
 });
 
-test('from afar he shouts a name and a girl walks on from the edge; he keeps at most two about', () => {
+test('from afar he shouts a name and a girl walks on from the edge; when she goes he calls the next', () => {
   const stage = startCast({ cast: [{ preset: 'pimp', x: 300 }], random: always });
   const girls = () =>
     stage.game.playfield.units.present().filter(({ state }) => state.role === 'street-girl').length;
@@ -33,12 +33,12 @@ test('from afar he shouts a name and a girl walks on from the edge; he keeps at 
       ),
   );
 
-  assert.notEqual(named, null, 'the name comes first');
+  assert.notEqual(named, null, 'he shouts a name first');
   assert.equal(girls(), 0);
   assert.notEqual(
-    stage.until(() => girls() === 1),
+    stage.until(() => girls() === 1, 120),
     null,
-    'then the girl',
+    'and she comes on as his words clear',
   );
 
   // The street holds two fighters besides the player, so she is the only one while he stands.
@@ -55,6 +55,31 @@ test('from afar he shouts a name and a girl walks on from the edge; he keeps at 
     null,
     'another girl comes on',
   );
+});
+
+test('he shouts no name while the street has no room for a girl', () => {
+  const stage = startCast({
+    cast: [
+      { preset: 'pimp', x: 300 },
+      { preset: 'thug-from-right', x: 340 },
+    ],
+    random: always,
+  });
+  let names = 0;
+  let wasNamed = false;
+
+  for (let turn = 0; turn < 300; turn++) {
+    stage.update();
+    const named =
+      stage.present('speech-bubble') &&
+      (stage.first('speech-bubble').shownPose?.image ?? '').startsWith('pimp/bubble-');
+
+    names += Number(named && !wasNamed);
+    wasNamed = named;
+  }
+
+  assert.equal(names, 0);
+  assert.equal(stage.present('street-girl'), false);
 });
 
 test('a girl blows a bubble of gum that bursts in the face of a player who stands and watches', () => {

@@ -32,6 +32,7 @@ export interface Playfield {
   /** Resolve the effect of a move, including the shared prop limit. */
   launch: UnitPlay['launch'];
   summon: UnitPlay['summon'];
+  hasRoomToSummon: UnitPlay['hasRoomToSummon'];
   /** Change a standing or restore the previous one. */
   changeSize: UnitPlay['changeSize'];
   /** Check whether the background can advance on this update. */
