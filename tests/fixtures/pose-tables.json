@@ -1259,6 +1259,35 @@
             "height": 82
           }
         },
+        "StandBladeUp": {
+          "image": "thug/stand-blade-up",
+          "artScale": 2,
+          "anchor": 40,
+          "hurt": {
+            "near": 16,
+            "far": 26,
+            "floor": 24,
+            "ceiling": 80
+          },
+          "drawn": {
+            "bearing": 0,
+            "width": 42,
+            "bottomInset": 0,
+            "height": 80
+          },
+          "animation": {
+            "frames": [
+              {
+                "image": "thug/stand-blade-up"
+              },
+              {
+                "image": "thug/stand-blade-up-breath"
+              }
+            ],
+            "durationMs": 960,
+            "loop": true
+          }
+        },
         "BladeRaised": {
           "image": "mafioso/blade-raised",
           "artScale": 2,

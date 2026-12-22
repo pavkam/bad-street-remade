@@ -47,6 +47,9 @@ const PATROL_LAPS = 9;
 /** What a blow that staggers him costs and scores. */
 const STAGGER: BlowPrice = { stamina: 2, score: 150 };
 
+/** One breath while he waits, in and out. */
+const BREATH_MS = 960;
+
 const SLASHES = 4;
 
 const SLOW_SLASHES = 5;
@@ -106,6 +109,8 @@ export const thug = enemy({
     },
     // On both feet: where he stops to pick his cut. Struck as in his stride.
     StandKnifeLow: { hurt: { near: 12, far: 26, ...Band.standing } },
+    // The wait with the knife over his head. Struck as in the wind-up of his swing.
+    StandBladeUp: { frames: ['stand-blade-up-breath'], durationMs: BREATH_MS, loop: true },
     KnifeHeldUpright: {
       frames: ['knife-guard-shift'],
       hurt: { near: 10, far: 24, floor: 24, ceiling: 74 },
@@ -279,9 +284,7 @@ export const thug = enemy({
           if (beyondEntryLimit) {
             yield* actor.fastWalk();
           } else {
-            yield actor.presentFrame(
-              step(poses.KnifeSwingWindup, { milliseconds: 222, stop: true }),
-            );
+            yield actor.presentFrame(step(poses.StandBladeUp, { milliseconds: 222, stop: true }));
           }
 
           yield actor.refresh();
