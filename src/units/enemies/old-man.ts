@@ -3,6 +3,7 @@ import { Interruption } from '../state.js';
 import { grannyTurn } from '../../sounds/index.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
+import type { BlowPrice } from './index.js';
 import { fourFrameExit } from './walks.js';
 import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
@@ -26,6 +27,9 @@ const CANE_FROM = 56;
 /** Strides he stays cross after the last fight he saw. */
 const CROSS_STRIDES = 12;
 
+/** What the player scores when the old man finishes his walk without a hand laid on him. */
+const LEFT_IN_PEACE_POINTS = 500;
+
 /** Blows of the cane he deals for each fight he saw. Then he has made his point. */
 const CANE_SWINGS = 3;
 
@@ -37,6 +41,8 @@ interface Temper {
   crossStrides: number;
   swingsLeft: number;
   seenHealth: number | undefined;
+  /** The player has struck him. */
+  touched: boolean;
 }
 
 /**
@@ -125,7 +131,12 @@ export const oldMan = enemy({
   },
   unit: ({ poses, hits }) =>
     fighter((base) => {
-      const temper: Temper = { crossStrides: 0, swingsLeft: 0, seenHealth: undefined };
+      const temper: Temper = {
+        crossStrides: 0,
+        swingsLeft: 0,
+        seenHealth: undefined,
+        touched: false,
+      };
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.stroll(),
       };
@@ -134,7 +145,13 @@ export const oldMan = enemy({
 
         /** Anyone who lays a hand on him has started a fight. */
         whenStruck(): void {
+          temper.touched = true;
           actor.loseTemper();
+        },
+
+        /** He is nobody to hit: a blow costs him his teeth and scores the player nothing. */
+        payBlow({ stamina }: BlowPrice): void {
+          actor.loseStamina(stamina);
         },
 
         loseTemper(): void {
@@ -147,7 +164,12 @@ export const oldMan = enemy({
           return target !== actor;
         },
 
+        /** His walk is over. Left in peace, he is worth more than any thug. */
         *whenTimedOut(): UnitSequence {
+          if (!temper.touched) {
+            actor.award(LEFT_IN_PEACE_POINTS);
+          }
+
           yield* fourFrameExit(actor);
         },
 

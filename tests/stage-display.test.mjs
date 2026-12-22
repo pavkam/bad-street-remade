@@ -52,7 +52,7 @@ test("a game started from the menu counts its stage by the street's place on the
   assert.deepEqual(game.streetOrder.slice(0, 7), [0, 1, 2, 3, 4, 10, 5]);
 });
 
-test('the menu unlocks streets by their place on the route, up to the seventh', () => {
+test('the menu unlocks streets by their place on the route, up to the last', () => {
   const game = createGame({ randomInteger: () => 0 });
 
   assert.equal(game.lobby.furthestStage, 2);
@@ -61,7 +61,9 @@ test('the menu unlocks streets by their place on the route, up to the seventh', 
   game.lobby.offerStreet(5);
   assert.equal(game.lobby.furthestStage, 6, 'the Ritz is the seventh');
   game.lobby.offerStreet(11);
-  assert.equal(game.lobby.furthestStage, 6, 'the Strip is the eighth and is not remembered');
+  assert.equal(game.lobby.furthestStage, 7, 'the Strip is the eighth');
+  game.lobby.offerStreet(13);
+  assert.equal(game.lobby.furthestStage, 13, 'the Plaza is the last');
 });
 
 test('a game with its own streets orders its menu by the list unless it names an order', () => {

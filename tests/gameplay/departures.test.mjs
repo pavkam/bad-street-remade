@@ -48,7 +48,8 @@ for (const [preset, exitMs, grounded] of departures) {
       simulationSteps(exitMs),
     );
     assert.equal(stage.player.health, preset === 'black-belt' ? 8 : 10);
-    assert.equal(game.session.active.score, 0);
+    // The old man, left in peace, pays for it.
+    assert.equal(game.session.active.score, preset.startsWith('old-man') ? 500 : 0);
     assert.equal(game.playfield.units.countEnemies(), 0);
     assert.equal(stage.present('bomb') || stage.present('flying-heart'), false);
     assert.equal(game.playfield.enter(game.cast.spawns[preset]), 'spawned');

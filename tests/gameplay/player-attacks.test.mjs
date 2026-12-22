@@ -43,6 +43,8 @@ const standing = [
   'guard',
 ];
 const counter = { damage: 0, points: 0, playerDamage: 1 };
+/** Nobody to hit: a blow that lands on them scores nothing. */
+const unrewarded = ['old-man'];
 
 // The player faces right. Each attack uses an actual street binding. Attempts and
 // successful contacts are distinct, including grabs with no damage or points.
@@ -307,7 +309,11 @@ for (const [name, move] of Object.entries(attacks)) {
         'contact times (ms)',
       );
       assert.equal(close.damage, lands ? (expected?.damage ?? move.damage) : 0, 'target damage');
-      assert.equal(close.points, lands ? (expected?.points ?? move.points) : 0, 'points');
+      assert.equal(
+        close.points,
+        lands && !unrewarded.includes(target) ? (expected?.points ?? move.points) : 0,
+        'points',
+      );
 
       assert.equal(close.playerDamage, expected?.playerDamage ?? 0, 'counter damage');
 

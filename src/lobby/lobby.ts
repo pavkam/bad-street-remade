@@ -16,9 +16,8 @@ export const DEMO_IDLE_MS = 9_000;
 
 const TITLE_MS = 3000;
 const DEMO_EXIT_MS = 5556;
-// The menu offers the first three streets of its order and remembers progress only below the eighth.
+// The menu offers the first three streets of its order, and every street reached after them.
 const INITIAL_STREETS = 3;
-const FIRST_UNLISTED_STAGE = 7;
 
 const { cyan, text: gold, highlight: white } = SCREEN_COLORS;
 const CREDITS: readonly ScreenLine[] = [
@@ -208,7 +207,7 @@ export function lobby(game: Game): Lobby {
       validateInteger(streetIndex, 'streetIndex', 0, game.streets.length - 1);
       const reached = game.streetOrder.indexOf(streetIndex);
 
-      if (reached >= 0 && reached < FIRST_UNLISTED_STAGE) {
+      if (reached >= 0) {
         furthest = Math.max(furthest, reached);
       }
     },

@@ -14,7 +14,7 @@ Low. The exact value is `health` in the file above, with his habits in `STROLL_S
 
 ## How he moves and decides
 
-He strolls across the street at half Granny's pace and minds his own business. He is not after you. Leave him alone and he walks past.
+He strolls across the street at half Granny's pace and minds his own business. He is not after you, and he is nobody to hit. Leave him alone and he walks past; when his walk is over and you never laid a hand on him, you score 500.
 
 A fight near him changes that. If you land a blow or lose teeth within his hearing, or lay a hand on him, he gets cross: he comes at you at Granny's pace and swings his cane from close by. Three blows make his point and he strolls on. A new fight sets him off again.
 
@@ -28,7 +28,7 @@ The cane does not take sides. A thug between you and him gets it too.
 
 ## What your moves do
 
-Every attack that works on [Granny](granny.md) works on him the same way. Let go of him after a knee drive and the cane is already coming down.
+Every attack that works on [Granny](granny.md) works on him the same way, but none of them scores: a blow on him earns nothing, loses you the 500 and brings out the cane. Let go of him after a knee drive and the cane is already coming down.
 
 ## Leaving and dying
 

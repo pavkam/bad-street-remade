@@ -6,7 +6,7 @@ Open the page to see the title credits. There is no launch screen to click throu
 
 Browsers keep sound off until you interact with the page, so the game plays silently until your first key press or tap. That press or tap also reaches the game.
 
-The first three streets are available at the start. Following the [street route](streets/index.md) expands the choice through the seventh street played. The menu counts streets in the order of the route, so its sixth street is Bank Row. Returning to the menu keeps your selection and the streets you've unlocked.
+The first three streets are available at the start. Following the [street route](streets/index.md) expands the choice, one street at a time, to all fourteen. The menu counts streets in the order of the route, so its sixth street is Bank Row. Returning to the menu keeps your selection and the streets you've unlocked.
 
 ## Pausing
 

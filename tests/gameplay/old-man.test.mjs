@@ -76,6 +76,32 @@ test('a fight near him makes him cross, and the cane lands on the thug too', () 
   );
 });
 
+test('left in peace he pays 500 as he leaves; struck, he pays nothing', () => {
+  for (const [struck, points] of [
+    [false, 500],
+    [true, 0],
+  ]) {
+    const stage = startCast({ cast: [{ preset: 'old-man-from-right', x: 260 }] });
+    const [player, oldMan] = stage.game.playfield.units.present();
+
+    if (struck) {
+      oldMan.receiveHit(
+        player,
+        hit(Impact.Combination, { height: 32, near: 0, far: 40, damage: 0 }),
+      );
+      stage.update(20);
+    }
+
+    stage.timeout(KIND);
+    assert.notEqual(
+      stage.until(() => !stage.present(KIND)),
+      null,
+      'he walks off',
+    );
+    assert.equal(stage.game.session.active.score, points);
+  }
+});
+
 test('Bingo Avenue has an old man out for a walk', () => {
   const stage = startStreet({ streetIndex: 12 });
 
