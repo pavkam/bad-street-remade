@@ -14,7 +14,7 @@ Low; a bit more if she comes from the right. The exact values are `health` and `
 
 She patrols at about your own walking pace, turning to face you. Every so often she checks whether to throw her purse. The more you have hit grannies during a game, the likelier that gets: until you have hit a granny in this game, none of them throws. The last granny to start a patrol sets the odds for all of them, and each throw uses some of that grudge up. The progress carries from street to street and a new game clears it. A **BRUTE!** bubble means it just grew.
 
-Very rarely she shows off instead: a **!** by you, a purse shaken faster and faster and, if there is room overhead, a short flight.
+Very rarely she shows off instead: a **!** by you, a purse shaken faster and faster and, if there is room overhead, a short flight. However fast she swings it, the purse is drawn no more often than once a turn, so it whirls and does not flash.
 
 ## Attacks
 

@@ -66,6 +66,15 @@ export function purseProgress(): { progress: number; lastSeen: number } {
   return { progress: 0, lastSeen: 0 };
 }
 
+/** The same pose showing its first drawing alone. */
+function firstDrawingOf(pose: Pose): Pose {
+  const still = { ...pose };
+
+  delete still.animation;
+
+  return still;
+}
+
 /** The granny: she walks at the player and swings her purse, which she also throws. */
 export const granny = enemy({
   name: 'granny',
@@ -208,6 +217,19 @@ export const granny = enemy({
       [poses.PurseSwingBack, poses.PurseSwingBackEmptyHanded],
     ]);
 
+    /**
+     * A swing held for a single turn shows its end alone. Its second drawing would halve the time
+     * each is seen, and the purse would flash where it should whirl.
+     */
+    const QUICK: ReadonlyMap<Pose | undefined, Pose> = new Map(
+      [
+        poses.PurseSwingBack,
+        poses.PurseSwingForward,
+        poses.PurseSwingBackEmptyHanded,
+        poses.PurseSwingForwardEmptyHanded,
+      ].map((pose) => [pose, firstDrawingOf(pose)]),
+    );
+
     /** She shakes the purse, holding each of its two poses for the given milliseconds. */
     function shake({ milliseconds }: { readonly milliseconds: number }): readonly UnitFrame[] {
       return [
@@ -256,8 +278,11 @@ export const granny = enemy({
           const lifted =
             shown === poses.RecoilHunched && isSize(actor.state.standing, UnitSize.Tall);
           const drawn = lifted ? poses.LiftedOverhead : shown;
+          const carried = actor.isPurseInFlight() ? (EMPTY_HANDED.get(drawn) ?? drawn) : drawn;
+          const { justStarted, framesLeft } = actor.state.shownFrame;
 
-          return actor.isPurseInFlight() ? (EMPTY_HANDED.get(drawn) ?? drawn) : drawn;
+          // Only a hold of several turns is still at its start with more than one turn to go.
+          return justStarted && framesLeft <= 1 ? (QUICK.get(carried) ?? carried) : carried;
         },
 
         /** Whether the purse she threw is still to be seen (its first picture is the one in her hand). */
