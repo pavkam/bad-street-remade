@@ -1,5 +1,4 @@
-import { effect, TUNE } from './effects/index.js';
-import score from './effects/granny-projectile.json' with { type: 'json' };
+import { cue, TUNE } from './effects/cue.js';
 
 /** The granny throws her purse. */
-export const grannyProjectile = effect(score, TUNE);
+export const grannyProjectile = cue('granny-projectile', TUNE);

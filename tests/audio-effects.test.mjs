@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { channel } from '../dist/audio/channel.js';
 import { jump } from './audio-cues/retired-cues/index.mjs';
+import { tonesOf } from '../dist/audio/performance.js';
 import { synthesizer } from '../dist/audio/synthesizer.js';
 import { game as createGame } from '../dist/game/game.js';
 import { glideTo, NO_OUTPUT, play, rest, track } from '../dist/audio/index.js';
@@ -67,27 +68,16 @@ for (const [name, original] of Object.entries(INNER_VOICES)) {
     const live = channel(sound.parts[1]);
     const archived = channel(() => original(archivedComposer()));
     let heard = false;
-    const audio = synthesizer({
-      ...NO_OUTPUT,
-      playTones(frequencies) {
-        heard ||= frequencies[1] > 0;
-      },
-    });
-
-    audio.play(sound, name);
 
     for (let step = 0; step < (name === 'street-theme' ? 3072 : 180); step++) {
       live.step();
       archived.step();
       assert.equal(live.playing, archived.playing, `step ${step}`);
       assert.deepEqual(live.heard, archived.heard, `step ${step}`);
-
-      if (step % 2 === 0) {
-        audio.tick();
-      }
+      heard ||= live.heard.pitch > 0;
     }
 
-    assert.ok(heard, 'the restored part reached the speaker');
+    assert.ok(heard, 'the restored part is heard');
   });
 }
 
@@ -107,49 +97,53 @@ test('each call to track.channels starts independent parts at the beginning', ()
   }
 });
 
-test('a track accepts any positive number of simultaneous parts', () => {
-  const parts = Array.from({ length: 32 }, (_, i) => () => [play('A4', 111, { cents: i })]);
-  const requests = [];
-  const audio = synthesizer({ ...NO_OUTPUT, playTones: (tones) => requests.push(tones) });
-
-  assert.throws(() => track([]), RangeError);
-  audio.play(track(parts), 'chord');
-  audio.tick();
-  assert.equal(new Set(requests[0]).size, 32);
-  assert.ok(requests[0].every((hz) => hz > 0));
-});
-
-test('rests and shorter parts leave silent slots until the last part finishes', () => {
+/** What a track asks of the speaker as the music, a list of pitches for each tick. */
+function music(score, ticks) {
   const requests = [];
   const audio = synthesizer({
     ...NO_OUTPUT,
     playTones: (tones) => requests.push(tones),
     silence: () => requests.push([]),
   });
+
+  audio.enqueue(score);
+  audio.playMusic();
+
+  for (let tick = 0; tick < ticks; tick++) {
+    audio.tick();
+  }
+
+  return requests;
+}
+
+test('a track accepts any positive number of simultaneous parts', () => {
+  const parts = Array.from({ length: 32 }, (_, i) => () => [play('A4', 111, { cents: i })]);
+  const [tones] = music(track(parts), 1);
+
+  assert.throws(() => track([]), RangeError);
+  assert.equal(new Set(tones).size, 32);
+  assert.ok(tones.every((hz) => hz > 0));
+});
+
+test('rests and shorter parts leave silent slots until the last part finishes', () => {
   const chord = track([
     () => [play('A4', 28)],
     () => [rest(56), play('A4', 83, { legato: true })],
     () => [play('A5', 139, { legato: true })],
     () => [play('C1', 28)],
   ]);
-
-  audio.play(chord, 'chord');
-  audio.tick();
+  // The music takes two steps on its first tick; an effect opens with the first step alone.
+  const requests = tonesOf(chord, { waves: Array(4).fill('square') });
   const [[note, , octave, low]] = requests;
 
   assert.ok(low > 0 && low < 47);
   assert.equal(octave, note * 2);
-  assert.deepEqual(requests[0], [note, 0, octave, low]);
-  audio.tick();
-  audio.tick();
-  assert.ok(audio.isPlaying(chord));
-  assert.deepEqual(requests.slice(1), [
+  assert.deepEqual(requests, [
+    [note, 0, octave, low],
     [0, note, octave, 0],
     [0, note, octave, 0],
   ]);
-  audio.tick();
-  assert.equal(audio.isPlaying(chord), false);
-  assert.deepEqual(requests[3], []);
+  assert.deepEqual(music(chord, 4).at(-1), []);
 });
 
 // Measured numbers: the lowest pitch that is heard, and the pitch at which a sweep folds back to the bottom.

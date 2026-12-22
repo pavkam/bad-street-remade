@@ -3,29 +3,28 @@ import test from 'node:test';
 import { patchMs, renderPatch } from '../dist/audio/percussion.js';
 import { NO_OUTPUT } from '../dist/audio/index.js';
 import { synthesizer } from '../dist/audio/synthesizer.js';
-import { STEPS_PER_TICK } from '../dist/audio/time.js';
 import { GameParameters } from '../dist/parameters.js';
-import { percussion } from '../dist/sounds/effects/index.js';
+import { scores } from '../dist/sounds/effects/scores.js';
 import * as sounds from '../dist/sounds/index.js';
 
 const RATE = 48000;
-const percussive = Object.entries(sounds).filter(([, sound]) => sound.patch);
+const percussive = Object.entries(scores).filter(([, score]) => score.layers);
 /** A fighting sound is over in a moment. These ones are longer, in milliseconds. */
-const LONGER_MS = { knockdown: 3200, recovery: 1500, fuseImpact: 1800 };
+const LONGER_MS = { knockdown: 3200, recovery: 1500, 'fuse-impact': 1800 };
 
 test('every percussive sound renders the same samples each time, whatever chance does', (t) => {
   assert.ok(percussive.length >= 16);
-  const first = percussive.map(([, { patch }]) => renderPatch(patch, RATE));
+  const first = percussive.map(([, patch]) => renderPatch(patch, RATE));
 
   t.mock.method(Math, 'random', () => assert.fail('a sound drew from the game chance'));
 
-  for (const [index, [name, { patch }]] of percussive.entries()) {
+  for (const [index, [name, patch]] of percussive.entries()) {
     assert.deepEqual(renderPatch(patch, RATE), first[index], name);
   }
 });
 
 test('every percussive sound is short, in range and starts and ends without a click', () => {
-  for (const [name, { patch }] of percussive) {
+  for (const [name, patch] of percussive) {
     const samples = renderPatch(patch, RATE);
     const peak = samples.reduce((most, sample) => Math.max(most, Math.abs(sample)), 0);
 
@@ -40,9 +39,9 @@ function listen() {
   const heard = [];
   const audio = synthesizer({
     ...NO_OUTPUT,
-    playPatch: (patch) => heard.push(['play', patch]),
-    stopPatch: (patch) => heard.push(['stop', patch]),
-    stopPatches: () => heard.push(['stop all']),
+    play: (cue) => heard.push(['play', cue]),
+    stop: (cue) => heard.push(['stop', cue]),
+    stopAll: () => heard.push(['stop all']),
   });
 
   audio.enqueue(sounds.streetTheme);
@@ -51,105 +50,88 @@ function listen() {
   return { audio, heard };
 }
 
-test('percussive sounds mix: none is dropped, and the music and selection stay', () => {
-  const { audio, heard } = listen();
-
-  audio.play(sounds.leap, 'a leap');
-  audio.play(sounds.punch, 'a punch during the leap');
-  audio.play(sounds.punch, 'and another');
-
-  assert.deepEqual(
-    heard.map(([, patch]) => patch),
-    [sounds.leap.patch, sounds.punch.patch, sounds.punch.patch],
-  );
-  assert.deepEqual(audio.sounding, []);
-  assert.ok(audio.musicPlaying);
-});
-
 test('a loop rings once while it is asked for and ends when stopped or forgotten', () => {
   const { audio, heard } = listen();
-  const { patch } = sounds.heldStrike;
+  const { heldStrike } = sounds;
 
   for (let tick = 0; tick < 24; tick++) {
     if (tick % 4 === 0) {
-      audio.play(sounds.heldStrike, 'still holding');
+      audio.play(heldStrike, 'still holding');
     }
 
     audio.tick();
   }
 
-  assert.deepEqual(heard, [['play', patch]]);
-  audio.stop(sounds.heldStrike);
-  assert.deepEqual(heard.at(-1), ['stop', patch]);
+  assert.deepEqual(heard, [['play', heldStrike]]);
+  assert.ok(audio.isHeld(heldStrike));
+  audio.stop(heldStrike);
+  assert.deepEqual(heard.at(-1), ['stop', heldStrike]);
+  assert.ok(!audio.isHeld(heldStrike));
 
   heard.length = 0;
-  audio.play(sounds.heldStrike, 'a move that is then cut off');
+  audio.play(heldStrike, 'a move that is then cut off');
 
   for (let tick = 0; tick < 10; tick++) {
     audio.tick();
   }
 
   assert.deepEqual(heard, [
-    ['play', patch],
-    ['stop', patch],
+    ['play', heldStrike],
+    ['stop', heldStrike],
   ]);
 });
 
-test('the sound switch stops the percussion and holds back new strikes', () => {
+test('the sound switch stops every cue and holds back new ones; the music switch leaves them', () => {
   const { audio, heard } = listen();
 
+  audio.play(sounds.jump, 'a jump');
+  audio.toggleMusic();
+  audio.play(sounds.punch, 'a punch without music');
+  audio.toggleMusic();
+  assert.deepEqual(heard, [
+    ['play', sounds.jump],
+    ['play', sounds.punch],
+  ]);
+
   audio.toggleSound();
-  audio.play(sounds.punch, 'muted');
-  assert.deepEqual(heard, [['stop all']]);
+  audio.play(sounds.kick, 'muted');
+  assert.deepEqual(heard.slice(2), [['stop all']]);
 });
 
-test('at the playing tempo the tune keeps its time under a pitched effect', () => {
-  const rate = GameParameters.clock.musicRate;
-
-  /** How many musical steps the tune has taken in six seconds, with an effect along the way. */
-  function steps(effect) {
-    const audio = synthesizer(NO_OUTPUT);
-    let taken = 0;
-
-    audio.enqueue(sounds.streetTheme, rate);
-    audio.playMusic();
-    const [first] = audio.music;
-    const step = first.step.bind(first);
-
-    first.step = () => {
-      taken++;
-      step();
-    };
-
+test('the tune keeps its time whatever sounds over it', () => {
+  /** When each tick of the tune falls in six seconds, with cues asked for along the way. */
+  function ticks(cues) {
+    const times = [];
+    let now = 0;
+    const note = () => times.push(now);
+    const audio = synthesizer({ ...NO_OUTPUT, playTones: note, silence: note });
     const tick = audio.timer(0);
 
-    for (let ms = 1; ms <= 6000; ms++) {
-      if (ms === 1000 && effect) {
-        audio.play(effect, 'mid phrase');
+    audio.enqueue(sounds.streetTheme, GameParameters.clock.musicRate);
+    audio.playMusic();
+
+    for (now = 1; now <= 6000; now++) {
+      if (now % 500 === 0) {
+        cues.forEach((cue) => audio.play(cue, 'mid phrase'));
       }
 
-      tick(ms);
+      tick(now);
     }
 
-    assert.ok(audio.musicPlaying);
-
-    return taken;
+    return times;
   }
 
-  const alone = steps();
+  const alone = ticks([]);
+  const { extraLife, grannyProjectile, heldStrike, punch } = sounds;
 
-  for (const name of ['grannyProjectile', 'extraLife']) {
-    const under = steps(sounds[name]);
-
-    // Within two ticks of the theme, whichever way the effect's ticks fell.
-    assert.ok(Math.abs(under - alone) <= 2 * STEPS_PER_TICK, `${name}: ${under} of ${alone}`);
-  }
+  assert.ok(alone.length > 80);
+  assert.deepEqual(ticks([extraLife, grannyProjectile, heldStrike, punch]), alone);
 });
 
 test('bad patch data fails before a fight', () => {
   const layer = { wave: 'sine', hz: 100, level: 1, decayMs: 100 };
 
-  percussion({ layers: [layer] });
+  renderPatch({ layers: [layer] }, RATE);
 
   for (const invalid of [
     { wave: 'brass' },
@@ -163,9 +145,9 @@ test('bad patch data fails before a fight', () => {
     { filter: { type: 'notch', hz: 100 } },
     { filter: { type: 'lowpass', hz: -1 } },
   ]) {
-    assert.throws(() => percussion({ layers: [{ ...layer, ...invalid }] }), /./);
+    assert.throws(() => renderPatch({ layers: [{ ...layer, ...invalid }] }, RATE), /./);
   }
 
-  assert.throws(() => percussion({ layers: [] }), /layer/);
-  assert.throws(() => percussion({ layers: [layer], gainDb: 30 }), /decibels/);
+  assert.throws(() => renderPatch({ layers: [] }, RATE), /layer/);
+  assert.throws(() => renderPatch({ layers: [layer], gainDb: 30 }, RATE), /decibels/);
 });

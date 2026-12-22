@@ -12,7 +12,7 @@ The title, menu and fights share a looping [street theme](../../../src/sounds/st
 
 Each part has its own rhythm. Every new note is struck afresh, after a gap of a few milliseconds, so a run of equal notes is heard as separate notes. Only a slur or a held note carries on unbroken. A rest leaves the other voices playing. Held notes carry a sound forward, slides bend it toward another pitch and vibrato makes it waver. The sounding parts share the available volume. The game's clock advances the music even while a menu or stage card stays still.
 
-Listen for the accompaniment and melody playing the same walking pattern. The bass keeps its pulse as the melody branches off into the fanfare. The parts can overlap within the theme. A [pitched effect](effects.md#pitched-sounds) plays on voices of its own. Its first notes slide out of the notes the theme is playing. A part coming out of silence starts directly on its first note.
+Listen for the accompaniment and melody playing the same walking pattern. The bass keeps its pulse as the melody branches off into the fanfare. The parts can overlap within the theme. A [pitched effect](effects.md#pitched-sounds) plays beside it and starts the moment it is asked for.
 
 ## What happens during a fight
 
@@ -28,4 +28,4 @@ So a kick during Granny's purse turns her down for a moment, and the music stays
 
 ## Sound switches
 
-Open the main menu or press **Esc** during play. **All Sound** controls every sound. Switch **Music** off to keep effects and silence the theme. If **Music** reads **Muted**, turning **All Sound** back on will bring the theme back. The **F1** and **F2** shortcuts also operate these switches. Muting pauses the affected playback. Returning to the [menu](../modes.md) selects music again. Entering play stops a lingering death sound if it's still selected.
+Open the main menu or press **Esc** during play. **All Sound** controls every sound. Switch **Music** off to keep effects and silence the theme. If **Music** reads **Muted**, turning **All Sound** back on will bring the theme back. The **F1** and **F2** shortcuts also operate these switches. **All Sound** cuts every sound short. **Music** lets the effects ring on. Returning to the [menu](../modes.md) selects music again. Entering play stops a lingering death sound if it's still selected.

@@ -2,18 +2,21 @@ import { browserAudioSink } from 'badstr/audio/browser-audio-sink.js';
 import { synthesizer } from 'badstr/audio/synthesizer.js';
 import { GameParameters } from 'badstr/parameters.js';
 import { AUDIO_INTERVAL_MS, AUDIO_POLL_MS } from 'badstr/audio/time.js';
-import { type Patch, patchMs } from 'badstr/audio/percussion.js';
-import { effect, percussion, type Score } from 'badstr/sounds/effects/index.js';
+import recordings from 'badstr/compiled-sounds.js';
+import type { Cue } from 'badstr/audio/index.js';
+import type { Patch } from 'badstr/audio/percussion.js';
+import { RECORDING_RATE } from 'badstr/audio/recording.js';
+import { renderedCue, renderEffect, type Score } from 'badstr/sounds/effects/index.js';
+import { scores } from 'badstr/sounds/effects/scores.js';
 import * as sounds from 'badstr/sounds/index.js';
 import { ok, requiredElement } from 'badstr/utils.js';
 
 function save(name: string, score: Score | Patch): void {
   const link = document.createElement('a');
   const json = new Blob([`${JSON.stringify(score, null, 2)}\n`], { type: 'application/json' });
-  const file = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
   link.href = URL.createObjectURL(json);
-  link.download = `${file}.json`;
+  link.download = `${name}.json`;
   link.click();
   URL.revokeObjectURL(link.href);
 }
@@ -32,14 +35,17 @@ function waveSelector(wave: string, index: number): HTMLLabelElement {
   return label;
 }
 
-/** Audition a copy of a score between runs. Leave the game's tracks untouched. */
+/** The most a cue can be raised or lowered, in decibels. */
+const MOST_LEVEL_DB = 12;
+
+/** Audition a copy of a score between runs. Leave the game's sounds untouched. */
 export function soundCheck(): void {
   const check = requiredElement('#check', HTMLButtonElement);
   const dialog = requiredElement('#sound', HTMLDialogElement);
   const choice = requiredElement('#effect', HTMLSelectElement);
   const parts = requiredElement('#voices', HTMLDivElement);
-  const bend = requiredElement('#bend', HTMLInputElement);
-  const value = requiredElement('#bend-value', HTMLOutputElement);
+  const level = requiredElement('#level', HTMLInputElement);
+  const value = requiredElement('#level-value', HTMLOutputElement);
   const theme = requiredElement('#theme', HTMLButtonElement);
   const trigger = requiredElement('#trigger', HTMLButtonElement);
   const impact = requiredElement('#impact', HTMLButtonElement);
@@ -47,13 +53,23 @@ export function soundCheck(): void {
   const originals = new Map<string, Score | Patch>();
   const edits = new Map<string, Score | Patch>();
   // The loop now being auditioned, kept so it can be released.
-  let looping: ReturnType<typeof percussion> | undefined;
+  let looping: Cue | undefined;
+  /** The cue last auditioned: the next one cuts it short. */
+  let last: Cue | undefined;
+  /** The game's cues by name: what an edit is played as. */
+  const shipped = new Map<string, Cue>();
 
-  for (const [name, sound] of Object.entries(sounds)) {
-    if ('score' in sound) {
-      const title = name.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`);
+  for (const sound of Object.values(sounds)) {
+    const cue = 'cue' in sound ? sound.cue : sound;
 
-      originals.set(name, sound.score);
+    if ('priority' in cue) {
+      const { name } = cue;
+      const title = name.replaceAll('-', ' ');
+      const written = scores[name];
+
+      ok(written, `${name} has a score`);
+      shipped.set(name, cue);
+      originals.set(name, written);
       choice.add(new Option(title.charAt(0).toUpperCase() + title.slice(1), name));
     }
   }
@@ -66,46 +82,47 @@ export function soundCheck(): void {
     return current;
   }
 
+  function showLevel(gainDb = 0): void {
+    level.value = String(gainDb);
+    value.value = `${gainDb > 0 ? '+' : ''}${String(gainDb)} dB`;
+  }
+
   function show(): void {
     const current = score();
 
-    // A percussive sound is shaped in its JSON file: it has no bend or waveforms to pick here.
-    bend.disabled = 'layers' in current;
-
-    if ('layers' in current) {
-      value.value = 'percussion';
-      parts.replaceChildren();
-
-      return;
-    }
-
-    const { bendMs, parts: voices } = current;
-
-    bend.value = String(bendMs);
-    value.value = `${String(bendMs)} ms`;
-    parts.replaceChildren(...voices.map(({ wave }, index) => waveSelector(wave, index)));
+    showLevel(current.gainDb);
+    // A percussive sound is shaped in its JSON file: it has no waveforms to pick here.
+    parts.replaceChildren(
+      ...('layers' in current
+        ? []
+        : current.parts.map(({ wave }, index) => waveSelector(wave, index))),
+    );
   }
 
   function edit(): void {
     const waves = parts.querySelectorAll('select');
-    const bendMs = bend.valueAsNumber;
-
+    const gainDb = level.valueAsNumber;
     const current = score();
 
-    ok(!('layers' in current), 'Only a pitched score can be edited here');
-    value.value = `${String(bendMs)} ms`;
-    edits.set(choice.value, {
-      ...current,
-      bendMs,
-      parts: current.parts.map((part, index) => ({ ...part, wave: waves.item(index).value })),
-    });
+    showLevel(gainDb);
+    edits.set(
+      choice.value,
+      'layers' in current
+        ? { ...current, gainDb }
+        : {
+            ...current,
+            gainDb,
+            parts: current.parts.map((part, index) => ({ ...part, wave: waves.item(index).value })),
+          },
+    );
   }
 
-  choice.value = 'lowHit';
-  bend.max = String(Math.floor(AUDIO_INTERVAL_MS));
+  choice.value = 'low-hit';
+  level.min = String(-MOST_LEVEL_DB);
+  level.max = String(MOST_LEVEL_DB);
   show();
   choice.addEventListener('change', show);
-  bend.addEventListener('input', edit);
+  level.addEventListener('input', edit);
   parts.addEventListener('change', edit);
   requiredElement('#reset-sound', HTMLButtonElement).addEventListener('click', () => {
     edits.delete(choice.value);
@@ -115,18 +132,22 @@ export function soundCheck(): void {
     save(choice.value, score());
   });
 
-  /** The chosen sound sits in the mix here as it does in the game. */
-  function mixing(): { priority: number; duckDb: number } {
-    const shipped = sounds[choice.value as keyof typeof sounds] as {
-      readonly voicing?: { readonly priority?: number; readonly duckDb?: number };
-      readonly patch?: { readonly priority?: number; readonly duckDb?: number };
-    };
-    const { priority = 1, duckDb = 0 } = shipped.voicing ?? shipped.patch ?? {};
+  /** The game's own recording, or an edit of its score that sits in the mix where the recording does. */
+  function chosen(): { cue: Cue; milliseconds: number } {
+    const { value: name } = choice;
+    const current = score();
+    const original = shipped.get(name);
 
-    return { priority, duckDb };
+    ok(original, 'Choose an effect');
+    const samples = renderEffect(current);
+
+    return {
+      cue: edits.has(name) ? { ...original, ...renderedCue(name, current, original) } : original,
+      milliseconds: (samples.length * 1000) / RECORDING_RATE,
+    };
   }
 
-  const sink = browserAudioSink();
+  const sink = browserAudioSink(recordings);
   let audio: ReturnType<typeof synthesizer> | undefined;
   let timer: number | undefined;
   /** Keeps asking for the auditioned loop, as a held move does. */
@@ -142,12 +163,14 @@ export function soundCheck(): void {
     fading = undefined;
     auditioning = false;
 
-    if (looping) {
-      audio?.stop(looping);
-      looping = undefined;
+    for (const cue of [looping, last]) {
+      if (cue) {
+        audio?.stop(cue);
+      }
     }
 
-    audio?.playMusic();
+    looping = undefined;
+    last = undefined;
     trigger.textContent = 'Trigger';
   }
 
@@ -181,23 +204,11 @@ export function soundCheck(): void {
 
     const player = synthesizer({
       ...sink,
-      releaseEffect(voicing) {
-        sink.releaseEffect?.(voicing);
-
-        // A pitched effect has ended. A percussive one gives the label back by its own timer.
-        if (holding === undefined && fading === undefined) {
-          auditioning = false;
-        }
-      },
-      playTones(frequencies, voicing) {
-        sink.playTones(frequencies, voicing);
+      playTones(frequencies, attacks) {
+        sink.playTones(frequencies, attacks);
 
         // Show the theme when its first note actually reaches the speaker.
-        if (
-          !voicing &&
-          !auditioning &&
-          (trigger.disabled || playing.textContent !== 'Street theme')
-        ) {
+        if (!auditioning && (trigger.disabled || playing.textContent !== 'Street theme')) {
           trigger.disabled = false;
           impact.disabled = false;
           playing.textContent = 'Street theme';
@@ -221,50 +232,28 @@ export function soundCheck(): void {
       return;
     }
 
-    const current = score();
-
-    if ('layers' in current) {
-      const held = current.loop === true && looping !== undefined;
-
-      release();
-
-      if (held) {
-        return;
-      }
-
-      const sound = percussion(current, mixing());
-
-      auditioning = true;
-      audio.play(sound, choice.value);
-      playing.textContent = choice.selectedOptions.item(0)?.text ?? choice.value;
-
-      if (current.loop) {
-        looping = sound;
-        trigger.textContent = 'Release';
-        holding = window.setInterval(() => audio?.play(sound, choice.value), AUDIO_INTERVAL_MS);
-      } else {
-        fading = window.setTimeout(release, patchMs(current));
-      }
-
-      return;
-    }
-
-    const loops = current.parts.some((part) => part.loop);
-
-    if (loops && trigger.textContent === 'Release') {
-      release();
-
-      return;
-    }
+    const held = looping !== undefined;
 
     // Allow a new audition to interrupt even another copy of the same effect.
     release();
+
+    if (held) {
+      return;
+    }
+
+    const { cue, milliseconds } = chosen();
+
     auditioning = true;
-    audio.play(effect(current, mixing()), choice.value);
+    audio.play(cue, choice.value);
     playing.textContent = choice.selectedOptions.item(0)?.text ?? choice.value;
 
-    if (loops) {
+    if (cue.loop) {
+      looping = cue;
       trigger.textContent = 'Release';
+      holding = window.setInterval(() => audio?.play(cue, choice.value), AUDIO_INTERVAL_MS);
+    } else {
+      last = cue;
+      fading = window.setTimeout(release, milliseconds);
     }
   });
   choice.addEventListener('change', release);

@@ -1,6 +1,4 @@
-import type { Patch } from '../audio/percussion.js';
-import { percussion, TUNE } from './effects/index.js';
-import score from './effects/knockdown.json' with { type: 'json' };
+import { cue, TUNE } from './effects/cue.js';
 
 /** The player goes down. */
-export const knockdown = percussion(score as Patch, TUNE);
+export const knockdown = cue('knockdown', TUNE);

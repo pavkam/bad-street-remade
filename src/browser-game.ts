@@ -12,6 +12,7 @@ import type { Font, Renderer } from './rendering/index.js';
 import { requiredElement, validateNumber, validateObject } from './utils.js';
 import shippedArtwork from './compiled-artwork.js';
 import fontUrl from './compiled-font.js';
+import recordings from './compiled-sounds.js';
 
 /** The browser page supplies timing, drawing and sound for each run. */
 export interface BrowserGame extends TimingProvider {
@@ -92,7 +93,7 @@ export function browserGame(
   const listeners = new AbortController();
   const { signal } = listeners;
   const renderer = browserRenderer(canvas, DisplayAspectRatio, signal);
-  const speaker = browserAudioSink();
+  const speaker = browserAudioSink(recordings);
   // Started from the date, not from Math.random, so small talk never shifts the game's own draws.
   const smallTalk = cosmeticRandom(Date.now());
   let phase: 'loading' | 'ready' | 'running' | 'disposed' = 'loading';

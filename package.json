@@ -24,6 +24,7 @@
     "check:tools": "npm run build && node tools/gates/test-files.mjs \"tests/tools/*.test.mjs\"",
     "test:e2e:browser": "npm run build && playwright test --config tests/browser-e2e/playwright.config.mjs",
     "verify": "node tools/gates/verify.mjs",
+    "sounds:bake": "npm run build && node tools/audio/bake.mjs && npm run build",
     "sounds:update": "npm run build && BADSTR_SOUNDS_UPDATE=1 playwright test --config tests/browser-e2e/playwright.config.mjs --project sounds --no-deps"
   },
   "devDependencies": {

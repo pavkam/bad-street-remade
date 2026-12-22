@@ -66,8 +66,9 @@ export function speaker(output, audio = {}) {
     },
 
     play(effect) {
-      if (effect.patch) {
-        audio.output.playPatch?.(effect.patch);
+      // A cue of the game is a recording: only a score has parts to step through.
+      if (!effect.parts) {
+        audio.output.play?.(effect);
 
         return;
       }
@@ -77,8 +78,8 @@ export function speaker(output, audio = {}) {
     },
 
     stop(effect) {
-      if (effect.patch) {
-        audio.output.stopPatch?.(effect.patch);
+      if (!effect.parts) {
+        audio.output.stop?.(effect);
       }
 
       if (playing === effect) {
@@ -101,7 +102,7 @@ export function speaker(output, audio = {}) {
     },
 
     silence() {
-      audio.output.stopPatches?.();
+      audio.output.stopAll?.();
       audio.output.silence();
     },
 

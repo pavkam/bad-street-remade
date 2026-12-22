@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { track } from '../dist/audio/index.js';
-import { extraLife } from '../dist/sounds/index.js';
+import { extraLife } from './adapters/pitched-scores.mjs';
 import {
   advanceStep,
   channelOfTrack,

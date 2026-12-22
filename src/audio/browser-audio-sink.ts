@@ -1,16 +1,16 @@
 import { ok } from '../utils.js';
 import { CENTS_PER_OCTAVE } from './pitch.js';
-import { validateFrequencies, validateNoise } from './validation.js';
-import type { AudioSink, Mixing, NoiseBurst, Voicing } from './index.js';
-import { type Patch, renderPatch } from './percussion.js';
+import { readRecording, RECORDING_RATE, type Recordings } from './recording.js';
+import { validateCue, validateFrequencies, validateNoise } from './validation.js';
+import type { AudioSink, Cue, NoiseBurst } from './index.js';
 
-/** The gain of the output, which the tone and the noise share (1 is full scale). */
-const OUTPUT_VOLUME = 0.18;
-/** The gain of the percussive patches, which skip the tone's filters so their snap comes through. */
-const PATCH_VOLUME = 0.45;
-/** Time constant of the fade that takes a patch out early or before its next strike, in seconds. */
-const PATCH_FADE_SECONDS = 0.003;
-const PATCH_STOP_SECONDS = 0.025;
+/** The gain of the music (1 is full scale). */
+const MUSIC_VOLUME = 0.18;
+/** The gain of the recordings, which skip the music's filters so their snap comes through. */
+const CUE_VOLUME = 0.45;
+/** Time constant of the fade that takes a cue out early, in seconds, and when it is over. */
+const CUE_FADE_SECONDS = 0.003;
+const CUE_STOP_SECONDS = 0.025;
 /*
  * The master bus: everything sums into a trim that leaves headroom, then a compressor working as a
  * limiter, then a gain that takes back the lift the compressor adds by itself, then a safety curve.
@@ -110,7 +110,7 @@ const HALF = 0.5;
 /**
  * Duty cycle of the music's pulse wave in each slot: accompaniment, bass, melody. The accompaniment
  * is thin and plucked, the bass a full square and the melody thin and bright, so its short notes stand
- * out. Effects keep plain squares.
+ * out.
  */
 const MUSIC_DUTY = [PULSE_NARROW, PULSE_SQUARE, PULSE_NARROW] as const;
 /** Levels of the music's parts against an even share of the volume. */
@@ -150,32 +150,6 @@ function pulseWave(context: BaseAudioContext, duty: number): PeriodicWave {
   return context.createPeriodicWave(real, imag);
 }
 
-/** Where the hit of a shaking screen sits in the mix: with the blows. */
-const IMPACT_MIXING: Mixing = { priority: 2, duckDb: 4.5 };
-/** A sound that says nothing of the mix sits over the music and turns nothing down. */
-const UNRANKED = 1;
-
-/**
- * The hit that goes with a shake of the screen: a low thump, a rounded body of noise and a short high
- * crack, as long as the burst asked for.
- */
-function impactPatch(milliseconds: number): Patch {
-  return {
-    ...IMPACT_MIXING,
-    layers: [
-      { wave: 'sine', hz: 130, toHz: 50, level: 0.9, decayMs: milliseconds, curve: 1.3 },
-      {
-        wave: 'noise',
-        level: 1,
-        decayMs: milliseconds,
-        curve: 1.3,
-        filter: { type: 'lowpass', hz: 1200 },
-      },
-      { wave: 'noise', level: 0.5, decayMs: 16, filter: { type: 'highpass', hz: 3000 } },
-    ],
-  };
-}
-
 /**
  * The mix: every sound plays to its end, and while it does, the music and every sound of a lower priority
  * are turned down by its `duckDb`. The strongest duck from above applies. Nothing is silenced.
@@ -186,10 +160,10 @@ const MUFFLED_HERTZ = 3000;
 /** Time constants of dropping under a sound and swelling back, in seconds. Neither clicks. */
 const DUCK_SECONDS = 0.004;
 const SWELL_SECONDS = 0.09;
-/** A percussive sound holds the mix down while it is louder than this share of its peak. */
+/** A cue holds the mix down while it is louder than this share of its peak. */
 const AUDIBLE_SHARE = 0.1;
 /** More strikes than this at once cannot be told apart: the oldest makes room. */
-const MOST_STRIKES = 32;
+const MOST_STRIKES = 48;
 
 /** A sound that is holding down what lies under it. */
 interface Holding {
@@ -197,28 +171,25 @@ interface Holding {
   /** The level it leaves to lower priorities, as a factor. */
   readonly level: number;
   /** The context time it lets go; a held sound lets go when it is stopped. */
-  until: number;
+  readonly until: number;
 }
 
-/** The two roads of one priority to the output: pitched voices and percussion. */
-interface Rank {
-  readonly tone: GainNode;
-  readonly patch: GainNode;
+/** A recording ready to play. */
+interface Take {
+  readonly buffer: AudioBuffer;
+  /** How long it holds the mix down, in seconds. */
+  readonly audibleSeconds: number;
 }
 
-/** One strike of a percussive sound, ringing. */
+/** One strike of a cue, ringing. */
 interface Strike {
-  readonly patch: Patch;
+  readonly cue: Cue;
   readonly source: AudioBufferSourceNode;
   readonly gain: GainNode;
   readonly holding: Holding;
 }
 
-function holdingOf({ priority = UNRANKED, duckDb = 0 }: Partial<Mixing>): Holding {
-  return { priority, level: 10 ** (-duckDb / DECIBELS_PER_TEN_FOLD), until: Infinity };
-}
-
-/** How long a rendered sound stays loud enough to hold others down, in seconds. */
+/** How long a recording stays loud enough to hold others down, in seconds. */
 function audibleSeconds(samples: Float32Array, sampleRate: number): number {
   const floor = AUDIBLE_SHARE * samples.reduce((most, value) => Math.max(most, Math.abs(value)), 0);
 
@@ -231,22 +202,17 @@ function audibleSeconds(samples: Float32Array, sampleRate: number): number {
   return length / sampleRate;
 }
 
-/** One set of oscillators: the tune's, or those of the pitched effects that play over it. */
+/** The oscillators of the tune. */
 interface Bank {
   readonly voices: Voice[];
   readonly gate: GainNode;
   plays: boolean;
-  /** An effect's hold on the mix while it plays. */
-  holding?: Holding;
 }
 
 interface Voice {
   readonly oscillator: OscillatorNode;
   readonly gain: GainNode;
   hz: number;
-  bendingUntil: number;
-  /** The duty of the pulse the oscillator plays, or zero for a native wave. */
-  duty: number;
   /** True while a pluck's ramp is scheduled on the gain. */
   shaped: boolean;
   /** Level multiplier that evens out the loudness of different waves. */
@@ -271,82 +237,90 @@ function holdAt(param: AudioParam, at: number): void {
   (param as AudioParam).setValueAtTime(value, at);
 }
 
-/** Reuse the sounding oscillator. Its detune starts at the old pitch and reaches
- * the requested pitch inside the first tick. A catch-up tick can end a bend early. */
-function tune(voice: Voice, hz: number, at: number, bendMs: number, smooth: boolean): void {
-  const { frequency, detune } = voice.oscillator;
-
-  if (voice.bendingUntil > at) {
-    detune.cancelScheduledValues(at);
-    detune.setValueAtTime(0, at);
-    voice.bendingUntil = 0;
-  }
+/** Give a sounding oscillator its next pitch. */
+function tune(voice: Voice, hz: number, at: number, smooth: boolean): void {
+  const { frequency } = voice.oscillator;
 
   if (hz > 0) {
     // A small move inside a sounding note (vibrato, a fall, a sampled glide) is eased in over the
     // tick, so it does not step. A new note, a rest or a leap stays sharp.
     const cents = voice.hz > 0 ? Math.abs(CENTS_PER_OCTAVE * Math.log2(hz / voice.hz)) : Infinity;
 
-    if (smooth && bendMs === 0 && cents > 0 && cents <= SMOOTH_MAX_CENTS) {
+    if (smooth && cents > 0 && cents <= SMOOTH_MAX_CENTS) {
       frequency.setTargetAtTime(hz, at, PITCH_SMOOTH_SECONDS);
     } else {
       frequency.setValueAtTime(hz, at);
-    }
-
-    if (bendMs > 0 && voice.hz > 0 && voice.hz !== hz) {
-      voice.bendingUntil = at + bendMs / 1000;
-      detune.setValueAtTime(CENTS_PER_OCTAVE * Math.log2(voice.hz / hz), at);
-      detune.linearRampToValueAtTime(0, voice.bendingUntil);
     }
   }
 
   voice.hz = hz;
 }
 
+/** Open the page's sound at the rate of the recordings. A browser that cannot plays them at its own. */
+function openContext(): AudioContext {
+  try {
+    return new AudioContext({ sampleRate: RECORDING_RATE });
+  } catch {
+    return new AudioContext();
+  }
+}
+
 /**
- * Play each part through its own oscillator. The tune and each pitched effect have their own, and every
- * strike of a percussive sound plays from a buffer of its own, so all of them mix, each at the level that
- * the sounds of higher priority leave it.
+ * Play each part of the tune through its own oscillator, and every strike of a cue from its recording. All
+ * of them mix, each at the level that the sounds of higher priority leave it. The recordings are read when the
+ * sound first opens, so no cue waits for its own.
  * Call `activate()` to open the Web Audio context and `close()` to release it. A browser keeps the
  * context suspended until a user gesture: calling `activate()` again from the gesture resumes it.
  */
-export function browserAudioSink(): AudioSink {
+export function browserAudioSink(recordings: Recordings = {}): AudioSink {
   let context: AudioContext | undefined;
   let music: Bank | undefined;
-  /** The voices of each pitched effect now sounding, by its instruments. */
-  const effects = new Map<Voicing, Bank>();
-  let outputGain: GainNode | undefined;
-  /** The master bus, where the percussion joins past the tone's filters. */
+  /** The master bus, where the music and the cues meet. */
   let master: AudioNode | undefined;
   let duckGain: GainNode | undefined;
   let duckFilter: BiquadFilterNode | undefined;
-  let patchGain: GainNode | undefined;
-  const ranks = new Map<number, Rank>();
+  let cueGain: GainNode | undefined;
+  /** The road of each priority to the output. */
+  const ranks = new Map<number, GainNode>();
   const holdings = new Set<Holding>();
   /** The level each ducked parameter was last sent to. */
   const levels = new Map<AudioParam, number>();
-  const pulses = new Map<number, PeriodicWave>();
-  const rendered = new WeakMap<Patch, AudioBuffer>();
-  const audible = new WeakMap<Patch, number>();
-  const impacts = new Map<number, Patch>();
+  /** The recordings by name, and the cues that bring samples of their own. */
+  const takes = new Map<string | Cue, Take | undefined>();
   /** The strikes now ringing, the oldest first. */
   const ringing = new Set<Strike>();
 
-  function makePulse(audio: BaseAudioContext, duty: number): PeriodicWave {
-    const wave = pulseWave(audio, duty);
-
-    pulses.set(duty, wave);
-
-    return wave;
-  }
-
-  function bankInto(audio: BaseAudioContext, output: AudioNode): Bank {
+  /** The gate of the tune's voices. Each part's voice is made by its first mix at the latest, and then stays. */
+  function openMusic(audio: BaseAudioContext, output: AudioNode): Bank {
     const gate = audio.createGain();
 
     gate.gain.value = 0;
     gate.connect(output);
 
     return { voices: [], gate, plays: false };
+  }
+
+  function openVoice(audio: BaseAudioContext, gate: GainNode, duty: number): Voice {
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+
+    oscillator.type = 'square';
+
+    if (duty) {
+      oscillator.setPeriodicWave(pulseWave(audio, duty));
+    }
+
+    gain.gain.value = 0;
+    oscillator.connect(gain).connect(gate);
+    oscillator.start();
+
+    return {
+      oscillator,
+      gain,
+      hz: 0,
+      shaped: false,
+      lift: duty ? 1 + NARROW_PULSE_LIFT * (HALF / duty - 1) * HALF : 1,
+    };
   }
 
   /** Without browser audio the sink stays silent. */
@@ -359,15 +333,16 @@ export function browserAudioSink(): AudioSink {
       }
 
       // Keep the context available for cleanup even if creating a node fails.
-      context = new AudioContext();
+      context = openContext();
 
-      outputGain = context.createGain();
+      const outputGain = context.createGain();
+
       duckFilter = context.createBiquadFilter();
       duckGain = context.createGain();
       const highPass = context.createBiquadFilter();
       const lowPass = context.createBiquadFilter();
 
-      outputGain.gain.value = OUTPUT_VOLUME;
+      outputGain.gain.value = MUSIC_VOLUME;
       duckFilter.type = 'lowpass';
       // At half the sample rate the filter passes everything: it colours only a ducked tune.
       duckFilter.frequency.value = context.sampleRate / 2;
@@ -379,11 +354,25 @@ export function browserAudioSink(): AudioSink {
       lowPass.type = 'lowpass';
       lowPass.frequency.value = LOW_PASS_HERTZ;
       lowPass.Q.value = LOW_PASS_Q;
-      music = bankInto(context, duckFilter);
-      addTone(context, music);
+      music = openMusic(context, duckFilter);
+      // The first voice runs from here on. How the parts' waves fall together depends on when each starts.
+      music.voices.push(openVoice(context, music.gate, MUSIC_DUTY[0]));
       // Made after the gains above, which is the order the browser tests know them by.
       master = masterBus(context);
       outputGain.connect(highPass).connect(lowPass).connect(master);
+      cueGain = context.createGain();
+      cueGain.gain.value = CUE_VOLUME;
+      cueGain.connect(master);
+
+      for (const [name, base64] of Object.entries(recordings)) {
+        if (!takes.has(name)) {
+          takes.set(
+            name,
+            takeOf(name, context, () => readRecording(base64)),
+          );
+        }
+      }
+
       await context.resume();
     } catch (error) {
       console.warn('Browser audio activation unavailable', error);
@@ -394,10 +383,8 @@ export function browserAudioSink(): AudioSink {
   async function close(): Promise<void> {
     const closing = context;
 
-    for (const bank of [music, ...effects.values()]) {
-      for (const { oscillator } of bank?.voices ?? []) {
-        oscillator.stop();
-      }
+    for (const { oscillator } of music?.voices ?? []) {
+      oscillator.stop();
     }
 
     for (const { source } of ringing) {
@@ -406,17 +393,14 @@ export function browserAudioSink(): AudioSink {
 
     ringing.clear();
     music = undefined;
-    effects.clear();
-    outputGain = undefined;
     master = undefined;
     duckGain = undefined;
     duckFilter = undefined;
-    patchGain = undefined;
+    cueGain = undefined;
     context = undefined;
     ranks.clear();
     holdings.clear();
     levels.clear();
-    pulses.clear();
 
     try {
       await closing?.close();
@@ -496,138 +480,63 @@ export function browserAudioSink(): AudioSink {
       levelAt(0, at) < muffled ? MUFFLED_HERTZ : open,
     );
 
-    for (const [priority, { tone, patch }] of ranks) {
-      glide(tone.gain, now, ends, (at) => levelAt(priority, at));
-      glide(patch.gain, now, ends, (at) => levelAt(priority, at));
+    for (const [priority, road] of ranks) {
+      glide(road.gain, now, ends, (at) => levelAt(priority, at));
     }
   }
 
-  /** The roads of a priority, made when a sound of it first plays. */
-  function rankOf(audio: BaseAudioContext, priority: number): Rank {
-    let rank = ranks.get(priority);
+  /** The road of a priority, made when a cue of it first plays. */
+  function roadOf(audio: BaseAudioContext, priority: number): GainNode {
+    let road = ranks.get(priority);
 
-    if (!rank) {
-      ok(master, 'A playing sink has an output');
-      patchGain ??= makePatchGain(audio, master);
-      rank = { tone: audio.createGain(), patch: audio.createGain() };
-      rank.tone.connect(ensureOutput());
-      rank.patch.connect(patchGain);
-      ranks.set(priority, rank);
+    if (!road) {
+      ok(cueGain, 'A playing sink has an output');
+      road = audio.createGain();
+      road.connect(cueGain);
+      ranks.set(priority, road);
     }
 
-    return rank;
+    return road;
   }
 
-  function makePatchGain(audio: BaseAudioContext, output: AudioNode): GainNode {
-    const gain = audio.createGain();
-
-    gain.gain.value = PATCH_VOLUME;
-    gain.connect(output);
-
-    return gain;
-  }
-
-  function addTone(audio: BaseAudioContext, bank: Bank): Voice {
-    const oscillator = audio.createOscillator();
-    const gain = audio.createGain();
-    const voice = { oscillator, gain, hz: 0, bendingUntil: 0, duty: 0, lift: 1, shaped: false };
-
-    oscillator.type = 'square';
-    gain.gain.value = 0;
-    oscillator.connect(gain).connect(bank.gate);
-    oscillator.start();
-    bank.voices.push(voice);
-
-    return voice;
-  }
-
-  /** Give a voice the wave its part asks for: a pulse of the tune, or a native shape of an effect. */
-  function shape(audio: BaseAudioContext, voice: Voice, index: number, voicing?: Voicing): void {
-    const wave = voicing?.waves[index] ?? 'square';
-    const duty = voicing ? 0 : (MUSIC_DUTY[index] ?? 0);
-
-    if (duty === voice.duty && (duty !== 0 || voice.oscillator.type === wave)) {
-      return;
-    }
-
-    if (duty) {
-      voice.oscillator.setPeriodicWave(pulses.get(duty) ?? makePulse(audio, duty));
-    } else {
-      voice.oscillator.type = wave;
-    }
-
-    voice.duty = duty;
-    voice.lift = duty ? 1 + NARROW_PULSE_LIFT * (HALF / duty - 1) * HALF : 1;
-  }
-
-  function playTones(
-    frequenciesHz: readonly number[],
-    voicing?: Voicing,
-    attacks?: readonly boolean[],
-  ): void {
-    validateFrequencies(frequenciesHz, voicing);
+  function playTones(frequenciesHz: readonly number[], attacks?: readonly boolean[]): void {
+    validateFrequencies(frequenciesHz);
 
     if (!context || !music) {
       return;
     }
 
-    const audio = context;
-    let bank = voicing ? effects.get(voicing) : music;
-
-    if (!bank) {
-      ok(voicing, 'Only an effect makes its voices when it sounds');
-      bank = bankInto(audio, rankOf(audio, voicing.priority ?? UNRANKED).tone);
-      effects.set(voicing, bank);
-    }
-
+    const bank = music;
+    const at = context.currentTime;
+    // Share the volume across the sounding parts. A rest never renumbers the other oscillators or
+    // resets their phase.
+    const count = frequenciesHz.filter((hz) => hz > 0).length;
     const entering = !bank.plays;
 
     while (bank.voices.length < frequenciesHz.length) {
-      addTone(audio, bank);
+      bank.voices.push(openVoice(context, bank.gate, MUSIC_DUTY[bank.voices.length] ?? 0));
     }
-
-    // An effect starts from the notes the tune is playing, so its first pitch grows out of them.
-    if (voicing && !bank.plays) {
-      for (const [index, voice] of bank.voices.entries()) {
-        voice.hz = music.plays ? (music.voices[index]?.hz ?? 0) : 0;
-      }
-    }
-
-    // Share the original volume across the sounding parts. A rest never renumbers
-    // the other oscillators or resets their phase.
-    const count = frequenciesHz.filter((hz) => hz > 0).length;
-    const at = audio.currentTime;
-
-    // A cue's own level against the others.
-    const volume = 10 ** ((voicing?.gainDb ?? 0) / DECIBELS_PER_TEN_FOLD);
-    const glide = entering ? voicing?.bendMs : voicing?.portamentoMs;
-    const bendMs = bank.plays || (voicing && music.plays) ? (glide ?? 0) : 0;
 
     for (const [index, voice] of bank.voices.entries()) {
       const hz = frequenciesHz[index] ?? 0;
-
-      shape(audio, voice, index, voicing);
-
       // A new note on a part that is already sounding is separated from the one before.
       const attack = !entering && hz > 0 && voice.hz > 0 && attacks?.[index] === true;
       const strike = attack || entering || !voice.hz;
 
-      tune(voice, hz, at, bendMs, bank.plays && !entering && !attack);
-      const decay = (voicing?.decayMs?.[index] ?? 0) / 1000;
+      tune(voice, hz, at, !entering && !attack);
 
-      // A repeated pitch or a vibrato update must not strike the same hit again.
       // The accompaniment's notes are plucked: they start at full level and sink while they sound.
-      const pluck = !voicing && index === PLUCK_SLOT && hz > 0;
+      const pluck = index === PLUCK_SLOT && hz > 0;
 
-      if ((decay || pluck) && hz && !strike) {
+      // A repeated pitch or a vibrato update must not pluck the same note again.
+      if (pluck && !strike) {
         continue;
       }
 
       const gain = voice.gain.gain;
-      const mix = voicing ? 1 : (MUSIC_LEVEL[index] ?? 1);
-      const level = hz > 0 ? (voice.lift * mix * volume) / count : 0;
+      const level = hz > 0 ? (voice.lift * (MUSIC_LEVEL[index] ?? 1)) / count : 0;
 
-      if (voicing?.decayMs?.[index] || voice.shaped) {
+      if (voice.shaped) {
         holdAt(gain, at);
         voice.shaped = false;
       }
@@ -646,81 +555,121 @@ export function browserAudioSink(): AudioSink {
         gain.linearRampToValueAtTime(level * PLUCK_FLOOR, from + PLUCK_SECONDS);
         voice.shaped = true;
       }
-
-      if (decay && hz) {
-        const settled = at + FADE_SETTLED_SECONDS;
-        const release = Math.max(settled, at + (voicing?.sustainMs ?? 0) / 1000);
-
-        gain.setValueAtTime(level, settled);
-
-        if (release > settled) {
-          gain.setValueAtTime(level, release);
-        }
-
-        // The fade-in uses the first few milliseconds; the fade-out still ends on time.
-        gain.linearRampToValueAtTime(0, at + (voicing?.sustainMs ?? 0) / 1000 + decay);
-      }
     }
 
     bank.plays = count > 0;
     openGate(bank, at);
+  }
 
-    if (voicing && bank.plays !== Boolean(bank.holding)) {
-      if (bank.holding) {
-        holdings.delete(bank.holding);
-        delete bank.holding;
-      } else {
-        bank.holding = holdingOf(voicing);
-        holdings.add(bank.holding);
-      }
-
-      mix();
+  function silence(): void {
+    if (context && music) {
+      music.plays = false;
+      openGate(music, context.currentTime);
     }
   }
 
-  function ensureOutput(): GainNode {
-    ok(outputGain, 'An active audio sink needs an output gain');
+  /** Make a recording ready to play. One that cannot be read is missed and the others still sound. */
+  function takeOf(
+    name: string,
+    audio: BaseAudioContext,
+    read: () => Float32Array<ArrayBuffer>,
+  ): Take | undefined {
+    try {
+      const samples = read();
+      const buffer = audio.createBuffer(1, samples.length, RECORDING_RATE);
 
-    return outputGain;
+      buffer.copyToChannel(samples, 0);
+
+      return { buffer, audibleSeconds: audibleSeconds(samples, RECORDING_RATE) };
+    } catch (error) {
+      console.warn(`The sound ${name} is unavailable`, error);
+
+      return undefined;
+    }
   }
 
-  /** An effect is over: close its voices, and let what lay under it swell back. Without one, all. */
-  function releaseEffect(voicing?: Voicing): void {
+  /** The recording of a cue, or its own samples, worked out once. */
+  function takeFor(audio: BaseAudioContext, cue: Cue): Take | undefined {
+    const key = cue.samples ? cue : cue.name;
+
+    if (!takes.has(key)) {
+      takes.set(
+        key,
+        takeOf(cue.name, audio, () => {
+          ok(cue.samples, 'There is no recording of it');
+
+          return cue.samples();
+        }),
+      );
+    }
+
+    return takes.get(key);
+  }
+
+  function endStrike(strike: Strike, at: number): void {
+    strike.gain.gain.setTargetAtTime(0, at, CUE_FADE_SECONDS);
+    strike.source.stop(at + CUE_STOP_SECONDS);
+    ringing.delete(strike);
+    holdings.delete(strike.holding);
+  }
+
+  /** Fade out the strikes of one cue, or all of them. */
+  function stop(cue?: Cue): void {
     if (!context) {
       return;
     }
 
-    const at = context.currentTime;
-
-    for (const [key, bank] of effects) {
-      if (voicing !== undefined && key !== voicing) {
-        continue;
-      }
-
-      effects.delete(key);
-      bank.plays = false;
-      openGate(bank, at);
-
-      // The gate has faded the voices out by then.
-      for (const { oscillator } of bank.voices) {
-        oscillator.stop(at + PATCH_STOP_SECONDS);
-      }
-
-      if (bank.holding) {
-        holdings.delete(bank.holding);
+    for (const strike of ringing) {
+      if (cue === undefined || strike.cue === cue) {
+        endStrike(strike, context.currentTime);
       }
     }
 
     mix();
   }
 
-  function silence(): void {
-    releaseEffect();
+  function play(cue: Cue): void {
+    validateCue(cue);
 
-    if (context && music) {
-      music.plays = false;
-      openGate(music, context.currentTime);
+    if (!context || !cueGain) {
+      return;
     }
+
+    const at = context.currentTime;
+    const take = takeFor(context, cue);
+
+    if (!take) {
+      return;
+    }
+
+    // A held loop has one voice. Too many strikes at once: the oldest makes room.
+    for (const strike of ringing) {
+      if ((cue.loop && strike.cue === cue) || ringing.size >= MOST_STRIKES) {
+        endStrike(strike, at);
+      }
+    }
+
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    const holding = {
+      priority: cue.priority,
+      level: 10 ** (-cue.duckDb / DECIBELS_PER_TEN_FOLD),
+      until: cue.loop ? Infinity : at + take.audibleSeconds,
+    };
+    const strike = { cue, source, gain, holding };
+
+    source.buffer = take.buffer;
+    source.loop = cue.loop === true;
+    source.connect(gain).connect(roadOf(context, cue.priority));
+
+    source.onended = () => {
+      ringing.delete(strike);
+    };
+
+    ringing.add(strike);
+    holdings.add(holding);
+    source.start();
+    mix();
   }
 
   function playNoise(noise: NoiseBurst): void {
@@ -728,100 +677,7 @@ export function browserAudioSink(): AudioSink {
     // The page shares its random draws with gameplay, so the burst still takes the ones it used to.
     // The sound itself is the same every time.
     drawPulses(noise);
-    let patch = impacts.get(noise.milliseconds);
-
-    if (!patch) {
-      patch = impactPatch(noise.milliseconds);
-      impacts.set(noise.milliseconds, patch);
-    }
-
-    playPatch(patch);
-  }
-
-  /** The samples of a patch are worked out once and reused, so every strike is identical. */
-  function bufferOf(audio: AudioContext, patch: Patch): AudioBuffer {
-    let buffer = rendered.get(patch);
-
-    if (buffer?.sampleRate !== audio.sampleRate) {
-      const samples = renderPatch(patch, audio.sampleRate);
-
-      buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
-      buffer.copyToChannel(samples, 0);
-      rendered.set(patch, buffer);
-      audible.set(patch, audibleSeconds(samples, audio.sampleRate));
-    }
-
-    return buffer;
-  }
-
-  function stopStrike(strike: Strike): void {
-    if (!context) {
-      return;
-    }
-
-    const at = context.currentTime;
-
-    strike.gain.gain.setTargetAtTime(0, at, PATCH_FADE_SECONDS);
-    strike.source.stop(at + PATCH_STOP_SECONDS);
-    ringing.delete(strike);
-    holdings.delete(strike.holding);
-  }
-
-  function stopPatch(patch: Patch): void {
-    for (const strike of ringing) {
-      if (strike.patch === patch) {
-        stopStrike(strike);
-      }
-    }
-
-    mix();
-  }
-
-  function stopPatches(): void {
-    for (const strike of ringing) {
-      stopStrike(strike);
-    }
-
-    mix();
-  }
-
-  function playPatch(patch: Patch): void {
-    if (!context || !master) {
-      return;
-    }
-
-    const audio = context;
-
-    // A held loop has one voice. Too many strikes at once: the oldest makes room.
-    for (const strike of ringing) {
-      if ((patch.loop && strike.patch === patch) || ringing.size >= MOST_STRIKES) {
-        stopStrike(strike);
-      }
-    }
-
-    const rank = rankOf(audio, patch.priority ?? UNRANKED);
-    const source = audio.createBufferSource();
-    const gain = audio.createGain();
-    const buffer = bufferOf(audio, patch);
-    const holding = holdingOf(patch);
-    const strike = { patch, source, gain, holding };
-
-    source.buffer = buffer;
-    source.loop = patch.loop === true;
-    source.connect(gain).connect(rank.patch);
-
-    source.onended = () => {
-      ringing.delete(strike);
-    };
-
-    if (!patch.loop) {
-      holding.until = audio.currentTime + (audible.get(patch) ?? buffer.duration);
-    }
-
-    ringing.add(strike);
-    holdings.add(holding);
-    source.start();
-    mix();
+    play(noise.cue);
   }
 
   return {
@@ -830,10 +686,11 @@ export function browserAudioSink(): AudioSink {
     playTones,
     playNoise,
     silence,
-    releaseEffect,
-    playPatch,
-    stopPatch,
-    stopPatches,
+    play,
+    stop,
+    stopAll: () => {
+      stop();
+    },
   };
 }
 

@@ -17,8 +17,8 @@ const SWELL_SECONDS = 0.7;
 /** The factors a blow and a long cue turn down what lies under them to. */
 const UNDER_A_BLOW = 0.596;
 const UNDER_A_TUNE = 0.398;
-/** The tune's three voices and the most that the granny's cues add: none is left running. */
-const MOST_OSCILLATORS = 20;
+/** The tune's three voices, and nothing else, are generated. */
+const MOST_OSCILLATORS = 3;
 /** No sample at the output goes past this: nothing clips. */
 const HIGHEST_PEAK = 0.98;
 /** A loop is one instance however often it is asked for, and lasts as long as its hold. */
@@ -110,7 +110,7 @@ test('every sound a fight asks for is heard in full, under or over the others', 
 
     expect(lowest, `${scene}: nothing is silenced`).toBeGreaterThan(UNDER_A_TUNE - 0.01);
     expect(lowest, `${scene}: something is turned down`).toBeLessThan(UNDER_A_BLOW + 0.01);
-    expect(result.oscillators.most, `${scene}: voices are let go`).toBeLessThanOrEqual(
+    expect(result.oscillators.most, `${scene}: only the tune is generated`).toBeLessThanOrEqual(
       MOST_OSCILLATORS,
     );
   }

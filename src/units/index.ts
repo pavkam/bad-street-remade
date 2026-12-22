@@ -4,7 +4,7 @@ import type { GameParameters } from '../parameters.js';
 import type { Attributes } from './enemies/index.js';
 import type { Hit, StrikeOrigin } from './hit.js';
 import type { UnitSignal } from './signal.js';
-import type { Track } from '../audio/index.js';
+import type { Cue } from '../audio/index.js';
 import type { RandomInteger } from '../utils.js';
 import type { PlayerOrders } from './player.js';
 import type { SpawnBehavior } from './action.js';
@@ -80,8 +80,8 @@ export interface UnitContext {
   readonly rules: UnitRules;
   /** What plays the units' sounds (see `Unit.sound`). */
   readonly audio: {
-    play(effect: Track, reason: string): void;
-    stop(effect: Track): void;
+    play(cue: Cue, reason: string): void;
+    stop(cue: Cue): void;
   };
   /** What units read of the game being played, and award for what they score. */
   readonly play: UnitPlay;

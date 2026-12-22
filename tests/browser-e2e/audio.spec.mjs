@@ -325,6 +325,7 @@ test('the impact sounds through its last pulse then falls quiet at both common s
   const levels = await page.evaluate(async () => {
     const { browserAudioSink } = await import('/dist/audio/browser-audio-sink.js');
     const { impact } = await import('/dist/sounds/impact.js');
+    const { default: recordings } = await import('/dist/compiled-sounds.js');
     const result = [];
     let randomIndex = 0;
 
@@ -344,7 +345,7 @@ test('the impact sounds through its last pulse then falls quiet at both common s
 
         async close() {}
       };
-      const speaker = browserAudioSink();
+      const speaker = browserAudioSink(recordings);
 
       await speaker.activate();
       speaker.playNoise(impact);
@@ -375,16 +376,15 @@ test('the impact sounds through its last pulse then falls quiet at both common s
   }
 });
 
-test('every percussive sound is heard over the tune, sounds the same each time and ends', async ({
-  page,
-}) => {
+test('every cue is heard over the tune, sounds the same each time and ends', async ({ page }) => {
   await page.goto(process.env.BADSTR_URL);
   const results = await page.evaluate(async () => {
     const { browserAudioSink } = await import('/dist/audio/browser-audio-sink.js');
     const { synthesizer } = await import('/dist/audio/synthesizer.js');
     const { AUDIO_INTERVAL_MS } = await import('/dist/audio/time.js');
     const sounds = await import('/dist/sounds/index.js');
-    const { patchMs } = await import('/dist/audio/percussion.js');
+    const { default: recordings } = await import('/dist/compiled-sounds.js');
+    const { readRecording } = await import('/dist/audio/recording.js');
     const rate = 48000;
     // Both strikes fall on a tick of the offline clock. A long sound has ended before it is struck
     // again, so the second strike and the end of the recording move out with its length.
@@ -416,7 +416,7 @@ test('every percussive sound is heard over the tune, sounds the same each time a
 
     /** The mix with the sound asked for at two ticks, over the theme or over silence. */
     async function render(cue, music) {
-      const speaker = browserAudioSink();
+      const speaker = browserAudioSink(recordings);
       const audio = synthesizer(speaker);
 
       await speaker.activate();
@@ -458,11 +458,11 @@ test('every percussive sound is heard over the tune, sounds the same each time a
     const results = [];
 
     for (const [name, cue] of Object.entries(sounds)) {
-      if (!cue.patch || cue.patch.loop) {
+      if (!cue.priority || cue.loop) {
         continue;
       }
 
-      const seconds = patchMs(cue.patch) / 1000;
+      const seconds = readRecording(recordings[cue.name]).length / rate;
 
       schedule(seconds);
       const { samples: theme } = await render(undefined, true);
@@ -493,7 +493,7 @@ test('every percussive sound is heard over the tune, sounds the same each time a
     return results;
   });
 
-  expect(results.length).toBeGreaterThanOrEqual(18);
+  expect(results.length).toBe(23);
 
   for (const { name, onset, difference, tail, under, later, jump } of results) {
     expect(onset, name).toBeGreaterThan(0.004);
@@ -505,7 +505,7 @@ test('every percussive sound is heard over the tune, sounds the same each time a
   }
 });
 
-test('pitched effects let the tune swell back, and a cut-off strike does not click', async ({
+test('long effects let the tune swell back, and a cut-off strike does not click', async ({
   page,
 }) => {
   await page.goto(process.env.BADSTR_URL);
@@ -514,6 +514,7 @@ test('pitched effects let the tune swell back, and a cut-off strike does not cli
     const { synthesizer } = await import('/dist/audio/synthesizer.js');
     const { GameParameters } = await import('/dist/parameters.js');
     const sounds = await import('/dist/sounds/index.js');
+    const { default: recordings } = await import('/dist/compiled-sounds.js');
     const rate = 48000;
     const duration = 6;
     let graph;
@@ -535,7 +536,7 @@ test('pitched effects let the tune swell back, and a cut-off strike does not cli
 
     /** The game's own clock: `ask` runs every 8 ms with the time of that wake. */
     async function render(ask, music = true) {
-      const speaker = browserAudioSink();
+      const speaker = browserAudioSink(recordings);
       const audio = synthesizer(speaker);
 
       await speaker.activate();
@@ -654,5 +655,34 @@ test('pitched effects let the tune swell back, and a cut-off strike does not cli
 
   for (const { name, jump } of retriggers) {
     expect(jump, `${name} cut off by the next does not click`).toBeLessThan(0.08);
+  }
+});
+
+test('the browser decodes every recording to the very samples the page reads from it', async ({
+  page,
+}) => {
+  await page.goto(process.env.BADSTR_URL);
+  const files = await page.evaluate(async () => {
+    const { default: recordings } = await import('/dist/compiled-sounds.js');
+    const { readRecording, RECORDING_RATE } = await import('/dist/audio/recording.js');
+    const context = new globalThis.OfflineAudioContext(1, 1, RECORDING_RATE);
+
+    return Promise.all(
+      Object.entries(recordings).map(async ([name, base64]) => {
+        const read = readRecording(base64);
+        const bytes = Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0));
+        const decoded = (await context.decodeAudioData(bytes.buffer)).getChannelData(0);
+        const furthest = read.reduce((most, v, i) => Math.max(most, Math.abs(v - decoded[i])), 0);
+
+        return { name, padding: decoded.length - read.length, furthest };
+      }),
+    );
+  });
+
+  expect(files.length).toBe(25);
+
+  for (const { name, padding, furthest } of files) {
+    expect(padding, `${name} has nothing added at its ends`).toBe(0);
+    expect(furthest, name).toBeLessThan(1.1 / 32768);
   }
 });

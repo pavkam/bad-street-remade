@@ -1,5 +1,11 @@
-import { validateArray, validateInteger, validateNumber, validateObject } from '../utils.js';
-import type { Mixing, NoiseBurst, Part, Voicing } from './index.js';
+import {
+  validateArray,
+  validateBoolean,
+  validateInteger,
+  validateNumber,
+  validateObject,
+} from '../utils.js';
+import type { Cue, NoiseBurst, Part, Voicing } from './index.js';
 import { AUDIO_INTERVAL_MS } from './time.js';
 
 /** Check a track without starting its parts, which may run indefinitely. */
@@ -18,12 +24,8 @@ export function validateParts(parts: readonly Part[]): void {
 }
 
 /** Check the whole mix before changing any oscillator. Zero denotes a silent part. */
-export function validateFrequencies(frequencies: readonly number[], voicing?: Voicing): void {
+export function validateFrequencies(frequencies: readonly number[]): void {
   validateArray(frequencies, 'frequencies');
-
-  if (voicing !== undefined) {
-    validateVoicing(voicing, frequencies.length);
-  }
 
   for (const hz of frequencies) {
     validateNumber(hz, 'hz');
@@ -37,30 +39,32 @@ export function validateFrequencies(frequencies: readonly number[], voicing?: Vo
 /** The most an effect can be raised or lowered against the others. */
 const MAX_GAIN_DB = 12;
 
-/** A priority is a whole rank above the music; a duck turns down by a number of decibels. */
-export function validateMixing({ priority, duckDb }: Partial<Mixing>): void {
-  if (priority !== undefined) {
-    validateInteger(priority, 'priority', 0);
+/** Check a cue: its name, a whole rank above the music and the decibels it turns lower ranks down by. */
+export function validateCue(cue: Cue): void {
+  validateObject(cue, 'cue');
+  const { name, priority, duckDb, loop = false, samples } = cue;
+
+  if (typeof name !== 'string' || !name) {
+    throw new TypeError('A cue needs the name of its recording');
   }
 
-  if (duckDb !== undefined) {
-    validateNumber(duckDb, 'duckDb');
+  validateInteger(priority, 'priority', 0);
+  validateNumber(duckDb, 'duckDb');
+  validateBoolean(loop, 'loop');
 
-    if (duckDb < 0) {
-      throw new RangeError('duckDb cannot be negative');
-    }
+  if (duckDb < 0) {
+    throw new RangeError('duckDb cannot be negative');
+  }
+
+  if (samples !== undefined && typeof samples !== 'function') {
+    throw new TypeError('The samples of a cue come from a function');
   }
 }
 
-/** A bend must settle before the next chord. Every part keeps its own oscillator. */
+/** Every part has its own instrument, and a glide settles before the next chord. */
 export function validateVoicing(voicing: Voicing, parts: number): void {
   validateObject(voicing, 'voicing');
-  validateNumber(voicing.bendMs, 'bendMs');
   validateArray(voicing.waves, 'waves');
-
-  if (voicing.bendMs < 0 || voicing.bendMs > AUDIO_INTERVAL_MS) {
-    throw new RangeError('The entry bend must fit in one audio tick');
-  }
 
   if (voicing.portamentoMs !== undefined) {
     validateNumber(voicing.portamentoMs, 'portamentoMs');
@@ -81,8 +85,6 @@ export function validateVoicing(voicing: Voicing, parts: number): void {
       throw new RangeError('gainDb must stay within 12 decibels of the music');
     }
   }
-
-  validateMixing(voicing);
 
   if (voicing.sustainMs !== undefined) {
     validateInteger(voicing.sustainMs, 'sustainMs');
@@ -113,8 +115,9 @@ const MAX_ARRAY_LENGTH = 0xffff_ffff;
 export function validateNoise(noise: NoiseBurst): void {
   validateObject(noise, 'noise');
 
-  const { milliseconds, pulses, shortestPulseMilliseconds, longestPulseMilliseconds } = noise;
+  const { milliseconds, pulses, shortestPulseMilliseconds, longestPulseMilliseconds, cue } = noise;
 
+  validateCue(cue);
   validateNumber(milliseconds, 'milliseconds');
   validateInteger(pulses, 'pulses', 1, MAX_ARRAY_LENGTH);
   validateNumber(shortestPulseMilliseconds, 'shortestPulseMilliseconds');

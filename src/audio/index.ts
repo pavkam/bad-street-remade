@@ -1,19 +1,13 @@
 /**
- * A track has one or more parts. Each part yields its own instructions.
- * The game gives tracks to `synthesizer(output)`. The page uses `browserAudioSink()`
- * and tests can supply their own output.
+ * The music is a track of one or more parts, each yielding its own instructions. The effects are cues:
+ * recordings, each with its place in the mix. The game gives both to `synthesizer(output)`. The page uses
+ * `browserAudioSink()` and tests can supply their own output.
  */
 
 import { channel, type Channel } from './channel.js';
-import type { Patch } from './percussion.js';
 import { stepsFor } from './time.js';
 import { validateObject } from '../utils.js';
-import {
-  validateFrequencies,
-  validateNoise,
-  validateParts,
-  validateVoicing,
-} from './validation.js';
+import { validateFrequencies, validateNoise, validateParts } from './validation.js';
 
 /** Instructions for writing a part. Durations are in milliseconds. */
 export { glideTo, hold, play, rest } from './instruction.js';
@@ -92,10 +86,19 @@ export interface Mixing {
   readonly duckDb: number;
 }
 
-/** Native oscillator shapes in part order and the bend into the first chord of a cue. */
-export interface Voicing extends Partial<Mixing> {
+/** A sound effect: a recording and its place in the mix. */
+export interface Cue extends Mixing {
+  /** The name of its recording. */
+  readonly name: string;
+  /** Repeat the recording until the cue is stopped, or no longer asked for. */
+  readonly loop?: boolean;
+  /** Works out the samples of a cue that has no recording, at `RECORDING_RATE`, once. */
+  readonly samples?: () => Float32Array<ArrayBuffer>;
+}
+
+/** How a pitched score is performed: its instruments, in part order. */
+export interface Voicing {
   readonly waves: readonly Exclude<OscillatorType, 'custom'>[];
-  readonly bendMs: number;
   /** Smooth later pitch changes within a sounding part over this many milliseconds. */
   readonly portamentoMs?: number;
   /** Level of the whole cue against the others, in decibels. Omitted means zero. */
@@ -111,8 +114,6 @@ interface TrackOptions {
   readonly entersAfterMs?: number;
   /** Silence before the first entrance of the music. */
   readonly pauseMs?: number;
-  /** Omit for a straight attack on square waves. */
-  readonly voicing?: Voicing;
 }
 
 /** Parts play together. The track ends when the last part finishes. */
@@ -123,9 +124,6 @@ export interface Track {
   readonly entersAfterSteps: number;
   /** Steps to wait before music first starts. */
   readonly pauseSteps: number;
-  readonly voicing?: Voicing;
-  /** A percussive sound: it plays beside the music and other sounds instead of taking the voices. */
-  readonly patch?: Patch;
   /** Start one independent channel per part. Each call starts from the beginning. */
   channels(): readonly Channel[];
 }
@@ -135,15 +133,10 @@ export function track(parts: Track['parts'], options: TrackOptions = {}): Track 
   validateParts(parts);
   validateObject(options, 'options');
 
-  const { entersAfterMs = 0, pauseMs = 0, voicing } = options;
-
-  if (voicing !== undefined) {
-    validateVoicing(voicing, parts.length);
-  }
+  const { entersAfterMs = 0, pauseMs = 0 } = options;
 
   return {
     parts,
-    ...(voicing && { voicing }),
     channels: () => parts.map(channel),
     entersAfterSteps: entersAfterMs === 0 ? 0 : stepsFor(entersAfterMs),
     pauseSteps: pauseMs === 0 ? 0 : stepsFor(pauseMs),
@@ -160,43 +153,40 @@ export interface NoiseBurst {
   readonly shortestPulseMilliseconds: number;
   /** Maximum pulse duration before stretching. */
   readonly longestPulseMilliseconds: number;
+  /** What is heard of it. */
+  readonly cue: Cue;
 }
 
-/** Output for simultaneous tones, a burst of noise or silence. */
+/** Output for the tones of the music and the recordings of the effects. */
 export interface AudioSink {
   /** Prepare the sink for playback. */
   activate(): Promise<void>;
   /** Release playback resources. The sink can be activated again. */
   close(): Promise<void>;
   /**
-   * Replace a mix: the tune's, or with a voicing that of the effect with those instruments, which
-   * plays over everything else. Each part keeps its own slot. Zero means that part is silent. The
-   * music marks the parts that have struck a new note since the last mix in `attacks`.
+   * Replace the mix of the music. Each part keeps its own slot. Zero means that part is silent. A part
+   * that has struck a new note since the last mix is marked in `attacks`.
    */
-  playTones(
-    frequenciesHz: readonly number[],
-    voicing?: Voicing,
-    attacks?: readonly boolean[],
-  ): void;
+  playTones(frequenciesHz: readonly number[], attacks?: readonly boolean[]): void;
   /** Sound the hit of a shaking screen over everything else. */
   playNoise(noise: NoiseBurst): void;
-  /** Mute the tones. Any noise already playing runs to its end. */
+  /** Mute the music. The effects play on. */
   silence(): void;
-  /** End the pitched effect with these instruments, or without any, every one. */
-  releaseEffect?(voicing?: Voicing): void;
-  /** Sound a percussive patch now, beside any strike of it still ringing. A loop has one voice. */
-  playPatch?(patch: Patch): void;
-  /** Fade every strike of a patch out early. */
-  stopPatch?(patch: Patch): void;
-  /** Fade every patch out. */
-  stopPatches?(): void;
+  /** Sound a cue now, beside any earlier strike of it still ringing. A loop has one voice. */
+  play?(cue: Cue): void;
+  /** Fade every strike of a cue out early. */
+  stop?(cue: Cue): void;
+  /** Fade every cue out. */
+  stopAll?(): void;
 }
 
 /** A silent sink for running the synthesizer without audio hardware. */
 export const NO_OUTPUT: AudioSink = {
   activate: () => Promise.resolve(),
   close: () => Promise.resolve(),
-  playTones: validateFrequencies,
+  playTones: (frequenciesHz) => {
+    validateFrequencies(frequenciesHz);
+  },
   playNoise: validateNoise,
   silence: () => undefined,
 };

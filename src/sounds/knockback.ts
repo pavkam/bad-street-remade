@@ -1,6 +1,4 @@
-import type { Patch } from '../audio/percussion.js';
-import { HIT, percussion } from './effects/index.js';
-import score from './effects/knockback.json' with { type: 'json' };
+import { cue, HIT } from './effects/cue.js';
 
 /** A blow pushes someone back. */
-export const knockback = percussion(score as Patch, HIT);
+export const knockback = cue('knockback', HIT);

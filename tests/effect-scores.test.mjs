@@ -1,29 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { glideTo, hold, NO_OUTPUT, play, rest } from '../dist/audio/index.js';
-import { synthesizer } from '../dist/audio/synthesizer.js';
+import { glideTo, hold, play, rest } from '../dist/audio/index.js';
+import { renderScore, tonesOf } from '../dist/audio/performance.js';
 import { effect } from '../dist/sounds/effects/index.js';
-import * as shippedSounds from '../dist/sounds/index.js';
+import * as pitched from './adapters/pitched-scores.mjs';
 import { retired } from './audio-cues/retired-cues/index.mjs';
 
-// The sequencer is checked on every pitched score, including the retired ones.
-const sounds = Object.fromEntries(
-  Object.entries({ ...shippedSounds, ...retired }).filter(([, sound]) => !sound.patch),
-);
-
-const {
-  heldStrike,
-  heldStrikeFinale,
-  jump,
-  knockback,
-  streetTheme,
-  thugMiddleStrike,
-  thugOuterStrike,
-} = sounds;
+// The performer is checked on every pitched score, including the retired ones.
+const sounds = { ...retired, ...pitched };
+const { heldStrike, knockback, thugMiddleStrike, thugOuterStrike } = sounds;
+const RATE = 48000;
 
 const note = { note: 'G4', ms: 56 };
 const voice = { wave: 'square', notes: [note] };
-const score = { bendMs: 16, parts: [voice] };
+const score = { parts: [voice] };
 
 test('a JSON part plays an introduction once and loops independently on every start', () => {
   const cue = effect({
@@ -46,7 +36,7 @@ test('a JSON part plays an introduction once and loops independently on every st
   const b = cue.parts[0]();
   const loop = [glideTo('A4', 250, { cents: -5, overMs: 175 }), hold(56, { on: 'G4' })];
 
-  assert.deepEqual(cue.voicing, { waves: ['triangle'], bendMs: 16 });
+  assert.deepEqual(cue.voicing, { waves: ['triangle'] });
   assert.deepEqual(
     Array.from({ length: 7 }, () => a.next().value),
     [rest(28), play('G4', 56), play('G4', 56), ...loop, ...loop],
@@ -75,8 +65,7 @@ test('bad effect data fails before a fight, including notes in the loop', () => 
     assert.throws(() => effect({ ...score, parts: [{ ...voice, ...invalid }] }), /./);
   }
 
-  assert.throws(() => effect({ ...score, bendMs: 1000 }), /bend/);
-  assert.throws(() => effect({ ...score, bendMs: -1 }), /bend/);
+  assert.throws(() => effect({ ...score, bendMs: 16 }), /Unexpected score field/);
 
   for (const sustainMs of [null, '70', -1, 0.5]) {
     assert.throws(() => effect({ ...score, sustainMs }), /sustain/);
@@ -91,72 +80,21 @@ test('bad effect data fails before a fight, including notes in the loop', () => 
   }
 });
 
-function listen() {
-  const heard = [];
-  const audio = synthesizer({
-    ...NO_OUTPUT,
-    playTones: (hz, voicing) => heard.push({ hz, voicing }),
-    silence: () => heard.push(null),
-  });
+/** The mix of a score at every tick, one pitch for each part. */
+const perform = (cue) => tonesOf(cue, cue.voicing);
 
-  audio.enqueue(streetTheme);
-  audio.playMusic();
-
-  for (let tick = 0; tick < 35; tick++) {
-    audio.tick();
-  }
-
-  const position = () => audio.music.map(({ pitch, stepsLeft }) => [pitch, stepsLeft]);
-
-  return { audio, heard, position };
-}
-
-const effectCalls = (heard) => heard.filter((call) => call?.voicing);
-const tuneCalls = (heard) => heard.filter((call) => call && !call.voicing);
-
-test('effects play over the tune on their own voices while it keeps time underneath', () => {
-  const { audio, heard, position } = listen();
-  const continuous = listen();
-  const together = () => {
-    audio.tick();
-    continuous.audio.tick();
-    assert.deepEqual(position(), continuous.position());
-    assert.deepEqual(tuneCalls(heard).at(-1), tuneCalls(continuous.heard).at(-1));
-  };
-
-  for (const cue of [jump, heldStrike, heldStrikeFinale]) {
-    audio.stop(jump);
-    audio.stop(heldStrike);
-    audio.play(cue, 'fight');
-    together();
-    assert.equal(effectCalls(heard).at(-1).voicing, cue.voicing);
-    assert.equal(effectCalls(heard).at(-1).hz.length, cue.parts.length);
-  }
-
-  audio.stop(heldStrikeFinale);
-  together();
-  assert.deepEqual(audio.sounding, []);
-});
-
-test('every finite effect ends and leaves the tune where it would have been', () => {
+test('every finite effect is performed to its end, and one that repeats for ever is refused', () => {
   for (const [name, cue] of Object.entries(sounds)) {
-    if (!cue.score || cue.score.parts.some((part) => part.loop)) {
-      continue;
+    if (cue === heldStrike) {
+      assert.throws(() => perform(cue), /a score that ends/, name);
+    } else {
+      const ticks = perform(cue);
+
+      assert.ok(ticks.length > 1 && ticks.length < 100, name);
+      assert.ok(ticks[0].some(Boolean), `${name} sounds at once`);
+      assert.ok(ticks.at(-1).some(Boolean), `${name} has no silence after it`);
+      assert.ok(ticks.every((tones) => tones.length === cue.parts.length));
     }
-
-    const { audio, heard, position } = listen();
-    const continuous = listen();
-
-    audio.play(cue, name);
-
-    for (let tick = 0; tick < 100 && audio.isPlaying(cue); tick++) {
-      audio.tick();
-      continuous.audio.tick();
-    }
-
-    assert.equal(audio.isPlaying(cue), false, name);
-    assert.ok(effectCalls(heard).length, `${name} sounded`);
-    assert.deepEqual(position(), continuous.position(), name);
   }
 });
 
@@ -165,118 +103,118 @@ test('each knife stroke opens sharply and answers with a longer, falling whistle
     [thugMiddleStrike, 1, 3],
     [thugOuterStrike, 2, 5],
   ]) {
-    const { audio, heard } = listen();
-    const whistle = [];
+    const ticks = perform(cue);
 
-    audio.play(cue, 'knife');
+    assert.equal(ticks.length, attack + answer);
 
-    for (let tick = 0; tick < attack; tick++) {
-      audio.tick();
-      const { hz } = effectCalls(heard).at(-1);
-
+    for (const hz of ticks.slice(0, attack)) {
       assert.ok(Math.max(...hz) > 900);
       assert.equal(hz[3], 0);
     }
 
-    for (let tick = 0; tick < answer; tick++) {
-      audio.tick();
-      const { hz } = effectCalls(heard).at(-1);
-
+    const whistle = ticks.slice(attack).map((hz) => {
       assert.deepEqual(hz.slice(0, 3), [0, 0, 0]);
-      assert.ok(hz[3] > 0 && hz[3] < (whistle.at(-1) ?? 600));
-      whistle.push(hz[3]);
-    }
 
+      return hz[3];
+    });
+
+    assert.ok(whistle[0] < 600);
+    assert.ok(whistle.every((hz, index) => hz > 0 && !(hz >= whistle[index - 1])));
     assert.ok(whistle.at(-1) < whistle[0] / 2);
-    audio.tick();
-    assert.equal(audio.isPlaying(cue), false);
   }
 });
 
 test('a rest, a late entrance and a sustained part survive a shorter fade', () => {
-  const cue = effect({
-    ...score,
-    parts: [
-      { ...voice, decayMs: 40, notes: [{ ...note, ms: 500 }] },
-      {
-        ...voice,
-        decayMs: 60,
-        notes: [
-          { note: 'rest', ms: 111 },
-          { ...note, ms: 500 },
-        ],
-      },
-    ],
-  });
-  const requests = [];
-  const audio = synthesizer({
-    ...NO_OUTPUT,
-    playTones: (hz) => requests.push(hz),
-    silence: () => requests.push([]),
-  });
+  const [first, gap, entrance, ...others] = perform(
+    effect({
+      ...score,
+      parts: [
+        { ...voice, decayMs: 40, notes: [{ ...note, ms: 500 }] },
+        {
+          ...voice,
+          decayMs: 60,
+          notes: [
+            { note: 'rest', ms: 111 },
+            { ...note, ms: 500 },
+          ],
+        },
+      ],
+    }),
+  );
 
-  audio.play(cue, 'staggered voices');
-  audio.tick();
-  audio.tick();
-  audio.tick();
-  assert.equal(requests[0][1], 0);
-  // Only the effect's voices are released in the gap: nothing else is asked for.
-  assert.equal(requests.length, 2, 'no output for the gap when there is no music');
-  assert.equal(requests[1][0], 0);
-  assert.ok(requests[1][1] > 0);
-  audio.tick();
-  assert.ok(audio.isPlaying(cue));
-  audio.tick();
-  assert.equal(audio.isPlaying(cue), false);
-
-  // With music, the gap plays one chord. The second voice still gets its entrance.
-  const music = listen();
-
-  music.audio.play(cue, 'staggered voices');
-  music.audio.tick();
-  assert.equal(music.heard.at(-1).voicing, cue.voicing);
-  music.audio.tick();
-  assert.equal(music.heard.at(-1).voicing, undefined);
-  assert.ok(music.heard.at(-1).hz.some(Boolean));
-  music.audio.tick();
-  assert.equal(music.heard.at(-1).voicing, cue.voicing);
-  assert.ok(music.heard.at(-1).hz[1] > 0);
-
-  audio.play(heldStrike, 'continuous grip');
-
-  for (let tick = 0; tick < 100; tick++) {
-    audio.tick();
-  }
-
-  assert.ok(audio.isPlaying(heldStrike));
+  assert.ok(first[0] > 0 && first[1] === 0);
+  assert.deepEqual(gap, [0, 0], 'the first has faded and the second is still to come');
+  assert.ok(entrance[0] === 0 && entrance[1] > 0);
+  assert.equal(others.length, 1, 'over once the second has faded');
 });
 
-test('a fading hit ends at its last audible batch, even with music muted', () => {
-  const { audio, heard, position } = listen();
+test('a fading hit ends at its last audible batch', () => {
+  assert.equal(perform(thugMiddleStrike).length, 4);
+  assert.equal(perform(thugOuterStrike).length, 7);
+  assert.equal(perform(knockback).length, 4);
+});
 
-  audio.toggleMusic();
-  const before = position();
+/** How often a stretch of samples crosses zero upwards in a second. */
+function pitchOf(samples) {
+  let crossings = 0;
 
-  for (const [cue, ticks] of [
-    [thugMiddleStrike, 4],
-    [thugOuterStrike, 7],
-    [knockback, 4],
-  ]) {
-    audio.play(cue, 'fight');
-
-    for (let tick = 0; tick < ticks; tick++) {
-      audio.tick();
-      assert.equal(heard.at(-1).voicing, cue.voicing);
-    }
-
-    audio.tick();
-    assert.equal(audio.isPlaying(cue), false);
-    assert.equal(heard.at(-1), null);
+  for (let index = 1; index < samples.length; index++) {
+    crossings += samples[index - 1] < 0 && samples[index] >= 0 ? 1 : 0;
   }
 
-  assert.deepEqual(position(), before);
-  audio.toggleMusic();
-  audio.tick();
-  assert.equal(heard.at(-1).voicing, undefined);
-  assert.notDeepEqual(position(), before);
+  return (crossings * RATE) / samples.length;
+}
+
+const peakOf = (samples) => samples.reduce((most, value) => Math.max(most, Math.abs(value)), 0);
+const render = (changes) => {
+  const cue = effect({ ...score, ...changes });
+
+  return renderScore(cue, cue.voicing, RATE);
+};
+
+test('a score becomes samples at the pitch written, starting and ending in silence', () => {
+  const samples = render({ parts: [{ ...voice, notes: [{ note: 'A4', ms: 1000 }] }] });
+  const [[hz]] = perform(effect({ parts: [{ ...voice, notes: [{ note: 'A4', ms: 1000 }] }] }));
+
+  assert.ok(Math.abs(pitchOf(samples.subarray(4800, 43200)) - hz) < 2);
+  assert.ok(Math.abs(samples[0]) < 0.001);
+  assert.ok(Math.abs(samples.at(-1)) < 0.001);
+  assert.deepEqual(samples, render({ parts: [{ ...voice, notes: [{ note: 'A4', ms: 1000 }] }] }));
+});
+
+test('a rendered part fades by its decay, and a level in decibels scales the whole cue', () => {
+  const parts = [{ ...voice, decayMs: 400, notes: [{ note: 'A4', ms: 1000 }] }];
+  const samples = render({ parts });
+  const at = (ms) => peakOf(samples.subarray((ms * RATE) / 1000, ((ms + 10) * RATE) / 1000));
+
+  assert.ok(Math.abs(at(200) / at(20) - 0.52) < 0.05, 'halfway down at half the decay');
+  assert.ok(at(420) < 0.01, 'silent after it');
+  assert.ok(Math.abs(peakOf(render({ parts, gainDb: 6.0206 })) / peakOf(samples) - 2) < 1e-3);
+});
+
+test('the parts of a chord share the level, and high notes add no false tones', () => {
+  const one = peakOf(render({ parts: [voice] }));
+  const three = peakOf(render({ parts: [voice, voice, voice] }));
+
+  assert.ok(Math.abs(three / one - 1) < 0.01);
+
+  // The partials of a square wave over half the sample rate would fold back as tones between its own.
+  const samples = render({ parts: [{ ...voice, notes: [{ note: 'G13', ms: 1000 }] }] });
+  const [[hz]] = perform(effect({ parts: [{ ...voice, notes: [{ note: 'G13', ms: 1000 }] }] }));
+  const power = (tone) => {
+    let [re, im] = [0, 0];
+
+    for (let index = 4800; index < 43200; index++) {
+      const window = 0.5 - 0.5 * Math.cos((2 * Math.PI * (index - 4800)) / 38400);
+
+      re += window * samples[index] * Math.cos((2 * Math.PI * tone * index) / RATE);
+      im += window * samples[index] * Math.sin((2 * Math.PI * tone * index) / RATE);
+    }
+
+    return re * re + im * im;
+  };
+
+  const folded = RATE - hz * (2 * Math.ceil(RATE / hz / 4) + 1);
+
+  assert.ok(power(Math.abs(folded)) < power(hz) * 1e-6);
 });

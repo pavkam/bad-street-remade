@@ -1,6 +1,4 @@
-import type { Patch } from '../audio/percussion.js';
-import { HIT, percussion } from './effects/index.js';
-import score from './effects/thug-outer-strike.json' with { type: 'json' };
+import { cue, HIT } from './effects/cue.js';
 
 /** The thug's outer strike. */
-export const thugOuterStrike = percussion(score as Patch, HIT);
+export const thugOuterStrike = cue('thug-outer-strike', HIT);

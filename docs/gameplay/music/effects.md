@@ -2,7 +2,7 @@
 
 [Gameplay](../index.md) › [Music and effects](index.md)
 
-There are two kinds of effect. **Percussive sounds** are the fighting: punches, throws, leaps, falls, knife swishes, barks and blasts. **Pitched sounds** are the jump, Granny turning, her flying purse and the award chord. Everything [mixes](index.md#what-happens-during-a-fight), and the music carries on underneath.
+There are two kinds of effect. **Percussive sounds** are the fighting: punches, throws, leaps, falls, knife swishes, barks and blasts. **Pitched sounds** are the jump, Granny turning, her flying purse and the award chord. Both are recordings, so a sound starts the moment it is asked for and is the same every time. Everything [mixes](index.md#what-happens-during-a-fight), and the music carries on underneath.
 
 ## What you hear when
 
@@ -39,7 +39,7 @@ There are two kinds of effect. **Percussive sounds** are the fighting: punches, 
 
 ## Percussive sounds
 
-Every punch, grab, swish and fall is made of synthesized thumps, filtered noise and short glides, held as layers in [effects/](../../../src/sounds/effects/). Several carry a short tune or tone over the thump, and three run longer than a blow: the fall that ends a life (a descending line), the blast (a ringing G) and the returning engine (a rising rev). Each one is rendered once and replayed, so it sounds the same every time. They mix: none is dropped or cut off because another is playing, not even by a second strike of the same sound. What ranks under a sound is [turned down](index.md#what-happens-during-a-fight) while it rings.
+Every punch, grab, swish and fall is made of synthesized thumps, filtered noise and short glides, held as layers in [effects/](../../../src/sounds/effects/). Several carry a short tune or tone over the thump, and three run longer than a blow: the fall that ends a life (a descending line), the blast (a ringing G) and the returning engine (a rising rev). They mix: none is dropped or cut off because another is playing, not even by a second strike of the same sound. What ranks under a sound is [turned down](index.md#what-happens-during-a-fight) while it rings.
 
 | Sound                                                                                                                                                                  | What requests it                                                       |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -60,7 +60,7 @@ Catching an opponent for a headbutt, low grab, knee drive, turning knee, lift, s
 
 ## Pitched sounds
 
-A pitched effect plays over the theme on voices of its own, beside any other effect. It turns the music [down](index.md#what-happens-during-a-fight) until its last note, and the fighting turns it down in turn.
+A pitched effect plays over the theme, beside any other effect. It turns the music [down](index.md#what-happens-during-a-fight) until its last note, and the fighting turns it down in turn.
 
 The player's [jump](../../../src/sounds/effects/jump.json) is a rising pitched score. Taking off into a flying kick is the percussive leap instead, so no rising tone rings over the kick.
 

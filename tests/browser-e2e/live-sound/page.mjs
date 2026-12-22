@@ -162,10 +162,6 @@ globalThis.AudioContext = class extends NativeContext {
       live.oscillators.most = Math.max(live.oscillators.most, live.oscillators.running);
       node.addEventListener('ended', () => live.oscillators.running--);
 
-      if (making) {
-        making.oscillator ??= node;
-      }
-
       return node;
     };
 
@@ -183,11 +179,11 @@ globalThis.AudioContext = class extends NativeContext {
 };
 
 /**
- * Listen to the gain that carries all of one cue: the one its buffer plays into, or the gate of its
- * pitched voices. What that gain plays into is the road of its rank, which turns it down.
+ * Listen to the gain that carries all of one cue: the one its recording plays into. What that gain plays into
+ * is the road of its rank, which turns it down.
  */
 function follow(instance) {
-  const own = instance.source ? instance.source.into : instance.oscillator?.into.into;
+  const own = instance.source?.into;
 
   if (!own) {
     return;
@@ -208,98 +204,43 @@ function follow(instance) {
 
 const names = new Map();
 
-for (const [name, cue] of Object.entries(sounds)) {
-  if (cue.patch) {
-    names.set(cue.patch.layers, name);
-  } else if (cue.voicing) {
-    names.set(cue.voicing.waves, name);
-  }
+for (const [name, sound] of Object.entries(sounds)) {
+  names.set(sound.cue ?? sound, name);
 }
 
 const now = () => live.context?.currentTime ?? 0;
 
-/** Note each cue the sink starts, and which of its calls end one. */
+/** Note each cue the sink starts. */
 function listen(speaker) {
-  const open = new Map();
-  const { playTones, playPatch, playNoise, stopPatch, releaseEffect } = speaker;
+  /** What plays a cue, with a watch on the source it makes. */
+  const watched =
+    (start, cueOf) =>
+    (...asked) => {
+      const instance = { name: names.get(cueOf(...asked)), at: now(), levels: [], ends: [] };
 
-  function begin(name, key) {
-    const instance = { name, key, at: now(), levels: [], ends: [] };
-
-    live.instances.push(instance);
-    open.set(key, instance);
-
-    return instance;
-  }
-
-  speaker.playTones = (frequencies, voicing, attacks) => {
-    const instance =
-      voicing && !open.has(voicing) ? begin(names.get(voicing.waves), voicing) : undefined;
-
-    making = instance;
-    playTones(frequencies, voicing, attacks);
-    making = undefined;
-
-    if (instance) {
+      live.instances.push(instance);
+      making = instance;
+      start(...asked);
+      making = undefined;
       follow(instance);
-    }
-  };
+    };
 
-  speaker.playPatch = (patch) => {
-    const instance = begin(names.get(patch.layers) ?? 'impact', patch);
-
-    making = instance;
-    playPatch(patch);
-    making = undefined;
-    open.delete(patch);
-    follow(instance);
-  };
-
-  speaker.playNoise = (noise) => {
-    const instance = begin('impact', noise);
-
-    making = instance;
-    playNoise(noise);
-    making = undefined;
-    open.delete(noise);
-    follow(instance);
-  };
-
-  speaker.stopPatch = (patch) => {
-    live.stops.push({ name: names.get(patch.layers), at: now(), why: 'stopPatch' });
-    stopPatch(patch);
-  };
-
-  speaker.releaseEffect = (voicing) => {
-    for (const key of open.keys()) {
-      if (voicing === undefined || key === voicing) {
-        open.delete(key);
-      }
-    }
-
-    releaseEffect(voicing);
-  };
+  speaker.play = watched(speaker.play, (cue) => cue);
+  speaker.playNoise = watched(speaker.playNoise, ({ cue }) => cue);
 }
 
 function watch(game) {
   live.game = game;
   const { play, stop, tick, playNoise } = game.audio;
 
-  game.audio.play = (effect, reason) => {
-    const name = names.get(effect.patch?.layers ?? effect.voicing?.waves);
-
-    live.requests.push({ name, at: now() });
-    play(effect, reason);
+  game.audio.play = (cue, reason) => {
+    live.requests.push({ name: names.get(cue), at: now() });
+    play(cue, reason);
   };
 
-  game.audio.stop = (effect) => {
-    const name = names.get(effect.patch?.layers ?? effect.voicing?.waves);
-
-    if (game.audio.isPlaying(effect)) {
-      live.stops.push({ name, at: now(), why: 'owner' });
-    }
-
-    stop(effect);
+  game.audio.stop = (cue) => {
+    live.stops.push({ name: names.get(cue), at: now() });
+    stop(cue);
   };
 
   game.audio.playNoise = (noise) => {

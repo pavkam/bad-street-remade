@@ -1,6 +1,31 @@
 {
-  "milliseconds": 80,
-  "pulses": 75,
-  "shortestPulseMilliseconds": 0.05,
-  "longestPulseMilliseconds": 1.85
+  "layers": [
+    {
+      "wave": "sine",
+      "hz": 130,
+      "toHz": 50,
+      "level": 0.9,
+      "decayMs": 80,
+      "curve": 1.3
+    },
+    {
+      "wave": "noise",
+      "level": 1,
+      "decayMs": 80,
+      "curve": 1.3,
+      "filter": {
+        "type": "lowpass",
+        "hz": 1200
+      }
+    },
+    {
+      "wave": "noise",
+      "level": 0.5,
+      "decayMs": 16,
+      "filter": {
+        "type": "highpass",
+        "hz": 3000
+      }
+    }
+  ]
 }

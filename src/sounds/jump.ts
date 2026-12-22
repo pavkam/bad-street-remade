@@ -1,5 +1,4 @@
-import { effect, TUNE } from './effects/index.js';
-import score from './effects/jump.json' with { type: 'json' };
+import { cue, TUNE } from './effects/cue.js';
 
 /** The player leaves the ground: a rising pitched score. */
-export const jump = effect(score, TUNE);
+export const jump = cue('jump', TUNE);

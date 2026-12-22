@@ -2,7 +2,8 @@ import { HERTZ_PER_UNIT, tuned } from '../../../dist/audio/pitch.js';
 import { writtenSound } from './score.mjs';
 import { NO_OUTPUT, track } from '../../../dist/audio/index.js';
 import { speaker } from './speaker.mjs';
-import { grannyProjectile, streetTheme } from '../../../dist/sounds/index.js';
+import { streetTheme } from '../../../dist/sounds/index.js';
+import { grannyProjectile } from '../pitched-scores.mjs';
 import { heldStrikeFinale, knockdown, recovery } from '../../audio-cues/retired-cues/index.mjs';
 
 /**

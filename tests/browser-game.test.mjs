@@ -4,8 +4,11 @@ import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import embedded from '../dist/compiled-artwork.js';
+import recordings from '../dist/compiled-sounds.js';
+import { browserAudioSink } from '../dist/audio/browser-audio-sink.js';
+import { readRecording } from '../dist/audio/recording.js';
 import { browserGame } from '../dist/browser-game.js';
-import { grannyProjectile, heldStrike, impact, punch } from '../dist/sounds/index.js';
+import { grannyProjectile, heldStrike, impact, kick, punch } from '../dist/sounds/index.js';
 import { colorOf } from '../dist/rendering/color.js';
 
 /** Native browser services are mocked at the boundary; the real game components are assembled. */
@@ -70,6 +73,7 @@ function harness(t) {
       return target;
     },
     start(at) {
+      this.started = true;
       this.startedAt = at;
     },
     stop(at) {
@@ -82,6 +86,7 @@ function harness(t) {
     currentTime = 2;
     sampleRate = 48000;
     sources = [];
+    buffers = [];
     destination = {};
     gains = [];
     oscillators = [];
@@ -117,7 +122,17 @@ function harness(t) {
     }
 
     createBuffer(channels, length, sampleRate) {
-      return { sampleRate, duration: length / sampleRate, copyToChannel() {} };
+      const buffer = {
+        sampleRate,
+        duration: length / sampleRate,
+        copyToChannel(samples) {
+          this.samples = samples;
+        },
+      };
+
+      this.buffers.push(buffer);
+
+      return buffer;
     }
 
     createBufferSource() {
@@ -567,87 +582,102 @@ test('the impact takes its 75 draws from the shared chance and always sounds the
   assert.ok(Math.abs(first.buffer.duration - impact.milliseconds / 1000) < 1e-3);
 });
 
-test('an effect grows out of the notes of the tune, and a catch-up tick clears any unfinished bend', async (t) => {
+test('every recording is read when the sound opens, once, and a cue then sounds at once', async (t) => {
   const { browser, contexts } = harness(t);
-  const { activate, playTones, silence, releaseEffect } = browser.speaker;
-  const voicing = { waves: ['triangle', 'sawtooth'], bendMs: 18 };
+  const { activate, play } = browser.speaker;
 
+  // Before the first gesture there is no sound, and nothing asked for then is played later.
+  play(punch);
   await activate();
-  playTones([220, 0]);
-  playTones([440, 660], voicing);
-  const [tune, , bass, high] = contexts[0].oscillators;
+  const [context] = contexts;
 
-  assert.deepEqual([bass.type, high.type], voicing.waves);
-  // The effect has its own voices: the tune keeps its note.
-  assert.deepEqual(tune.frequency.events, [[220, 2]]);
-  assert.deepEqual(bass.detune.events, [
-    [-1200, 2],
-    ['ramp', 0, 2.018],
-  ]);
-  assert.deepEqual(high.detune.events, []);
-  contexts[0].currentTime = 2.01;
-  playTones([500, 880], voicing);
-  assert.deepEqual(bass.detune.events.slice(2), [
-    ['cancel', 2.01],
-    [0, 2.01],
-  ]);
-  assert.deepEqual(high.detune.events, []);
-  // An effect that is over takes its voices with it: the next entrance has new ones.
-  const newest = () => contexts[0].oscillators.slice(-2);
+  assert.equal(context.buffers.length, Object.keys(recordings).length);
+  assert.deepEqual(context.sources, []);
+  play(punch);
+  play(punch);
+  play(heldStrike);
+  const [first, second, held] = context.sources;
 
-  silence();
-  playTones([440, 660], voicing);
-  assert.deepEqual(newest()[0].detune.events, [], 'no bend out of silence');
-  releaseEffect(voicing);
-  playTones([220, 330]);
-  playTones([440, 660], voicing);
-  assert.deepEqual(newest()[0].detune.events[0], [-1200, 2.01], 'it slides up from the tune again');
+  assert.ok(first.startedAt === undefined && first.started, 'without a wait');
+  assert.equal(first.buffer, second.buffer);
+  assert.equal(first.loop, false);
+  assert.equal(held.loop, true);
+  assert.equal(
+    context.buffers.length,
+    Object.keys(recordings).length,
+    'nothing is made in a fight',
+  );
+  assert.deepEqual(first.buffer.samples, readRecording(recordings.punch));
 });
 
-test('a knife glide joins pitches inside the second sound and leaves the entrance sharp', async (t) => {
-  const { browser, contexts } = harness(t);
-  const { activate, playTones, close } = browser.speaker;
-  const sound = { waves: ['square', 'triangle'], bendMs: 13, portamentoMs: 50 };
+test('a recording that is missing or damaged is reported once and costs only its own cue', async (t) => {
+  const { contexts } = harness(t);
+  const warn = t.mock.method(console, 'warn', () => {});
+  const { activate, play, playNoise, playTones, close } = browserAudioSink({
+    kick: recordings.kick,
+    punch: 'UklGRg==',
+  });
 
   await activate();
-  playTones([949, 0], sound);
-  const [context] = contexts;
-  const [, , answer] = context.oscillators;
+  const sounds = () => contexts[0].sources.length;
 
-  context.currentTime = 2.06;
-  playTones([0, 588], sound);
-  assert.deepEqual(answer.detune.events, []);
-  context.currentTime = 2.12;
-  playTones([0, 294], sound);
-  assert.deepEqual(answer.detune.events, [
-    [1200, 2.12],
-    ['ramp', 0, 2.12 + 0.05],
-  ]);
+  for (const cue of [punch, grannyProjectile, punch, grannyProjectile]) {
+    play(cue);
+  }
+
+  playNoise(impact);
+  assert.equal(sounds(), 0);
+  assert.deepEqual(
+    warn.mock.calls.map(({ arguments: [message] }) => message),
+    ['punch', 'granny-projectile', 'impact'].map((name) => `The sound ${name} is unavailable`),
+  );
+  play(kick);
+  assert.equal(sounds(), 1);
+  playTones([440]);
+  assert.equal(contexts[0].oscillators.length, 1, 'the music plays');
   await close();
 });
 
-test('a fading part keeps its tail through pitch changes and yields to the next cue', async (t) => {
-  const { browser, contexts } = harness(t);
-  const { activate, playTones, close } = browser.speaker;
-  const sound = { waves: ['square', 'triangle'], bendMs: 0, decayMs: [0, 100] };
+test('a cue can bring its own samples, worked out once', async (t) => {
+  const { contexts } = harness(t);
+  const { activate, play, close } = browserAudioSink();
+  const samples = t.mock.fn(() => new Float32Array(480).fill(0.5));
+  const thud = { name: 'thud', priority: 2, duckDb: 4, samples };
 
   await activate();
-  playTones([66, 392], sound);
-  const [context] = contexts;
-  const [, bass, accent] = levels(context);
-
-  assert.deepEqual(bass, [[0.5, 2]]);
-  assert.deepEqual(accent.at(-1), ['ramp', 0, 2.1]);
-  const firstHit = accent.slice();
-
-  context.currentTime = 2.055;
-  playTones([64, 360], sound);
-  assert.deepEqual(accent, firstHit);
-  context.currentTime = 2.07;
-  playTones([110, 220]);
-  // The tune has its own voices, so the hit's fade runs on to its end.
-  assert.deepEqual(accent, firstHit);
+  play(thud);
+  play(thud);
+  assert.equal(samples.mock.callCount(), 1);
+  assert.equal(contexts[0].sources.length, 2);
   await close();
+});
+
+test('strikes past the most at once end the oldest with a fade, and a loop has one voice', async (t) => {
+  const { browser, contexts } = harness(t);
+  const { activate, play, stop, stopAll } = browser.speaker;
+  const ended = () => contexts[0].sources.filter(({ stopAt }) => stopAt !== undefined).length;
+
+  await activate();
+
+  for (let strike = 0; strike < 48; strike++) {
+    play(punch);
+  }
+
+  assert.equal(ended(), 0);
+  play(kick);
+  assert.equal(ended(), 1);
+  const [oldest] = contexts[0].sources;
+
+  assert.deepEqual(oldest.target.gain.events, [[0, 2]]);
+  assert.ok(oldest.stopAt > 2.02, 'after its fade');
+
+  play(heldStrike);
+  play(heldStrike);
+  assert.equal(ended(), 4, 'two made room and the first turn of the loop gave way');
+  stop(kick);
+  assert.equal(ended(), 5);
+  stopAll();
+  assert.equal(ended(), contexts[0].sources.length);
 });
 
 test('a locked sink draws the same random numbers as a playing one', (t) => {
@@ -661,17 +691,13 @@ test('a locked sink draws the same random numbers as a playing one', (t) => {
 
 test('invalid frequencies and noise leave the active browser mix untouched', async (t) => {
   const { browser, contexts } = harness(t);
-  const { activate, playTones, playNoise, close } = browser.speaker;
+  const { activate, play, playTones, playNoise, close } = browser.speaker;
 
   await activate();
   playTones([220]);
   assert.throws(() => playTones([440, NaN]), RangeError);
   assert.throws(() => playNoise({ ...impact, pulses: -1 }), RangeError);
-  assert.throws(() => playTones([440], { waves: ['unknown'], bendMs: 12 }), RangeError);
-  const voice = { waves: ['sine'], bendMs: 0 };
-
-  assert.throws(() => playTones([440], { ...voice, decayMs: [] }), RangeError);
-  assert.throws(() => playTones([440], { ...voice, decayMs: [NaN] }), RangeError);
+  assert.throws(() => play({ ...punch, duckDb: NaN }), RangeError);
   const { oscillators } = contexts[0];
 
   assert.equal(oscillators.length, 1);
@@ -685,35 +711,34 @@ test('the sink shares volume across sounding parts, reuses their oscillators and
 
   await activate();
   const { oscillators } = contexts[0];
-  const volumes = () =>
-    levels(contexts[0])
-      .slice(1)
-      .map((events) => events.at(-1)[0]);
+  const volumes = () => levels(contexts[0]).map((events) => events.at(-1)[0]);
 
-  const voicing = { waves: ['square', 'square', 'square', 'square'], bendMs: 0 };
+  playTones([0, 220, 330, 440]);
+  const [, second, , fourth] = volumes();
 
-  playTones([220, 330, 440, 550], voicing);
   assert.deepEqual(
     oscillators.slice(1).map(({ frequency }) => frequency.events.at(-1)),
     [
       [220, 2],
       [330, 2],
       [440, 2],
-      [550, 2],
     ],
   );
-  assert.deepEqual(volumes(), [0.25, 0.25, 0.25, 0.25]);
-  playTones([0, 333, 0, 0], voicing);
-  assert.equal(oscillators.length, 5, 'one for the tune and four for the effect');
-  assert.deepEqual(oscillators[2].frequency.events.at(-1), [333, 2]);
-  assert.deepEqual(volumes(), [0, 1, 0, 0]);
+  playTones([0, 222, 0, 0]);
+  assert.equal(oscillators.length, 4);
+  assert.deepEqual(oscillators[1].frequency.events.at(-1), [222, 2]);
+  const alone = volumes();
+
+  assert.ok(Math.abs(alone[1] - second * 3) < 1e-9, 'one part alone has the level of three');
+  assert.deepEqual([alone[2], alone[3]], [0, 0]);
+  assert.ok(fourth > 0);
   await close();
   assert.ok(oscillators.every(({ stopped }) => stopped));
 });
 
 test('a sound turns down what ranks under it, never to silence, and lets it swell back', async (t) => {
   const { browser, contexts } = harness(t);
-  const { activate, playTones, releaseEffect, playPatch, stopPatch, close } = browser.speaker;
+  const { activate, playTones, play, stop, close } = browser.speaker;
 
   await activate();
   const [context] = contexts;
@@ -725,28 +750,31 @@ test('a sound turns down what ranks under it, never to silence, and lets it swel
   const short = 10 ** (-4.5 / 20);
 
   playTones([220, 330, 440]);
-  playTones([500, 600], grannyProjectile.voicing);
-  assert.deepEqual(course(music), [[long, 2]], 'held down for as long as the whistle plays');
-  // An oscillator plays into its own gain, then the cue's gate, then the road of the cue's rank.
-  const lower = context.oscillators.at(-1).target.target.target.gain.events;
+  play(grannyProjectile);
+  const [[held, , whistled], [swollen, whistleOver]] = course(music);
 
-  playPatch(punch.patch);
+  assert.deepEqual([held, whistled, swollen], [long, undefined, 1]);
+  assert.ok(whistleOver > 3 && whistleOver < 3.7, 'held down for as long as the whistle is loud');
+  // A strike plays into its own gain, then the road of the cue's rank.
+  const lower = context.sources[0].target.target.gain.events;
+
+  play(punch);
   const [[down, at], [up, later]] = course(lower);
 
   assert.deepEqual([down, at, up], [short, 2, 1], 'the whistle is turned down under the blow');
   assert.ok(later > 2 && later < 2.2, 'and is back as soon as the blow has rung');
-  assert.deepEqual(course(music), [[long, 2]], 'the music takes the deeper of the two');
+  assert.equal(course(music)[0][0], long, 'the music takes the deeper of the two');
 
-  releaseEffect(grannyProjectile.voicing);
+  stop(grannyProjectile);
   assert.deepEqual(course(music), [
     [short, 2],
     [1, later],
   ]);
 
   // A held loop holds the mix down until it is stopped.
-  playPatch(heldStrike.patch);
+  play(heldStrike);
   assert.equal(course(music).at(-1)[0], long);
-  stopPatch(heldStrike.patch);
+  stop(heldStrike);
   assert.equal(course(music).at(-1)[0], 1);
 
   assert.ok(
@@ -815,28 +843,6 @@ test('the accompaniment plucks each note once and sinks while it sounds', async 
   context.currentTime = 2.06;
   playTones([220, 331]);
   assert.ok(pluck.length > first, 'a note after a rest is a new pluck');
-  await close();
-});
-
-test('an effect level in decibels scales every part of that cue only', async (t) => {
-  const { browser, contexts } = harness(t);
-  const { activate, playTones, close } = browser.speaker;
-  const voicing = { waves: ['square', 'square'], bendMs: 0 };
-
-  await activate();
-  // Each cue has voices of its own: read the first part of the newest.
-  const level = () =>
-    levels(contexts[0])
-      .at(-2)
-      .filter(([kind]) => typeof kind === 'number')
-      .at(-1)[0];
-
-  playTones([220, 330], voicing);
-  assert.equal(level(), 0.5);
-  playTones([220, 330], { ...voicing, gainDb: 6.0206 });
-  assert.ok(Math.abs(level() - 1) < 1e-4, 'six decibels double the level');
-  playTones([220, 330], { ...voicing, gainDb: -6.0206 });
-  assert.ok(Math.abs(level() - 0.25) < 1e-4);
   await close();
 });
 

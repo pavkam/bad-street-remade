@@ -8,13 +8,12 @@ import * as sounds from '../dist/sounds/index.js';
 
 /** A synthesizer with the theme started, and what it asks of its output. */
 function listen() {
-  const heard = { patches: [], stopped: [], released: [], tones: [] };
+  const heard = { played: [], stopped: [], tones: 0 };
   const audio = synthesizer({
     ...NO_OUTPUT,
-    playPatch: (patch) => heard.patches.push(patch),
-    stopPatch: (patch) => heard.stopped.push(patch),
-    releaseEffect: (voicing) => heard.released.push(voicing),
-    playTones: (hertz, voicing) => heard.tones.push(voicing),
+    play: (cue) => heard.played.push(cue),
+    stop: (cue) => heard.stopped.push(cue),
+    playTones: () => heard.tones++,
   });
 
   audio.enqueue(sounds.streetTheme);
@@ -25,63 +24,39 @@ function listen() {
     audio.tick();
   }
 
-  heard.released.length = 0;
-
-  /** The instruments that sounded in one tick; undefined is the tune. */
-  const tick = () => {
-    heard.tones.length = 0;
-    audio.tick();
-
-    return new Set(heard.tones);
-  };
-
-  return { audio, heard, tick };
+  return { audio, heard };
 }
 
 const { jump, extraLife, grannyProjectile, grannyTurn, punch, kick, knockdown } = sounds;
 
-test('overlapping effects all sound, over the music and over each other', () => {
-  const { audio, heard, tick } = listen();
-  const pitched = [extraLife, grannyProjectile, jump, grannyTurn];
+test('every cue is asked of the sink at once, over the music and over each other', () => {
+  const { audio, heard } = listen();
+  const busy = [extraLife, punch, grannyProjectile, punch, kick, jump, knockdown, grannyTurn, jump];
 
-  for (const cue of [extraLife, punch, grannyProjectile, kick, jump, knockdown, grannyTurn]) {
+  heard.tones = 0;
+
+  for (const cue of busy) {
     audio.play(cue, 'a busy fight');
   }
 
-  assert.deepEqual(heard.patches, [punch.patch, kick.patch, knockdown.patch]);
-  assert.deepEqual(audio.sounding, pitched);
+  // Without waiting for the next tick, and the second strike of a cue beside the first.
+  assert.deepEqual(heard.played, busy);
 
-  // The first tick prepares the voices, the next one has them all beside the tune.
-  tick();
-  assert.deepEqual(tick(), new Set([undefined, ...pitched.map((cue) => cue.voicing)]));
-  assert.deepEqual(heard.released, [], 'none was cut off');
+  for (let tick = 0; tick < 10; tick++) {
+    audio.tick();
+  }
+
+  assert.equal(heard.tones, 10, 'the tune is mixed on every tick underneath');
+  assert.deepEqual(heard.stopped, [], 'none was cut off');
 });
 
-test('a cue asked for again sounds beside its earlier instance', () => {
-  const { audio, heard, tick } = listen();
-
-  audio.play(extraLife, 'a life');
-  tick();
-  tick();
-  audio.play(extraLife, 'another life');
-  tick();
-  const voicings = [...tick()].filter(Boolean);
-
-  assert.equal(voicings.length, 2, 'both chords are asked of the sink');
-  assert.notEqual(voicings[0], voicings[1], 'each on voices of its own');
-  assert.deepEqual(heard.released, [], 'neither is cut off');
-  assert.deepEqual(audio.sounding, [extraLife]);
-
-  audio.stop(extraLife);
-  assert.deepEqual(heard.released, voicings, 'their owner stops both');
-});
-
-test('every strike of a percussive sound is asked of the sink', () => {
+test('a menu, a title or a new street starts the tune and leaves the cues ringing', () => {
   const { audio, heard } = listen();
 
-  audio.play(punch, 'one');
-  audio.play(punch, 'two');
-  assert.deepEqual(heard.patches, [punch.patch, punch.patch]);
+  audio.play(knockdown, 'the last fall');
+  audio.play(extraLife, 'a life');
+  audio.playMusic();
+  audio.enqueue(sounds.streetTheme);
   assert.deepEqual(heard.stopped, []);
 });
 
@@ -91,21 +66,18 @@ test('an owner stops its own effect and leaves the others', () => {
   audio.play(grannyProjectile, 'a purse');
   audio.play(jump, 'a jump');
   audio.stop(grannyProjectile);
-  audio.stop(punch);
-
-  assert.deepEqual(audio.sounding, [jump]);
-  assert.deepEqual(heard.released, [grannyProjectile.voicing]);
+  assert.deepEqual(heard.stopped, [grannyProjectile]);
 });
 
 test('the fighting ranks over the long cues, and every cue over the music', () => {
   const ranks = { 1: [], 2: [] };
 
   for (const [name, sound] of Object.entries(sounds)) {
-    const mixing = sound.patch ?? sound.voicing;
+    const cue = sound.cue ?? sound;
 
-    if (mixing) {
-      assert.equal(mixing.duckDb > 0, true, `${name} turns down what lies under it`);
-      ranks[mixing.priority].push(name);
+    if (cue !== sounds.streetTheme) {
+      assert.equal(cue.duckDb > 0, true, `${name} turns down what lies under it`);
+      ranks[cue.priority].push(name);
     }
   }
 
@@ -118,5 +90,8 @@ test('the fighting ranks over the long cues, and every cue over the music', () =
     'knockdown',
     'recovery',
   ]);
-  assert.ok(ranks[2].includes('punch') && ranks[2].includes('kick'));
+
+  for (const name of ['punch', 'kick', 'impact']) {
+    assert.ok(ranks[2].includes(name), name);
+  }
 });

@@ -1,6 +1,6 @@
 ---
 name: authoring-sounds
-description: Compose, edit or audition Bad Street music and sound effects. Use for the street theme, JSON scores, pitch bends, waveforms, impact noise, and how sounds duck under those of higher priority. Use it to diagnose missing hits, stuck loops and music that restarts.
+description: Compose, edit or audition Bad Street music and sound effects. Use for the street theme, JSON scores and their recordings, waveforms, impact noise, and how sounds duck under those of higher priority. Use it to diagnose missing hits, stuck loops and music that restarts.
 ---
 
 # Author music and sound effects
@@ -41,7 +41,7 @@ The [game](../../../src/game/game.ts) enqueues the theme once. The [lobby](../..
 
 ## Fighting sounds are percussion
 
-Hits, grabs, swishes and falls are layered patches: see [writing a sound](../../../src/sounds/README.md#percussive-sounds). Like every effect they mix over the theme and each other. The pitched rules below apply to the jump, Granny's sounds, the award and the theme.
+Hits, grabs, swishes and falls are layered patches: see [writing a sound](../../../src/sounds/README.md#percussive-sounds). The pitched rules below apply to the jump, Granny's sounds, the award and the theme. Either kind is played from a recording, a WAV file in [assets/sounds](../../../assets/sounds). After any edit to a score run `npm run sounds:bake`, which makes the recordings again, and commit both.
 
 ## Write a pitched effect
 
@@ -49,7 +49,6 @@ Write pitched effects in [effects/](../../../src/sounds/effects/). The shipped o
 
 ```json
 {
-  "bendMs": 16,
   "parts": [
     {
       "wave": "square",
@@ -63,9 +62,9 @@ Write pitched effects in [effects/](../../../src/sounds/effects/). The shipped o
 }
 ```
 
-- Match voices by position. A pitched effect has oscillators of its own in the [browser](../../../src/audio/browser-audio-sink.ts), and on entry `bendMs` slides them out of the notes the theme is playing into the effect's first notes, within one tick (about 55.56 ms). Zero gives a straight attack. A part coming out of silence starts directly. Try the hit during the example's rest and during its climb.
-- Use `glideTo` for movement inside the effect. The entry bend changes the sound without adding a score step. Choose `square`, `triangle`, `sawtooth` or `sine` per part. Leave `notes: []` for a silent slot when a later part needs to keep its place. See [notes, repeats and vibrato](../../../src/sounds/README.md#notes-and-timing). Let Web Audio generate and mix the waves.
-- Create `src/sounds/effects/<effect>.json` and `src/sounds/<effect>.ts` with the same base name. For this example use `alley-hit` and follow [jump.ts](../../../src/sounds/jump.ts). Export `alleyHit = effect(score)` once and re-export it through [the sound index](../../../src/sounds/index.ts). Keep the score independent of who requests it.
+- A recording is the same whatever the theme is doing. Try the hit during the example's rest and during its climb.
+- Use `glideTo` for movement inside the effect. Choose `square`, `triangle`, `sawtooth` or `sine` per part. Leave `notes: []` for a silent slot when a later part needs to keep its place. See [notes, repeats and vibrato](../../../src/sounds/README.md#notes-and-timing). [The performance](../../../src/audio/performance.ts) works out the waves without aliasing.
+- Create `src/sounds/effects/<effect>.json` and `src/sounds/<effect>.ts` with the same base name. For this example use `alley-hit` and follow [jump.ts](../../../src/sounds/jump.ts). Export `alleyHit = cue('alley-hit', HIT)` once and re-export it through [the sound index](../../../src/sounds/index.ts). Add the score to [scores.ts](../../../src/sounds/effects/scores.ts), then run `npm run sounds:bake`. Keep the score independent of who requests it.
 
 ## Play effects over the tune
 
@@ -73,20 +72,20 @@ Call `actor.sound(alleyHit, 'the glove connects')` where the move connects. Foll
 
 - Every effect sounds when asked for, over the theme and the other effects. Asking again for one that is still sounding adds another beside it; only its owner stops it, with `audio.stop`. The theme keeps its own time. Say where a cue sits in [the mix](../../../src/sounds/README.md#the-mix) where it is exported: `HIT` for a blow, `TUNE` for a long, held or tune-like cue. A granny turning during a jump is heard with it. The theme's opening wait belongs to the first entrance.
 - Give struck or plucked parts a `decayMs`. For a sweep, set `sustainMs` to hold full volume before the fade and `portamentoMs` to glide between successive pitches. Compare [knockback](../../../tests/audio-cues/retired-cues/knockback.json) with the [Thug’s thrust](../../../tests/audio-cues/retired-cues/thug-middle-strike.json). Check the volume of every audio tick with the bass attenuated. A quiet bass part can sound silent on a laptop. Try two cuts back to back.
-- A part plays `notes` once, then repeats its optional `loop`. Plan how every loop ends. The [held strike](../../../src/sounds/effects/held-strike.json) patch has `"loop": true` and rings while it keeps being asked for. The player stops it with `audio.stop(heldStrike)` before the [finale](../../../src/sounds/effects/held-strike-finale.json), or when the hold breaks, and it also ends by itself when the requests stop. `playMusic()` starts the theme and ends the pitched effects, as the menu does.
+- Plan how every loop ends. The [held strike](../../../src/sounds/held-strike.ts) cue has `loop: true` and rings while it keeps being asked for. The player stops it with `audio.stop(heldStrike)` before the [finale](../../../src/sounds/held-strike-finale.ts), or when the hold breaks, and it also ends by itself when the requests stop. A recording needs a score that ends, so the `loop` of a part is for the theme and the archive. `playMusic()` starts the theme and leaves the effects ringing.
 - The [short impact](../../../src/sounds/effects/impact.json) belongs to a screen shake. `playNoise(impact)` sounds over the other voices. It leaves the other sounds as they are. Its duration affects the shake and it consumes a random draw per pulse, shared with gameplay.
 
 ## Listen and verify
 
-Every cue has a [fingerprint](../../../tests/sound-fingerprints/) that the browser suite compares with what the game renders, and every game event has its cues listed in [sound-events.test.mjs](../../../tests/sound-events.test.mjs). After an intended change to a score, a patch, the sink or the synthesizer, run `npm run sounds:update` and review the diff: only the cues you meant to change should move. Never update to make an unexplained failure pass. See [keeping sounds as they are](../../../src/sounds/README.md#keeping-sounds-as-they-are).
+Every cue has a [fingerprint](../../../tests/sound-fingerprints/) that the browser suite compares with what the game renders, and every game event has its cues listed in [sound-events.test.mjs](../../../tests/sound-events.test.mjs). After an intended change to a score, the sink or the synthesizer, run `npm run sounds:update` and review the diff: only the cues you meant to change should move. Never update to make an unexplained failure pass. See [keeping sounds as they are](../../../src/sounds/README.md#keeping-sounds-as-they-are).
 
-Run `npm run lab` and open [Sound Check](http://127.0.0.1:8088/#sound). It lists exported pitched effects and starts with the street theme. To audition the example pair in a scratch worktree, create `src/sounds/<theme>.ts` using `alley-theme` as the base name, export `alleyTheme` through the same index and enqueue `sounds.alleyTheme` in [Sound Check](../../../examples/punch-lab/sound-check.ts) before building the lab.
+Run `npm run lab` and open [Sound Check](http://127.0.0.1:8088/#sound). It lists every effect and starts with the street theme. To audition the example pair in a scratch worktree, create `src/sounds/<theme>.ts` using `alley-theme` as the base name, export `alleyTheme` through the same index and enqueue `sounds.alleyTheme` in [Sound Check](../../../examples/punch-lab/sound-check.ts) before building the lab.
 
-Play the theme, trigger the effect at several points and compare the bend with zero. Try **Impact** during a move and **Release** during a looping sound. **Save JSON** downloads the selected score. Replace the matching file and rebuild to use the edit. The [lab](../../../examples/punch-lab/README.md#hear-a-move-over-the-music) allows retriggering for audition. Check the mix with other sounds in play.
+Play the theme and trigger the effect at several points. Try **Impact** during a move and **Release** during a looping sound. **Save JSON** downloads the selected score. Replace the matching file and run `npm run sounds:bake` to use the edit. The [lab](../../../examples/punch-lab/README.md#hear-a-move-over-the-music) allows retriggering for audition. Check the mix with other sounds in play.
 
 ```sh
 npm run build
 node --test tests/effect-scores.test.mjs tests/audio*.test.mjs tests/sound*.test.mjs
 ```
 
-Compare the same input, clock and random choices before and after. Check [pitch, silence and song position](../../../tests/effect-scores.test.mjs) separately from [audible bends and noise](../../../tests/browser-e2e/audio.spec.mjs). Try **F2** with effects still playing and **F1** for all sound. Cover new sounds in the [catalog](../../../tests/sound-cue-catalog.test.mjs) and [lab](../../../tests/browser-e2e/punch-lab.spec.mjs) without rewriting the [independent audio evidence](../../../tests/audio-cues/README.md). Follow the [project checks](../../../AGENTS.md#verification).
+Compare the same input, clock and random choices before and after. Check [pitch, silence and song position](../../../tests/effect-scores.test.mjs) separately from [the mix in the browser](../../../tests/browser-e2e/audio.spec.mjs). Try **F2** with effects still playing and **F1** for all sound. Cover new sounds in the [catalog](../../../tests/sound-cue-catalog.test.mjs) and [lab](../../../tests/browser-e2e/punch-lab.spec.mjs) without rewriting the [independent audio evidence](../../../tests/audio-cues/README.md). Follow the [project checks](../../../AGENTS.md#verification).

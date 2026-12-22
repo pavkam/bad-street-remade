@@ -13,8 +13,7 @@ import { startCast } from './adapters/play-stage.mjs';
 import { unitKinds } from './adapters/shipped.mjs';
 
 // The sound each thing that happens in a game asks for. A cue that a change of unit code drops,
-// renames or moves shows here by name, and so does a pitched one that is asked for and turned away
-// by one of a higher priority. How each cue sounds is checked in
+// renames or moves shows here by name. How each cue sounds is checked in
 // tests/browser-e2e/sound-fingerprints.spec.mjs.
 
 const NAMES = new Map(Object.entries(sounds).map(([name, sound]) => [sound, name]));
@@ -45,14 +44,14 @@ function listen(game) {
     reasons.add(reason);
     play(sound, reason);
 
-    if (sound.patch?.loop) {
+    if (sound.loop) {
       ringing = sound;
     }
   };
 
   game.audio.stop = (sound) => {
-    // Stopping what is not selected changes nothing, except for a loop of percussion.
-    if (ringing === sound || game.audio.isPlaying(sound)) {
+    // Only a held loop is still sure to be ringing when its owner stops it.
+    if (ringing === sound) {
       ringing = undefined;
       note(`stop ${NAMES.get(sound)}`);
     }

@@ -78,7 +78,7 @@ test('each knife stroke swishes once, and contact is heard beside the last swish
     const heard = [];
     const stage = startCast({
       cast: [{ preset: 'thug-from-right', x }],
-      speaker: { ...NO_OUTPUT, playPatch: (patch) => heard.push(patch) },
+      speaker: { ...NO_OUTPUT, play: (cue) => heard.push(cue) },
     });
     const fighter = stage.game.playfield.units.present()[1];
     const { audio } = stage.game;
@@ -97,13 +97,15 @@ test('each knife stroke swishes once, and contact is heard beside the last swish
     return heard;
   }
 
-  const thrust = thugMiddleStrike.patch;
-  const swing = thugOuterStrike.patch;
-
-  assert.deepEqual(listen('upperThrust', 152, 12), [thrust, spinningHit.patch]);
-  assert.deepEqual(listen('crossSlash', 152, 12), [swing, spinningHit.patch]);
+  assert.deepEqual(listen('upperThrust', 152, 12), [thugMiddleStrike, spinningHit]);
+  assert.deepEqual(listen('crossSlash', 152, 12), [thugOuterStrike, spinningHit]);
   // Just outside reach, each stroke is heard. The last two are back to back.
-  assert.deepEqual(listen('repeatedAttack', 220, 27), [thrust, swing, thrust, swing]);
+  assert.deepEqual(listen('repeatedAttack', 220, 27), [
+    thugMiddleStrike,
+    thugOuterStrike,
+    thugMiddleStrike,
+    thugOuterStrike,
+  ]);
 });
 
 test('a held knife and a thrown object exclude each other until the cut ends', () => {

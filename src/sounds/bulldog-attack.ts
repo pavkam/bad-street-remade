@@ -1,6 +1,4 @@
-import type { Patch } from '../audio/percussion.js';
-import { HIT, percussion } from './effects/index.js';
-import score from './effects/bulldog-attack.json' with { type: 'json' };
+import { cue, HIT } from './effects/cue.js';
 
 /** The bulldog barks as it attacks. */
-export const bulldogAttack = percussion(score as Patch, HIT);
+export const bulldogAttack = cue('bulldog-attack', HIT);

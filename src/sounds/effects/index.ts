@@ -1,4 +1,5 @@
 import {
+  type Cue,
   glideTo,
   hold,
   type Instruction,
@@ -12,8 +13,11 @@ import {
   type VibratoOptions,
   type Voicing,
 } from '../../audio/index.js';
-import { type Patch, patchMs, validatePatch } from '../../audio/percussion.js';
+import { type Patch, renderPatch } from '../../audio/percussion.js';
+import { renderScore } from '../../audio/performance.js';
 import { HERTZ_PER_UNIT } from '../../audio/pitch.js';
+import { RECORDING_RATE } from '../../audio/recording.js';
+import { validateVoicing } from '../../audio/validation.js';
 import { validateArray, validateInteger, validateNumber, validateObject } from '../../utils.js';
 import presets from './vibrato.json' with { type: 'json' };
 
@@ -38,7 +42,6 @@ interface Voice {
 }
 
 export interface Score {
-  readonly bendMs: number;
   /** Duration of the glide between successive pitches within the effect. */
   readonly portamentoMs?: number;
   /** Keep a moving attack at full volume for this long before its decay. */
@@ -48,9 +51,9 @@ export interface Score {
   readonly parts: readonly Voice[];
 }
 
-/** Keep the source available to sound editors. Only the track reaches playback. */
+/** A pitched score, read: its parts and the instruments that play them. */
 export interface Effect extends Track {
-  readonly score: Score;
+  readonly voicing: Voicing;
 }
 
 interface VibratoPreset {
@@ -175,52 +178,41 @@ function part(voice: Voice): Part {
   };
 }
 
-/** A percussive sound, read from its layers. Its one silent part only says how long it rings. */
-export interface Percussion extends Track {
-  readonly patch: Patch;
-  readonly score: Patch;
-}
-
-/*
- * How loud each cue sits in the mix (../README.md, "The mix"). Every cue asked for plays to its end. While one
- * sounds, the music and every cue of a lower priority are turned down by its `duckDb` decibels, and they
- * swell back after it. The music is priority 0.
- */
-
-/** Long and tune-like cues: over the music, under the fighting. */
-export const TUNE: Mixing = { priority: 1, duckDb: 8 };
-
-/** Blows and other short sounds of the fight: on top. */
-export const HIT: Mixing = { priority: 2, duckDb: 4.5 };
-
-/** Check the layers and wrap them as a track, so it is requested and stopped like any sound. */
-export function percussion(score: Patch, mixing: Partial<Mixing> = {}): Percussion {
-  validatePatch(score);
-  const duration = patchMs(score);
-  const silent: Part = () => [rest(duration)];
-  const patch = { ...score, ...mixing };
-
-  validatePatch(patch);
-
-  return { ...track([silent]), patch, score };
-}
-
-/** The track factory checks all waveform names and the entry bend before playback. */
-export function effect(score: Score, mixing: Partial<Mixing> = {}): Effect {
-  checkFields(score, ['parts', 'bendMs', 'portamentoMs', 'sustainMs', 'gainDb']);
+/** Read a pitched score. All its notes, waveforms and times are checked. */
+export function effect(score: Score): Effect {
+  checkFields(score, ['parts', 'portamentoMs', 'sustainMs', 'gainDb']);
   validateArray(score.parts, 'parts');
   const parts = score.parts.map(part);
   const waves = score.parts.map(({ wave }) => wave) as Voicing['waves'];
   const decayMs = score.parts.map(({ decayMs = 0 }) => decayMs);
   const voicing = {
     waves,
-    bendMs: score.bendMs,
     ...(score.portamentoMs !== undefined && { portamentoMs: score.portamentoMs }),
     ...(score.sustainMs !== undefined && { sustainMs: score.sustainMs }),
     ...(score.gainDb !== undefined && { gainDb: score.gainDb }),
     ...(decayMs.some((time) => time !== 0) && { decayMs }),
-    ...mixing,
   };
 
-  return { ...track(parts, { voicing }), score };
+  validateVoicing(voicing, parts.length);
+
+  return { ...track(parts), voicing };
+}
+
+/** The samples of a cue, worked out from its score: a pitched one, or the layers of a percussive one. */
+export function renderEffect(
+  score: Score | Patch,
+  rate = RECORDING_RATE,
+): Float32Array<ArrayBuffer> {
+  if ('layers' in score) {
+    return renderPatch(score, rate);
+  }
+
+  const { voicing, ...track } = effect(score);
+
+  return renderScore(track, voicing, rate);
+}
+
+/** A cue without a recording: its samples are worked out when it first plays. */
+export function renderedCue(name: string, score: Score | Patch, mixing: Mixing): Cue {
+  return { name, ...mixing, samples: () => renderEffect(score) };
 }

@@ -7,6 +7,7 @@ import { keepImportsExceptPictures, pngImport } from './png-import.mjs';
 import { bundleOptions, bundlePage, GENERATED, inRoot, root } from './page-bundle.mjs';
 import { pictureFolder } from './picture-folder.mjs';
 import { pictureModule } from './picture-pack.mjs';
+import { recordings } from './recordings.mjs';
 import { shippedArtwork } from './shipped-artwork.mjs';
 import { spriteSizes } from './sprite-sizes.mjs';
 
@@ -76,6 +77,7 @@ await writeModule(
   'data:font/woff2;base64,' +
     readFileSync(inRoot('assets/fonts/press-start-2p-latin.woff2')).toString('base64'),
 );
+await writeModule(GENERATED.sounds, recordings());
 await putPicturesIn();
 
 await mkdir(new URL('../../dist/data', import.meta.url), { recursive: true });

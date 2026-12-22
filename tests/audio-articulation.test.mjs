@@ -8,7 +8,7 @@ function marks(instructions, ticks) {
   const heard = [];
   const audio = synthesizer({
     ...NO_OUTPUT,
-    playTones: (hertz, voicing, attacks) => heard.push(attacks?.[0]),
+    playTones: (hertz, attacks) => heard.push(attacks?.[0]),
     silence: () => heard.push('quiet'),
   });
 

@@ -10,6 +10,7 @@ export const inRoot = (path) => fileURLToPath(new URL(`../../${path}`, import.me
 export const GENERATED = {
   font: inRoot('dist/compiled-font.js'),
   artwork: inRoot('dist/compiled-artwork.js'),
+  sounds: inRoot('dist/compiled-sounds.js'),
   spriteSizes: inRoot('dist/units/shared/compiled-sprite-sizes.js'),
 };
 
@@ -30,6 +31,7 @@ export const authoredContent = {
     builder.onResolve({ filter: /compiled-artwork\.js$/ }, () => ({
       path: GENERATED.artwork,
     }));
+    builder.onResolve({ filter: /compiled-sounds\.js$/ }, () => ({ path: GENERATED.sounds }));
     builder.onResolve({ filter: /compiled-sprite-sizes\.js$/ }, () => ({
       path: GENERATED.spriteSizes,
     }));

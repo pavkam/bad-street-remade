@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { patchMs, renderPatch } from '../dist/audio/percussion.js';
-import { jump, kick, leap, punch } from '../dist/sounds/index.js';
+import { scores } from '../dist/sounds/effects/scores.js';
+import { jump, kick, leap } from '../dist/sounds/index.js';
 import { simulationSteps } from '../dist/timing.js';
 import { Facing } from '../dist/units/facing.js';
 import { step } from '../dist/units/shared/frames.js';
@@ -11,11 +12,11 @@ import { unitKinds, unitSpawns } from './adapters/shipped.mjs';
 // Every move that lands with a leg is heard as the same kick, which stands out over a punch.
 
 const rms = (samples) => Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length);
-const loudness = ({ patch }) => rms(renderPatch(patch, 48000).subarray(0, 48000 * 0.08));
+const loudness = (patch) => rms(renderPatch(patch, 48000).subarray(0, 48000 * 0.08));
 
 test('a kick is heavier and longer than a punch', () => {
-  assert.ok(loudness(kick) > loudness(punch) * 1.3);
-  assert.ok(patchMs(kick.patch) > patchMs(punch.patch) * 2);
+  assert.ok(loudness(scores.kick) > loudness(scores.punch) * 1.3);
+  assert.ok(patchMs(scores.kick) > patchMs(scores.punch) * 2);
 });
 
 /** The sounds asked for while a thug holds still in front of one attack. */

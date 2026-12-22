@@ -1,6 +1,4 @@
-import type { Patch } from '../audio/percussion.js';
-import { percussion, TUNE } from './effects/index.js';
-import score from './effects/recovery.json' with { type: 'json' };
+import { cue, TUNE } from './effects/cue.js';
 
 /** Someone recovers and appears again. */
-export const recovery = percussion(score as Patch, TUNE);
+export const recovery = cue('recovery', TUNE);

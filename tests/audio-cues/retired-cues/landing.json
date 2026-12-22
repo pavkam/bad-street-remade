@@ -1,5 +1,4 @@
 {
-  "bendMs": 14,
   "gainDb": 1,
   "parts": [
     { "wave": "triangle", "notes": [{ "note": "G1", "ms": 667 }] },

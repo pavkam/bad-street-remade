@@ -3,6 +3,7 @@
 // number while the sound is worked on elsewhere.
 import { createHash } from 'node:crypto';
 import { STEP_MS } from '../../../dist/timing.js';
+import { NO_OUTPUT } from '../../../dist/audio/index.js';
 import { streetTheme } from '../../../dist/sounds/index.js';
 import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 import { game as createGame } from '../../../dist/game/game.js';
@@ -33,7 +34,7 @@ function timeBonusMatrix() {
   for (let lives = 0; lives <= 5; lives++) {
     for (const score of scores) {
       for (const seconds of [0, 1, 7, 9, 10, 45, 99, 100, 123, 300]) {
-        const game = createGame();
+        const { game, heardLast } = listenedGame();
         let bonusLives = 0;
         const award = game.session.award.bind(game.session);
 
@@ -56,7 +57,7 @@ function timeBonusMatrix() {
           seconds,
           game.session.active.score,
           game.session.active.lives,
-          selectorOfCue(heardLast(game.audio)),
+          selectorOfCue(heardLast()),
           bonusLives,
         ]);
       }
@@ -66,9 +67,16 @@ function timeBonusMatrix() {
   return { rows: rows.length, digest: sha(rows) };
 }
 
-/** The newest effect still sounding, else the theme once it has started. */
-const heardLast = ({ sounding, musicPlaying }) =>
-  sounding.at(-1) ?? (musicPlaying ? streetTheme : undefined);
+/** A game that remembers the newest cue asked for; `heardLast` is it, else the theme once it has started. */
+function listenedGame() {
+  let newest;
+  const game = createGame({ speaker: { ...NO_OUTPUT, play: (cue) => (newest = cue) } });
+
+  return {
+    game,
+    heardLast: () => newest ?? (game.audio.musicPlaying ? streetTheme : undefined),
+  };
+}
 
 function awardMatrix() {
   const rows = [];
@@ -77,7 +85,7 @@ function awardMatrix() {
   for (const points of [10, 50, 100, 200, 300, 500, 1000, 1500, 2500, 5000]) {
     for (const lives of [0, 3, 4, 5]) {
       for (const start of starts) {
-        const game = createGame();
+        const { game, heardLast } = listenedGame();
 
         game.session.active.lives = lives;
         game.session.active.score = start;
@@ -90,7 +98,7 @@ function awardMatrix() {
           game.session.active.score,
           bonusLife,
           game.session.active.lives,
-          selectorOfCue(heardLast(game.audio)),
+          selectorOfCue(heardLast()),
         ]);
       }
     }

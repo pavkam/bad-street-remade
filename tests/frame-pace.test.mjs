@@ -5,7 +5,7 @@ import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { ScriptedClock } from '../dist/testing/scripted-clock.js';
 import { STEP_MS } from '../dist/timing.js';
-import { jump } from './audio-cues/retired-cues/index.mjs';
+import { jump } from '../dist/sounds/index.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 
 /** A game on a clock the test moves: `frames(n)` gives the tick each of the next frames was shown on. */
@@ -39,7 +39,7 @@ test('a frame is shown each tick', async () => {
   assert.deepEqual(await pacedGame().frames(4), [1, 2, 3, 4]);
 });
 
-test('a late audio wake plays eight beats at 112 BPM then a jump at its written speed', (t) => {
+test('a late audio wake plays eight beats at 112 BPM and keeps the beat under a jump', (t) => {
   const { game, clock } = pacedGame();
   const tick = t.mock.method(game.audio, 'tick');
   let time = 0;
@@ -56,10 +56,10 @@ test('a late audio wake plays eight beats at 112 BPM then a jump at its written 
   game.serviceSoundTimer();
   assert.equal(tick.mock.callCount(), 8 + 64, 'eight mixer updates per beat');
   game.audio.play(jump, 'a jump during music');
-  time += 1000;
+  time += 4 * (60_000 / 112);
   game.serviceSoundTimer();
   game.serviceSoundTimer();
-  assert.equal(tick.mock.callCount(), 8 + 64 + 18, 'one second of effects, serviced once');
+  assert.equal(tick.mock.callCount(), 8 + 64 + 32, 'four more beats, serviced once');
 });
 
 test('late frames are caught up', async () => {

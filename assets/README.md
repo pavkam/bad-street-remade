@@ -1,6 +1,6 @@
 # Assets
 
-Every picture of the game lives here; its music and effects live in [`src/sounds/`](../src/sounds/README.md). These files are the game's content. The pictures and panoramas of the original are held by name by pinned tests: replace one in place (same name, same size) and the tests that hold it fail, as they should; add a file beside them and nothing of the original is touched, so no pin fails. A folder of your own, as the examples do ([`examples/`](../examples)), keeps new content out of the shipped set; the guides for an [enemy](../docs/authoring-enemies.md) and a [street](../docs/authoring-streets.md) say how to wire it in.
+Every picture of the game lives here, and the recording of every effect. The scores of the music and the effects live in [`src/sounds/`](../src/sounds/README.md). These files are the game's content. The pictures and panoramas of the original are held by name by pinned tests: replace one in place (same name, same size) and the tests that hold it fail, as they should; add a file beside them and nothing of the original is touched, so no pin fails. A folder of your own, as the examples do ([`examples/`](../examples)), keeps new content out of the shipped set; the guides for an [enemy](../docs/authoring-enemies.md) and a [street](../docs/authoring-streets.md) say how to wire it in.
 
 ## Where each kind of file is
 
@@ -17,6 +17,7 @@ Every picture of the game lives here; its music and effects live in [`src/sounds
 | Opening and score illustrations | `graphics/title.png`, `graphics/splash.png`, `graphics/scores.png`          | Opaque 8:5 images, currently 320 × 200 each                                                           |
 | Title and pause menus           | `graphics/menu.png`, `graphics/pause.png`                                   | Opaque 640 × 400 pictures with room for a column of choices on the left                               |
 | A street's scenery              | `graphics/panoramas/<section>.png`                                          | 200 rows high, 8 pixels per world column. See [panoramas](graphics/panoramas/README.md)               |
+| The recording of an effect      | `sounds/<effect>.wav`                                                       | Mono, 16 bits, 48 kHz. Made by `npm run sounds:bake`                                                  |
 
 Every picture is an 8-bit indexed PNG with its own palette of up to 256 colors: a pixel is the color its file gives its number, and the file's transparent number (in a sprite) draws nothing. A pixel whose number the palette does not have stops the build with the file. A `.bmp` is refused. Panoramas are opaque.
 
@@ -46,7 +47,7 @@ Use the [motion CLI](../docs/authoring-units.md) to inspect changes of drawing. 
 
 ## Add a sound
 
-Edit a shipped effect in [`src/sounds/effects/`](../src/sounds/effects/). The [sound guide](../src/sounds/README.md) explains the notes, waveforms and timing. For a new effect, follow [the jump](../src/sounds/jump.ts) and its [score](../src/sounds/effects/jump.json). A unit can also declare its own track, as [Stomper](../examples/stomper/stomper.ts) does.
+Edit a shipped effect in [`src/sounds/effects/`](../src/sounds/effects/). The [sound guide](../src/sounds/README.md) explains the notes, waveforms and timing. Then run `npm run sounds:bake`, which writes its recording to [`sounds/`](sounds/). Never edit a recording by hand: `npm run check:tools` compares each with its score. For a new effect, follow [the jump](../src/sounds/jump.ts) and its [score](../src/sounds/effects/jump.json). A unit can also declare its own cue, as [Stomper](../examples/stomper/stomper.ts) does.
 
 ## Add a panorama
 

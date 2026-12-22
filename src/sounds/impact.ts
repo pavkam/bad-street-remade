@@ -1,5 +1,14 @@
 import type { NoiseBurst } from '../audio/index.js';
-import burst from './effects/impact.json' with { type: 'json' };
+import { cue, HIT } from './effects/cue.js';
 
-/** The rough burst of a frame that shakes (measured on the original's recordings). */
-export const impact: NoiseBurst = burst;
+/**
+ * The hit of a frame that shakes: a low thump, a rounded body of noise and a short high crack. The length and
+ * the pulses are those of the original's rough burst (measured on its recordings).
+ */
+export const impact: NoiseBurst = {
+  milliseconds: 80,
+  pulses: 75,
+  shortestPulseMilliseconds: 0.05,
+  longestPulseMilliseconds: 1.85,
+  cue: cue('impact', HIT),
+};

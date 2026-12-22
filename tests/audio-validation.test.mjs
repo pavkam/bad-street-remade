@@ -8,8 +8,7 @@ import { atOctave, parseNote, PITCH_RANGE, tuned, wrap } from '../dist/audio/pit
 import { synthesizer } from '../dist/audio/synthesizer.js';
 import { stepsFor } from '../dist/audio/time.js';
 import * as waves from '../dist/audio/vibrato.js';
-import { impact, streetTheme } from '../dist/sounds/index.js';
-import { jump } from './audio-cues/retired-cues/index.mjs';
+import { impact, jump, streetTheme } from '../dist/sounds/index.js';
 import { expect, ok } from '../dist/utils.js';
 
 test('ok and expect throw with the reason for a failed invariant', () => {
@@ -177,7 +176,8 @@ test('a rejected mix leaves the earlier channels and pitch history untouched', (
 
 test('invalid playback requests leave the music and the effects as they were', () => {
   assert.throws(() => synthesizer({}), TypeError);
-  const audio = synthesizer(NO_OUTPUT);
+  const played = [];
+  const audio = synthesizer({ ...NO_OUTPUT, play: (cue) => played.push(cue) });
 
   audio.enqueue(streetTheme);
   assert.throws(() => audio.enqueue(streetTheme, 'slow'), TypeError);
@@ -188,16 +188,30 @@ test('invalid playback requests leave the music and the effects as they were', (
 
   assert.throws(() => audio.timer(NaN), RangeError);
   assert.throws(() => audio.timer(0)(Infinity), RangeError);
-  assert.throws(() => audio.enqueue({ ...jump, pauseSteps: -1 }), RangeError);
-  assert.throws(() => audio.enqueue({ ...jump, channels: () => [] }), TypeError);
+  assert.throws(() => audio.enqueue({ ...streetTheme, pauseSteps: -1 }), RangeError);
+  assert.throws(() => audio.enqueue({ ...streetTheme, channels: () => [] }), TypeError);
   audio.playMusic();
   assert.ok(audio.musicPlaying);
   audio.play(jump, 'jump');
-  assert.throws(() => audio.play({}, 'bad track'), TypeError);
-  assert.throws(() => audio.play(streetTheme, 4, 'a priority no longer'), TypeError);
-  assert.throws(() => audio.play(streetTheme, '  '), TypeError);
+
+  for (const bad of [
+    { name: undefined },
+    { name: '' },
+    { priority: '2' },
+    { duckDb: undefined },
+    { loop: 1 },
+    { samples: [0] },
+  ]) {
+    assert.throws(() => audio.play({ ...jump, ...bad }, 'bad cue'), TypeError);
+  }
+
+  assert.throws(() => audio.play({ ...jump, duckDb: -1 }, 'bad cue'), RangeError);
+  assert.throws(() => audio.play({ ...jump, priority: -1 }, 'bad cue'), RangeError);
+  assert.throws(() => audio.play(streetTheme, 'the music is no cue'), TypeError);
+  assert.throws(() => audio.play(jump, 4), TypeError);
+  assert.throws(() => audio.play(jump, '  '), TypeError);
   assert.throws(() => audio.stop(null), TypeError);
-  assert.deepEqual(audio.sounding, [jump]);
+  assert.deepEqual(played, [jump]);
 });
 
 test('sinks validate frequencies before activation and allow silent slots', () => {

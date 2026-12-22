@@ -32,6 +32,7 @@ async function fingerprints() {
   const { synthesizer } = await import('/dist/audio/synthesizer.js');
   const { GameParameters } = await import('/dist/parameters.js');
   const sounds = await import('/dist/sounds/index.js');
+  const { default: recordings } = await import('/dist/compiled-sounds.js');
   const rate = 48000;
   const seconds = 4;
   const askAt = 504;
@@ -54,7 +55,7 @@ async function fingerprints() {
 
   /** The theme if asked for, and one cue at half a second, on the game's own clock. */
   async function render(name, music) {
-    const speaker = browserAudioSink();
+    const speaker = browserAudioSink(recordings);
     const audio = synthesizer(speaker);
 
     await speaker.activate();
@@ -79,7 +80,7 @@ async function fingerprints() {
 
       if (name === 'impact' && ms === askAt) {
         audio.playNoise(cue);
-      } else if (cue && cue.patch?.loop) {
+      } else if (cue?.loop) {
         // A held sound is asked for again for as long as the hold lasts.
         if (ms >= askAt && ms < askAt + 1000 && (ms - askAt) % 56 === 0) {
           audio.play(cue, 'fingerprint');

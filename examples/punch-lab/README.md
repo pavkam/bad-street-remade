@@ -14,11 +14,11 @@ The ring stays on one screen. The camera follows jumps vertically and the ring s
 
 ## Hear a move over the music
 
-Open [Sound check](http://127.0.0.1:8088/#sound) before a run. Click **Play theme**, wait for the tune, then **Trigger**. The theme plays on under the sound, turned down for the long ones. Compare **Low hit**, which is [percussion](../../src/sounds/README.md#percussive-sounds), with **Granny projectile**, which is pitched: its first notes slide out of the notes the theme is playing, **Pitch bend** sets how fast and the part selectors change its waveforms.
+Open [Sound check](http://127.0.0.1:8088/#sound) before a run. Click **Play theme**, wait for the tune, then **Trigger**. The theme plays on under the sound, turned down for the long ones. Compare **Low hit**, which is [percussion](../../src/sounds/README.md#percussive-sounds), with **Granny projectile**, which is pitched: the part selectors change its waveforms. **Level** raises or lowers either kind.
 
 Try **Held strike** and click **Release** to let the music swell back. **Impact** plays the short burst from a screen shake. **Stop**, **Close** or Escape ends the audition.
 
-The lab remembers edits to each effect until you reload. **Reset effect** restores just the selected one. **Save JSON** downloads its full [score](../../src/sounds/README.md). To use it in the game, replace the matching file in [effects/](../../src/sounds/effects/) and rebuild.
+The lab remembers edits to each effect until you reload. **Reset effect** restores just the selected one. **Save JSON** downloads its full [score](../../src/sounds/README.md). To use it in the game, replace the matching file in [effects/](../../src/sounds/effects/) and run `npm run sounds:bake`, which makes its recording again.
 
 ## Try a new unit or move
 

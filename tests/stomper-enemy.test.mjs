@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { stomper, thud } from '../dist/examples/stomper/stomper.js';
 import { promenadeStreet } from '../dist/examples/promenade/street.js';
+import { NO_OUTPUT } from '../dist/audio/index.js';
 import { Impact } from '../dist/units/impact.js';
 import { startStreet } from './adapters/play-stage.mjs';
 
@@ -33,11 +34,17 @@ test('a blow hurts it, and its time running out sends it off', () => {
 });
 
 test('its stamp has its own sound', () => {
-  const play = startStreet({ streets, streetIndex: 0 });
+  const heard = [];
+  const speaker = { ...NO_OUTPUT, play: (cue) => heard.push(cue) };
+  const play = startStreet({ streets, streetIndex: 0, speaker });
 
   assert.notEqual(
-    play.until(() => play.game.audio.isPlaying(thud)),
+    play.until(() => heard.includes(thud)),
     null,
+  );
+  assert.ok(
+    thud.samples().some((sample) => Math.abs(sample) > 0.1),
+    'worked out from its own notes',
   );
 });
 

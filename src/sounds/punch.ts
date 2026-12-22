@@ -1,6 +1,4 @@
-import type { Patch } from '../audio/percussion.js';
-import { HIT, percussion } from './effects/index.js';
-import score from './effects/punch.json' with { type: 'json' };
+import { cue, HIT } from './effects/cue.js';
 
 /** The player punches. */
-export const punch = percussion(score as Patch, HIT);
+export const punch = cue('punch', HIT);

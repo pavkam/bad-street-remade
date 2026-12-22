@@ -22,7 +22,7 @@ import {
 } from './action.js';
 import type { UnitSignal } from './signal.js';
 import type { Impact } from './impact.js';
-import type { Track } from '../audio/index.js';
+import type { Cue } from '../audio/index.js';
 import { refreshAction } from './action-cycle.js';
 import { step, type UnitFrame } from './shared/frames.js';
 import { actionScript, type ActionScript } from './action-script.js';
@@ -101,7 +101,7 @@ export interface Unit {
   becomePartnerOf(other: Unit): void;
   broadcast(signal: UnitSignal): void;
   receiveSignal(sender: Unit, signal: UnitSignal): void;
-  sound(sound: Track, reason: string): void;
+  sound(sound: Cue, reason: string): void;
   award(points: number): void;
   changeSize(size: SizeRequest | 'previous'): boolean;
   select(
@@ -475,9 +475,9 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
 
     /**
      * Plays a sound over the music and every other sound. Asking again for a cue that is still sounding
-     * starts it again. The reason says why, to whoever looks into what plays.
+     * adds another strike beside it. The reason says why, to whoever looks into what plays.
      */
-    sound(sound: Track, reason: string): void {
+    sound(sound: Cue, reason: string): void {
       actor.game.audio.play(sound, reason);
     },
 

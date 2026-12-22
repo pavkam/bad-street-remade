@@ -1,5 +1,4 @@
-import { effect, TUNE } from './effects/index.js';
-import score from './effects/extra-life.json' with { type: 'json' };
+import { cue, TUNE } from './effects/cue.js';
 
 /** The player earns a life, or collects a heart. */
-export const extraLife = effect(score, TUNE);
+export const extraLife = cue('extra-life', TUNE);

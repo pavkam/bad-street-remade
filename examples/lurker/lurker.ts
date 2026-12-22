@@ -18,11 +18,14 @@ import { pebble, TUMBLE } from './pebble.js';
 import { fighter } from 'badstr/units/enemies/fighter.js';
 import { enemy } from 'badstr/units/declaration.js';
 import { step } from 'badstr/units/shared/frames.js';
-import { play, track } from 'badstr/audio/index.js';
+import { type Cue, play, track } from 'badstr/audio/index.js';
+import { renderScore } from 'badstr/audio/performance.js';
+import { RECORDING_RATE } from 'badstr/audio/recording.js';
+import { HIT } from 'badstr/sounds/effects/cue.js';
 import type { UnitSequence } from 'badstr/units/unit-script.js';
 
 /** The pounce: a low growl that rises. */
-export const pounceSound = track([
+const growl = track([
   function* () {
     const vibrato = { depth: 40, periodMs: 167, pull: 6 } as const;
 
@@ -30,6 +33,13 @@ export const pounceSound = track([
     yield play('G2', 333, { vibrato });
   },
 ]);
+
+/** The growl has no recording: its samples are worked out when it first sounds. */
+export const pounceSound: Cue = {
+  name: 'pounce',
+  ...HIT,
+  samples: () => renderScore(growl, { waves: ['square'] }, RECORDING_RATE),
+};
 
 /** What decides the Lurker's choices (an enemy from outside brings its own values). */
 const lurkerTuning = {

@@ -232,6 +232,7 @@ test('the root of src holds the browser host, asset declarations, geometry, para
     'browser-game.ts',
     'compiled-artwork.d.ts',
     'compiled-font.d.ts',
+    'compiled-sounds.d.ts',
     'geometry.ts',
     'parameters.ts',
     'timing.ts',

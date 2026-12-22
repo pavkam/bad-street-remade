@@ -35,19 +35,19 @@ test('Sound Check borrows the theme, releases a held note and exports a playable
   const playing = page.locator('#playing');
   const choice = page.locator('#effect');
   const wave = page.getByLabel('Part 1');
-  const bend = page.locator('#bend');
+  const level = page.locator('#level');
 
   await check.click();
   await expect(dialog).toBeVisible();
   await expect(trigger).toBeDisabled();
-  await expect(choice.locator('option')).toHaveCount(24);
+  await expect(choice.locator('option')).toHaveCount(25);
   await page.getByRole('button', { name: 'Play theme' }).click();
   await expect(page.locator('#theme')).toHaveText('Stop');
   await page.clock.runFor(1800);
   await expect(playing).toHaveText('Street theme');
-  await choice.selectOption('grannyProjectile');
+  await choice.selectOption('granny-projectile');
   await wave.selectOption('sine');
-  await bend.fill('39');
+  await level.fill('-3.5');
   await trigger.click();
   await expect(playing).toHaveText('Granny projectile');
   await page.clock.runFor(2000);
@@ -55,7 +55,7 @@ test('Sound Check borrows the theme, releases a held note and exports a playable
   await page.locator('#impact').click();
   await page.clock.runFor(1100);
   await expect(playing).toHaveText('Street theme');
-  await choice.selectOption('heldStrike');
+  await choice.selectOption('held-strike');
   await trigger.click();
   await page.clock.runFor(5000);
   await expect(playing).toHaveText('Held strike');
@@ -63,16 +63,17 @@ test('Sound Check borrows the theme, releases a held note and exports a playable
   await trigger.click();
   await page.clock.runFor(100);
   await expect(playing).toHaveText('Street theme');
-  await choice.selectOption('lowHit');
-  // A percussive sound plays over the theme and has no waveforms to pick here.
-  await expect(bend).toBeDisabled();
+  await choice.selectOption('low-hit');
+  // A percussive sound has a level but no waveforms to pick here.
+  await expect(wave).toHaveCount(0);
+  await expect(level).toHaveValue('0');
   await trigger.click();
   await expect(playing).toHaveText('Low hit');
   await page.clock.runFor(400);
   await expect(playing).toHaveText('Street theme');
-  await choice.selectOption('grannyProjectile');
+  await choice.selectOption('granny-projectile');
   await expect(wave).toHaveValue('sine');
-  await expect(bend).toHaveValue('39');
+  await expect(level).toHaveValue('-3.5');
   const saving = page.waitForEvent('download');
 
   await page.getByRole('button', { name: 'Save JSON' }).click();
@@ -82,12 +83,12 @@ test('Sound Check borrows the theme, releases a held note and exports a playable
   expect(file.suggestedFilename()).toBe('granny-projectile.json');
   expect(saved).toEqual({
     ...original,
-    bendMs: 39,
+    gainDb: -3.5,
     parts: [{ ...original.parts[0], wave: 'sine' }, ...original.parts.slice(1)],
   });
   await page.getByRole('button', { name: 'Reset effect' }).click();
   await expect(wave).toHaveValue(original.parts[0].wave);
-  await expect(bend).toHaveValue(String(original.bendMs));
+  await expect(level).toHaveValue(String(original.gainDb));
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(playing).toHaveText('Ready');

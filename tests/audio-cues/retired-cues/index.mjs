@@ -2,8 +2,8 @@
 // them in the game (docs/evidence/compatibility.md, "Music and effects"). They still play through the
 // sequencer, so the recordings of the original keep checking its notes, instruments and priorities.
 import { readFileSync } from 'node:fs';
-import { jump as shippedJump } from '../../../dist/sounds/index.js';
 import { effect } from '../../../dist/sounds/effects/index.js';
+import { jump as shippedJump } from '../../adapters/pitched-scores.mjs';
 import { nameSounds } from '../../adapters/recorded/cue-numbers.mjs';
 
 const NAMES = [

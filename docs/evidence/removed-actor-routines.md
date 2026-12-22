@@ -1158,3 +1158,23 @@ single selection (`playing`, `reason`, `select`, `begin`, `step`, `stepMusic`, `
    restarts the chord.
 
 The recordings' tests keep a single speaker of their own, `tests/adapters/recorded/speaker.mjs`.
+
+## Synthesis of effects in the page
+
+After `6337a0d9`, on December 21, 2026 at the owner's request, every effect plays from a recording of its
+score (`assets/sounds`, made by `tools/audio/bake.mjs`). Removed from the synthesizer: the performances
+of pitched effects, the bend out of the theme's notes (`bendMs`, `under`), `sounding` and
+`isPlaying`. Removed from the sink: `playPatch`, `stopPatch`, `stopPatches`, `releaseEffect`, the
+oscillators of each pitched effect and the rendering of patches when first struck. A `Patch` lost its
+`loop`, `priority` and `duckDb`, which belong to the `Cue`, and a `Track` its voicing.
+
+1. **Who asked for them.** `rg "playPatch|stopPatch|releaseEffect|isPlaying|sounding|bendMs|\.voicing|\.patch" src examples`
+   found the synthesizer, the sink, the score reader and Punch Lab's Sound Check. Units and the game
+   only pass a sound to `sound`, `play`, `playNoise` and `stop`, and none reads an answer.
+2. **What remains.** Three oscillators for the theme. The arithmetic that renders patches and pitched
+   scores serves the baking tool, the tests, Punch Lab and units with a sound of their own. The page's
+   bundle holds none of it.
+3. **Behaviour that changes.** The jump, Granny's turn and her purse no longer slide out of the
+   theme's notes in their first 18 to 24 ms. A pitched effect starts when it is asked for instead of
+   on the next tick. The theme keeps one tempo: it used to run on shorter ticks under a pitched effect.
+   Starting the theme no longer ends the effects.

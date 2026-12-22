@@ -110,8 +110,8 @@ function newGame({ streets, families, random, streetIndex, speaker, talk }) {
 }
 
 /** Enter `streetIndex` at `checkpoint` with one player; its scenario spawns the cast as the street plays. */
-export function startStreet({ streets, families, streetIndex, checkpoint = 0, random }) {
-  const game = newGame({ streets, families, random, streetIndex });
+export function startStreet({ streets, families, streetIndex, checkpoint = 0, random, speaker }) {
+  const game = newGame({ streets, families, random, streetIndex, speaker });
 
   game.session.active.checkpoint = checkpoint;
   game.loadStreet();

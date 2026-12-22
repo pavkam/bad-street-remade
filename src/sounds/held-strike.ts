@@ -1,6 +1,5 @@
-import type { Patch } from '../audio/percussion.js';
-import { percussion, TUNE } from './effects/index.js';
-import score from './effects/held-strike.json' with { type: 'json' };
+import type { Cue } from '../audio/index.js';
+import { cue, TUNE } from './effects/cue.js';
 
 /** The player holds someone up. It plays until the hold is over, which ends it. */
-export const heldStrike = percussion(score as Patch, TUNE);
+export const heldStrike: Cue = { ...cue('held-strike', TUNE), loop: true };

@@ -1,4 +1,5 @@
-// Offline loudness of every effect relative to the theme it interrupts.
+// Offline loudness of every effect as it is heard, against the theme alone. An effect is counted from its
+// request to the end of its recording, a loop for one second.
 // Usage: node tools/audio/balance.mjs   (needs a build in dist/)
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -29,6 +30,8 @@ const rows = await page.evaluate(async () => {
   const { synthesizer } = await import('/audio/synthesizer.js');
   const { AUDIO_INTERVAL_MS } = await import('/audio/time.js');
   const sounds = await import('/sounds/index.js');
+  const { default: recordings } = await import('/compiled-sounds.js');
+  const { readRecording } = await import('/audio/recording.js');
   const rate = 48000;
   const duration = 5;
   let graph;
@@ -49,7 +52,7 @@ const rows = await page.evaluate(async () => {
   };
 
   async function render(name) {
-    const speaker = browserAudioSink();
+    const speaker = browserAudioSink(recordings);
     const audio = synthesizer(speaker);
 
     await speaker.activate();
@@ -60,8 +63,13 @@ const rows = await page.evaluate(async () => {
       audio.tick();
     }
 
-    if (name) {
-      audio.play(sounds[name], 'contact');
+    const cue = sounds[name]?.cue ?? sounds[name];
+    const ends = cue && (cue.loop ? 1 : readRecording(recordings[cue.name]).length / rate);
+
+    if (name === 'impact') {
+      audio.playNoise(sounds.impact);
+    } else if (cue) {
+      audio.play(cue, 'contact');
     }
 
     audio.tick();
@@ -74,9 +82,16 @@ const rows = await page.evaluate(async () => {
 
     const rendering = graph.startRendering();
 
-    for (const stop of stops) {
+    for (const [index, stop] of stops.entries()) {
       await stop;
-      active.push(Boolean(name) && audio.isPlaying(sounds[name]));
+      const seconds = (index * AUDIO_INTERVAL_MS) / 1000;
+
+      active.push(cue !== undefined && seconds < ends);
+
+      if (cue?.loop && seconds < ends) {
+        audio.play(cue, 'held');
+      }
+
       audio.tick();
       await graph.resume();
     }
@@ -112,8 +127,8 @@ const rows = await page.evaluate(async () => {
     },
   ];
 
-  for (const [name, cue] of Object.entries(sounds)) {
-    if (!cue.score) {
+  for (const name of Object.keys(sounds)) {
+    if (name === 'streetTheme') {
       continue;
     }
 

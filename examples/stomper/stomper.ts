@@ -6,19 +6,29 @@ import { enemy } from 'badstr/units/declaration.js';
 import { hit } from 'badstr/units/hit.js';
 import { Impact } from 'badstr/units/impact.js';
 import { step } from 'badstr/units/shared/frames.js';
-import { play, track } from 'badstr/audio/index.js';
+import { HIT } from 'badstr/sounds/effects/cue.js';
+import { renderedCue } from 'badstr/sounds/effects/index.js';
 import type { UnitSequence } from 'badstr/units/unit-script.js';
 
 /** How close the player must come (world units) for the stomper to stomp. */
 const STOMP_REACH = 60;
 
-/** The stamp: two low notes. */
-export const thud = track([
-  function* () {
-    yield play('C2', 83);
-    yield play('G1', 250);
+/** The stamp: two low notes. It has no recording, so it is worked out from its score when it first sounds. */
+export const thud = renderedCue(
+  'thud',
+  {
+    parts: [
+      {
+        wave: 'square',
+        notes: [
+          { note: 'C2', ms: 83 },
+          { note: 'G1', ms: 250 },
+        ],
+      },
+    ],
   },
-]);
+  HIT,
+);
 
 /** The stomper brings its own pictures, attacks and moves into any street. */
 export const stomper = enemy({

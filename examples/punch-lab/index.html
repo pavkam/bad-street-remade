@@ -153,7 +153,7 @@
     }
     #sound header,
     #sound footer,
-    #sound .bend {
+    #sound .level {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -190,13 +190,13 @@
       color: #ffff95;
       margin: 0 0 1.25rem;
     }
-    #bend {
+    #level {
       width: 100%;
       margin: 0;
       accent-color: #55ffff;
       cursor: pointer;
     }
-    #bend-value {
+    #level-value {
       background: #101126;
       color: #55ffff;
       font-variant-numeric: tabular-nums;
@@ -328,7 +328,7 @@
       <h2 id="sound-title">SOUND CHECK</h2>
       <form method="dialog"><button class="secondary">Close</button></form>
     </header>
-    <p>Play the theme, then trigger a hit to hear the tune bend into it.</p>
+    <p>Play the theme, then trigger a hit to hear how it sits over the tune.</p>
     <div class="buttons">
       <button id="theme" autofocus>Play theme</button>
       <button id="trigger" disabled>Trigger</button>
@@ -339,8 +339,8 @@
       >Effect
       <select id="effect"></select
     ></label>
-    <label class="bend" for="bend">Pitch bend <output id="bend-value" for="bend"></output></label>
-    <input type="range" min="0" id="bend" />
+    <label class="level" for="level">Level <output id="level-value" for="level"></output></label>
+    <input type="range" step="0.5" id="level" />
     <div id="voices" role="group" aria-label="Waveforms"></div>
     <footer>
       <button id="reset-sound" class="secondary">Reset effect</button>

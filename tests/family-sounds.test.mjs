@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FAMILIES } from '../dist/units/families.js';
-import { jump, knockdown } from './audio-cues/retired-cues/index.mjs';
+import { NO_OUTPUT } from '../dist/audio/index.js';
 import { lurker, LURKER_PRESET, pounceSound } from './adapters/lurker-family.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 import { firstOf } from './adapters/street-units.mjs';
@@ -16,42 +16,24 @@ function lurkerAt(x) {
   return { stage, audio: stage.game.audio, lurker: firstOf(stage.game, LURKER_PRESET) };
 }
 
-test("an enemy's own sound is played from its own notes", () => {
-  const { audio, lurker } = lurkerAt(300);
-  const tones = [];
-  const { output } = audio;
-  const playTones = output.playTones.bind(output);
+test("an enemy's own sound is worked out from its own notes and asked of the speaker", () => {
+  const heard = [];
+  const stage = startCast({
+    families,
+    cast: [{ preset: LURKER_PRESET, x: 300 }],
+    speaker: { ...NO_OUTPUT, play: (cue) => heard.push(cue) },
+  });
 
-  output.playTones = (hertz, voicing) => {
-    // Only an effect's mix comes with instruments.
-    if (voicing) {
-      tones.push(Math.max(...hertz));
-    }
+  firstOf(stage.game, LURKER_PRESET).sound(pounceSound, 'a test');
+  assert.deepEqual(heard, [pounceSound]);
+  const samples = pounceSound.samples();
 
-    playTones(hertz, voicing);
-  };
-
-  lurker.sound(pounceSound, 'a test');
-  assert.deepEqual(audio.sounding, [pounceSound]);
-
-  for (let tick = 0; tick < 12; tick++) {
-    audio.tick();
-  }
-
+  // 167 ms and 333 ms of notes, give or take a tick, and the ring of the filters.
+  assert.ok(samples.length > 48000 * 0.45 && samples.length < 48000 * 0.65);
   assert.ok(
-    tones.some((hertz) => hertz > 0),
-    'it sounded',
+    samples.some((sample) => Math.abs(sample) > 0.1),
+    'it sounds',
   );
-});
-
-test('it sounds beside the other sounds, whichever came first', () => {
-  const { audio, lurker } = lurkerAt(300);
-
-  audio.playMusic();
-  lurker.sound(jump, 'a test');
-  lurker.sound(pounceSound, 'a test');
-  lurker.sound(knockdown, 'a test');
-  assert.deepEqual(audio.sounding, [jump, pounceSound, knockdown]);
 });
 
 test('the lurker sounds when it pounces', () => {

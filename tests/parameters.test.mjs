@@ -70,5 +70,6 @@ test('the values that moved out of the parameters keep their original values', (
     pulses: 75,
     shortestPulseMilliseconds: 0.05,
     longestPulseMilliseconds: 1.85,
+    cue: { name: 'impact', priority: 2, duckDb: 4.5 },
   });
 });
