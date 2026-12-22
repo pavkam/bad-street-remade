@@ -21,6 +21,9 @@ const RECOVERY_WAIT_MS = 1722;
 /** The shorter wait that follows once the recovery has restarted. */
 const RECOVERY_RESTART_WAIT_MS = 611;
 
+/** After a hit he stays out of the picture this long before he turns round and rides in again. */
+const RETURN_WAIT_MS = 611;
+
 /** The rider bounces away: the two drawings take turns, the first one crouched. */
 const BOUNCE = [
   step('recoveryCrouched', { shift: 8, unitsPerSecond: 270 }),
@@ -168,7 +171,7 @@ export const biker = enemy({
         *fallingRecovery(): UnitSequence {
           const impact = hits.ride;
 
-          // Rides in until the player is hit, then bounces away, and starts over.
+          // Rides in until the player is hit, then bounces away, waits out of the picture and starts over.
           for (;;) {
             yield actor.presentFrame(step('recoveryRide', { unitsPerSecond: 486 }));
 
@@ -181,7 +184,20 @@ export const biker = enemy({
             }
 
             yield* actor.presentFrames(BOUNCE);
+            yield* actor.waitOutOfThePicture();
           }
+        },
+
+        /** Rides out at the right and lets the player get back on his feet. */
+        *waitOutOfThePicture(): UnitSequence {
+          while (!actor.isInExitBand()) {
+            yield actor.presentFrame(step('recoveryRide', { unitsPerSecond: 486 }));
+            yield actor.presentFrame(step('recoveryCrouched', { unitsPerSecond: 486 }));
+          }
+
+          yield actor.presentFrame(
+            step('recoveryHidden', { milliseconds: RETURN_WAIT_MS, stop: true }),
+          );
         },
 
         beginRecovery(): void {

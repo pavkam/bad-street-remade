@@ -8,11 +8,11 @@ Red helmet, red bike, no interest in conversation. See the [sprites](../../../as
 
 ## Health
 
-One good kick is enough. The motorcycle needs the whole street, so he only comes in when nobody else is in the way. His waits are `RECOVERY_WAIT_MS` and `RECOVERY_RESTART_WAIT_MS` in the file above.
+One good kick is enough. The motorcycle needs the whole street, so he only comes in when nobody else is in the way. How long he stays away after a hit is `RETURN_WAIT_MS` in the file above.
 
 ## How he moves and decides
 
-After a moment with the engine sound he tears in from the left, far faster than anyone on foot. When he hits you he bounces away, comes round and tries again.
+After a moment with the engine sound he tears in from the left, far faster than anyone on foot. When he hits you he bounces away and rides out of the picture. He waits there for a moment, so you have time to stand up, then turns round and tries again from the other side.
 
 ## Attacks
 
