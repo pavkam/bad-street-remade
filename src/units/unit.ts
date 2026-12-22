@@ -20,6 +20,7 @@ import {
   type UnitControl,
   unitControl,
 } from './action.js';
+import type { Pose } from './shared/pose-sheet.js';
 import { UnitSignal } from './signal.js';
 import { type Impact, takesHold } from './impact.js';
 import type { Cue } from '../audio/index.js';
@@ -50,8 +51,8 @@ export interface Unit {
   readonly control: UnitControl;
   readonly script: ActionScript;
   readonly reactions: Reactions;
-  /** Place the current picture using this unit's dimensions and pose history. */
-  sprite(): ReturnType<typeof spritePlacement>;
+  /** Place the current picture, or that of another pose, using this unit's dimensions and pose history. */
+  sprite(pose?: Pose): ReturnType<typeof spritePlacement>;
   /** A held weapon scrolls with the street. Returning false ends the attack and frees the prop space. */
   weapon?: { x: number; advance(): boolean } | undefined;
   starts: Starts;
@@ -141,8 +142,8 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     state,
     definition: game.definition,
     control: unitControl(),
-    sprite() {
-      return spritePlacement(state);
+    sprite(pose) {
+      return spritePlacement(state, 0, pose);
     },
     script: actionScript(),
     reactions: eventRules,

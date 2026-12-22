@@ -231,16 +231,48 @@ export function streetScenery(options: {
     const lag = glide(view.left, timeMs);
     let foreground: Unit | undefined;
 
+    /** Where the unit is drawn in this pose, on its way to the ground if a blow took it out of the air. */
+    function place(unit: Unit, pose: Pose | undefined): Sprite | undefined {
+      const placement: Sprite | undefined = unit.sprite(pose);
+
+      if (!placement) {
+        return undefined;
+      }
+
+      const prior = previous?.sprites.get(unit);
+
+      placement.blowsTaken = blowsTakenBy(unit.state);
+
+      // Whoever is caught by a blow stays in the hands that hold him.
+      if (prior && previous && !caughtByBlow(unit.state)) {
+        putDown(placement, prior, unit.state);
+        placement.fall = fallOf(placement, prior, previous.timeMs, timeMs);
+      }
+
+      return placement;
+    }
+
     function capture(unit: Unit): void {
-      const placement: Sprite | undefined = unit.sprite();
+      const { motion, shownFrame, shownPose } = unit.state;
+      let pose = shownPose;
+      let placement = place(unit, pose);
+
+      // The rules may have him lie already. He reels until he is seen to be down.
+      if (placement?.fall) {
+        const { grounded, reel } = unit.definition.poses?.reactions ?? {};
+
+        if (reel && pose === grounded) {
+          pose = reel;
+          placement = place(unit, pose);
+        }
+      }
 
       if (!placement) {
         return;
       }
 
       const prior = previous?.sprites.get(unit);
-      const { motion, shownFrame, shownPose } = unit.state;
-      const animation = shownPose?.animation;
+      const animation = pose?.animation;
       const edge = unit.state === units.player ? undefined : edgeMet(unit.state);
 
       // Count on below zero past the seam, so that the shove there is one way and not a new place.
@@ -253,13 +285,6 @@ export function streetScenery(options: {
         placement.left + artUnits(pictures.get(placement.image)?.width ?? 0, placement.artScale);
       placement.hold = holdAtEdge(placement.right, lag, prior, previous?.lag ?? 0);
       placement.spotTurns = spotTurnsOf(unit.state);
-      placement.blowsTaken = blowsTakenBy(unit.state);
-
-      // Whoever is caught by a blow stays in the hands that hold him.
-      if (prior && previous && !caughtByBlow(unit.state)) {
-        putDown(placement, prior, unit.state);
-        placement.fall = fallOf(placement, prior, previous.timeMs, timeMs);
-      }
 
       // A swing moves whom it holds from hand to hand: easing that would leave him behind.
       if (unit.state !== units.player && prior?.spotTurns === placement.spotTurns && previous) {

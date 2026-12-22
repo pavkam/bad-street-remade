@@ -36,8 +36,13 @@ function onDisplay({ game, field }) {
     const screen = {
       view: () => screen,
       fill() {},
-      draw: (left, top, picture, { height }) =>
-        sprites.push({ left, foot: top + height, name: nameOf.get(picture) }),
+      draw: (left, top, picture, { width, height }) =>
+        sprites.push({
+          left,
+          middle: left + width / 2,
+          foot: top + height,
+          name: nameOf.get(picture),
+        }),
     };
 
     field.draw(screen, outgoing, progress);
@@ -151,8 +156,8 @@ test("the blast of Shorty's bomb is seen on the player in the turn it costs him 
 /** Within this many turns of the blow he is down, while he is still seen to reel. */
 const FALL_TURNS = 4;
 
-/** He jumps, and at the top `strike` meets him. Gives back his drawn feet, picture by picture, from there on. */
-async function feetFromTheTop(kind, strike) {
+/** He jumps, and at the top `strike` meets him. Gives back how he is drawn, picture by picture, from there on. */
+async function drawnFromTheTop(kind, strike) {
   const fight = await liveFight({
     streetIndex: 4,
     playerX: 160,
@@ -175,8 +180,8 @@ async function feetFromTheTop(kind, strike) {
   });
   const pictures = onDisplay(fight);
   const { state } = fight.player;
-  const feet = () =>
-    pictures().map((sprites) => sprites.find(({ name }) => name?.startsWith('player/')).foot);
+  const drawn = () =>
+    pictures().map((sprites) => sprites.find(({ name }) => name?.startsWith('player/')));
   const standing = state.y;
   let before;
 
@@ -187,16 +192,44 @@ async function feetFromTheTop(kind, strike) {
   } while (state.y < before || state.y === standing);
 
   strike(fight.player, fight.others[0]);
-  feet();
+  drawn();
 
   const seen = [];
 
   for (let turn = 0; turn < 12; turn++) {
     await fight.turn();
-    seen.push(...feet());
+    seen.push(...drawn());
   }
 
   return seen;
+}
+
+const feetFromTheTop = async (kind, strike) =>
+  (await drawnFromTheTop(kind, strike)).map(({ foot }) => foot);
+
+/** The drawings of one who lies on the street. */
+const LYING = /\/knockdown-/;
+
+/** He lies only on the street, and comes there from the drawing before with no more than a step of his fall. */
+function assertLiesOnTheStreet(drawn) {
+  const first = drawn.findIndex(({ name }) => LYING.test(name));
+  const street = drawn.at(-1).foot;
+
+  assert.ok(first > 0, 'he is seen to lie in the end');
+
+  for (const { name, foot } of drawn.filter((sprite) => LYING.test(sprite.name))) {
+    assert.ok(Math.abs(foot - street) <= 2, `${name} is ${street - foot} units above the street`);
+  }
+
+  const [reeling, lying] = [drawn[first - 1], drawn[first]];
+
+  const down = lying.foot - reeling.foot;
+
+  assert.ok(down >= -2 && down <= LARGEST_STEP, `he moves ${down} units down as he lies down`);
+  assert.ok(
+    Math.abs(lying.middle - reeling.middle) <= LARGEST_STEP,
+    `he moves ${lying.middle - reeling.middle} units sideways as he lies down`,
+  );
 }
 
 /** The farthest the feet come down from one picture to the next. */
@@ -246,7 +279,7 @@ for (const { name, kind, strike, flung = false } of [
 }
 
 /** A bulldog leaps at the player, and at the top `impact` meets him. Gives back his drawn feet and the street's row. */
-async function dogFromTheTop(impact) {
+async function dogFromTheTop(impact, answer) {
   const fight = await liveFight({
     playerX: 160,
     facing: Facing.Right,
@@ -255,8 +288,17 @@ async function dogFromTheTop(impact) {
   const pictures = onDisplay(fight);
   const [dog] = fight.others;
   const { state } = dog;
-  const feet = () =>
-    pictures().map((sprites) => sprites.find(({ name }) => name?.startsWith('bulldog/'))?.foot);
+  const drawn = [];
+  const feet = () => {
+    const shown = pictures().map((sprites) =>
+      sprites.find(({ name }) => name?.startsWith('bulldog/')),
+    );
+
+    drawn.push(...shown);
+
+    return shown.map((sprite) => sprite?.foot);
+  };
+
   const standing = state.y;
   let before;
 
@@ -270,6 +312,10 @@ async function dogFromTheTop(impact) {
 
   const blow = Object.values(unitKinds.player.hits).find((hit) => hit.impact === impact);
   const top = feet().at(-1);
+
+  if (answer) {
+    dog.answerToImpact = () => dog.reaction(() => answer(dog), 'impact:Test');
+  }
 
   dog.receiveHit(fight.player, blow);
 
@@ -285,7 +331,7 @@ async function dogFromTheTop(impact) {
     turns.push(feet().at(-1));
   }
 
-  return { top, turns, street: turns.at(-1) };
+  return { top, turns, street: turns.at(-1), drawn };
 }
 
 for (const [name, impact] of [
@@ -314,4 +360,37 @@ test('a bulldog caught in his leap for a headbutt is in the hands at once', asyn
 
   assert.ok(street - top > 20, `he is caught ${street - top} units up`);
   assert.ok(Math.abs(turns[0] - street) <= 2, `he is still ${street - turns[0]} units up`);
+});
+
+for (const [name, health] of [
+  ['a motorbike', 10],
+  ['a motorbike that kills him', 1],
+]) {
+  test(`a player struck in the air by ${name} lies only once he is on the street`, async () => {
+    const drawn = await drawnFromTheTop('thug-from-right', (player, enemy) => {
+      player.state.health = health;
+      blowOf('biker', Impact.Knockdown)(player, enemy);
+    });
+
+    assertLiesOnTheStreet(drawn);
+  });
+}
+
+test('a player killed in the air by a knife lies only once he is on the street', async () => {
+  const drawn = await drawnFromTheTop('thug-from-right', (player, enemy) => {
+    player.state.health = 1;
+    blowOf('thug', Impact.Combination)(player, enemy);
+  });
+
+  assertLiesOnTheStreet(drawn);
+});
+
+test('an enemy whom a blow lays down in the air lies only once he is on the street', async () => {
+  const { top, street, drawn } = await dogFromTheTop(Impact.Stagger, function* (dog) {
+    yield dog.presentFrame(step('grounded', { ground: true }));
+    yield dog.presentFrame(step('grounded', { milliseconds: 1000 }));
+  });
+
+  assert.ok(street - top > 20, `he is struck ${street - top} units up`);
+  assertLiesOnTheStreet(drawn.filter(Boolean));
 });

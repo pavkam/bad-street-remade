@@ -277,7 +277,8 @@ const sheet = poseSheet(
       hurt: { near: 6, far: 20, floor: 30, ceiling: 74 },
     },
   },
-  {},
+  // How he is drawn as he falls and as he lies.
+  { reel: 'KnockbackLeaning', grounded: 'KnockdownFaceDown' },
   { common: { anchor: 36 } },
 );
 
@@ -345,14 +346,14 @@ export function playerUnit(game: UnitContext, state: UnitState): PlayerUnit {
   let displayedPose: Pose | undefined;
   let floorOffset = 0;
   const actor = Object.assign(character(game, state), {
-    sprite(): ReturnType<typeof spritePlacement> {
+    sprite(pose?: Pose): ReturnType<typeof spritePlacement> {
       // The floor adjustment is latched when the pose first appears, even across a jump.
       if (displayedPose !== state.shownPose) {
         displayedPose = state.shownPose;
         floorOffset = state.onFloorRow ? StreetColumnUnits : 0;
       }
 
-      return spritePlacement(state, floorOffset);
+      return spritePlacement(state, floorOffset, pose);
     },
     jumpMomentum: 0,
 

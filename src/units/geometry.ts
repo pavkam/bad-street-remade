@@ -147,10 +147,11 @@ export function playerAnchor(state: UnitState): number {
   return state.seen.facing === Facing.Right ? 0 : STREET_LEFT_EDGE;
 }
 
-/** Keep the moving origin separate from the edges of the current drawing. */
+/** Keep the moving origin separate from the edges of the drawing: the current one's, or that of another `pose` in its place. */
 export function spritePlacement(
   state: UnitState,
   offset = 0,
+  pose = state.shownPose,
 ):
   | {
       image: string;
@@ -164,8 +165,6 @@ export function spritePlacement(
       mirrored: boolean;
     }
   | undefined {
-  const pose = state.shownPose;
-
   if (pose?.image === undefined) {
     return undefined;
   }
