@@ -137,6 +137,70 @@ for (const rate of [0, 1, 2, 3]) {
   });
 }
 
+/** A street clear waits no longer than this for a banana that has missed. */
+const SPENT_MS = 1000;
+
+for (const rate of [0, 1, 2, 3]) {
+  test(`a banana thrown at falling rate ${rate} slides to a stop on the street and tumbles off below the picture`, () => {
+    const stage = startCast({
+      playerX: 28,
+      cast: [{ preset: 'gorilla', x: 280 }],
+      random: () => rate,
+    });
+    const { units } = stage.game.playfield;
+    const thrower = units.present()[1];
+    const { health } = stage.player;
+    const drawn = [];
+
+    thrower.launch({
+      kind: 'banana',
+      behavior: SpawnBehavior.Default,
+      xOffset: 24,
+      yOffset: 90,
+      inheritFacing: true,
+    });
+    units.prepareActions();
+
+    do {
+      turn(stage, () => {
+        const banana = units.unitOf(stage.first('banana')).sprite();
+        const { height } = artwork.sprites.get(banana.image);
+
+        drawn.push({
+          // In the air it is drawn the other way round in every update, so its left edge swings.
+          x: banana.x,
+          top: banana.top,
+          foot: banana.top + artUnits(height, banana.verticalScale),
+        });
+      });
+    } while (stage.present('banana') && drawn.length < 80);
+
+    // Its drawing ends a unit above its lowest row.
+    const onStreet = ({ foot }) => Math.abs(foot - STREET_ROW) <= 1;
+    const landed = drawn.findIndex(onStreet);
+
+    assert.ok(landed > 0, 'it lands on the street');
+
+    const spent = drawn.slice(landed);
+    const lying = spent.findIndex((picture) => !onStreet(picture));
+    const slide = spent.slice(0, lying).map(({ x }, i) => Math.abs(x - drawn[landed + i - 1].x));
+
+    assert.ok(lying >= simulationSteps(222), `it lies there for ${lying} updates`);
+    assert.ok(slide.at(-1) <= 3, `it still moves ${slide.at(-1)} units as it comes to rest`);
+
+    for (let i = 1; i < slide.length; i++) {
+      assert.ok(slide[i] <= slide[i - 1], `it speeds up again: ${slide.join(', ')}`);
+    }
+
+    assert.ok(
+      spent.at(-1).top >= WorldView.top + WorldView.height,
+      `it is gone with its top at ${spent.at(-1).top}`,
+    );
+    assert.ok(spent.length <= simulationSteps(SPENT_MS), `it stays for ${spent.length} updates`);
+    assert.equal(stage.player.health, health);
+  });
+}
+
 /** The most units a bubble drifts up in one update. */
 const DRIFT = 2;
 

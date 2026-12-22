@@ -106,7 +106,8 @@ for (const preset of [
 
 for (const [preset, duration] of [
   ['basketball', 444],
-  ['banana', 278],
+  // 278 ms in the air, then 222 on the street and 222 to fall out of the picture.
+  ['banana', 722],
   ['granny-purse', 500],
   ['invisible-projectile', 500],
   ['flying-heart', 5722],
