@@ -109,7 +109,7 @@ export const granny = enemy({
     },
     PurseSwingForward: {
       frames: ['purse-swing-release'],
-      hurt: { near: 34, far: 48, floor: 10, ceiling: 64 },
+      hurt: { near: 14, far: 38, floor: 10, ceiling: 64 },
       bearing: 8,
     },
     SlamHeadOnly: {
@@ -119,7 +119,7 @@ export const granny = enemy({
     },
     PurseSwingBack: {
       frames: ['purse-swing-high'],
-      hurt: { near: 34, far: 48, floor: 10, ceiling: 64 },
+      hurt: { near: 14, far: 38, floor: 10, ceiling: 64 },
     },
     Hidden: {
       anchor: 48,

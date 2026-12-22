@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Facing } from '../../dist/units/facing.js';
+import { HIT_SEAM_X } from '../../dist/geometry.js';
+import { hurtExtentOf } from '../../dist/playfield/combat.js';
 import { SpawnBehavior } from '../../dist/units/action.js';
 import { step } from '../../dist/units/shared/frames.js';
 import { unitKinds } from '../adapters/shipped.mjs';
-import { liveFight, visibleGap } from '../adapters/live-fight.mjs';
+import { drawnRows, liveFight, visibleGap } from '../adapters/live-fight.mjs';
 
 /** Clear space at which a blow may still land: a boot's width, less than a turn of an opponent's stride. */
 const TOUCHING = 10;
@@ -235,3 +237,68 @@ test('a player who jumps as the ball comes still clears it at every rate it fall
     }
   }
 });
+
+/** The poses a fighter takes on his own. In a reaction he is thrown about and is not struck again. */
+function ownPoses(kind) {
+  return Object.entries(unitKinds[kind].poses.poses).filter(
+    ([name, { image, hurt }]) =>
+      image && hurt?.ceiling > hurt?.floor && !/^(Knock|Recoil|Slam|Flinch)/.test(name),
+  );
+}
+
+// A blow from the front is measured to the near edge of the box, so a box ahead of the body is struck in the air.
+for (const preset of [
+  'thug-from-right',
+  'granny-from-right',
+  'gorilla',
+  'black-belt',
+  'bruiser',
+  'bulldog',
+  'dribbler',
+]) {
+  test(`${preset} is struck on the body in every pose of his own`, async () => {
+    const poses = ownPoses(preset.replace(/-from.*/, ''));
+
+    assert.ok(poses.length > 0);
+
+    for (const [name, pose] of poses) {
+      for (const facing of [Facing.Left, Facing.Right]) {
+        const fight = await liveFight({
+          playerX: 60,
+          facing: Facing.Right,
+          cast: [
+            {
+              preset,
+              x: 200,
+              facing,
+              *move(poser) {
+                for (;;) {
+                  yield poser.presentFrame(step(pose, { milliseconds: 2000, stop: true }));
+                }
+              },
+            },
+          ],
+        });
+
+        await fight.turn();
+        await fight.turn();
+
+        const [unit] = fight.others;
+        const { state } = unit;
+        const ground = state.seen.groundRow;
+        const body = [...drawnRows(unit)]
+          .filter(([row]) => ground - row >= pose.hurt.floor && ground - row <= pose.hurt.ceiling)
+          .map(([, edges]) => edges);
+        const { low, high } = hurtExtentOf(state.seen);
+        const toPicture = (edge) =>
+          (((edge - (state.seen.projectedX - HIT_SEAM_X - state.x)) % 512) + 512) % 512;
+        const ahead =
+          facing === Facing.Left
+            ? Math.min(...body.map(([left]) => left)) - toPicture(low)
+            : toPicture(high) - Math.max(...body.map(([, right]) => right));
+
+        assert.ok(ahead <= 0, `the box of ${name} is ${ahead} units ahead of the body`);
+      }
+    }
+  });
+}

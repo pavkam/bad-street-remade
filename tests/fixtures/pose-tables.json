@@ -2213,8 +2213,8 @@
           "artScale": 2,
           "anchor": 48,
           "hurt": {
-            "near": 34,
-            "far": 48,
+            "near": 14,
+            "far": 38,
             "floor": 10,
             "ceiling": 64
           },
@@ -2267,8 +2267,8 @@
           "artScale": 2,
           "anchor": 48,
           "hurt": {
-            "near": 34,
-            "far": 48,
+            "near": 14,
+            "far": 38,
             "floor": 10,
             "ceiling": 64
           },
