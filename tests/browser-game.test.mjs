@@ -313,7 +313,7 @@ test('the canvas follows both dimensions and the source when pictures have the s
   assert.deepEqual([...frames[2].data.subarray(0, 4)], [0, 255, 0, 255]);
 });
 
-test('browser timing retries an early wake, skips elapsed deadlines and yields on zero delay', async (t) => {
+test('browser timing retries an early wake and lets the page in on an elapsed deadline or a zero delay', async (t) => {
   const { browser } = harness(t);
   const deadline = 43.25;
   const delays = [];
@@ -330,8 +330,9 @@ test('browser timing retries an early wake, skips elapsed deadlines and yields o
   assert.deepEqual(delays, [deadline, 1]);
   now = 1000;
   assert.equal(await browser.waitUntil(deadline), 1000);
+  assert.deepEqual(delays, [deadline, 1, 0], 'a late turn yields once');
   await browser.waitMilliseconds(0);
-  assert.deepEqual(delays, [deadline, 1, 0]);
+  assert.deepEqual(delays, [deadline, 1, 0, 0]);
 });
 
 test('browser timing rejects invalid deadlines and non-finite waits', async (t) => {

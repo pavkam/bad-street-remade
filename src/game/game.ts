@@ -122,22 +122,22 @@ export function game(options: GameOptions = {}): Game {
     lastTime = Math.max(lastTime, time);
   }
 
-  /** Catch up late turns, discarding the backlog after a long pause. */
+  /** Catch up late turns, discarding the backlog after a long pause. Even a late turn lets the page in. */
   async function waitForTurn(draw?: (progress: number) => Image): Promise<void> {
     const time = now();
     const deadline = nextTurn * STEP_MS;
 
-    if (time < deadline) {
-      await waitUntil(
-        deadline,
-        draw &&
-          ((at) => {
-            if (!stopRequested && at < deadline) {
-              render(draw(Math.max(0, 1 - (deadline - at) / STEP_MS)));
-            }
-          }),
-      );
-    } else if (time - deadline >= GameParameters.clock.maxLagMilliseconds) {
+    await waitUntil(
+      deadline,
+      draw &&
+        ((at) => {
+          if (!stopRequested && at < deadline) {
+            render(draw(Math.max(0, 1 - (deadline - at) / STEP_MS)));
+          }
+        }),
+    );
+
+    if (time - deadline >= GameParameters.clock.maxLagMilliseconds) {
       nextTurn = elapsedIntervals(time, STEP_MS);
     }
 

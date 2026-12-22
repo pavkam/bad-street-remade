@@ -117,7 +117,10 @@ export interface GameOptions {
 export interface TimingProvider {
   /** Elapsed milliseconds, including fractional milliseconds. */
   readMilliseconds(): number;
-  /** Refresh while waiting if supported. Resolve with the actual time at or after the deadline. */
+  /**
+   * Refresh while waiting if supported. Resolve with the actual time at or after the deadline. A page
+   * gets a chance to paint and to take a key even when the deadline has passed.
+   */
   waitUntil(deadline: number, refresh?: (milliseconds: number) => void): Promise<number>;
   /** Wait for a noise burst, or pass zero to let pending input events run. */
   waitMilliseconds(milliseconds: number): Promise<void>;

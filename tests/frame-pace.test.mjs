@@ -70,6 +70,18 @@ test('late frames are caught up', async () => {
   assert.deepEqual(await frames(6), [6, 6, 6, 6, 7, 8]);
 });
 
+test('on a computer that cannot keep up every turn still lets the page paint and take keys', async (t) => {
+  const { clock, frames } = pacedGame();
+  const wait = t.mock.method(clock, 'waitUntil');
+
+  // Each turn takes two, so the game is late for good and now and then drops what it cannot catch up.
+  for (let turn = 1; turn <= 40; turn++) {
+    clock.tick += 2;
+    await frames(1);
+    assert.equal(wait.mock.callCount(), turn);
+  }
+});
+
 test('after a pause the game goes on from where it is, however long the clock has run', async () => {
   const { clock, frames } = pacedGame();
 

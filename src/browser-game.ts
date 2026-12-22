@@ -295,6 +295,12 @@ export function browserGame(
       }
 
       try {
+        // On a computer that cannot keep up every turn is late. The page still has to paint and take keys.
+        if (now >= deadline) {
+          await page.waitMilliseconds(0);
+          now = page.readMilliseconds();
+        }
+
         // A hidden tab may get no refreshes. The timer still owns the deadline.
         while (now < deadline) {
           await page.waitMilliseconds(Math.max(1, deadline - now));
