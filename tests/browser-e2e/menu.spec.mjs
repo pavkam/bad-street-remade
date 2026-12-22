@@ -100,6 +100,14 @@ test('clicking the displayed rows works after resizing, including both stage arr
   await click(39, 32);
   expect(await readFrame(canvas)).toEqual(second);
   await page.setViewportSize({ width: 620, height: 500 });
+  // The canvas is small until it refits. Click the rows once it fills the new window.
+  await expect
+    .poll(async () => {
+      const { width, height } = await canvas.boundingBox();
+
+      return width <= 620 && height > 400;
+    })
+    .toBe(true);
   await click(16, 24);
   await page.clock.runFor(4500);
   await page.keyboard.down('ArrowDown');
