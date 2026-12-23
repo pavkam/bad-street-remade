@@ -60,14 +60,18 @@ test('the demo starts after nine seconds on the menu', async ({ page }) => {
 test('a fresh press leaves either half of the demo score display and the menu takes the next key', async ({
   page,
 }) => {
+  // It sits through two whole demos.
+  test.slow();
+
   const played = await openMenu(page);
   const menu = played.seen.at(-1).frame;
 
   for (const [delay, key] of [
-    [10_000, 'Enter'],
-    [14_000, 'a'],
+    [1000, 'Enter'],
+    [5000, 'a'],
   ]) {
-    await page.clock.runFor(9000 + delay);
+    // Nine idle seconds, then a demo of twenty-five.
+    await page.clock.runFor(34_000 + delay);
     const scores = await played.see('automatic scores');
 
     expect(scores).not.toEqual(menu);
