@@ -6,8 +6,7 @@ import test from 'node:test';
 // What tests/doc-paths.test.mjs cannot see in the guides: the facts a name or a number states.
 // Check package scripts, exports in the import tables and named constants.
 const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
-const HISTORICAL_LOG = 'docs/evidence/removed-actor-routines.md';
-const docs = tracked.filter((file) => file.endsWith('.md') && file !== HISTORICAL_LOG);
+const docs = tracked.filter((file) => file.endsWith('.md'));
 const text = (file) => readFileSync(file, 'utf8');
 const code = tracked
   .filter(

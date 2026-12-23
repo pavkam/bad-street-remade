@@ -56,7 +56,7 @@ Use the [documentation index](docs/README.md) to find the guide and agent skill 
 
 Install Chromium once with `npx playwright install chromium --only-shell`. Run build and test commands one at a time in each checkout because they share `dist/`. GitHub Actions runs verification and Chromium on pushes and pull requests.
 
-The [test guide](tests/README.md) explains how to narrow failures. [The remake and what is checked](docs/evidence/compatibility.md) describes what defines the game’s behavior and where to find its history.
+The [test guide](tests/README.md) explains how to narrow failures. The [gameplay guide](docs/gameplay/index.md) and the tests define how the game behaves.
 
 ## Publish
 

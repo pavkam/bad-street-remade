@@ -1,5 +1,5 @@
 // The pitched scores the attack sounds had until 2026-12-21, when synthesized percussion replaced
-// them in the game (docs/evidence/compatibility.md, "Music and effects"). They still play through the
+// them in the game. They still play through the
 // sequencer, so the recordings of the original keep checking its notes, instruments and priorities.
 import { readFileSync } from 'node:fs';
 import { effect } from '../../../dist/sounds/effects/index.js';

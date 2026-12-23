@@ -1,6 +1,6 @@
 # Historical names and audio formats
 
-The small rule tables and [audio evidence](../../audio-cues/README.md) predate several renames. These adapters translate at the test boundary.
+The small rule tables and [recorded cues](../../audio-cues/README.md) predate several renames. These adapters translate at the test boundary.
 
 - [kinds.mjs](kinds.mjs) names the shipped unit kinds used in tests. [names.mjs](names.mjs) and [sprites.mjs](sprites.mjs) map names for fixture tables, the sound catalog and stand-in artwork.
 - [cue-numbers.mjs](cue-numbers.mjs) and [legacy-names.mjs](legacy-names.mjs) identify the original cues.

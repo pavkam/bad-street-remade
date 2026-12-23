@@ -11,7 +11,7 @@ const hitsOf = (kind) => unitKinds[kind].hits;
 
 /**
  * The player's knockdown, which none of his attacks strikes with (the two punches that did were never
- * played, docs/evidence/removed-actor-routines.md, "The player's knockdown hit").
+ * played).
  */
 export const UNPLAYED_KNOCKDOWN = hit(Impact.Knockdown, { height: 56, near: 48, far: 88 });
 

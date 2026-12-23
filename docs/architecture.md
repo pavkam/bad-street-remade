@@ -180,6 +180,5 @@ Each pass through the roster starts with a snapshot of the live units. A unit th
 ## Rules that hold everywhere
 
 - **Use world coordinates.** Horizontal positions wrap at 512 world units. Rows and stored anchors wrap at 256. Use [the shared helpers](../src/geometry.ts) and let the renderer map positions to pixels.
-- **Preserve update order.** Units act from newest to oldest, with the player last. Check facing at refresh, linked follow-ups and the order of sound requests. See [encounters and scoring](evidence/compatibility.md#encounters-and-scoring) for the roster.
+- **Preserve update order.** Units act from newest to oldest, with the player last. Check facing at refresh, linked follow-ups and the order of sound requests. The street allows four units besides the player.
 - **Change one component at a time.** Use [focused tests](verifying-gameplay.md) to check the affected rules and [browser checks](../tests/browser-e2e/README.md) to check what the player sees and hears. Run [project verification](../AGENTS.md#verification) before committing.
-- **Keep historical evidence separate.** Runtime code describes streets, encounters and units. The [test adapters](../tests/adapters/) translate the few historical formats still used in rule tables and audio checks.

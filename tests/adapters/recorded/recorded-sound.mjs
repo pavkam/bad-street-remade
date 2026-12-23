@@ -7,8 +7,8 @@ import { grannyProjectile } from '../pitched-scores.mjs';
 import { heldStrikeFinale, knockdown, recovery } from '../../audio-cues/retired-cues/index.mjs';
 
 /**
- * The sound the recordings were made with. The game departs from it in several ways
- * (docs/evidence/compatibility.md); `withRecordedSound` plays one game through the single speaker of the
+ * The sound the recordings were made with. The game departs from it in several ways;
+ * `withRecordedSound` plays one game through the single speaker of the
  * recordings and takes those departures back, so that its scores are compared with the original.
  */
 

@@ -2,8 +2,7 @@ import { UnitKind } from './kinds.mjs';
 
 /**
  * The moves the game no longer has, by family, built from the game's own pieces: three player tables
- * (and routines) that no input or table selected (docs/evidence/removed-actor-routines.md, "Player moves kept
- * only for research"). The cue catalog lists them as requesters of the punch cue.
+ * (and routines) that no input or table selected. The cue catalog lists them as requesters of the punch cue.
  */
 export async function removedMoves() {
   const { step } = await import('../../../dist/units/shared/frames.js');

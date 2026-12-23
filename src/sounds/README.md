@@ -39,7 +39,7 @@ A thump is a sine gliding down, its bite a few milliseconds of band-passed noise
 
 ## Pitched sounds
 
-The rest of this page describes the pitched scores: the theme, the jump and Granny's two sounds. The examples of hits are now [test evidence](../../tests/audio-cues/retired-cues/index.mjs).
+The rest of this page describes the pitched scores: the theme, the jump and Granny's two sounds. The examples of hits are now [test data](../../tests/audio-cues/retired-cues/index.mjs).
 
 The [authoring-sounds skill](../../.agents/skills/authoring-sounds/SKILL.md) pairs a looping tune with a hit that answers it and shows how to check the return to the music.
 

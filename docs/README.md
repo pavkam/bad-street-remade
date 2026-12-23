@@ -13,7 +13,3 @@ Start with the [game rules](gameplay/index.md) for controls, fights, street prog
 | Check behavior after a change         | [Focused gameplay tests](verifying-gameplay.md) · [Test suites](../tests/README.md)                                  | [verifying-gameplay](../.agents/skills/verifying-gameplay/SKILL.md) |
 
 Use the [asset guide](../assets/README.md) for picture formats and locations, the [tools guide](../tools/README.md) for builds and previews, and [Punch Lab](../examples/punch-lab/README.md) for a one-screen fight, the animations and the sounds.
-
-## History
-
-[The remake and what is checked](evidence/compatibility.md) records how the game grew out of the DOS original. The [removal log](evidence/removed-actor-routines.md) records the evidence for past code deletions.
