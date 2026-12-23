@@ -684,3 +684,29 @@ for (const { preset, thing, others = [] } of [
     assert.equal(talk.bubble.word, 'ha');
   });
 }
+
+// Thrown at a player who just stands there, these two seldom land.
+for (const { preset, thing } of [
+  { preset: 'dribbler', thing: 'basketball' },
+  { preset: 'gorilla', thing: 'banana' },
+]) {
+  test(`a ${thing} in flight belongs to the ${preset} who threw it`, () => {
+    const { units } = startCast({ cast: [{ preset }] }).game.playfield;
+    const thrower = units.present().at(-1);
+
+    assert.ok(
+      thrower.launch({
+        kind: thing,
+        behavior: SpawnBehavior.Default,
+        xOffset: 24,
+        yOffset: 45,
+        inheritFacing: true,
+      }),
+    );
+
+    const { state } = units.present().find((unit) => unit.state.role === thing);
+
+    assert.equal(state.standing.size, 'prop');
+    assert.equal(state.partner, thrower.state);
+  });
+}
