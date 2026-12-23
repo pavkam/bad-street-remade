@@ -1,26 +1,6 @@
-// Helpers for the small rule tables that still use packed scores.
+// Sessions in the middle of things, and what a stage does at its end, for the rule tests.
 import { StagePlay } from '../../dist/game/stage-play.js';
 import { nextShippedStreetIndex } from '../../dist/streets/shipped-streets.js';
-import { packedFromPoints } from './bcd-score.mjs';
-
-export function scoreOf(player) {
-  return packedFromPoints(player.score);
-}
-
-export function setScore(player, score) {
-  player.score = pointsOfPacked(score);
-}
-
-/** The points a packed decimal score or award holds (0x123456 is 123,456 points). */
-export function pointsOfPacked(packed) {
-  return Number(packed.toString(16));
-}
-
-export function recordedStreetOf(player) {
-  return player.stage === 'not-started' && player.streetIndex >= 0
-    ? player.streetIndex
-    : player.streetIndex + 1;
-}
 
 /**
  * What the stage does after a frame, run on the real stage loop with the screens' work replaced by the
@@ -38,7 +18,7 @@ export function stageOutcomeOf(components, services) {
     show: async () => ((await services.enterHighScore()).returnToMenu ? 'to-menu' : 'continue'),
   };
 
-  // The recordings name the two ways out of a stage differently: by a key, and by the demo's end.
+  // The rule table tells apart the two ways out of a stage: by a key, and by the demo's end.
   let demoEnded = false;
   const lobby = {
     finishDemo: async () => {
@@ -107,12 +87,4 @@ export function useMode(game, count) {
   session.secondsRemaining = previous.secondsRemaining;
   session.millisecondsToNextSecond = previous.millisecondsToNextSecond;
   game.session = session;
-}
-
-// High-score initials were font tile numbers; blanks are 0.
-export function nameTilesOf(name) {
-  return Array.from(
-    name,
-    (character) => ({ ' ': 0, '?': 16 })[character] ?? character.charCodeAt(0) - 47,
-  );
 }

@@ -1,8 +1,6 @@
-import { completionOfByte } from './adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs';
-import { nameTilesOf, scoreOf, setScore } from './adapters/session-probe.mjs';
+import { bonusCases } from './pins/time-bonus/time-bonus-cases.mjs';
 import { drawnBy } from './adapters/recording-surface.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
 
@@ -37,7 +35,7 @@ for (const insert of [false, true]) {
         scoresBefore = structuredClone(highScores.rows);
 
         if (insert) {
-          setScore(session.active, 0x99_9999);
+          session.active.score = 999_999;
         }
       }
 
@@ -52,7 +50,7 @@ for (const insert of [false, true]) {
         assert.equal(typed, insert ? keys.length : 0);
 
         if (insert) {
-          assert.deepEqual(nameTilesOf(highScores.rows[0].name), [18, 19, 21]);
+          assert.equal(highScores.rows[0].name, 'ABD');
         } else {
           assert.deepEqual(highScores.rows, scoresBefore);
         }
@@ -190,7 +188,7 @@ for (const bonus of bonusCases) {
 
       if (session.active.streetIndex === 1) {
         assert.equal(session.active.lives, bonus.finalLives);
-        assert.deepEqual(scoreOf(session.active), packedScore(bonus.finalScore));
+        assert.equal(session.active.score, bonus.finalScore);
 
         return true;
       }
@@ -199,10 +197,11 @@ for (const bonus of bonusCases) {
 
       if (frames === 5) {
         Object.assign(session.active, {
-          ...completionOfByte(0),
+          stage: 'clearing',
+          clearMillisecondsLeft: 0,
           lives: bonus.lives,
+          score: bonus.score,
         });
-        setScore(session.active, packedScore(bonus.score));
         session.secondsRemaining = bonus.seconds;
       }
     });

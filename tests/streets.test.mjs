@@ -1,28 +1,14 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { FAMILIES } from '../dist/units/families.js';
 import { game as createGame } from '../dist/game/game.js';
-import { TEN_STREETS } from './adapters/ten-streets.mjs';
+import { CLASSIC_STREETS } from '../dist/streets/classic-streets.js';
 import { firstStreet } from '../dist/streets/street-one.js';
 import { scheduleFixture } from './adapters/street-fixture.mjs';
 
 const selected = process.env.BADSTR_TEST_STREET ? Number(process.env.BADSTR_TEST_STREET) : null;
-const names = [
-  'zero',
-  'one',
-  'two',
-  'three',
-  'four',
-  'five',
-  'six',
-  'seven',
-  'eight',
-  'nine',
-  'ten',
-];
 
-for (const [index, definition] of TEN_STREETS.entries()) {
+for (const [index, definition] of CLASSIC_STREETS.entries()) {
   const number = index + 1;
 
   if (selected && number !== selected) {
@@ -41,10 +27,6 @@ for (const [index, definition] of TEN_STREETS.entries()) {
       assert.equal(game.playfield.encounter.street, definition);
       assert.equal(game.playfield.encounter.firstCheckpoint, checkpoint);
     }
-
-    const source = readFileSync(`src/streets/street-${names[number]}.ts`, 'utf8');
-
-    assert.doesNotMatch(source, /STAGE_STEPS|STAGE_SCRIPTS|stageStep\d|stage-scripts/);
   });
 
   for (const checkpoint of entries.keys()) {

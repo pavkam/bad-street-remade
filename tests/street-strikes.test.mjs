@@ -5,7 +5,7 @@ import { unitKinds } from './adapters/shipped.mjs';
 import { Facing } from '../dist/units/facing.js';
 import { Interruption } from '../dist/units/state.js';
 import { startCast } from './adapters/play-stage.mjs';
-import { TEN_STREETS } from './adapters/ten-streets.mjs';
+import { CLASSIC_STREETS } from '../dist/streets/classic-streets.js';
 
 // The player's attacks by street, as the player once held them in a table by street number: streets
 // 1 to 5 bring one pair each and give the player a spinning kick. Streets 6 to 10 repeat the pairs without it.
@@ -19,9 +19,9 @@ const PAIRS = [
 ];
 
 test('each shipped street names the attacks the player had on it', () => {
-  assert.equal(TEN_STREETS.length, 10);
+  assert.equal(CLASSIC_STREETS.length, 10);
 
-  for (const [index, street] of TEN_STREETS.entries()) {
+  for (const [index, street] of CLASSIC_STREETS.entries()) {
     assert.deepEqual(street.attacks, {
       ...PAIRS[index % 5],
       ...(index < 5 ? { back: actions.spinKick } : {}),

@@ -11,7 +11,3 @@ export const bonusCases = [
   { lives: 1, score: 1_234, seconds: 123, finalScore: 2_464, finalLives: 1 },
   { lives: 0, score: 100_000, seconds: 0, finalScore: 110_000, finalLives: 4 },
 ];
-
-export function packedScore(points) {
-  return Number.parseInt(String(points).padStart(6, '0'), 16);
-}

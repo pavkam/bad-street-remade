@@ -4,7 +4,7 @@ import { Impact } from '../dist/units/impact.js';
 import { player } from '../dist/units/player.js';
 import { FAMILIES } from '../dist/units/families.js';
 import { game as createGame } from '../dist/game/game.js';
-import { TEN_STREETS } from './adapters/ten-streets.mjs';
+import { CLASSIC_STREETS } from '../dist/streets/classic-streets.js';
 import { pebble } from '../dist/examples/lurker/pebble.js';
 import { lurkerStreet } from '../dist/examples/lurker/street.js';
 import { lurker, LURKER_KIND, LURKER_PRESET, PEBBLE_KIND } from './adapters/lurker-family.mjs';
@@ -13,7 +13,7 @@ import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.
 import { moveTo, statesOf } from './adapters/street-units.mjs';
 
 const families = [...FAMILIES, lurker];
-const streets = [...TEN_STREETS, lurkerStreet];
+const streets = [...CLASSIC_STREETS, lurkerStreet];
 
 test('a street brings its units, artwork and companions once, even when reused in a campaign', () => {
   const other = { ...lurkerStreet, timeLimitSeconds: 100 };

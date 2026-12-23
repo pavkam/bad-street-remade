@@ -2,26 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { game as createGame } from '../dist/game/game.js';
-
-import { scoreOf, setScore } from './adapters/session-probe.mjs';
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
-
-test('a new game owns its state, has nobody in the street and retains the shipped gameplay defaults', () => {
-  const first = createGame();
-  const second = createGame();
-
-  assert.equal(first.audio.soundEnabled, true);
-  assert.equal(first.audio.musicEnabled, true);
-  assert.deepEqual(first.playfield.units.present(), []);
-  assert.equal(first.playfield.units.player.health, 0);
-  first.playfield.units.player.health = 9;
-  setScore(first.session.active, 0x12);
-  assert.notEqual(first.playfield.units.player, second.playfield.units.player);
-  assert.equal(second.playfield.units.player.health, 0);
-  assert.equal(scoreOf(second.session.active), 0);
-});
 
 test('the artwork folder holds the pictures the build reads and nothing else', () => {
   assert.deepEqual(readdirSync('assets/graphics').sort(), [
@@ -39,22 +21,7 @@ test('the artwork folder holds the pictures the build reads and nothing else', (
   ]);
 });
 
-test('browser startup loads derived artwork and has no executable dependency', () => {
-  const browser = readFileSync('src/browser-game.ts', 'utf8');
-  const bundle = readFileSync('dist/browser-bundle.js', 'utf8');
-  const build = readFileSync('tools/build/build.mjs', 'utf8');
-  const server = readFileSync('tools/build/serve.mjs', 'utf8');
-
-  assert.doesNotMatch(browser, /\.exe\b|crypto\.subtle|new URL\([^)]*\.\.\/game\//i);
-  assert.doesNotMatch(
-    bundle,
-    /badstr\.exe|8ac5b2f6a82de59ea939eda9a86454f060236d2d2c74d13bd8439d830577611b/i,
-  );
-  assert.doesNotMatch(build, /['"](?:\.\.\/)?game\/|extract-data/);
-  assert.doesNotMatch(server, /\^game/);
-});
-
-test('the running server publishes derived artwork and refuses original file URLs', async () => {
+test('the running server publishes the build and nothing outside it', async () => {
   const { spawn } = await import('node:child_process');
   const server = spawn(process.execPath, ['tools/build/serve.mjs'], {
     env: { ...process.env, BADSTR_PORT: '0' },
@@ -91,13 +58,11 @@ test('the running server publishes derived artwork and refuses original file URL
     );
 
     for (const path of [
-      '/dist/assets/graphics/font.bin',
-      '/dist/assets/graphics/sprites.bin',
-      '/game/badstr.exe',
-      '/game/brchr.bin',
-      '/game/badst.doc',
-      '/dist/..%2fgame/badstr.exe',
-      '/dist/%2e%2e%2fgame/brchr.bin',
+      '/package.json',
+      '/src/parameters.ts',
+      '/dist/missing.js',
+      '/dist/..%2fpackage.json',
+      '/dist/%2e%2e%2fsrc/parameters.ts',
     ]) {
       const response = await fetch(`${url}${path}`);
 

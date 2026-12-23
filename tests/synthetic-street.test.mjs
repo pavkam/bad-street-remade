@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { street } from '../dist/streets/engine/index.js';
-import { TEN_STREETS } from './adapters/ten-streets.mjs';
+import { CLASSIC_STREETS } from '../dist/streets/classic-streets.js';
 import { game as createGame } from '../dist/game/game.js';
 import { granny } from '../dist/units/enemies/granny.js';
 import { thug } from '../dist/units/enemies/thug.js';
@@ -39,13 +39,13 @@ const syntheticStreet = street({
   ],
 });
 
-const streets = [...TEN_STREETS, syntheticStreet];
+const streets = [...CLASSIC_STREETS, syntheticStreet];
 
 test('a street added to the list is found by position and the shipped list is unchanged', () => {
-  assert.equal(TEN_STREETS.length, 10);
+  assert.equal(CLASSIC_STREETS.length, 10);
   assert.equal(streets.length, 11);
   assert.equal(streets[10], syntheticStreet);
-  assert.equal(streets[9], TEN_STREETS[9]);
+  assert.equal(streets[9], CLASSIC_STREETS[9]);
 });
 
 // The route belongs to this game, so the same street can lead elsewhere in another game.

@@ -11,7 +11,7 @@ import { fighter } from '../dist/units/enemies/fighter.js';
 import { standardExit } from '../dist/units/enemies/walks.js';
 import { cast } from '../dist/playfield/cast.js';
 import { step } from '../dist/units/shared/frames.js';
-import { TEN_STREETS } from './adapters/ten-streets.mjs';
+import { CLASSIC_STREETS } from '../dist/streets/classic-streets.js';
 import { street } from '../dist/streets/engine/index.js';
 import { UnitKind } from './adapters/recorded/kinds.mjs';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
@@ -76,7 +76,7 @@ const charger = { entries: { right: CHARGER_SPAWN } };
 const families = [...FAMILIES, CHARGER];
 
 const streets = [
-  ...TEN_STREETS,
+  ...CLASSIC_STREETS,
   street({
     timeLimitSeconds: 60,
     enemyReach: 60,

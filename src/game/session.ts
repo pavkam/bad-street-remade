@@ -124,7 +124,7 @@ export function session(options: SessionOptions): Session {
     },
 
     // Pay each decimal place separately. Earning a life resets the rounds to the new life count.
-    // A life from the ones also adds extraLifePoints to the tens (score-places.test.mjs).
+    // A life from the ones also adds extraLifePoints to the tens (time-bonus.test.mjs).
     awardTimeBonus(seconds: number): boolean {
       validateInteger(seconds, 'seconds');
       const ones = seconds % 10;

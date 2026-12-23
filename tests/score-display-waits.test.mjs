@@ -5,7 +5,7 @@ import { font } from './adapters/node-font.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
-import { scoreOf, setScore, useMode } from './adapters/session-probe.mjs';
+import { useMode } from './adapters/session-probe.mjs';
 import artwork from '../dist/compiled-artwork.js';
 
 const cases = [
@@ -92,9 +92,9 @@ async function observe(scenario) {
 
   const session = game.session;
 
-  const score = scenario.ranked ? 0x34_5678 : 0;
+  const score = scenario.ranked ? 345_678 : 0;
 
-  setScore(session.active, score);
+  session.active.score = score;
   const wait = game.wait.bind(game);
 
   game.wait = (milliseconds) => {
@@ -121,21 +121,17 @@ async function observe(scenario) {
   }
 
   assert.equal(waits, scenario.waits, scenario.name);
-  assert.deepEqual(scoreOf(session.active), score);
+  assert.equal(session.active.score, score);
 
   return {
     presented,
     elapsed: clock.tick - startTick,
     tones,
-    // The original recording expressed the demo countdown in turns.
     attract: Math.round(session.demoMillisecondsLeft / STEP_MS),
   };
 }
 
-// Each display uses one clock tick per frame. The digests were taken with the stage card the game shows
-// (25 frames): the tune already playing is five frames further on than with the recordings' 30.
-
-// The speaker digest includes the tick of every request.
+// Each display uses one clock tick per frame.
 const expected = {
   'unranked score': {
     frames: 70,

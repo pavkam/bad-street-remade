@@ -4,7 +4,7 @@ import test from 'node:test';
 import { colorOf } from '../dist/rendering/color.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
-import { TEN_STREETS } from './adapters/ten-streets.mjs';
+import { CLASSIC_STREETS } from '../dist/streets/classic-streets.js';
 
 // Mark the first visible pixel column of each restart with a color outside the stand-in palette.
 const EDGE = colorOf(0x1234c9);
@@ -13,7 +13,7 @@ const COLUMN = 8;
 const PREFILL_FRAMES = 40;
 const PLAYFIELD_TOP = 32;
 
-for (const [streetIndex, street] of TEN_STREETS.entries()) {
+for (const [streetIndex, street] of CLASSIC_STREETS.entries()) {
   const level = streetIndex + 1;
   const { width, height } = street.panorama;
 
