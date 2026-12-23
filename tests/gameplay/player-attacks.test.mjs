@@ -25,7 +25,6 @@ const stances = {
   'bomb-drop': 'WalkFeetTogether',
   'speech-bubble': 'BubbleExclamation',
   'flying-heart': 'HeartWingsUp',
-  'invisible-projectile': 'Hidden',
   bomb: 'BombFuseLong',
   businessman: 'WalkLongStride',
   'old-man': 'WalkLongStride',

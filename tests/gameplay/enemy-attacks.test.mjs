@@ -144,7 +144,6 @@ const attacks = [
     ],
     1,
   ],
-  ['invisible-projectile', null, [[56, 'straight throw', true]], 2],
 ];
 
 test('every declared enemy strike has a contact test', () => {
@@ -193,7 +192,6 @@ for (const [
       'granny-purse': 216,
       'brick-phone': 216,
       stiletto: 216,
-      'invisible-projectile': 216,
     };
 
     actor.appearAt({ x: 144, y: height[kind] ?? actor.state.y, facing: Facing.Left });

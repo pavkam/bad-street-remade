@@ -28,7 +28,6 @@ const KINDS = [
   'biker',
   'bomb-drop',
   'flying-heart',
-  'invisible-projectile',
   'shorty',
   'bomb',
 ];
@@ -50,7 +49,6 @@ const SPAWNS = [
   'biker',
   'bomb-drop',
   'flying-heart',
-  'invisible-projectile',
   'shorty',
   'bomb',
 ];

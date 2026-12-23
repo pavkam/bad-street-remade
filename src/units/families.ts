@@ -15,7 +15,6 @@ import { blackBelt } from './enemies/black-belt.js';
 import { thug } from './enemies/thug.js';
 import { biker } from './enemies/biker.js';
 import { player } from './player.js';
-import { invisibleProjectile } from './projectiles/invisible-projectile.js';
 import { shorty } from './enemies/shorty.js';
 import { bombDrop } from './enemies/bomb-drop.js';
 import { banana } from './projectiles/banana.js';
@@ -96,7 +95,6 @@ export const FAMILIES: readonly UnitFamily[] = [
   bombDrop,
   speechBubble,
   flyingHeart,
-  invisibleProjectile,
   bomb,
   // Kinds that joined the cast later go last: the places above are counted on.
   businessman,

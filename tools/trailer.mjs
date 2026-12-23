@@ -66,7 +66,6 @@ const LEFT_ALONE = new Set([
   'banana',
   'brick-phone',
   'stiletto',
-  'invisible-projectile',
 ]);
 
 /** How each blow is thrown: the distances it lands from, in world units, and the turns it is held. */

@@ -59,12 +59,6 @@ test('the studio samples every declared drawing both ways, including shared and 
       }
     }
   }
-
-  for (const clip of clips.filter(
-    (c) => c.unit.startsWith('invisible-') && c.label !== 'pose sheet',
-  )) {
-    assert.ok(clip.frames.every((f) => !f.image));
-  }
 });
 
 test('speech rises on either side with readable lettering and ends when the bubble leaves', () => {

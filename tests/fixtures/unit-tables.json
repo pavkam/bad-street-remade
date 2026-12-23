@@ -153,14 +153,6 @@
         "facing": 0
       }
     },
-    "invisible-projectile": {
-      "role": "invisible-projectile",
-      "health": 3,
-      "entry": {
-        "x": 0,
-        "facing": 0
-      }
-    },
     "bomb": {
       "role": "bomb",
       "health": 3,
@@ -436,17 +428,6 @@
     },
     "flying-heart": {
       "sheet": "flying-heart",
-      "attributes": {
-        "size": "prop",
-        "health": 3,
-        "tooHeavyToLift": false,
-        "unanswered": [],
-        "headOutOfReach": false,
-        "bystander": false
-      }
-    },
-    "invisible-projectile": {
-      "sheet": "invisible-projectile",
       "attributes": {
         "size": "prop",
         "health": 3,

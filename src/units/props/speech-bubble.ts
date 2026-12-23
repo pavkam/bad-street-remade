@@ -54,20 +54,6 @@ export const speechBubble = companion({
     BubbleKarma: { picture: 'pimp/bubble-karma', anchor: 48, hurt: UNTOUCHABLE },
     BubbleBambi: { picture: 'pimp/bubble-bambi', anchor: 48, hurt: UNTOUCHABLE },
     BubbleRoxy: { picture: 'pimp/bubble-roxy', anchor: 48, hurt: UNTOUCHABLE },
-    // This picture is reached by the biker's pose number.
-    BikerCrouched: {
-      frames: ['ride-low-suspension-dip'],
-      durationMs: 180,
-      loop: true,
-      anchor: 96,
-      hurt: { near: 70, far: 80, floor: 40, ceiling: 110 },
-      picture: 'biker/ride-low-over-handlebars',
-    },
-  },
-  reactions: {
-    recoveryHidden: 'BikerCrouched',
-    recoveryRide: 'BubbleExclamation',
-    recoveryCrouched: 'BubbleNiceDog',
   },
   /**
    * What a unit says: the bubble appears over the street, rises a little and is gone. Nothing lowers

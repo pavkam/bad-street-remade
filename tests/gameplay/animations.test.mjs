@@ -210,7 +210,6 @@ const movements = [
       'thrown-purse-tilted',
     ),
   ],
-  ['invisible-projectile', 'flight', 444, null, [[0, 'hidden Hidden']]],
   ['flying-heart', 'flutter', 444, 12, loop(fast, ...wings, ...wings, ...wings, ...wings)],
   ['bomb', 'fuse', 333, 0, loop(fast, ...fuse, ...fuse, ...fuse)],
   ['businessman', 'walk', 333, 22.5, thug],

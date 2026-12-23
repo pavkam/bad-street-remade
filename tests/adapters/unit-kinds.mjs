@@ -15,7 +15,6 @@ export const UnitKind = {
   Biker: 'biker',
   BombDrop: 'bomb-drop',
   FlyingHeart: 'flying-heart',
-  InvisibleProjectile: 'invisible-projectile',
   Shorty: 'shorty',
   Bomb: 'bomb',
   Businessman: 'businessman',

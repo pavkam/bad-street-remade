@@ -29,7 +29,6 @@ const moves = {
   banana: { spin: travel(162, 6, true) },
   basketball: { spin: travel(378, 8) },
   'granny-purse': { flight: travel(324, 8) },
-  'invisible-projectile': { flight: travel(324, 8, false, 1) },
   'flying-heart': { flutter: travel(27, 8) },
   'speech-bubble': { drift: (actor) => actor.showNiceDogBubble() },
   bomb: { fuse: travel(0, 6) },

@@ -36,7 +36,6 @@ test('every shipped class stops on a declared start it does not read, naming its
     'player',
     'granny-purse',
     'flying-heart',
-    'invisible-projectile',
     'bomb',
     'brick-phone',
     'stiletto',

@@ -119,19 +119,10 @@ export type ReactionRole =
   | 'reel'
   /** Standing on the head, shown from the moment a unit is slammed down. */
   | 'head'
-  /**
-   * The drawing the recovery waits behind, and the one it appears in. The recovery plays the
-   * biker's own pose numbers on whichever sheet recovers (the speech bubble's included);
-   * `UnitDefinition.pose` names the pose each sheet reached.
-   */
-  | 'recoveryHidden'
-  | 'recoveryRide'
   /** Shorty's coat held open to offer a drop (a bomb drop's is a blank). */
   | 'openCoat'
   /** The drawing of a thing that flies straight (STRAIGHT_THROW). */
-  | 'thrownFirst'
-  /** The crouched drawing of the falling recovery (the biker's own, a bubble's number reaches its own pose). */
-  | 'recoveryCrouched';
+  | 'thrownFirst';
 
 /**
  * Which pose a step shows: a pose object, or the part it plays in a reaction, which `UnitDefinition.pose`
