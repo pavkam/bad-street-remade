@@ -29,10 +29,7 @@ export interface Room {
 }
 
 /** Watch any fighter, on his own or on the wrong end of a move, one drawing at a time if need be. */
-export function filmRoom(
-  desk: SoundDesk,
-  pick: (sound: string, who: string) => void,
-): Room & { open(name: string): void } {
+export function filmRoom(desk: SoundDesk): Room & { open(name: string): void } {
   const cast = requiredElement('#film-cast', HTMLDivElement);
   const acts = requiredElement('#film-acts', HTMLDivElement);
   const booth = requiredElement('#film-booth', HTMLDivElement);
@@ -48,9 +45,6 @@ export function filmRoom(
     desk,
     loud: false,
     again: true,
-    pick(sound) {
-      pick(sound, act === ENTRANCE ? fighter : BRAWLER);
-    },
   });
 
   function source(): () => Promise<Clip> {

@@ -41,6 +41,12 @@ const isPainted = (canvas) =>
 const room = (page, name) =>
   page.getByRole('navigation').getByRole('button', { name, exact: true });
 
+/** Take a choice from one of the lab's own lists. */
+async function pickFrom(page, name, choice) {
+  await page.getByRole('button', { name: new RegExp(`^${name}: `) }).click();
+  await page.getByRole('listbox', { name }).getByRole('option', { name: choice }).click();
+}
+
 /** Note every recording that starts: how long it is, whether it goes round, and how loud its peak is. */
 const listenIn = (page) =>
   page.addInitScript(() => {
@@ -79,13 +85,13 @@ test('Sounds plays each sound with the attack that makes it, over the theme if a
   await expect.poll(async () => (await started(page)).length).toBe(1);
   await expect(play).toHaveText('Play');
 
-  // Whoever is picked shows what he is heard doing.
+  // Whoever is picked shows what he is heard doing, and nothing that others do.
   await view.getByRole('button', { name: 'Thug', exact: true }).click();
-  await expect(list).toHaveCount(3);
-  await list.filter({ hasText: 'Thug outer strike' }).click();
+  await expect(list).toContainText([/^Thug /, /^Thug /, /^Thug /, /^Spinning hit/]);
+  await list.filter({ hasText: 'the thug swings' }).click();
   await expect(caption).toHaveText('The thug swings.');
-  await page.locator('#sound-moments').getByRole('button', { name: 'the pimp backhands' }).click();
-  await expect(caption).toHaveText('The pimp backhands.');
+  await list.filter({ hasText: 'the thug slashes' }).click();
+  await expect(caption).toHaveText('The thug slashes.');
   await expect.poll(() => view.locator('.ticks i').count()).toBeGreaterThan(0);
 
   // Without the sound the pictures go on in silence.
@@ -98,9 +104,8 @@ test('Sounds plays each sound with the attack that makes it, over the theme if a
   await expect(play).toHaveText('Play', { timeout: 10_000 });
   expect((await started(page)).length).toBe(before);
 
-  // All of them are there under everyone, and a held one rings until it is let go.
-  await page.locator('#sound-everyone').click();
-  await expect(list).toHaveCount(38);
+  // A held sound rings until it is let go.
+  await view.getByRole('button', { name: 'Brawler', exact: true }).click();
   await list.filter({ hasText: 'Held strike' }).first().click();
   const alone = page.locator('#trigger');
 
@@ -133,7 +138,7 @@ test('a changed sound plays in its moment, is saved as a score and can be put ba
   await page.goto(new URL('dist/punch-lab.html#sound', process.env.BADSTR_URL).href);
   const view = page.locator('#view-sounds');
   const list = page.locator('#sound-list button');
-  const wave = page.getByLabel('Part 1');
+  const wave = page.getByRole('button', { name: /^Part 1: / });
   const level = page.locator('#level');
   const reset = page.locator('#reset-sound');
   const alone = page.locator('#trigger');
@@ -149,19 +154,20 @@ test('a changed sound plays in its moment, is saved as a score and can be put ba
   await expect.poll(last).toBeGreaterThan(0);
   const loud = await last();
 
-  await wave.selectOption('sine');
+  await pickFrom(page, 'Part 1', 'Sine');
   await level.fill('-9.5');
   await expect(reset).toBeEnabled();
   await alone.click();
   await expect.poll(last).toBeLessThan(loud);
   // The change is kept while another sound is looked at.
-  await page.locator('#sound-everyone').click();
-  await list.filter({ hasText: 'Low hit' }).click();
+  await view.getByRole('button', { name: 'Brawler', exact: true }).click();
+  await list.filter({ hasText: 'Low hit' }).first().click();
   // A percussive sound has a level but no waveforms to pick here.
   await expect(wave).toHaveCount(0);
   await expect(level).toHaveValue('0');
+  await view.getByRole('button', { name: 'Granny', exact: true }).click();
   await list.filter({ hasText: 'Granny projectile' }).click();
-  await expect(wave).toHaveValue('sine');
+  await expect(wave).toHaveText('Sine');
   await expect(level).toHaveValue('-9.5');
   const saving = page.waitForEvent('download');
 
@@ -175,7 +181,7 @@ test('a changed sound plays in its moment, is saved as a score and can be put ba
     parts: [{ ...original.parts[0], wave: 'sine' }, ...original.parts.slice(1)],
   });
   await reset.click();
-  await expect(wave).toHaveValue(original.parts[0].wave);
+  await expect(wave).toHaveText(new RegExp(`^${original.parts[0].wave}$`, 'i'));
   await expect(level).toHaveValue(String(original.gainDb));
   expect(await page.pageErrors()).toEqual([]);
 });
@@ -381,7 +387,7 @@ test('every fighter and move is chosen by a picture, and only Invisible Shorty h
   await choices.filter({ hasText: 'Uppercut' }).click();
   await expect(page.locator('#forward')).toContainText('Uppercut');
   // The moves of a street come together. There are three to choose, and Down is always the grab.
-  await page.locator('#like-stage').selectOption('6');
+  await pickFrom(page, 'Moves of', 'Stage 6, Bank Row');
   await expect(page.locator('#up')).toContainText('Uppercut');
   await expect(page.locator('#forward')).toContainText('Slap');
   await expect(page.locator('.slots .tile')).toHaveCount(4);
@@ -418,14 +424,22 @@ test('Animations plays a fighter, a move on him and his drawings, and stops at o
   await expect(page.locator('#film-count')).toHaveText(
     'Invisible Shorty has no drawings. That is the whole idea.',
   );
-  // A sound of the clip leads to its own room, with the same scene.
+  // The list of speeds works with the keys, and Escape shuts the list and not the room.
+  const speed = view.getByRole('button', { name: /^Speed: / });
+
   await view.getByRole('button', { name: 'Gorilla' }).click();
-  await view.getByRole('button', { name: 'Slap', exact: true }).click();
-  await view.getByRole('button', { name: 'Slap hit' }).click();
-  await expect(view).toBeHidden();
-  await expect(page.locator('#view-sounds .caption')).toHaveText('The slap lands.');
-  await room(page, 'Fight').click();
-  await expect(page.locator('#game')).toBeVisible();
+  await view.getByRole('button', { name: 'On the street' }).click();
+  await speed.press('ArrowDown');
+  await expect(page.getByRole('option', { name: 'Full speed' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(speed).toHaveText('Half');
+  await speed.press('Enter');
+  await expect(page.getByRole('option', { name: 'Half' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('listbox')).toBeHidden();
+  await expect(speed).toBeFocused();
+  await expect(view).toBeVisible();
   expect(await page.pageErrors()).toEqual([]);
 });
 
@@ -478,6 +492,39 @@ test('Control, Shift and F1 open the lab from the menu and switch god mode durin
   await expect(page.locator('#game')).toBeFocused();
   expect(await godMode(page)).toBe(true);
   expect(await page.pageErrors()).toEqual([]);
+});
+
+test('the name of a sound never runs into its level, however wide the window is', async ({
+  page,
+}) => {
+  await page.goto(new URL('dist/punch-lab.html#sound', process.env.BADSTR_URL).href);
+  const list = page.locator('#sound-list button');
+  const name = page.locator('#sound-name');
+
+  // The longest single words.
+  for (const [who, sound] of [
+    ['Granny', 'Granny projectile'],
+    ['Brawler', 'Knockdown'],
+    ['Brawler', 'Knee drive'],
+  ]) {
+    await page.locator('#sound-cast').getByRole('button', { name: who, exact: true }).click();
+    await list.filter({ hasText: sound }).first().click();
+    await expect(name).toHaveText(sound);
+
+    for (const width of [390, 1010, 1160, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+
+      const a = await name.boundingBox();
+      const b = await page.locator('.mixer .level').boundingBox();
+      const spills = await name.evaluate((title) => title.scrollWidth > title.clientWidth);
+
+      expect(spills, `${sound}, ${width} wide`).toBe(false);
+      expect(
+        a.x + a.width <= b.x || a.y + a.height <= b.y || b.y + b.height <= a.y,
+        `${sound}, ${width} wide`,
+      ).toBe(true);
+    }
+  }
 });
 
 test("the lab's god mode is a switch that the pointer and the keyboard both work", async ({

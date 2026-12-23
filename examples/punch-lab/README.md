@@ -37,14 +37,14 @@ The ring stays on one screen. The camera follows jumps vertically and the ring s
 
 These clips are not drawn for the lab. [clips.ts](clips.ts) plays each one in a hidden game by the real rules and keeps what it would have shown and played, so a change to a move, a reaction or a drawing shows here after a build. Some volunteers step back from a move they see coming; the lab then lets them start a blow of their own first.
 
-The marks over the position show where a sound begins. Turn on **Sound** to hear them. Click a sound under the clip to open it in **Sounds**.
+The marks over the position show where a sound begins. Turn on **Sound** to hear them.
 
 ## Hear a move over the music
 
 [Sounds](http://127.0.0.1:8088/#sound) plays every effect of the game with the attack that makes it, on the picture it belongs to.
 
-1. Pick a fighter to list what he is heard doing, or **Everyone's sounds** for the whole game. What nobody else does comes first.
-2. Click a sound. Its first moment plays at once. If you came straight to this address, the browser stays silent until your first click. The others are under the screen, each with whoever makes it and the game's own reason for the sound. **Repeat** plays the moment over and over, and slowing it down leaves the sounds as they are.
+1. Pick a fighter to list his sounds, each with what he does to make it. What nobody else is heard doing comes first. A sound he makes in two ways is listed twice.
+2. Click one to watch and hear it. If you came straight to this address, the browser stays silent until your first click. **Repeat** plays the moment over and over, and slowing it down leaves the sounds as they are.
 3. Turn on **Street theme** to hear how it sits over the tune, which is turned down for the long ones. **Just the sound** plays it without the scene. A held one, like **Held strike**, goes on until you click **Let go**.
 
 **Level** raises or lowers any sound. **Granny projectile** is pitched, so its parts can also change their waveforms. **Low hit** is [percussion](../../src/sounds/README.md#percussive-sounds), which is shaped in its file. The scene plays again with each change, and Animations plays the change too. A pencil marks what you have changed. The lab remembers it until you reload, and **Reset** puts the game's own sound back.

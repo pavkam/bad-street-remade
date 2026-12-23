@@ -1,15 +1,14 @@
 import type { Patch } from 'badstr/audio/percussion.js';
 import type { Score } from 'badstr/sounds/effects/index.js';
 import { requiredElement } from 'badstr/utils.js';
+import { type Dropdown, dropdown, fill } from './controls.js';
 import { portrait, type Room } from './film-room.js';
-import { RING } from './film.js';
 import { projector } from './projector.js';
 import { BRAWLER, opponents } from './settings.js';
 import { type SoundDesk, titleOf } from './sound-desk.js';
 import { type SoundScene, soundScenes } from './sound-scenes.js';
 import type { Tile } from './tiles.js';
 
-const EVERYONE = 'Everyone';
 /** The most a sound can be raised or lowered, in decibels. */
 const MOST_LEVEL_DB = 12;
 const WAVES = ['Square', 'Triangle', 'Sine', 'Sawtooth'] as const;
@@ -24,23 +23,22 @@ function save(name: string, recipe: Score | Patch): void {
   URL.revokeObjectURL(link.href);
 }
 
-function waveSelector(wave: string, index: number): HTMLLabelElement {
-  const label = document.createElement('label');
-  const select = document.createElement('select');
+function waveSelector(wave: string, index: number, change: () => void): Dropdown {
+  const selector = dropdown(
+    `Part ${String(index + 1)}`,
+    WAVES.map((shape) => [shape.toLowerCase(), shape]),
+    change,
+  );
 
-  select.append(...WAVES.map((shape) => new Option(shape, shape.toLowerCase())));
-  select.value = wave;
-  label.append(`Part ${String(index + 1)}`, select);
+  selector.value = wave;
 
-  return label;
+  return selector;
 }
 
-/** Hear any sound of the game at the moments it is made for, and change how it is made. */
-export function soundRoom(desk: SoundDesk): Room & { open(sound?: string, who?: string): void } {
+/** Pick a fighter, hear each of his sounds at the moment he makes it, and change how it is made. */
+export function soundRoom(desk: SoundDesk): Room & { open(): void } {
   const cast = requiredElement('#sound-cast', HTMLDivElement);
-  const everyone = requiredElement('#sound-everyone', HTMLButtonElement);
   const list = requiredElement('#sound-list', HTMLDivElement);
-  const moments = requiredElement('#sound-moments', HTMLDivElement);
   const title = requiredElement('#sound-name', HTMLElement);
   const alone = requiredElement('#trigger', HTMLButtonElement);
   const theme = requiredElement('#theme', HTMLButtonElement);
@@ -49,7 +47,9 @@ export function soundRoom(desk: SoundDesk): Room & { open(sound?: string, who?: 
   const parts = requiredElement('#voices', HTMLDivElement);
   const reset = requiredElement('#reset-sound', HTMLButtonElement);
   const portraits = new Map<string, Tile>();
-  const entries = new Map<string, HTMLButtonElement>();
+  /** The moments of the fighter who is picked. He can make one sound at several. */
+  const entries = new Map<SoundScene, HTMLButtonElement>();
+  let waves: readonly Dropdown[] = [];
   let scenes: Awaited<ReturnType<typeof soundScenes>> | undefined;
   let open = false;
   let fighter = BRAWLER;
@@ -60,12 +60,7 @@ export function soundRoom(desk: SoundDesk): Room & { open(sound?: string, who?: 
     desk,
     loud: true,
     again: false,
-    pick: (name) => {
-      choose(name);
-    },
   });
-
-  const scenesOf = (name: string): readonly SoundScene[] => scenes?.get(name) ?? [];
 
   function letGo(): void {
     if (holding !== undefined) {
@@ -82,24 +77,40 @@ export function soundRoom(desk: SoundDesk): Room & { open(sound?: string, who?: 
 
     title.textContent = titleOf(sound);
     level.value = String(gainDb);
+    fill(level);
     value.value = `${gainDb > 0 ? '+' : ''}${String(gainDb)} dB`;
     reset.disabled = !desk.changed(sound);
-    entries.get(sound)?.classList.toggle('changed', desk.changed(sound));
+
+    for (const [{ cue }, entry] of entries) {
+      entry.classList.toggle('changed', desk.changed(cue.name));
+    }
   }
 
   function showParts(): void {
     const recipe = desk.recipe(sound);
 
     // A percussive sound is shaped in its JSON file: it has no waveforms to pick here.
-    parts.replaceChildren(
-      ...('layers' in recipe
+    waves =
+      'layers' in recipe
         ? []
-        : recipe.parts.map(({ wave }, index) => waveSelector(wave, index))),
+        : recipe.parts.map(({ wave }, index) =>
+            waveSelector(wave, index, () => {
+              edit();
+              film.play();
+            }),
+          );
+    parts.replaceChildren(
+      ...waves.map(({ element }, index) => {
+        const part = document.createElement('div');
+
+        part.append(`Part ${String(index + 1)}`, element);
+
+        return part;
+      }),
     );
   }
 
   function edit(): void {
-    const waves = parts.querySelectorAll('select');
     const recipe = desk.recipe(sound);
     const gainDb = level.valueAsNumber;
 
@@ -113,101 +124,69 @@ export function soundRoom(desk: SoundDesk): Room & { open(sound?: string, who?: 
             gainDb,
             parts: recipe.parts.map((part, index) => ({
               ...part,
-              wave: waves.item(index).value,
+              wave: waves[index]?.value ?? part.wave,
             })),
           },
     );
     showMixer();
   }
 
-  function watch(scene: SoundScene | undefined): void {
+  function choose(scene: SoundScene): void {
     letGo();
+    sound = scene.cue.name;
 
-    for (const [index, button] of [...moments.querySelectorAll('button')].entries()) {
-      button.setAttribute('aria-pressed', String(scenesOf(sound)[index] === scene));
+    for (const [each, entry] of entries) {
+      entry.setAttribute('aria-pressed', String(each === scene));
     }
 
-    film.say(scene ? `${scene.reason.charAt(0).toUpperCase()}${scene.reason.slice(1)}.` : '');
-    film.show(scene?.clip, scene?.shot ?? RING);
-  }
-
-  function choose(name: string, who = fighter): void {
-    sound = name;
-
-    for (const [each, button] of entries) {
-      button.setAttribute('aria-pressed', String(each === name));
-    }
-
-    entries.get(name)?.scrollIntoView({ block: 'nearest' });
     showMixer();
     showParts();
-    moments.replaceChildren(
-      ...scenesOf(name).map((scene) => {
-        const button = document.createElement('button');
-        const doer = document.createElement('strong');
-
-        button.type = 'button';
-        doer.textContent = scene.who;
-        button.append(doer, scene.reason);
-        button.addEventListener('click', () => {
-          watch(scene);
-        });
-
-        return button;
-      }),
-    );
-    watch(scenesOf(name).find((scene) => scene.who === who) ?? scenesOf(name)[0]);
+    film.say(`${scene.reason.charAt(0).toUpperCase()}${scene.reason.slice(1)}.`);
+    film.show(scene.clip, scene.shot);
   }
 
-  /** List what this fighter is heard doing, or everything. */
-  function listFor(name: string): void {
+  function visit(name: string): void {
     fighter = name;
-    everyone.setAttribute('aria-pressed', String(name === EVERYONE));
 
     for (const [each, { select }] of portraits) {
       select(each === name);
     }
 
-    entries.clear();
-
-    const everything = desk.names.map((each) => ({
-      each,
-      doers: [...new Set(scenesOf(each).map(({ who }) => who))],
-    }));
-
-    // What nobody else is heard doing comes first.
-    if (name !== EVERYONE) {
-      everything.sort((a, b) => a.doers.length - b.doers.length);
-    }
-
-    for (const { each, doers } of everything) {
-      if (name === EVERYONE || doers.includes(name)) {
-        const button = document.createElement('button');
-        const about = document.createElement('small');
-
-        button.type = 'button';
-        about.textContent = doers.join(', ');
-        button.append(titleOf(each), about);
-        button.classList.toggle('changed', desk.changed(each));
-        button.addEventListener('click', () => {
-          choose(each);
-        });
-        entries.set(each, button);
-      }
-    }
-
-    list.replaceChildren(...entries.values());
-  }
-
-  function visit(name: string): void {
-    listFor(name);
-
-    // Before the moments are known there is nobody to list. Whoever is picked by then is shown.
+    // Before the moments are known there is nothing to list. Whoever is picked by then is shown.
     if (!scenes) {
       return;
     }
 
-    choose(entries.has(sound) ? sound : ([...entries.keys()][0] ?? sound));
+    // What nobody else is heard doing comes first.
+    const doers = (made: readonly SoundScene[]): number => new Set(made.map(({ who }) => who)).size;
+    const his = [...scenes.values()]
+      .sort((a, b) => doers(a) - doers(b))
+      .flatMap((made) => made.filter(({ who }) => who === name));
+
+    entries.clear();
+
+    for (const scene of his) {
+      const entry = document.createElement('button');
+      const about = document.createElement('small');
+
+      entry.type = 'button';
+      about.textContent = scene.reason;
+      entry.append(titleOf(scene.cue.name), about);
+      entry.addEventListener('click', () => {
+        choose(scene);
+      });
+      entries.set(scene, entry);
+    }
+
+    list.replaceChildren(...entries.values());
+
+    const [first] = his;
+    const again = his.find(({ cue }) => cue.name === sound) ?? first;
+
+    if (again) {
+      choose(again);
+      entries.get(again)?.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   for (const name of [BRAWLER, ...Object.keys(opponents)]) {
@@ -220,20 +199,13 @@ export function soundRoom(desk: SoundDesk): Room & { open(sound?: string, who?: 
     });
   }
 
-  everyone.addEventListener('click', () => {
-    visit(EVERYONE);
-  });
   level.min = String(-MOST_LEVEL_DB);
   level.max = String(MOST_LEVEL_DB);
   level.addEventListener('input', edit);
-  parts.addEventListener('change', edit);
-
   // Hear a change where it belongs as soon as it is made.
-  for (const control of [level, parts]) {
-    control.addEventListener('change', () => {
-      film.play();
-    });
-  }
+  level.addEventListener('change', () => {
+    film.play();
+  });
 
   reset.addEventListener('click', () => {
     letGo();
@@ -275,20 +247,11 @@ export function soundRoom(desk: SoundDesk): Room & { open(sound?: string, who?: 
   });
 
   return {
-    open(name = sound, who = fighter) {
-      function start(): void {
-        const doers = scenesOf(name).map((scene) => scene.who);
-
-        listFor(who === EVERYONE || doers.includes(who) ? who : (doers[0] ?? EVERYONE));
-        choose(name);
-      }
-
+    open() {
       open = true;
-      fighter = who;
+      visit(fighter);
 
       if (scenes) {
-        start();
-
         return;
       }
 
@@ -297,9 +260,7 @@ export function soundRoom(desk: SoundDesk): Room & { open(sound?: string, who?: 
         scenes = found;
 
         // The tester may have left, or picked somebody else, in the meantime.
-        if (open && fighter === who) {
-          start();
-        } else if (open) {
+        if (open) {
           visit(fighter);
         }
       });

@@ -119,8 +119,7 @@
       align-items: center;
       margin: 0.45rem 0;
     }
-    button,
-    select {
+    button {
       color: white;
       background: #282951;
       font: inherit;
@@ -309,6 +308,8 @@
       flex: 1;
     }
     .like {
+      display: grid;
+      align-items: center;
       grid-template-columns: auto 1fr;
       gap: 0.7rem;
       margin-top: 0.7rem;
@@ -577,84 +578,163 @@
       flex: 1;
       min-width: 8rem;
       position: relative;
-      padding-top: 0.7rem;
-    }
-    .track input {
-      display: block;
-      width: 100%;
-      margin: 0;
-      accent-color: #55ffff;
+      padding-top: 0.4rem;
     }
     .ticks {
       position: absolute;
-      inset: 0 0.5rem auto;
-      height: 0.6rem;
+      inset: 0 7px auto;
     }
     .ticks i {
       position: absolute;
       left: calc(var(--at) * 100%);
-      width: 3px;
-      height: 100%;
-      margin-left: -1px;
+      width: 4px;
+      height: calc(0.4rem + 6px);
+      margin-left: -2px;
       background: #ffff55;
     }
-    .heard {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      min-height: 2rem;
-    }
-    .chip {
-      padding: 0.25rem 0.6rem;
-      border: 2px solid #41457c;
-      background: #1b1d40;
-      box-shadow: none;
-      color: #c3c5ea;
-      font:
-        0.85rem/1.3 system-ui,
-        sans-serif;
-    }
-    .chip:enabled:hover {
-      border-color: #55ffff;
-      background: #2a2d63;
-    }
-    .chip.lit {
-      border-color: #ffff55;
-      background: #ffff55;
-      color: #131227;
-    }
-    .moments {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-      gap: 0.4rem;
-      grid-auto-rows: max-content;
-      height: 8rem;
-      flex: none;
-      overflow-y: auto;
-      padding: 3px;
-    }
-    .moments button {
-      padding: 0.35rem 0.6rem;
-      border: 2px solid #41457c;
-      background: #1b1d40;
-      box-shadow: none;
-      color: #c3c5ea;
-      font:
-        0.85rem/1.35 system-ui,
-        sans-serif;
-      text-align: left;
-    }
-    .moments strong {
-      display: block;
+    .step {
+      padding: 0.75rem 0.8rem;
+      border: 2px solid #6267a5;
+      background: #282951;
+      box-shadow: 0 4px #14152f;
       color: white;
     }
-    .moments button:hover {
+    .step:enabled:hover {
       border-color: #55ffff;
       background: #2a2d63;
     }
-    .moments button[aria-pressed='true'] {
-      border-color: #ffff55;
+
+    /* A slider is a bar of blocks like the ones that count stamina, with a button to slide. */
+    input[type='range'] {
+      --bar:
+        repeating-linear-gradient(90deg, transparent 0 6px, #101126 6px 8px),
+        linear-gradient(#55ffff 0 0) 0 0 / calc(7px + (100% - 14px) * var(--fill, 0)) 100% no-repeat,
+        #1b1d40;
+      display: block;
+      width: 100%;
+      height: 24px;
+      margin: 0;
+      background: none;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type='range']::-webkit-slider-runnable-track {
+      height: 10px;
+      background: var(--bar);
+      box-shadow: 0 0 0 2px #6267a5;
+    }
+    input[type='range']::-moz-range-track {
+      height: 10px;
+      background: var(--bar);
+      box-shadow: 0 0 0 2px #6267a5;
+    }
+    input[type='range']::-webkit-slider-thumb {
+      box-sizing: border-box;
+      width: 14px;
+      height: 22px;
+      margin-top: -7px;
+      border: 2px solid #131227;
+      border-radius: 0;
+      background: #ffff55;
+      box-shadow: 0 3px #bd6322;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type='range']::-moz-range-thumb {
+      box-sizing: border-box;
+      width: 14px;
+      height: 22px;
+      border: 2px solid #131227;
+      border-radius: 0;
+      background: #ffff55;
+      box-shadow: 0 3px #bd6322;
+    }
+    input[type='range']:hover::-webkit-slider-thumb {
+      background: white;
+    }
+    input[type='range']:hover::-moz-range-thumb {
+      background: white;
+    }
+
+    /* The lists are drawn here because a browser draws its own in its own colours. */
+    .dropdown {
+      display: inline-block;
+    }
+    .dropdown > button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      width: 100%;
+      padding: 0.45rem 0.7rem;
+      border: 2px solid #6267a5;
+      background: #282951;
+      box-shadow: none;
+      color: white;
+      font:
+        1rem/1.4 system-ui,
+        sans-serif;
+      white-space: nowrap;
+    }
+    .dropdown > button::after {
+      content: '';
+      width: 10px;
+      height: 6px;
+      background: #ffff55;
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% 33%,
+        80% 33%,
+        80% 66%,
+        60% 66%,
+        60% 100%,
+        40% 100%,
+        40% 66%,
+        20% 66%,
+        20% 33%,
+        0 33%
+      );
+    }
+    .dropdown > button:enabled:hover,
+    .dropdown:has(:popover-open) > button {
+      border-color: #55ffff;
+      background: #2a2d63;
+    }
+    .dropdown [popover] {
+      box-sizing: border-box;
+      inset: auto;
+      margin: 0;
+      max-height: 90vh;
+      padding: 0;
+      overflow-y: auto;
+      border: 2px solid #55ffff;
+      background: #1b1d40;
+      box-shadow: 0 4px #14152f;
+      color: white;
+      font:
+        1rem/1.4 system-ui,
+        sans-serif;
+      visibility: hidden;
+    }
+    .dropdown .placed {
+      visibility: visible;
+    }
+    .dropdown [role='option'] {
+      padding: 0.45rem 0.9rem 0.45rem 0.7rem;
+      border-left: 4px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dropdown [role='option']:hover,
+    .dropdown [role='option']:focus {
       background: #343a83;
+      outline: none;
+    }
+    .dropdown [aria-selected='true'] {
+      border-color: #ffff55;
+      color: #ffff95;
     }
     .side {
       display: flex;
@@ -667,26 +747,26 @@
       flex: 1;
       min-height: 0;
     }
-    #sound-everyone,
     #theme {
       flex: none;
       padding: 0.6rem;
     }
-    #sound-everyone[aria-pressed='true'] {
-      border-color: #ffff55;
-      color: #ffff95;
-    }
     .mixer {
-      display: grid;
-      grid-template-columns: minmax(0, 11rem) minmax(7rem, 1fr) auto;
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 0.6rem 1.25rem;
       padding-top: 0.8rem;
       border-top: 2px solid #414377;
     }
+    /* A name keeps its room. When all three do not fit, the buttons go below. */
     #sound-name {
+      flex: 0 0 11rem;
       font-size: 1rem;
       text-shadow: 2px 2px #aa3340;
+    }
+    .mixer > :has(.level) {
+      flex: 1 1 7rem;
     }
     .mixer .level {
       display: flex;
@@ -694,14 +774,9 @@
       margin: 0;
     }
     .mixer .buttons {
+      flex-wrap: wrap;
       margin: 0;
       white-space: nowrap;
-    }
-    #level {
-      width: 100%;
-      margin: 0;
-      accent-color: #55ffff;
-      cursor: pointer;
     }
     #level-value {
       background: #101126;
@@ -709,7 +784,7 @@
       font-variant-numeric: tabular-nums;
     }
     #voices {
-      grid-column: 1 / -1;
+      flex: 1 0 100%;
       display: flex;
       flex-wrap: wrap;
       gap: 0.4rem 1.25rem;
@@ -717,8 +792,9 @@
     #voices:empty {
       display: none;
     }
-    #voices label {
+    #voices > div {
       display: flex;
+      align-items: center;
       gap: 0.5rem;
       margin: 0;
       font-size: 0.9rem;
@@ -774,9 +850,6 @@
       .list {
         flex-flow: row wrap;
         max-height: 14rem;
-      }
-      .mixer {
-        grid-template-columns: minmax(0, 1fr);
       }
       #choices {
         grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
@@ -845,12 +918,7 @@
               <span><span class="arrow" aria-hidden="true">↓</span>Down</span>
             </div>
           </div>
-          <label class="like"
-            >Moves of
-            <select id="like-stage">
-              <option value="">your own choice</option>
-            </select></label
-          >
+          <div class="like">Moves of <span id="like-stage"></span></div>
         </section>
       </aside>
     </div>
@@ -865,12 +933,10 @@
     </section>
     <section id="view-sounds" class="film" aria-label="Sounds" hidden>
       <div class="side">
-        <button id="sound-everyone" type="button" class="secondary">Everyone’s sounds</button>
         <div id="sound-cast" class="faces" role="group" aria-label="Fighters"></div>
       </div>
       <div class="screen">
         <div id="sound-booth" class="booth"></div>
-        <div id="sound-moments" class="moments" role="group" aria-label="Where it is heard"></div>
         <div class="mixer">
           <h2 id="sound-name">Punch</h2>
           <div>

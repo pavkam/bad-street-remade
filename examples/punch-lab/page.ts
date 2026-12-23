@@ -4,6 +4,7 @@ import type { EntrySide } from 'badstr/units/entry.js';
 import type { Game } from 'badstr/game/index.js';
 import godOff from './god-off.png';
 import godOn from './god-on.png';
+import { dropdown } from './controls.js';
 import { filmRoom, portrait } from './film-room.js';
 import { FIGHT, paintPicture, paintView } from './film.js';
 import { exchangeOf } from './library.js';
@@ -85,7 +86,12 @@ for (const [side, button] of Object.entries(sides)) {
 const picker = requiredElement('#picker', HTMLDialogElement);
 const pickerTitle = requiredElement('#picker-title', HTMLElement);
 const choices = requiredElement('#choices', HTMLDivElement);
-const likeStage = requiredElement('#like-stage', HTMLSelectElement);
+const likeStage = dropdown(
+  'Moves of',
+  stops.map(({ stage, name }) => [String(stage), `Stage ${String(stage)}, ${name}`]),
+  takeStage,
+  'your own choice',
+);
 const bound: Record<Direction, Move> = { ...settings.attacks };
 const slots = new Map<Direction, Tile>();
 const DIRECTIONS: Readonly<Record<Direction, string>> = {
@@ -182,12 +188,11 @@ const grab = tile(LOW_GRAB, filmOf(LOW_GRAB));
 grab.button.id = 'down';
 requiredElement('#slot-down', HTMLDivElement).append(grab.button);
 
-for (const { stage, name } of stops) {
-  likeStage.add(new Option(`Stage ${String(stage)}, ${name}`, String(stage)));
-}
+requiredElement('#like-stage', HTMLElement).replaceWith(likeStage.element);
 
-likeStage.addEventListener('change', () => {
-  const stop = stops.find(({ stage }) => String(stage) === likeStage.value);
+/** Take all the moves of a stage. */
+function takeStage(chosen: string): void {
+  const stop = stops.find(({ stage }) => String(stage) === chosen);
 
   if (stop) {
     for (const direction of Object.keys(DIRECTIONS) as Direction[]) {
@@ -198,7 +203,8 @@ likeStage.addEventListener('change', () => {
   }
 
   backToTheRing();
-});
+}
+
 showStage();
 
 // The game, and the rooms beside the ring.
@@ -275,11 +281,7 @@ const views = stops.map(({ stage, name, place, panorama, attacks }) => {
 type View = 'fight' | 'animations' | 'sounds' | 'streets';
 
 const desk = soundDesk();
-const watching = filmRoom(desk, (sound, who) => {
-  show('sounds', () => {
-    listening.open(sound, who);
-  });
-});
+const watching = filmRoom(desk);
 const listening = soundRoom(desk);
 const tabs = new Map(
   (['fight', 'animations', 'sounds', 'streets'] as const).map((view) => [
@@ -313,8 +315,7 @@ function repaint(): void {
   }
 }
 
-/** Go to a room. The caller may say what to look at there. */
-function show(view: View, open?: () => void): void {
+function show(view: View): void {
   if (view === shown) {
     return;
   }
@@ -337,9 +338,7 @@ function show(view: View, open?: () => void): void {
     }
   }
 
-  if (open) {
-    open();
-  } else if (view === 'animations') {
+  if (view === 'animations') {
     watching.open(opponent);
   } else if (view === 'sounds') {
     listening.open();

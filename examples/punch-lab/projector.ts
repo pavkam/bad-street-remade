@@ -1,6 +1,7 @@
 import type { Clip } from './clips.js';
+import { dropdown, fill } from './controls.js';
 import { paint, type Shot } from './film.js';
-import { type SoundDesk, titleOf } from './sound-desk.js';
+import type { SoundDesk } from './sound-desk.js';
 
 /** Shows a clip on a screen, with its sounds and the buttons to look at it closely. */
 export interface Projector {
@@ -14,7 +15,6 @@ export interface Projector {
   say(text: string): void;
 }
 
-const LIT_MS = 260;
 const HALF = 0.5;
 const SPEEDS = [
   ['Full speed', 1],
@@ -59,8 +59,6 @@ export function projector(
     readonly loud: boolean;
     /** Whether a clip begins again when it is over. */
     readonly again: boolean;
-    /** The tester wants to know more about a sound of this clip. */
-    pick(sound: string): void;
   },
 ): Projector {
   const { desk } = options;
@@ -71,11 +69,17 @@ export function projector(
   const position = document.createElement('input');
   const transport = document.createElement('div');
   const toggle = button('Play', 'play');
-  const back = button('<', 'secondary', 'One picture back');
-  const next = button('>', 'secondary', 'One picture on');
-  const speed = document.createElement('select');
-  const heard = document.createElement('div');
-  const chips = new Map<string, HTMLButtonElement>();
+  const back = button('<', 'step', 'One picture back');
+  const next = button('>', 'step', 'One picture on');
+  const speed = dropdown(
+    'Speed',
+    SPEEDS.map(([label, rate]) => [String(rate), label]),
+    () => {
+      if (request !== undefined) {
+        play();
+      }
+    },
+  );
   const held = new Set<string>();
   let { loud, again } = options;
   let clip: Clip | undefined;
@@ -96,25 +100,15 @@ export function projector(
   position.min = '0';
   position.value = '0';
   position.setAttribute('aria-label', 'Position');
-  speed.setAttribute('aria-label', 'Speed');
-  speed.append(...SPEEDS.map(([label, rate]) => new Option(label, String(rate))));
+  speed.value = '1';
   transport.className = 'transport';
-  heard.className = 'heard';
-  heard.setAttribute('role', 'group');
-  heard.setAttribute('aria-label', 'Sounds in this clip');
   track.append(ticks, position);
 
   function draw(at: number): void {
     frame = at;
     position.value = String(at);
+    fill(position);
     paint(screen, clip?.frames[at] ?? [], shot);
-  }
-
-  function light(name: string): void {
-    const chip = chips.get(name);
-
-    chip?.classList.add('lit');
-    setTimeout(() => chip?.classList.remove('lit'), LIT_MS);
   }
 
   function endHeld(): void {
@@ -138,15 +132,11 @@ export function projector(
         if (loud) {
           desk.stop(cue.name);
         }
-      } else {
-        light(cue.name);
+      } else if (loud) {
+        desk.play(cue.name);
 
-        if (loud) {
-          desk.play(cue.name);
-
-          if (cue.loop) {
-            held.add(cue.name);
-          }
+        if (cue.loop) {
+          held.add(cue.name);
         }
       }
     }
@@ -264,17 +254,12 @@ export function projector(
     pause();
     draw(position.valueAsNumber);
   });
-  speed.addEventListener('change', () => {
-    if (request !== undefined) {
-      play();
-    }
-  });
   transport.append(
     toggle,
     back,
     next,
     track,
-    speed,
+    speed.element,
     latch('Repeat', again, (on) => {
       again = on;
     }),
@@ -289,7 +274,7 @@ export function projector(
       }
     }),
   );
-  place.replaceChildren(screen, caption, transport, heard);
+  place.replaceChildren(screen, caption, transport);
 
   return {
     show(loaded, framing) {
@@ -310,20 +295,6 @@ export function projector(
           return tick;
         }),
       );
-      chips.clear();
-
-      for (const { cue } of starting) {
-        if (!chips.has(cue.name)) {
-          const chip = button(titleOf(cue.name), 'chip');
-
-          chip.addEventListener('click', () => {
-            options.pick(cue.name);
-          });
-          chips.set(cue.name, chip);
-        }
-      }
-
-      heard.replaceChildren(...chips.values());
       draw(0);
       play();
     },
