@@ -58,7 +58,7 @@ function boast(score: number): string {
  * game as shipped keeps its high scores in the browser: other streets pay other points.
  */
 export function browserGame(
-  options: Pick<GameOptions, 'streets' | 'nextStreetIndex' | 'families'> & {
+  options: Pick<GameOptions, 'streets' | 'streetOrder' | 'nextStreetIndex' | 'families'> & {
     elements?: {
       canvas: HTMLCanvasElement;
       /** Without a button the game starts at once and sound waits for the first gesture. */
@@ -75,6 +75,7 @@ export function browserGame(
 
   const {
     streets,
+    streetOrder,
     nextStreetIndex,
     families,
     onStart,
@@ -86,7 +87,7 @@ export function browserGame(
     },
   } = options;
 
-  validateGame({ streets, nextStreetIndex, families });
+  validateGame({ streets, streetOrder, nextStreetIndex, families });
   validateObject(elements, 'elements');
 
   if (onStart !== undefined && typeof onStart !== 'function') {
@@ -154,6 +155,7 @@ export function browserGame(
       speaker,
       renderer,
       streets,
+      streetOrder,
       nextStreetIndex,
       families,
       chatterInteger: smallTalk,
