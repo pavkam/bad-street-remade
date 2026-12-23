@@ -70,7 +70,12 @@ export const cat = enemy({
   name: 'cat',
   companions: [speechBubble],
   // Too low and too quick for kicked dirt, on the ground or in the air.
-  attributes: { health: 2, timeoutMilliseconds: 26667, unanswered: [Impact.Dust] },
+  attributes: {
+    health: 2,
+    timeoutMilliseconds: 26667,
+    unanswered: [Impact.Dust],
+    bystander: true,
+  },
   poses: {
     HopCrouched: { frames: [{ picture: 'hop-push-off', offsetX: 1 }], ...BODY, bearing: 4 },
     HopUpright: { frames: ['hop-feet-tucked'], ...BODY, bearing: 5 },

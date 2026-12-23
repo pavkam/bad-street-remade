@@ -1,11 +1,10 @@
-import type { Button, Player, Session, SessionOptions, SessionRules } from './index.js';
+import type { Player, Session, SessionOptions, SessionRules } from './index.js';
 import {
   ok,
-  type RandomInteger,
-  requiredAt,
   sharedValues,
   validateArray,
   validateInteger,
+  validateMethods,
   validateNumber,
   validateObject,
 } from '../utils.js';
@@ -16,7 +15,7 @@ const TIME_BONUS_ROUNDS = 10;
 const MAX_TENS = 90;
 const STAGE_NUMBER_LIMIT = 100;
 // A score table left up after demo expiry starts a longer countdown.
-const DEMO_MS = 8889;
+const DEMO_MS = 25_000;
 const REPEAT_MS = 14167;
 
 /** Keep fractional elapsed time between updates. Durations are authored to the nearest millisecond. */
@@ -32,7 +31,7 @@ function timeLeft(remaining: number, milliseconds: number): number {
   return Math.round(left) > 0 ? left : 0;
 }
 
-/** Start a fresh playthrough. Only the demo's gesture reader survives across playthroughs. */
+/** Start a fresh playthrough. */
 export function session(options: SessionOptions): Session {
   validateObject(options, 'options');
   const { rules, streetIndex, onExtraLife, stageNumber = streetIndex + 1 } = options;
@@ -47,14 +46,14 @@ export function session(options: SessionOptions): Session {
 
   const isDemo = 'demo' in options;
 
-  if (isDemo && typeof options.demo !== 'function') {
-    throw new TypeError('A demo needs a button reader');
+  if (isDemo) {
+    validateMethods(options.demo, 'demo', 'look', 'answered');
   }
 
   const current = {
     active: player({
       streetIndex,
-      stageNumber: isDemo ? 0 : stageNumber,
+      stageNumber,
       lives: isDemo ? 0 : rules.startingLives,
     }),
     isDemo,
@@ -150,7 +149,7 @@ export function session(options: SessionOptions): Session {
       return earnedLife;
     },
 
-    readButtons: isDemo ? options.demo : () => undefined,
+    demo: options.demo,
     advanceDemo(milliseconds: number): boolean {
       const remaining = timeLeft(current.demoMillisecondsLeft, milliseconds);
 
@@ -171,27 +170,6 @@ export function session(options: SessionOptions): Session {
   };
 
   return current;
-}
-
-/** The game keeps this reader across demos so an interrupted gesture resumes on the next poll. */
-export function demoButtons(randomInteger: RandomInteger): () => ReadonlySet<Button> {
-  if (typeof randomInteger !== 'function') {
-    throw new TypeError('randomInteger must be a function');
-  }
-
-  let gesture: (typeof DRAWS)[number] | undefined;
-  let pollsLeft = 0;
-
-  return () => {
-    if (!gesture || pollsLeft === 0) {
-      gesture = requiredAt(DRAWS, randomInteger(DRAWS.length));
-      pollsLeft = gesture.polls;
-    }
-
-    pollsLeft--;
-
-    return gesture.buttons;
-  };
 }
 
 function validateRules(rules: SessionRules): void {
@@ -269,19 +247,3 @@ function player({
 
   return record;
 }
-
-const buttons = (...held: Button[]): ReadonlySet<Button> => new Set(held);
-
-// Each weight occupies consecutive draws in this order. The enemies share this random source.
-// Durations count player action polls, which can be several frames apart.
-const GESTURES = [
-  { buttons: buttons('right'), polls: 7, weight: 3 },
-  { buttons: buttons('left'), polls: 6, weight: 1 },
-  { buttons: buttons('up'), polls: 1, weight: 1 },
-  { buttons: buttons('up', 'right'), polls: 1, weight: 1 },
-  { buttons: buttons('down'), polls: 6, weight: 1 },
-  { buttons: buttons('up', 'attack'), polls: 1, weight: 4 },
-  { buttons: buttons('right', 'attack'), polls: 1, weight: 2 },
-  { buttons: buttons('left', 'attack'), polls: 1, weight: 3 },
-];
-const DRAWS = GESTURES.flatMap((gesture) => Array.from({ length: gesture.weight }, () => gesture));

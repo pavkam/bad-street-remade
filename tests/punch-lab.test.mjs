@@ -102,7 +102,7 @@ test('every configured move can be swapped live, with facing, fixed low grabs an
   const other = punchLab(() => {});
   const bindings = lab.street.attacks;
   let buttons;
-  const orders = buttonOrders({ heldByPlayer: true, readButtons: () => buttons }, bindings);
+  const orders = buttonOrders({ readButtons: () => buttons }, bindings);
 
   for (const [name, action] of Object.entries(moves)) {
     for (const [key, directions] of Object.entries({

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game } from '../dist/game/game.js';
 import { GameParameters } from '../dist/parameters.js';
-import { demoButtons, session } from '../dist/game/session.js';
+import { session } from '../dist/game/session.js';
 
 const rules = GameParameters.session;
 const options = { rules, streetIndex: 0, onExtraLife() {} };
@@ -12,7 +12,6 @@ test('session validates its mode, starting street, callback and score rules', ()
   assert.throws(() => session({ ...options, streetIndex: -1 }), RangeError);
   assert.throws(() => session({ ...options, onExtraLife: null }), TypeError);
   assert.throws(() => session({ ...options, demo: null }), TypeError);
-  assert.throws(() => demoButtons(null), TypeError);
 
   for (const change of [
     { startingLives: -1 },
@@ -66,27 +65,17 @@ test('rejected updates leave the clock, street, lives and score untouched', () =
   assert.equal(active.lives, 0);
 });
 
-test('a new demo resets the time limit and resumes the unfinished gesture', () => {
-  let draws = 0;
-  const { newDemo } = game({ randomInteger: () => (draws++ === 0 ? 0 : 3) });
+test('every demo has its own time limit', () => {
+  const { newDemo } = game();
   const first = newDemo();
 
-  assert.equal(first.advanceDemo(3000), false);
-  assert.deepEqual(first.readButtons(), new Set(['right']));
+  assert.equal(first.advanceDemo(24_000), false);
+
   const second = newDemo();
 
-  for (let poll = 0; poll < 6; poll++) {
-    assert.deepEqual(second.readButtons(), new Set(['right']));
-  }
-
-  assert.equal(draws, 1);
-  assert.deepEqual(second.readButtons(), new Set(['left']));
-
-  assert.equal(second.advanceDemo(5000), false);
-  assert.equal(second.advanceDemo(3888), false);
+  assert.equal(second.advanceDemo(24_999), false);
   assert.equal(second.advanceDemo(1), true);
   assert.equal(second.advanceDemo(1), false);
-  assert.equal(draws, 2);
 });
 
 test('stage and clear timers keep fractional elapsed time and advance only at their rule boundaries', () => {

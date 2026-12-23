@@ -10,6 +10,7 @@ import type { RandomInteger, sharedValues } from '../utils.js';
 import type { Playfield } from '../playfield/index.js';
 import type { Cast } from '../playfield/cast.js';
 import type { Hud } from '../hud/index.js';
+import type { DemoPlayer } from './demo-player.js';
 import type { StagePlay } from './stage-play.js';
 
 /** Leave a stage, skip a wait or finish entering a high score. */
@@ -198,7 +199,7 @@ export interface SessionRules {
   readonly extraLifePoints: number;
 }
 
-/** A person plays the session unless it is given a demo's button reader. */
+/** A person plays the session unless a demo player is given. */
 export interface SessionOptions {
   readonly rules: SessionRules;
   /** Opening list index. */
@@ -207,7 +208,7 @@ export interface SessionOptions {
   readonly stageNumber?: number | undefined;
   /** The player earned a life. */
   readonly onExtraLife: () => void;
-  readonly demo?: () => ReadonlySet<Button>;
+  readonly demo?: DemoPlayer;
 }
 
 /** One playthrough owns the player's record and the stage clock. The game supplies input and audio. */
@@ -235,8 +236,8 @@ export interface Session {
   award(points: number): boolean;
   /** Pays the player for the seconds left on the clock; whether a life came of it. */
   awardTimeBonus(seconds: number): boolean;
-  /** The buttons a session that plays itself holds at this poll; undefined when a person plays. */
-  readButtons(): ReadonlySet<Button> | undefined;
+  /** Who holds the buttons of a demo; undefined when a person plays. */
+  readonly demo: DemoPlayer | undefined;
   /** Advance the active demo by elapsed game time and report expiry. */
   advanceDemo(milliseconds: number): boolean;
 }
@@ -267,6 +268,8 @@ export interface Game {
     | 'playerPresent'
     | 'cleared'
     | 'stamina'
+    | 'street'
+    | 'units'
   >;
   readonly cast: Cast;
   /** Replace the current playfield with a fresh run of the active street. */
@@ -291,7 +294,7 @@ export interface Game {
 
   /** Prepare a session at a zero-based street index, defaulting to the first street. */
   newGame(streetIndex?: number): Session;
-  /** Prepare a demo with the same gesture sequence as the preceding demo. */
+  /** Prepare a demo of the next street on the route, so that each one shows another. */
   newDemo(): Session;
   /** Make a session current and refresh the status panel. */
   startSession(session: Session): void;

@@ -18,7 +18,7 @@ test('a new game has not started: a demo, with nothing scored, no lives and no c
   assert.equal(active.lives, 0);
   assert.equal(active.streetIndex, 0);
   assert.equal(active.checkpoint, 0);
-  assert.equal(active.stageNumber, 0);
+  assert.equal(active.stageNumber, 1);
   assert.deepEqual(active.unitProgress(purseProgress), { progress: 0, lastSeen: 0 });
 });
 
@@ -49,5 +49,5 @@ test('the menu opens with the first three streets and starts the demo after nine
   assert.equal((host.clock.tick - 1) * STEP_MS, 9_000);
   assert.equal(renderer.presented, 1);
   assert.equal(demo.isDemo, true);
-  assert.equal(demo.demoMillisecondsLeft, 8889);
+  assert.equal(demo.demoMillisecondsLeft, 25_000);
 });

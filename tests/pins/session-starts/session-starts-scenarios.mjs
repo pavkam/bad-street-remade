@@ -1,8 +1,7 @@
-// Serves session-starts.json: what a stage number does to the street a player enters next, what the title
-// menu starts for each run of keys, and what the demo player holds for each random draw.
+// Serves session-starts.json: what a stage number does to the street a player enters next and what the
+// title menu starts for each run of keys.
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
-import { maskOf } from '../../adapters/buttons.mjs';
 import { menuChoices } from '../../adapters/recording-surface.mjs';
 import { runSession } from '../../adapters/street-game-fixture.mjs';
 
@@ -12,7 +11,6 @@ export async function sessionStartScenarios() {
   return {
     stageNumbers: stageNumbers(),
     menuSelections: await menuSelections(),
-    demoGestures: demoGestures(),
   };
 }
 
@@ -85,23 +83,6 @@ async function menuSelections() {
       return false;
     });
     rows.push([script.join(''), record]);
-  }
-
-  return rows;
-}
-
-function demoGestures() {
-  const rows = [];
-
-  for (const draw of [0, 3, 7, 15]) {
-    const game = createGame({ randomInteger: () => draw });
-    const held = [];
-
-    for (let poll = 0; poll < 40; poll++) {
-      held.push(maskOf(game.session.readButtons()));
-    }
-
-    rows.push([draw, held]);
   }
 
   return rows;

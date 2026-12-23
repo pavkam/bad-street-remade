@@ -38,7 +38,7 @@ export const catLady = enemy({
   name: 'cat-lady',
   companions: [speechBubble],
   // She has eyes only for the cat: kicked dirt does not reach them.
-  attributes: { unanswered: [Impact.Dust] },
+  attributes: { unanswered: [Impact.Dust], bystander: true },
   poses: {
     WalkLongStride: {
       frames: [{ picture: 'walk-heel-lift', offsetX: -1 }],
