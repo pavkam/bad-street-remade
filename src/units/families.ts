@@ -1,5 +1,5 @@
 import type { Hit } from './hit.js';
-import type { Attributes, EnemyLines } from './enemies/index.js';
+import type { Attributes, EnemyLines, Portrait } from './enemies/index.js';
 import type { UnitSize } from './unit-size.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { UnitSpawn } from './entry.js';
@@ -42,6 +42,8 @@ export type FamilyKind = {
   readonly attributes?: Partial<Attributes>;
   /** Its small talk. */
   readonly lines?: EnemyLines;
+  /** Its face on the status panel. */
+  readonly portrait?: Portrait;
 } & (
   | {
       /**

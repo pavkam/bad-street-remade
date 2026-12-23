@@ -54,7 +54,7 @@ async function putPicturesIn() {
     const path = `${folder}/${file.replaceAll('\\', '/')}`;
 
     if (path.endsWith('.png') && !(path in metafile.inputs)) {
-      throw new PictureError(path, 'The status panel imports no such picture');
+      throw new PictureError(path, 'Neither the status panel nor a unit imports this picture');
     }
   }
 }

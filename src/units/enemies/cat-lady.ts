@@ -13,6 +13,9 @@ import { step } from '../shared/frames.js';
 import { kittyCall } from '../../sounds/index.js';
 import type { Unit } from '../unit.js';
 import type { UnitSequence } from '../unit-script.js';
+import grin from '../../../assets/graphics/hud/cat-lady-grin.png';
+import gag from '../../../assets/graphics/hud/cat-lady-idle.png';
+import ouch from '../../../assets/graphics/hud/cat-lady-ouch.png';
 
 /** Her trot after the cat, in world units per second. */
 const CHASE_SPEED = 54;
@@ -36,6 +39,7 @@ const LEFT_IN_PEACE_POINTS = 500;
  */
 export const catLady = enemy({
   name: 'cat-lady',
+  portrait: { rest: grin, idle: gag, dazed: ouch },
   lines: {
     jumpedOver: ['wha'],
     defeated: ['rude'],

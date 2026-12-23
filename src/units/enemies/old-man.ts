@@ -12,6 +12,9 @@ import { hit } from '../hit.js';
 import { step } from '../shared/frames.js';
 import type { Unit } from '../unit.js';
 import type { UnitSequence } from '../unit-script.js';
+import grin from '../../../assets/graphics/hud/old-man-grin.png';
+import gag from '../../../assets/graphics/hud/old-man-idle.png';
+import ouch from '../../../assets/graphics/hud/old-man-ouch.png';
 
 /** His stroll, in world units per second: half a granny's pace. */
 const STROLL_SPEED = 27;
@@ -73,6 +76,7 @@ interface Temper {
  */
 export const oldMan = enemy({
   name: 'old-man',
+  portrait: { rest: grin, idle: gag, dazed: ouch },
   lines: {
     jumpedOver: ['wha', 'hmph'],
     defeated: ['rude'],

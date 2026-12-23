@@ -3,6 +3,7 @@ import { image } from '../../dist/rendering/index.js';
 import { readFileSync } from 'node:fs';
 import { hud } from '../../dist/hud/hud.js';
 import { drawnBy } from './recording-surface.mjs';
+import { fighter, unitKinds } from './shipped.mjs';
 import { colorOf, SCREEN_COLORS } from '../../dist/rendering/color.js';
 import artwork from '../../dist/compiled-artwork.js';
 import { decodeIndexedPng } from '../../tools/build/indexed-png.mjs';
@@ -37,24 +38,6 @@ export function fileBitmap(path) {
   });
 }
 
-export const MUGSHOT_ROLES = [
-  'thug',
-  'granny',
-  'shorty',
-  'bruiser',
-  'dribbler',
-  'biker',
-  'black-belt',
-  'gorilla',
-  'bulldog',
-  'businessman',
-  'old-man',
-  'cat',
-  'cat-lady',
-  'pimp',
-  'street-girl',
-];
-
 // Exercise idle poses and a hit on both sides to discover the HUD's imported pictures.
 export function hudPictures() {
   const panel = hud({
@@ -65,7 +48,7 @@ export function hudPictures() {
     },
   });
   const pictures = new Map();
-  const opponent = { state: { health: 5 } };
+  const opponent = fighter();
 
   function capture() {
     for (const { picture } of drawnBy(panel)) {
@@ -95,8 +78,8 @@ export function hudPictures() {
   }
 
   // Every opponent brings a portrait of its own, at rest, in its gag and dazed.
-  for (const role of MUGSHOT_ROLES) {
-    const foe = { state: { role, health: 5 } };
+  for (const role of Object.keys(unitKinds).filter((kind) => unitKinds[kind].portrait)) {
+    const foe = fighter(role);
 
     panel.showStamina(5, foe);
 

@@ -10,10 +10,12 @@ import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 import { PNG } from 'pngjs';
 import fontUrl from '../dist/compiled-font.js';
 import { DefaultResolution, HUD_HEIGHT } from '../dist/geometry.js';
+import { cast } from '../dist/playfield/cast.js';
 import { hud } from '../dist/hud/hud.js';
 import { canvasFont } from '../dist/rendering/canvas-font.js';
 import { surface } from '../dist/rendering/surface.js';
 
+const { kinds } = cast();
 const SCALE = 3;
 /** The panel steps once a game update. A GIF holds a frame for whole centiseconds, so this is close. */
 const FRAMES_PER_SECOND = '50/3';
@@ -59,7 +61,7 @@ for (const { updates, health, foe } of SCENES) {
   if (foe) {
     const [role, fangs] = foe;
 
-    opponent = opponents.get(role) ?? { state: { role, health: fangs } };
+    opponent = opponents.get(role) ?? { state: { role, health: fangs }, definition: kinds[role] };
     opponent.state.health = fangs;
     opponents.set(role, opponent);
   }

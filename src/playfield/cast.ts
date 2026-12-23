@@ -52,7 +52,7 @@ export function cast(
     UnitDefinition
   >;
 
-  for (const [kind, { unit, attributes, size, lines, hits = {}, sheet }] of entries) {
+  for (const [kind, { unit, attributes, size, lines, portrait, hits = {}, sheet }] of entries) {
     if (typeof unit !== 'function') {
       throw new TypeError('unit must be a factory');
     }
@@ -64,6 +64,7 @@ export function cast(
       unit,
       attributes: { ...DEFAULT_ATTRIBUTES, ...attributes, size },
       lines,
+      portrait,
       hits,
       appearance,
       poses,

@@ -9,12 +9,16 @@ import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import { bellyBump } from '../../sounds/index.js';
 import type { UnitSequence } from '../unit-script.js';
+import grin from '../../../assets/graphics/hud/bruiser-grin.png';
+import gag from '../../../assets/graphics/hud/bruiser-idle.png';
+import ouch from '../../../assets/graphics/hud/bruiser-ouch.png';
 
 const BUMPS = 3;
 
 /** Walk in from the right, charge, bump with the belly and back away. */
 export const bruiser = enemy({
   name: 'bruiser',
+  portrait: { rest: grin, idle: gag, dazed: ouch },
   lines: {
     jumpedOver: ['huh'],
     defeated: ['ugh'],

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { hud as panel } from '../dist/hud/hud.js';
 import { stageStart } from '../dist/game/stage-play.js';
 import { drawnBy } from './adapters/recording-surface.mjs';
+import { fighter } from './adapters/shipped.mjs';
 
 const font = { print: () => assert.fail('Unexpected rasterization') };
 
@@ -35,7 +36,7 @@ test('the panel draws its words, figures and bars at their places', () => {
 
   hud.reset();
   hud.showTime(45);
-  hud.showStamina(10, { state: { health: 10 } });
+  hud.showStamina(10, fighter(undefined, 10));
   hud.showPlayerLabel();
   hud.showPlayer({ score: 123456, lives: 1, stage: 42 });
   hud.showLeader({ name: 'ABC', score: 654321 });
@@ -118,7 +119,7 @@ test('the HUD validates inputs before changing a readout', () => {
   assert.throws(() => hud.showStamina(1.5), RangeError);
   assert.throws(() => hud.showStamina(3, 5), TypeError);
   assert.throws(() => hud.showStamina(3, {}), TypeError);
-  assert.throws(() => hud.showStamina(3, { state: { health: Infinity } }), RangeError);
+  assert.throws(() => hud.showStamina(3, fighter(undefined, Infinity)), RangeError);
   assert.throws(() => panel({ font, pictures: {} }), TypeError);
 });
 
@@ -151,7 +152,7 @@ test('both stamina bars clamp health and distinguish an empty bar from a hidden 
     [10, 0],
     [0, 10],
   ]) {
-    const unit = { state: { health: opponent } };
+    const unit = fighter(undefined, opponent);
 
     hud.showStamina(player, unit);
     unit.state.health = 5;
@@ -203,7 +204,7 @@ test('drawing never advances the warning or exposes mutable panel data', () => {
 
 test('a lost tooth pops once, the face recovers, and a new opponent starts fresh', () => {
   const hud = panel({ font });
-  const dog = { state: { health: 9 } };
+  const dog = fighter(undefined, 9);
   const names = () => drawnBy(hud).map(({ picture }) => picture?.name);
   const hits = () => drawnBy(hud).filter(({ picture, top }) => picture?.name === 'pow' && top > 1);
 
@@ -231,7 +232,7 @@ test('a lost tooth pops once, the face recovers, and a new opponent starts fresh
 
   assert.equal(hits().length, 0);
   assert.ok(names().includes('brawler-ouch') && names().includes('bulldog-ouch'));
-  hud.showStamina(9, { state: { health: 1 } });
+  hud.showStamina(9, fighter(undefined, 1));
   assert.ok(!names().includes('bulldog-ouch'));
   assert.ok(names().includes('brawler-ouch'));
 

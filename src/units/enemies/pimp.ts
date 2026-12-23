@@ -10,6 +10,9 @@ import { enemy } from '../declaration.js';
 import { hit } from '../hit.js';
 import { step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
+import grin from '../../../assets/graphics/hud/pimp-grin.png';
+import gag from '../../../assets/graphics/hud/pimp-idle.png';
+import ouch from '../../../assets/graphics/hud/pimp-ouch.png';
 
 // His choices, in percent.
 /** At a stride with the player beyond the back of his hand, he stops and calls one of his girls. */
@@ -59,6 +62,7 @@ export function pimpCrew(): { downs: number; girls: UnitState[] } {
  */
 export const pimp = enemy({
   name: 'pimp',
+  portrait: { rest: grin, idle: gag, dazed: ouch },
   lines: {
     jumpedOver: ['wha', 'oi'],
     defeated: ['bruh'],

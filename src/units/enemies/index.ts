@@ -1,5 +1,6 @@
 import { UnitSize } from '../unit-size.js';
 import type { Impact } from '../impact.js';
+import type { Image } from '../../rendering/index.js';
 
 /** What a blow takes from an enemy, in stamina, and what it scores. */
 export interface BlowPrice {
@@ -18,6 +19,15 @@ export const Contact = {
 
 /** The name of the reaction of one with dirt in the eyes. The cloud round the head is drawn by it. */
 export const DUSTED = 'impact:Dust';
+
+/** An enemy's face on the status panel: at rest, in the idle gag and seeing stars. */
+export interface Portrait {
+  /** A panting dog keeps at it. Everyone else holds the gag only now and then. */
+  readonly panting?: boolean;
+  readonly rest: Image;
+  readonly idle: Image;
+  readonly dazed: Image;
+}
 
 /**
  * What an enemy mutters, by what has just happened. It picks one of the words, and each is the name of

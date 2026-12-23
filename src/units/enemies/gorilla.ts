@@ -13,6 +13,9 @@ import { enterFacingLeftAt } from '../entry.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
+import grin from '../../../assets/graphics/hud/gorilla-grin.png';
+import gag from '../../../assets/graphics/hud/gorilla-idle.png';
+import ouch from '../../../assets/graphics/hud/gorilla-ouch.png';
 
 /** He swings his arms at a player within this many world units. */
 const ARMS_RANGE = 66;
@@ -60,6 +63,7 @@ const ENTRY_NEARER_UNITS = 20;
 /** The gorilla comes in from the right edge. */
 export const gorilla = enemy({
   name: 'gorilla',
+  portrait: { rest: grin, idle: gag, dazed: ouch },
   lines: {
     jumpedOver: ['ook'],
     defeated: ['ook', 'ugh'],

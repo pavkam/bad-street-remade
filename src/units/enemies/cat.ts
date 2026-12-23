@@ -14,6 +14,9 @@ import { hit } from '../hit.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { hop, step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
+import grin from '../../../assets/graphics/hud/cat-grin.png';
+import gag from '../../../assets/graphics/hud/cat-idle.png';
+import ouch from '../../../assets/graphics/hud/cat-ouch.png';
 
 /** Every pose is hit in the same place; only the drawing differs. */
 const BODY = { anchor: 48, hurt: body(Span.broad, Band.low) } as const;
@@ -68,6 +71,7 @@ const GRIP_WAIT_DRAWINGS = 2;
  */
 export const cat = enemy({
   name: 'cat',
+  portrait: { rest: grin, idle: gag, dazed: ouch },
   companions: [speechBubble],
   // Too low and too quick for kicked dirt, on the ground or in the air.
   attributes: {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hud } from '../dist/hud/hud.js';
 import { drawnBy } from './adapters/recording-surface.mjs';
+import { fighter } from './adapters/shipped.mjs';
 
 const font = {
   print() {
@@ -10,7 +11,7 @@ const font = {
 };
 
 /** A panel in play, with both bars full. */
-function display(opponent = { state: { role: 'thug', health: 10 } }) {
+function display(opponent = fighter('thug', 10)) {
   const panel = hud({ font });
 
   panel.reset();
@@ -104,7 +105,7 @@ test('teeth already in the air finish their fall when the bar goes or changes ha
   turn(panel, 10, opponent);
   turn(panel, 10);
   assert.equal(airborne(panel).length, 1);
-  turn(panel, 10, { state: { role: 'granny', health: 2 } });
+  turn(panel, 10, fighter('granny', 2));
   // A newcomer with fewer teeth sheds none of its own.
   assert.equal(airborne(panel).length, 1);
 });

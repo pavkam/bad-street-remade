@@ -10,6 +10,9 @@ import { enemy } from '../declaration.js';
 import { hit } from '../hit.js';
 import { step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
+import grin from '../../../assets/graphics/hud/street-girl-grin.png';
+import gag from '../../../assets/graphics/hud/street-girl-idle.png';
+import ouch from '../../../assets/graphics/hud/street-girl-ouch.png';
 
 /** Her walk, in world units per second. */
 const WALK_SPEED = 54;
@@ -49,6 +52,7 @@ const BACK_AWAY_STRIDES = 2;
  */
 export const streetGirl = enemy({
   name: 'street-girl',
+  portrait: { rest: grin, idle: gag, dazed: ouch },
   lines: {
     jumpedOver: ['wha'],
     defeated: ['rude'],

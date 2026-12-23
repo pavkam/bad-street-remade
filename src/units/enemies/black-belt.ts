@@ -10,6 +10,9 @@ import { step } from '../shared/frames.js';
 import { karatePunch } from '../../sounds/index.js';
 import type { Pose } from '../shared/pose-sheet.js';
 import type { UnitSequence } from '../unit-script.js';
+import grin from '../../../assets/graphics/hud/black-belt-grin.png';
+import gag from '../../../assets/graphics/hud/black-belt-idle.png';
+import ouch from '../../../assets/graphics/hud/black-belt-ouch.png';
 
 /** How often, in percent, he keeps rolling at the player instead of firing his hands. */
 const ROLL_INSTEAD_PERCENT = 5;
@@ -17,6 +20,7 @@ const ROLL_INSTEAD_PERCENT = 5;
 /** The black belt rolls in from the right edge. */
 export const blackBelt = enemy({
   name: 'black-belt',
+  portrait: { rest: grin, idle: gag, dazed: ouch },
   lines: {
     jumpedOver: ['wha'],
     defeated: ['nope'],

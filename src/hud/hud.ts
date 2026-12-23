@@ -7,48 +7,6 @@ import ouch from '../../assets/graphics/hud/brawler-ouch.png';
 import growl from '../../assets/graphics/hud/bulldog-grin.png';
 import pant from '../../assets/graphics/hud/bulldog-pant.png';
 import yelp from '../../assets/graphics/hud/bulldog-ouch.png';
-import businessmanGrin from '../../assets/graphics/hud/businessman-grin.png';
-import businessmanIdle from '../../assets/graphics/hud/businessman-idle.png';
-import businessmanOuch from '../../assets/graphics/hud/businessman-ouch.png';
-import catGrin from '../../assets/graphics/hud/cat-grin.png';
-import catIdle from '../../assets/graphics/hud/cat-idle.png';
-import catOuch from '../../assets/graphics/hud/cat-ouch.png';
-import catLadyGrin from '../../assets/graphics/hud/cat-lady-grin.png';
-import catLadyIdle from '../../assets/graphics/hud/cat-lady-idle.png';
-import catLadyOuch from '../../assets/graphics/hud/cat-lady-ouch.png';
-import pimpGrin from '../../assets/graphics/hud/pimp-grin.png';
-import pimpIdle from '../../assets/graphics/hud/pimp-idle.png';
-import pimpOuch from '../../assets/graphics/hud/pimp-ouch.png';
-import streetGirlGrin from '../../assets/graphics/hud/street-girl-grin.png';
-import streetGirlIdle from '../../assets/graphics/hud/street-girl-idle.png';
-import streetGirlOuch from '../../assets/graphics/hud/street-girl-ouch.png';
-import oldManGrin from '../../assets/graphics/hud/old-man-grin.png';
-import oldManIdle from '../../assets/graphics/hud/old-man-idle.png';
-import oldManOuch from '../../assets/graphics/hud/old-man-ouch.png';
-import thugGrin from '../../assets/graphics/hud/thug-grin.png';
-import thugIdle from '../../assets/graphics/hud/thug-idle.png';
-import thugOuch from '../../assets/graphics/hud/thug-ouch.png';
-import grannyGrin from '../../assets/graphics/hud/granny-grin.png';
-import grannyIdle from '../../assets/graphics/hud/granny-idle.png';
-import grannyOuch from '../../assets/graphics/hud/granny-ouch.png';
-import shortyGrin from '../../assets/graphics/hud/shorty-grin.png';
-import shortyIdle from '../../assets/graphics/hud/shorty-idle.png';
-import shortyOuch from '../../assets/graphics/hud/shorty-ouch.png';
-import bruiserGrin from '../../assets/graphics/hud/bruiser-grin.png';
-import bruiserIdle from '../../assets/graphics/hud/bruiser-idle.png';
-import bruiserOuch from '../../assets/graphics/hud/bruiser-ouch.png';
-import dribblerGrin from '../../assets/graphics/hud/dribbler-grin.png';
-import dribblerIdle from '../../assets/graphics/hud/dribbler-idle.png';
-import dribblerOuch from '../../assets/graphics/hud/dribbler-ouch.png';
-import bikerGrin from '../../assets/graphics/hud/biker-grin.png';
-import bikerIdle from '../../assets/graphics/hud/biker-idle.png';
-import bikerOuch from '../../assets/graphics/hud/biker-ouch.png';
-import blackBeltGrin from '../../assets/graphics/hud/black-belt-grin.png';
-import blackBeltIdle from '../../assets/graphics/hud/black-belt-idle.png';
-import blackBeltOuch from '../../assets/graphics/hud/black-belt-ouch.png';
-import gorillaGrin from '../../assets/graphics/hud/gorilla-grin.png';
-import gorillaIdle from '../../assets/graphics/hud/gorilla-idle.png';
-import gorillaOuch from '../../assets/graphics/hud/gorilla-ouch.png';
 import sausage from '../../assets/graphics/hud/sausage.png';
 import pow from '../../assets/graphics/hud/pow.png';
 import staminaFilled from '../../assets/graphics/hud/stamina-filled.png';
@@ -64,6 +22,7 @@ import fangB from '../../assets/graphics/hud/loose-fang-b.png';
 import fangC from '../../assets/graphics/hud/loose-fang-c.png';
 import fangD from '../../assets/graphics/hud/loose-fang-d.png';
 import { fallingOn, type FallingTooth, toothFlight } from './falling-tooth.js';
+import type { Portrait } from '../units/enemies/index.js';
 import type { Unit } from '../units/unit.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
@@ -97,38 +56,8 @@ const GAG_MS = 556;
 const GAG_PERIOD = simulationSteps(GAG_INTERVAL_MS);
 const GAG_DURATION = simulationSteps(GAG_MS);
 
-/** An opponent's three portraits: at rest, in the idle gag and seeing stars. */
-interface Mugshot {
-  /** A panting dog keeps at it. Everyone else holds the gag only now and then. */
-  readonly panting?: boolean;
-  readonly rest: Image;
-  readonly idle: Image;
-  readonly dazed: Image;
-}
-
 // The bulldog is the house mascot. He stands in when nobody has a portrait of their own.
-const MASCOT: Mugshot = { panting: true, rest: growl, idle: pant, dazed: yelp };
-const SHORTY: Mugshot = { rest: shortyGrin, idle: shortyIdle, dazed: shortyOuch };
-
-/** Portraits by the role a unit declares. Invisible or not, Shorty keeps his hat. */
-const MUGSHOTS: ReadonlyMap<string, Mugshot> = new Map([
-  ['thug', { rest: thugGrin, idle: thugIdle, dazed: thugOuch }],
-  ['granny', { rest: grannyGrin, idle: grannyIdle, dazed: grannyOuch }],
-  ['shorty', SHORTY],
-  ['bomb-drop', SHORTY],
-  ['bruiser', { rest: bruiserGrin, idle: bruiserIdle, dazed: bruiserOuch }],
-  ['dribbler', { rest: dribblerGrin, idle: dribblerIdle, dazed: dribblerOuch }],
-  ['biker', { rest: bikerGrin, idle: bikerIdle, dazed: bikerOuch }],
-  ['black-belt', { rest: blackBeltGrin, idle: blackBeltIdle, dazed: blackBeltOuch }],
-  ['gorilla', { rest: gorillaGrin, idle: gorillaIdle, dazed: gorillaOuch }],
-  ['bulldog', MASCOT],
-  ['cat', { rest: catGrin, idle: catIdle, dazed: catOuch }],
-  ['cat-lady', { rest: catLadyGrin, idle: catLadyIdle, dazed: catLadyOuch }],
-  ['pimp', { rest: pimpGrin, idle: pimpIdle, dazed: pimpOuch }],
-  ['street-girl', { rest: streetGirlGrin, idle: streetGirlIdle, dazed: streetGirlOuch }],
-  ['old-man', { rest: oldManGrin, idle: oldManIdle, dazed: oldManOuch }],
-  ['businessman', { rest: businessmanGrin, idle: businessmanIdle, dazed: businessmanOuch }],
-]);
+const MASCOT: Portrait = { panting: true, rest: growl, idle: pant, dazed: yelp };
 
 const BLINK_PERIOD = simulationSteps(BLINK_INTERVAL_MS);
 const BLINK_DURATION = simulationSteps(BLINK_MS);
@@ -180,7 +109,7 @@ export function hud(look: {
   const player: Jaw = { health: undefined, recoil: 0, loose: [] };
   const enemy: Jaw = { health: undefined, recoil: 0, loose: [] };
   let lastOpponent: Unit | undefined;
-  let mugshot = MASCOT;
+  let portrait = MASCOT;
   let animationFrame = 0;
   let clock = ' '.repeat(CLOCK_DIGITS);
   let warningFrame = 0;
@@ -192,7 +121,7 @@ export function hud(look: {
       leaderScore = undefined;
       player.health = undefined;
       enemy.health = undefined;
-      mugshot = MASCOT;
+      portrait = MASCOT;
       rest();
       clock = ' '.repeat(CLOCK_DIGITS);
     },
@@ -267,6 +196,7 @@ export function hud(look: {
       if (opponent !== undefined) {
         validateObject(opponent, 'opponent');
         validateObject(opponent.state, 'opponent.state');
+        validateObject(opponent.definition, 'opponent.definition');
         validateInteger(opponent.state.health, 'opponent.state.health', Number.MIN_SAFE_INTEGER);
       }
 
@@ -274,7 +204,7 @@ export function hud(look: {
       updateJaw(player, health, animationFrame > 0);
       // A new opponent can start with fewer teeth. That is not a hit.
       updateJaw(enemy, opponent?.state.health, animationFrame > 0 && opponent === lastOpponent);
-      showMugshot(opponent);
+      portrait = opponent?.definition.portrait ?? MASCOT;
       lastOpponent = opponent;
     },
     draw,
@@ -288,15 +218,6 @@ export function hud(look: {
     player.loose = [];
     enemy.loose = [];
     lastOpponent = undefined;
-  }
-
-  function showMugshot(opponent: Unit | undefined): void {
-    const role = opponent?.state.role;
-
-    // A departing fighter loses the role before the bar does. Keep that face until it goes.
-    if (opponent === undefined || role !== undefined || opponent !== lastOpponent) {
-      mugshot = MUGSHOTS.get(role ?? '') ?? MASCOT;
-    }
   }
 
   function artwork(source: Image): Image {
@@ -408,10 +329,10 @@ export function hud(look: {
       const blinking = animationFrame % BLINK_PERIOD >= BLINK_PERIOD - BLINK_DURATION;
       const panting = Math.floor(animationFrame / PANT_DURATION) % 2 === 1;
       const hero = player.recoil ? ouch : blinking ? blink : grin;
-      const gagging = mugshot.panting
+      const gagging = portrait.panting
         ? panting
         : animationFrame % GAG_PERIOD >= GAG_PERIOD - GAG_DURATION;
-      const foe = enemy.recoil ? mugshot.dazed : gagging ? mugshot.idle : mugshot.rest;
+      const foe = enemy.recoil ? portrait.dazed : gagging ? portrait.idle : portrait.rest;
 
       surface.draw(0, 0, artwork(hero), { width, height: HUD_HEIGHT });
       surface.draw(right, 0, artwork(foe), { width, height: HUD_HEIGHT });

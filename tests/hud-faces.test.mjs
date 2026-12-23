@@ -3,7 +3,7 @@ import test from 'node:test';
 import { hud } from '../dist/hud/hud.js';
 import { FAMILIES } from '../dist/units/families.js';
 import { UnitSize } from '../dist/units/unit-size.js';
-import { MUGSHOT_ROLES } from './adapters/artwork.mjs';
+import { fighter, unitKinds } from './adapters/shipped.mjs';
 import { drawnBy } from './adapters/recording-surface.mjs';
 
 const font = {
@@ -34,8 +34,6 @@ function idle(panel, updates = 72) {
   });
 }
 
-const fighter = (role, health = 5) => ({ state: { role, health } });
-
 test('every shipped enemy has its own portrait at rest, in its gag and dazed', () => {
   // A fighting unit is one with a pose in the shipped families that is bigger than a prop.
   const shipped = FAMILIES.flatMap((family) => Object.entries(family.kinds))
@@ -44,9 +42,12 @@ test('every shipped enemy has its own portrait at rest, in its gag and dazed', (
     )
     .map(([name]) => name);
 
-  assert.deepEqual([...new Set(shipped)].sort(), [...MUGSHOT_ROLES, 'bomb-drop'].sort());
+  for (const role of shipped) {
+    assert.ok(unitKinds[role].portrait, `${role} has a portrait`);
+  }
 
-  for (const role of MUGSHOT_ROLES) {
+  // The bomb drop has Shorty's.
+  for (const role of shipped.filter((name) => name !== 'bomb-drop')) {
     const panel = display();
     const foe = fighter(role);
     const idlePose = role === 'bulldog' ? 'pant' : 'idle';

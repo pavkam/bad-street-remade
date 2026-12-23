@@ -119,6 +119,7 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 | `enters`         | `right` and `left`, the edges it can come in from: `{}`, or the `health` and `timeoutMilliseconds` it has there when the two edges differ.          |
 | `attributes`     | What differs from an ordinary enemy: its `health`, its `size`, how long it stays, what does not move it. See [Attributes](#attributes).             |
 | `lines`          | The words it mutters when it arrives, is hurt and so on (`EnemyLines`). Each names a [bubble](../assets/graphics/bubbles/). Omit to keep it quiet.  |
+| `portrait`       | Its face on the status panel: `rest`, `idle` for the gag and `dazed`. The bulldog stands in for a kind without one.                                 |
 | `companions`     | What it makes while it fights: a purse, a thrown pebble. See [Throwing something](#throwing-something).                                             |
 | `pictures`       | The PNGs used by this unit, imported individually or as a folder.                                                                                   |
 | `pictureOptions` | `common`: the `anchor` and `hurt` of every pose that states none. `artScale`: the resolution of the pictures (the renderer accepts 1 and 2).        |
@@ -127,7 +128,7 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 
 In your [street](authoring-streets.md), set `units: [stomper]`. Inside a checkpoint write `yield* scene.spawn(stomper, 'Stomper')`. A single entrance needs no direction. The playfield chooses when there is space and creates a fresh actor for each arrival.
 
-An enemy added to the shipped cast also needs a few things that live outside its file. List it last in [the cast](../src/units/families.ts) and among [the lab's volunteers](../examples/punch-lab/settings.ts). Its [face on the status panel](../src/hud/hud.ts) is picked by name, with the bulldog standing in until it has one.
+An enemy added to the shipped cast is also listed in two places outside its file: last in [the cast](../src/units/families.ts), and among [the lab's volunteers](../examples/punch-lab/settings.ts). Its face on the status panel is its `portrait`: three pictures of 28 × 32 in [`assets/graphics/hud/`](../assets/graphics/hud/), imported in its own file. The [HUD](../src/hud/hud.ts) shows the bulldog until it has one.
 
 ## Attributes
 

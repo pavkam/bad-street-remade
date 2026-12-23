@@ -29,7 +29,7 @@ Every picture is an 8-bit indexed PNG with its own palette of up to 256 colors: 
 
 The Credits choice of the main menu shows the title illustration with the authors of the 1987 game, then a page with the makers of this one. Keep the lower left of the title clear for the names. The [menu](../src/lobby/menu.ts) draws the choices and highlights beside the brawler. The boombox belongs on the main menu and the crushed trash can on the pause screen. Leave the left 44% of both pictures black. The [cat](graphics/menu-github.png) that links to the source stands in the lower right corner of the main menu, so keep that corner of the pavement clear. The stage cards use `splash.png` to show the brawler crashing through the brick wall. `won.png` is the party behind the banner of a won game. The left side of the picture of Granny and her trophy holds the live standings and initials. The game places controls and text in screen percentages so they scale with the picture.
 
-The [HUD](../src/hud/hud.ts) imports each piece directly. Keep the brick wall opaque and the moving parts on transparent backgrounds. Use the same anchor for all poses of a face. Check the [art direction](../docs/art-direction.md) before adding anything. Everything has to be ridiculous.
+The [HUD](../src/hud/hud.ts) imports each piece directly, and each [enemy](../src/units/enemies/) its own face. Keep the brick wall opaque and the moving parts on transparent backgrounds. Use the same anchor for all poses of a face. Check the [art direction](../docs/art-direction.md) before adding anything. Everything has to be ridiculous.
 
 ## Screen text
 

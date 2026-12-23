@@ -12,6 +12,9 @@ import { step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
 import { ballBounce, ballThrow } from '../../sounds/index.js';
 import type { Unit } from '../unit.js';
+import grin from '../../../assets/graphics/hud/dribbler-grin.png';
+import gag from '../../../assets/graphics/hud/dribbler-idle.png';
+import ouch from '../../../assets/graphics/hud/dribbler-ouch.png';
 
 /** How often, in percent, he throws at once; otherwise he dribbles two more strides before the throw. */
 const THROW_AT_ONCE_PERCENT = 90;
@@ -33,6 +36,7 @@ const THROW_MS = 389;
 /** The dribbler comes in from the right edge, dribbling. */
 export const dribbler = enemy({
   name: 'dribbler',
+  portrait: { rest: grin, idle: gag, dazed: ouch },
   lines: {
     jumpedOver: ['huh'],
     defeated: ['bruh', 'zoinks'],

@@ -11,6 +11,9 @@ import { requiredAt } from '../../utils.js';
 import { step, type UnitFrame } from '../shared/frames.js';
 import type { Pose } from '../shared/pose-sheet.js';
 import type { UnitSequence } from '../unit-script.js';
+import grin from '../../../assets/graphics/hud/granny-grin.png';
+import gag from '../../../assets/graphics/hud/granny-idle.png';
+import ouch from '../../../assets/graphics/hud/granny-ouch.png';
 
 /** Laps she patrols, in all. */
 const PATROL_LAPS = 6;
@@ -78,6 +81,7 @@ function firstDrawingOf(pose: Pose): Pose {
 /** The granny: she walks at the player and swings her purse, which she also throws. */
 export const granny = enemy({
   name: 'granny',
+  portrait: { rest: grin, idle: gag, dazed: ouch },
   lines: {
     jumpedOver: ['wha', 'hmph'],
     defeated: ['rude'],
