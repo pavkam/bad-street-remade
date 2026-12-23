@@ -57,9 +57,8 @@ export interface Blow {
    */
   anchorShift: number | undefined;
   /**
-   * The attacker's place on its page when it struck, kept level with the street as it scrolls. Like
-   * the pending step (`horizontalDelta`) it wraps: a blow struck from the second page lines its
-   * victim up by the place on the page, and the correction goes the shorter way round the page.
+   * The attacker's place in the world when it struck, kept level with the street as it scrolls. The
+   * struck unit lines itself up with it, the shorter way round the world.
    */
   strikerAnchorX: number;
   /** The heading of the attacker that struck the unit (or, for the player, the side the opponent is on). */
@@ -69,7 +68,7 @@ export interface Blow {
 /** How a hit is written: one height or a range of them, and only what it has (see `Hit`). */
 interface HitReach {
   readonly targets?: Hit['targets'];
-  /** One height or a range measured up from the ground. A range can wrap across row zero. */
+  /** One height or a range measured up from the ground. */
   readonly height: number | Pick<Hit, 'top' | 'bottom'>;
   readonly near: number;
   readonly far: number;

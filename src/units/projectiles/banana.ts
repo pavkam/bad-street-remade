@@ -76,13 +76,13 @@ export const banana = companion({
           actor.leaveAtScreenEdge();
 
           for (;;) {
-            if (!actor.isAboveHighRowLimit()) {
+            if (!actor.isSpent()) {
               actor.applyRandomHeightOffsetAndResetMotionPhase(phase, BANANA_DROPS);
               actor.face('forward');
               yield actor.presentFrame(spin);
 
               if (!actor.strike(banana)) {
-                if (actor.isAboveHighRowLimit()) {
+                if (actor.isSpent()) {
                   continue;
                 }
 

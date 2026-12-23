@@ -9636,7 +9636,7 @@
     }
   },
   "uninitialized": {
-    "anchor": 384,
+    "anchor": 128,
     "hurt": {
       "near": 10,
       "far": 34,

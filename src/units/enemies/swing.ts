@@ -1,10 +1,4 @@
-import {
-  gridPosition,
-  RULE_GRID_UNITS,
-  UnitWidth,
-  worldCoordinate,
-  wrapPage,
-} from '../../geometry.js';
+import { gridPosition, RULE_GRID_UNITS, UnitWidth, worldCoordinate } from '../../geometry.js';
 import { sameIdentity } from '../action.js';
 import { Facing, oppositeFacing } from '../facing.js';
 import type { Hit } from '../hit.js';
@@ -50,7 +44,7 @@ export function startSwing(
       return gridPosition(swing.x, RULE_GRID_UNITS);
     },
     anchor: UnitWidth.prop,
-    groundRow: wrapPage(state.y - (options.height ?? HAND_HEIGHT)),
+    groundRow: state.y - (options.height ?? HAND_HEIGHT),
     facing,
     advance(): boolean {
       const stroke = strokes[index++];

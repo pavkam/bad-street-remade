@@ -83,7 +83,7 @@ const FIGHTER_ROLES: Readonly<Partial<Record<ReactionRole, keyof FighterPoses>>>
   head: 'hurt',
 };
 
-/** The highest hurt floor or ceiling a pose may state: heights count rows within the 256 of a page. */
+/** The highest hurt floor or ceiling a pose may state: no body is taller than a page is wide. */
 const MAX_HURT_ROWS = PAGE_WIDTH - 1;
 
 /** The resolution of the shipped sprites (assets/graphics/sprites): two pixels across and down for each pixel at `artScale` 1. */
@@ -300,7 +300,7 @@ function checkArtScale(folder: string, artScale: number): void {
   }
 }
 
-/** The rules take the hurt heights as rows of one page, with no wrap (`reachesInHeight`). */
+/** A hurt height is a number of rows above the ground (`reachesInHeight`). */
 function checkHurtRows(folder: string, records: Readonly<Record<string, Pose>>): void {
   for (const [name, { hurt }] of Object.entries(records)) {
     for (const [edge, rows] of [

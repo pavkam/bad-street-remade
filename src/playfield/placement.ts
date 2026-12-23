@@ -26,7 +26,7 @@ import {
   validateSize,
   type WhenDenied,
 } from '../units/unit-size.js';
-import { PLACES, worldCoordinate, wrapPage } from '../geometry.js';
+import { PLACES, worldCoordinate } from '../geometry.js';
 import {
   ok,
   requiredNamed,
@@ -233,8 +233,7 @@ export function positionCompanion(
   made.appearAt({
     // The thrown thing appears across the world's seam when its thrower stands within reach of it.
     x: worldCoordinate(actor.state.x + offset),
-    // Rows count down the page: one thrown from the bottom row appears at the top (as the ball does, below).
-    y: wrapPage(actor.state.y - move.yOffset),
+    y: actor.state.y - move.yOffset,
     facing,
   });
 }

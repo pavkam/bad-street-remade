@@ -146,7 +146,7 @@ A unit decides **when** to strike, throw or change size. The playfield decides *
 
 [`geometry.ts`](../src/geometry.ts) defines the logical view independently of the output resolution. Scenery and sprites fill the same 320 × 200 world view. The HUD overlays the top strip after the playfield draws. Raising the camera four units exposes the scenery normally hidden just behind the panel. The camera and street definitions share a column width. [Street definitions](authoring-streets.md#the-picture) join reusable scenery once at load time. The camera draws one continuous image, even across a join at a fractional scroll position. `panoramaColumns` scales the picture to the full world view height before measuring its width, so doubling both image dimensions leaves every checkpoint in place.
 
-Horizontal positions wrap around a ring of 512 units. Rows and stored attack anchors wrap at 256. The second page tracks units outside the active area. Facing compares positions from the midpoint of the two return points. Hit tests use a separate seam at the middle of the second page. Exit actions use a unit’s last projected position, while movement uses its current position.
+Horizontal positions wrap around a ring of 512 units. Rows do not wrap. The second page tracks units outside the active area. Facing compares positions from the midpoint of the two return points. Hit tests use a separate seam at the middle of the second page. Exit actions use a unit’s last projected position, while movement uses its current position.
 
 [`units/movement.ts`](../src/units/movement.ts) applies motion and remembers the side a unit left through, even if a reaction changes how it moves. [Unit geometry](../src/units/geometry.ts) applies the pose, facing and sprite offsets. The shared widths of a player and a double-width unit determine how far past each right edge a position counts as wrapped. The [landmark tests](../tests/landmarks.test.mjs) pin the measured limits.
 
@@ -179,6 +179,6 @@ Each pass through the roster starts with a snapshot of the live units. A unit th
 
 ## Rules that hold everywhere
 
-- **Use world coordinates.** Horizontal positions wrap at 512 world units. Rows and stored anchors wrap at 256. Use [the shared helpers](../src/geometry.ts) and let the renderer map positions to pixels.
+- **Use world coordinates.** Horizontal positions wrap at 512 world units. Rows do not wrap. Use [the shared helpers](../src/geometry.ts) and let the renderer map positions to pixels.
 - **Preserve update order.** Units act from newest to oldest, with the player last. Check facing at refresh, linked follow-ups and the order of sound requests. The street allows four units besides the player.
 - **Change one component at a time.** Use [focused tests](verifying-gameplay.md) to check the affected rules and [browser checks](../tests/browser-e2e/README.md) to check what the player sees and hears. Run [project verification](../AGENTS.md#verification) before committing.

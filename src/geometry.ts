@@ -6,7 +6,7 @@ export const DefaultResolution = { width: 320, height: 200 } as const;
 /** Display proportions shared by game frames and stills. */
 export const DisplayAspectRatio = { width: 4, height: 3 } as const;
 
-/** Horizontal positions wrap around two pages. Rows and stored anchors wrap on one. */
+/** Horizontal positions wrap around two pages: the one in view and the one out of it. */
 export const PAGE_WIDTH = 256;
 /** Circumference of the street in world units. */
 export const WORLD_WIDTH = 2 * PAGE_WIDTH;
@@ -64,11 +64,11 @@ export const CenterBand = {
 
 /** Bearing ahead of a partner, measured in 33 steps of the rule grid. */
 export const PARTNER_BEARING_UNITS = PARTNER_BEARING_STEPS * RULE_GRID_UNITS;
-/** A projectile above this row leaves play. */
-export const PROJECTILE_CEILING_ROW = 20;
+/** A thrown piece that has fallen to this row, below the picture, is spent. */
+export const SPENT_ROW = 256;
 /** Speech bubbles and transformations share this height above the street. */
 export const OVERHEAD_HEIGHT = 84;
-/** Props align their vertical anchor to this offset before wrapping. */
+/** Props align their vertical anchor to this offset. */
 export const PROP_ANCHOR_ABOVE_ROW = 42;
 
 /**
@@ -113,7 +113,7 @@ export interface PoseGeometry {
  * fixed values for that case.
  */
 export const UNINITIALIZED_POSE_GEOMETRY: PoseGeometry = {
-  anchor: 384,
+  anchor: 128,
   // The box it is hit by.
   hurt: { near: 10, far: 34, floor: 24, ceiling: 80 },
   drawn: { bearing: 48, width: 0, bottomInset: 38, height: 25 },
@@ -242,7 +242,7 @@ export function offscreenSide(x: number): Side | undefined {
 
 /** Check the fighter's entry margin on the page it currently occupies. */
 export function beyondEntryLimit(x: number): boolean {
-  return isOffscreen(x) ? wrapPage(x) > SECOND_PAGE_ENTRY_LIMIT_UNITS : x < STREET_LEFT_EDGE;
+  return isOffscreen(x) ? x - PAGE_WIDTH > SECOND_PAGE_ENTRY_LIMIT_UNITS : x < STREET_LEFT_EDGE;
 }
 
 /** Exit actions compare the last projected position, excluding both endpoints. */
@@ -291,23 +291,18 @@ export function standingRow(hangsAbove: number | undefined): number {
   return hangsAbove === undefined ? FLOOR_ROW : STREET_ROW - hangsAbove;
 }
 
-/**
- * A quantity reduced to the page, also for negative values: the one wrap that every sum of positions,
- * offsets, extent edges and rows goes through, so a sum past either edge comes back on the page.
- */
-export function wrapPage(value: number): number {
-  return wrap(value, PAGE_WIDTH);
-}
-
 /** A position reduced to the world, also for negative values. */
 export function worldCoordinate(value: number): number {
-  return wrap(value, WORLD_WIDTH);
-}
-
-function wrap(value: number, span: number): number {
   validateNumber(value, 'value');
 
-  return ((value % span) + span) % span;
+  return ((value % WORLD_WIDTH) + WORLD_WIDTH) % WORLD_WIDTH;
+}
+
+/** The way from one place to another, whose difference is `value`, the shorter way round the world. */
+export function shorterWay(value: number): number {
+  const ahead = worldCoordinate(value);
+
+  return ahead >= PAGE_WIDTH ? ahead - WORLD_WIDTH : ahead;
 }
 
 /** Speeds and the fractional part of x are kept in 256ths of a world unit (a unit fraction). */
@@ -321,21 +316,6 @@ export function toFractions(units: number): number {
 /** World units from a stored fraction quantity (`motion.speed` or `motion.fraction`). */
 export function fromFractions(fractions: number): number {
   return fractions / FRACTIONS_PER_UNIT;
-}
-
-/** From this far on, the other way round the page is the shorter one. */
-const HALF_PAGE = PAGE_WIDTH / 2;
-
-/**
- * A pending horizontal step (`horizontalDelta`), taken the shorter way round the page: a whole number of
- * world units from -128 to 127. Nudges and anchor corrections add to it, and places on the page are
- * compared through it, so a sum of -250 is a step of 6. Motion then moves the unit by the step, except
- * that a negative step moves one unit less far (see `pendingStepDistance`).
- */
-export function wrapStep(value: number): number {
-  const ahead = wrapPage(value);
-
-  return ahead >= HALF_PAGE ? ahead - PAGE_WIDTH : ahead;
 }
 
 /**

@@ -13,7 +13,7 @@
     "player.DirtInFaceFourth": {
       "horizontal": false,
       "hurt": [384, 384],
-      "vertical": [2, 2, 1]
+      "vertical": [1, 2, 2]
     },
     "thug.GettingUp": {
       "horizontal": false,
@@ -38,7 +38,7 @@
     "fightCloud.LimbOutAbove": {
       "horizontal": false,
       "hurt": [138, 162],
-      "vertical": [0, 255, 84]
+      "vertical": [173, 255, 83]
     }
   },
   "calls": {
@@ -54,15 +54,15 @@
     "update": 4000
   },
   "chains": {
-    "horizontalOverlap": "1a5556145d9484848394e4846ff3259e5278a67d37fbad673ecdd9f31bedfbea",
-    "verticalOverlap": "6d68e433fbd9ba0b7b7c92905bd722d64733d03f3663f42c5c31cbb44c7482e8",
-    "nearAnchor": "f2deba73fbf22f8871454ea20bf7dd22d9b81382ea190a660224c97dd71ac67c",
+    "horizontalOverlap": "2e70fc3158c535dd3e3576b38beb32dd8485d554be10f58e1314f0bcb6c6fc3f",
+    "verticalOverlap": "3c02f8d9e6f80c5b2ce0263caac71b671d6ee41952a0a6c47eb346cf794e48a6",
+    "nearAnchor": "0a8bcb0c7a05589144b1e7fcaa0193513b2d27bd4c411a584d27966d3115e8ea",
     "farAnchor": "4c55876289aaa701f80ba597c024dfe41af758a47bbc50e845f43175edf893bc",
     "floorStanding": "1145ac95fa1c0d7d16658b9968c3659cb39a71e7ec27d47f43f46b7096259978",
-    "scrollLeft": "e0519ec341406ab306e0e9a1f01da2616b8e13eaec44d6d6f27efcc6c0c98be5",
-    "advanceMotion": "64b2aeb0f46981b7418a105d02634adea3118c30084adaaa0932f8a0dce93d39",
-    "snapshotGeometry": "326f232c65a1dd7c52564fbf23c384d558e61e4051e232661e6e63bef4891287",
-    "projectPositions": "6cfdac01e4c003eb9d625e268d55c11b0a2ed098f4091ab32100c82e0d8f35e1",
-    "update": "e82ecdf4a12b35543c368a588f28f77a125454bf6f844b18453633ecab2dc8ee"
+    "scrollLeft": "87cca6bb8fa9cfd47809ad3263e8a661e5b5c5d92d25961f9d2194b1d0281ef5",
+    "advanceMotion": "ad22d9042268587fe3f5a6a8c64844e02b90b5d847d0d1e80c139c44a182a1c3",
+    "snapshotGeometry": "d40b1b5f6b74363713b0ac568f1db26171262fd7663e62431cdba4c571b83d62",
+    "projectPositions": "1eb9395db00f982ddf2fc9cb46a7882bdf5e597affb96d741a5463a315692c37",
+    "update": "8f8ab41be34dada2e548d6b24d3c183e9398d66865529e474d754e28c47eefc0"
   }
 }

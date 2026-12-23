@@ -1,7 +1,7 @@
 import { Facing } from '../units/facing.js';
 import { geometryOf } from '../units/geometry.js';
 import type { Seen } from '../units/state.js';
-import { HIT_SEAM_X, worldCoordinate, wrapPage } from '../geometry.js';
+import { HIT_SEAM_X, worldCoordinate } from '../geometry.js';
 
 import type { Unit } from '../units/unit.js';
 import type { Hit, StrikeOrigin } from '../units/hit.js';
@@ -105,7 +105,7 @@ export function reachesAcross(
   return edge >= low && edge < high;
 }
 
-/** Heights count up from the ground, while screen rows count down and wrap at 256. */
+/** Heights count up from the ground, while screen rows count down. */
 export function reachesInHeight(
   attacker: Seen | StrikeOrigin,
   target: Seen,
@@ -113,16 +113,9 @@ export function reachesInHeight(
 ): boolean {
   const { floor, ceiling } = geometryOf(target.pose).hurt;
   const ground = target.groundRow;
-  const lowEdge = wrapPage(ground - floor);
-  // The upper edge includes one extra row unless the lower edge wrapped.
-  const highEdge = wrapPage(ground - ceiling - (ground >= floor ? 1 : 0));
-  const top = wrapPage(attacker.groundRow - hit.top);
-  const bottom = wrapPage(attacker.groundRow - hit.bottom);
+  const top = attacker.groundRow - hit.top;
+  const bottom = attacker.groundRow - hit.bottom;
 
-  if (top <= bottom) {
-    return bottom >= highEdge && top <= lowEdge;
-  }
-
-  // A range that crosses the wrap covers both ends of the page.
-  return top <= lowEdge || bottom >= highEdge;
+  // The hurt box includes one row above its ceiling.
+  return bottom >= ground - ceiling - 1 && top <= ground - floor;
 }

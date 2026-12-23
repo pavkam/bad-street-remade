@@ -4,7 +4,7 @@ import type { UnitContext, UnitDefinition } from './index.js';
 import type { Hit, StrikeOrigin } from './hit.js';
 import { validateObject } from '../utils.js';
 import { groundRowOf, isSize, type SizeRequest, UnitSize } from './unit-size.js';
-import { inExitBand, toFractions, wrapPage, wrapStep } from '../geometry.js';
+import { inExitBand, toFractions } from '../geometry.js';
 import { heldStanding, heldWidth, Interruption, partnerOf, type UnitState } from './state.js';
 import { Facing, headingOf, MotionFrames, turn, type Turn, UnitDirection } from './facing.js';
 import {
@@ -407,7 +407,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
       if (frame.ground) {
         actor.state.y = groundRowOf(heldStanding(state));
       } else {
-        actor.state.y = wrapPage(actor.state.y - (frame.shift ?? 0));
+        actor.state.y -= frame.shift ?? 0;
       }
 
       actor.script.notePresented(frame);
@@ -438,10 +438,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     },
 
     nudge(delta: number): void {
-      actor.state.horizontalDelta = wrapStep(
-        actor.state.horizontalDelta +
-          (actor.state.direction === UnitDirection.Right ? delta : -delta),
-      );
+      actor.state.horizontalDelta += actor.state.direction === UnitDirection.Right ? delta : -delta;
       actor.state.poseChanged = true;
     },
 
@@ -471,7 +468,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
 
       blow.direction = origin ? headingOf(origin.facing) : attacker.state.direction;
       blow.anchorShift = hit.contactAhead;
-      blow.strikerAnchorX = wrapPage(origin?.x ?? attacker.state.x);
+      blow.strikerAnchorX = origin?.x ?? attacker.state.x;
       actor.requestImpact(hit.impact);
       blow.by = hit;
     },

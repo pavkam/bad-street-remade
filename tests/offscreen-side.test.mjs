@@ -71,12 +71,12 @@ test('crossing the offscreen split returns a unit on the opposite edge facing in
   }
 });
 
-test('a scroll wraps an attack anchor on its page while its owner wraps on the whole ring', () => {
+test('a scroll carries a unit and the place it was struck from round the same ring', () => {
   const { game, actor } = opponent();
 
   actor.x = 2;
   actor.blow.strikerAnchorX = 2;
   unitMotion(game.playfield.units, game.playfield.camera).scrollUnitsLeft(8);
   assert.equal(actor.x, 506);
-  assert.equal(actor.blow.strikerAnchorX, 250);
+  assert.equal(actor.blow.strikerAnchorX, 506);
 });

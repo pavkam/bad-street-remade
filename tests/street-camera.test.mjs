@@ -117,14 +117,14 @@ test('partial camera steps preserve columns and actor positions through a pause 
     ],
   );
   assert.deepEqual(events[0][2], [
-    [511, 255],
+    [511, 511],
     [255, 0],
     [510, 254],
     [17, 19],
   ]);
   assert.deepEqual(events.at(-1)[2], [
-    [484, 228],
-    [228, 229],
+    [484, 484],
+    [228, 485],
     [483, 227],
     [17, 19],
   ]);

@@ -8,7 +8,7 @@ import { Facing } from './facing.js';
 import type { ShiftedFrame } from './shared/frames.js';
 import type { Pose } from './shared/pose-sheet.js';
 import { isDepleted, partnerOf } from './state.js';
-import { wrapPage, wrapStep } from '../geometry.js';
+import { shorterWay } from '../geometry.js';
 import type { UnitSequence } from './unit-script.js';
 
 /**
@@ -51,8 +51,7 @@ export function character(game: UnitContext, state: UnitState): Character {
       }
 
       const partner = partnerOf(actor.state);
-      // Compared on the page, as `Blow.strikerAnchorX` is kept.
-      const ownX = wrapPage(actor.state.x);
+      const ownX = actor.state.x;
       const correction =
         partner.seen.facing === Facing.Right
           ? actor.state.blow.strikerAnchorX +
@@ -65,16 +64,14 @@ export function character(game: UnitContext, state: UnitState): Character {
             measureFarAnchor(actor.state, pose) -
             ownX;
 
-      // The shorter way round the page, see `Blow.strikerAnchorX`.
-      actor.state.horizontalDelta = wrapStep(actor.state.horizontalDelta + correction);
+      actor.state.horizontalDelta += shorterWay(correction);
     },
 
     /** Moves as far as the partner has since its blow, after `alignPartnerAnchor` lined up with that. */
     followPartner(): void {
       const partner = partnerOf(actor.state);
-      const moved = wrapStep(wrapPage(partner.x) - actor.state.blow.strikerAnchorX);
 
-      actor.state.horizontalDelta = wrapStep(actor.state.horizontalDelta + moved);
+      actor.state.horizontalDelta += shorterWay(partner.x - actor.state.blow.strikerAnchorX);
     },
 
     /** Ends the sound of a held strike, which plays on until the hold is over. */

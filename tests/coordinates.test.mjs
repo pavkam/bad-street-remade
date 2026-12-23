@@ -10,17 +10,16 @@ import {
   PAGE_WIDTH,
   panoramaColumns,
   playerPosition,
+  shorterWay,
   streetView,
   WORLD_WIDTH,
   worldCoordinate,
-  wrapPage,
 } from '../dist/geometry.js';
 
-// The world's two measures wrap.
-test('page and world coordinates wrap, also below zero', () => {
+test('world coordinates wrap, also below zero, and the way between two places is the shorter one', () => {
   assert.deepEqual([PAGE_WIDTH, WORLD_WIDTH], [256, 512]);
-  assert.deepEqual([wrapPage(-1), wrapPage(256), wrapPage(300)], [255, 0, 44]);
   assert.deepEqual([worldCoordinate(-1), worldCoordinate(512), worldCoordinate(600)], [511, 0, 88]);
+  assert.deepEqual([4, 255, 256, 500, -10, -500].map(shorterWay), [4, 255, -256, -12, -10, 12]);
 });
 
 test('entry, exit and offscreen tracking use distinct boundaries around the whole ring', () => {
@@ -58,7 +57,7 @@ test('doubling the artwork dimensions leaves the street and sprite measurements 
 
 test('invalid coordinates, image dimensions and grid steps fail before arithmetic', () => {
   assert.throws(() => worldCoordinate('512'), TypeError);
-  assert.throws(() => wrapPage(NaN), RangeError);
+  assert.throws(() => worldCoordinate(NaN), RangeError);
   assert.throws(() => offscreenSide(512), RangeError);
   assert.throws(() => gridPosition(10, 0), RangeError);
   assert.throws(() => artUnits(8, 0), RangeError);

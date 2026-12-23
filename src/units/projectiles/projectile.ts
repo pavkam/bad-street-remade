@@ -1,7 +1,7 @@
 import type { UnitContext } from '../index.js';
 import type { UnitState } from '../state.js';
 import { simulationSteps } from '../../timing.js';
-import { PROJECTILE_CEILING_ROW, wrapPage } from '../../geometry.js';
+import { SPENT_ROW } from '../../geometry.js';
 import { requiredAt } from '../../utils.js';
 import { headingOf } from '../facing.js';
 import { Interruption, partnerOf } from '../state.js';
@@ -40,7 +40,7 @@ export interface Projectile extends Unit {
   flyUntilHit(move: ProjectileMove): UnitSequence;
   chooseRandomHeightPhase(): number;
   applyRandomHeightOffsetAndResetMotionPhase(phase: number, drops?: readonly number[]): void;
-  isAboveHighRowLimit(): boolean;
+  isSpent(): boolean;
   copyPartnerMovementFacing(): void;
 }
 
@@ -77,20 +77,19 @@ export function projectile(game: UnitContext, state: UnitState): Projectile {
     },
 
     /**
-     * Moves the unit down by its vertical step (wrapping within a page) and restarts its motion phase.
+     * Moves the unit down by its vertical step and restarts its motion phase.
      * A piece that flies more gently names its own `drops`, as many as the shared ones.
      */
     applyRandomHeightOffsetAndResetMotionPhase(phase: number, drops = FLYING_PIECE_DROPS): void {
       const unit = actor.state;
 
-      // A ball that drops past the page's bottom row comes back at its top.
-      unit.y = wrapPage(requiredAt(drops, phase) + unit.y);
+      unit.y += requiredAt(drops, phase);
       unit.motion.framesLeft = simulationSteps(MOTION_AFTER_STEP_MS);
     },
 
-    /** Whether the unit has risen above the ceiling row (rows count down the screen, so smaller is higher). */
-    isAboveHighRowLimit(): boolean {
-      return actor.state.y < PROJECTILE_CEILING_ROW;
+    /** Whether the piece has fallen past the street and out of the picture (rows count down the screen). */
+    isSpent(): boolean {
+      return actor.state.y >= SPENT_ROW;
     },
 
     /** The motion heads the way the partner faces. */

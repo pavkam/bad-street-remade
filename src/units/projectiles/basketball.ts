@@ -83,8 +83,8 @@ export const basketball = companion({
 
           actor.applyRandomHeightOffsetAndResetMotionPhase(phase);
 
-          // Its row falls on past the street, and with it the height it strikes at, to the end of the page.
-          while (!actor.isAboveHighRowLimit()) {
+          // Its row falls on past the street, and with it the height it strikes at, until it is spent.
+          while (!actor.isSpent()) {
             yield actor.presentFrame(flight);
 
             if (actor.strike(hits.ball)) {

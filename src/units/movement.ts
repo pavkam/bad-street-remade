@@ -10,7 +10,6 @@ import {
   type Side,
   toFractions,
   worldCoordinate,
-  wrapPage,
 } from '../geometry.js';
 import { BoundaryMode, Facing, headingOf, MotionFrames } from './facing.js';
 import { measureFarAnchor, measureNearAnchor } from './geometry.js';
@@ -32,12 +31,9 @@ export function keepInsideStreet(state: UnitState): void {
   state.boundaryMode = BoundaryMode.KeptInside;
 }
 
-/**
- * Carry a unit with the camera. The unit traverses the world, but its stored attack
- * anchor wraps within one page.
- */
+/** Carry a unit with the camera, and with it the place its attacker struck from. */
 export function scrollUnitLeft(state: UnitState, distance: number): void {
-  state.blow.strikerAnchorX = wrapPage(state.blow.strikerAnchorX - distance);
+  state.blow.strikerAnchorX = worldCoordinate(state.blow.strikerAnchorX - distance);
   state.x = worldCoordinate(state.x - distance);
 }
 

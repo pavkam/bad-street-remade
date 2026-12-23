@@ -12,7 +12,6 @@ import {
   UNINITIALIZED_POSE_GEOMETRY,
   UNITS_PER_ART_PIXEL,
   worldCoordinate,
-  wrapPage,
 } from '../geometry.js';
 import type { Pose } from './shared/pose-sheet.js';
 import type { Struck } from './action.js';
@@ -34,13 +33,6 @@ function mirrorOffset(state: UnitState, pose: ContactPoint | undefined): number 
   return heldWidth(state) - anchorOf(pose);
 }
 
-/** The same offset wrapped to the page. */
-function mirrorShift(state: UnitState, pose: ContactPoint | undefined): number {
-  // The sums that follow rely on the wrap of a negative offset (-4 is 252 on the page): a mirrored
-  // unit's anchors come out on the other side of its picture.
-  return wrapPage(mirrorOffset(state, pose));
-}
-
 /**
  * Where the unit's origin lies for the rules (`Seen.projectedX`): its x cut down to the rule grid, plus
  * the mirror offset while it is seen facing left.
@@ -59,15 +51,12 @@ export function measureNearAnchor(state: UnitState, pose: ContactPoint | undefin
     return 0;
   }
 
-  return mirrorShift(state, pose);
+  return mirrorOffset(state, pose);
 }
 
 /** Offset to the far street boundary of the displayed pose. */
 export function measureFarAnchor(state: UnitState, pose: ContactPoint | undefined): number {
-  const width = state.seen.facing === Facing.Left ? heldWidth(state) : anchorOf(pose);
-
-  // A unit with no pose has anchor 384, which is 128 on the page.
-  return wrapPage(width);
+  return state.seen.facing === Facing.Left ? heldWidth(state) : anchorOf(pose);
 }
 
 /**
@@ -85,7 +74,7 @@ export function updateFloorStanding(state: UnitState): void {
   state.onFloorRow = size === UnitSize.Player && state.y === FLOOR_ROW;
 }
 
-/** Capture the last displayed pose before movement. Turning shifts the origin across the wrap. */
+/** Capture the last displayed pose before movement. Turning moves the origin to the mirrored point. */
 export function snapshotPose(state: UnitState): void {
   const { facing, seen, y } = state;
 
@@ -95,7 +84,7 @@ export function snapshotPose(state: UnitState): void {
 
   if (facing !== seen.facing) {
     seen.facing = facing;
-    const correction = mirrorShift(state, seen.pose);
+    const correction = mirrorOffset(state, seen.pose);
 
     state.x = worldCoordinate(state.x + (facing === Facing.Left ? -correction : correction));
   }
@@ -174,16 +163,9 @@ export function spritePlacement(
   let y = gridPosition(state.y, UNITS_PER_ART_PIXEL);
 
   if (prop) {
-    const anchor = gridPosition(
-      wrapPage(state.seen.height - PROP_ANCHOR_ABOVE_ROW),
-      UNITS_PER_ART_PIXEL,
-    );
-
-    if (anchor === 0) {
-      return undefined;
-    }
-
-    y = wrapPage(anchor + PROP_ANCHOR_ABOVE_ROW);
+    y =
+      gridPosition(state.seen.height - PROP_ANCHOR_ABOVE_ROW, UNITS_PER_ART_PIXEL) +
+      PROP_ANCHOR_ABOVE_ROW;
   }
 
   const { drawn, artScale } = pose;
@@ -193,7 +175,7 @@ export function spritePlacement(
     x + (mirrored ? heldWidth(state) - drawn.bearing : drawn.bearing + drawn.width),
   );
 
-  const top = wrapPage(y - drawn.bottomInset - offset - drawn.height);
+  const top = y - drawn.bottomInset - offset - drawn.height;
 
   return {
     image: pose.image,

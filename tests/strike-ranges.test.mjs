@@ -39,7 +39,7 @@ test('a range of heights lands wherever the point of any height in it lands', ()
   assert.deepEqual(span.across, top.across);
 });
 
-test('a range that crosses the wrap of the rows lands wherever either end lands', () => {
+test('a range from above the head to below the feet lands wherever either end lands', () => {
   const reachOf = (height) => hit(Impact.Combination, { height, near: 0, far: 60, damage: 1 });
   const crossing = reachOf({ top: 40, bottom: -80 });
   const attacker = { groundRow: 20 };
