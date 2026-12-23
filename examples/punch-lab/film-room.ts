@@ -1,100 +1,64 @@
 import artwork from 'badstr/compiled-artwork.js';
 import { requiredElement } from 'badstr/utils.js';
-import { type Clip, entrance, exchange, solo, SOLO, TRIES } from './clips.js';
-import { following, isOf, loop, paint, paintPicture, RING, STREET } from './film.js';
-import { LOW_GRAB, type MoveName, moves, opponents } from './settings.js';
-import { keeping, type Tile, tile } from './tiles.js';
+import { type Clip, SOLO, TRIES } from './clips.js';
+import { following, isOf, paintPicture, RING, STREET } from './film.js';
+import { entranceOf, exchangeOf, soloOf } from './library.js';
+import { projector } from './projector.js';
+import { BRAWLER, LOW_GRAB, type MoveName, moves, opponents } from './settings.js';
+import type { SoundDesk } from './sound-desk.js';
+import { type Tile, tile } from './tiles.js';
 
-/** Whoever is not a volunteer. */
-export const BRAWLER = 'Brawler';
 const ENTRANCE = 'On the street';
 const DRAWINGS = 'All drawings';
-
-const clips = new Map<string, () => Promise<Clip>>();
-
-/** The clip of this name, made once. */
-function kept(name: string, make: () => Promise<Clip>): () => Promise<Clip> {
-  const known = clips.get(name) ?? keeping(make);
-
-  clips.set(name, known);
-
-  return known;
-}
-
-/** The move on a volunteer. */
-export const exchangeOf = (move: MoveName, name: string): (() => Promise<Clip>) =>
-  kept(`${move} on ${name}`, () => exchange(move, name));
 
 /** A volunteer by himself: he walks in and does what he does. */
 export function portrait(name: string): Tile {
   const unit = opponents[name]?.name ?? 'player';
 
   return tile(name, {
-    load:
-      name === BRAWLER
-        ? kept('Walk', () => solo('Walk'))
-        : kept(`${name} comes in`, () => entrance(name)),
+    load: name === BRAWLER ? soloOf('Walk') : entranceOf(name),
     shot: following(unit),
     only: isOf(unit),
   });
 }
 
+/** A room beside the ring. It is quiet while it is shut. */
+export interface Room {
+  shut(): void;
+  repaint(): void;
+}
+
 /** Watch any fighter, on his own or on the wrong end of a move, one drawing at a time if need be. */
-export function filmRoom(): { open(name: string, act?: MoveName): void } {
-  const dialog = requiredElement('#film-room', HTMLDialogElement);
+export function filmRoom(
+  desk: SoundDesk,
+  pick: (sound: string, who: string) => void,
+): Room & { open(name: string): void } {
   const cast = requiredElement('#film-cast', HTMLDivElement);
   const acts = requiredElement('#film-acts', HTMLDivElement);
-  const screen = requiredElement('#film-screen', HTMLCanvasElement);
+  const booth = requiredElement('#film-booth', HTMLDivElement);
   const drawings = requiredElement('#film-drawings', HTMLDivElement);
-  const controls = requiredElement('#film-controls', HTMLDivElement);
-  const caption = requiredElement('#film-caption', HTMLElement);
-  const toggle = requiredElement('#film-play', HTMLButtonElement);
-  const position = requiredElement('#film-position', HTMLInputElement);
-  const speed = requiredElement('#film-speed', HTMLSelectElement);
+  const count = requiredElement('#film-count', HTMLElement);
   const portraits = new Map<string, Tile>();
   let fighter = BRAWLER;
   let act = ENTRANCE;
-  let clip: Clip | undefined;
-  let frame = 0;
+  let open = false;
   /** Counts what was asked for, so that a clip that comes too late is not shown. */
   let takes = 0;
-  let stop: (() => void) | undefined;
-
-  function draw(at: number): void {
-    frame = at;
-    position.value = String(at);
-    paint(screen, clip?.frames[at] ?? [], act === ENTRANCE ? STREET : RING);
-  }
-
-  function halt(): void {
-    stop?.();
-    stop = undefined;
-    toggle.textContent = 'Play';
-  }
-
-  function run(): void {
-    if (clip) {
-      stop?.();
-      stop = loop({ ...clip, frameMs: clip.frameMs / Number(speed.value) }, draw, frame);
-      toggle.textContent = 'Pause';
-    }
-  }
-
-  function step(by: number): void {
-    if (clip) {
-      halt();
-      draw((frame + by + clip.frames.length) % clip.frames.length);
-    }
-  }
+  const film = projector(booth, {
+    desk,
+    loud: false,
+    again: true,
+    pick(sound) {
+      pick(sound, act === ENTRANCE ? fighter : BRAWLER);
+    },
+  });
 
   function source(): () => Promise<Clip> {
     if (fighter === BRAWLER) {
-      return kept(act, () => solo(act as MoveName | keyof typeof SOLO));
+      return soloOf(act as MoveName | keyof typeof SOLO);
     }
 
-    return act === ENTRANCE
-      ? kept(`${fighter} comes in`, () => entrance(fighter))
-      : exchangeOf(act as MoveName, fighter);
+    return act === ENTRANCE ? entranceOf(fighter) : exchangeOf(act as MoveName, fighter);
   }
 
   function describe({ landed }: Clip): string {
@@ -131,7 +95,7 @@ export function filmRoom(): { open(name: string, act?: MoveName): void } {
       each.draw();
     }
 
-    caption.textContent =
+    count.textContent =
       pictures.length === 0
         ? `${fighter} has no drawings. That is the whole idea.`
         : `${String(pictures.length)} drawings of ${fighter}.`;
@@ -142,11 +106,10 @@ export function filmRoom(): { open(name: string, act?: MoveName): void } {
 
     act = next;
     takes++;
-    halt();
-    clip = undefined;
+    film.show(undefined, RING);
     drawings.hidden = !still;
-    screen.hidden = still;
-    controls.hidden = still;
+    count.hidden = !still;
+    booth.hidden = still;
 
     for (const button of acts.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(button.textContent === next));
@@ -160,16 +123,12 @@ export function filmRoom(): { open(name: string, act?: MoveName): void } {
 
     const take = takes;
 
-    draw(0);
-    caption.textContent = 'Setting up the shot…';
+    film.say('Setting up the shot…');
     void source()().then((loaded) => {
       // Somebody quicker than the camera has chosen something else, or gone home.
-      if (dialog.open && take === takes) {
-        clip = loaded;
-        frame = 0;
-        position.max = String(loaded.frames.length - 1);
-        caption.textContent = describe(loaded);
-        run();
+      if (open && take === takes) {
+        film.say(describe(loaded));
+        film.show(loaded, act === ENTRANCE ? STREET : RING);
       }
     });
   }
@@ -211,41 +170,25 @@ export function filmRoom(): { open(name: string, act?: MoveName): void } {
     });
   }
 
-  toggle.addEventListener('click', () => {
-    if (stop) {
-      halt();
-    } else {
-      run();
-    }
-  });
-  requiredElement('#film-back', HTMLButtonElement).addEventListener('click', () => {
-    step(-1);
-  });
-  requiredElement('#film-next', HTMLButtonElement).addEventListener('click', () => {
-    step(1);
-  });
-  position.addEventListener('input', () => {
-    halt();
-    draw(position.valueAsNumber);
-  });
-  speed.addEventListener('change', () => {
-    if (stop) {
-      run();
-    }
-  });
-  dialog.addEventListener('close', halt);
-  window.addEventListener('resize', () => {
-    if (dialog.open && !drawings.hidden) {
-      showDrawings();
-    } else if (dialog.open) {
-      draw(frame);
-    }
-  });
-
   return {
-    open(name, first) {
-      dialog.showModal();
-      choose(name, first);
+    open(name) {
+      open = true;
+      choose(name);
+    },
+    shut() {
+      open = false;
+      film.pause();
+    },
+    repaint() {
+      for (const { repaint } of portraits.values()) {
+        repaint();
+      }
+
+      if (drawings.hidden) {
+        film.repaint();
+      } else {
+        showDrawings();
+      }
     },
   };
 }

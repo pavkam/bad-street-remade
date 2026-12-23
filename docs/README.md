@@ -12,7 +12,7 @@ Start with the [game rules](gameplay/index.md) for controls, fights, street prog
 | Compose music or an effect            | [Writing a sound](../src/sounds/README.md) · [Music and interruptions](gameplay/music/index.md)                      | [authoring-sounds](../.agents/skills/authoring-sounds/SKILL.md)     |
 | Check behavior after a change         | [Focused gameplay tests](verifying-gameplay.md) · [Test suites](../tests/README.md)                                  | [verifying-gameplay](../.agents/skills/verifying-gameplay/SKILL.md) |
 
-Use the [asset guide](../assets/README.md) for picture formats and locations, the [tools guide](../tools/README.md) for builds and previews, and [Punch Lab](../examples/punch-lab/README.md) for a one-screen fight or a sound check.
+Use the [asset guide](../assets/README.md) for picture formats and locations, the [tools guide](../tools/README.md) for builds and previews, and [Punch Lab](../examples/punch-lab/README.md) for a one-screen fight, the animations and the sounds.
 
 ## History
 

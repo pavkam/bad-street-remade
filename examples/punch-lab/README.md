@@ -24,8 +24,8 @@ In god mode the lives never run out: whoever goes down starts again at the last 
 ## Fight
 
 1. Click **Start lab**, click a volunteer, then send him in **From left** or **From right**. A side he never uses stays off. You can queue someone during the opening. The street admits him on a game turn when there is room. A second request never replaces a waiting volunteer.
-2. Press an arrow with **Enter** in the ring. The pictures under **Direction + Enter** show what each one gives. Click a picture to choose another move, or take all the moves of a stage from **Moves of**. Forward follows the player's facing. Down always grabs low. A change takes effect on the next eligible attack and lets the current move finish.
-3. **End run** clears the ring and the waiting list. **Restart** keeps your choices. Reload the page to restore the initial settings. God mode is on in the lab unless you switch it off under the ring.
+2. Press an arrow with **Enter** in the ring. The pictures under **Direction + Enter** show what each one gives. Click a picture to choose another move, or take all the moves of a stage from **Moves of**. Forward follows the player's facing. Down always grabs low. Up and forward together is no move of its own: he leans into the jump kick where Up has it, as on stages 5, 13 and 14. A change takes effect on the next eligible attack and lets the current move finish.
+3. **End run** clears the ring and the waiting list. **Restart** keeps your choices. Reload the page to restore the initial settings. God mode is on in the lab until you click its switch under the ring.
 
 Clicking a picture returns the keys to the ring. If the fighter keeps moving after you release a key, click the ring. This clears all held controls without ending your run.
 
@@ -35,15 +35,23 @@ The ring stays on one screen. The camera follows jumps vertically and the ring s
 
 **Animations** shows the brawler and every volunteer: on the street, on the receiving end of each move, and all their drawings side by side. Pause, step one picture at a time or slow it down. A move that finds nobody says how often the lab tried it: the volunteer shrugs it off, or he is too quick for a brawler who stands still, as Biker mostly is. A run in the ring waits at its pause menu meanwhile.
 
-These clips are not drawn for the lab. [clips.ts](clips.ts) plays each one in a hidden game by the real rules and keeps what it would have shown, so a change to a move, a reaction or a drawing shows here after a build. Some volunteers step back from a move they see coming; the lab then lets them start a blow of their own first.
+These clips are not drawn for the lab. [clips.ts](clips.ts) plays each one in a hidden game by the real rules and keeps what it would have shown and played, so a change to a move, a reaction or a drawing shows here after a build. Some volunteers step back from a move they see coming; the lab then lets them start a blow of their own first.
+
+The marks over the position show where a sound begins. Turn on **Sound** to hear them. Click a sound under the clip to open it in **Sounds**.
 
 ## Hear a move over the music
 
-Open [Sound check](http://127.0.0.1:8088/#sound) before a run. Click **Play theme**, wait for the tune, then **Trigger**. The theme plays on under the sound, turned down for the long ones. Compare **Low hit**, which is [percussion](../../src/sounds/README.md#percussive-sounds), with **Granny projectile**, which is pitched: the part selectors change its waveforms. **Level** raises or lowers either kind.
+[Sounds](http://127.0.0.1:8088/#sound) plays every effect of the game with the attack that makes it, on the picture it belongs to.
 
-Try **Held strike** and click **Release** to let the music swell back. **Impact** plays the short burst from a screen shake. **Stop**, **Close** or Escape ends the audition.
+1. Pick a fighter to list what he is heard doing, or **Everyone's sounds** for the whole game. What nobody else does comes first.
+2. Click a sound. Its first moment plays at once. The others are under the screen, each with whoever makes it and the game's own reason for the sound. **Repeat** plays the moment over and over, and slowing it down leaves the sounds as they are.
+3. Turn on **Street theme** to hear how it sits over the tune, which is turned down for the long ones. **Just the sound** plays it without the scene. A held one, like **Held strike**, goes on until you click **Let go**.
 
-The lab remembers edits to each effect until you reload. **Reset effect** restores just the selected one. **Save JSON** downloads its full [score](../../src/sounds/README.md). To use it in the game, replace the matching file in [effects/](../../src/sounds/effects/) and run `npm run sounds:bake`, which makes its recording again.
+**Level** raises or lowers any sound. **Granny projectile** is pitched, so its parts can also change their waveforms. **Low hit** is [percussion](../../src/sounds/README.md#percussive-sounds), which is shaped in its file. The scene plays again with each change, and Animations plays the change too. A pencil marks what you have changed. The lab remembers it until you reload, and **Reset** puts the game's own sound back.
+
+**Save JSON** downloads the full [score](../../src/sounds/README.md). To use it in the game, replace the matching file in [effects/](../../src/sounds/effects/) and run `npm run sounds:bake`, which makes its recording again.
+
+[sound-scenes.ts](sound-scenes.ts) finds the moments by going through what everybody does. An attack that depends on chance or on how the streets send somebody in has a line of its own there. The test fails for a sound without a moment.
 
 ## Try a new unit or move
 

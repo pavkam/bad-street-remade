@@ -20,24 +20,6 @@ export interface Film {
   readonly only?: (sprite: Sprite) => boolean;
 }
 
-/** The clips are made one after another, so that the page stays quick while they are. */
-let queue: Promise<unknown> = Promise.resolve();
-
-function inTurn(load: () => Promise<Clip>): Promise<Clip> {
-  const made = queue.then(load);
-
-  queue = made.catch(() => undefined);
-
-  return made;
-}
-
-/** Load a clip once, however many pictures show it. */
-export function keeping(load: () => Promise<Clip>): () => Promise<Clip> {
-  let clip: Promise<Clip> | undefined;
-
-  return () => (clip ??= inTurn(load));
-}
-
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function tile(label: string, film?: Film): Tile {

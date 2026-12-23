@@ -22,21 +22,31 @@
     }
     main {
       display: grid;
-      grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 26rem;
-      gap: 0.9rem 1.5rem;
+      grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+      gap: 0.9rem;
       max-width: 110rem;
       min-height: 100dvh;
       margin: auto;
       padding: 1rem 1.5rem 1.25rem;
     }
+    #view-fight {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 26rem;
+      gap: 1.5rem;
+    }
     main > header {
-      grid-column: 1 / -1;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.6rem 0.75rem;
     }
     main > header h1 {
+      margin-right: 1rem;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
       margin-right: auto;
     }
     .floor {
@@ -76,7 +86,8 @@
       display: none;
     }
     h1,
-    dialog h2 {
+    dialog h2,
+    #sound-name {
       font:
         1.5rem/1.4 Arcade,
         monospace;
@@ -147,21 +158,26 @@
       background: #ff8283;
       box-shadow: 0 4px #9b314e;
     }
-    main > header button {
+    nav button {
+      background: #282951;
+      box-shadow: 0 4px #14152f;
+      color: #c3c5ea;
+    }
+    nav button[aria-current] {
       background: #55ffff;
       box-shadow: 0 4px #247ba1;
+      color: #131227;
     }
-    #check,
     #trigger {
       background: #55ffff;
       box-shadow: 0 4px #247ba1;
     }
-    #check:enabled:hover,
+    nav button:enabled:hover,
     #trigger:enabled:hover,
     #end:enabled:hover,
-    #leave:hover,
-    main > header button:enabled:hover {
+    #leave:hover {
       background: #fff;
+      color: #131227;
     }
     kbd {
       padding: 0.1em 0.4em;
@@ -268,7 +284,7 @@
     }
     .slots {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 0.4rem;
     }
     .slots > div {
@@ -298,17 +314,59 @@
       margin-top: 0.7rem;
       font-size: 0.9rem;
     }
-    .switch {
-      display: flex;
-      gap: 0.6rem;
-      font-size: 0.9rem;
-      cursor: pointer;
+    /* A saint while it is on, a sorry sight while it is off. */
+    .god {
+      display: grid;
+      grid-template-columns: 4rem 9.5rem 3.1rem;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.3rem 0.8rem 0.3rem 0.4rem;
+      border: 2px solid #6267a5;
+      background: #1b1d40;
+      box-shadow: 0 4px #14152f;
+      color: #c3c5ea;
+      text-align: left;
     }
-    .switch input {
-      width: 1.2rem;
-      height: 1.2rem;
-      margin: 0;
-      accent-color: #ffff55;
+    .god canvas {
+      width: 4rem;
+      height: 4rem;
+    }
+    .god strong {
+      display: block;
+      font-weight: 400;
+    }
+    .god small {
+      font:
+        0.8rem/1.4 system-ui,
+        sans-serif;
+    }
+    .god .lamp {
+      padding: 0.4rem 0;
+      border: 2px solid #41457c;
+      background: #101126;
+      color: #c3c5ea;
+      text-align: center;
+    }
+    .god .lamp::before {
+      content: 'OFF';
+    }
+    .god[aria-checked='true'] {
+      border-color: #ffff55;
+      background: #3a2f63;
+      box-shadow: 0 4px #bd6322;
+      color: #ffff55;
+    }
+    .god[aria-checked='true'] .lamp {
+      border-color: #ffff55;
+      background: #ffff55;
+      color: #131227;
+    }
+    .god[aria-checked='true'] .lamp::before {
+      content: 'ON';
+    }
+    .god:enabled:hover {
+      border-color: #55ffff;
+      background: #2a2d63;
     }
 
     /* The rooms beside the ring. */
@@ -329,7 +387,8 @@
       justify-content: space-between;
       gap: 1rem;
     }
-    dialog .secondary {
+    .secondary,
+    .latch {
       font: inherit;
       background: #282951;
       color: white;
@@ -337,12 +396,23 @@
       border: 2px solid #6267a5;
       box-shadow: none;
     }
-    dialog .secondary:enabled:hover {
+    .secondary:enabled:hover,
+    .latch:enabled:hover {
       border-color: #55ffff;
       background: #282951;
     }
-    #picker,
-    #streets {
+    .latch[aria-pressed='true'] {
+      border-color: #ffff55;
+      color: #ffff95;
+    }
+    .latch[aria-pressed='true']::before {
+      /* A mark for the eye. The state is said by the button itself. */
+      content: '● ' / '';
+    }
+    .latch[aria-pressed='false']::before {
+      content: '○ ' / '';
+    }
+    #picker {
       width: min(62rem, 96vw);
       max-width: none;
     }
@@ -359,12 +429,9 @@
       font-size: 0.78rem;
       padding-bottom: 0.35rem;
     }
-    #no-move {
-      margin-top: 1rem;
-    }
     #street-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
       gap: 0.7rem;
       margin-top: 1rem;
     }
@@ -395,40 +462,30 @@
       border-color: #ffff55;
       background: #2a2d63;
     }
-    #film-room {
-      width: min(80rem, 97vw);
-      max-width: none;
-      height: min(52rem, 96dvh);
-      max-height: none;
-    }
-    #film-room[open] {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
     .film {
-      flex: 1;
-      min-height: 0;
+      height: calc(100dvh - 6.5rem);
+      min-height: 32rem;
       display: grid;
-      grid-template-columns: 17rem minmax(0, 1fr) 12.5rem;
-      gap: 1rem;
+      grid-template-columns: 19rem minmax(0, 1fr) 14rem;
+      gap: 1.25rem;
     }
-    #film-cast {
+    .faces {
       display: grid;
+      grid-auto-rows: max-content;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       align-content: start;
       gap: 0.4rem;
       overflow-y: auto;
       padding: 3px;
     }
-    #film-acts {
+    .list {
       display: flex;
       flex-direction: column;
       gap: 0.2rem;
       overflow-y: auto;
       padding: 3px;
     }
-    #film-acts button {
+    .list button {
       flex: none;
       padding: 0.4rem 0.65rem;
       border: 0;
@@ -441,21 +498,36 @@
         sans-serif;
       text-align: left;
     }
-    #film-acts button:hover {
+    .list small {
+      display: block;
+      color: #c3c5ea;
+      font-size: 0.78rem;
+    }
+    .list .changed::before {
+      content: '✎ ' / 'Changed: ';
+      color: #55ffff;
+    }
+    .list button:hover {
       background: #343a83;
     }
-    #film-acts button[aria-pressed='true'] {
+    .list button[aria-pressed='true'] {
       border-color: #ffff55;
       background: #343a83;
       color: #ffff95;
     }
-    .screen {
+    .screen,
+    .booth {
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 0.8rem;
       min-height: 0;
     }
-    #film-screen {
+    .booth {
+      flex: 1;
+      min-height: 15rem;
+    }
+    .film-screen {
       flex: 1;
       min-height: 0;
       width: 100%;
@@ -485,52 +557,145 @@
     [hidden] {
       display: none !important;
     }
-    #film-controls {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-    }
-    #film-play {
-      min-width: 6rem;
-    }
-    #film-position {
-      flex: 1;
-      min-width: 4rem;
-      accent-color: #55ffff;
-    }
-    #film-caption {
+    .caption,
+    #film-count {
       margin: 0;
       min-height: 1.45em;
       color: #ffff95;
     }
-    #sound {
-      width: min(32rem, 94vw);
-      max-width: none;
-      padding: 1.75rem;
-    }
-    dialog #sound-title {
-      font-size: clamp(0.95rem, 4vw, 1.35rem);
-    }
-    #sound .level {
+    .transport {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      gap: 0.6rem;
     }
-    #sound footer {
-      border-top: 2px solid #414377;
-      margin-top: 1.4rem;
-      padding-top: 1rem;
+    .play {
+      min-width: 6rem;
     }
-    #sound .buttons {
+    /* The marks stand where the sounds of the clip begin. */
+    .track {
+      flex: 1;
+      min-width: 8rem;
+      position: relative;
+      padding-top: 0.7rem;
+    }
+    .track input {
+      display: block;
+      width: 100%;
+      margin: 0;
+      accent-color: #55ffff;
+    }
+    .ticks {
+      position: absolute;
+      inset: 0 0.5rem auto;
+      height: 0.6rem;
+    }
+    .ticks i {
+      position: absolute;
+      left: calc(var(--at) * 100%);
+      width: 3px;
+      height: 100%;
+      margin-left: -1px;
+      background: #ffff55;
+    }
+    .heard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      min-height: 2rem;
+    }
+    .chip {
+      padding: 0.25rem 0.6rem;
+      border: 2px solid #41457c;
+      background: #1b1d40;
+      box-shadow: none;
+      color: #c3c5ea;
+      font:
+        0.85rem/1.3 system-ui,
+        sans-serif;
+    }
+    .chip:enabled:hover {
+      border-color: #55ffff;
+      background: #2a2d63;
+    }
+    .chip.lit {
+      border-color: #ffff55;
+      background: #ffff55;
+      color: #131227;
+    }
+    .moments {
       display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr;
+      grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+      gap: 0.4rem;
+      grid-auto-rows: max-content;
+      height: 8rem;
+      flex: none;
+      overflow-y: auto;
+      padding: 3px;
     }
-    #sound .buttons button {
-      padding-inline: 0.25rem;
+    .moments button {
+      padding: 0.35rem 0.6rem;
+      border: 2px solid #41457c;
+      background: #1b1d40;
+      box-shadow: none;
+      color: #c3c5ea;
+      font:
+        0.85rem/1.35 system-ui,
+        sans-serif;
+      text-align: left;
     }
-    #playing {
+    .moments strong {
+      display: block;
+      color: white;
+    }
+    .moments button:hover {
+      border-color: #55ffff;
+      background: #2a2d63;
+    }
+    .moments button[aria-pressed='true'] {
+      border-color: #ffff55;
+      background: #343a83;
+    }
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      min-height: 0;
+    }
+    .side .list,
+    .side .faces {
+      flex: 1;
+      min-height: 0;
+    }
+    #sound-everyone,
+    #theme {
+      flex: none;
+      padding: 0.6rem;
+    }
+    #sound-everyone[aria-pressed='true'] {
+      border-color: #ffff55;
       color: #ffff95;
-      margin: 0 0 1.25rem;
+    }
+    .mixer {
+      display: grid;
+      grid-template-columns: minmax(0, 11rem) minmax(7rem, 1fr) auto;
+      align-items: center;
+      gap: 0.6rem 1.25rem;
+      padding-top: 0.8rem;
+      border-top: 2px solid #414377;
+    }
+    #sound-name {
+      font-size: 1rem;
+      text-shadow: 2px 2px #aa3340;
+    }
+    .mixer .level {
+      display: flex;
+      justify-content: space-between;
+      margin: 0;
+    }
+    .mixer .buttons {
+      margin: 0;
+      white-space: nowrap;
     }
     #level {
       width: 100%;
@@ -544,62 +709,19 @@
       font-variant-numeric: tabular-nums;
     }
     #voices {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr));
-      gap: 0.75rem;
-      margin-top: 0.75rem;
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1.25rem;
+    }
+    #voices:empty {
+      display: none;
     }
     #voices label {
       display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0.35rem;
+      gap: 0.5rem;
       margin: 0;
-    }
-    #voices select {
-      width: 100%;
-    }
-    @media (max-width: 530px) {
-      #sound {
-        padding: 1rem;
-      }
-      .launch button,
-      #sound button {
-        padding-inline: 0.55rem;
-        font-size: 0.72rem;
-      }
-      #sound .buttons {
-        gap: 0.4rem;
-      }
-      #voices {
-        grid-template-columns: 1fr;
-        gap: 0.5rem;
-      }
-      #voices label {
-        display: grid;
-        grid-template-columns: 35% 65%;
-        gap: 0;
-        align-items: center;
-      }
-    }
-    @media (max-height: 640px) {
-      #sound {
-        max-height: 98dvh;
-        padding: 0.75rem;
-      }
-      #sound footer,
-      #voices {
-        margin-top: 0.6rem;
-      }
-      #sound footer {
-        padding-top: 0.6rem;
-      }
-      #playing {
-        margin-bottom: 0.5rem;
-      }
-      #sound .buttons {
-        margin-block: 0.5rem;
-      }
+      font-size: 0.9rem;
     }
     @container (width < 380px) {
       .launch button {
@@ -616,8 +738,9 @@
       }
     }
     @media (max-width: 1000px) {
-      main {
-        grid-template: auto auto auto / minmax(0, 1fr);
+      #view-fight {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.9rem;
       }
       .floor {
         height: auto;
@@ -630,18 +753,30 @@
         flex-wrap: wrap;
       }
       .film {
+        height: auto;
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto minmax(14rem, 1fr) auto;
-        overflow-y: auto;
       }
-      #film-cast {
+      .film-screen,
+      #film-drawings {
+        flex: none;
+        height: min(60vw, 50dvh);
+      }
+      .faces {
         grid-auto-flow: column;
         grid-template-columns: none;
         grid-auto-columns: 5.5rem;
         overflow-x: auto;
       }
-      #film-acts {
+      .side .faces,
+      .side .list {
+        flex: none;
+      }
+      .list {
         flex-flow: row wrap;
+        max-height: 14rem;
+      }
+      .mixer {
+        grid-template-columns: minmax(0, 1fr);
       }
       #choices {
         grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
@@ -651,8 +786,12 @@
   <main>
     <header>
       <h1>PUNCH LAB</h1>
-      <button id="open-film" type="button" aria-haspopup="dialog" disabled>Animations</button>
-      <button id="open-streets" type="button" aria-haspopup="dialog" disabled>Streets</button>
+      <nav aria-label="Rooms">
+        <button id="tab-fight" type="button" aria-current="page" disabled>Fight</button>
+        <button id="tab-animations" type="button" disabled>Animations</button>
+        <button id="tab-sounds" type="button" disabled>Sounds</button>
+        <button id="tab-streets" type="button" disabled>Streets</button>
+      </nav>
       <a
         id="leave"
         title="Control, Shift and F1, or the key left of 1"
@@ -662,59 +801,103 @@
         >&lt; Back to the game</a
       >
     </header>
-    <div class="floor">
-      <div class="ring">
-        <canvas id="game" tabindex="0" aria-label="Punch Lab ring"></canvas>
-        <div class="buttons launch">
-          <button id="start" disabled>Start lab</button>
-          <button id="check" aria-haspopup="dialog" disabled>Sound check</button>
+    <div id="view-fight">
+      <div class="floor">
+        <div class="ring">
+          <canvas id="game" tabindex="0" aria-label="Punch Lab ring"></canvas>
+          <div class="buttons launch">
+            <button id="start" disabled>Start lab</button>
+          </div>
+        </div>
+        <div class="corner">
+          <p id="feedback" aria-live="polite"></p>
+          <button id="endless" type="button" role="switch" aria-checked="true" class="god" disabled>
+            <canvas id="god-badge" aria-hidden="true"></canvas>
+            <span><strong>God mode</strong><small id="god-note">Lives never run out</small></span>
+            <span class="lamp" aria-hidden="true"></span>
+          </button>
+          <button id="end" type="button" disabled>End run</button>
         </div>
       </div>
-      <div class="corner">
-        <p id="feedback" aria-live="polite"></p>
-        <label class="switch"
-          ><input type="checkbox" id="endless" checked /> God mode: lives never run out</label
-        >
-        <button id="end" type="button" disabled>End run</button>
-      </div>
+      <aside aria-label="Practice settings">
+        <p id="status" role="status">Loading…</p>
+        <section aria-labelledby="volunteers-title">
+          <h2 id="volunteers-title">Crash test volunteers</h2>
+          <div id="volunteers"></div>
+          <div class="buttons">
+            <button id="from-left" type="button" disabled>&lt; From left</button>
+            <button id="from-right" type="button" disabled>From right &gt;</button>
+          </div>
+        </section>
+        <section aria-labelledby="moves-title">
+          <h2 id="moves-title">Direction + Enter</h2>
+          <div class="slots">
+            <div id="slot-up">
+              <span><span class="arrow" aria-hidden="true">↑</span>Up</span>
+            </div>
+            <div id="slot-forward">
+              <span><span class="arrow" aria-hidden="true">→</span>Forward</span>
+            </div>
+            <div id="slot-back">
+              <span><span class="arrow" aria-hidden="true">←</span>Back</span>
+            </div>
+            <div id="slot-down">
+              <span><span class="arrow" aria-hidden="true">↓</span>Down</span>
+            </div>
+          </div>
+          <label class="like"
+            >Moves of
+            <select id="like-stage">
+              <option value="">your own choice</option>
+            </select></label
+          >
+        </section>
+      </aside>
     </div>
-    <aside aria-label="Practice settings">
-      <p id="status" role="status">Loading…</p>
-      <section aria-labelledby="volunteers-title">
-        <h2 id="volunteers-title">Crash test volunteers</h2>
-        <div id="volunteers"></div>
-        <div class="buttons">
-          <button id="from-left" type="button" disabled>&lt; From left</button>
-          <button id="from-right" type="button" disabled>From right &gt;</button>
+    <section id="view-animations" class="film" aria-label="Animations" hidden>
+      <div id="film-cast" class="faces" role="group" aria-label="Fighters"></div>
+      <div class="screen">
+        <div id="film-booth" class="booth"></div>
+        <div id="film-drawings" hidden></div>
+        <p id="film-count" role="status" hidden></p>
+      </div>
+      <div id="film-acts" class="list" role="group" aria-label="What to watch"></div>
+    </section>
+    <section id="view-sounds" class="film" aria-label="Sounds" hidden>
+      <div class="side">
+        <button id="sound-everyone" type="button" class="secondary">Everyone’s sounds</button>
+        <div id="sound-cast" class="faces" role="group" aria-label="Fighters"></div>
+      </div>
+      <div class="screen">
+        <div id="sound-booth" class="booth"></div>
+        <div id="sound-moments" class="moments" role="group" aria-label="Where it is heard"></div>
+        <div class="mixer">
+          <h2 id="sound-name">Punch</h2>
+          <div>
+            <label class="level" for="level"
+              >Level <output id="level-value" for="level"></output
+            ></label>
+            <input type="range" step="0.5" id="level" />
+          </div>
+          <div class="buttons">
+            <button id="trigger" type="button">Just the sound</button>
+            <button id="reset-sound" type="button" class="secondary">Reset</button>
+            <button id="save-sound" type="button" class="secondary">Save JSON</button>
+          </div>
+          <div id="voices" role="group" aria-label="Waveforms"></div>
         </div>
-      </section>
-      <section aria-labelledby="moves-title">
-        <h2 id="moves-title">Direction + Enter</h2>
-        <div class="slots">
-          <div id="slot-up">
-            <span><span class="arrow" aria-hidden="true">↑</span>Up</span>
-          </div>
-          <div id="slot-forward">
-            <span><span class="arrow" aria-hidden="true">→</span>Forward</span>
-          </div>
-          <div id="slot-back">
-            <span><span class="arrow" aria-hidden="true">←</span>Back</span>
-          </div>
-          <div id="slot-upForward">
-            <span><span class="arrow" aria-hidden="true">↗</span>Up + fwd</span>
-          </div>
-          <div id="slot-down">
-            <span><span class="arrow" aria-hidden="true">↓</span>Down</span>
-          </div>
-        </div>
-        <label class="like"
-          >Moves of
-          <select id="like-stage">
-            <option value="">your own choice</option>
-          </select></label
-        >
-      </section>
-    </aside>
+      </div>
+      <div class="side">
+        <button id="theme" type="button" class="latch" aria-pressed="false">Street theme</button>
+        <div id="sound-list" class="list" role="group" aria-label="Sounds"></div>
+      </div>
+    </section>
+    <section id="view-streets" aria-label="Streets" hidden>
+      <p>
+        The game opens in god mode with the street on its menu. Press <kbd>Enter</kbd> to start.
+      </p>
+      <div id="street-list"></div>
+    </section>
   </main>
   <dialog id="picker" aria-labelledby="picker-title">
     <header>
@@ -722,69 +905,6 @@
       <form method="dialog"><button class="secondary">Close</button></form>
     </header>
     <div id="choices"></div>
-    <button id="no-move" type="button" class="secondary">No move, as on most streets</button>
-  </dialog>
-  <dialog id="film-room" aria-labelledby="film-title">
-    <header>
-      <h2 id="film-title">ANIMATIONS</h2>
-      <form method="dialog"><button class="secondary">Close</button></form>
-    </header>
-    <div class="film">
-      <div id="film-cast" role="group" aria-label="Fighters"></div>
-      <div class="screen">
-        <canvas id="film-screen" role="img" aria-labelledby="film-caption"></canvas>
-        <div id="film-drawings" hidden></div>
-        <p id="film-caption" role="status"></p>
-        <div id="film-controls">
-          <button id="film-play" type="button">Play</button>
-          <button id="film-back" type="button" class="secondary" aria-label="One picture back">
-            &lt;
-          </button>
-          <input id="film-position" type="range" min="0" value="0" aria-label="Position" />
-          <button id="film-next" type="button" class="secondary" aria-label="One picture on">
-            &gt;
-          </button>
-          <select id="film-speed" aria-label="Speed">
-            <option value="1">Full speed</option>
-            <option value="0.5">Half</option>
-            <option value="0.25">Quarter</option>
-          </select>
-        </div>
-      </div>
-      <div id="film-acts" role="group" aria-label="What to watch"></div>
-    </div>
-  </dialog>
-  <dialog id="streets" aria-labelledby="streets-title">
-    <header>
-      <h2 id="streets-title">PICK A STREET</h2>
-      <form method="dialog"><button class="secondary">Close</button></form>
-    </header>
-    <p>The game opens in god mode with the street on its menu. Press <kbd>Enter</kbd> to start.</p>
-    <div id="street-list"></div>
-  </dialog>
-  <dialog id="sound" aria-labelledby="sound-title">
-    <header>
-      <h2 id="sound-title">SOUND CHECK</h2>
-      <form method="dialog"><button class="secondary">Close</button></form>
-    </header>
-    <p>Play the theme, then trigger a hit to hear how it sits over the tune.</p>
-    <div class="buttons">
-      <button id="theme" autofocus>Play theme</button>
-      <button id="trigger" disabled>Trigger</button>
-      <button id="impact" class="secondary" disabled>Impact</button>
-    </div>
-    <p id="playing" role="status">Ready</p>
-    <label
-      >Effect
-      <select id="effect"></select
-    ></label>
-    <label class="level" for="level">Level <output id="level-value" for="level"></output></label>
-    <input type="range" step="0.5" id="level" />
-    <div id="voices" role="group" aria-label="Waveforms"></div>
-    <footer>
-      <button id="reset-sound" class="secondary">Reset effect</button>
-      <button id="save-sound">Save JSON</button>
-    </footer>
   </dialog>
   <script>
     // The way back to the game: a link to it, or the keys that open the lab from the game's page. The game

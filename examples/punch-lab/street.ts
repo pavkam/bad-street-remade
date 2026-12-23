@@ -1,8 +1,13 @@
-import { street, type Street, StreetSignal } from 'badstr/streets/engine/index.js';
+import {
+  type SpawnOptions,
+  street,
+  type Street,
+  StreetSignal,
+} from 'badstr/streets/engine/index.js';
 import { castEntry, type EntrySide } from 'badstr/units/entry.js';
 import { moves, opponents, settings } from './settings.js';
 import type { DeclaredUnit } from 'badstr/units/declaration.js';
-import type { StreetAttacks } from 'badstr/units/player.js';
+import { jumpKick, type StreetAttacks } from 'badstr/units/player.js';
 import backdrop from './lab.png';
 
 /**
@@ -11,9 +16,9 @@ import backdrop from './lab.png';
  */
 export function punchLab(update: (message: string) => void): {
   readonly street: Street;
-  /** Without a move the direction does nothing, as on the streets that leave it out. */
-  bind(direction: keyof typeof settings.attacks, move: keyof typeof moves | undefined): void;
-  spawn(name: string, from: EntrySide): void;
+  bind(direction: keyof typeof settings.attacks, move: keyof typeof moves): void;
+  /** He may come in with one of the manners the streets give him, such as a patrol. */
+  spawn(name: string, from: EntrySide, manner?: Pick<SpawnOptions, 'behavior'>): void;
   reset(): void;
 } {
   if (typeof update !== 'function') {
@@ -24,9 +29,8 @@ export function punchLab(update: (message: string) => void): {
     up: moves[settings.attacks.up],
     forward: moves[settings.attacks.forward],
     back: moves[settings.attacks.back],
-    upForward: moves[settings.attacks.upForward],
   };
-  let pending: { name: string; from: EntrySide; opponent: DeclaredUnit } | undefined;
+  let pending: { name: string; options: SpawnOptions; opponent: DeclaredUnit } | undefined;
 
   const arena = street({
     ...settings,
@@ -39,11 +43,11 @@ export function punchLab(update: (message: string) => void): {
           try {
             for (;;) {
               if (pending) {
-                const { name, from, opponent } = pending;
+                const { name, options, opponent } = pending;
 
-                yield* scene.spawn(opponent, name, { from });
+                yield* scene.spawn(opponent, name, options);
                 pending = undefined;
-                update(`${name} entered from the ${from}.`);
+                update(`${name} entered from the ${String(options.from)}.`);
               }
 
               yield StreetSignal.Pause;
@@ -63,19 +67,21 @@ export function punchLab(update: (message: string) => void): {
         throw new RangeError('Unknown attack direction');
       }
 
-      if (move === undefined && direction === 'upForward') {
-        delete attacks.upForward;
-
-        return;
-      }
-
-      if (move === undefined || !Object.hasOwn(moves, move)) {
+      if (!Object.hasOwn(moves, move)) {
         throw new RangeError('Unknown move');
       }
 
       attacks[direction] = moves[move];
+
+      // Up and forward together is no move of its own. Where Up is the jump kick the streets let him
+      // lean into it, and everywhere else the pair does nothing.
+      if (attacks.up === jumpKick) {
+        attacks.upForward = jumpKick;
+      } else {
+        delete attacks.upForward;
+      }
     },
-    spawn(name: string, from: EntrySide): void {
+    spawn(name: string, from: EntrySide, manner = {}): void {
       const opponent = opponents[name];
 
       if (!opponent || !Object.hasOwn(opponents, name)) {
@@ -90,7 +96,7 @@ export function punchLab(update: (message: string) => void): {
         return;
       }
 
-      pending = { name, from, opponent };
+      pending = { name, options: { ...manner, from }, opponent };
       update(`${name} queued for the ${from} entrance.`);
     },
     reset(): void {

@@ -38,80 +38,146 @@ const isPainted = (canvas) =>
     return data.some((value) => value !== 0);
   });
 
-test('Sound Check borrows the theme, releases a held note and exports a playable score', async ({
+const room = (page, name) =>
+  page.getByRole('navigation').getByRole('button', { name, exact: true });
+
+/** Note every recording that starts: how long it is, whether it goes round, and how loud its peak is. */
+const listenIn = (page) =>
+  page.addInitScript(() => {
+    globalThis.started = [];
+    const { start } = globalThis.AudioBufferSourceNode.prototype;
+
+    globalThis.AudioBufferSourceNode.prototype.start = function (...rest) {
+      const samples = this.buffer.getChannelData(0);
+
+      globalThis.started.push({
+        length: samples.length,
+        loop: this.loop,
+        peak: samples.reduce((most, value) => Math.max(most, Math.abs(value)), 0),
+      });
+
+      return start.apply(this, rest);
+    };
+  });
+
+const started = (page) => page.evaluate(() => globalThis.started);
+
+test('Sounds plays each sound with the attack that makes it, over the theme if asked', async ({
+  page,
+}) => {
+  await listenIn(page);
+  await page.goto(new URL('dist/punch-lab.html', process.env.BADSTR_URL).href);
+  await room(page, 'Sounds').click();
+  const view = page.locator('#view-sounds');
+  const list = page.locator('#sound-list button');
+  const caption = view.locator('.caption');
+  const play = view.locator('.play');
+
+  // It opens on the brawler's own sounds, and plays the first moment at once.
+  await expect(caption).toHaveText('The player punches.');
+  await expect.poll(() => isPainted(view.locator('.film-screen'))).toBe(true);
+  await expect.poll(async () => (await started(page)).length).toBe(1);
+  await expect(play).toHaveText('Play');
+
+  // Whoever is picked shows what he is heard doing.
+  await view.getByRole('button', { name: 'Thug', exact: true }).click();
+  await expect(list).toHaveCount(3);
+  await list.filter({ hasText: 'Thug outer strike' }).click();
+  await expect(caption).toHaveText('The thug swings.');
+  await page.locator('#sound-moments').getByRole('button', { name: 'the pimp backhands' }).click();
+  await expect(caption).toHaveText('The pimp backhands.');
+  await expect.poll(() => view.locator('.ticks i').count()).toBeGreaterThan(0);
+
+  // Without the sound the pictures go on in silence.
+  await view.getByRole('button', { name: 'Pause' }).click();
+  await view.getByRole('button', { name: 'Sound', exact: true }).click();
+  const before = (await started(page)).length;
+
+  await play.click();
+  await expect(play).toHaveText('Pause');
+  await expect(play).toHaveText('Play', { timeout: 10_000 });
+  expect((await started(page)).length).toBe(before);
+
+  // All of them are there under everyone, and a held one rings until it is let go.
+  await page.locator('#sound-everyone').click();
+  await expect(list).toHaveCount(38);
+  await list.filter({ hasText: 'Held strike' }).first().click();
+  const alone = page.locator('#trigger');
+
+  await alone.click();
+  await expect(alone).toHaveText('Let go');
+  await expect.poll(async () => (await started(page)).at(-1).loop).toBe(true);
+  await alone.click();
+  await expect(alone).toHaveText('Just the sound');
+
+  const theme = page.locator('#theme');
+
+  await theme.click();
+  await expect(theme).toHaveAttribute('aria-pressed', 'true');
+  // Leaving the room ends the music. Escape leaves it for the ring.
+  await page.keyboard.press('Escape');
+  await expect(view).toBeHidden();
+  await expect(page.locator('#game')).toBeVisible();
+  await expect(theme).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+test('a changed sound plays in its moment, is saved as a score and can be put back', async ({
   page,
 }) => {
   const original = JSON.parse(
     readFileSync(new URL('../../src/sounds/effects/granny-projectile.json', import.meta.url)),
   );
 
-  await openLab(page);
-  const check = page.getByRole('button', { name: 'Sound check' });
-  const dialog = page.getByRole('dialog');
-  const trigger = page.locator('#trigger');
-  const playing = page.locator('#playing');
-  const choice = page.locator('#effect');
+  await listenIn(page);
+  await page.goto(new URL('dist/punch-lab.html#sound', process.env.BADSTR_URL).href);
+  const view = page.locator('#view-sounds');
+  const list = page.locator('#sound-list button');
   const wave = page.getByLabel('Part 1');
   const level = page.locator('#level');
+  const reset = page.locator('#reset-sound');
+  const alone = page.locator('#trigger');
+  const last = async () => (await started(page)).at(-1)?.peak ?? 0;
 
-  await check.click();
-  await expect(dialog).toBeVisible();
-  await expect(trigger).toBeDisabled();
-  await expect(choice.locator('option')).toHaveCount(38);
-  await page.getByRole('button', { name: 'Play theme' }).click();
-  await expect(page.locator('#theme')).toHaveText('Stop');
-  await page.clock.runFor(1800);
-  await expect(playing).toHaveText('Street theme');
-  await choice.selectOption('granny-projectile');
+  await expect(view).toBeVisible();
+  await view.getByRole('button', { name: 'Granny', exact: true }).click();
+  await list.filter({ hasText: 'Granny projectile' }).click();
+  await expect(view.locator('.caption')).toHaveText('The granny throws her purse.');
+  await view.getByRole('button', { name: 'Sound', exact: true }).click();
+  await expect(reset).toBeDisabled();
+  await alone.click();
+  await expect.poll(last).toBeGreaterThan(0);
+  const loud = await last();
+
   await wave.selectOption('sine');
-  await level.fill('-3.5');
-  await trigger.click();
-  await expect(playing).toHaveText('Granny projectile');
-  await page.clock.runFor(2000);
-  await expect(playing).toHaveText('Street theme');
-  await page.locator('#impact').click();
-  await page.clock.runFor(1100);
-  await expect(playing).toHaveText('Street theme');
-  await choice.selectOption('held-strike');
-  await trigger.click();
-  await page.clock.runFor(5000);
-  await expect(playing).toHaveText('Held strike');
-  await expect(trigger).toHaveText('Release');
-  await trigger.click();
-  await page.clock.runFor(100);
-  await expect(playing).toHaveText('Street theme');
-  await choice.selectOption('low-hit');
+  await level.fill('-9.5');
+  await expect(reset).toBeEnabled();
+  await alone.click();
+  await expect.poll(last).toBeLessThan(loud);
+  // The change is kept while another sound is looked at.
+  await page.locator('#sound-everyone').click();
+  await list.filter({ hasText: 'Low hit' }).click();
   // A percussive sound has a level but no waveforms to pick here.
   await expect(wave).toHaveCount(0);
   await expect(level).toHaveValue('0');
-  await trigger.click();
-  await expect(playing).toHaveText('Low hit');
-  await page.clock.runFor(400);
-  await expect(playing).toHaveText('Street theme');
-  await choice.selectOption('granny-projectile');
+  await list.filter({ hasText: 'Granny projectile' }).click();
   await expect(wave).toHaveValue('sine');
-  await expect(level).toHaveValue('-3.5');
+  await expect(level).toHaveValue('-9.5');
   const saving = page.waitForEvent('download');
 
   await page.getByRole('button', { name: 'Save JSON' }).click();
   const file = await saving;
-  const saved = JSON.parse(readFileSync(await file.path()));
 
   expect(file.suggestedFilename()).toBe('granny-projectile.json');
-  expect(saved).toEqual({
+  expect(JSON.parse(readFileSync(await file.path()))).toEqual({
     ...original,
-    gainDb: -3.5,
+    gainDb: -9.5,
     parts: [{ ...original.parts[0], wave: 'sine' }, ...original.parts.slice(1)],
   });
-  await page.getByRole('button', { name: 'Reset effect' }).click();
+  await reset.click();
   await expect(wave).toHaveValue(original.parts[0].wave);
   await expect(level).toHaveValue(String(original.gainDb));
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
-  await expect(playing).toHaveText('Ready');
-  await page.locator('#start').click();
-  await expect(check).toBeHidden();
-  await expect(page.locator('#game')).toBeFocused();
+  expect(await page.pageErrors()).toEqual([]);
 });
 
 test('Punch Lab admits a volunteer, changes an attack and restarts on a clean screen', async ({
@@ -314,11 +380,11 @@ test('every fighter and move is chosen by a picture, and only Invisible Shorty h
 
   await choices.filter({ hasText: 'Uppercut' }).click();
   await expect(page.locator('#forward')).toContainText('Uppercut');
-  // The moves of a street come together, with the direction that most streets leave out.
+  // The moves of a street come together. There are three to choose, and Down is always the grab.
   await page.locator('#like-stage').selectOption('6');
   await expect(page.locator('#up')).toContainText('Uppercut');
   await expect(page.locator('#forward')).toContainText('Slap');
-  await expect(page.locator('#upForward')).toContainText('No move');
+  await expect(page.locator('.slots .tile')).toHaveCount(4);
   expect(await page.pageErrors()).toEqual([]);
 });
 
@@ -326,32 +392,40 @@ test('Animations plays a fighter, a move on him and his drawings, and stops at o
   page,
 }) => {
   await page.goto(new URL('dist/punch-lab.html', process.env.BADSTR_URL).href);
-  await page.getByRole('button', { name: 'Animations' }).click();
-  const room = page.getByRole('dialog');
-  const screen = page.locator('#film-screen');
-  const position = page.locator('#film-position');
-  const caption = page.locator('#film-caption');
+  await room(page, 'Animations').click();
+  const view = page.locator('#view-animations');
+  const screen = view.locator('.film-screen');
+  const position = view.getByLabel('Position');
+  const caption = view.locator('.caption');
 
   await expect(caption).toHaveText('Thug meets a brawler who stands and waits.');
   await expect.poll(() => isPainted(screen)).toBe(true);
-  await room.getByRole('button', { name: 'Gorilla' }).click();
-  await room.getByRole('button', { name: 'Slap' }).click();
+  await view.getByRole('button', { name: 'Gorilla' }).click();
+  await view.getByRole('button', { name: 'Slap' }).click();
   await expect(caption).toHaveText('Slap on Gorilla: it lands.');
-  await room.getByRole('button', { name: 'Pause' }).click();
+  await view.getByRole('button', { name: 'Pause' }).click();
   const at = Number(await position.inputValue());
 
-  await room.getByRole('button', { name: 'One picture on' }).click();
+  await view.getByRole('button', { name: 'One picture on' }).click();
   const next = Number(await position.inputValue());
 
   expect(next === at + 1 || next === 0).toBe(true);
-  await room.getByRole('button', { name: 'All drawings' }).click();
+  await view.getByRole('button', { name: 'All drawings' }).click();
   await expect(page.locator('#film-drawings figure')).toHaveCount(19);
   await expect(screen).toBeHidden();
   // The next fighter shows the same thing.
-  await room.getByRole('button', { name: 'Invisible Shorty' }).click();
-  await expect(caption).toHaveText('Invisible Shorty has no drawings. That is the whole idea.');
-  await room.getByRole('button', { name: 'Close' }).click();
-  await expect(room).toBeHidden();
+  await view.getByRole('button', { name: 'Invisible Shorty' }).click();
+  await expect(page.locator('#film-count')).toHaveText(
+    'Invisible Shorty has no drawings. That is the whole idea.',
+  );
+  // A sound of the clip leads to its own room, with the same scene.
+  await view.getByRole('button', { name: 'Gorilla' }).click();
+  await view.getByRole('button', { name: 'Slap', exact: true }).click();
+  await view.getByRole('button', { name: 'Slap hit' }).click();
+  await expect(view).toBeHidden();
+  await expect(page.locator('#view-sounds .caption')).toHaveText('The slap lands.');
+  await room(page, 'Fight').click();
+  await expect(page.locator('#game')).toBeVisible();
   expect(await page.pageErrors()).toEqual([]);
 });
 
@@ -359,7 +433,7 @@ const godMode = (page) => page.evaluate(() => globalThis.badStreet?.godMode);
 
 test('Streets opens the game in god mode on the street that was picked', async ({ page }) => {
   await page.goto(new URL('dist/punch-lab.html', process.env.BADSTR_URL).href);
-  await page.getByRole('button', { name: 'Streets' }).click();
+  await room(page, 'Streets').click();
   await expect(page.locator('.stop')).toHaveCount(14);
   await page.getByRole('link', { name: '9. Street Seven' }).click();
   await expect(page).toHaveURL(/index\.html#god-9$/);
@@ -403,5 +477,27 @@ test('Control, Shift and F1 open the lab from the menu and switch god mode durin
   await expect(page).toHaveURL(/index\.html#god$/);
   await expect(page.locator('#game')).toBeFocused();
   expect(await godMode(page)).toBe(true);
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+test("the lab's god mode is a switch that the pointer and the keyboard both work", async ({
+  page,
+}) => {
+  await page.goto(new URL('dist/punch-lab.html', process.env.BADSTR_URL).href);
+  const god = page.getByRole('switch', { name: /God mode/ });
+  const picture = () => page.locator('#god-badge').evaluate((badge) => badge.toDataURL());
+
+  await expect(god).toBeEnabled();
+  await expect(god).toBeChecked();
+  await expect(god).toContainText('Lives never run out');
+  const saint = await picture();
+
+  await god.click();
+  await expect(god).not.toBeChecked();
+  await expect(god).toContainText('Mortal, like everyone');
+  expect(await picture()).not.toBe(saint);
+  await god.press('Enter');
+  await expect(god).toBeChecked();
+  expect(await picture()).toBe(saint);
   expect(await page.pageErrors()).toEqual([]);
 });

@@ -42,7 +42,7 @@ The rest of this page describes the pitched scores: the theme, the jump, Granny'
 
 The [authoring-sounds skill](../../.agents/skills/authoring-sounds/SKILL.md) pairs a looping tune with a hit that answers it and shows how to check the return to the music.
 
-Run `npm run lab` and open [Sound check](http://127.0.0.1:8088/#sound) in [Punch Lab](../../examples/punch-lab/README.md#hear-a-move-over-the-music). Trigger a move during the theme, tune its level and waveforms, then save the score. Replace the matching file in [effects/](effects/) or edit the notes there directly, then run `npm run sounds:bake`.
+Run `npm run lab` and open [Sounds](http://127.0.0.1:8088/#sound) in [Punch Lab](../../examples/punch-lab/README.md#hear-a-move-over-the-music). Watch the attack that makes the sound over the theme, tune its level and waveforms, then save the score. Replace the matching file in [effects/](effects/) or edit the notes there directly, then run `npm run sounds:bake`.
 
 The [punch](../../tests/audio-cues/retired-cues/punch.json) has one part.
 
@@ -63,7 +63,7 @@ The [punch](../../tests/audio-cues/retired-cues/punch.json) has one part.
 
 All parts start together. Read each part from top to bottom. In the [jump](effects/jump.json), the first part glides up from D2, the second from D5, and the third jumps straight from D1 to G2. Add as many parts as needed. Empty notes preserve a silent part. The last sounding part determines when the effect ends.
 
-The game and Sound Check use [the same music rate](../parameters.ts) to play the street theme at the pace set by `PLAYBACK_BPM`, a little slower than the score is written. The [synthesizer timer](../audio/synthesizer.ts) changes pace only while the music plays. The entry position, opening pause and effect durations use the written time.
+The game and Punch Lab use [the same music rate](../parameters.ts) to play the street theme at the pace set by `PLAYBACK_BPM`, a little slower than the score is written. The [synthesizer timer](../audio/synthesizer.ts) changes pace only while the music plays. The entry position, opening pause and effect durations use the written time.
 
 ## How a pitched effect is performed
 

@@ -2,10 +2,14 @@ import { browserGame } from 'badstr/browser-game.js';
 import { requiredElement } from 'badstr/utils.js';
 import type { EntrySide } from 'badstr/units/entry.js';
 import type { Game } from 'badstr/game/index.js';
-import { exchangeOf, filmRoom, portrait } from './film-room.js';
-import { FIGHT, paintView } from './film.js';
-import { LOW_GRAB, type MoveName, moves, opponents, settings } from './settings.js';
-import { soundCheck } from './sound-check.js';
+import godOff from './god-off.png';
+import godOn from './god-on.png';
+import { filmRoom, portrait } from './film-room.js';
+import { FIGHT, paintPicture, paintView } from './film.js';
+import { exchangeOf } from './library.js';
+import { LOW_GRAB, type MoveName, moves, opponents, settings, VICTIM } from './settings.js';
+import { soundDesk } from './sound-desk.js';
+import { soundRoom } from './sound-room.js';
 import { stagesWith, stops } from './stops.js';
 import { punchLab } from './street.js';
 import { type Film, type Tile, tile } from './tiles.js';
@@ -14,10 +18,7 @@ type Direction = keyof typeof settings.attacks;
 
 type Move = keyof typeof moves;
 
-/** He has it coming, and he takes every move. */
-const VICTIM = 'Pimp';
 const FIRST_OPPONENT = 'Thug';
-const NO_MOVE = 'No move';
 /** How far into a street its picture is taken: past the wall it opens on. */
 const VIEW_FROM = 0.06;
 
@@ -85,13 +86,12 @@ const picker = requiredElement('#picker', HTMLDialogElement);
 const pickerTitle = requiredElement('#picker-title', HTMLElement);
 const choices = requiredElement('#choices', HTMLDivElement);
 const likeStage = requiredElement('#like-stage', HTMLSelectElement);
-const bound: Record<Direction, Move | undefined> = { ...settings.attacks };
+const bound: Record<Direction, Move> = { ...settings.attacks };
 const slots = new Map<Direction, Tile>();
 const DIRECTIONS: Readonly<Record<Direction, string>> = {
   up: 'Up',
   forward: 'Forward',
   back: 'Back',
-  upForward: 'Up + forward',
 };
 let picking: Direction = 'up';
 
@@ -118,15 +118,15 @@ function showStage(): void {
   likeStage.value = same ? String(same.stage) : '';
 }
 
-function bind(direction: Direction, move: Move | undefined): void {
+function bind(direction: Direction, move: Move): void {
   const slot = slots.get(direction);
 
   lab.bind(direction, move);
   bound[direction] = move;
-  slot?.show(move && filmOf(move));
+  slot?.show(filmOf(move));
 
   if (slot) {
-    labelled(slot, move ?? NO_MOVE);
+    labelled(slot, move);
   }
 
   showStage();
@@ -147,23 +147,15 @@ const moveCards = new Map(
     return [move, card] as const;
   }),
 );
-const none = requiredElement('#no-move', HTMLButtonElement);
-
-function pick(move: Move | undefined): void {
-  bind(picking, move);
-  picker.close();
-}
 
 for (const [move, { button }] of moveCards) {
   choices.append(button);
   button.addEventListener('click', () => {
-    pick(move);
+    bind(picking, move);
+    picker.close();
   });
 }
 
-none.addEventListener('click', () => {
-  pick(undefined);
-});
 picker.addEventListener('close', backToTheRing);
 
 for (const direction of Object.keys(DIRECTIONS) as Direction[]) {
@@ -177,8 +169,6 @@ for (const direction of Object.keys(DIRECTIONS) as Direction[]) {
   slot.button.addEventListener('click', () => {
     picking = direction;
     pickerTitle.textContent = `${DIRECTIONS[direction]} + Enter`;
-    // Every street has a move on the other three.
-    none.hidden = direction !== 'upForward';
     picker.showModal();
 
     for (const [move, card] of moveCards) {
@@ -236,32 +226,33 @@ const page = browserGame({
     }
   },
 });
-const endless = requiredElement('#endless', HTMLInputElement);
-const room = filmRoom();
-const openFilm = requiredElement('#open-film', HTMLButtonElement);
-const openStreets = requiredElement('#open-streets', HTMLButtonElement);
-const streets = requiredElement('#streets', HTMLDialogElement);
-const streetList = requiredElement('#street-list', HTMLDivElement);
-
-/** A run waits at the pause menu while the tester looks at something else. */
-function stepAway(): void {
-  if (active) {
-    page.pause();
-  }
-}
 
 end.addEventListener('click', () => active?.stop());
-endless.addEventListener('change', () => {
-  page.setGodMode(endless.checked);
-  backToTheRing();
-});
-requiredElement('#film-room', HTMLDialogElement).addEventListener('close', backToTheRing);
-streets.addEventListener('close', backToTheRing);
-openFilm.addEventListener('click', () => {
-  stepAway();
-  room.open(opponent);
+
+// God mode, on a switch that shows what it does to a man.
+
+const god = requiredElement('#endless', HTMLButtonElement);
+const badge = requiredElement('#god-badge', HTMLCanvasElement);
+const godNote = requiredElement('#god-note', HTMLElement);
+
+function setGodMode(on: boolean): void {
+  page.setGodMode(on);
+  god.setAttribute('aria-checked', String(on));
+  godNote.textContent = on ? 'Lives never run out' : 'Mortal, like everyone';
+  paintPicture(badge, on ? godOn : godOff);
+}
+
+god.addEventListener('click', (event) => {
+  setGodMode(!page.godMode);
+
+  if (byPointer(event)) {
+    backToTheRing();
+  }
 });
 
+// The rooms beside the ring. One is open at a time, and a run waits at its pause menu meanwhile.
+
+const streetList = requiredElement('#street-list', HTMLDivElement);
 const views = stops.map(({ stage, name, place, panorama, attacks }) => {
   const link = document.createElement('a');
   const view = document.createElement('canvas');
@@ -274,32 +265,117 @@ const views = stops.map(({ stage, name, place, panorama, attacks }) => {
   link.className = 'stop';
   view.setAttribute('aria-hidden', 'true');
   title.textContent = `${String(stage)}. ${name}`;
-  about.textContent = `${place}. ${attacks.up ?? NO_MOVE}, ${(attacks.forward ?? NO_MOVE).toLowerCase()}`;
+  about.textContent = `${place}. ${attacks.up}, ${attacks.forward.toLowerCase()}`;
   link.append(view, title, about);
   streetList.append(link);
 
   return () => paintView(view, panorama, VIEW_FROM);
 });
 
-openStreets.addEventListener('click', () => {
-  stepAway();
-  streets.showModal();
+type View = 'fight' | 'animations' | 'sounds' | 'streets';
 
-  for (const draw of views) {
-    draw();
+const desk = soundDesk();
+const watching = filmRoom(desk, (sound, who) => {
+  show('sounds', () => {
+    listening.open(sound, who);
+  });
+});
+const listening = soundRoom(desk);
+const tabs = new Map(
+  (['fight', 'animations', 'sounds', 'streets'] as const).map((view) => [
+    view,
+    {
+      tab: requiredElement(`#tab-${view}`, HTMLButtonElement),
+      room: requiredElement(`#view-${view}`, HTMLElement),
+    },
+  ]),
+);
+let shown: View = 'fight';
+
+function repaint(): void {
+  switch (shown) {
+    case 'fight':
+      for (const each of [...cards.values(), ...slots.values(), grab]) {
+        each.repaint();
+      }
+
+      break;
+    case 'animations':
+      watching.repaint();
+      break;
+    case 'sounds':
+      listening.repaint();
+      break;
+    case 'streets':
+      for (const draw of views) {
+        draw();
+      }
+  }
+}
+
+/** Go to a room. The caller may say what to look at there. */
+function show(view: View, open?: () => void): void {
+  if (view === shown) {
+    return;
+  }
+
+  if (shown === 'fight' && active) {
+    page.pause();
+  }
+
+  watching.shut();
+  listening.shut();
+  shown = view;
+
+  for (const [each, { tab, room }] of tabs) {
+    room.hidden = each !== view;
+
+    if (each === view) {
+      tab.setAttribute('aria-current', 'page');
+    } else {
+      tab.removeAttribute('aria-current');
+    }
+  }
+
+  if (open) {
+    open();
+  } else if (view === 'animations') {
+    watching.open(opponent);
+  } else if (view === 'sounds') {
+    listening.open();
+  }
+
+  repaint();
+
+  if (view === 'fight') {
+    backToTheRing();
+  }
+}
+
+for (const [view, { tab }] of tabs) {
+  tab.disabled = false;
+  tab.addEventListener('click', () => {
+    show(view);
+  });
+}
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && shown !== 'fight') {
+    show('fight');
   }
 });
-
-window.addEventListener('resize', () => {
-  for (const { repaint } of [...cards.values(), ...slots.values(), grab]) {
-    repaint();
-  }
+window.addEventListener('resize', repaint);
+window.addEventListener('pagehide', () => {
+  desk.close();
 });
 
-soundCheck();
-openFilm.disabled = false;
-openStreets.disabled = false;
 choose(FIRST_OPPONENT);
-page.setGodMode(endless.checked);
+setGodMode(true);
+god.disabled = false;
 page.renderer.render(lab.street.panorama);
 void page.initialize();
+
+// An address of its own, for whoever works on the sounds.
+if (location.hash === '#sound') {
+  show('sounds');
+}

@@ -73,6 +73,12 @@ export const moves = {
   'Ear clap': earClap,
 } satisfies Record<string, PlayerAction>;
 
+/** Whoever is not a volunteer. */
+export const BRAWLER = 'Brawler';
+
+/** He has it coming, and he takes every move. */
+export const VICTIM = 'Pimp';
+
 /** Down always grabs low, whatever the street. */
 export const LOW_GRAB = 'Low grab';
 
@@ -88,6 +94,5 @@ export const settings = {
     up: 'Punch combo',
     forward: 'Headbutt',
     back: 'Spin kick',
-    upForward: 'Jump kick',
   },
 } as const;

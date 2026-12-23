@@ -2,7 +2,7 @@ import { LONG_STREETS } from 'badstr/streets/long-streets.js';
 import { SHIPPED_ROUTE } from 'badstr/streets/shipped-streets.js';
 import type { Image } from 'badstr/rendering/index.js';
 import type { PlayerAction } from 'badstr/units/player.js';
-import { requiredAt } from 'badstr/utils.js';
+import { ok, requiredAt } from 'badstr/utils.js';
 import { moves, type settings } from './settings.js';
 
 type Move = keyof typeof moves;
@@ -32,12 +32,16 @@ export interface Stop {
   readonly name: string;
   readonly place: string;
   readonly panorama: Image;
-  /** Its attacks by the lab's names. A direction the street leaves out has none. */
-  readonly attacks: Readonly<Record<keyof typeof settings.attacks, Move | undefined>>;
+  /** Its attacks by the lab's names. */
+  readonly attacks: Readonly<Record<keyof typeof settings.attacks, Move>>;
 }
 
-function nameOf(action: PlayerAction | undefined): Move | undefined {
-  return (Object.keys(moves) as Move[]).find((name) => moves[name] === action);
+function nameOf(action: PlayerAction | undefined): Move {
+  const known = (Object.keys(moves) as Move[]).find((name) => moves[name] === action);
+
+  ok(known, 'The lab knows every move of the streets');
+
+  return known;
 }
 
 export const stops: readonly Stop[] = SHIPPED_ROUTE.map((index, place) => {
@@ -53,7 +57,6 @@ export const stops: readonly Stop[] = SHIPPED_ROUTE.map((index, place) => {
       up: nameOf(attacks.up),
       forward: nameOf(attacks.forward),
       back: nameOf(attacks.back),
-      upForward: nameOf(attacks.upForward),
     },
   };
 });

@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game } from '../dist/game/game.js';
-import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
+import { SHIPPED_ROUTE, SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 import { punchLab } from '../dist/examples/punch-lab/street.js';
 import { LOW_GRAB, moves, opponents } from '../dist/examples/punch-lab/settings.js';
 import { entrance, exchange, solo, SOLO } from '../dist/examples/punch-lab/clips.js';
+import { soundScenes } from '../dist/examples/punch-lab/sound-scenes.js';
 import { stagesWith, stops } from '../dist/examples/punch-lab/stops.js';
+import { LONG_STREETS } from '../dist/streets/long-streets.js';
+import * as sounds from '../dist/sounds/index.js';
 import { buttonOrders, idle, lowGrab } from '../dist/units/player.js';
 import { Facing } from '../dist/units/facing.js';
 import { PREFILL_COLUMNS } from '../dist/geometry.js';
@@ -106,7 +109,6 @@ test('every configured move can be swapped live, with facing, fixed low grabs an
       up: ['up'],
       forward: ['right'],
       back: ['left'],
-      upForward: ['up', 'right'],
     })) {
       lab.bind(key, name);
       buttons = new Set(['attack', ...directions]);
@@ -125,12 +127,26 @@ test('every configured move can be swapped live, with facing, fixed low grabs an
   assert.throws(() => lab.spawn('Biker', 'right'), RangeError);
   assert.throws(() => lab.bind('down', 'Piledriver'), RangeError);
   assert.throws(() => lab.bind('back', 'Unknown'), RangeError);
-  // Only the fourth direction may be left without a move, as most streets leave it.
-  assert.throws(() => lab.bind('back', undefined), RangeError);
-  lab.bind('upForward', undefined);
-  assert.equal(lab.street.attacks.upForward, undefined);
+  // Up and forward is no direction of its own: he leans into a jump kick, or does nothing.
+  assert.throws(() => lab.bind('upForward', 'Slap'), RangeError);
   buttons = new Set(['attack', 'up', 'right']);
+  lab.bind('up', 'Slap');
   assert.equal(orders.current(Facing.Right).action, idle);
+  lab.bind('up', 'Jump kick');
+  assert.equal(orders.current(Facing.Right).action, moves['Jump kick']);
+});
+
+test('up and forward together does in the lab what it does on every stage', () => {
+  const lab = punchLab(() => {});
+
+  for (const [index, { attacks }] of stops.entries()) {
+    lab.bind('up', attacks.up);
+    assert.equal(
+      lab.street.attacks.upForward,
+      LONG_STREETS[SHIPPED_ROUTE[index]].attacks.upForward,
+      `stage ${index + 1}`,
+    );
+  }
 });
 
 test('the live player performs a reassigned spin kick on Up and Enter', async () => {
@@ -224,4 +240,47 @@ test('the clips show the brawler alone, and the same clip is the same every time
   );
   await assert.rejects(entrance('Nobody'), RangeError);
   await assert.rejects(exchange('Slap', 'Nobody'), RangeError);
+});
+
+test('every sound of the game has a moment to be heard at, with the one who makes it', async () => {
+  const scenes = await soundScenes();
+  const names = Object.values(sounds)
+    .map((sound) => ('cue' in sound ? sound.cue : sound))
+    .filter((cue) => 'priority' in cue)
+    .map(({ name }) => name);
+
+  assert.equal(names.length, 38);
+
+  for (const name of names) {
+    const moments = scenes.get(name) ?? [];
+
+    assert.notEqual(moments.length, 0, name);
+
+    for (const { cue, who, reason, clip } of moments) {
+      assert.equal(cue.name, name);
+      assert.ok(who === 'Brawler' || Object.hasOwn(opponents, who), who);
+      // The sound comes with the picture that the clip is cut around.
+      assert.ok(
+        clip.sounds.some(
+          (heard) => heard.cue === cue && heard.reason === reason && heard.frame === clip.best,
+        ),
+        `${name}: ${reason}`,
+      );
+      assert.ok(clip.sounds.every(({ frame }) => frame >= 0 && frame < clip.frames.length));
+    }
+
+    const told = moments.map(({ who, reason }) => `${who}: ${reason}`);
+
+    assert.equal(new Set(told).size, told.length, name);
+  }
+
+  const doers = (name) => scenes.get(name).map(({ who }) => who);
+
+  assert.deepEqual(doers('thug-outer-strike').sort(), ['Pimp', 'Thug', 'Thug']);
+  assert.deepEqual(doers('slap-hit'), ['Brawler']);
+  assert.deepEqual(doers('granny-projectile'), ['Granny']);
+  // A held sound is shown until he lets go of it.
+  const [{ clip }] = scenes.get('held-strike');
+
+  assert.ok(clip.sounds.some(({ cue, ends }) => ends && cue.name === 'held-strike'));
 });

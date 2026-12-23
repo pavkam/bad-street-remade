@@ -3,9 +3,11 @@ import { game } from 'badstr/game/game.js';
 import type { Game } from 'badstr/game/index.js';
 import type { Playfield } from 'badstr/playfield/index.js';
 import { type Font, type Image, image, type Surface } from 'badstr/rendering/index.js';
+import { type Cue, NO_OUTPUT } from 'badstr/audio/index.js';
 import { STEP_MS } from 'badstr/timing.js';
 import { castEntry, type EnemyCast, type EntrySide } from 'badstr/units/entry.js';
 import { Facing } from 'badstr/units/facing.js';
+import type { SpawnBehavior } from 'badstr/units/action.js';
 import type { Button } from 'badstr/units/player.js';
 import { ok } from 'badstr/utils.js';
 import { LOW_GRAB, type MoveName, type moves, opponents } from './settings.js';
@@ -32,6 +34,18 @@ export interface Clip {
   readonly best: number;
   /** Whether the opponent was reached. */
   readonly landed: boolean;
+  /** What is heard, in order. */
+  readonly sounds: readonly Heard[];
+}
+
+/** A sound the game asks for, or ends early, as it shows a picture. */
+export interface Heard {
+  readonly cue: Cue;
+  /** The game's own words for why: `the slap lands`. */
+  readonly reason: string;
+  /** The frame it comes with. */
+  readonly frame: number;
+  readonly ends: boolean;
 }
 
 /** Pictures per turn of the game. The game itself draws the way between two turns. */
@@ -58,6 +72,7 @@ const SETTLED = 10 + SAMPLES;
 const HOLDS = 'player/grab-';
 const TURNS_AFTER_HOLD = 6;
 const SOLO_TURNS = 30;
+const BLOWS_TO_ANGER = 40;
 const ARROWS: Readonly<Partial<Record<Button, string>>> = {
   up: 'ArrowUp',
   down: 'ArrowDown',
@@ -67,10 +82,10 @@ const ARROWS: Readonly<Partial<Record<Button, string>>> = {
 };
 
 /** A small stream of draws that is the same each time, so that a clip is too. */
-function draws(): (limit: number) => number {
+function draws(seed = 1): (limit: number) => number {
   const step = 7919;
   const states = 65_521;
-  let state = 1;
+  let state = seed;
 
   return (limit) => {
     state = (state * step + 1) % states;
@@ -85,10 +100,19 @@ async function studio(randomInteger: (limit: number) => number): Promise<{
   readonly game: Game;
   readonly field: Playfield;
   readonly frames: Sprite[][];
+  readonly sounds: Heard[];
   readonly turn: () => Promise<void>;
 }> {
   const lab = punchLab(() => undefined);
   const frames: Sprite[][] = [];
+  const sounds: Heard[] = [];
+  let reason = '';
+  const hear =
+    (ends: boolean) =>
+    (cue: Cue): void => {
+      sounds.push({ cue, reason, frame: frames.length, ends });
+    };
+
   let shown: Sprite[] = [];
   let now = 0;
   const recorder: Surface = {
@@ -117,6 +141,15 @@ async function studio(randomInteger: (limit: number) => number): Promise<{
     artwork,
     randomInteger,
     streets: [lab.street],
+    speaker: {
+      ...NO_OUTPUT,
+      play: hear(false),
+      stop: hear(true),
+      playNoise({ cue }) {
+        reason = 'the street shakes';
+        hear(false)(cue);
+      },
+    },
     renderer: { resolution: { width: 32, height: 20 }, render: () => undefined },
     clock: {
       readMilliseconds: () => now,
@@ -130,7 +163,16 @@ async function studio(randomInteger: (limit: number) => number): Promise<{
 
         return Promise.resolve(now);
       },
-      waitMilliseconds: () => Promise.resolve(),
+      // The street stands still while it shakes.
+      waitMilliseconds(milliseconds) {
+        const last = frames.at(-1);
+
+        for (let held = STEP_MS / SAMPLES; last && held < milliseconds; held += STEP_MS / SAMPLES) {
+          frames.push(last);
+        }
+
+        return Promise.resolve();
+      },
     },
   });
 
@@ -144,6 +186,13 @@ async function studio(randomInteger: (limit: number) => number): Promise<{
     return recorder;
   };
 
+  const { play } = hidden.audio;
+
+  hidden.audio.play = (cue, why) => {
+    reason = why;
+    play(cue, why);
+  };
+
   hidden.startSession(hidden.newGame());
   const field = hidden.loadStreet() as Playfield;
 
@@ -154,12 +203,14 @@ async function studio(randomInteger: (limit: number) => number): Promise<{
   }
 
   frames.length = 0;
+  sounds.length = 0;
 
   return {
     lab,
     game: hidden,
     field,
     frames,
+    sounds,
     async turn() {
       await field.playTurn(() => Promise.resolve('continue'));
     },
@@ -193,7 +244,7 @@ async function attempt(
     throw new RangeError('Unknown opponent');
   }
 
-  const { lab, game: playing, field, frames, turn } = await studio(() => 0);
+  const { lab, game: playing, field, frames, sounds, turn } = await studio(() => 0);
   const side = usualSide(opponent);
 
   lab.spawn(name, side);
@@ -205,6 +256,7 @@ async function attempt(
   ok(foe, 'The volunteer has come in');
   foe.appearAt({ x: player.x + distance, y: foe.state.y, facing: Facing.Left });
   frames.length = 0;
+  sounds.length = 0;
 
   for (let count = 0; count < delay; count++) {
     await turn();
@@ -242,6 +294,10 @@ async function attempt(
     frameMs: STEP_MS / SAMPLES,
     best: Math.min(frames.length - 1, contact + (holds ? TURNS_AFTER_HOLD * SAMPLES : 0)),
     landed: landedAt !== undefined,
+    sounds: sounds.map((heard) => ({
+      ...heard,
+      frame: Math.max(0, heard.frame - (SAMPLES - 1)),
+    })),
   };
 }
 
@@ -270,25 +326,49 @@ export async function exchange(move: MoveName, name: string): Promise<Clip> {
   return missed;
 }
 
+/** What makes one visit differ from another. */
+export interface Take {
+  /** Where the draws of chance begin. */
+  readonly seed?: number;
+  /** What the brawler does meanwhile, other than stand. */
+  readonly act?: keyof typeof SOLO;
+  /** How the volunteer comes in: one of the ways the streets ask for. */
+  readonly behavior?: SpawnBehavior;
+  /** He has been hit often enough to have had it with the brawler. */
+  readonly angry?: boolean;
+}
+
 /** A volunteer comes in while the brawler stands and waits for it. */
-export async function entrance(name: string): Promise<Clip> {
+export async function entrance(name: string, take: Take = {}): Promise<Clip> {
+  const { seed, act = 'Stand', behavior, angry = false } = take;
   const opponent = opponents[name];
 
   if (!opponent) {
     throw new RangeError('Unknown opponent');
   }
 
-  const { lab, field, frames, turn } = await studio(draws());
+  const { lab, game: playing, field, frames, sounds, turn } = await studio(draws(seed));
 
   const side = usualSide(opponent);
 
-  lab.spawn(name, side);
+  lab.spawn(name, side, behavior && { behavior });
+  hold(playing, SOLO[act]);
+
+  if (angry) {
+    await turn();
+    const { role } = castEntry(opponent, side);
+    const guest = field.units.present().find(({ state }) => state.role === role);
+
+    for (let blow = 0; blow < BLOWS_TO_ANGER; blow++) {
+      guest?.whenStruck();
+    }
+  }
 
   for (let count = 0; count < ENTRANCE_TURNS && field.playerPresent; count++) {
     await turn();
   }
 
-  return { frames, frameMs: STEP_MS / SAMPLES, best: SETTLED, landed: false };
+  return { frames, frameMs: STEP_MS / SAMPLES, best: SETTLED, landed: false, sounds };
 }
 
 /** What the brawler does when nobody is about. */
@@ -302,7 +382,7 @@ export const SOLO = {
 
 /** The brawler alone on the street, with some buttons held or a move to show. */
 export async function solo(act: MoveName | keyof typeof SOLO): Promise<Clip> {
-  const { lab, game: playing, frames, turn } = await studio(() => 0);
+  const { lab, game: playing, frames, sounds, turn } = await studio(() => 0);
 
   if (act in SOLO) {
     hold(playing, SOLO[act as keyof typeof SOLO]);
@@ -322,5 +402,6 @@ export async function solo(act: MoveName | keyof typeof SOLO): Promise<Clip> {
     frameMs: STEP_MS / SAMPLES,
     best: SETTLED,
     landed: false,
+    sounds,
   };
 }
