@@ -499,10 +499,7 @@ test('without a button the game starts silent, a gesture unlocks sound and every
 
   games[0].stop();
   resume();
-  await new Promise((resolve) => {
-    setTimeout(resolve, 5);
-  });
-  assert.equal(games.length, 2, 'the next game opens by itself');
+  await t.waitFor(() => assert.equal(games.length, 2, 'the next game opens by itself'));
   assert.equal(h.contexts[0].closed, undefined, 'the unlocked sound carries over');
   assert.equal(h.intervals.size, 1);
   assert.equal(status.textContent, '');
