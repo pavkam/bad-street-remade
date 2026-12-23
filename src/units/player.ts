@@ -10,7 +10,6 @@ import {
 } from '../geometry.js';
 import { GameParameters } from '../parameters.js';
 import {
-  catScreech,
   dustScuff,
   earClapHit,
   fightCloud,
@@ -1434,14 +1433,15 @@ export function hasCatOnFace(player: UnitState): boolean {
 }
 
 /** The cat's paws go round this many times while it clings: about three seconds in all. */
-export const CAT_CLING_RAKES = 7;
+const CAT_CLING_RAKES = 7;
 
 /** One drawing of the cat's paws lasts this long. */
 const RAKE_POSE_MS = 111;
 
 /**
- * The cat has him by the face. He staggers about blind while it rakes him and screeches, and no
- * button gets it off: it lets go when it has had enough. What it costs him, it costs at once.
+ * The cat has him by the face. He staggers about blind while it rakes him, and no button gets it
+ * off: it lets go when it has had enough. What it costs him, it costs at once. The cat does its own
+ * screeching.
  */
 function* catOnFace(player: PlayerUnit): UnitSequence {
   const rake = [
@@ -1456,8 +1456,6 @@ function* catOnFace(player: PlayerUnit): UnitSequence {
   player.loseStamina(damageOfBlow(player));
 
   for (let rakes = 0; rakes < CAT_CLING_RAKES; rakes++) {
-    player.sound(catScreech, 'the cat on his face screeches');
-
     for (const drawing of rake) {
       yield player.presentFrame(step(drawing, { milliseconds: RAKE_POSE_MS, ground: true }));
     }

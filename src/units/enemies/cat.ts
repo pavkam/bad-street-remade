@@ -1,10 +1,10 @@
 import { speechBubble } from '../props/speech-bubble.js';
-import { CAT_CLING_RAKES, hasCatOnFace, kickHeldOut } from '../player.js';
+import { hasCatOnFace, kickHeldOut } from '../player.js';
 import { Interruption } from '../state.js';
 import type { Unit } from '../unit.js';
 import type { UnitState } from '../state.js';
 import type { BlowPrice } from './index.js';
-import { catYowl, kick } from '../../sounds/index.js';
+import { catScreech, catYowl, kick } from '../../sounds/index.js';
 import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import { Facing } from '../facing.js';
@@ -217,7 +217,7 @@ export const cat = enemy({
 
         /**
          * It has him by the face. It stays there, out of everybody's reach, for as long as he is
-         * drawn with it, then drops off.
+         * drawn with it, and screeches each time its paws go round, then drops off.
          */
         *cling(): UnitSequence {
           const hold = step(poses.LeapingBite, { milliseconds: RAKE_POSE_MS, stop: true });
@@ -230,12 +230,12 @@ export const cat = enemy({
             yield actor.presentFrame(hold);
           }
 
-          for (
-            let drawing = 0;
-            drawing < CAT_CLING_RAKES * RAKE_DRAWINGS && actor.onFace();
-            drawing++
-          ) {
-            yield actor.presentFrame(hold);
+          while (actor.onFace()) {
+            actor.sound(catScreech, 'the cat on his face screeches');
+
+            for (let drawing = 0; drawing < RAKE_DRAWINGS && actor.onFace(); drawing++) {
+              yield actor.presentFrame(hold);
+            }
           }
 
           gripping = false;

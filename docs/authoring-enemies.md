@@ -273,7 +273,7 @@ Use `canStrike(target, hit)` to choose opponents per move and `acceptsHit(hit, a
 | `Dust`        | Dirt in the eyes: stands rubbing them for a moment. It costs no health and works once on each fighter.                       |
 | `Smother`     | A cat on the face. Only the cat deals it and only the player answers it.                                                     |
 
-The player answers five of them: `Combination` (he falls, and it costs him the hit's `damage`), `Lift` (spun round first, then the same), `Linked` (thrown along an arc) and `Knockdown` (slides along the ground); the last two cost him the game's price of a knockdown. The fifth is `Smother`: he staggers about blind while the cat claws him, and it costs him the hit's `damage`. That one is the cat's, and the others are his own blows and pass him by, so give an enemy's hit one of the first four.
+The player answers five of them: `Combination` (he falls, and it costs him the hit's `damage`), `Lift` (spun round first, then the same), `Linked` (thrown along an arc) and `Knockdown` (slides along the ground); the last two cost him the game's price of a knockdown. The fifth is `Smother`: he staggers about blind while the cat claws him, and it costs him the hit's `damage`. The cat asks `hasCatOnFace` how long it may hold on, and makes its own noise. That one is the cat's, and the others are his own blows and pass him by, so give an enemy's hit one of the first four.
 
 An enemy answers these by itself, and loses its health inside the reaction. To answer differently:
 
