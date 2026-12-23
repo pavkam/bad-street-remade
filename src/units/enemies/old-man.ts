@@ -76,7 +76,7 @@ export const damnKids = speechBubble('damn-kids-bubble', {
  * The old man is out for a walk. He crosses the street slowly and minds his own business until
  * somebody fights near him or lays a hand on him. Then he goes for the player with his cane, and the
  * cane lands on anyone in its way, thugs included. Left alone for a while he calms down and
- * strolls on. His pictures are stand-ins: Granny's drawings in a green coat.
+ * strolls on.
  */
 export const oldMan = enemy({
   name: 'old-man',

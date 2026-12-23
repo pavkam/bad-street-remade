@@ -109,6 +109,9 @@ test('the menu and stage card stay on Canvas without repeated writes', async ({ 
 });
 
 test('the first street: menu, walk, attack, score, quit back to the menu', async ({ page }) => {
+  // It plays a stretch of the street in real pictures, which a busy machine draws slowly.
+  test.slow();
+
   const played = await openMenu(page);
 
   await played.press('Digit3');

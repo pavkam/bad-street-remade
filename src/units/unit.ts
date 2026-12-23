@@ -116,7 +116,6 @@ export interface Unit {
     identity: string | ActionIdentity,
     policy?: ActionPolicy,
   ): ActionSelection;
-  /** Install a one-shot decision. Check choices in order and run the first that matches. */
   /** Check alternatives in order at the next pose boundary. The first match consumes the list. */
   react(phase: ReactionPhase, ...choices: [Reaction, ...Reaction[]]): void;
   /** Stop waiting for the current phase's conditions. */

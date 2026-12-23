@@ -147,7 +147,7 @@ export const thug = enemy({
     head: 'SlamHeadOnly',
   },
   pictureOptions: { common: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing } } },
-  // Two entries that differ in side, health (3 and 4) and timeout (40 and 30).
+  // From the left he takes one blow more, but stays less long.
   enters: {
     right: { health: 3, timeoutMilliseconds: 35556 },
     left: { health: 4, timeoutMilliseconds: 26667 },

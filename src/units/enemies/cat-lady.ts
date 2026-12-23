@@ -45,7 +45,7 @@ export const hereKitty = speechBubble('here-kitty-bubble', {
 /**
  * The cat lady wants her cat back. She trots after it wherever it goes, grabs for it and misses, and
  * harms nobody, until it runs right into her: then she has it and carries it home. She calls it as she
- * comes on. She is nobody to hit: a blow on her scores nothing. When the cat is caught she goes home. Her pictures are stand-ins: Granny's drawings in purple.
+ * comes on. She is nobody to hit: a blow on her scores nothing. When the cat is caught she goes home.
  */
 export const catLady = enemy({
   name: 'cat-lady',

@@ -39,7 +39,7 @@ const POKE_FROM = 76;
 /** Closer than this he uses the back of his hand, rings and all. */
 const BACKHAND_FROM = 40;
 
-/** He is a short man: his hat's plume is 66 rows up, where a Thug's hair is at 82. */
+/** He is a short man: even the plume of his hat stays below a thug's hair. */
 const SHORT_STANDING = { floor: 24, ceiling: 66 };
 
 /** Whenever he sets off he adjusts his coat first. */

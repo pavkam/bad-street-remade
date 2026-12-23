@@ -71,8 +71,7 @@ export const goodKitty = speechBubble('good-kitty-bubble', {
 /**
  * The cat has got away from its lady and takes it out on the player: it runs up and leaps at his
  * face, where it clings and claws for about three seconds whatever he does. It is nobody to hit. The
- * low grab catches it, and so does its lady when it runs into her; a caught cat goes home. Its pictures are
- * stand-ins: the Bulldog's drawings in ginger.
+ * low grab catches it, and so does its lady when it runs into her; a caught cat goes home.
  */
 export const cat = enemy({
   name: 'cat',

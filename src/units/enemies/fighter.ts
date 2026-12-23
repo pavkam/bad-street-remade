@@ -190,8 +190,6 @@ function baseFighter(game: UnitContext, state: UnitState): Fighter {
       actor.award(score);
     },
 
-    /** Takes back the reaction installed for a phase. */
-
     /** It may go beyond the edges of the field, and comes back turned round. */
     roamAndReturn(): void {
       roamAndReturn(actor.state);

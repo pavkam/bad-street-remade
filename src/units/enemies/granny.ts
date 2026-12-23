@@ -228,7 +228,7 @@ export const granny = enemy({
     head: 'SlamHeadOnly',
   },
   pictureOptions: { common: { anchor: 48 } },
-  // Two entries that differ in side, health (4 and 3) and timeout (15 and 20).
+  // From the left she takes one blow less, but stays longer.
   enters: {
     right: { health: 4, timeoutMilliseconds: 13333 },
     left: { health: 3, timeoutMilliseconds: 17778 },

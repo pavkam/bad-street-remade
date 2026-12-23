@@ -54,8 +54,8 @@ export function pimpCrew(): { downs: number; girls: UnitState[] } {
 
 /**
  * One of the pimp's girls. She walks up and swings her handbag, or blows a bubble of gum as big as
- * her head that bursts in the player's face, and from afar throws a shoe (she has the other one). She works for him only while he is standing: when he goes down she walks off.
- * Her pictures are stand-ins: Granny's drawings in pink.
+ * her head that bursts in the player's face, and from afar throws a shoe (she has the other one). She
+ * works for him only while he is standing: when he goes down she walks off.
  */
 export const streetGirl = enemy({
   name: 'street-girl',

@@ -106,7 +106,7 @@ export const FAMILIES: readonly UnitFamily[] = [
   girlName,
   flyingHeart,
   bomb,
-  // Kinds that joined the cast later go last: the places above are counted on.
+  // New families go last: the reference captures in tests/pins draw from this list by place.
   businessman,
   brickPhone,
   oldMan,

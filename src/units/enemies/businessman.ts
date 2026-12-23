@@ -36,7 +36,7 @@ const BACK_AWAY_STRIDES = 2;
 /**
  * The businessman never hangs up. He walks at the player with the phone at his ear, swings the
  * briefcase when the player is within reach, and from afar sometimes throws the phone instead (he
- * has another one). His pictures are stand-ins: the Thug's drawings in a brown suit.
+ * has another one).
  */
 export const businessman = enemy({
   name: 'businessman',
