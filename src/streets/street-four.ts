@@ -1,6 +1,7 @@
 import { overheadThrow, spinKick, twoHandedPunch } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
-import { bruiser } from '../units/enemies/bruiser.js';
+import { cat } from '../units/enemies/cat.js';
+import { catLady } from '../units/enemies/cat-lady.js';
 import { gorilla } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
@@ -18,36 +19,59 @@ import {
   street,
 } from './engine/index.js';
 import anchorInn from '../../assets/graphics/panoramas/anchor-inn.png';
+import baitShop from '../../assets/graphics/panoramas/bait-shop.png';
 import fishMarket from '../../assets/graphics/panoramas/fish-market.png';
+import netLoft from '../../assets/graphics/panoramas/net-loft.png';
 import tugboat from '../../assets/graphics/panoramas/tugboat.png';
+import crabShack from '../../assets/graphics/panoramas/crab-shack.png';
 import iceHouse from '../../assets/graphics/panoramas/ice-house.png';
+import customsShed from '../../assets/graphics/panoramas/customs-shed.png';
 import dockCrane from '../../assets/graphics/panoramas/dock-crane.png';
+import ferryBooth from '../../assets/graphics/panoramas/ferry-booth.png';
 import toCourt from '../../assets/graphics/panoramas/to-court.png';
 
-// Each mark is named for the encounter it releases. The opening, the second encounter
-// and the final stretch each have their own run of marks.
-
+/**
+ * The fourth street, the docks. The Cat lady chases her Cat past the fish market: neither is anybody
+ * to hit. Each mark is named for the encounter it releases.
+ */
 export const fourthStreet = street({
-  units: [thug, gorilla, granny, bulldog, blackBelt, shorty, bruiser],
-  timeLimitSeconds: 150,
+  units: [thug, gorilla, granny, bulldog, blackBelt, shorty, cat, catLady],
+  timeLimitSeconds: 300,
   enemyReach: 64,
+  // Three restart points of its own: none comes in from the street before or goes on to the next.
+  keepsRestartPointsToItself: true,
   attacks: { up: overheadThrow, forward: twoHandedPunch, back: spinKick },
-  panorama: panorama('street-4', anchorInn, fishMarket, tugboat, iceHouse, dockCrane, toCourt),
+  panorama: panorama(
+    'docks',
+    anchorInn,
+    baitShop,
+    fishMarket,
+    netLoft,
+    tugboat,
+    crabShack,
+    iceHouse,
+    customsShed,
+    dockCrane,
+    ferryBooth,
+    toCourt,
+  ),
   marks: [
-    { id: 'granny-and-gorilla', percent: 21.19 },
-    { id: 'gorilla-ambush', percent: 25.42 },
-    { id: 'bulldog-ambush', percent: 29.66 },
-    { id: 'second-granny-and-gorilla', percent: 33.9 },
-    { id: 'last-gorilla-before-black-belt', percent: 38.14 },
-    { id: 'black-belt-fight', percent: 42.8 },
-    { id: 'bulldog-and-granny', percent: 63.56 },
-    { id: 'margin-thug', percent: 67.8 },
-    { id: 'bulldog-and-slow-thug', percent: 78.39 },
-    { id: 'bruiser-fight', percent: 82.2 },
-    { id: 'final-granny', percent: 88.98 },
-    { id: 'slow-thug-wave', percent: 93.22 },
-    { id: 'final-margin-thug', percent: 95.34 },
-    { id: 'final-bruiser', percent: 97.46 },
+    { id: 'granny-and-gorilla', percent: 11 },
+    { id: 'gorilla-ambush', percent: 14 },
+    { id: 'bulldog-ambush', percent: 17 },
+    { id: 'cat-chase', percent: 20 },
+    { id: 'second-granny-and-gorilla', percent: 24 },
+    { id: 'last-gorilla-before-black-belt', percent: 27 },
+    { id: 'first-guard', percent: 31 },
+    { id: 'bulldog-and-granny', percent: 41 },
+    { id: 'margin-thug', percent: 45 },
+    { id: 'bulldog-and-slow-thug', percent: 54 },
+    { id: 'second-guard', percent: 60 },
+    { id: 'final-granny', percent: 70 },
+    { id: 'quay-gorilla', percent: 77 },
+    { id: 'slow-thug-wave', percent: 85 },
+    { id: 'final-margin-thug', percent: 91 },
+    { id: 'final-black-belt', percent: 96 },
   ],
   checkpoints: [
     {
@@ -56,17 +80,20 @@ export const fourthStreet = street({
         yield* scene.spawn(gorilla, 'Opening gorilla');
         yield* scene.arriveAt('granny-and-gorilla');
         yield* scene.spawn(granny, 'Granny', fromRight);
-        yield* scene.spawn(gorilla, 'Gorilla with granny');
+        yield* scene.spawn(thug, 'Thug with granny', slowFromRight);
         yield* scene.arriveAt('gorilla-ambush');
-        yield* scene.spawn(gorilla, 'Gorilla ambush');
+        yield* scene.spawn(thug, 'Thug ambush', rushFromLeft);
         yield scene.waitPast('bulldog-ambush');
         yield* scene.spawn(bulldog, 'Bulldog ambush');
+        yield* scene.arriveAt('cat-chase');
+        yield* scene.spawn(cat, 'Runaway cat');
+        yield* scene.spawn(catLady, 'Cat lady', fromRight);
         yield* scene.arriveAt('second-granny-and-gorilla');
         yield* scene.spawn(granny, 'Second granny', fromRight);
         yield* scene.spawn(gorilla, 'Gorilla with second granny');
         yield* scene.arriveAt('last-gorilla-before-black-belt');
-        yield* scene.spawn(gorilla, 'Last gorilla before the black belt');
-        yield* scene.arriveAt('black-belt-fight');
+        yield* scene.spawn(thug, 'Last thug before the black belt', rushFromRight);
+        yield* scene.arriveAt('first-guard');
         yield* scene.focus('Black Belt checkpoint guard', function* (focus) {
           const guard = yield* focus.spawn(blackBelt, 'Black Belt checkpoint guard');
 
@@ -77,8 +104,9 @@ export const fourthStreet = street({
       },
     },
     {
-      at: 25.85,
-      timePenaltySeconds: 30,
+      // Forty columns before the Black Belt's mark, where the camera stood for that fight.
+      at: 22.29,
+      timePenaltySeconds: 60,
       *play(scene) {
         yield* scene.spawn(granny, 'Checkpoint granny', fromLeft);
         do {
@@ -97,30 +125,34 @@ export const fourthStreet = street({
         scene.triggerEnemyTimeouts();
         yield* scene.spawn(bulldog, 'Bulldog with slow thug');
         yield* scene.spawn(thug, 'Slow thug', slowFromRight);
-        yield* scene.arriveAt('bruiser-fight');
-        yield* scene.focus('Gorilla beside the bruiser', function* (focus) {
-          yield* focus.spawn(gorilla, 'Gorilla beside the bruiser');
-          yield* focus.spawn(bruiser, 'Bruiser checkpoint guard');
-          yield focus.waitForEnemies(bruiser, 'Clear the bruiser');
+        yield* scene.arriveAt('second-guard');
+        yield* scene.focus('Gorilla checkpoint guard', function* (focus) {
+          yield* focus.spawn(thug, 'Thug beside the gorilla', rushFromLeft);
+          yield* focus.spawn(gorilla, 'Gorilla checkpoint guard');
+          yield focus.waitForEnemies(gorilla, 'Clear the gorilla');
         });
       },
     },
     {
-      at: 65.25,
-      timePenaltySeconds: 40,
+      // Forty columns before the gorilla guard's mark.
+      at: 51.3,
+      timePenaltySeconds: 130,
       *play(scene) {
         yield* scene.spawn(shorty, 'Final shorty');
         yield* scene.spawn(thug, 'Final rush', rushFromRight);
         yield scene.waitPast('final-granny');
         yield* scene.spawn(granny, 'Final granny', fromRight);
-        yield scene.waitPast('slow-thug-wave');
+        yield* scene.arriveAt('quay-gorilla');
+        yield* scene.spawn(gorilla, 'Gorilla on the quay');
+        yield* scene.spawn(bulldog, 'Bulldog on the quay');
+        yield* scene.arriveAt('slow-thug-wave', bulldog);
         do {
           yield* scene.spawn(thug, 'Slow thug wave', slowFromRight);
         } while (yield scene.repeatThrough('final-margin-thug'));
 
         yield* scene.spawn(thug, 'Final margin thug', marginFromRight);
-        yield scene.waitPast('final-bruiser');
-        yield* scene.spawn(bruiser, 'Final bruiser');
+        yield scene.waitPast('final-black-belt');
+        yield* scene.spawn(blackBelt, 'Final black belt');
       },
     },
   ],

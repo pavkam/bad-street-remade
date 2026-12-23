@@ -4,7 +4,7 @@ import { Impact } from '../dist/units/impact.js';
 import { player } from '../dist/units/player.js';
 import { FAMILIES } from '../dist/units/families.js';
 import { game as createGame } from '../dist/game/game.js';
-import { CLASSIC_STREETS } from '../dist/streets/classic-streets.js';
+import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 import { pebble } from '../dist/examples/lurker/pebble.js';
 import { lurkerStreet } from '../dist/examples/lurker/street.js';
 import { lurker, LURKER_KIND, LURKER_PRESET, PEBBLE_KIND } from './adapters/lurker-family.mjs';
@@ -13,7 +13,7 @@ import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.
 import { moveTo, statesOf } from './adapters/street-units.mjs';
 
 const families = [...FAMILIES, lurker];
-const streets = [...CLASSIC_STREETS, lurkerStreet];
+const streets = [...SHIPPED_STREETS, lurkerStreet];
 
 test('a street brings its units, artwork and companions once, even when reused in a campaign', () => {
   const other = { ...lurkerStreet, timeLimitSeconds: 100 };
@@ -62,19 +62,19 @@ test('the Lurker street needs only a player from the game', () => {
   );
 });
 
-test('progression: street 10 leads to 11, which leads to 1', () => {
+test('progression: street 14 leads to 15, which leads to 1', () => {
   const game = createGame({ randomInteger: () => 0, streets });
 
-  game.session.active.streetIndex = 9;
+  game.session.active.streetIndex = 13;
   game.stagePlay.enterNextStreet();
-  assert.equal(game.session.active.streetIndex, 10);
+  assert.equal(game.session.active.streetIndex, 14);
   game.stagePlay.enterNextStreet();
   assert.equal(game.session.active.streetIndex, 0);
 });
 
 for (const checkpoint of [0, 1]) {
-  test(`street 11 at restart point ${checkpoint} spawns its lurkers (component level)`, () => {
-    const play = startStreet({ streets, streetIndex: 10, checkpoint });
+  test(`street 15 at restart point ${checkpoint} spawns its lurkers (component level)`, () => {
+    const play = startStreet({ streets, streetIndex: 14, checkpoint });
     const entered = play.until(() => play.present(LURKER_KIND), 900);
 
     assert.notEqual(entered, null, 'a lurker came on');
@@ -83,7 +83,7 @@ for (const checkpoint of [0, 1]) {
 }
 
 for (const checkpoint of [0, 1]) {
-  test(`street 11 checkpoint ${checkpoint} through the controller, 400 frames`, async () => {
+  test(`street 15 checkpoint ${checkpoint} through the controller, 400 frames`, async () => {
     let frame = 0;
     let lurkerSeen = false;
 

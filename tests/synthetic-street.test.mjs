@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { street } from '../dist/streets/engine/index.js';
-import { CLASSIC_STREETS } from '../dist/streets/classic-streets.js';
+import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 import { game as createGame } from '../dist/game/game.js';
 import { granny } from '../dist/units/enemies/granny.js';
 import { thug } from '../dist/units/enemies/thug.js';
@@ -12,8 +12,8 @@ import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.
 import { UnitKind } from './adapters/unit-kinds.mjs';
 import { statesOf } from './adapters/street-units.mjs';
 
-// A street authored as one value. It borrows the sixth street's panorama and cast, follows the
-// tenth street and hands on to the sixth.
+// A street authored as one value. It borrows the first street's panorama, follows the
+// fourteenth street and hands on to the sixth.
 function* playSyntheticStreet(scene) {
   yield* scene.spawn(thug, 'Margin thug', {
     from: 'right',
@@ -32,30 +32,30 @@ const syntheticStreet = street({
   enemyReach: 64,
   fastMomentum: true,
   attacks: { up: punchCombo, forward: headbutt, back: spinKick },
-  panorama: SHIPPED_PICTURES.get('street-1'),
+  panorama: SHIPPED_PICTURES.get('pizza-block'),
   checkpoints: [
     { play: playSyntheticStreet },
     { at: 34.48, timePenaltySeconds: 30, play: playSyntheticStreet },
   ],
 });
 
-const streets = [...CLASSIC_STREETS, syntheticStreet];
+const streets = [...SHIPPED_STREETS, syntheticStreet];
 
 test('a street added to the list is found by position and the shipped list is unchanged', () => {
-  assert.equal(CLASSIC_STREETS.length, 10);
-  assert.equal(streets.length, 11);
-  assert.equal(streets[10], syntheticStreet);
-  assert.equal(streets[9], CLASSIC_STREETS[9]);
+  assert.equal(SHIPPED_STREETS.length, 14);
+  assert.equal(streets.length, 15);
+  assert.equal(streets[14], syntheticStreet);
+  assert.equal(streets[13], SHIPPED_STREETS[13]);
 });
 
 // The route belongs to this game, so the same street can lead elsewhere in another game.
-const nextStreetIndex = (index) => (index === 10 ? 5 : index + 1);
+const nextStreetIndex = (index) => (index === 14 ? 5 : index + 1);
 
 for (const [checkpoint, advance] of [
   [0, true],
   [1, false],
 ]) {
-  test(`synthetic street 11 checkpoint ${checkpoint} ${advance ? 'plays on to street 6' : 'restarts after death'}`, async () => {
+  test(`synthetic street 15 checkpoint ${checkpoint} ${advance ? 'plays on to street 6' : 'restarts after death'}`, async () => {
     let entries = 0;
     let frame = 0;
     let enemies = 0;
@@ -71,7 +71,7 @@ for (const [checkpoint, advance] of [
 
         if (name === 'stage.enter') {
           entries++;
-          const variant = entries === 2 && advance ? 6 : 11;
+          const variant = entries === 2 && advance ? 6 : 15;
 
           assert.equal(session.active.streetIndex, variant - 1);
           assert.equal(playfield.encounter.street, streets[variant - 1]);
@@ -103,12 +103,12 @@ for (const [checkpoint, advance] of [
   });
 }
 
-test('finishing street 10 enters the synthetic street, which loops to street 6', () => {
+test('finishing street 14 enters the synthetic street, which loops to street 6', () => {
   const game = createGame({ randomInteger: () => 0, streets, nextStreetIndex });
 
-  game.session.active.streetIndex = 9;
+  game.session.active.streetIndex = 13;
   game.stagePlay.enterNextStreet();
-  assert.equal(game.session.active.streetIndex, 10);
+  assert.equal(game.session.active.streetIndex, 14);
   game.stagePlay.enterNextStreet();
   assert.equal(game.session.active.streetIndex, 5);
 });

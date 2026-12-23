@@ -37,4 +37,4 @@ He has his own face on the panel. The briefcase swooshes, thuds and clicks its c
 
 ## Where
 
-[Bank Row](../streets/index.md), where the offices are.
+He first appears on Bank Row, where the offices are. In the order of the route: [Bank Row](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza), [Six](../streets/index.md#street-six), [Eight](../streets/index.md#street-eight), [Ten](../streets/index.md#street-ten) and [the Plaza](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza).

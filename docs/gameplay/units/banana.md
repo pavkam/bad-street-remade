@@ -18,4 +18,4 @@ How fast it sinks is `BANANA_DROPS` in the file above.
 
 ## Where
 
-Streets [Seven](../streets/index.md#street-seven) and [Nine](../streets/index.md#street-nine) only.
+[The Strip](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza), [Seven](../streets/index.md#street-seven) and [Nine](../streets/index.md#street-nine) only.

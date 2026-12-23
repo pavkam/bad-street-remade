@@ -4,19 +4,20 @@
 
 ![A tiled laundromat with a big WASH sign and foam pouring from a shutter](../../../assets/graphics/panoramas/laundromat.png)
 
-Past a laundromat, a heap of lost socks, a duck mural and the dryers, towards the docks. The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-three.ts](../../../src/streets/street-three.ts).
+Past a laundromat, a dry cleaner, a heap of lost socks, an alley full of foam, a duck mural and the dryers, towards the docks. The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-three.ts](../../../src/streets/street-three.ts).
 
 ## At a glance
 
-|                        |                                                                                                                                                                 |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Clock                  | A little under two and a half minutes                                                                                                                           |
-| Restart points         | The start; one about a quarter of the way (half a minute); one a bit past halfway (a bit more than that)                                                        |
-| Up and Attack          | The rising low blow                                                                                                                                             |
-| Forward and Attack     | The turning knee                                                                                                                                                |
-| Back and Attack        | The spinning kick                                                                                                                                               |
-| Shares its layout with | [Street Eight](street-eight.md)                                                                                                                                 |
-| You meet               | [Thugs](../units/thug.md), [grannies](../units/granny.md), [Shorty](../units/shorty.md), [bulldogs](../units/bulldog.md), [Black Belts](../units/black-belt.md) |
+|                    |                                                                                                                                                                |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clock              | Five minutes                                                                                                                                                   |
+| Restart points     | The start; one a bit under a fifth of the way (a minute); one about halfway (two minutes and ten seconds)                                                      |
+| Up and Attack      | The rising low blow                                                                                                                                            |
+| Forward and Attack | The turning knee                                                                                                                                               |
+| Back and Attack    | The spinning kick                                                                                                                                              |
+| You meet           | [thugs](../units/thug.md), [Shorty](../units/shorty.md), [Granny](../units/granny.md), [a bulldog](../units/bulldog.md), [Black Belts](../units/black-belt.md) |
+
+The time beside a restart point is what it takes off the clock.
 
 ## How it plays
 
@@ -24,22 +25,23 @@ The lists give the order of the script. A walker called while both places on the
 
 **First stretch**
 
-1. Two thugs rush in, one from each side.
+1. Two [thugs](../units/thug.md) rush in, one from each side.
 2. [Shorty](../units/shorty.md) with a thug.
-3. A thug and [a granny](../units/granny.md), then another granny from the left with a thug.
-4. Guard fight: thugs rush from both sides. The view waits only for the ones that came from the right. This earns the first restart point.
+3. A patrolling thug and [a granny](../units/granny.md), then another granny from the left with a thug.
+4. Guard fight: a thug rushes in from each side. The view waits only for the one from the right. This earns the first restart point.
 
 **Second stretch**
 
-1. A rushing thug and a [bulldog](../units/bulldog.md); then a patrol with a second bulldog.
-2. A thug, then a granny with a patrolling thug, then [Shorty](../units/shorty.md) with a bulldog.
+1. A rushing thug and a [bulldog](../units/bulldog.md), then a patrol with a second bulldog, then a slow thug.
+2. A granny with a patrolling thug, then Shorty with a bulldog.
 3. A [Black Belt](../units/black-belt.md) holds the view. Beat him to earn the second restart point.
 
 **Third stretch**
 
-1. Two thugs and a granny.
-2. Rushing thugs keep coming until you reach the last landmark.
-3. A granny and a final [Black Belt](../units/black-belt.md) close the street.
+1. Two thugs, one from each side, and a granny.
+2. Shorty walking a bulldog.
+3. Rushing thugs keep coming until you reach the last landmark.
+4. A granny and a final Black Belt close the street.
 
 ## What makes it hard
 

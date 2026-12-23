@@ -7,8 +7,7 @@ import { font } from '../adapters/node-font.mjs';
 import { loadRuntimeArtwork } from '../adapters/artwork.mjs';
 import { enterAuthoredStreet } from '../adapters/street-game-fixture.mjs';
 import { game as createGame } from '../../dist/game/game.js';
-import { LONG_STREETS } from '../../dist/streets/long-streets.js';
-import { SHIPPED_ROUTE } from '../../dist/streets/shipped-streets.js';
+import { SHIPPED_ROUTE, SHIPPED_STREETS } from '../../dist/streets/shipped-streets.js';
 import { StopRun } from '../../dist/testing/stop-run.js';
 import { testHost } from '../../dist/testing/test-host.js';
 import { Facing } from '../../dist/units/facing.js';
@@ -76,7 +75,7 @@ async function loseALifeAfter(streetIndex, stretches) {
       return false;
     },
   });
-  const game = watchCards(createGame({ artwork, font, streets: LONG_STREETS, ...host }));
+  const game = watchCards(createGame({ artwork, font, ...host }));
 
   try {
     await game.run();
@@ -90,7 +89,7 @@ async function loseALifeAfter(streetIndex, stretches) {
 }
 
 for (const [stop, streetIndex] of SHIPPED_ROUTE.entries()) {
-  const street = LONG_STREETS[streetIndex];
+  const street = SHIPPED_STREETS[streetIndex];
 
   for (const stretches of [1, 2]) {
     test(`stop ${stop + 1}: a life lost after ${stretches} of its stretches begins again behind that guard`, async () => {
@@ -135,7 +134,6 @@ function tryOrder(streetIndex, kind, keys) {
   const preset = Object.keys(unitSpawns).find((key) => unitSpawns[key].role === kind);
   const x = PLAYER_X + CLOSE;
   const stage = startCast({
-    streets: LONG_STREETS,
     cast: [{ preset, x }],
     playerX: PLAYER_X,
     streetIndex,
@@ -173,7 +171,7 @@ function tryOrder(streetIndex, kind, keys) {
 }
 
 for (const [stop, streetIndex] of SHIPPED_ROUTE.entries()) {
-  const street = LONG_STREETS[streetIndex];
+  const street = SHIPPED_STREETS[streetIndex];
 
   test(`stop ${stop + 1}: each opponent of the street loses stamina to one of its blows at least`, () => {
     for (const { name: kind } of street.units) {
@@ -192,7 +190,7 @@ for (const [stop, streetIndex] of SHIPPED_ROUTE.entries()) {
 
 test('the Bruiser is first met where no blow of the street turns against the player', () => {
   const debut = SHIPPED_ROUTE.find((index) =>
-    LONG_STREETS[index].units.some(({ name }) => name === 'bruiser'),
+    SHIPPED_STREETS[index].units.some(({ name }) => name === 'bruiser'),
   );
 
   for (const keys of [ORDERS.up, ORDERS.forward, ORDERS.back]) {

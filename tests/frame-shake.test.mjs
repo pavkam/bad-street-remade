@@ -96,7 +96,7 @@ test('a shake shows the street four rows lower under the panel for one frame, th
     playfield: { camera },
   } = game;
 
-  showPanorama(game, SHIPPED_PICTURES.get('street-1'));
+  showPanorama(game, SHIPPED_PICTURES.get('pizza-block'));
   // At rest the camera looks at what lies before the street's first column, which is plain ground, and
   // nobody is in the street: a shift of that shows nothing. Here the screen is full of the street.
   camera.worldColumn = PREFILL_COLUMNS;

@@ -214,7 +214,7 @@ test('the game is the same picture at twice the pixels: nothing that is drawn kn
 
   game.hud.reset();
   game.startSession(game.newGame());
-  showPanorama(game, SHIPPED_PICTURES.get('street-1'));
+  showPanorama(game, SHIPPED_PICTURES.get('pizza-block'));
   game.playfield.camera.worldColumn = 52;
   game.playfield.camera.requestShake();
   await game.playfield.camera.shake(async () => {
@@ -242,7 +242,7 @@ test('a viewport change reprojects the same world into a new buffer without movi
   const game = createGame({ ...STAND_IN_DISPLAY, renderer });
   const { camera } = game.playfield;
 
-  showPanorama(game, SHIPPED_PICTURES.get('street-1'));
+  showPanorama(game, SHIPPED_PICTURES.get('pizza-block'));
   camera.worldColumn = 52;
   const before = game.drawFrame();
   const original = before.pixels.slice();
@@ -328,7 +328,7 @@ test('the camera moves on a shake and draws the full panorama once in both posit
     },
   };
 
-  showPanorama(game, SHIPPED_PICTURES.get('street-1'));
+  showPanorama(game, SHIPPED_PICTURES.get('pizza-block'));
   camera.worldColumn = 52;
   game.playfield.draw(surface);
   assert.deepEqual(pictures, [{ top: 0, x: 0, y: 0, height: 200 }]);

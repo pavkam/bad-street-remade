@@ -61,11 +61,11 @@ const LOOK_TURNS = 4;
 const BLOW_TURNS = 6;
 
 /**
- * The same draws every run, spread over the whole range. These hands lose a life on street one in about
- * one seed of four, so this is one that lets them through.
+ * The same draws every run from each seed, spread over the whole range. These simple hands clear a
+ * street on one life with about one seed in ten, so each street has one that lets them through.
  */
-function draws() {
-  let state = 2;
+function draws(seed) {
+  let state = seed;
 
   return (limit) => {
     state = (Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0;
@@ -74,11 +74,10 @@ function draws() {
   };
 }
 
-for (const { street, randomInteger, taps, tireless } of [
-  { street: 1, randomInteger: draws(), taps: true },
-  { street: 2, randomInteger: (limit) => limit - 1 },
-  // This one checks the long way through three stretches, not how well these simple hands fight there.
-  { street: 3, randomInteger: () => 0, tireless: true },
+for (const { street, seed, taps } of [
+  { street: 1, seed: 10, taps: true },
+  { street: 2, seed: 6 },
+  { street: 3, seed: 6, taps: true },
 ]) {
   test(`play street ${street} from the menu to the next street using only keys`, async () => {
     const keys = [...Array(street - 1).fill('1'), '3'];
@@ -112,7 +111,7 @@ for (const { street, randomInteger, taps, tireless } of [
 
           assert.equal(active.streetIndex, street);
           assert.equal(active.checkpoint, 0);
-          assert.deepEqual([...checkpoints], street < 3 ? [0, 1] : [0, 1, 2]);
+          assert.deepEqual([...checkpoints], [0, 1, 2]);
           assert.ok(scoreAtClear > 0, 'earned points in combat');
           assert.ok(active.score > scoreAtClear, 'received the time bonus');
 
@@ -125,10 +124,6 @@ for (const { street, randomInteger, taps, tireless } of [
 
           if (active.stage === 'clearing') {
             scoreAtClear = active.score;
-          }
-
-          if (tireless && playfield.units.player.role && playfield.units.player.health > 0) {
-            playfield.units.player.health = 10;
           }
 
           if (taps) {
@@ -165,7 +160,7 @@ for (const { street, randomInteger, taps, tireless } of [
           down = wanted;
         }
       },
-      { randomInteger, presentationBudget: 3000 },
+      { randomInteger: draws(seed), presentationBudget: 6000 },
     );
   });
 }

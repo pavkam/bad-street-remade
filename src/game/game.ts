@@ -45,7 +45,6 @@ import {
   SHIPPED_ROUTE,
   SHIPPED_STREETS,
 } from '../streets/shipped-streets.js';
-import { LONG_STREETS } from '../streets/long-streets.js';
 import { StagePlay } from './stage-play.js';
 import { lobby } from '../lobby/lobby.js';
 
@@ -68,10 +67,9 @@ export function game(options: GameOptions = {}): Game {
     chatterInteger,
   } = options;
   const draw = source ? checkedRandom(source) : randomInteger;
-  // The long streets stand in the shipped streets' places and are played in the same order.
-  const onShippedRoute = streets === SHIPPED_STREETS || streets === LONG_STREETS;
   const streetOrder =
-    options.streetOrder ?? (onShippedRoute ? SHIPPED_ROUTE : streets.map((_, index) => index));
+    options.streetOrder ??
+    (streets === SHIPPED_STREETS ? SHIPPED_ROUTE : streets.map((_, index) => index));
 
   for (const index of streetOrder) {
     validateInteger(index, 'streetOrder', 0, streets.length - 1);
@@ -671,7 +669,7 @@ export function game(options: GameOptions = {}): Game {
   const titles = lobby(instance);
   const nextStreetIndex =
     options.nextStreetIndex ??
-    (onShippedRoute ? nextShippedStreetIndex : (index: number) => (index + 1) % streets.length);
+    (streets === SHIPPED_STREETS ? nextShippedStreetIndex : (index: number) => (index + 1) % streets.length);
   const stagePlay = new StagePlay(instance, nextStreetIndex);
   const scores = highScores(instance);
 

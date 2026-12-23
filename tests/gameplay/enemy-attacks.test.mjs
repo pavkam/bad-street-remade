@@ -389,14 +389,15 @@ function seeded(seed) {
 }
 
 // Streets two and four: their gorillas walk in and never throw, however long the player waits.
-// Street two's first gorilla is its guard, so the view starts past his mark.
-for (const [streetIndex, percent] of [
-  [1, 70],
-  [3, 0],
+// Street two's last gorilla has room to walk in, so that one starts from the last restart point, past
+// his mark.
+for (const [streetIndex, checkpoint, percent] of [
+  [1, 2, 95],
+  [3, 0, 0],
 ]) {
   for (const seed of [3, 4, 6, 9]) {
     test(`no banana flies on street ${streetIndex + 1}, seed ${seed}`, () => {
-      const stage = startStreet({ streetIndex, random: seeded(seed) });
+      const stage = startStreet({ streetIndex, checkpoint, random: seeded(seed) });
       const { camera } = stage.game.playfield;
       let near = 0;
 

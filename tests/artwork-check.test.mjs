@@ -25,9 +25,9 @@ function street(play) {
 }
 
 /**
- * What the check says of the shipped ten, once per street, wave, spawn and kind (the same wave is
+ * What the check says of the shipped streets, once per street, wave, spawn and kind (the same wave is
  * reported for each restart point that plays it). Keep the expected capacity warnings explicit.
- * All nineteen are the engine's first limit, two enemies at a time: the
+ * All fifteen are the engine's first limit, two enemies at a time: the
  * spawn that comes while two others of its wave are alive.
  * - waits: the script spawns the actors back to back and the engine retries the later one until one
  *   of the two enemies has left, so the wave arrives in turns;
@@ -36,20 +36,16 @@ function street(play) {
  */
 const SHIPPED = [
   [1, 'Granny with bulldog', 'Bulldog', 'enemy-limit', 'waits'],
-  [3, 'First thug', 'Granny', 'enemy-limit', 'skipped'],
-  [3, 'First thug', 'Thug wave', 'enemy-limit', 'skipped'],
+  [3, 'First thug', 'Granny', 'enemy-limit', 'waits'],
   [4, 'Checkpoint shorty', 'Gorilla wave', 'enemy-limit', 'skipped'],
-  [5, 'Checkpoint shorty', 'Slow thug wave', 'enemy-limit', 'skipped'],
-  [6, 'Repeated thug', 'Checkpoint granny', 'enemy-limit', 'waits'],
   [7, 'Closing gorilla', 'Closing granny', 'enemy-limit', 'waits'],
   [8, 'First patrolling black belt', 'Third patrolling black belt', 'enemy-limit', 'waits'],
   [9, 'First checkpoint bruiser', 'Checkpoint gorilla', 'enemy-limit', 'waits'],
-  [9, 'Final margin thug', 'Final bulldog', 'enemy-limit', 'skipped'],
-  [9, 'Final margin thug', 'Final shorty', 'enemy-limit', 'skipped'],
-  [9, 'Final margin thug', 'Patrolling Black Belt wave', 'enemy-limit', 'skipped'],
+  [9, 'Final margin thug', 'Final bulldog', 'enemy-limit', 'waits'],
+  [9, 'Final margin thug', 'Final shorty', 'enemy-limit', 'waits'],
   [9, 'Closing black belt', 'Closing margin thug', 'enemy-limit', 'waits'],
   [10, 'Margin thug', 'Dribbler checkpoint guard', 'enemy-limit', 'waits'],
-  [10, 'Final thug', 'Biker wave', 'enemy-limit', 'skipped'],
+  [10, 'Shorty on his roadwork', 'Biker wave', 'enemy-limit', 'skipped'],
   [10, 'Final dribbler', 'Final repeated thug', 'enemy-limit', 'waits'],
   [10, 'Final dribbler', 'Final margin thug', 'enemy-limit', 'waits'],
   [10, 'Final dribbler', 'First closing biker', 'enemy-limit', 'waits'],

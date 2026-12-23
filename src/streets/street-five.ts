@@ -1,7 +1,7 @@
 import { jumpKick, piledriver, spinKick } from '../units/player.js';
 import { dribbler } from '../units/enemies/dribbler.js';
 import { bulldog } from '../units/enemies/bulldog.js';
-import { bruiser } from '../units/enemies/bruiser.js';
+import { gorilla } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';
 import { thug } from '../units/enemies/thug.js';
 import { biker } from '../units/enemies/biker.js';
@@ -11,47 +11,65 @@ import {
   fromRight,
   panorama,
   repeatedFromRight,
+  rushFromLeft,
   slowFromRight,
   street,
 } from './engine/index.js';
 import sneakerWall from '../../assets/graphics/panoramas/sneaker-wall.png';
+import pawnShop from '../../assets/graphics/panoramas/pawn-shop.png';
 import elStairs from '../../assets/graphics/panoramas/el-stairs.png';
+import subwayEntrance from '../../assets/graphics/panoramas/subway-entrance.png';
 import basketballCourt from '../../assets/graphics/panoramas/basketball-court.png';
+import handballWall from '../../assets/graphics/panoramas/handball-wall.png';
 import motoGarage from '../../assets/graphics/panoramas/moto-garage.png';
+import hoopAlley from '../../assets/graphics/panoramas/hoop-alley.png';
 import toBank from '../../assets/graphics/panoramas/to-bank.png';
 import filmPosters from '../../assets/graphics/panoramas/film-posters.png';
 
+/**
+ * The fifth street, under the elevated line to the basketball court. The first Dribbler comes alone
+ * by the subway before one guards the court.
+ */
 export const fifthStreet = street({
-  units: [bruiser, thug, shorty, granny, bulldog, dribbler, biker],
-  timeLimitSeconds: 150,
+  units: [gorilla, thug, shorty, granny, bulldog, dribbler, biker],
+  timeLimitSeconds: 300,
   enemyReach: 64,
+  // Three restart points of its own: none comes in from the street before or goes on to the next.
+  keepsRestartPointsToItself: true,
   attacks: { up: jumpKick, forward: piledriver, back: spinKick, upForward: jumpKick },
   panorama: panorama(
-    'street-5',
+    'court',
     sneakerWall,
+    pawnShop,
     elStairs,
+    subwayEntrance,
     basketballCourt,
+    handballWall,
     motoGarage,
+    hoopAlley,
     toBank,
     filmPosters,
   ),
   marks: [
-    { id: 'slow-thug-wave', percent: 23.61 },
-    { id: 'thug-checkpoint-fight', percent: 40.34 },
-    { id: 'bulldog-and-repeated-thugs', percent: 64.38 },
-    { id: 'dribbler-fight', percent: 73.82 },
-    { id: 'biker-finale', percent: 94.42 },
+    { id: 'slow-thug-wave', percent: 12 },
+    { id: 'first-guard', percent: 28 },
+    { id: 'subway-dribbler', percent: 38 },
+    { id: 'bulldog-and-repeated-thugs', percent: 47 },
+    { id: 'second-guard', percent: 60 },
+    { id: 'lot-gorilla', percent: 72 },
+    { id: 'last-thug-wave', percent: 80 },
+    { id: 'biker-finale', percent: 94 },
   ],
   checkpoints: [
     {
       *play(scene) {
-        yield* scene.spawn(bruiser, 'Opening bruiser');
+        yield* scene.spawn(thug, 'Opening rush', rushFromLeft);
         yield* scene.spawn(thug, 'Opening thug', slowFromRight);
         yield scene.waitPast('slow-thug-wave');
         scene.triggerEnemyTimeouts(thug, fromRight);
         do {
           yield* scene.spawn(thug, 'Slow thug wave', slowFromRight);
-        } while (yield scene.repeatThrough('thug-checkpoint-fight'));
+        } while (yield scene.repeatThrough('first-guard'));
 
         yield* scene.focus('First checkpoint thug', function* (focus) {
           yield* focus.spawn(thug, 'First checkpoint thug', repeatedFromRight);
@@ -63,10 +81,13 @@ export const fifthStreet = street({
       },
     },
     {
-      at: 23.18,
-      timePenaltySeconds: 30,
+      // Forty columns before the first guards' mark, where the camera stood for that fight.
+      at: 19.06,
+      timePenaltySeconds: 60,
       *play(scene) {
         yield* scene.spawn(granny, 'Checkpoint granny', fromLeft);
+        yield scene.waitPast('subway-dribbler');
+        yield* scene.spawn(dribbler, 'Dribbler by the subway');
         do {
           yield* scene.spawn(thug, 'Slow thug wave', slowFromRight);
         } while (yield scene.repeatThrough('bulldog-and-repeated-thugs'));
@@ -75,7 +96,7 @@ export const fifthStreet = street({
         yield* scene.spawn(bulldog, 'Bulldog');
         do {
           yield* scene.spawn(thug, 'Repeated thug wave', repeatedFromRight);
-        } while (yield scene.repeatThrough('dribbler-fight'));
+        } while (yield scene.repeatThrough('second-guard'));
 
         yield* scene.focus('Dribbler checkpoint guard', function* (focus) {
           const guard = yield* focus.spawn(dribbler, 'Dribbler checkpoint guard');
@@ -88,12 +109,17 @@ export const fifthStreet = street({
       },
     },
     {
-      at: 56.65,
-      timePenaltySeconds: 40,
+      // Forty columns before the Dribbler's mark.
+      at: 51.12,
+      timePenaltySeconds: 130,
       // The last gate holds ten columns early.
-      gate: 95.71,
+      gate: 97.76,
       *play(scene) {
         yield* scene.spawn(granny, 'Final granny', fromLeft);
+        yield* scene.arriveAt('lot-gorilla');
+        yield* scene.spawn(gorilla, 'Gorilla in the back lot');
+        yield* scene.spawn(bulldog, 'Bulldog in the back lot');
+        yield* scene.arriveAt('last-thug-wave', bulldog);
         do {
           yield* scene.spawn(thug, 'Slow thug wave', slowFromRight);
         } while (yield scene.repeatThrough('biker-finale'));

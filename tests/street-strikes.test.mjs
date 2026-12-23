@@ -5,29 +5,6 @@ import { unitKinds } from './adapters/shipped.mjs';
 import { Facing } from '../dist/units/facing.js';
 import { Interruption } from '../dist/units/state.js';
 import { startCast } from './adapters/play-stage.mjs';
-import { CLASSIC_STREETS } from '../dist/streets/classic-streets.js';
-
-// The player's attacks by street, as the player once held them in a table by street number: streets
-// 1 to 5 bring one pair each and give the player a spinning kick. Streets 6 to 10 repeat the pairs without it.
-const PAIRS = [
-  { up: actions.punchCombo, forward: actions.headbutt },
-  { up: actions.swingOpponent, forward: actions.kneeDrive },
-  { up: actions.risingLowBlow, forward: actions.turningKnee },
-  { up: actions.overheadThrow, forward: actions.twoHandedPunch },
-  // The kick also answers attack with up and forward, which no other pair does.
-  { up: actions.jumpKick, forward: actions.piledriver, upForward: actions.jumpKick },
-];
-
-test('each shipped street names the attacks the player had on it', () => {
-  assert.equal(CLASSIC_STREETS.length, 10);
-
-  for (const [index, street] of CLASSIC_STREETS.entries()) {
-    assert.deepEqual(street.attacks, {
-      ...PAIRS[index % 5],
-      ...(index < 5 ? { back: actions.spinKick } : {}),
-    });
-  }
-});
 
 // A strike goes through the units in the order of play, the newest first, and lands on the first it can.
 test('the player strikes the newest eligible unit and the opponent gauge follows it', () => {

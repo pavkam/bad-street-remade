@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { menu } from '../dist/lobby/menu.js';
-import { LONG_STREETS } from '../dist/streets/long-streets.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 import { drawnBy, screenLines, watchCards } from './adapters/recording-surface.mjs';
@@ -22,7 +21,7 @@ const panel = (game) =>
 async function run(onBoundary) {
   const host = testHost({ onBoundary: (name) => onBoundary(name, game), presentationBudget: 9000 });
 
-  const game = watchCards(createGame({ ...STAND_IN_DISPLAY, ...host, streets: LONG_STREETS }));
+  const game = watchCards(createGame({ ...STAND_IN_DISPLAY, ...host }));
 
   await game.run();
 
@@ -161,7 +160,7 @@ test('god mode is off by default, can be switched off in play, and then lives co
 });
 
 test('god mode checks what it is given, and a stage past the last is the last', () => {
-  const game = createGame({ streets: LONG_STREETS });
+  const game = createGame();
 
   assert.throws(() => game.setGodMode('yes'), TypeError);
   assert.throws(() => game.setGodMode(true, 0), RangeError);

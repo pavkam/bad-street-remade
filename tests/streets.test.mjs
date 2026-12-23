@@ -2,13 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FAMILIES } from '../dist/units/families.js';
 import { game as createGame } from '../dist/game/game.js';
-import { CLASSIC_STREETS } from '../dist/streets/classic-streets.js';
-import { firstStreet } from '../dist/streets/street-one.js';
+import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 import { scheduleFixture } from './adapters/street-fixture.mjs';
 
 const selected = process.env.BADSTR_TEST_STREET ? Number(process.env.BADSTR_TEST_STREET) : null;
 
-for (const [index, definition] of CLASSIC_STREETS.entries()) {
+for (const [index, definition] of SHIPPED_STREETS.entries()) {
   const number = index + 1;
 
   if (selected && number !== selected) {
@@ -34,7 +33,11 @@ for (const [index, definition] of CLASSIC_STREETS.entries()) {
       test(`Street ${number} checkpoint ${checkpoint}: complete schedule under ${scenario}`, () => {
         const current = scheduleFixture(number, checkpoint, scenario);
 
-        for (let tick = 0; tick < 960 && !current.game.playfield.encounter.state.finished; tick++) {
+        for (
+          let tick = 0;
+          tick < 1500 && !current.game.playfield.encounter.state.finished;
+          tick++
+        ) {
           current.advance(tick);
         }
 
@@ -74,10 +77,9 @@ test('native stage progression preserves the shipped variant order and rejects i
   for (const [variant, checkpoint] of [
     [0, 0],
     [255, 0],
-    [1, 2],
-    [2, 2],
-    [3, 3],
+    [1, 3],
     [10, 3],
+    [14, 3],
   ]) {
     game.session.active.streetIndex = variant - 1;
     game.session.active.checkpoint = checkpoint;
@@ -91,7 +93,7 @@ test('a game given its own copy of the families still selects the authored sched
 
   custom.session.active.streetIndex = 0;
   custom.loadStreet();
-  assert.equal(custom.playfield.encounter.street, firstStreet);
+  assert.equal(custom.playfield.encounter.street, SHIPPED_STREETS[0]);
 });
 
 test('no shipped street has a mark inside its opening picture', async () => {

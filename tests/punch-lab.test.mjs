@@ -8,7 +8,6 @@ import { entrance, exchange, solo, SOLO } from '../dist/examples/punch-lab/clips
 import { isOf } from '../dist/examples/punch-lab/film.js';
 import { soundScenes } from '../dist/examples/punch-lab/sound-scenes.js';
 import { stagesWith, stops } from '../dist/examples/punch-lab/stops.js';
-import { LONG_STREETS } from '../dist/streets/long-streets.js';
 import * as sounds from '../dist/sounds/index.js';
 import { buttonOrders, idle, lowGrab } from '../dist/units/player.js';
 import { Facing } from '../dist/units/facing.js';
@@ -144,7 +143,7 @@ test('up and forward together does in the lab what it does on every stage', () =
     lab.bind('up', attacks.up);
     assert.equal(
       lab.street.attacks.upForward,
-      LONG_STREETS[SHIPPED_ROUTE[index]].attacks.upForward,
+      SHIPPED_STREETS[SHIPPED_ROUTE[index]].attacks.upForward,
       `stage ${index + 1}`,
     );
   }

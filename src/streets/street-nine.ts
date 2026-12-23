@@ -1,9 +1,10 @@
-import { overheadThrow, twoHandedPunch } from '../units/player.js';
+import { spinKick, turningKnee, uppercut } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { bruiser } from '../units/enemies/bruiser.js';
 import { gorilla, throwingBananas } from '../units/enemies/gorilla.js';
 import { granny } from '../units/enemies/granny.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
+import { oldMan } from '../units/enemies/old-man.js';
 import { thug } from '../units/enemies/thug.js';
 import { shorty } from '../units/enemies/shorty.js';
 import {
@@ -16,37 +17,57 @@ import {
   street,
 } from './engine/index.js';
 import funhouse from '../../assets/graphics/panoramas/funhouse.png';
+import strongmanBell from '../../assets/graphics/panoramas/strongman-bell.png';
 import ticketBooth from '../../assets/graphics/panoramas/ticket-booth.png';
+import candyFloss from '../../assets/graphics/panoramas/candy-floss.png';
 import ferrisWheel from '../../assets/graphics/panoramas/ferris-wheel.png';
+import ghostTrain from '../../assets/graphics/panoramas/ghost-train.png';
 import carousel from '../../assets/graphics/panoramas/carousel.png';
+import duckShoot from '../../assets/graphics/panoramas/duck-shoot.png';
 import prizeBooth from '../../assets/graphics/panoramas/prize-booth.png';
+import dodgems from '../../assets/graphics/panoramas/dodgems.png';
 import mirrors from '../../assets/graphics/panoramas/mirrors.png';
+import fishBowlStall from '../../assets/graphics/panoramas/fish-bowl-stall.png';
 import toRamen from '../../assets/graphics/panoramas/to-ramen.png';
 
+/**
+ * The ninth street, the fair. A gorilla holds the first fight that stops the walk and two Bruisers
+ * the second, and a gorilla throws bananas on the midway.
+ */
 export const ninthStreet = street({
-  units: [gorilla, blackBelt, granny, thug, shorty, bruiser, bulldog],
-  timeLimitSeconds: 150,
+  units: [gorilla, blackBelt, granny, thug, shorty, bruiser, bulldog, oldMan],
+  timeLimitSeconds: 300,
   enemyReach: 64,
   fastMomentum: true,
-  attacks: { up: overheadThrow, forward: twoHandedPunch },
+  // Three restart points of its own: none comes in from the street before or goes on to the next.
+  keepsRestartPointsToItself: true,
+  attacks: { up: uppercut, forward: turningKnee, back: spinKick },
   panorama: panorama(
-    'street-9',
+    'fair',
     funhouse,
+    strongmanBell,
     ticketBooth,
+    candyFloss,
     ferrisWheel,
+    ghostTrain,
     carousel,
+    duckShoot,
     prizeBooth,
+    dodgems,
     mirrors,
+    fishBowlStall,
     toRamen,
   ),
   marks: [
-    { id: 'black-belt-and-granny', percent: 23.31 },
-    { id: 'patrolling-black-belt', percent: 27.54 },
-    { id: 'black-belt-and-thug', percent: 33.9 },
-    { id: 'gorilla-fight', percent: 42.8 },
-    { id: 'shorty-and-thug', percent: 74.15 },
-    { id: 'bruiser-fight', percent: 82.2 },
-    { id: 'closing-black-belt', percent: 99.15 },
+    { id: 'black-belt-and-granny', percent: 11 },
+    { id: 'patrolling-black-belt', percent: 14 },
+    { id: 'black-belt-and-thug', percent: 19 },
+    { id: 'first-guard', percent: 28 },
+    { id: 'shorty-and-thug', percent: 48 },
+    { id: 'second-guard', percent: 60 },
+    { id: 'midway-gorilla', percent: 72 },
+    { id: 'black-belt-wave', percent: 81 },
+    { id: 'closing-black-belt', percent: 97 },
   ],
   checkpoints: [
     {
@@ -62,7 +83,7 @@ export const ninthStreet = street({
         yield* scene.arriveAt('black-belt-and-thug');
         yield* scene.spawn(blackBelt, 'Second patrolling black belt', patrolling);
         yield* scene.spawn(thug, 'Repeated thug', repeatedFromRight);
-        yield scene.waitPast('gorilla-fight');
+        yield scene.waitPast('first-guard');
         // Unlike most fights, nothing is timed out when scrolling pauses.
         yield* scene.focus('Checkpoint gorilla', function* (focus) {
           yield* focus.spawn(gorilla, 'Checkpoint gorilla', patrolling);
@@ -77,8 +98,9 @@ export const ninthStreet = street({
       },
     },
     {
-      at: 25.85,
-      timePenaltySeconds: 30,
+      // Forty columns before the gorilla's mark, where the camera stood for that fight.
+      at: 19.26,
+      timePenaltySeconds: 60,
       *play(scene) {
         yield* scene.spawn(blackBelt, 'Checkpoint black belt', patrolling);
         do {
@@ -88,7 +110,7 @@ export const ninthStreet = street({
         scene.triggerEnemyTimeouts();
         yield* scene.spawn(shorty, 'Shorty');
         yield* scene.spawn(thug, 'Repeated thug', repeatedFromRight);
-        yield* scene.arriveAt('bruiser-fight');
+        yield* scene.arriveAt('second-guard');
         yield* scene.focus('First checkpoint bruiser', function* (focus) {
           yield* focus.spawn(bruiser, 'First checkpoint bruiser');
           yield* focus.spawn(bruiser, 'Second checkpoint bruiser');
@@ -101,13 +123,18 @@ export const ninthStreet = street({
       },
     },
     {
-      at: 65.25,
-      timePenaltySeconds: 40,
+      // Forty columns before the Bruisers' mark.
+      at: 51.3,
+      timePenaltySeconds: 130,
       *play(scene) {
         yield* scene.spawn(thug, 'Final margin thug', marginFromRight);
         yield* scene.spawn(granny, 'Final granny', fromLeft);
         yield* scene.spawn(bulldog, 'Final bulldog');
         yield* scene.spawn(shorty, 'Final shorty');
+        yield* scene.arriveAt('midway-gorilla');
+        yield* scene.spawn(gorilla, 'Gorilla on the midway', throwingBananas);
+        yield* scene.spawn(oldMan, 'Old man at the fair', fromRight);
+        yield* scene.arriveAt('black-belt-wave');
         do {
           yield* scene.spawn(blackBelt, 'Patrolling Black Belt wave', patrolling);
         } while (yield scene.repeatThrough('closing-black-belt'));

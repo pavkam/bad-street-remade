@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
-import { CLASSIC_STREETS } from '../dist/streets/classic-streets.js';
+import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 import { street } from '../dist/streets/engine/index.js';
 
 test('street lookup returns the authored definitions with their reach and momentum', () => {
@@ -9,15 +9,15 @@ test('street lookup returns the authored definitions with their reach and moment
 
   assert.equal('stages' in game, false);
 
-  for (const [index, definition] of CLASSIC_STREETS.entries()) {
+  for (const [index, definition] of SHIPPED_STREETS.entries()) {
     game.startSession(game.newGame(index));
     assert.equal(game.street, definition);
   }
 
-  // The enemies' reach in world units, and the fast momentum from the sixth street on.
+  // The enemies' reach in world units, and the fast momentum from the sixth street of the list on.
   assert.deepEqual(
-    CLASSIC_STREETS.map((definition) => [definition.enemyReach, definition.fastMomentum ?? false]),
-    [54, 60, 60, 64, 64, 64, 64, 64, 64, 64].map((reach, index) => [reach, index >= 5]),
+    SHIPPED_STREETS.map((definition) => [definition.enemyReach, definition.fastMomentum ?? false]),
+    [54, 60, 60, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64].map((reach, index) => [reach, index >= 5]),
   );
 
   for (const index of [-1, 14, 255, NaN]) {
@@ -25,36 +25,54 @@ test('street lookup returns the authored definitions with their reach and moment
   }
 });
 
-// Each street's time limit and the street that follows it, by displayed street number.
-const timeLimits = {
-  1: 160,
-  2: 150,
-  3: 150,
-  4: 150,
-  5: 150,
-  6: 120,
-  7: 130,
-  8: 140,
-  9: 150,
-  10: 150,
+// Each street's seconds from its opening and from its two restart points, by its place in the list.
+const secondsFrom = {
+  1: [320, 260, 190],
+  2: [300, 240, 170],
+  3: [300, 240, 170],
+  4: [300, 240, 170],
+  5: [300, 240, 170],
+  6: [240, 190, 140],
+  7: [260, 210, 150],
+  8: [280, 225, 160],
+  9: [300, 240, 170],
+  10: [300, 240, 170],
+  11: [300, 240, 170],
+  12: [300, 240, 170],
+  13: [300, 240, 170],
+  14: [320, 260, 190],
 };
-// Streets 11 to 14 (Bank Row, the Strip, Bingo Avenue and the Plaza) come between the ten.
-const successors = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 11, 6: 12, 7: 9, 8: 13, 9: 8, 10: 14 };
+// The street that follows each one on the route. Fourteen, the Plaza, is the last.
+const successors = {
+  1: 2,
+  2: 3,
+  3: 4,
+  4: 5,
+  5: 11,
+  11: 6,
+  6: 12,
+  12: 7,
+  7: 9,
+  9: 8,
+  8: 13,
+  13: 10,
+  10: 14,
+};
 
 test('a street refuses a time limit the clock cannot count or the panel cannot show', () => {
-  const withLimit = (timeLimitSeconds) => () => street({ ...CLASSIC_STREETS[0], timeLimitSeconds });
+  const withLimit = (timeLimitSeconds) => () => street({ ...SHIPPED_STREETS[0], timeLimitSeconds });
 
-  for (const limit of [31, 95, 90, 999]) {
+  for (const limit of [131, 195, 190, 999]) {
     assert.doesNotThrow(withLimit(limit), String(limit));
   }
 
-  // Its last restart point takes 30 seconds off: nothing would be left to play in.
-  assert.throws(withLimit(30), /leaves nothing of its 30/);
+  // Its last restart point takes 130 seconds off: nothing would be left to play in.
+  assert.throws(withLimit(130), /leaves nothing of its 130/);
   assert.doesNotThrow(() =>
     street({
-      ...CLASSIC_STREETS[0],
+      ...SHIPPED_STREETS[0],
       timeLimitSeconds: 1,
-      checkpoints: [CLASSIC_STREETS[0].checkpoints[0]],
+      checkpoints: [SHIPPED_STREETS[0].checkpoints[0]],
     }),
   );
 
@@ -68,16 +86,16 @@ function startClock({ session, street }) {
   session.startClock(street.secondsFrom(session.active.checkpoint));
 }
 
-test('a street of 95 seconds counts, takes its restart penalty and pays its bonus from whole seconds', () => {
-  const [first] = CLASSIC_STREETS;
-  const streets = [street({ ...first, timeLimitSeconds: 95 })];
+test('a street of 195 seconds counts, takes its restart penalty and pays its bonus from whole seconds', () => {
+  const [first] = SHIPPED_STREETS;
+  const streets = [street({ ...first, timeLimitSeconds: 195 })];
   const { checkpoints } = first;
 
-  assert.equal(checkpoints[1].timePenaltySeconds, 30);
+  assert.equal(checkpoints[1].timePenaltySeconds, 60);
 
   for (const [checkpoint, seconds] of [
-    [0, 95],
-    [1, 65],
+    [0, 195],
+    [1, 135],
   ]) {
     const game = createGame({ streets });
 
@@ -97,27 +115,17 @@ test('a street of 95 seconds counts, takes its restart penalty and pays its bonu
 });
 
 test('street timers apply each checkpoint penalty and progression rolls the display to 10', () => {
-  for (const [id, seconds] of Object.entries(timeLimits)) {
+  for (const [id, allowances] of Object.entries(secondsFrom)) {
     const variant = Number(id);
 
-    assert.equal(CLASSIC_STREETS[variant - 1].timeLimitSeconds, seconds);
-
-    const restartPoints = CLASSIC_STREETS[variant - 1].checkpoints;
-
-    // The restart points take 0, 30 and 40 seconds off, in order.
-    assert.deepEqual(
-      restartPoints.map(({ timePenaltySeconds }) => timePenaltySeconds ?? 0),
-      [0, 30, 40].slice(0, restartPoints.length),
-    );
-
-    for (const [checkpoint, { timePenaltySeconds: penalty = 0 }] of restartPoints.entries()) {
+    for (const [checkpoint, seconds] of allowances.entries()) {
       const game = createGame();
 
       Object.assign(game.session.active, { streetIndex: variant - 1, checkpoint, stageNumber: 9 });
 
       startClock(game);
 
-      assert.equal(game.session.secondsRemaining, seconds - penalty);
+      assert.equal(game.session.secondsRemaining, seconds);
       const successor = successors[variant];
 
       // The last street has no successor: the record stays where it is.
@@ -126,26 +134,19 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
       assert.equal(game.session.active.stageNumber, successor === undefined ? 9 : 10);
     }
 
-    // A restart point the street does not have is an error, not another street's penalty; street 6
-    // alone is entered at a third one, after street 5 or 10 (tests/clear-delay-death.test.mjs).
+    // A restart point the street does not have is an error, not another street's penalty.
     const game = createGame();
 
     Object.assign(game.session.active, {
       streetIndex: variant - 1,
-      checkpoint: restartPoints.length,
+      checkpoint: allowances.length,
     });
-
-    if (variant === 6) {
-      startClock(game);
-      assert.equal(game.session.secondsRemaining, seconds - 40);
-    } else {
-      assert.throws(() => startClock(game), RangeError);
-    }
+    assert.throws(() => startClock(game), RangeError);
   }
 });
 
 test('a street factory returns independent methods with no route metadata', () => {
-  const definition = street({ ...CLASSIC_STREETS[0], timeLimitSeconds: 100 });
+  const definition = street({ ...SHIPPED_STREETS[0], timeLimitSeconds: 200 });
   const { columnAt, percentOf, restartAt, secondsFrom } = definition;
 
   assert.equal(Object.getPrototypeOf(definition), Object.prototype);
@@ -154,12 +155,12 @@ test('a street factory returns independent methods with no route metadata', () =
   assert.equal(columnAt(100), definition.columns);
   assert.equal(percentOf(definition.marks[0].id), definition.marks[0].percent);
   assert.equal(restartAt(1).opens, definition.checkpoints[1]);
-  assert.equal(secondsFrom(1), 70);
-  assert.equal(CLASSIC_STREETS[0].secondsFrom(1), 130);
+  assert.equal(secondsFrom(1), 140);
+  assert.equal(SHIPPED_STREETS[0].secondsFrom(1), 260);
 });
 
 test('street authoring rejects invalid checkpoints and ambiguous marks', () => {
-  const first = CLASSIC_STREETS[0];
+  const first = SHIPPED_STREETS[0];
   const mark = first.marks[0];
 
   assert.throws(() => street({ ...first, checkpoints: [] }), /opening checkpoint/);
@@ -169,7 +170,7 @@ test('street authoring rejects invalid checkpoints and ambiguous marks', () => {
 });
 
 test('custom lists can reorder and repeat the same street without sharing encounter state', () => {
-  const [first, second] = CLASSIC_STREETS;
+  const [first, second] = SHIPPED_STREETS;
   const game = createGame({ streets: [second, first, second] });
 
   game.startSession(game.newGame());
@@ -195,7 +196,7 @@ test('custom lists can reorder and repeat the same street without sharing encoun
 test('the game checks a route only at completion and rejects an invalid result before changing progress', () => {
   const calls = [];
   const game = createGame({
-    streets: CLASSIC_STREETS.slice(0, 2),
+    streets: SHIPPED_STREETS.slice(0, 2),
     nextStreetIndex(index) {
       calls.push(index);
 

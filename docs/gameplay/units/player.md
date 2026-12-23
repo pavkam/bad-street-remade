@@ -37,7 +37,7 @@ Hold a direction with Attack to choose a move. **Forward** means the way your fi
 
 A jump has a rising tune, and the [camera follows it](../streets/scrolling.md#following-a-jump).
 
-Standing and running jumps build momentum. It fades as you move or wait. Closely spaced jumps can change a tucked jump into a higher jump, then a lower raised jump at peak momentum. Momentum fades faster from [Street Six](../streets/index.md#street-six) onward. Starting a street or restarting from a [checkpoint](../streets/checkpoints.md) clears it.
+Standing and running jumps build momentum. It fades as you move or wait. Closely spaced jumps can change a tucked jump into a higher jump, then a lower raised jump at peak momentum. Momentum fades faster from [Bank Row](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza) onward. Starting a street or restarting from a [checkpoint](../streets/checkpoints.md) clears it.
 
 A quick tap is never lost. A tap of Left or Right turns him on the spot; hold the arrow to walk. If the fighter is in the middle of a step or finishing a move, the tap waits for him with the direction you held, for about a fifth of a second.
 
@@ -75,7 +75,7 @@ Most strikes finish in a ready stance. Press Attack again, or change the directi
 
 ## Grab and swing
 
-On Streets Two and Seven, Up and Attack catches an opponent and swings them from side to side. Both of you stay on the spot. Your fighter turns about and the opponent goes with your hands, even one you caught from behind. When you let go of the command, the throw goes to the side you end up facing. A swing begun close to the right edge of your walk first steps in a little, so there is room for it.
+On Streets Two and Six, Up and Attack catches an opponent and swings them from side to side. Both of you stay on the spot. Your fighter turns about and the opponent goes with your hands, even one you caught from behind. When you let go of the command, the throw goes to the side you end up facing. A swing begun close to the right edge of your walk first steps in a little, so there is room for it.
 
 ## Picking your moment
 

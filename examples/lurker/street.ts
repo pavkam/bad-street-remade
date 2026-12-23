@@ -1,11 +1,15 @@
-// A street of its own, written from docs/authoring-streets.md: the zoo picture and
-// restart points, a ninety-second limit, and the Lurker (lurker.ts) as its cast. Where it stands in
+// A street of its own, written from docs/authoring-streets.md: five blocks of the zoo, a restart
+// point, a ninety-second limit, and the Lurker (lurker.ts) as its cast. Where it stands in
 // the order is the caller's: a test puts it eleventh, the page first.
 import { headbutt, punchCombo, spinKick } from 'badstr/units/player.js';
 import { thug } from 'badstr/units/enemies/thug.js';
 import { lurker } from './lurker.js';
-import { fromRight, rushFromRight, street } from 'badstr/streets/engine/index.js';
-import { secondStreet } from 'badstr/streets/street-two.js';
+import { fromRight, panorama, rushFromRight, street } from 'badstr/streets/engine/index.js';
+import parkBench from '../../assets/graphics/panoramas/park-bench.png';
+import zooGate from '../../assets/graphics/panoramas/zoo-gate.png';
+import bentBars from '../../assets/graphics/panoramas/bent-bars.png';
+import snackCart from '../../assets/graphics/panoramas/snack-cart.png';
+import toWash from '../../assets/graphics/panoramas/to-wash.png';
 
 /** A street with two entrances, a guard fight and a shared escort. */
 export const lurkerStreet = street({
@@ -13,7 +17,7 @@ export const lurkerStreet = street({
   timeLimitSeconds: 90,
   enemyReach: 60,
   attacks: { up: punchCombo, forward: headbutt, back: spinKick },
-  panorama: secondStreet.panorama,
+  panorama: panorama('lurker-walk', parkBench, zooGate, bentBars, snackCart, toWash),
   marks: [
     { id: 'first', percent: 20 },
     { id: 'second', percent: 45 },

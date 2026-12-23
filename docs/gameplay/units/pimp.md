@@ -40,4 +40,4 @@ He has his own face on the panel. His cane knocks like the Old man's, the back o
 
 ## Where
 
-[The Strip](../streets/index.md), where the night clubs are.
+He first appears on the Strip, where the night clubs are. In the order of the route: [the Strip](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza), [Seven](../streets/index.md#street-seven), [Ten](../streets/index.md#street-ten) and [the Plaza](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza).

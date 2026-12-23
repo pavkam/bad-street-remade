@@ -38,4 +38,4 @@ She has her own face on the panel. Her handbag swishes and jingles on its chain,
 
 ## Where
 
-[The Strip](../streets/index.md).
+In the order of the route: [the Strip](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza), [Seven](../streets/index.md#street-seven) and [the Plaza](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza). A [pimp](pimp.md) can also call them in on Street Ten.

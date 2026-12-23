@@ -1,5 +1,4 @@
-import { LONG_STREETS } from 'badstr/streets/long-streets.js';
-import { SHIPPED_ROUTE } from 'badstr/streets/shipped-streets.js';
+import { SHIPPED_ROUTE, SHIPPED_STREETS } from 'badstr/streets/shipped-streets.js';
 import type { Image } from 'badstr/rendering/index.js';
 import type { PlayerAction } from 'badstr/units/player.js';
 import { ok, requiredAt } from 'badstr/utils.js';
@@ -45,7 +44,7 @@ function nameOf(action: PlayerAction | undefined): Move {
 }
 
 export const stops: readonly Stop[] = SHIPPED_ROUTE.map((index, place) => {
-  const { attacks, panorama } = requiredAt(LONG_STREETS, index);
+  const { attacks, panorama } = requiredAt(SHIPPED_STREETS, index);
   const [name, shows] = requiredAt(NAMES, place);
 
   return {

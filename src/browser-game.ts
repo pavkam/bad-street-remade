@@ -2,7 +2,6 @@ import type { AudioSink } from './audio/index.js';
 import { AUDIO_POLL_MS } from './audio/time.js';
 import { browserAudioSink } from './audio/browser-audio-sink.js';
 import { game } from './game/game.js';
-import { LONG_STREETS } from './streets/long-streets.js';
 import { cosmeticRandom } from './playfield/chatter.js';
 import type { Game, GameArtwork, GameOptions, TimingProvider } from './game/index.js';
 import { validateGame } from './game/validation.js';
@@ -143,8 +142,7 @@ export function browserGame(
       clock: page,
       speaker,
       renderer,
-      // The page plays the long streets unless it brings its own.
-      streets: streets ?? LONG_STREETS,
+      streets,
       nextStreetIndex,
       families,
       chatterInteger: smallTalk,

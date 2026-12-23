@@ -11,7 +11,7 @@ import { fighter } from '../dist/units/enemies/fighter.js';
 import { standardExit } from '../dist/units/enemies/walks.js';
 import { cast } from '../dist/playfield/cast.js';
 import { step } from '../dist/units/shared/frames.js';
-import { CLASSIC_STREETS } from '../dist/streets/classic-streets.js';
+import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 import { street } from '../dist/streets/engine/index.js';
 import { UnitKind } from './adapters/unit-kinds.mjs';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
@@ -76,13 +76,13 @@ const charger = { entries: { right: CHARGER_SPAWN } };
 const families = [...FAMILIES, CHARGER];
 
 const streets = [
-  ...CLASSIC_STREETS,
+  ...SHIPPED_STREETS,
   street({
     timeLimitSeconds: 60,
     enemyReach: 60,
     fastMomentum: true,
     attacks: { up: punchCombo, forward: headbutt, back: spinKick },
-    panorama: SHIPPED_PICTURES.get('street-1'),
+    panorama: SHIPPED_PICTURES.get('pizza-block'),
     checkpoints: [
       {
         *play(scene) {
@@ -134,7 +134,7 @@ test('the full game plays the charger street with the charger family', async () 
 });
 
 test('the charger street spawns a charger that runs at the player, strikes and the timer sends it off', () => {
-  const stage = startStreet({ streets, families, streetIndex: 10 });
+  const stage = startStreet({ streets, families, streetIndex: 14 });
 
   const entered = stage.until(() => stage.present(CHARGER_KIND));
   const struck = stage.until(() => stage.player.blow.by !== undefined);

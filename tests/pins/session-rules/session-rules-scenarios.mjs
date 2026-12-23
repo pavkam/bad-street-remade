@@ -5,7 +5,6 @@ import { STEP_MS } from '../../../dist/timing.js';
 import { NO_OUTPUT } from '../../../dist/audio/index.js';
 import { extraLife, streetTheme } from '../../../dist/sounds/index.js';
 import { game as createGame } from '../../../dist/game/game.js';
-import { SHIPPED_STREETS } from '../../../dist/streets/shipped-streets.js';
 import { stageOutcomeOf, useMode } from '../../adapters/session-probe.mjs';
 import { bringIn } from '../../adapters/street-units.mjs';
 
@@ -21,7 +20,6 @@ const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest
 export async function sessionRuleScenarios() {
   return {
     awards: awardMatrix(),
-    stageClockStart: stageClockStart(),
     stageClockTicks: stageClockTicks(),
     lifecycle: await lifecycle(),
     timeBonus: timeBonusMatrix(),
@@ -110,24 +108,6 @@ function awardMatrix() {
   }
 
   return { rows: rows.length, digest: sha(rows) };
-}
-
-/** The seconds each street's restart points start the clock with: the first four places, where a street has them. */
-function stageClockStart() {
-  const rows = [];
-
-  for (const [index, street] of SHIPPED_STREETS.entries()) {
-    for (let checkpoint = 0; checkpoint <= 3; checkpoint++) {
-      if (street.restartAt(checkpoint) !== undefined) {
-        const game = createGame();
-
-        game.session.startClock(street.secondsFrom(checkpoint));
-        rows.push([index + 1, checkpoint, game.session.secondsRemaining]);
-      }
-    }
-  }
-
-  return rows;
 }
 
 function stageClockTicks() {

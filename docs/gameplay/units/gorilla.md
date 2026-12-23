@@ -12,16 +12,16 @@ Medium. The exact values are `health` and `timeoutMilliseconds` in the file abov
 
 ## How it moves and decides
 
-It walks at about your pace. A plain gorilla walks up and swings. A patrolling one, on streets [Seven](../streets/index.md#street-seven) and [Nine](../streets/index.md#street-nine), jumps and lands hard enough to shake the street, leaps at you when close, and then keeps after you. It also jumps and throws a [banana](banana.md) as it comes in. It, and the gorilla that opens Street Nine, stop to throw the first time they have you some way off, then now and then.
+It walks at about your pace. A plain gorilla walks up and swings. A patrolling one, on [the Strip](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza) and streets [Seven](../streets/index.md#street-seven) and [Nine](../streets/index.md#street-nine), jumps and lands hard enough to shake the street, leaps at you when close, and then keeps after you. It also jumps and throws a [banana](banana.md) as it comes in. It, and the two gorillas on Street Nine that walk in throwing, stop to throw the first time they have you some way off, then now and then.
 
 ## Attacks
 
-| Attack                                                                                                                   | Reach                           | What it costs you   |
-| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------- | ------------------- |
-| Arm swings, a few in a row                                                                                               | Close                           | A big bite of teeth |
-| [Banana](banana.md) (streets [Seven](../streets/index.md#street-seven) and [Nine](../streets/index.md#street-nine) only) | Across a good stretch of street | A couple of teeth   |
+| Attack                                                            | Reach                           | What it costs you   |
+| ----------------------------------------------------------------- | ------------------------------- | ------------------- |
+| Arm swings, a few in a row                                        | Close                           | A big bite of teeth |
+| [Banana](banana.md) (patrolling gorillas, and two on Street Nine) | Across a good stretch of street | A couple of teeth   |
 
-The gorillas of streets [Two](../streets/index.md#street-two) and [Four](../streets/index.md#street-four) never throw.
+The gorillas of streets [Two](../streets/index.md#street-two), [Four](../streets/index.md#street-four) and [Five](../streets/index.md#street-five) never throw.
 
 ## What your moves do
 

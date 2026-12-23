@@ -8,32 +8,54 @@ import {
   panorama,
   patrolFromLeft,
   patrolFromRight,
+  rushFromLeft,
   rushFromRight,
   slowFromRight,
   street,
 } from './engine/index.js';
 import pizzaShop from '../../assets/graphics/panoramas/pizza-shop.png';
 import fireEscape from '../../assets/graphics/panoramas/fire-escape.png';
+import newsstand from '../../assets/graphics/panoramas/newsstand.png';
+import cornerDeli from '../../assets/graphics/panoramas/corner-deli.png';
 import clothesline from '../../assets/graphics/panoramas/clothesline.png';
+import barberShop from '../../assets/graphics/panoramas/barber-shop.png';
 import brownstones from '../../assets/graphics/panoramas/brownstones.png';
+import videoArcade from '../../assets/graphics/panoramas/video-arcade.png';
 import toZoo from '../../assets/graphics/panoramas/to-zoo.png';
 
-// The opening fills the camera view before the street begins to scroll.
-
+/**
+ * The first street, the pizza block: a newsstand, a deli, a barber and an arcade between the houses.
+ * Three kinds of opponent, to learn the blows on, and enemies that engage from the shortest reach
+ * of any street.
+ */
 export const firstStreet = street({
   units: [thug, granny, bulldog],
-  timeLimitSeconds: 160,
-  // The shortest reach of the ten streets: the first street's enemies engage from 54 units.
+  timeLimitSeconds: 320,
   enemyReach: 54,
+  // Three restart points of its own: none comes in from the street before or goes on to the next.
+  keepsRestartPointsToItself: true,
   attacks: { up: punchCombo, forward: headbutt, back: spinKick },
-  panorama: panorama('street-1', pizzaShop, fireEscape, clothesline, brownstones, toZoo),
+  panorama: panorama(
+    'pizza-block',
+    pizzaShop,
+    fireEscape,
+    newsstand,
+    cornerDeli,
+    clothesline,
+    barberShop,
+    brownstones,
+    videoArcade,
+    toZoo,
+  ),
   marks: [
-    { id: 'reinforcements', percent: 43.1 },
-    { id: 'granny-pair', percent: 51.72 },
-    { id: 'patrol', percent: 60.34 },
-    { id: 'checkpoint-fight', percent: 68.97 },
-    { id: 'returning-patrol', percent: 77.59 },
-    { id: 'final-wave', percent: 86.21 },
+    { id: 'reinforcements', percent: 20 },
+    { id: 'granny-pair', percent: 27 },
+    { id: 'first-guard', percent: 34 },
+    { id: 'patrol', percent: 45 },
+    { id: 'loose-dog', percent: 54 },
+    { id: 'second-guard', percent: 64 },
+    { id: 'returning-patrol', percent: 74 },
+    { id: 'final-wave', percent: 88 },
   ],
   checkpoints: [
     {
@@ -44,20 +66,39 @@ export const firstStreet = street({
         yield* scene.arriveAt('granny-pair');
         yield* scene.spawn(thug, 'Thug with granny', fromRight);
         yield* scene.spawn(granny, 'Granny', fromRight);
-        yield* scene.arriveAt('patrol');
-        yield* scene.spawn(thug, 'Patrol', patrolFromRight);
-        yield* scene.arriveAt('checkpoint-fight');
-        yield* scene.focus('Checkpoint guard', function* (focus) {
-          yield* focus.spawn(thug, 'Checkpoint guard', rushFromRight);
-          yield focus.waitForEnemies(thug, 'Clear the checkpoint', fromRight);
+        yield* scene.arriveAt('first-guard');
+        yield* scene.focus('Newsstand guard', function* (focus) {
+          yield* focus.spawn(thug, 'Newsstand guard', rushFromRight);
+          yield focus.waitForEnemies(thug, 'Clear the newsstand', fromRight);
         });
       },
     },
     {
-      at: 34.48,
-      timePenaltySeconds: 30,
+      // Forty columns before the first guard's mark, where the camera stood for that fight.
+      at: 16.74,
+      timePenaltySeconds: 60,
       *play(scene) {
-        yield* scene.spawn(thug, 'First opponent after checkpoint', fromRight);
+        yield* scene.spawn(thug, 'First opponent after the newsstand', fromRight);
+        yield scene.waitPast('patrol');
+        yield* scene.spawn(thug, 'Patrol', patrolFromRight);
+        yield* scene.spawn(granny, 'Granny by the deli', fromLeft);
+        yield* scene.arriveAt('loose-dog');
+        yield* scene.spawn(bulldog, 'Loose bulldog');
+        yield* scene.spawn(thug, 'Thug after the dog', slowFromRight);
+        yield* scene.arriveAt('second-guard');
+        yield* scene.focus('Barber shop guard', function* (focus) {
+          yield* focus.spawn(thug, 'Barber shop guard', rushFromRight);
+          yield* focus.spawn(thug, 'Thug from the barber chair', rushFromLeft);
+          yield focus.waitForEnemies(thug, 'Clear the barber shop', fromRight);
+        });
+      },
+    },
+    {
+      // Forty columns before the second guard's mark.
+      at: 46.78,
+      timePenaltySeconds: 130,
+      *play(scene) {
+        yield* scene.spawn(thug, 'First opponent after the barber', fromRight);
         yield scene.waitPast('returning-patrol');
         yield* scene.spawn(thug, 'Returning patrol', patrolFromLeft);
         yield* scene.arriveAt('final-wave');

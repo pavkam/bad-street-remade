@@ -10,26 +10,19 @@ const routes = JSON.parse(readFileSync(new URL('./gameplay/streets.json', import
 // The order the streets are played in, by their place in the list. Clearing the last one wins.
 const progression = SHIPPED_ROUTE.map((index) => index + 1);
 
-// A stationary column for each guarded checkpoint. Six has a rolling checkpoint.
-// On ten the last biker occupies both places when the Dribbler is requested, so
-// that missing guard cannot hold the camera. The script test covers an open slot.
-const guardedColumns = [
-  [81],
-  [103],
-  [81, 141],
-  [102, 195],
-  [95, 173],
-  [],
-  [103],
-  [81, 141],
-  [102, 195],
-  [95],
-  // The four named streets are twice as long and hold the camera for two guards each.
-  [95, 180],
-  [92, 173],
-  [98, 186],
-  [100, 190],
-];
+/** Street ten, by its place in the list. */
+const GYM = 9;
+
+/**
+ * Where the view stands still for the fight before each restart point: just past its mark. On ten a
+ * biker still takes up the whole street when the Dribbler is due, so a player who only walks is not
+ * held there. The script test covers the fight with room for him.
+ */
+const fightColumns = (streetIndex, checkpoint) =>
+  routes[streetIndex]
+    .slice(1, streetIndex === GYM ? 2 : undefined)
+    .slice(checkpoint)
+    .map(({ start }) => start + PREFILL_COLUMNS + 1);
 
 for (const [streetIndex, route] of routes.entries()) {
   const level = streetIndex + 1;
@@ -54,7 +47,7 @@ for (const [streetIndex, route] of routes.entries()) {
           checkpoints,
           expected.map((_, offset) => checkpoint + offset),
         );
-        assert.deepEqual(pauses, guardedColumns[streetIndex].slice(checkpoint));
+        assert.deepEqual(pauses, fightColumns(streetIndex, checkpoint));
       };
 
       await runSession((name, game) => {

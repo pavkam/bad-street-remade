@@ -4,19 +4,20 @@
 
 ![A boarded-up funhouse with a giant clown face for a door](../../../assets/graphics/panoramas/funhouse.png)
 
-The fairground: funhouse, ticket booth, big wheel, carousel, prize booth and hall of mirrors, ending at the noodle sign. You reach it after [Street Seven](street-seven.md), while the panel reads Stage Eight on a run from the start. The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-nine.ts](../../../src/streets/street-nine.ts).
+The fairground: funhouse, a strongman's bell, candy floss, the big wheel, a ghost train, the carousel, a duck shoot, the dodgems and the hall of mirrors, ending at the noodle sign. You reach it after [Street Seven](street-seven.md). The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-nine.ts](../../../src/streets/street-nine.ts).
 
 ## At a glance
 
-|                        |                                                                                                                                                                                                                                    |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Clock                  | A little under two and a half minutes                                                                                                                                                                                              |
-| Restart points         | The start; one about a quarter of the way (half a minute); one about two thirds along (a bit more than that)                                                                                                                       |
-| Up and Attack          | The overhead lift and throw                                                                                                                                                                                                        |
-| Forward and Attack     | The two-handed punch                                                                                                                                                                                                               |
-| Back and Attack        | Nothing: the spinning kick is gone from here on                                                                                                                                                                                    |
-| Shares its layout with | [Street Four](street-four.md)                                                                                                                                                                                                      |
-| You meet               | [gorillas](../units/gorilla.md), [Black Belts](../units/black-belt.md), [grannies](../units/granny.md), [thugs](../units/thug.md), [Shorty](../units/shorty.md), [Bruisers](../units/bruiser.md), a [bulldog](../units/bulldog.md) |
+|                    |                                                                                                                                                                                                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clock              | Five minutes                                                                                                                                                                                                                                                          |
+| Restart points     | The start; one about a fifth of the way (a minute); one about halfway (two minutes and ten seconds)                                                                                                                                                                   |
+| Up and Attack      | The uppercut                                                                                                                                                                                                                                                          |
+| Forward and Attack | The turning knee                                                                                                                                                                                                                                                      |
+| Back and Attack    | The spinning kick                                                                                                                                                                                                                                                     |
+| You meet           | [gorillas](../units/gorilla.md), [Black Belts](../units/black-belt.md), [Granny](../units/granny.md), [thugs](../units/thug.md), [Shorty](../units/shorty.md), [a Bruiser](../units/bruiser.md), [a bulldog](../units/bulldog.md), [the Old man](../units/old-man.md) |
+
+The time beside a restart point is what it takes off the clock.
 
 ## How it plays
 
@@ -25,7 +26,7 @@ The lists give the order of the script. A walker called while both places on the
 **First stretch**
 
 1. Two [gorillas](../units/gorilla.md) open the street.
-2. A [Black Belt](../units/black-belt.md) with a granny, more Black Belts, and a thug.
+2. A [Black Belt](../units/black-belt.md) with a [granny](../units/granny.md), more Black Belts, and a [thug](../units/thug.md).
 3. A patrolling gorilla holds the view. Black Belts keep arriving for as long as it stands. The earlier enemies are not sent away for this fight, so stragglers can join it.
 
 **Second stretch**
@@ -36,13 +37,14 @@ The lists give the order of the script. A walker called while both places on the
 
 **Third stretch**
 
-1. A thug, [Granny](../units/granny.md), a [bulldog](../units/bulldog.md) and [Shorty](../units/shorty.md).
-2. Black Belts keep coming until the far end.
-3. A Black Belt, a [Bruiser](../units/bruiser.md) and a thug close the street.
+1. A thug, Granny, a [bulldog](../units/bulldog.md) and Shorty.
+2. A gorilla throwing bananas on the midway while the [Old man](../units/old-man.md) visits the fair.
+3. Black Belts keep coming until the far end.
+4. A Black Belt, a Bruiser and a thug close the street.
 
 ## What makes it hard
 
-The longest and most crowded street: a guard fight with constant Black Belt reinforcements, then two heavyweights and a gorilla at once. Don't try to lift a Bruiser.
+One of the two longest streets, and a crowded one: a guard fight with constant Black Belt reinforcements, then two heavyweights and a gorilla at once.
 
 ## Special events
 

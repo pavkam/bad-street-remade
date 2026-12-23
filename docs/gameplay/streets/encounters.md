@@ -6,7 +6,7 @@ Each street has a sequence of encounters. It can ask for an enemy from a particu
 
 ## Moving waves
 
-Moving waves keep offering reinforcements while the camera approaches a landmark. Staying to fight every arrival can keep the wave going. Advancing past the mark ends the repetition. Some landmarks also tell the old wave to leave. Others let stragglers join the next fight. On [Street Six](index.md#street-six), a wave gives way to a checkpoint without any guard stopping the camera.
+Moving waves keep offering reinforcements while the camera approaches a landmark. Staying to fight every arrival can keep the wave going. Advancing past the mark ends the repetition. Some landmarks also tell the old wave to leave. Others let stragglers join the next fight. On [Street Six](index.md#street-six), slow thugs keep coming until the fight at the box office begins.
 
 ## Guard fights
 

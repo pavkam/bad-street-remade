@@ -16,4 +16,4 @@ A heavy hit. You hear it leave his hand.
 
 ## Where
 
-Streets [Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten).
+In the order of the route: [Five](../streets/index.md#street-five), [the Strip](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza), [Ten](../streets/index.md#street-ten) and [the Plaza](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza).

@@ -12,7 +12,6 @@ import { testHost } from '../dist/testing/test-host.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
 import { promenadeStreet } from '../dist/examples/promenade/street.js';
 import { panorama, street } from '../dist/streets/engine/index.js';
-import { LONG_STREETS } from '../dist/streets/long-streets.js';
 import { nextShippedStreetIndex, SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 import { StreetColumnUnits, WorldView } from '../dist/geometry.js';
 
@@ -40,18 +39,107 @@ const destinations = [
   'bingo',
   'plaza',
 ];
+/** The blocks of each street, by the place it takes in the list. */
 const blocks = [
-  ['pizza-shop', 'fire-escape', 'clothesline', 'brownstones'],
-  ['park-bench', 'zoo-gate', 'bent-bars', 'snack-cart'],
-  ['laundromat', 'lost-socks', 'duck-mural', 'spin-dryers'],
-  ['anchor-inn', 'fish-market', 'tugboat', 'ice-house', 'dock-crane'],
-  ['sneaker-wall', 'el-stairs', 'basketball-court', 'moto-garage'],
-  ['cinema', 'moon-alley', 'projection-booth'],
-  ['junk-cars', 'breaker-yard', 'pot-magnet', 'tyre-shop'],
-  ['noodle-bar', 'lanterns', 'mask-shop', 'dojo'],
-  ['funhouse', 'ticket-booth', 'ferris-wheel', 'carousel', 'prize-booth', 'mirrors'],
-  ['sunset-bridge', 'loading-bay', 'glove-truck', 'crown-shutters', 'boxing-gym'],
-  // The four streets that joined the ten borrow their scenery until their own is painted.
+  [
+    'pizza-shop',
+    'fire-escape',
+    'newsstand',
+    'corner-deli',
+    'clothesline',
+    'barber-shop',
+    'brownstones',
+    'video-arcade',
+  ],
+  [
+    'park-bench',
+    'chess-tables',
+    'duck-pond',
+    'zoo-gate',
+    'bent-bars',
+    'monkey-house',
+    'snack-cart',
+    'ice-cream-van',
+  ],
+  [
+    'laundromat',
+    'dry-cleaner',
+    'lost-socks',
+    'soap-alley',
+    'duck-mural',
+    'tailor',
+    'spin-dryers',
+    'sock-stall',
+  ],
+  [
+    'anchor-inn',
+    'bait-shop',
+    'fish-market',
+    'net-loft',
+    'tugboat',
+    'crab-shack',
+    'ice-house',
+    'customs-shed',
+    'dock-crane',
+    'ferry-booth',
+  ],
+  [
+    'sneaker-wall',
+    'pawn-shop',
+    'el-stairs',
+    'subway-entrance',
+    'basketball-court',
+    'handball-wall',
+    'moto-garage',
+    'hoop-alley',
+  ],
+  ['cinema', 'ticket-queue', 'moon-alley', 'popcorn-stand', 'projection-booth', 'stage-door'],
+  [
+    'junk-cars',
+    'car-crusher',
+    'breaker-yard',
+    'hubcap-fence',
+    'pot-magnet',
+    'scrap-office',
+    'tyre-shop',
+    'exhaust-heap',
+  ],
+  [
+    'noodle-bar',
+    'dumpling-cart',
+    'lanterns',
+    'fortune-teller',
+    'mask-shop',
+    'tea-house',
+    'dojo',
+    'gong-shop',
+  ],
+  [
+    'funhouse',
+    'strongman-bell',
+    'ticket-booth',
+    'candy-floss',
+    'ferris-wheel',
+    'ghost-train',
+    'carousel',
+    'duck-shoot',
+    'prize-booth',
+    'dodgems',
+    'mirrors',
+    'fish-bowl-stall',
+  ],
+  [
+    'sunset-bridge',
+    'weigh-in',
+    'loading-bay',
+    'punchbag-yard',
+    'glove-truck',
+    'trophy-shop',
+    'crown-shutters',
+    'roadwork-alley',
+    'boxing-gym',
+    'cut-man',
+  ],
   [
     'bank-steps',
     'ticker-window',
@@ -93,133 +181,17 @@ const blocks = [
   ],
 ];
 
-/** The blocks of each long street, by the place it takes in the list. */
-const longBlocks = {
-  0: [
-    'pizza-shop',
-    'fire-escape',
-    'newsstand',
-    'corner-deli',
-    'clothesline',
-    'barber-shop',
-    'brownstones',
-    'video-arcade',
-  ],
-  1: [
-    'park-bench',
-    'chess-tables',
-    'duck-pond',
-    'zoo-gate',
-    'bent-bars',
-    'monkey-house',
-    'snack-cart',
-    'ice-cream-van',
-  ],
-  2: [
-    'laundromat',
-    'dry-cleaner',
-    'lost-socks',
-    'soap-alley',
-    'duck-mural',
-    'tailor',
-    'spin-dryers',
-    'sock-stall',
-  ],
-  3: [
-    'anchor-inn',
-    'bait-shop',
-    'fish-market',
-    'net-loft',
-    'tugboat',
-    'crab-shack',
-    'ice-house',
-    'customs-shed',
-    'dock-crane',
-    'ferry-booth',
-  ],
-  4: [
-    'sneaker-wall',
-    'pawn-shop',
-    'el-stairs',
-    'subway-entrance',
-    'basketball-court',
-    'handball-wall',
-    'moto-garage',
-    'hoop-alley',
-  ],
-  5: ['cinema', 'ticket-queue', 'moon-alley', 'popcorn-stand', 'projection-booth', 'stage-door'],
-  6: [
-    'junk-cars',
-    'car-crusher',
-    'breaker-yard',
-    'hubcap-fence',
-    'pot-magnet',
-    'scrap-office',
-    'tyre-shop',
-    'exhaust-heap',
-  ],
-  7: [
-    'noodle-bar',
-    'dumpling-cart',
-    'lanterns',
-    'fortune-teller',
-    'mask-shop',
-    'tea-house',
-    'dojo',
-    'gong-shop',
-  ],
-  8: [
-    'funhouse',
-    'strongman-bell',
-    'ticket-booth',
-    'candy-floss',
-    'ferris-wheel',
-    'ghost-train',
-    'carousel',
-    'duck-shoot',
-    'prize-booth',
-    'dodgems',
-    'mirrors',
-    'fish-bowl-stall',
-  ],
-  9: [
-    'sunset-bridge',
-    'weigh-in',
-    'loading-bay',
-    'punchbag-yard',
-    'glove-truck',
-    'trophy-shop',
-    'crown-shutters',
-    'roadwork-alley',
-    'boxing-gym',
-    'cut-man',
-  ],
-};
-
 test('the street follows its blocks in order and points to the next district at every gate', () => {
   const used = new Set();
 
-  // Each shipped street, then each long street that stands in one's place, with its own row.
-  const walked = [
-    ...SHIPPED_STREETS.map((street, index) => [index, street, blocks[index]]),
-    ...LONG_STREETS.flatMap((street, index) =>
-      street === SHIPPED_STREETS[index] ? [] : [[index, street, longBlocks[index]]],
-    ),
-  ];
-
-  for (const [index, street, row] of walked) {
+  for (const [index, street] of SHIPPED_STREETS.entries()) {
+    const row = blocks[index];
     // The last street leads nowhere and has no sign. Street 5 and street 10 keep the film posters
     // that stood behind their sign when both led to the Ritz.
     const next = destinations[nextShippedStreetIndex(index) ?? -1];
     const sections = next ? [...row, `to-${next}`] : [...row];
 
-    if (
-      next === 'ritz' ||
-      street.panorama.name === 'street-5' ||
-      street.panorama.name === 'court' ||
-      street.panorama.name === 'boxing' ||
-      street.panorama.name === 'street-10'
-    ) {
+    if (next === 'ritz' || ['court', 'boxing'].includes(street.panorama.name)) {
       sections.push('film-posters');
     }
 
@@ -310,7 +282,7 @@ test('bad seams fail while defining the street', () => {
   assert.throws(() => panorama('broken', solid, { ...solid, width: 16 }), /dimensions/);
 });
 
-test('the camera crosses joins, interpolates and restarts beyond the original street lengths', () => {
+test('the camera crosses joins, interpolates and restarts far down a very long street', () => {
   const [first, second] = SHIPPED_STREETS;
   const long = panorama('extended', first.panorama, second.panorama, first.panorama);
   const position = camera();
@@ -391,7 +363,7 @@ test('walking an extended promenade reaches the same gate from the start and the
     assert.equal(field.entry.firstColumn, extended.columnAt(start.at ?? 0));
     trial.keyboard.press('ArrowRight');
 
-    for (let turn = 0; turn < 1800 && !field.cleared; turn++) {
+    for (let turn = 0; turn < 6000 && !field.cleared; turn++) {
       await field.playTurn(async () => 'continue');
     }
 

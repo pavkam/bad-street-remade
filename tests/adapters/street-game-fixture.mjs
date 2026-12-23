@@ -26,8 +26,12 @@ export async function runSession(onBoundary, options = {}) {
   assert.fail('session ended before its expected boundary');
 }
 
-/** Start a game at the specified street and checkpoint for an opening or prefill check. */
-export function enterAuthoredStreet(name, game, { streetIndex = 10, checkpoint = 0 } = {}) {
+/** Start a game at a street, the last of its list unless told otherwise, and at a checkpoint. */
+export function enterAuthoredStreet(
+  name,
+  game,
+  { streetIndex = game.streets.length - 1, checkpoint = 0 } = {},
+) {
   if (name === 'menu.ready') {
     game.keyboard.press('Digit3', '3');
   }

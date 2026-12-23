@@ -34,4 +34,4 @@ She has her own face on the panel. She calls her cat with a quick pss, pss, pss 
 
 ## Where
 
-[Bingo Avenue](../streets/index.md), after the checkpoint.
+[Four](../streets/index.md#street-four) and [Bingo Avenue](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza), behind her cat.

@@ -4,19 +4,20 @@
 
 ![Wrecked cars behind a chain fence with a lit workshop](../../../assets/graphics/panoramas/junk-cars.png)
 
-The scrapyard, the breaker yard, a magnet full of pots and a tyre shop, on the way to the fair. The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-seven.ts](../../../src/streets/street-seven.ts).
+The scrapyard: a car crusher, the breaker yard, a fence of hubcaps, a magnet full of pots, the yard's office and a tyre shop, on the way to the fair. The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-seven.ts](../../../src/streets/street-seven.ts).
 
 ## At a glance
 
-|                        |                                                                                                                                                            |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Clock                  | A little over two minutes                                                                                                                                  |
-| Restart points         | The start, and one about two fifths of the way (half a minute)                                                                                             |
-| Up and Attack          | The grab and swing                                                                                                                                         |
-| Forward and Attack     | The knee drive                                                                                                                                             |
-| Back and Attack        | Nothing: the spinning kick is gone from here on                                                                                                            |
-| Shares its layout with | [Street Two](street-two.md)                                                                                                                                |
-| You meet               | [grannies](../units/granny.md), [thugs](../units/thug.md), [gorillas](../units/gorilla.md), [Shorty](../units/shorty.md), a [Bruiser](../units/bruiser.md) |
+|                    |                                                                                                                                                                                                                                                                  |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clock              | Four minutes and twenty seconds                                                                                                                                                                                                                                  |
+| Restart points     | The start; one about a fifth of the way (fifty seconds); one about halfway (a minute and fifty seconds)                                                                                                                                                          |
+| Up and Attack      | The punching combination                                                                                                                                                                                                                                         |
+| Forward and Attack | The slap                                                                                                                                                                                                                                                         |
+| Back and Attack    | The spinning kick                                                                                                                                                                                                                                                |
+| You meet           | [Granny](../units/granny.md), [thugs](../units/thug.md), [gorillas](../units/gorilla.md), [Shorty](../units/shorty.md), [a bulldog](../units/bulldog.md), [a Street girl](../units/street-girl.md), [a Bruiser](../units/bruiser.md), [a Pimp](../units/pimp.md) |
+
+The time beside a restart point is what it takes off the clock.
 
 ## How it plays
 
@@ -24,19 +25,26 @@ The lists give the order of the script. A walker called while both places on the
 
 **First stretch**
 
-1. Two grannies, one from each side.
-2. Slow thugs keep coming until you move on.
-3. A patrolling [gorilla](../units/gorilla.md) holds the view, and thugs keep joining for as long as it stands. Beat it to earn the restart point.
+1. Two [grannies](../units/granny.md), one from each side.
+2. Slow [thugs](../units/thug.md) keep coming until you move on.
+3. A patrolling [gorilla](../units/gorilla.md) holds the view, and thugs keep joining for as long as it stands. Beat it to earn the first restart point.
 
 **Second stretch**
 
-1. [Shorty](../units/shorty.md) and [a granny](../units/granny.md).
+1. [Shorty](../units/shorty.md) and a granny.
+2. The junkyard [bulldog](../units/bulldog.md) with a slow thug behind it.
+3. A thug from the office and a [Street girl](../units/street-girl.md) who strayed from the Strip.
+4. A [Bruiser](../units/bruiser.md) guards the office alone. Beat him to earn the second restart point.
+
+**Third stretch**
+
+1. Shorty among the tyres, and the [Pimp](../units/pimp.md) come looking for his girl.
 2. Slow thugs keep coming until the far end.
-3. A gorilla, a [Bruiser](../units/bruiser.md) and a last granny close the street.
+3. A patrolling gorilla, a thug and a last granny close the street.
 
 ## What makes it hard
 
-The guard fight never runs out of thugs while the gorilla lives, so go for the gorilla. Bananas come at you from a distance.
+The first guard fight never runs out of thugs while the gorilla lives, so go for the gorilla. Leave the Pimp standing and he keeps calling girls in.
 
 ## Special events
 

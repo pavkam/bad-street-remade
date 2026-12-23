@@ -1,7 +1,7 @@
 // A stage for tests to play: the game's components with a player, a street's encounter or a given cast,
 // and the real per-update order, so a test states what it expects instead of copying setup lines.
 //
-//   const stage = startStreet({ streets, families, streetIndex: 10 });
+//   const stage = startStreet({ streets, families, streetIndex: 14 });
 //   stage.until(() => stage.present(CHARGER_KIND));      // updates until it is true (null when it never is)
 //
 //   const stage = startCast({ families, cast: [{ preset: CHARGER_PRESET, x: 300 }] });

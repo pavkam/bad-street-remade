@@ -1,6 +1,6 @@
 // A life lost while the clear delay runs takes the player to the next street with the restart point
 // they had reached. After street 5 that would be the third restart point of Bank Row (street 11),
-// two thirds of the way down a street of double length: Bank Row ignores a carried restart point and
+// half way down the street: Bank Row ignores a carried restart point and
 // is played from its opening with its whole clock. The Plaza (street 14) is the last of the route, so
 // there the life is lost and the game is won all the same.
 import assert from 'node:assert/strict';

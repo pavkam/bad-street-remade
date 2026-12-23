@@ -18,7 +18,7 @@ test('the page carries the game and its streets, and neither the lab nor the tes
   for (const file of [
     'src/game/game.ts',
     'src/rendering/surface.ts',
-    'src/streets/long-streets.ts',
+    'src/streets/street-one.ts',
     'src/units/unit.ts',
     'src/units/player.ts',
   ]) {

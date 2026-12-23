@@ -19,7 +19,7 @@ import { poseSheet } from '../dist/units/shared/pose-sheet.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/units/entry.js';
 import { UnitSize } from '../dist/units/unit-size.js';
 import { pictureFolder, readPictureFolder } from '../tools/build/picture-folder.mjs';
-import { CLASSIC_STREETS } from '../dist/streets/classic-streets.js';
+import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 import { statesOf } from './adapters/street-units.mjs';
@@ -413,13 +413,13 @@ test('the game draws the hopper from the pictures its family brings', async () =
   const HOPPER_SPAWN = HOPPER.spawns[ids.presets.hopper];
   const cast = { entries: { right: HOPPER_SPAWN } };
   const streets = [
-    ...CLASSIC_STREETS,
+    ...SHIPPED_STREETS,
     street({
       timeLimitSeconds: 60,
       enemyReach: 60,
       fastMomentum: true,
       attacks: { up: punchCombo, forward: headbutt, back: spinKick },
-      panorama: SHIPPED_PICTURES.get('street-1'),
+      panorama: SHIPPED_PICTURES.get('pizza-block'),
       checkpoints: [
         {
           *play(scene) {

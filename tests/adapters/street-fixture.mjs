@@ -57,7 +57,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
     },
     advance(frame) {
       tick = frame;
-      const column = Math.min(250, Math.floor(frame / 3));
+      const column = Math.min(game.street.columns, Math.floor(frame / 3));
 
       game.playfield.camera.worldColumn = column;
 

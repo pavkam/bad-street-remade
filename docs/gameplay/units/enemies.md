@@ -64,7 +64,7 @@ The bulldog bounds in from the left and bites during the leap. It can pause to b
 
 [Gorilla in full](gorilla.md).
 
-The gorilla swings its arms up close or leaps toward you. On [Street Seven](../streets/index.md#street-seven) and [Street Nine](../streets/index.md#street-nine) it also throws bananas: it jumps in place and throws from the top of the jump. A patrolling gorilla jumps and throws as it comes in, and both it and the gorilla that opens Street Nine stop to throw the first time they have you some way off, then now and then. The gorillas of Streets Two and Four never throw. The banana tumbles across the street and comes down as it goes, at a rate that differs from throw to throw. The landing [shakes the street](../streets/scrolling.md#shaking-the-view). The gorilla resists the piledriver, but the overhead lift works on it. On [Street Seven](../streets/index.md#street-seven), reinforcements can keep arriving while the gorilla remains.
+The gorilla swings its arms up close or leaps toward you. On the Strip, [Street Seven](../streets/index.md#street-seven) and [Street Nine](../streets/index.md#street-nine) it can also throw bananas: it jumps in place and throws from the top of the jump. A patrolling gorilla jumps and throws as it comes in, and both it and the two gorillas on Street Nine that walk in throwing stop to throw the first time they have you some way off, then now and then. The gorillas of Streets Two, Four and Five never throw. The banana tumbles across the street and comes down as it goes, at a rate that differs from throw to throw. The landing [shakes the street](../streets/scrolling.md#shaking-the-view). The gorilla resists the piledriver, but the overhead lift works on it. On [Street Seven](../streets/index.md#street-seven), reinforcements can keep arriving while the gorilla remains.
 
 ## Black Belt
 
@@ -102,7 +102,7 @@ He walks at you with a phone at his ear, swings his briefcase up close and steps
 
 [Old man in full](old-man.md).
 
-He strolls across the street and is no enemy until a fight breaks out near him or you touch him. Then he deals three blows of his cane to whoever is in front of it, you first, and walks on. He first appears on Bingo Avenue.
+He strolls across the street and is no enemy until a fight breaks out near him or you touch him. Then he deals three blows of his cane to whoever is in front of it, you first, and walks on. He first appears on Street Two.
 
 ## Cat lady and cat
 

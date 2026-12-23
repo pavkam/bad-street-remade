@@ -38,4 +38,4 @@ It has its own face on the panel. It yowls as it leaps and screeches on your fac
 
 ## Where
 
-[Bingo Avenue](../streets/index.md), with the cat lady.
+[Four](../streets/index.md#street-four) and [Bingo Avenue](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza), with the cat lady.

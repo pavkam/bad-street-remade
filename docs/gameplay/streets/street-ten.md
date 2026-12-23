@@ -4,19 +4,20 @@
 
 ![A bridge silhouetted against a sunset behind iron girders](../../../assets/graphics/panoramas/sunset-bridge.png)
 
-Under the bridge at sunset, past the loading bay, a truck of gloves and the boxing gym to the sign for [the Plaza](index.md#bank-row-the-strip-bingo-avenue-and-the-plaza), the last street. The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-ten.ts](../../../src/streets/street-ten.ts).
+Under the bridge at sunset, past the weigh-in, a yard of punchbags, a truck of gloves, a trophy shop and an alley chalked for roadwork to the boxing gym and the sign for [the Plaza](index.md#bank-row-the-strip-bingo-avenue-and-the-plaza), the last street. The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-ten.ts](../../../src/streets/street-ten.ts).
 
 ## At a glance
 
-|                        |                                                                                                                                                                                           |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Clock                  | A little under two and a half minutes                                                                                                                                                     |
-| Restart points         | The start; one about a quarter of the way (half a minute); one a bit past halfway (a bit more than that)                                                                                  |
-| Up and Attack          | The jumping kick                                                                                                                                                                          |
-| Forward and Attack     | The piledriver                                                                                                                                                                            |
-| Back and Attack        | Nothing: the spinning kick is gone from here on                                                                                                                                           |
-| Shares its layout with | [Street Five](street-five.md)                                                                                                                                                             |
-| You meet               | [thugs](../units/thug.md), [grannies](../units/granny.md), [Dribblers](../units/dribbler.md), [Bikers](../units/biker.md), [Shorty](../units/shorty.md), a [Bruiser](../units/bruiser.md) |
+|                    |                                                                                                                                                                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clock              | Five minutes                                                                                                                                                                                                                                                  |
+| Restart points     | The start; one about a fifth of the way (a minute); one about halfway (two minutes and ten seconds)                                                                                                                                                           |
+| Up and Attack      | The jumping kick                                                                                                                                                                                                                                              |
+| Forward and Attack | The piledriver                                                                                                                                                                                                                                                |
+| Back and Attack    | The spinning kick                                                                                                                                                                                                                                             |
+| You meet           | [thugs](../units/thug.md), [Granny](../units/granny.md), [Dribblers](../units/dribbler.md), [Bikers](../units/biker.md), [Shorty](../units/shorty.md), [a Businessman](../units/businessman.md), [a Pimp](../units/pimp.md), [a Bruiser](../units/bruiser.md) |
+
+The time beside a restart point is what it takes off the clock.
 
 ## How it plays
 
@@ -24,20 +25,21 @@ The lists give the order of the script. A walker called while both places on the
 
 **First stretch**
 
-1. A thug and [Granny](../units/granny.md).
+1. A [thug](../units/thug.md) and [Granny](../units/granny.md).
 2. A [Dribbler](../units/dribbler.md), with thugs that keep coming until you move on.
 3. A [Biker](../units/biker.md) holds the view. After him [Shorty](../units/shorty.md) walks on and the restart point counts.
 
 **Second stretch**
 
 1. Bikers keep riding in until you move on.
-2. Guard fight: two thugs and a [Dribbler](../units/dribbler.md). Only the Dribbler holds the view. This earns the restart point.
+2. Guard fight: two thugs and a Dribbler. Only the Dribbler holds the view. This earns the second restart point.
 
 **Third stretch**
 
-1. A thug and a granny.
-2. Bikers keep coming until the far end.
-3. A Dribbler, a [Bruiser](../units/bruiser.md) and two thugs, then two Bikers to finish.
+1. A manager on the phone (a [Businessman](../units/businessman.md)) and a granny.
+2. Shorty on his roadwork and the promoter (a [Pimp](../units/pimp.md)).
+3. Bikers keep coming until near the end.
+4. A Dribbler, a [Bruiser](../units/bruiser.md) and two thugs, then two Bikers to finish.
 
 Restarting on the third stretch moves the end gate a little earlier.
 
@@ -49,6 +51,6 @@ The piledriver fails on the Bruiser, who is too heavy.
 
 ## Special events
 
-Waves of [motorcycles](../units/biker.md). [Shorty](../units/shorty.md) can drop a [bomb](../units/bomb.md) or a [heart](../units/flying-heart.md). Losing a life as the last rider leaves can [carry a restart](checkpoints.md#losing-a-life-at-the-gate) into [Street Six](street-six.md).
+Waves of [motorcycles](../units/biker.md). [Shorty](../units/shorty.md) can drop a [bomb](../units/bomb.md) or a [heart](../units/flying-heart.md).
 
 The clock setting is `timeLimitSeconds` and each restart's cost is `timePenaltySeconds`, both in the script. See [checkpoints](checkpoints.md) for how restarting works and [encounters](encounters.md) for waves and guard fights.

@@ -1,7 +1,8 @@
-import { risingLowBlow, turningKnee } from '../units/player.js';
+import { kneeDrive, risingLowBlow, spinKick } from '../units/player.js';
 import { bulldog } from '../units/enemies/bulldog.js';
 import { granny } from '../units/enemies/granny.js';
 import { blackBelt } from '../units/enemies/black-belt.js';
+import { businessman } from '../units/enemies/businessman.js';
 import { thug } from '../units/enemies/thug.js';
 import { shorty } from '../units/enemies/shorty.js';
 import {
@@ -14,25 +15,48 @@ import {
   street,
 } from './engine/index.js';
 import noodleBar from '../../assets/graphics/panoramas/noodle-bar.png';
+import dumplingCart from '../../assets/graphics/panoramas/dumpling-cart.png';
 import lanterns from '../../assets/graphics/panoramas/lanterns.png';
+import fortuneTeller from '../../assets/graphics/panoramas/fortune-teller.png';
 import maskShop from '../../assets/graphics/panoramas/mask-shop.png';
+import teaHouse from '../../assets/graphics/panoramas/tea-house.png';
 import dojo from '../../assets/graphics/panoramas/dojo.png';
+import gongShop from '../../assets/graphics/panoramas/gong-shop.png';
 import toBingo from '../../assets/graphics/panoramas/to-bingo.png';
 
+/**
+ * The eighth street, the noodle bars, from a lantern street to the dojo. Black Belts hold both fights
+ * that stop the walk, and a bulldog is loose by the tea house.
+ */
 export const eighthStreet = street({
-  units: [blackBelt, thug, bulldog, granny, shorty],
-  timeLimitSeconds: 140,
+  units: [blackBelt, thug, bulldog, granny, shorty, businessman],
+  timeLimitSeconds: 280,
   enemyReach: 64,
   fastMomentum: true,
-  attacks: { up: risingLowBlow, forward: turningKnee },
-  panorama: panorama('street-8', noodleBar, lanterns, maskShop, dojo, toBingo),
+  // Three restart points of its own: none comes in from the street before or goes on to the next.
+  keepsRestartPointsToItself: true,
+  attacks: { up: risingLowBlow, forward: kneeDrive, back: spinKick },
+  panorama: panorama(
+    'noodle-bars',
+    noodleBar,
+    dumplingCart,
+    lanterns,
+    fortuneTeller,
+    maskShop,
+    teaHouse,
+    dojo,
+    gongShop,
+    toBingo,
+  ),
   marks: [
-    { id: 'bulldog-ambush', percent: 31.61 },
-    { id: 'granny-and-repeated-thugs', percent: 37.36 },
-    { id: 'black-belt-fight', percent: 45.98 },
-    { id: 'repeated-thug', percent: 68.97 },
-    { id: 'black-belt-pair-fight', percent: 80.46 },
-    { id: 'black-belt-trio', percent: 94.83 },
+    { id: 'bulldog-ambush', percent: 14 },
+    { id: 'granny-and-repeated-thugs', percent: 20 },
+    { id: 'first-guard', percent: 30 },
+    { id: 'repeated-thug', percent: 46 },
+    { id: 'second-guard', percent: 61 },
+    { id: 'tea-house-dog', percent: 72 },
+    { id: 'last-thug-wave', percent: 80 },
+    { id: 'black-belt-trio', percent: 94 },
   ],
   checkpoints: [
     {
@@ -46,7 +70,7 @@ export const eighthStreet = street({
         yield* scene.spawn(granny, 'Granny', fromLeft);
         do {
           yield* scene.spawn(thug, 'Repeated thug wave', repeatedFromRight);
-        } while (yield scene.repeatThrough('black-belt-fight'));
+        } while (yield scene.repeatThrough('first-guard'));
 
         yield* scene.focus('Checkpoint black belt', function* (focus) {
           yield* focus.spawn(blackBelt, 'Checkpoint black belt', patrolling);
@@ -60,8 +84,9 @@ export const eighthStreet = street({
       },
     },
     {
-      at: 22.99,
-      timePenaltySeconds: 30,
+      // Forty columns before the first Black Belt's mark, where the camera stood for that fight.
+      at: 18.05,
+      timePenaltySeconds: 55,
       *play(scene) {
         do {
           yield* scene.spawn(blackBelt, 'Black Belt wave');
@@ -71,7 +96,7 @@ export const eighthStreet = street({
         yield* scene.spawn(thug, 'Repeated thug', repeatedFromRight);
         do {
           yield* scene.spawn(blackBelt, 'Second black belt wave');
-        } while (yield scene.repeatThrough('black-belt-pair-fight'));
+        } while (yield scene.repeatThrough('second-guard'));
 
         scene.triggerEnemyTimeouts();
         yield* scene.focus('Patrolling Black Belt guard', function* (focus) {
@@ -82,10 +107,15 @@ export const eighthStreet = street({
       },
     },
     {
-      at: 57.47,
-      timePenaltySeconds: 40,
+      // Forty columns before the pair's mark.
+      at: 49.11,
+      timePenaltySeconds: 120,
       *play(scene) {
         yield* scene.spawn(shorty, 'Final shorty');
+        yield* scene.arriveAt('tea-house-dog');
+        yield* scene.spawn(bulldog, 'Bulldog by the tea house');
+        yield* scene.spawn(businessman, 'Businessman at lunch');
+        yield* scene.arriveAt('last-thug-wave', bulldog);
         do {
           yield* scene.spawn(thug, 'Repeated thug wave', repeatedFromRight);
         } while (yield scene.repeatThrough('black-belt-trio'));

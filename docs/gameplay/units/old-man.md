@@ -42,4 +42,4 @@ He has his own face on the panel. His cane whooshes and knocks. Small talk: `hmp
 
 ## Where
 
-[Bingo Avenue](../streets/index.md).
+In the order of the route: [Two](../streets/index.md#street-two), [Nine](../streets/index.md#street-nine) and [Bingo Avenue](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza).
