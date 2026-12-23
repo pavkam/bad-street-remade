@@ -41,3 +41,6 @@ export { dustScuff } from './dust-scuff.js';
 export { gorillaSwing } from './gorilla-swing.js';
 export { kittyCall } from './kitty-call.js';
 export { playerSpin } from './player-spin.js';
+export { dogPaws } from './dog-paws.js';
+export { dogClaws } from './dog-claws.js';
+export { dogLeap } from './dog-leap.js';

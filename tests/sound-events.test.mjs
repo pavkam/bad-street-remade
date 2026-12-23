@@ -283,6 +283,10 @@ const EVENTS = {
         }),
     }),
   'bulldog barks': () => alone('bulldog', { act: doing('soundAttack'), milliseconds: 2000 }),
+  'bulldog trots in': () => alone('bulldog', { x: 100, playerX: 250, milliseconds: 1000 }),
+  'bulldog leaps and lands': () =>
+    alone('bulldog', { x: 100, playerX: 250, act: doing('leapAttack'), milliseconds: 800 }),
+  'bulldog trots off': () => alone('bulldog', { act: doing('whenTimedOut'), milliseconds: 1000 }),
   'bomb goes off': () =>
     alone('bomb', { playerX: 400, behavior: SpawnBehavior.Bomb, untouchable: true }),
   'biker struck off and crashing': () => alone('biker', { act: struck(Impact.Light) }),
@@ -368,6 +372,9 @@ const EXPECTED = {
   'granny spins again after her purse has landed':
     'purseSpin x3, purseThrow, purseSpin, playerHurt, purseSpin x2',
   'bulldog barks': 'bulldogBark x5',
+  'bulldog trots in': 'dogClaws, dogPaws, dogClaws, dogPaws',
+  'bulldog leaps and lands': 'dogLeap, dogPaws',
+  'bulldog trots off': 'dogClaws, dogPaws, dogClaws, dogPaws, dogClaws, dogPaws',
   'bomb goes off': 'shake, explosion, slam',
   'biker struck off and crashing': 'shove, explosion',
   'biker coming back': 'motorcycleEngine x4',

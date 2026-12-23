@@ -198,6 +198,13 @@ const rows = [
   ['gorilla-swing', "The gorilla's arm", one('gorillaSwing')],
   ['kitty-call', 'The cat lady calls', one('kittyCall')],
   ['player-spin', 'Spun round', one('playerSpin')],
+  // A dog trotting past: he pushes off, and comes down five turns later.
+  [
+    'dog-paws',
+    'A dog trots',
+    [...every('dogClaws', AT, 0.5, 5), ...every('dogPaws', AT + 0.278, 0.5, 5)],
+  ],
+  ['dog-leap', 'The dog leaps', one('dogLeap')],
 ];
 
 /** Twenty seconds in which about every cue plays, most of them over others. */

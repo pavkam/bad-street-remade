@@ -250,7 +250,7 @@ test('every sound of the game has a moment to be heard at, with the one who make
     .filter((cue) => 'priority' in cue)
     .map(({ name }) => name);
 
-  assert.equal(names.length, 41);
+  assert.equal(names.length, 44);
 
   for (const name of names) {
     const moments = scenes.get(name) ?? [];
@@ -282,6 +282,9 @@ test('every sound of the game has a moment to be heard at, with the one who make
   assert.deepEqual(doers('gorilla-swing'), ['Gorilla']);
   assert.deepEqual(doers('kitty-call'), ['Cat lady']);
   assert.deepEqual(doers('player-spin'), ['Black Belt']);
+  assert.deepEqual(new Set(doers('dog-paws')), new Set(['Bulldog']));
+  assert.deepEqual(doers('dog-claws'), ['Bulldog']);
+  assert.deepEqual(doers('dog-leap'), ['Bulldog']);
   assert.deepEqual(new Set(doers('cat-screech')), new Set(['Cat']));
 
   // There is somebody to pick for every fighter, and something to hear from each.

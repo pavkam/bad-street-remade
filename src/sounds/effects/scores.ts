@@ -39,6 +39,9 @@ import dustScuff from './dust-scuff.json' with { type: 'json' };
 import gorillaSwing from './gorilla-swing.json' with { type: 'json' };
 import kittyCall from './kitty-call.json' with { type: 'json' };
 import playerSpin from './player-spin.json' with { type: 'json' };
+import dogPaws from './dog-paws.json' with { type: 'json' };
+import dogClaws from './dog-claws.json' with { type: 'json' };
+import dogLeap from './dog-leap.json' with { type: 'json' };
 import type { Patch } from '../../audio/percussion.js';
 import type { Score } from './index.js';
 
@@ -88,4 +91,7 @@ export const scores: Readonly<Record<string, Score | Patch>> = {
   'gorilla-swing': gorillaSwing as Score | Patch,
   'player-spin': playerSpin as Score | Patch,
   'kitty-call': kittyCall as Score | Patch,
+  'dog-paws': dogPaws as Score | Patch,
+  'dog-claws': dogClaws as Score | Patch,
+  'dog-leap': dogLeap as Score | Patch,
 };

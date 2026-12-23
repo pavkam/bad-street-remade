@@ -12,6 +12,9 @@ export const TUNE: Mixing = { priority: 1, duckDb: 8 };
 /** Blows and other short sounds of the fight: on top. */
 export const HIT: Mixing = { priority: 2, duckDb: 4.5 };
 
+/** Small sounds that come again and again, like paws: under the blows, and the music does not dip for them. */
+export const STEP: Mixing = { priority: 1, duckDb: 0 };
+
 /** The cue whose recording is `assets/sounds/<name>.wav`, made from the score `<name>.json`. */
 export function cue(name: string, mixing: Mixing): Cue {
   return { name, ...mixing };

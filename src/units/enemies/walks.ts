@@ -44,7 +44,7 @@ export function* fourFrameExit(unit: Fighter): UnitSequence {
 }
 
 /** Walks left, one stride at a time, until clear of the screen, then leaves the scene. */
-function* walkOffLeft(unit: Fighter, stride: () => UnitSequence): UnitSequence {
+export function* walkOffLeft(unit: Fighter, stride: () => UnitSequence): UnitSequence {
   for (;;) {
     unit.setInterruption(Interruption.ByAnything);
     unit.face('left');

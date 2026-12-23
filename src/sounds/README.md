@@ -28,6 +28,7 @@ Everything then sums into the master bus of the [sink](../audio/browser-audio-si
 | -------- | ---------------------------------------------------------------------------------------- | -------------------------------- |
 | 2        | `HIT`: the blows and other short sounds of the fight, and the shake                      | 4.5 dB                           |
 | 1        | `TUNE`: Granny's two sounds, the overhead hold, jump, fall, engine and the award fanfare | 8 dB                             |
+| 1        | `STEP`: the bulldog's paws, claws and leap, which come again and again                   | nothing                          |
 | 0        | the music                                                                                |                                  |
 
 Say where a cue sits when it is exported, with [`cue('punch', HIT)`](effects/cue.ts). [sound-mix.test.mjs](../../tests/sound-mix.test.mjs) pins the ranks. A cue holds the mix down while it is louder than a tenth of its peak, a loop until it is stopped. A duck of 6 dB or more also takes the highest overtones off the music. The sink allows 48 strikes at once, far more than a fight asks for, and fades out the oldest beyond that.

@@ -1,0 +1,33 @@
+{
+  "gainDb": 6,
+  "layers": [
+    {
+      "wave": "noise",
+      "level": 0.55,
+      "decayMs": 9,
+      "filter": { "type": "bandpass", "hz": 3000, "q": 2.2 }
+    },
+    {
+      "wave": "noise",
+      "level": 0.46,
+      "decayMs": 48,
+      "curve": 2.4,
+      "filter": { "type": "bandpass", "hz": 620, "q": 1.2 }
+    },
+    {
+      "wave": "noise",
+      "level": 0.46,
+      "delayMs": 46,
+      "decayMs": 9,
+      "filter": { "type": "bandpass", "hz": 2500, "q": 2.2 }
+    },
+    {
+      "wave": "noise",
+      "level": 0.5,
+      "delayMs": 46,
+      "decayMs": 54,
+      "curve": 2.4,
+      "filter": { "type": "bandpass", "hz": 520, "q": 1.2 }
+    }
+  ]
+}

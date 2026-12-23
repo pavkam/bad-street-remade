@@ -71,17 +71,20 @@ test('an owner stops its own effect and leaves the others', () => {
 
 test('the fighting ranks over the long cues, and every cue over the music', () => {
   const ranks = { 1: [], 2: [] };
+  // They come again and again, and the music does not dip for each of them.
+  const steps = ['dogClaws', 'dogLeap', 'dogPaws'];
 
   for (const [name, sound] of Object.entries(sounds)) {
     const cue = sound.cue ?? sound;
 
     if (cue !== sounds.streetTheme) {
-      assert.equal(cue.duckDb > 0, true, `${name} turns down what lies under it`);
+      assert.equal(cue.duckDb > 0, !steps.includes(name), `${name} turns down what lies under it`);
       ranks[cue.priority].push(name);
     }
   }
 
   assert.deepEqual(ranks[1].sort(), [
+    ...steps,
     'extraLife',
     'fightCloud',
     'jump',

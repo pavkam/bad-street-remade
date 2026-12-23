@@ -38,7 +38,7 @@ Out of fangs, it lies still and disappears. After about half a minute, or when t
 
 ## Face, sounds and words
 
-When nobody else has a portrait, its face stands in the panel, panting. It barks. Small talk: "woof", "grr", "???", "ow".
+When nobody else has a portrait, its face stands in the panel, panting. It barks. Its claws scratch and its paws patter as it trots, and it grunts as it leaps, so a listener knows it is about. Small talk: "woof", "grr", "???", "ow".
 
 ## Where you meet them
 

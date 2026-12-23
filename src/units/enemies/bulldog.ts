@@ -1,7 +1,7 @@
 import type { Unit } from '../unit.js';
 import { speechBubble } from '../props/speech-bubble.js';
 import type { BlowPrice } from './index.js';
-import { bulldogBark } from '../../sounds/index.js';
+import { bulldogBark, dogClaws, dogLeap, dogPaws } from '../../sounds/index.js';
 import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import { fighter } from './fighter.js';
@@ -11,6 +11,7 @@ import { knockedBack } from './reactions/knockback.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { hop, step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
+import { STRIDE, walkOffLeft } from './walks.js';
 
 /** Every pose is hit in the same place; only the drawing differs. */
 const BODY = { anchor: 48, hurt: body(Span.broad, Band.low) } as const;
@@ -119,12 +120,40 @@ export const bulldog = enemy({
           }
         },
 
+        /** Off the pavement, and back on it. Out of view he makes no sound. */
+        pushOff(): void {
+          if (actor.isInView()) {
+            actor.sound(dogClaws, 'the bulldog trots');
+          }
+        },
+
+        touchDown(): void {
+          if (actor.isInView()) {
+            actor.sound(dogPaws, 'the bulldog trots');
+          }
+        },
+
+        /** He trots off as he came, on the strides that every enemy leaves with. */
+        *whenTimedOut(): UnitSequence {
+          const [stand, off, down] = STRIDE;
+
+          yield* walkOffLeft(actor, function* () {
+            yield actor.presentFrame(stand);
+            actor.pushOff();
+            yield actor.presentFrame(off);
+            actor.touchDown();
+            yield actor.presentFrame(down);
+          });
+        },
+
         *hop(): UnitSequence {
           actor.face('forward');
           yield actor.presentFrame(
             step(poses.HopCrouched, { milliseconds: 111, unitsPerSecond: 81 }),
           );
+          actor.pushOff();
           yield* actor.presentFrames(hop([2, 1]).map((shift) => step(poses.HopUpright, { shift })));
+          actor.touchDown();
           yield actor.presentFrame(step(poses.HopCrouched, { milliseconds: 111 }));
         },
 
@@ -142,11 +171,20 @@ export const bulldog = enemy({
         },
 
         *leapAttack(): UnitSequence {
+          if (actor.isInView()) {
+            actor.sound(dogLeap, 'the bulldog leaps');
+          }
+
           yield actor.presentFrame(step(poses.LeapingBite, { shift: 11, unitsPerSecond: 135 }));
           actor.biteInFlight();
           yield* actor.presentFrames(LEAP.map((shift) => step(poses.LeapingBite, { shift })));
           actor.stopReaction('interruptible');
           yield actor.presentFrame(step(poses.HopCrouched, { shift: -11 }));
+
+          if (actor.isInView()) {
+            actor.sound(dogPaws, 'the bulldog lands');
+          }
+
           yield actor.presentFrame(step(poses.HopCrouched, { milliseconds: 167, shift: -9 }));
         },
 
