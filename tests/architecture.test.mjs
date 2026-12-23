@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { dirname, relative, resolve } from 'node:path';
 
 function files(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
@@ -137,6 +137,42 @@ test('units can request moves without controlling the street or deciding who is 
 
   for (const file of ['src/game/game.ts', 'src/game/stage-play.ts']) {
     assert.doesNotMatch(readFileSync(file, 'utf8'), /\.(?:units|encounter|camera|spawner)\b/, file);
+  }
+});
+
+test('an enemy that uses another enemy brings it along', async () => {
+  // The bomb drop is Shorty without a picture: it plays his script and never meets him.
+  const exceptions = new Set(['bomb-drop imports shorty']);
+  const seen = new Set();
+  const enemies = resolve('src/units/enemies');
+  const declared = async (name) =>
+    Object.values(await import(`../dist/units/enemies/${name}.js`)).find(
+      (value) => value?.kinds && value.entries,
+    );
+
+  for (const file of files(enemies).filter((file) => file.endsWith('.ts'))) {
+    const name = relative(enemies, file).replace(/\.ts$/, '');
+
+    for (const [, path] of readFileSync(file, 'utf8').matchAll(/from '(\.[^']+)\.js'/g)) {
+      const imported = relative(enemies, resolve(dirname(file), path));
+      const other = imported.startsWith('..') ? undefined : await declared(imported);
+
+      if (!other) {
+        continue;
+      }
+
+      const edge = `${name} imports ${imported}`;
+
+      seen.add(edge);
+      assert.ok(
+        exceptions.has(edge) || (await declared(name))?.companions?.includes(other),
+        `${edge}: list it in companions, or every street has to name both`,
+      );
+    }
+  }
+
+  for (const exception of exceptions) {
+    assert.ok(seen.has(exception), `${exception}: no longer so`);
   }
 });
 
