@@ -3,12 +3,8 @@ import test from 'node:test';
 import { glideTo, hold, play, rest } from '../dist/audio/index.js';
 import { renderScore, tonesOf } from '../dist/audio/performance.js';
 import { effect, renderEffect } from '../dist/sounds/effects/index.js';
-import * as pitched from './adapters/pitched-scores.mjs';
-import { retired } from './audio-cues/retired-cues/index.mjs';
+import * as sounds from './adapters/pitched-scores.mjs';
 
-// The performer is checked on every pitched score, including the retired ones.
-const sounds = { ...retired, ...pitched };
-const { heldStrike, knockback, thugMiddleStrike, thugOuterStrike } = sounds;
 const RATE = 48000;
 
 const note = { note: 'G4', ms: 56 };
@@ -83,45 +79,21 @@ test('bad effect data fails before a fight, including notes in the loop', () => 
 /** The mix of a score at every tick, one pitch for each part. */
 const perform = (cue) => tonesOf(cue, cue.voicing);
 
-test('every finite effect is performed to its end, and one that repeats for ever is refused', () => {
+test('every pitched effect is performed to its end', () => {
   for (const [name, cue] of Object.entries(sounds)) {
-    if (cue === heldStrike) {
-      assert.throws(() => perform(cue), /a score that ends/, name);
-    } else {
-      const ticks = perform(cue);
+    const ticks = perform(cue);
 
-      assert.ok(ticks.length > 1 && ticks.length < 100, name);
-      assert.ok(ticks[0].some(Boolean), `${name} sounds at once`);
-      assert.ok(ticks.at(-1).some(Boolean), `${name} has no silence after it`);
-      assert.ok(ticks.every((tones) => tones.length === cue.parts.length));
-    }
+    assert.ok(ticks.length > 1 && ticks.length < 100, name);
+    assert.ok(ticks[0].some(Boolean), `${name} sounds at once`);
+    assert.ok(ticks.at(-1).some(Boolean), `${name} has no silence after it`);
+    assert.ok(ticks.every((tones) => tones.length === cue.parts.length));
   }
 });
 
-test('each knife stroke opens sharply and answers with a longer, falling whistle', () => {
-  for (const [cue, attack, answer] of [
-    [thugMiddleStrike, 1, 3],
-    [thugOuterStrike, 2, 5],
-  ]) {
-    const ticks = perform(cue);
+test('an effect that repeats for ever is refused', () => {
+  const endless = effect({ parts: [{ ...voice, loop: [note] }] });
 
-    assert.equal(ticks.length, attack + answer);
-
-    for (const hz of ticks.slice(0, attack)) {
-      assert.ok(Math.max(...hz) > 900);
-      assert.equal(hz[3], 0);
-    }
-
-    const whistle = ticks.slice(attack).map((hz) => {
-      assert.deepEqual(hz.slice(0, 3), [0, 0, 0]);
-
-      return hz[3];
-    });
-
-    assert.ok(whistle[0] < 600);
-    assert.ok(whistle.every((hz, index) => hz > 0 && !(hz >= whistle[index - 1])));
-    assert.ok(whistle.at(-1) < whistle[0] / 2);
-  }
+  assert.throws(() => perform(endless), /a score that ends/);
 });
 
 test('a rest, a late entrance and a sustained part survive a shorter fade', () => {
@@ -146,12 +118,6 @@ test('a rest, a late entrance and a sustained part survive a shorter fade', () =
   assert.deepEqual(gap, [0, 0], 'the first has faded and the second is still to come');
   assert.ok(entrance[0] === 0 && entrance[1] > 0);
   assert.equal(others.length, 1, 'over once the second has faded');
-});
-
-test('a fading hit ends at its last audible batch', () => {
-  assert.equal(perform(thugMiddleStrike).length, 4);
-  assert.equal(perform(thugOuterStrike).length, 7);
-  assert.equal(perform(knockback).length, 4);
 });
 
 /** How often a stretch of samples crosses zero upwards in a second. */

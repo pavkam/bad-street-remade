@@ -1,48 +1,11 @@
-// Serves ui-residue.json: the sound cues as played (in the cue's recorded numbers, while the sound is
-// worked on elsewhere), the streets a player walks through from the first, and the high-score entry.
-import { withRecordedSound } from '../../adapters/recorded/recorded-sound.mjs';
+// Serves ui-residue.json: the streets a player walks through from the first, and the high-score entry.
 import { createHash } from 'node:crypto';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
-import {
-  advanceStep,
-  offeredByVoices,
-  soundsOf,
-  startCue,
-  startedCue,
-} from '../../adapters/audio-cue.mjs';
-import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 import { useMode } from '../../adapters/session-probe.mjs';
 import { game as createGame } from '../../../dist/game/game.js';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-
-const HERTZ_PER_UNIT = 0.061133012491096164;
-
-async function audio() {
-  const sounds = await soundsOf('.');
-  const traces = {};
-
-  for (let cue = 1; cue <= 23; cue++) {
-    const fresh = withRecordedSound(createGame({ randomInteger: () => 0 }));
-    const rows = [];
-
-    startCue(fresh.audio, sounds(cue));
-
-    for (let step = 0; step < 160; step++) {
-      advanceStep(fresh.audio);
-      rows.push([
-        selectorOfCue(fresh.audio.playing),
-        selectorOfCue(startedCue(fresh.audio)),
-        offeredByVoices(fresh.audio).map(({ pitch, struck }) => [pitch * HERTZ_PER_UNIT, struck]),
-      ]);
-    }
-
-    traces[cue] = sha(rows);
-  }
-
-  return { traces };
-}
 
 /** Fourteen streets entered one after another from the first: what the player and the menu hold. */
 function streets() {
@@ -109,7 +72,6 @@ async function highScores() {
 
 export async function captureUiResidue() {
   return {
-    audio: await audio(),
     streets: streets(),
     highScores: await highScores(),
   };

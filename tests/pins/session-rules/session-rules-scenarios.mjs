@@ -1,15 +1,20 @@
 // Serves session-rules.json: awards and bonus lives, the time bonus, the stage clock and what a stage's end
-// does to the session, in the game's terms. The sound is the cue's recorded
-// number while the sound is worked on elsewhere.
+// does to the session, in the game's terms.
 import { createHash } from 'node:crypto';
 import { STEP_MS } from '../../../dist/timing.js';
 import { NO_OUTPUT } from '../../../dist/audio/index.js';
-import { streetTheme } from '../../../dist/sounds/index.js';
-import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
+import { extraLife, streetTheme } from '../../../dist/sounds/index.js';
 import { game as createGame } from '../../../dist/game/game.js';
 import { SHIPPED_STREETS } from '../../../dist/streets/shipped-streets.js';
 import { stageOutcomeOf, useMode } from '../../adapters/session-probe.mjs';
 import { bringIn } from '../../adapters/street-units.mjs';
+
+/** The numbers the fixture holds for silence, the theme and the award fanfare. */
+const HEARD = new Map([
+  [undefined, 0],
+  [streetTheme, 1],
+  [extraLife, 4],
+]);
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
@@ -57,7 +62,7 @@ function timeBonusMatrix() {
           seconds,
           game.session.active.score,
           game.session.active.lives,
-          selectorOfCue(heardLast()),
+          HEARD.get(heardLast()),
           bonusLives,
         ]);
       }
@@ -98,7 +103,7 @@ function awardMatrix() {
           game.session.active.score,
           bonusLife,
           game.session.active.lives,
-          selectorOfCue(heardLast()),
+          HEARD.get(heardLast()),
         ]);
       }
     }

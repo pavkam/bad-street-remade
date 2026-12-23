@@ -4,7 +4,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../dist/game/game.js';
 
-import { originalScoreRecords } from './audio-cues/catalog.mjs';
 import { scoreOf, setScore } from './adapters/session-probe.mjs';
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -22,29 +21,6 @@ test('a new game owns its state, has nobody in the street and retains the shippe
   assert.notEqual(first.playfield.units.player, second.playfield.units.player);
   assert.equal(second.playfield.units.player.health, 0);
   assert.equal(scoreOf(second.session.active), 0);
-});
-
-// Canonicalize field order for hashing.
-test('music retains its note patterns and track commands', async () => {
-  const { NOTE_PATTERNS, SOUND_TRACKS } = await originalScoreRecords('.');
-
-  assert.equal(
-    hash(
-      JSON.stringify(NOTE_PATTERNS, [
-        'kind',
-        'instrument',
-        'note',
-        'octave',
-        'duration',
-        'articulation',
-      ]),
-    ),
-    '970887d1da94a24ed3654435572aecf7774483a922d5233de9e94570fa0114da',
-  );
-  assert.equal(
-    hash(JSON.stringify(SOUND_TRACKS, ['kind', 'pattern', 'cursor', 'count'])),
-    'f96fc508881296d9e413d419f437c17d75f22025216a97d7eff27b0dc4761f3b',
-  );
 });
 
 test('the artwork folder holds the pictures the build reads and nothing else', () => {

@@ -1,7 +1,0 @@
-{
-  "gainDb": 1,
-  "parts": [
-    { "wave": "triangle", "notes": [{ "note": "G1", "ms": 667 }] },
-    { "wave": "square", "notes": [{ "note": "F3", "ms": 667, "vibrato": "wobble" }] }
-  ]
-}

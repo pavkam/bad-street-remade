@@ -39,13 +39,13 @@ A thump is a sine gliding down, its bite a few milliseconds of band-passed noise
 
 ## Pitched sounds
 
-The rest of this page describes the pitched scores: the theme, the jump and Granny's two sounds. The examples of hits are now [test data](../../tests/audio-cues/retired-cues/index.mjs).
+The rest of this page describes the pitched scores: the theme, the jump and Granny's two sounds.
 
 The [authoring-sounds skill](../../.agents/skills/authoring-sounds/SKILL.md) pairs a looping tune with a hit that answers it and shows how to check the return to the music.
 
 Run `npm run lab` and open [Sounds](http://127.0.0.1:8088/#sound) in [Punch Lab](../../examples/punch-lab/README.md#hear-a-move-over-the-music). Watch the attack that makes the sound over the theme, tune its level and waveforms, then save the score. Replace the matching file in [effects/](effects/) or edit the notes there directly, then run `npm run sounds:bake`.
 
-The [punch](../../tests/audio-cues/retired-cues/punch.json) has one part.
+A short effect can have a single part.
 
 ```json
 {
@@ -72,13 +72,9 @@ The game and Punch Lab use [the same music rate](../parameters.ts) to play the s
 
 Give a part a positive integer `decayMs` for a percussive sound. Its gain falls linearly to zero. A pitch change carries the fade forward. A new effect or a return from a rest starts it again. Omit the field or use zero to sustain the part.
 
-For a moving sound, set `sustainMs` on the score to keep the attack at full volume before each part fades. In [knockback](../../tests/audio-cues/retired-cues/knockback.json), the original C1 and C4 notes are much shorter on paper. In the browser they sound together for 35 ms at full volume and fade over 20 ms. The fourth part rests for that first tick, then slides from A4 through B3 toward C3. Giving the slide the full volume of the hit makes it audible on small speakers.
-
-The [Thug’s thrust](../../tests/audio-cues/retired-cues/thug-middle-strike.json) starts with a sharp square wave. The fourth part rests briefly, then answers with a rounder descending triangle wave. The [wider slash](../../tests/audio-cues/retired-cues/thug-outer-strike.json) gives both parts longer to sound.
+For a moving sound, set `sustainMs` on the score to keep the attack at full volume before each part fades. The [turn of Granny's purse](effects/purse-spin.json) does this. Give a low hit a second part that slides through the middle octaves, so that small speakers play it too.
 
 Effects mix with each other over the theme: see [the music rules](../../docs/gameplay/music/index.md#what-happens-during-a-fight). Asking again for an effect that is still sounding adds another beside it, and `stop` ends them all. Once it has rung, what lay under it swells back. The opening pause only applies when queuing music. The [short impact](effects/street-shake.json) that accompanies a screen shake sounds over everything else.
-
-The player starts the [headbutt](../../tests/audio-cues/retired-cues/headbutt.json) at contact and releases it when the impact pose ends, even if the move is interrupted.
 
 ## Notes and timing
 
@@ -91,7 +87,7 @@ The player starts the [headbutt](../../tests/audio-cues/retired-cues/headbutt.js
 
 - Durations round to the nearest of the fixed musical steps of the [synthesizer](../audio/synthesizer.ts), with a minimum of one step. Longer notes release on their last step. Use `"legato": true` to sound through that step.
 - `cents` tunes the target pitch. A semitone is 100 cents. Negative values lower the pitch. Use `overMs` to end a glide early and sustain its target. The [turn](effects/purse-spin.json) preserves a high sweep that folds through the pitch range three times with `wraps`. Its hold uses `on` to settle on a new pitch.
-- `times` repeats a note a fixed number of times, as in the [knockdown](../../tests/audio-cues/retired-cues/knockdown.json). A part with a `loop` plays its `notes` once and repeats the loop for ever. Only the archived [held strike](../../tests/audio-cues/retired-cues/held-strike.json) has one: a recording needs a score that ends.
+- `times` repeats a note a fixed number of times. A part with a `loop` plays its `notes` once and repeats the loop for ever, which is for the theme: a recording needs a score that ends.
 - `vibrato` names a [preset](effects/vibrato.json). `stepHz` is the pitch change each step and `periodMs` is the duration of a full swing. `begins` can set its initial direction to `rising` or `falling`. `stepped` publishes changes halfway through and at the end of each half cycle. `pullHz` draws the pitch back toward the note each step, doubling for each octave above zero.
 
 ## Keeping sounds as they are
@@ -112,4 +108,4 @@ A test run never writes a fingerprint. After an intended change run `npm run sou
 
 For a new effect, copy [jump.ts](jump.ts) and its JSON under new names. Export it from [index.ts](index.ts), add its score to [scores.ts](effects/scores.ts) and run `npm run sounds:bake`. A unit can request it with `actor.sound(jump, 'the player jumps')`. Reasons belong to callers. A unit kept outside the game can do without a recording: [the Stomper](../../examples/stomper/stomper.ts) has its stamp worked out from a score when it first sounds, with `renderedCue`.
 
-The [score reader](effects/index.ts) checks every note and uses the same `play`, `glideTo`, `rest` and `hold` instructions as the theme. After building, run `node --test tests/effect-scores.test.mjs tests/audio*.test.mjs tests/sound*.test.mjs` to check the [recordings](../../tests/audio-cues/README.md), timing, looping and stopping. Run `npm run test:e2e:browser` to check playback in Chromium. The [audio tests](../../tests/browser-e2e/audio.spec.mjs) play every cue and check that it is heard over the tune, repeats identically, ends without a click and leaves the tune as it was.
+The [score reader](effects/index.ts) checks every note and uses the same `play`, `glideTo`, `rest` and `hold` instructions as the theme. After building, run `node --test tests/effect-scores.test.mjs tests/audio*.test.mjs tests/sound*.test.mjs` to check the recordings, timing, looping and stopping. Run `npm run test:e2e:browser` to check playback in Chromium. The [audio tests](../../tests/browser-e2e/audio.spec.mjs) play every cue and check that it is heard over the tune, repeats identically, ends without a click and leaves the tune as it was.
