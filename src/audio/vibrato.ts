@@ -1,4 +1,4 @@
-import { ok, validateBoolean, validateInteger, validateObject } from '../utils.js';
+import { ok, validateInteger, validateObject } from '../utils.js';
 import type { Instruction } from './index.js';
 import { COARSE, PITCH_RANGE, wrap } from './pitch.js';
 
@@ -6,14 +6,14 @@ type Settings = NonNullable<Instruction['vibrato']>;
 
 /** The pitch and phase of one channel's vibrato across successive instructions. */
 export interface Vibrato {
-  /** Current pitch of the wave, including changes between audible steps. */
+  /** Current pitch of the wave. */
   readonly pitch: number;
   /** Move the wave along with a gliding pitch. */
   follow(pitch: number, settings: Settings): void;
   /** Set the centre of the swing, preserving phase across whole coarse pitch steps. */
   swingAround(note: number, settings: Settings): void;
-  /** Advance the wave and report whether the channel should use the new pitch. */
-  step(settings: Settings): boolean;
+  /** Advance the wave by one step. */
+  step(settings: Settings): void;
 }
 
 /** Start a vibrato whose first note sets the pitch and direction. */
@@ -35,22 +35,14 @@ export function vibrato(): Vibrato {
     validateInteger(settings.halfCycleSteps, 'settings.halfCycleSteps', 1);
     validateInteger(settings.depth, 'settings.depth', 0, PITCH_RANGE - 1);
 
-    if (settings.stepped !== undefined) {
-      validateBoolean(settings.stepped, 'settings.stepped');
-    }
-
-    if (settings.begins !== undefined && !['rising', 'falling'].includes(settings.begins)) {
-      throw new RangeError('Vibrato must begin rising or falling');
-    }
-
     active = settings;
   }
 
-  function start(note: number, { halfCycleSteps, begins }: Settings): void {
+  function start(note: number, { halfCycleSteps }: Settings): void {
     ok(halfCycleSteps > 0, 'Vibrato needs a positive half cycle');
     lastNote = note;
-    stepsLeft = begins === undefined ? Math.floor(halfCycleSteps / 2) : halfCycleSteps;
-    rising = begins !== 'falling';
+    stepsLeft = Math.floor(halfCycleSteps / 2);
+    rising = true;
   }
 
   return {
@@ -81,10 +73,10 @@ export function vibrato(): Vibrato {
       }
     },
 
-    step(settings: Settings): boolean {
+    step(settings: Settings): void {
       use(settings);
       ok(lastNote !== undefined, 'Set a pitch before advancing vibrato');
-      const { depth, halfCycleSteps, stepped = false } = settings;
+      const { depth, halfCycleSteps } = settings;
 
       ok(stepsLeft >= 0, 'Vibrato cannot start a step with a negative countdown');
       stepsLeft--;
@@ -95,8 +87,6 @@ export function vibrato(): Vibrato {
       }
 
       pitch = wrap(pitch + (rising ? depth : -depth));
-
-      return !stepped || stepsLeft === 0 || stepsLeft === Math.floor(halfCycleSteps / 2);
     },
   };
 }

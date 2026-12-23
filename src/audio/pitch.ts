@@ -8,10 +8,10 @@ export const CENTS_PER_OCTAVE = 1200;
 /** Number of distinct pitch units before a sweep wraps back to zero. */
 export const PITCH_RANGE = 65536;
 
-/** Frequency in hertz of one pitch unit on the measured scale. */
+/** Frequency in hertz of one pitch unit on the synthesizer's scale. */
 export const HERTZ_PER_UNIT = 0.061133012491096164;
 
-/** Width of a coarse pitch step in the original speaker, in pitch units. */
+/** Width of a coarse pitch step, in pitch units. */
 export const COARSE = 256;
 
 /** The pitch of each note in octave 0. */
@@ -61,7 +61,7 @@ export function atOctave(pitch: number, octave: number): number {
   return wrap(pitch * 2 ** octave);
 }
 
-/** Tune relative to the measured pitch, rounding only once to the speaker's resolution. */
+/** Tune relative to the written pitch, rounding once to a whole pitch unit. */
 export function tuned(pitch: Pitch, octave: number, cents: number): number {
   if (typeof pitch !== 'string' || !Object.hasOwn(NOTES, pitch)) {
     throw new RangeError('Unknown pitch');

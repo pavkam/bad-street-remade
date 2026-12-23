@@ -50,8 +50,6 @@ test('written notes validate options before a part starts playing', () => {
     [{ periodMs: 0 }, /Vibrato period/],
     [{ periodMs: '111' }, /settings\.periodMs/],
     [{ pull: -1 }, /settings\.pull/],
-    [{ stepped: 1 }, /settings\.stepped/],
-    [{ begins: 'up' }, /Vibrato must begin/],
   ]) {
     assert.throws(() => play('A4', 100, { vibrato: { ...wave, ...invalid } }), expected);
   }
@@ -96,7 +94,6 @@ test('channels reject invalid part results and malformed instructions when read'
     { glide: { steps: note.steps + 1, wraps: 0 } },
     { settle: note.sounds },
     { vibrato: { depth: 1, halfCycleSteps: 0 } },
-    { vibrato: { depth: 1, halfCycleSteps: 3, begins: 'up' } },
     { vibrato: { depth: -1, halfCycleSteps: 3 } },
   ]) {
     const voice = channel(() => [invalid && { ...note, ...invalid }]);
@@ -108,22 +105,12 @@ test('channels reject invalid part results and malformed instructions when read'
   }
 });
 
-test('vibrato validation is private and a sustained note is checked only when it starts', () => {
-  assert.equal('validateVibrato' in waves, false);
+test('a sustained note is checked only when it starts', () => {
   let reads = 0;
-  let directionReads = 0;
   const note = play('C4', 1000, { vibrato: { depth: 4, periodMs: 111 } });
   const voice = channel(() => [
     {
       ...note,
-      vibrato: {
-        ...note.vibrato,
-        get begins() {
-          directionReads++;
-
-          return 'rising';
-        },
-      },
       get cents() {
         reads++;
 
@@ -133,15 +120,15 @@ test('vibrato validation is private and a sustained note is checked only when it
   ]);
 
   voice.step();
-  const initialReads = [reads, directionReads];
+  const initialReads = reads;
 
-  assert.ok(reads > 0 && directionReads > 0);
+  assert.ok(reads > 0);
 
   for (let step = 1; step < note.steps; step++) {
     voice.step();
   }
 
-  assert.deepEqual([reads, directionReads], initialReads);
+  assert.equal(reads, initialReads);
 });
 
 test('vibrato validates its pitch and settings before advancing', () => {
@@ -154,7 +141,7 @@ test('vibrato validates its pitch and settings before advancing', () => {
   wave.follow(440, settings);
   assert.throws(() => wave.step({ ...settings, depth: NaN }), RangeError);
   assert.throws(() => wave.step({ ...settings, halfCycleSteps: 0 }), RangeError);
-  assert.throws(() => wave.follow(880, { ...settings, stepped: 1 }), TypeError);
+  assert.throws(() => wave.follow(880, { ...settings, depth: -1 }), RangeError);
   assert.equal(wave.pitch, 440);
   wave.step(settings);
   assert.equal(wave.pitch, 444);

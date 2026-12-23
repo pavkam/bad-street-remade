@@ -68,7 +68,7 @@ The game and Punch Lab use [the same music rate](../parameters.ts) to play the s
 
 ## How a pitched effect is performed
 
-[performance.ts](../audio/performance.ts) performs a pitched score into its recording. Each part can choose a `square`, `triangle`, `sawtooth` or `sine` wave. Set `portamentoMs` to smooth pitch changes on a sounding part. Each transition must fit in one audio tick (about 56 ms). Set `gainDb` (within 12 dB) to balance the whole effect against the others and the tune; measure it with `node tools/audio/balance.mjs`. A part entering after a rest starts directly on its new pitch.
+[performance.ts](../audio/performance.ts) performs a pitched score into its recording. Each part can choose a `square`, `triangle`, `sawtooth` or `sine` wave. Set `gainDb` (within 12 dB) to balance the whole effect against the others and the tune; measure it with `node tools/audio/balance.mjs`. A part entering after a rest starts directly on its new pitch.
 
 Give a part a positive integer `decayMs` for a percussive sound. Its gain falls linearly to zero. A pitch change carries the fade forward. A new effect or a return from a rest starts it again. Omit the field or use zero to sustain the part.
 
@@ -87,8 +87,6 @@ Effects mix with each other over the theme: see [the music rules](../../docs/gam
 
 - Durations round to the nearest of the fixed musical steps of the [synthesizer](../audio/synthesizer.ts), with a minimum of one step. Longer notes release on their last step. Use `"legato": true` to sound through that step.
 - `cents` tunes the target pitch. A semitone is 100 cents. Negative values lower the pitch. Use `overMs` to end a glide early and sustain its target. The [turn](effects/purse-spin.json) preserves a high sweep that folds through the pitch range three times with `wraps`. Its hold uses `on` to settle on a new pitch.
-- `times` repeats a note a fixed number of times. A part with a `loop` plays its `notes` once and repeats the loop for ever, which is for the theme: a recording needs a score that ends.
-- `vibrato` names a [preset](effects/vibrato.json). `stepHz` is the pitch change each step and `periodMs` is the duration of a full swing. `begins` can set its initial direction to `rising` or `falling`. `stepped` publishes changes halfway through and at the end of each half cycle. `pullHz` draws the pitch back toward the note each step, doubling for each octave above zero.
 
 ## Keeping sounds as they are
 

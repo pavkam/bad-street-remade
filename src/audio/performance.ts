@@ -181,7 +181,6 @@ function voice(
   const wave = voicing.waves[part] ?? 'square';
   const sustain = (voicing.sustainMs ?? 0) / 1000;
   const decay = (voicing.decayMs?.[part] ?? 0) / 1000;
-  const portamento = (voicing.portamentoMs ?? 0) / 1000;
   const ease = 1 - Math.exp(-1 / (rate * FADE_SECONDS));
   const follow = 1 - Math.exp(-1 / (rate * PITCH_SMOOTH_SECONDS));
   const tickSeconds = AUDIO_INTERVAL_MS / 1000;
@@ -198,23 +197,20 @@ function voice(
     const target = tones[part] ?? 0;
     const level = target ? 1 / tones.filter(Boolean).length : 0;
     const step = target && last ? Math.log2(target / last) : 0;
-    const slides = last > 0 && portamento > 0;
-    const eases = !slides && last > 0 && Math.abs(step) * CENTS_PER_OCTAVE <= SMOOTH_MOST_CENTS;
+    const eases = last > 0 && Math.abs(step) * CENTS_PER_OCTAVE <= SMOOTH_MOST_CENTS;
 
     if (target && !last) {
       struckAt = from / rate;
     }
 
-    if (target && !slides && !eases) {
+    if (target && !eases) {
       hz = target;
     }
 
     for (let sample = from; sample < to; sample++) {
       const sounding = sample / rate - struckAt;
 
-      if (target && slides) {
-        hz = target * 2 ** (-step * Math.max(0, 1 - (sample - from) / rate / portamento));
-      } else if (target) {
+      if (target) {
         hz += (target - hz) * follow;
       }
 

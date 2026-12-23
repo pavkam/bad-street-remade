@@ -38,8 +38,8 @@ export function mixer(): Mixer {
   };
 }
 
-/** The original speaker handles one change per tick. The pitch band, the fine
- * adjustment and the attack of a note each get a separate turn, in that order. */
+/** A part offers one change a tick: its pitch band, then the fine adjustment, then the attack of the
+ * note. A tick without a change is silent, which is what gives the tune its plucked sound. */
 function offer(
   heard: Channel['heard'],
   last: { coarse: number; fine: number },

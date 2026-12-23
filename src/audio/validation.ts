@@ -6,7 +6,6 @@ import {
   validateObject,
 } from '../utils.js';
 import type { Cue, NoiseBurst, Part, Voicing } from './index.js';
-import { AUDIO_INTERVAL_MS } from './time.js';
 
 /** Check a track without starting its parts, which may run indefinitely. */
 export function validateParts(parts: readonly Part[]): void {
@@ -61,18 +60,10 @@ export function validateCue(cue: Cue): void {
   }
 }
 
-/** Every part has its own instrument, and a glide settles before the next chord. */
+/** Every part has its own instrument. */
 export function validateVoicing(voicing: Voicing, parts: number): void {
   validateObject(voicing, 'voicing');
   validateArray(voicing.waves, 'waves');
-
-  if (voicing.portamentoMs !== undefined) {
-    validateNumber(voicing.portamentoMs, 'portamentoMs');
-
-    if (voicing.portamentoMs < 0 || voicing.portamentoMs > AUDIO_INTERVAL_MS) {
-      throw new RangeError('portamentoMs must fit in one audio tick');
-    }
-  }
 
   if (voicing.waves.length !== parts) {
     throw new RangeError('Each part needs one waveform');

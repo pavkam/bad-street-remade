@@ -28,17 +28,13 @@ export interface VibratoOptions {
   readonly depth: number;
   /** Duration of a full oscillation in milliseconds. Must be positive. */
   readonly periodMs: number;
-  /** Only publish pitch changes at the middle and end of each half cycle. */
-  readonly stepped?: boolean;
-  /** Initial direction. Specifying it starts a full half cycle in that direction. */
-  readonly begins?: 'rising' | 'falling';
   /** Pull toward the note between swings, in whole, non-negative octave-zero pitch units. */
   readonly pull?: number;
 }
 
 /** Tuning, modulation and release settings for a single instruction. */
 export interface NoteOptions {
-  /** Fine tuning relative to the measured note. One semitone is 100 cents. */
+  /** Fine tuning relative to the note. One semitone is 100 cents. */
   readonly cents?: number;
   /** Apply a repeating pitch variation during this instruction. */
   readonly vibrato?: VibratoOptions;
@@ -99,8 +95,6 @@ export interface Cue extends Mixing {
 /** How a pitched score is performed: its instruments, in part order. */
 export interface Voicing {
   readonly waves: readonly Exclude<OscillatorType, 'custom'>[];
-  /** Smooth later pitch changes within a sounding part over this many milliseconds. */
-  readonly portamentoMs?: number;
   /** Level of the whole cue against the others, in decibels. Omitted means zero. */
   readonly gainDb?: number;
   /** Full-volume time before the decaying parts start to fade. */

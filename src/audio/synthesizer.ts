@@ -62,8 +62,6 @@ export function synthesizer(output: AudioSink): {
   readonly musicEnabled: boolean;
   /** Whether the theme has been started. */
   readonly musicPlaying: boolean;
-  /** Whether this held loop is sounding. */
-  isHeld(cue: Cue): boolean;
   /** Start at the current clock reading. Pass each later reading to the returned function. */
   timer(start: number): (time: number) => void;
   /** Prepare a theme at its entry point, optionally adjusting its playback speed. */
@@ -173,10 +171,6 @@ export function synthesizer(output: AudioSink): {
 
     get musicPlaying(): boolean {
       return musicOn && theme !== undefined;
-    },
-
-    isHeld(cue: Cue): boolean {
-      return looping.has(cue);
     },
 
     timer(start: number): (time: number) => void {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { glideTo, hold, play, rest } from '../dist/audio/index.js';
+import { glideTo, hold, play, rest, track } from '../dist/audio/index.js';
 import { renderScore, tonesOf } from '../dist/audio/performance.js';
 import { effect, renderEffect } from '../dist/sounds/effects/index.js';
 import * as sounds from './adapters/pitched-scores.mjs';
@@ -11,49 +11,43 @@ const note = { note: 'G4', ms: 56 };
 const voice = { wave: 'square', notes: [note] };
 const score = { parts: [voice] };
 
-test('a JSON part plays an introduction once and loops independently on every start', () => {
+test('a JSON part reads its notes in order, from the start on every performance', () => {
   const cue = effect({
-    ...score,
     parts: [
       {
         wave: 'triangle',
         notes: [
           { note: 'rest', ms: 28 },
-          { ...note, times: 2 },
-        ],
-        loop: [
+          note,
           { glideTo: 'A4', ms: 250, cents: -5, overMs: 175 },
           { note: 'hold', ms: 56, on: 'G4' },
         ],
       },
     ],
   });
-  const a = cue.parts[0]();
-  const b = cue.parts[0]();
-  const loop = [glideTo('A4', 250, { cents: -5, overMs: 175 }), hold(56, { on: 'G4' })];
+  const expected = [
+    rest(28),
+    play('G4', 56),
+    glideTo('A4', 250, { cents: -5, overMs: 175 }),
+    hold(56, { on: 'G4' }),
+  ];
 
   assert.deepEqual(cue.voicing, { waves: ['triangle'] });
-  assert.deepEqual(
-    Array.from({ length: 7 }, () => a.next().value),
-    [rest(28), play('G4', 56), play('G4', 56), ...loop, ...loop],
-  );
-  assert.deepEqual(b.next().value, rest(28));
+  assert.deepEqual([...cue.parts[0]()], expected);
+  assert.deepEqual([...cue.parts[0]()], expected);
 });
 
-test('bad effect data fails before a fight, including notes in the loop', () => {
+test('bad effect data fails before a fight', () => {
   for (const invalid of [
     { wave: 'brass' },
     { decayMs: -10 },
     { decayMs: 1.5 },
     { decayMs: null },
     { decayMs: '50' },
-    { loop: [] },
-    { loop: [{ ...note, note: 'H3' }] },
-    { notes: [{ ...note, times: 0 }] },
+    { loop: [note] },
+    { notes: [{ ...note, note: 'H3' }] },
     { notes: [{ ...note, glideTo: 'A4' }] },
     { notes: [{ ...note, note: 'rest', legato: true }] },
-    { notes: [{ ...note, vibrato: 'missing' }] },
-    { notes: [{ ...note, vibrato: 'constructor' }] },
     { notes: [{ ...note, legatto: true }] },
     { notes: [{ ...note, ms: -50 }] },
     { notes: [{ ...note, on: 'A4' }] },
@@ -69,10 +63,6 @@ test('bad effect data fails before a fight, including notes in the loop', () => 
 
   for (const gainDb of [null, '3', NaN, 13, -13]) {
     assert.throws(() => effect({ ...score, gainDb }), /gainDb|decibels/);
-  }
-
-  for (const portamentoMs of [null, '35', -1, 56, NaN]) {
-    assert.throws(() => effect({ ...score, portamentoMs }), /portamento/);
   }
 });
 
@@ -91,9 +81,15 @@ test('every pitched effect is performed to its end', () => {
 });
 
 test('an effect that repeats for ever is refused', () => {
-  const endless = effect({ parts: [{ ...voice, loop: [note] }] });
+  const endless = track([
+    function* () {
+      for (;;) {
+        yield play('G4', 56);
+      }
+    },
+  ]);
 
-  assert.throws(() => perform(endless), /a score that ends/);
+  assert.throws(() => tonesOf(endless, { waves: ['square'] }), /a score that ends/);
 });
 
 test('a rest, a late entrance and a sustained part survive a shorter fade', () => {

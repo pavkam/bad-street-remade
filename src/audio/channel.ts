@@ -127,9 +127,8 @@ export function channel(part: Part): Channel {
         state.vibrato.swingAround(state.note, vibrato);
       }
 
-      if (state.vibrato.step(vibrato)) {
-        state.pitch = state.vibrato.pitch;
-      }
+      state.vibrato.step(vibrato);
+      state.pitch = state.vibrato.pitch;
     },
   };
 

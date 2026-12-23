@@ -10,14 +10,6 @@ function validateVibrato(settings: VibratoOptions): void {
   validateObject(settings, 'settings');
   validateInteger(settings.depth, 'settings.depth', 0, PITCH_RANGE - 1);
 
-  if (settings.stepped !== undefined) {
-    validateBoolean(settings.stepped, 'settings.stepped');
-  }
-
-  if (settings.begins !== undefined && !['rising', 'falling'].includes(settings.begins)) {
-    throw new RangeError('Vibrato must begin rising or falling');
-  }
-
   validateNumber(settings.periodMs, 'settings.periodMs');
 
   if (settings.periodMs <= 0) {
@@ -97,8 +89,6 @@ function instruction(
     vibrato: vibrato && {
       depth: vibrato.depth,
       halfCycleSteps: stepsFor(vibrato.periodMs / 2),
-      ...(vibrato.stepped && { stepped: true }),
-      ...(vibrato.begins && { begins: vibrato.begins }),
     },
   };
 }

@@ -71,10 +71,8 @@ test('a loop rings once while it is asked for and ends when stopped or forgotten
   }
 
   assert.deepEqual(heard, [['play', fightCloud]]);
-  assert.ok(audio.isHeld(fightCloud));
   audio.stop(fightCloud);
   assert.deepEqual(heard.at(-1), ['stop', fightCloud]);
-  assert.ok(!audio.isHeld(fightCloud));
 
   heard.length = 0;
   audio.play(fightCloud, 'a move that is then cut off');
