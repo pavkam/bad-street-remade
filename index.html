@@ -86,20 +86,36 @@
     <p id="status" role="status">Loading...<small>Ironing the spare shorts</small></p>
   </main>
   <script>
-    // Control with F1, or with the key left of 1, opens the Punch Lab, the practice street; so does
-    // #lab at the end of the address. Nothing on the page says so. Some keyboards and systems keep F1
-    // for themselves, so the second key is there for them. The lab takes this page's place in the
-    // browser's history, and the lab's way back takes the lab's: Back never lands on a page that
-    // sends the player straight to the lab again, or on a game that has already shut down.
-    const openLab = () => location.replace('./dist/punch-lab.html');
-    const openLabByAddress = () => {
+    // The tester's keys. Nothing on the page says so. Control and Shift with F1 opens the Punch Lab,
+    // the practice street, from the menu. During a street it switches god mode: endless lives, and every
+    // street on the menu. Control and F1 opens the lab from anywhere. Some keyboards and systems keep F1
+    // for themselves, so the key left of 1 does the same. The address works too: #lab opens the lab,
+    // #god starts in god mode and #god-7 puts the menu on stage 7 as well.
+    //
+    // The lab takes this page's place in the browser's history, and the lab's way back takes the
+    // lab's: Back never lands on a page that sends the player straight to the lab again, or on a game
+    // that has already shut down. God mode goes along to the lab and back in the address.
+    const openLab = () =>
+      location.replace(`./dist/punch-lab.html${window.badStreet?.godMode ? '#god' : ''}`);
+    const followAddress = () => {
+      const god = /^#god(?:-(\d+))?$/.exec(location.hash);
+
       if (location.hash === '#lab') {
         openLab();
+      } else if (god) {
+        const stage = Number(god[1]);
+
+        window.badStreet?.setGodMode(true, stage >= 1 ? stage : undefined);
       }
     };
+    const switchGodMode = (page) => {
+      page.setGodMode(!page.godMode);
+      // Loading the page again keeps what was chosen.
+      history.replaceState(null, '', page.godMode ? '#god' : location.pathname + location.search);
+    };
 
-    openLabByAddress();
-    addEventListener('hashchange', openLabByAddress);
+    followAddress();
+    addEventListener('hashchange', followAddress);
     // The game shuts down when its page is left. A browser that brings the kept page back shows a
     // game that no longer runs, so load it again.
     addEventListener('pageshow', (event) => {
@@ -115,7 +131,16 @@
 
         if (event.ctrlKey && hidden) {
           event.preventDefault();
-          openLab();
+
+          if (event.repeat) {
+            return;
+          }
+
+          if (event.shiftKey && window.badStreet?.inPlay) {
+            switchGodMode(window.badStreet);
+          } else {
+            openLab();
+          }
         }
       },
       true,
@@ -128,5 +153,8 @@
 
     await page.initialize();
     void page.start();
+    // The tester's keys and address, above, reach the running game through this.
+    window.badStreet = page;
+    followAddress();
   </script>
 </html>

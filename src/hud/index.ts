@@ -17,7 +17,8 @@ export interface Hud {
   reset(): void;
   /** Head the player's panel for play and settle both faces. */
   showPlayerLabel(): void;
-  showPlayer(values: { score?: number; lives?: number; stage?: number }): void;
+  /** With `endless` the lives never run out, and the row of lives says so instead of counting them. */
+  showPlayer(values: { score?: number; lives?: number; stage?: number; endless?: boolean }): void;
   showLeader(leader: { name: string; score: number }): void;
   /**
    * One running update advances the clock warning, blinking, idle gags, hit reactions and falling

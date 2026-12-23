@@ -70,7 +70,7 @@ import type { Font, Image, Surface } from '../rendering/index.js';
 import { validateFont } from '../rendering/validation.js';
 import { DefaultResolution, HUD_HEIGHT, TextCell } from '../geometry.js';
 import { CLOCK_DIGITS, type Hud, STAGE_DIGITS } from './index.js';
-import { formatCounter, ok, validateInteger, validateObject } from '../utils.js';
+import { formatCounter, ok, validateBoolean, validateInteger, validateObject } from '../utils.js';
 
 const LOW_TIME_SECONDS = 10;
 const FLASH_MS = 167;
@@ -86,6 +86,8 @@ const NATIVE_X = PERCENT / DefaultResolution.width;
 const NATIVE_Y = PERCENT / DefaultResolution.height;
 // The original's header: the player's number and the stage.
 const PLAYER_LABEL = '1P ST';
+/** Stands where the lives are counted while a tester's game never runs out of them. */
+const ENDLESS_LABEL = 'GOD MODE';
 const BLINK_INTERVAL_MS = 2400;
 const BLINK_MS = 112;
 const PANT_MS = 335;
@@ -150,6 +152,7 @@ interface PlayerPanel {
   score?: number;
   lives?: number;
   stage?: number;
+  endless?: boolean;
 }
 
 /** A status panel that draws the supplied values without reading the game or advancing play. */
@@ -222,7 +225,7 @@ export function hud(look: {
     showPlayer(values) {
       validateObject(values, 'values');
 
-      const { score, lives, stage } = values;
+      const { score, lives, stage, endless } = values;
 
       if (score !== undefined) {
         validateInteger(score, 'score');
@@ -234,6 +237,10 @@ export function hud(look: {
 
       if (stage !== undefined) {
         validateInteger(stage, 'stage');
+      }
+
+      if (endless !== undefined) {
+        validateBoolean(endless, 'endless');
       }
 
       Object.assign(playerPanel, values);
@@ -328,7 +335,7 @@ export function hud(look: {
     }
 
     function drawPlayer(): void {
-      const { labelled, lives, score, stage } = playerPanel;
+      const { labelled, lives, score, stage, endless } = playerPanel;
 
       if (labelled) {
         label(PLAYER_LABEL, playerLeft, headerLine, cyan);
@@ -342,7 +349,14 @@ export function hud(look: {
         label(formatCounter(score, SCORE_DIGITS), playerLeft, scoreLine, highlight);
       }
 
-      if (lives !== undefined && lives > 0) {
+      if (endless) {
+        // The seven shorts that fill the row are a little narrower than these words.
+        surface.draw(playerLeft, livesLine, font, ENDLESS_LABEL, {
+          width: LIFE_SLOTS * column,
+          height,
+          color: text,
+        });
+      } else if (lives !== undefined && lives > 0) {
         ok(Number.isInteger(lives) && lives <= LIFE_SLOTS);
 
         for (let i = 0; i < lives; i++) {

@@ -345,7 +345,7 @@ export class StagePlay {
         return 'to-menu';
       }
 
-      const exhausted = session.takeLife();
+      const exhausted = !this.game.godMode && session.takeLife();
 
       this.game.hud.showPlayer({ lives: session.active.lives });
 

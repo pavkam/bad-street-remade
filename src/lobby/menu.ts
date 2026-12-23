@@ -96,6 +96,8 @@ export function menu(choices: {
   sound: boolean;
   music: boolean;
   paused: boolean;
+  /** The title menu says that the tester's game is on: every street, and lives without end. */
+  godMode?: boolean;
   page: MenuPage;
   selected: number;
 }): {
@@ -108,16 +110,17 @@ export function menu(choices: {
   link(x: number, y: number): string | undefined;
 } {
   validateObject(choices, 'choices');
-  const { street, sound, music, paused, page, selected } = choices;
+  const { street, sound, music, paused, godMode = false, page, selected } = choices;
 
   validateInteger(street, 'street', 1);
   validateBoolean(sound, 'sound');
   validateBoolean(music, 'music');
   validateBoolean(paused, 'paused');
+  validateBoolean(godMode, 'godMode');
 
   const rows: { action: Action; label: string; value?: string }[] = [];
   const lines: ScreenLine[] = [];
-  let heading = paused ? 'PAUSED' : 'MAIN MENU';
+  let heading = paused ? 'PAUSED' : godMode ? 'GOD MODE' : 'MAIN MENU';
   const first = page === 'main' ? (paused ? FIRST_ROW.pause : FIRST_ROW.title) : FIRST_ROW[page];
   const front = page === 'main' && !paused;
   const rowHeight = front ? TITLE_ROW_HEIGHT : ROW_HEIGHT;

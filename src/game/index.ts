@@ -274,6 +274,15 @@ export interface Game {
   readonly stagePlay: StagePlay;
   readonly highScores: HighScores;
   readonly lobby: Lobby;
+  /**
+   * For testing: a life lost costs nothing, so the stage starts again from its restart point as often
+   * as it takes, and the menu offers every street. Everything else plays by the ordinary rules.
+   */
+  readonly godMode: boolean;
+  /** Switch god mode, now or during a stage. A stage number (from 1, the last at most) becomes the menu's choice. */
+  setGodMode(on: boolean, stage?: number): void;
+  /** Whether a person's game is under way: not the menu, and not the demo. */
+  readonly inPlay: boolean;
   /** The current playthrough and the street its player is on. */
   readonly session: Session;
   readonly street: Street;

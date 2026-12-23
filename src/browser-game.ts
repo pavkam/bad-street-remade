@@ -10,7 +10,13 @@ import { DisplayAspectRatio } from './geometry.js';
 import { browserRenderer } from './rendering/browser-renderer.js';
 import { canvasFont } from './rendering/canvas-font.js';
 import type { Font, Renderer } from './rendering/index.js';
-import { requiredElement, validateNumber, validateObject } from './utils.js';
+import {
+  requiredElement,
+  validateBoolean,
+  validateInteger,
+  validateNumber,
+  validateObject,
+} from './utils.js';
 import shippedArtwork from './compiled-artwork.js';
 import fontUrl from './compiled-font.js';
 import recordings from './compiled-sounds.js';
@@ -26,6 +32,14 @@ export interface BrowserGame extends TimingProvider {
    * and open a new game whenever one ends, until the page closes.
    */
   start(): Promise<void>;
+  /**
+   * God mode, for testing: endless lives, and every street on the menu. It holds for this page's games
+   * until it is switched off. A stage number (from 1) becomes the menu's choice.
+   */
+  setGodMode(on: boolean, stage?: number): void;
+  readonly godMode: boolean;
+  /** Whether a person's game is under way: not the menu, and not the demo. */
+  readonly inPlay: boolean;
   /** Let go of every control and pause a stage in play. The player resumes it from the pause menu. */
   pause(): void;
   /** Stop the game and release the page's listeners, font and audio. */
@@ -102,6 +116,9 @@ export function browserGame(
   let active: Game | undefined;
   let timer: ReturnType<typeof setInterval> | undefined;
   let startedAt = 0;
+  // Quitting opens a new game, so what a tester has switched on is kept here.
+  let godMode = false;
+  let menuStage: number | undefined;
 
   function endSession(): void {
     active?.keyboard.releaseAll();
@@ -132,6 +149,10 @@ export function browserGame(
       families,
       chatterInteger: smallTalk,
     });
+
+    if (godMode) {
+      current.setGodMode(true, menuStage);
+    }
 
     active = current;
     timer = setInterval(() => current.serviceSoundTimer(), AUDIO_POLL_MS);
@@ -248,6 +269,23 @@ export function browserGame(
           }
         }
       }
+    },
+    setGodMode(on, stage) {
+      validateBoolean(on, 'on');
+
+      if (stage !== undefined) {
+        validateInteger(stage, 'stage', 1);
+      }
+
+      active?.setGodMode(on, stage);
+      godMode = on;
+      menuStage = stage;
+    },
+    get godMode() {
+      return godMode;
+    },
+    get inPlay() {
+      return active?.inPlay ?? false;
     },
     pause() {
       releaseControls();

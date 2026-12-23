@@ -39,6 +39,8 @@ export function lobby(game: Game): Lobby {
   let stage = 0;
   let furthest = Math.min(INITIAL_STREETS, game.streetOrder.length) - 1;
 
+  const lastOffered = (): number => (game.godMode ? game.streetOrder.length - 1 : furthest);
+
   let visible: ReturnType<typeof menu> | undefined;
   let pointer: { row: number; activate: boolean; previous: boolean } | undefined;
 
@@ -55,11 +57,17 @@ export function lobby(game: Game): Lobby {
 
     try {
       while (!game.isStopped()) {
+        const { godMode } = game;
+
+        // Leaving god mode takes back the streets that were not reached.
+        stage = Math.min(stage, lastOffered());
+
         const card = menu({
           street: stage + 1,
           sound: audio.soundEnabled,
           music: audio.musicEnabled,
           paused,
+          godMode,
           page,
           selected,
         });
@@ -73,7 +81,8 @@ export function lobby(game: Game): Lobby {
 
         let visibleSince: number | undefined;
 
-        while (!game.isStopped()) {
+        // God mode can be switched from outside while the menu is up. It then draws its choices again.
+        while (!game.isStopped() && godMode === game.godMode) {
           if (
             !paused &&
             page === 'main' &&
@@ -138,7 +147,9 @@ export function lobby(game: Game): Lobby {
             case 'stage': {
               const delta = key === 'ArrowLeft' || click?.previous ? -1 : 1;
 
-              stage = (stage + delta + furthest + 1) % (furthest + 1);
+              const offered = lastOffered() + 1;
+
+              stage = (stage + delta + offered) % offered;
               break;
             }
 
@@ -157,10 +168,15 @@ export function lobby(game: Game): Lobby {
               selected = 0;
               page = 'credits';
               break;
+            case 'leave':
             case 'scores':
             case 'controls':
             case 'quit':
-            case 'leave':
+              // A tester changing streets has no progress to lose, so nothing asks twice.
+              if (action === 'leave' && godMode) {
+                return 'leave';
+              }
+
               parent = selected;
               selected = 0;
               page = action === 'quit' || action === 'leave' ? 'confirm' : action;
@@ -217,7 +233,11 @@ export function lobby(game: Game): Lobby {
       return visible?.link(x, y);
     },
     get furthestStage() {
-      return furthest;
+      return lastOffered();
+    },
+    chooseStage(place) {
+      validateInteger(place, 'place', 0, game.streetOrder.length - 1);
+      stage = Math.min(place, lastOffered());
     },
     offerStreet(streetIndex) {
       validateInteger(streetIndex, 'streetIndex', 0, game.streets.length - 1);

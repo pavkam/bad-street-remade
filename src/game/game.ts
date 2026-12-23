@@ -14,7 +14,14 @@ import {
 } from './index.js';
 import { checkedRandom, validateGame, validateSession } from './validation.js';
 import { keyboard } from './keyboard.js';
-import { ok, randomInteger, requiredAt, validateArray, validateInteger } from '../utils.js';
+import {
+  ok,
+  randomInteger,
+  requiredAt,
+  validateArray,
+  validateBoolean,
+  validateInteger,
+} from '../utils.js';
 import { surface } from '../rendering/surface.js';
 import { DefaultResolution, TextCell } from '../geometry.js';
 import type { Font, Image, Surface } from '../rendering/index.js';
@@ -99,6 +106,8 @@ export function game(options: GameOptions = {}): Game {
   let paused = false;
   let pauseAsked = false;
   let pendingCard: (() => Surface) | undefined;
+  let godMode = false;
+  let inPlay = false;
 
   function onExtraLife(): void {
     // The chord plays over whatever is sounding. A second life starts it again.
@@ -316,6 +325,26 @@ export function game(options: GameOptions = {}): Game {
       return screen;
     },
     hud: panel,
+    get godMode() {
+      return godMode;
+    },
+    setGodMode(on: boolean, stage?: number): void {
+      validateBoolean(on, 'on');
+
+      if (stage !== undefined) {
+        validateInteger(stage, 'stage', 1);
+      }
+
+      godMode = on;
+      panel.showPlayer({ endless: on });
+
+      if (stage !== undefined) {
+        titles.chooseStage(Math.min(stage, streetOrder.length) - 1);
+      }
+    },
+    get inPlay() {
+      return inPlay;
+    },
     session: newDemo(),
     newDemo,
 
@@ -367,7 +396,11 @@ export function game(options: GameOptions = {}): Game {
 
       const { active, secondsRemaining } = session;
 
-      panel.showPlayer({ score: active.score, lives: active.lives });
+      panel.showPlayer({
+        score: active.score,
+        lives: active.lives,
+        ...(godMode && { endless: true }),
+      });
       panel.showLeader(scores.leader);
 
       panel.showTime(secondsRemaining);
@@ -624,7 +657,13 @@ export function game(options: GameOptions = {}): Game {
         }
 
         instance.startSession(session);
-        await stagePlay.playStages();
+        inPlay = !session.isDemo;
+
+        try {
+          await stagePlay.playStages();
+        } finally {
+          inPlay = false;
+        }
       }
     },
   } satisfies Game;

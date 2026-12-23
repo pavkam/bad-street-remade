@@ -16,7 +16,9 @@ export interface Lobby {
   linkAt(x: number, y: number): string | undefined;
   /** Unlock the menu choice of a reached street, up to the seventh of the menu's order. */
   offerStreet(streetIndex: number): void;
-  /** Highest selectable zero-based place in the menu's order of streets. */
+  /** Put the menu's choice on a zero-based place in its order of streets, as far as it offers them. */
+  chooseStage(place: number): void;
+  /** Highest selectable zero-based place in the menu's order of streets: the last one in god mode. */
   readonly furthestStage: number;
   checkDemoExit(): Promise<FlowStep>;
   finishDemo(): Promise<void>;
