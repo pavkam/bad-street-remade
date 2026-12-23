@@ -205,6 +205,12 @@ const rows = [
     [...every('dogClaws', AT, 0.5, 5), ...every('dogPaws', AT + 0.278, 0.5, 5)],
   ],
   ['dog-leap', 'The dog leaps', one('dogLeap')],
+  ['banana-throw', 'The gorilla throws a banana', one('bananaThrow')],
+  ['karate-punch', 'The Black Belt punches', every('karatePunch', AT, 0.222, 4)],
+  ['belly-bump', 'The bruiser bumps', one('bellyBump')],
+  ['ball-throw', 'The dribbler throws', one('ballThrow')],
+  ['ball-bounce', 'The dribbler dribbles', every('ballBounce', AT, 0.444, 5)],
+  ['coat-flap', 'Shorty opens his coat', one('coatFlap')],
 ];
 
 /** Twenty seconds in which about every cue plays, most of them over others. */

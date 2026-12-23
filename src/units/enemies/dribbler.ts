@@ -5,11 +5,12 @@ import { Interruption } from '../state.js';
 import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
-import { fourFrameExit } from './walks.js';
+import { walkOffLeft } from './walks.js';
 import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
+import { ballBounce, ballThrow } from '../../sounds/index.js';
 import type { Unit } from '../unit.js';
 
 /** How often, in percent, he throws at once; otherwise he dribbles two more strides before the throw. */
@@ -21,6 +22,10 @@ const FACE_HEIGHT = 65;
 
 /** Milliseconds he holds the ball up before it goes in the face of one who tried for his head. */
 const SCORN_MS = 167;
+
+/** How fast he comes on, and how fast he leaves when his time is up, in world units per second. */
+const STROLL = 54;
+const HURRY = 108;
 
 /** Milliseconds he stands with the arm out after the throw. */
 const THROW_MS = 389;
@@ -150,7 +155,7 @@ export const dribbler = enemy({
         },
 
         *whenTimedOut(): UnitSequence {
-          yield* fourFrameExit(actor);
+          yield* walkOffLeft(actor, () => actor.walk(HURRY));
         },
 
         *patrol(): UnitSequence {
@@ -198,21 +203,33 @@ export const dribbler = enemy({
           behavior: SpawnBehavior = SpawnBehavior.Default,
           yOffset = HAND_HEIGHT,
         ): boolean {
-          return actor.launch({
+          const thrown = actor.launch({
             kind: basketball.name,
             behavior,
             xOffset: 48,
             yOffset,
             inheritFacing: true,
           });
+
+          if (thrown) {
+            actor.sound(ballThrow, 'the dribbler throws his ball');
+          }
+
+          return thrown;
         },
 
-        *walk(): UnitSequence {
+        *walk(unitsPerSecond = STROLL): UnitSequence {
           yield actor.presentFrame(
-            step(poses.DribbleBallByKnee, { milliseconds: 111, ground: true, unitsPerSecond: 54 }),
+            step(poses.DribbleBallByKnee, { milliseconds: 111, ground: true, unitsPerSecond }),
           );
           yield actor.presentFrame(step(poses.DribbleBallAtWaist, { milliseconds: 111 }));
           yield actor.presentFrame(step(poses.DribbleBallByShin, { milliseconds: 111 }));
+
+          // Out of view he makes no sound.
+          if (actor.isInView()) {
+            actor.sound(ballBounce, 'the dribbler bounces his ball');
+          }
+
           yield actor.presentFrame(step(poses.DribbleBallOnGround, { milliseconds: 111 }));
         },
 

@@ -38,7 +38,7 @@ Out of fangs, he lies still and disappears. He has no time limit of his own and 
 
 ## Face, sounds and words
 
-His portrait is his own and he makes no sound of his own. Small talk: "oi", "meh", "ha", "huh", "yikes", "bruh", "zoinks".
+His portrait is his own. You hear his ball bounce as he walks, and rush off when he throws it. Small talk: "oi", "meh", "ha", "huh", "yikes", "bruh", "zoinks".
 
 ## Where you meet them
 

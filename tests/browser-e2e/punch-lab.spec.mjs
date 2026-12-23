@@ -101,6 +101,7 @@ test('Sounds plays each sound with the attack that makes it, over the theme if a
 
   // Only the picked sound is heard, and a lamp says when. The others in the scene are struck out.
   await view.getByRole('button', { name: 'Gorilla', exact: true }).click();
+  await list.filter({ hasText: 'Gorilla swing' }).click();
   await expect(caption).toHaveText('The gorilla swings his arms.');
   const lamps = view.locator('.heard span');
   const swing = lamps.filter({ hasText: 'Gorilla swing' });

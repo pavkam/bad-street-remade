@@ -12,7 +12,7 @@ The [Dribbler](dribbler.md) throws it. It flies very fast and drops as it goes, 
 
 ## Damage
 
-A heavy hit. No sound of its own.
+A heavy hit. You hear it leave his hand.
 
 ## Where
 

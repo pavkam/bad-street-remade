@@ -250,7 +250,7 @@ test('every sound of the game has a moment to be heard at, with the one who make
     .filter((cue) => 'priority' in cue)
     .map(({ name }) => name);
 
-  assert.equal(names.length, 44);
+  assert.equal(names.length, 50);
 
   for (const name of names) {
     const moments = scenes.get(name) ?? [];
@@ -280,6 +280,12 @@ test('every sound of the game has a moment to be heard at, with the one who make
   assert.deepEqual(doers('slash').sort(), ['Pimp', 'Thug', 'Thug']);
   assert.deepEqual(doers('slap-hit'), ['Brawler']);
   assert.deepEqual(doers('gorilla-swing'), ['Gorilla']);
+  assert.deepEqual(doers('banana-throw'), ['Gorilla']);
+  assert.deepEqual(doers('karate-punch'), ['Black Belt']);
+  assert.deepEqual(doers('belly-bump'), ['Bruiser']);
+  assert.deepEqual(doers('ball-throw'), ['Dribbler']);
+  assert.deepEqual(doers('ball-bounce'), ['Dribbler']);
+  assert.deepEqual(doers('coat-flap'), ['Shorty']);
   assert.deepEqual(doers('kitty-call'), ['Cat lady']);
   assert.deepEqual(doers('player-spin'), ['Black Belt']);
   assert.deepEqual(new Set(doers('dog-paws')), new Set(['Bulldog']));

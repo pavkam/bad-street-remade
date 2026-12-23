@@ -42,6 +42,12 @@ import playerSpin from './player-spin.json' with { type: 'json' };
 import dogPaws from './dog-paws.json' with { type: 'json' };
 import dogClaws from './dog-claws.json' with { type: 'json' };
 import dogLeap from './dog-leap.json' with { type: 'json' };
+import karatePunch from './karate-punch.json' with { type: 'json' };
+import ballThrow from './ball-throw.json' with { type: 'json' };
+import ballBounce from './ball-bounce.json' with { type: 'json' };
+import bellyBump from './belly-bump.json' with { type: 'json' };
+import coatFlap from './coat-flap.json' with { type: 'json' };
+import bananaThrow from './banana-throw.json' with { type: 'json' };
 import type { Patch } from '../../audio/percussion.js';
 import type { Score } from './index.js';
 
@@ -94,4 +100,10 @@ export const scores: Readonly<Record<string, Score | Patch>> = {
   'dog-paws': dogPaws as Score | Patch,
   'dog-claws': dogClaws as Score | Patch,
   'dog-leap': dogLeap as Score | Patch,
+  'karate-punch': karatePunch as Score | Patch,
+  'ball-throw': ballThrow as Score | Patch,
+  'ball-bounce': ballBounce as Score | Patch,
+  'belly-bump': bellyBump as Score | Patch,
+  'coat-flap': coatFlap as Score | Patch,
+  'banana-throw': bananaThrow as Score | Patch,
 };

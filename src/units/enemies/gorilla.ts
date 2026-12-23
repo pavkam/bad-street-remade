@@ -4,7 +4,7 @@ import { startSwing } from './swing.js';
 import { UnitSize } from '../unit-size.js';
 import { ENTER_FROM_RIGHT_X } from '../../geometry.js';
 import { Interruption } from '../state.js';
-import { gorillaSwing, landing } from '../../sounds/index.js';
+import { bananaThrow, gorillaSwing, landing } from '../../sounds/index.js';
 import { Impact } from '../impact.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { fighter } from './fighter.js';
@@ -261,14 +261,20 @@ export const gorilla = enemy({
           if (actor.changeSize({ size: UnitSize.Tall })) {
             actor.setInterruption(Interruption.ByNothing);
             yield* actor.rise();
-            thrown =
+
+            if (
               actor.launch({
                 kind: banana.name,
                 behavior: SpawnBehavior.Default,
                 xOffset: 24,
                 yOffset: 49,
                 inheritFacing: true,
-              }) || thrown;
+              })
+            ) {
+              thrown = true;
+              actor.sound(bananaThrow, 'the gorilla throws a banana');
+            }
+
             yield* actor.comeDown();
           }
 

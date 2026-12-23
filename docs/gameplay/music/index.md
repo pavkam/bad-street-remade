@@ -24,7 +24,7 @@ Importance only decides how loud each sound sits. While one plays, everything th
 
 - **The fighting** ranks highest: punches, kicks, grabs, slams, landings, shoves, barks, blasts and the hit of a shaking screen. Under a blow the music and the longer sounds drop to about three fifths of their level for as long as it rings.
 - **The long sounds** rank in the middle: Granny's purse [turning and flying](effects.md#pitched-sounds), the [whirl of the overhead hold](effects.md#percussive-sounds), the jump, the fall that ends a life, the returning engine and the [award fanfare](effects.md#the-award-fanfare). Under them the music drops to about two fifths and loses its highest edge.
-- **Small steps**, the bulldog's paws, claws and leap, rank with the long sounds: a blow turns them down. They come so often that the music does not dip for them.
+- **Small steps**, the bulldog's paws, claws and leap and the Dribbler's bouncing ball, rank with the long sounds: a blow turns them down. They come so often that the music does not dip for them.
 - **The music** lies under everything.
 
 So a kick during Granny's purse turns her down for a moment, and the music stays under both. A drop takes a few milliseconds and the swell back about a quarter of a second. The melody stays bright enough to follow while ducked. The hit of a shaking screen sounds the same every time.

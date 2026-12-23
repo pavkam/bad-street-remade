@@ -294,6 +294,38 @@ const EVENTS = {
     alone('biker', { behavior: SpawnBehavior.Default, x: 300, untouchable: true }),
   'gorilla swings his arms': () =>
     alone('gorilla', { act: doing('swingArms'), milliseconds: 1500 }),
+  'gorilla throws a banana': () =>
+    alone('gorilla', { x: 300, act: doing('jumpAttack'), milliseconds: 1500 }),
+  'black belt punches high and level': () =>
+    alone('black-belt', {
+      milliseconds: 700,
+      act: (blackBelt) =>
+        blackBelt.beginBehavior({
+          *create() {
+            yield* blackBelt.diagonalBlast();
+            yield* blackBelt.horizontalBlast();
+          },
+        }),
+    }),
+  'bruiser bumps with his belly': () => alone('bruiser', { act: doing('bump'), milliseconds: 500 }),
+  'dribbler comes on': () => alone('dribbler', { x: 300, playerX: 20, milliseconds: 1000 }),
+  'dribbler throws his ball': () =>
+    alone('dribbler', {
+      x: 300,
+      milliseconds: 300,
+      act: (dribbler) =>
+        dribbler.beginBehavior({
+          *create() {
+            dribbler.launchBall();
+            yield dribbler.refresh();
+          },
+        }),
+    }),
+  'dribbler goes off': () => alone('dribbler', { act: doing('whenTimedOut'), milliseconds: 1000 }),
+  'shorty opens his coat': () =>
+    alone('shorty', { act: doing('playerEncounter'), milliseconds: 300 }),
+  'somebody unseen drops a bomb': () =>
+    alone('bomb-drop', { act: doing('playerEncounter'), milliseconds: 300 }),
   'cat lady calls her cat': () =>
     alone('cat-lady-from-right', { x: 200, act: (lady) => lady.callCat(), milliseconds: 300 }),
   'gorilla jumps and lands': () =>
@@ -333,7 +365,8 @@ const EXPECTED = {
   headbutt: 'grab, shake, headbutt',
   'low grab': 'grab, shove',
   'overhead throw': 'grab, fightCloud x7, stop fightCloud, overheadToss',
-  'lifting one too heavy': 'grab, shake, shove',
+  // He answers with his belly.
+  'lifting one too heavy': 'grab, shake, shove, bellyBump',
   'flying kick': 'leap, kick',
   'knee drive': 'grab, kneeDrive x14',
   piledriver: 'grab, slam',
@@ -379,6 +412,14 @@ const EXPECTED = {
   'biker struck off and crashing': 'shove, explosion',
   'biker coming back': 'motorcycleEngine x4',
   'gorilla swings his arms': 'gorillaSwing x6',
+  'gorilla throws a banana': 'bananaThrow, landing, shake',
+  'black belt punches high and level': 'karatePunch x2',
+  'bruiser bumps with his belly': 'bellyBump',
+  'dribbler comes on': 'ballBounce x2',
+  'dribbler throws his ball': 'ballThrow',
+  'dribbler goes off': 'ballBounce x2',
+  'shorty opens his coat': 'coatFlap',
+  'somebody unseen drops a bomb': '',
   'cat lady calls her cat': 'kittyCall',
   'gorilla jumps and lands': 'landing, shake',
   'heart caught': 'extraLife',

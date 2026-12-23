@@ -1,0 +1,11 @@
+{
+  "startMs": 6,
+  "durationMs": 86,
+  "peakDb": -14.4,
+  "onsets": 1,
+  "centroidHz": 145,
+  "bandsDb": [0, -20, -20, -47, -58],
+  "envelopeDb": [-20, -23, -25, -28, -30, -35, -40, -45, -56],
+  "pitchHz": [125, 115, 0],
+  "overThemeDb": [-21, -25, -21, -24, -25, -24]
+}

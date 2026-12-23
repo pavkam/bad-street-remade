@@ -11,6 +11,7 @@ import { enemy } from '../declaration.js';
 import { enterFacingLeftAt } from '../entry.js';
 import { step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
+import { coatFlap } from '../../sounds/index.js';
 
 /** Where he comes in again on the right. */
 const RIGHT_ENTRY_X = 479;
@@ -106,6 +107,11 @@ export const shortyUnit: UnitFactory = (game, state) => {
           yield* actor.pauseAndPatrol();
 
           return;
+        }
+
+        // Nobody hears a coat where there is nobody to be seen (bomb-drop.ts).
+        if (actor.sprite()) {
+          actor.sound(coatFlap, 'shorty opens his coat');
         }
 
         yield actor.presentFrame(step('openCoat', { milliseconds: 111, stop: true }));

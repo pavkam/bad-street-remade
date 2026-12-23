@@ -7,6 +7,7 @@ import { enemy } from '../declaration.js';
 import { hit } from '../hit.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
+import { bellyBump } from '../../sounds/index.js';
 import type { UnitSequence } from '../unit-script.js';
 
 const BUMPS = 3;
@@ -84,6 +85,8 @@ export const bruiser = enemy({
           actor.setInterruption(Interruption.ByHitsOnly);
 
           const bumps = actor.countedPasses(BUMPS);
+
+          actor.sound(bellyBump, 'the bruiser bumps with his belly');
 
           do {
             yield actor.presentFrame(step(poses.BellyChargeImpact));

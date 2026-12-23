@@ -46,7 +46,7 @@ Out of fangs, he lies still and disappears. After about a minute, or when the st
 
 ## Face, sounds and words
 
-His portrait is his own and he makes no sound himself, but when his roll catches you, you are spun round three times to a dizzy [whirl](../music/effects.md#percussive-sounds). Small talk: "hmph", "meh", "ha", "wha", "yikes", "nope".
+His portrait is his own. Each blast comes with a snap of his sleeve and a short shout. When his roll catches you, you are spun round three times to a dizzy [whirl](../music/effects.md#percussive-sounds). Small talk: "hmph", "meh", "ha", "wha", "yikes", "nope".
 
 ## Where you meet them
 

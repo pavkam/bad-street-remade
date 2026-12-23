@@ -32,7 +32,7 @@ He runs off the edge of the screen.
 
 ## Face, sounds and words
 
-His portrait is a hat. He makes no sound of his own. Small talk: "oi", "eek", "ha", "zoinks".
+His portrait is a hat. You hear his coat flap open, just before he drops something. Small talk: "oi", "eek", "ha", "zoinks".
 
 ## Where you meet them
 

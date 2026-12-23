@@ -7,6 +7,7 @@ import { enemy } from '../declaration.js';
 import { hit, type Hit } from '../hit.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
+import { karatePunch } from '../../sounds/index.js';
 import type { Pose } from '../shared/pose-sheet.js';
 import type { UnitSequence } from '../unit-script.js';
 
@@ -192,6 +193,7 @@ export const blackBelt = enemy({
           }
 
           yield actor.presentFrame(step(poses.GuardFistsRaised));
+          actor.sound(karatePunch, 'the black belt punches');
           yield actor.presentFrame(step(extended, { milliseconds: 111 }));
         },
 

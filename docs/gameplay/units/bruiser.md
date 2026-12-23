@@ -41,7 +41,7 @@ Out of fangs, he lies still and disappears. He has no time limit of his own, but
 
 ## Face, sounds and words
 
-His portrait is his own and he makes no sound of his own. Small talk: "grr", "oi", "hmph", "ha", "ugh", "huh".
+His portrait is his own. You hear his belly bump: a thud that wobbles after. Small talk: "grr", "oi", "hmph", "ha", "ugh", "huh".
 
 ## Where you meet them
 

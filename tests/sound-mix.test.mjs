@@ -72,7 +72,7 @@ test('an owner stops its own effect and leaves the others', () => {
 test('the fighting ranks over the long cues, and every cue over the music', () => {
   const ranks = { 1: [], 2: [] };
   // They come again and again, and the music does not dip for each of them.
-  const steps = ['dogClaws', 'dogLeap', 'dogPaws'];
+  const steps = ['ballBounce', 'dogClaws', 'dogLeap', 'dogPaws'];
 
   for (const [name, sound] of Object.entries(sounds)) {
     const cue = sound.cue ?? sound;

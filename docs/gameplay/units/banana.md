@@ -12,7 +12,7 @@ A [gorilla](gorilla.md) throws it from the top of a jump. It tumbles forward slo
 
 ## Damage
 
-A couple of teeth. No sound of its own; the gorilla's landing thuds.
+A couple of teeth. You hear it whirl as the gorilla lets go.
 
 How fast it sinks is `BANANA_DROPS` in the file above.
 
