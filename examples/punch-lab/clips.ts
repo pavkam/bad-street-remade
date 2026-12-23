@@ -231,7 +231,10 @@ async function attempt(
     }
   }
 
-  const contact = landedAt ?? SAMPLES * 2;
+  // The pictures on the way to the first turn still show him where he came in.
+  frames.splice(0, SAMPLES - 1);
+
+  const contact = landedAt === undefined ? SAMPLES * 2 : landedAt - (SAMPLES - 1);
   const holds = frames[contact]?.some((sprite) => sprite.name.startsWith(HOLDS));
 
   return {

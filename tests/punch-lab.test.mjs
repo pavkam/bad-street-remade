@@ -187,6 +187,14 @@ for (const [name, unit] of Object.entries(opponents)) {
       const clip = await exchange(move, name);
 
       assert.ok(clip.best < clip.frames.length, move);
+
+      // He stands before the brawler from the first picture, not at the edge where he came in.
+      const [near, next] = clip.frames.map((frame) => frame.find(own)?.left);
+
+      if (near !== undefined && next !== undefined) {
+        assert.ok(Math.abs(near - next) < 40, `${move}: ${near}, then ${next}`);
+      }
+
       assert.ok(clip.frames[clip.best].some(({ name: file }) => file.startsWith('player/')));
 
       if (clip.landed) {
