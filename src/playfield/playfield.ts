@@ -108,8 +108,8 @@ export function playfield(
       canUseWeapon: () => units.canUseWeapon(),
       broadcast: (actor, signal) => broadcast(units, actor, signal),
       launch: (actor, move) => field.launch(actor, move),
-      summon: (preset) => field.summon(preset),
-      hasRoomToSummon: (preset) => field.hasRoomToSummon(preset),
+      summon: (spawn) => field.summon(spawn),
+      hasRoomToSummon: (spawn) => field.hasRoomToSummon(spawn),
       changeSize: (state, size) => field.changeSize(state, size),
     },
   });
@@ -238,17 +238,11 @@ export function playfield(
 
       return true;
     },
-    hasRoomToSummon(preset) {
-      const spawn = cast.spawns[preset];
-
-      return (
-        spawn !== undefined && units.hasPlaceFor(spawn.role) && units.countPlaced() < PLACES.length
-      );
+    hasRoomToSummon(spawn) {
+      return units.hasPlaceFor(spawn.role) && units.countPlaced() < PLACES.length;
     },
-    summon(preset) {
-      const spawn = cast.spawns[preset];
-
-      return spawn !== undefined && field.enter(spawn) === 'spawned';
+    summon(spawn) {
+      return field.enter(spawn) === 'spawned';
     },
     changeSize(state, request) {
       return changeSize(units, state, request);

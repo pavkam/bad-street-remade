@@ -1,7 +1,6 @@
 import { Interruption } from '../state.js';
 import { cane, pimpWhistle, slash } from '../../sounds/index.js';
 import { speechBubble } from '../props/speech-bubble.js';
-import type { UnitState } from '../state.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import { standardWalk } from './walks.js';
@@ -9,6 +8,7 @@ import { fighter } from './fighter.js';
 import { enemy } from '../declaration.js';
 import { hit } from '../hit.js';
 import { step } from '../shared/frames.js';
+import { pimpCrew, streetGirl } from './street-girl.js';
 import type { UnitSequence } from '../unit-script.js';
 
 // His choices, in percent.
@@ -28,7 +28,7 @@ const CALL_HOLDS_STRIDES = 8;
 const CALL_MS = 556;
 
 /** The ways in a girl can take when called. Which side she comes from is drawn by lot. */
-const GIRL_WAYS_IN = ['street-girl-from-right', 'street-girl-from-left'] as const;
+const GIRL_WAYS_IN = Object.values(streetGirl.entries);
 
 /** He pokes with the cane from this close, in world units. */
 const POKE_FROM = 76;
@@ -43,14 +43,6 @@ const SHORT_STANDING = { floor: 24, ceiling: 66 };
 const COMPOSURE_MS = 667;
 
 /**
- * The pimp and his girls: how many pimps have gone down in this game. A girl who sees the number
- * rise walks off, for she works for nobody who is on the floor.
- */
-export function pimpCrew(): { downs: number; girls: UnitState[] } {
-  return { downs: 0, girls: [] };
-}
-
-/**
  * The pimp owns the pavement outside the clubs, or says he does. He keeps the player at the end of
  * his cane and backhands him up close with a fistful of rings. His big number is his girls: from
  * beyond arm's reach he whistles and shouts a name, and one of them walks on from the edge of the street.
@@ -61,7 +53,7 @@ export const pimp = enemy({
   name: 'pimp',
   attributes: { health: 6 },
   enters: { right: {} },
-  companions: [speechBubble],
+  companions: [speechBubble, streetGirl],
   poses: {
     WalkLongStride: {
       frames: ['walk-heel-lift'],

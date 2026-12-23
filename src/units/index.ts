@@ -8,6 +8,7 @@ import type { Cue } from '../audio/index.js';
 import type { RandomInteger } from '../utils.js';
 import type { PlayerOrders } from './player.js';
 import type { SpawnBehavior } from './action.js';
+import type { UnitSpawn } from './entry.js';
 import type { SizeRequest } from './unit-size.js';
 import type { UnitState } from './state.js';
 import type { Unit, UnitFactory } from './unit.js';
@@ -55,12 +56,12 @@ export interface UnitPlay {
     },
   ): boolean;
   /**
-   * Call somebody on from the edge of the street by the name of a way in ('street-girl-from-right').
-   * False when this street has no such way in or no room for another.
+   * Call somebody on from the edge of the street, by one of the ways in of a companion
+   * (`streetGirl.entries.right`). False when there is no room for another.
    */
-  summon(preset: string): boolean;
+  summon(spawn: UnitSpawn): boolean;
   /** Whether `summon` would bring that one on now. */
-  hasRoomToSummon(preset: string): boolean;
+  hasRoomToSummon(spawn: UnitSpawn): boolean;
   /** Ask to take another size or restore the previous one. */
   changeSize(state: UnitState, size: SizeRequest | 'previous'): boolean;
   /** The player's state; it stays, with what he left, when he is gone. */

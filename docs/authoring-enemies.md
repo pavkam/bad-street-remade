@@ -118,7 +118,7 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 | `reactions`      | A pose for one part of a reaction, where `fighter` is not enough: `{ walkSecond: 'Walk' }`. The parts are `ReactionRole` in `shared/pose-sheet.ts`. |
 | `enters`         | `right` and `left`, the edges it can come in from: `{}`, or the `health` and `timeoutMilliseconds` it has there when the two edges differ.          |
 | `attributes`     | What differs from an ordinary enemy: its `health`, its `size`, how long it stays, what does not move it. See [Attributes](#attributes).             |
-| `companions`     | What it makes while it fights: a purse, a thrown pebble. See [Throwing something](#throwing-something).                                             |
+| `companions`     | What it makes while it fights: a purse, a thrown pebble. See [Throwing something](#throwing-something). Also any other enemy whose file it imports. |
 | `pictures`       | The PNGs used by this unit, imported individually or as a folder.                                                                                   |
 | `pictureOptions` | `common`: the `anchor` and `hurt` of every pose that states none. `artScale`: the resolution of the pictures (the renderer accepts 1 and 2).        |
 | `hits`           | Named [hits](#hits) used by this kind.                                                                                                              |
@@ -296,6 +296,8 @@ actor.launch({
 ```
 
 Only one prop is on the street at a time, of any kind. While one is there, `launch` returns `false` and nothing is thrown.
+
+An enemy can also call another one on from the edge of the street. The [pimp](../src/units/enemies/pimp.ts) imports his girl, lists her in `companions` and passes one of her `entries` to `actor.game.play.summon`, which returns `false` when there is no room for her. `hasRoomToSummon` asks first. A street that names him then has her too.
 
 For an attack that stays with the fighter, draw the extended arm or weapon in the fighter’s pose. Keep its anchor and hurt box on the body. [`startSwing`](../src/units/enemies/swing.ts) reserves the shared space and returns `false` if it is taken. Give it a sequence of hits, one entry per update. A `null` holds the space without striking. The first entry runs before the fighter acts on the next update. The contact point scrolls with the street.
 

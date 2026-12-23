@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameParameters } from '../../dist/parameters.js';
+import { player, punchCombo } from '../../dist/units/player.js';
+import { pimp } from '../../dist/units/enemies/pimp.js';
+import { SHIPPED_STREETS } from '../../dist/streets/shipped-streets.js';
+import { street, StreetSignal } from '../../dist/streets/engine/index.js';
 import { startCast, startStreet } from '../adapters/play-stage.mjs';
 import { bringIn } from '../adapters/street-units.mjs';
 
@@ -54,6 +58,38 @@ test('from afar he shouts a name and a girl walks on from the edge; when she goe
     stage.until(() => girls() === 1 && stage.first('street-girl') !== first, 1500),
     null,
     'another girl comes on',
+  );
+});
+
+test('he brings his girls himself: a street that names only him has them too', () => {
+  const alone = street({
+    units: [pimp],
+    timeLimitSeconds: 300,
+    enemyReach: 60,
+    attacks: { up: punchCombo },
+    panorama: SHIPPED_STREETS[0].panorama,
+    checkpoints: [
+      {
+        *play(scene) {
+          yield* scene.spawn(pimp, 'Pimp with nobody else in the game');
+
+          for (;;) {
+            yield StreetSignal.Pause;
+          }
+        },
+      },
+    ],
+  });
+  const stage = startStreet({
+    streets: [alone],
+    families: [player],
+    streetIndex: 0,
+    random: always,
+  });
+
+  assert.notEqual(
+    stage.until(() => stage.present('street-girl'), 900),
+    null,
   );
 });
 

@@ -20,12 +20,12 @@ The [player's walk](../src/units/player.ts) uses four short poses, with a second
 
 ## What belongs where
 
-| Owner     | Decisions                                                                                                                                                                     |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit      | Its pictures, poses, vulnerable area, movement scripts, strikes, sounds and reactions. Keep these in its own file. Each arrival gets a fresh object with its own local state. |
-| Companion | A projectile, bubble, drop or other independent object has its own poses and behavior. Register it in the owner's `companions`. Keep its PNGs beside the owner’s.             |
-| Street    | Choose the cast, entrances, encounter order, landmarks and checkpoints in [the street definition](authoring-streets.md).                                                      |
-| Playfield | Drive the street, admit arrivals, apply movement, resolve hits, handle the camera and draw each unit.                                                                         |
+| Owner     | Decisions                                                                                                                                                                                                                                                         |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit      | Its pictures, poses, vulnerable area, movement scripts, strikes, sounds and reactions. Keep these in its own file. Each arrival gets a fresh object with its own local state.                                                                                     |
+| Companion | A projectile, bubble, drop or other independent object has its own poses and behavior. Register it in the owner's `companions`. Keep its PNGs beside the owner’s. Another enemy that this one calls on or looks after, like the pimp's girls, is a companion too. |
+| Street    | Choose the cast, entrances, encounter order, landmarks and checkpoints in [the street definition](authoring-streets.md).                                                                                                                                          |
+| Playfield | Drive the street, admit arrivals, apply movement, resolve hits, handle the camera and draw each unit.                                                                                                                                                             |
 
 The [enemy guide](authoring-enemies.md) covers the factories, generators, hooks and tests. A carried knife belongs in its owner's drawing. Give an object a separate unit when it travels or reacts independently.
 

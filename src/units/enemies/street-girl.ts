@@ -1,5 +1,4 @@
-import { pimpCrew } from './pimp.js';
-import { Interruption } from '../state.js';
+import { Interruption, type UnitState } from '../state.js';
 import { gumPop, handbag, shoeWhistle } from '../../sounds/index.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
@@ -41,6 +40,14 @@ const COMPOSURE_MS = 667;
 
 /** Strides she steps back after a swing. */
 const BACK_AWAY_STRIDES = 2;
+
+/**
+ * The pimp and his girls: how many pimps have gone down in this game. A girl who sees the number
+ * rise walks off, for she works for nobody who is on the floor.
+ */
+export function pimpCrew(): { downs: number; girls: UnitState[] } {
+  return { downs: 0, girls: [] };
+}
 
 /**
  * One of the pimp's girls. She walks up and swings her handbag, or blows a bubble of gum as big as
