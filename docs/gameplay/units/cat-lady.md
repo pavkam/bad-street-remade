@@ -24,7 +24,7 @@ She is nobody to hit. Every attack that works on [Granny](granny.md) works on he
 
 ## Leaving and dying
 
-Once the cat is caught or gone she goes home, off to the left. If neither she nor the cat was hit, she pays 500 as she leaves. Out of fangs, she lies still and disappears.
+Once the cat is caught or gone she goes home, off to the left. She walks on far enough to be seen first, also on a street without a cat. If neither she nor the cat was hit on this street, she pays 500 as she leaves. Out of fangs, she lies still and disappears.
 
 ## Face, sounds and words
 

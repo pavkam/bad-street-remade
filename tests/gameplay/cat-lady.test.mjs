@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameParameters } from '../../dist/parameters.js';
+import { SHIPPED_STREETS } from '../../dist/streets/shipped-streets.js';
+import { fromLeft, fromRight, street, StreetSignal } from '../../dist/streets/engine/index.js';
+import { catLady } from '../../dist/units/enemies/cat-lady.js';
+import { player, punchCombo } from '../../dist/units/player.js';
 import { startCast, startStreet } from '../adapters/play-stage.mjs';
+import { bringIn } from '../adapters/street-units.mjs';
 
 const FULL = GameParameters.player.maxHealth;
 const pair = () =>
@@ -133,6 +138,95 @@ test('a cat that has been hit pays nothing when caught, and neither does its lad
   cat.whenGrabbed(player);
   stage.until(() => !stage.present('cat-lady'), 900);
   assert.equal(score(stage), 0);
+});
+
+test('a cat that was hit and is gone before she comes still costs him her thanks', () => {
+  const stage = startCast({ cast: [{ preset: 'cat', x: 240 }] });
+  const [, cat] = stage.game.playfield.units.present();
+
+  cat.payBlow({ stamina: 1, score: 150 });
+  stage.timeout('cat');
+  assert.notEqual(
+    stage.until(() => !stage.present('cat'), 900),
+    null,
+  );
+  bringIn(stage.game, 'cat-lady-from-right');
+  assert.notEqual(
+    stage.until(() => !stage.present('cat-lady'), 900),
+    null,
+  );
+  assert.equal(score(stage), 0);
+});
+
+/** A street that names nobody but the lady, and brings her on from one side. */
+const ladyAlone = (from) =>
+  street({
+    units: [catLady],
+    timeLimitSeconds: 300,
+    enemyReach: 60,
+    attacks: { up: punchCombo },
+    panorama: SHIPPED_STREETS[0].panorama,
+    checkpoints: [
+      {
+        *play(scene) {
+          yield* scene.spawn(catLady, 'Cat lady without a cat', from);
+
+          for (;;) {
+            yield StreetSignal.Pause;
+          }
+        },
+      },
+    ],
+  });
+
+for (const [side, from] of [
+  ['right', fromRight],
+  ['left', fromLeft],
+]) {
+  test(`with no cat about she comes on from the ${side}, is seen and goes home`, () => {
+    const stage = startStreet({ streets: [ladyAlone(from)], families: [player], streetIndex: 0 });
+    let seen = false;
+
+    stage.until(() => stage.present('cat-lady'));
+    assert.notEqual(
+      stage.until(() => {
+        if (!stage.present('cat-lady')) {
+          return true;
+        }
+
+        seen ||= stage.game.playfield.units.unitOf(stage.first('cat-lady')).isInView();
+        assert.ok(seen || score(stage) === 0, 'she pays nothing before she is seen');
+
+        return false;
+      }, 900),
+      null,
+    );
+    assert.equal(seen, true);
+    assert.equal(score(stage), 500);
+  });
+}
+
+test('what he did to a cat on one street does not follow him to the lady of the next', () => {
+  const before = startStreet({
+    streets: [ladyAlone(fromRight), ladyAlone(fromRight)],
+    streetIndex: 0,
+  });
+  const { game } = before;
+
+  bringIn(game, 'cat').payBlow({ stamina: 1, score: 150 });
+  game.session.active.streetIndex = 1;
+  game.loadStreet();
+
+  // The next street of the same game: its stage plays the playfield the game has now.
+  const stage = new before.constructor(game);
+
+  stage.streetPlaying = true;
+  stage.until(() => stage.present('cat-lady'));
+  assert.notEqual(
+    stage.until(() => !stage.present('cat-lady'), 900),
+    null,
+  );
+  assert.equal(score(stage), 500);
 });
 
 test('Bingo Avenue has a runaway cat and its lady after the checkpoint', () => {

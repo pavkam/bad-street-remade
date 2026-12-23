@@ -1,12 +1,12 @@
 import { speechBubble } from '../props/speech-bubble.js';
 import type { BlowPrice } from './index.js';
-import { catChase } from './cat.js';
+import { cat, catChase } from './cat.js';
 import { hasCatOnFace } from '../player.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { fourFrameExit } from './walks.js';
 import { fighter } from './fighter.js';
 import { Facing } from '../facing.js';
-import { OFFSCREEN_SPLIT_X, worldCoordinate } from '../../geometry.js';
+import { OFFSCREEN_SPLIT_X, type Side, worldCoordinate, WorldView } from '../../geometry.js';
 import { Impact } from '../impact.js';
 import { enemy } from '../declaration.js';
 import { step } from '../shared/frames.js';
@@ -29,6 +29,12 @@ const WORDS_OFFSET = -40;
 /** What the player scores when she leaves and neither she nor her cat was hit. */
 const LEFT_IN_PEACE_POINTS = 500;
 
+/** How far a place is from her, in world units, and on which side. */
+interface Way {
+  readonly distance: number;
+  readonly side: Side;
+}
+
 /**
  * The cat lady wants her cat back. She trots after it wherever it goes, grabs for it and misses, and
  * harms nobody, until it runs right into her: then she has it and carries it home. She calls it as she
@@ -36,7 +42,7 @@ const LEFT_IN_PEACE_POINTS = 500;
  */
 export const catLady = enemy({
   name: 'cat-lady',
-  companions: [speechBubble],
+  companions: [speechBubble, cat],
   // She has eyes only for the cat: kicked dirt does not reach them.
   attributes: { unanswered: [Impact.Dust], bystander: true },
   poses: {
@@ -126,6 +132,14 @@ export const catLady = enemy({
     fighter((base) => {
       const chase = base.game.shared(catChase);
       let called = false;
+      /** The cat is in her arms. */
+      let carrying = false;
+
+      // One from an earlier street is no concern of hers, nor is what the player did to it.
+      if (chase.cat === undefined || base.game.play.unitOf(chase.cat) === undefined) {
+        Object.assign(chase, catChase());
+      }
+
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.chaseCat(),
       };
@@ -138,18 +152,18 @@ export const catLady = enemy({
           actor.loseStamina(stamina);
         },
 
-        /** She goes home. Left in peace, and her cat too, she is worth more than any thug. */
         /** Being shoved to the floor is no peace either. */
         whenGrabbed(_holder: Unit): void {
           chase.touched = true;
         },
 
+        /** She goes home. Left in peace, and her cat too, she is worth more than any thug. */
         *whenTimedOut(): UnitSequence {
           if (!chase.touched) {
             actor.award(LEFT_IN_PEACE_POINTS);
           }
 
-          if (chase.carried) {
+          if (carrying) {
             yield* actor.carryHome();
           } else {
             yield* fourFrameExit(actor);
@@ -195,51 +209,69 @@ export const catLady = enemy({
         },
 
         /** The cat she is after, while it is loose on the street. */
-        looseCat(): { readonly distance: number; readonly side: 'left' | 'right' } | undefined {
-          const { cat, caught } = chase;
+        looseCat(): Way | undefined {
+          const { cat: runaway, caught } = chase;
 
-          if (cat === undefined || caught || actor.game.play.unitOf(cat)?.removed !== false) {
+          if (
+            runaway === undefined ||
+            caught ||
+            actor.game.play.unitOf(runaway)?.removed !== false
+          ) {
             return undefined;
           }
 
-          // Measured from the split behind the screen, so that the way in from the left counts as ahead.
+          return actor.wayTo(runaway.seen.projectedX);
+        },
+
+        /** Measured from the split behind the screen, so that the way in from the left counts as ahead. */
+        wayTo(x: number): Way {
           const ahead =
-            worldCoordinate(cat.seen.projectedX - OFFSCREEN_SPLIT_X) -
+            worldCoordinate(x - OFFSCREEN_SPLIT_X) -
             worldCoordinate(actor.state.seen.projectedX - OFFSCREEN_SPLIT_X);
 
           return { distance: Math.abs(ahead), side: ahead < 0 ? 'left' : 'right' };
         },
 
+        turnTowards(side: Side): void {
+          actor.face('left');
+
+          if (side === 'right') {
+            actor.face('reverse');
+          }
+        },
+
         *chaseCat(): UnitSequence {
           for (;;) {
-            const cat = actor.looseCat();
+            const loose = actor.looseCat();
 
-            if (cat !== undefined) {
+            if (loose !== undefined) {
               actor.callCat();
             }
 
-            if (cat === undefined) {
-              // No cat to catch: with it caught or gone, she goes home.
-              actor.state.timeout.passed = true;
-              yield* actor.stride();
-            } else {
-              actor.face('left');
-
-              if (cat.side === 'right') {
-                actor.face('reverse');
+            if (loose === undefined) {
+              // No cat to catch: with it caught or gone, she goes home, but not before she has come on.
+              if (actor.isInView()) {
+                actor.state.timeout.passed = true;
+              } else {
+                actor.turnTowards(actor.wayTo(WorldView.left + WorldView.width / 2).side);
               }
 
+              yield* actor.stride();
+            } else {
+              actor.turnTowards(loose.side);
+
               if (
-                cat.distance < CATCH_FROM &&
+                loose.distance < CATCH_FROM &&
                 chase.leapt &&
                 !hasCatOnFace(actor.game.play.player)
               ) {
                 // It ran into her: she has it, and it is going home.
                 chase.caught = true;
                 chase.carried = true;
+                carrying = true;
                 actor.state.timeout.passed = true;
                 yield actor.presentFrame(step(poses.GrabReach, { milliseconds: 222, stop: true }));
-              } else if (cat.distance < GRAB_FROM) {
+              } else if (loose.distance < GRAB_FROM) {
                 yield* actor.grabAndMiss();
               } else {
                 yield* actor.stride();
