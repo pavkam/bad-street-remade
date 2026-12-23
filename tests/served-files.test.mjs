@@ -13,6 +13,7 @@ test('the artwork folder holds the pictures the build reads and nothing else', (
     'menu.png',
     'panoramas',
     'pause.png',
+    'scores-bubble.png',
     'scores.png',
     'splash.png',
     'sprites',

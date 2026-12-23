@@ -1,4 +1,4 @@
-import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { build } from 'esbuild';
@@ -72,6 +72,8 @@ await writeFile(
 );
 await copyFile(inRoot('assets/fonts/press-start-2p-latin.woff2'), inRoot('dist/arcade.woff2'));
 await copyFile(inRoot('assets/fonts/OFL.txt'), inRoot('dist/OFL.txt'));
+// The page's icons and the picture other sites show for it.
+await cp(inRoot('assets/page'), inRoot('dist/page'), { recursive: true });
 await writeModule(
   GENERATED.font,
   'data:font/woff2;base64,' +

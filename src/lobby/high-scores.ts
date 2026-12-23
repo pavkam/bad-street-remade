@@ -1,8 +1,17 @@
 import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from '../game/index.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import { nowMilliseconds, simulationSteps } from '../timing.js';
-import { ok, requiredAt, validateInteger, validateObject } from '../utils.js';
-import { type HighScores, SCORE_BACK } from './index.js';
+import { ok, requiredAt, validateInteger, validateNumber, validateObject } from '../utils.js';
+import type { Area } from '../rendering/index.js';
+import {
+  type HighScore,
+  type HighScores,
+  SCORE_BACK,
+  type ScoreStore,
+  SHARE_BUBBLE,
+  type ShareResult,
+} from './index.js';
+import bubble from '../../assets/graphics/scores-bubble.png';
 
 // Accept the current initials after 30 seconds without a key, even if a frame runs late.
 const NAME_ENTRY_TIMEOUT_MS = 30_000;
@@ -11,9 +20,11 @@ const NAME_ENTRY_TIMEOUT_MS = 30_000;
 // much peace, or at once when a letter is in.
 const FIGHT_OVER_MS = 500;
 
-const RANKED_SCORE_MS = 4944;
-const UNRANKED_SCORE_MS = 3889;
+// A finished game's table leaves time to share the score. The demo's moves on by itself.
+const FINISHED_TABLE_MS = 30_000;
+const DEMO_TABLE_MS = 3889;
 const NAME_LENGTH = 3;
+const NO_NAME = '?'.padEnd(NAME_LENGTH);
 const FIRST_ROW = 24;
 const ROW_HEIGHT = 6.5;
 const NAME_COLUMN = 17.5;
@@ -41,18 +52,74 @@ const HEADINGS: readonly ScreenLine[] = [
   { x: SCORE_COLUMN, top: 16, text: 'SCORE', align: 'right', color: cyan },
 ];
 
-/** Rank scores, take initials for a new entry and show the table. */
-export function highScores(game: Game): HighScores {
+/** What Granny shouts, and what she says once the score is on its way. */
+const SHOUTS = {
+  offer: ['SHARE!', 'PRESS S'],
+  copied: ['COPIED!', 'PASTE IT'],
+  failed: ['OH NO!', 'TRY AGAIN'],
+} as const;
+// The words stand in the bubble's body, under its tail.
+const SHOUT_MIDDLE = SHARE_BUBBLE.left + SHARE_BUBBLE.width / 2;
+const SHOUT_WORD = { x: SHOUT_MIDDLE, top: 58, width: 18, height: 5.5 } as const;
+const SHOUT_HINT = { x: SHOUT_MIDDLE, top: 65.5, width: 15, height: 3.5 } as const;
+
+const within = ({ left, top, width, height }: Area, x: number, y: number): boolean =>
+  x >= left && x < left + width && y >= top && y < top + height;
+
+/**
+ * Rank scores, take initials for a new entry and show the table. With a store the player's own scores
+ * come back in the next game.
+ */
+export function highScores(game: Game, store?: ScoreStore): HighScores {
   validateObject(game, 'game');
 
-  const rows = Object.entries(STARTING_SCORES).map(([name, score]) =>
+  const starting: readonly HighScore[] = Object.entries(STARTING_SCORES).map(([name, score]) =>
     Object.freeze({ score, name }),
   );
+  let rows = [...starting];
   let entry: HighScores['entry'];
+  // The standings on screen when they offer a score to share, and how to draw them again.
+  let offer: { readonly score: number; draw(shout: keyof typeof SHOUTS): void } | undefined;
+  // A finished game's standings are up. A click on their way out answers them.
+  let finished: { left: boolean } | undefined;
   // Blink phase carries over between cells and entries, even when an edit blanks the cursor.
   let underscore = false;
 
-  function drawTable(newRank: number, cursorText?: string, browsing = false): void {
+  /** Ties stay in arrival order. The place it took, or -1 when nobody scored lower. */
+  function insert(row: HighScore): number {
+    const rank = rows.findIndex(({ score }) => row.score > score);
+
+    if (rank >= 0) {
+      rows.splice(rank, 0, Object.freeze({ score: row.score, name: row.name }));
+      rows.pop();
+    }
+
+    return rank;
+  }
+
+  const own = (): HighScore[] => rows.filter((row) => !starting.includes(row));
+
+  /** Another tab may have saved scores since. */
+  function restore(): void {
+    if (store) {
+      rows = [...starting];
+      store.read().forEach(insert);
+    }
+  }
+
+  restore();
+
+  /** A name still being typed is saved as it stands, in case the page closes. */
+  function save(): void {
+    store?.write(own().map(({ name, score }) => ({ name: name.trim() ? name : NO_NAME, score })));
+  }
+
+  function drawTable(
+    newRank: number,
+    cursorText?: string,
+    exit?: string,
+    shout?: keyof typeof SHOUTS,
+  ): void {
     const lines = [...HEADINGS];
 
     for (const [rank, row] of rows.entries()) {
@@ -71,22 +138,38 @@ export function highScores(game: Game): HighScores {
       );
     }
 
-    if (browsing || newRank >= 0) {
+    if (exit !== undefined || newRank >= 0) {
       lines.push({
         x: 23.75,
         top: 92,
         align: 'centre',
-        color: browsing ? ink : gold,
-        text: browsing ? 'ESC  BACK' : entry ? 'ENTER TO SAVE' : 'NEW HIGH SCORE',
+        color: exit === undefined ? gold : ink,
+        text: exit ?? (entry ? 'ENTER TO SAVE' : 'NEW HIGH SCORE'),
       });
+    }
+
+    if (shout) {
+      const [word, hint] = SHOUTS[shout];
+
+      lines.push(
+        { ...SHOUT_WORD, align: 'centre', text: word, color: SCREEN_COLORS.ground },
+        { ...SHOUT_HINT, align: 'centre', text: hint, color: ink },
+      );
     }
 
     game.showCard(lines, (screen) => {
       screen.draw(0, 0, game.assets.scores, { width: 100, height: 100 });
       screen.fill(cyan, { left: 3.75, top: 21, width: 40, height: 0.5 });
 
-      if (browsing) {
+      if (exit !== undefined) {
         screen.fill(gold, SCORE_BACK);
+      }
+
+      if (shout) {
+        screen.draw(SHARE_BUBBLE.left, SHARE_BUBBLE.top, bubble, {
+          width: SHARE_BUBBLE.width,
+          height: SHARE_BUBBLE.height,
+        });
       }
 
       if (newRank >= 0) {
@@ -161,6 +244,7 @@ export function highScores(game: Game): HighScores {
         initials = erase ? initials.slice(0, -1) : initials + key;
         // A valid edit blanks the cursor.
         rows[rank] = Object.freeze({ score, name: initials.padEnd(NAME_LENGTH) });
+        save();
         drawTable(rank);
       }
 
@@ -201,12 +285,52 @@ export function highScores(game: Game): HighScores {
     }
 
     if (!game.isStopped() && initials.length < NAME_LENGTH) {
-      rows[rank] = Object.freeze({ score, name: (initials || '?').padEnd(NAME_LENGTH) });
+      rows[rank] = Object.freeze({
+        score,
+        name: initials ? initials.padEnd(NAME_LENGTH) : NO_NAME,
+      });
+    }
+  }
+
+  /** Put up the standings with their way out, and the Share bubble when there is a score to share. */
+  function showStandings(rank: number, exit: string, score?: number): void {
+    const draw = (shout?: keyof typeof SHOUTS): void => drawTable(rank, undefined, exit, shout);
+
+    offer = score === undefined ? undefined : { score, draw };
+    draw(offer && 'offer');
+  }
+
+  /** Whether the player leaves for the menu before the table's time is up. */
+  async function hold(milliseconds: number): Promise<FlowStep> {
+    // Blows still thrown when the last life went, or the press that saved the name, do not send the
+    // table away.
+    let released = !game.readFire();
+    let lastAttack = nowMilliseconds(game.clock);
+
+    for (let remaining = simulationSteps(milliseconds); remaining > 0; remaining--) {
+      if ((await game.wait()) === 'to-menu' || (await game.lobby.checkDemoExit()) === 'to-menu') {
+        return 'to-menu';
+      }
+
+      if (finished?.left) {
+        break;
+      }
+
+      if (!game.readFire()) {
+        released = true;
+      } else if (released && !game.session.isDemo) {
+        const now = nowMilliseconds(game.clock);
+
+        if (now - lastAttack >= FIGHT_OVER_MS) {
+          break;
+        }
+
+        lastAttack = now;
+        released = false;
+      }
     }
 
-    if (!game.isStopped()) {
-      drawTable(rank);
-    }
+    return 'continue';
   }
 
   return {
@@ -219,8 +343,32 @@ export function highScores(game: Game): HighScores {
     get entry() {
       return entry;
     },
+    get shareable() {
+      return offer?.score;
+    },
+    shareAt(x, y) {
+      validateNumber(x, 'x');
+      validateNumber(y, 'y');
+
+      return within(SHARE_BUBBLE, x, y) ? offer?.score : undefined;
+    },
+    tellShared(result: ShareResult) {
+      offer?.draw(result);
+    },
+    point(x, y, activate) {
+      if (!finished || !within(SCORE_BACK, x, y)) {
+        return false;
+      }
+
+      finished.left ||= activate;
+
+      return true;
+    },
     showTable() {
-      drawTable(-1, undefined, true);
+      showStandings(-1, 'ESC  BACK', own()[0]?.score);
+    },
+    closeTable() {
+      offer = undefined;
     },
     async show(score): Promise<FlowStep> {
       if (score !== undefined) {
@@ -231,12 +379,17 @@ export function highScores(game: Game): HighScores {
 
       game.beginScreen();
 
-      // Ties stay in arrival order. The demo shows the table without inserting a score.
-      const rank = score === undefined ? -1 : rows.findIndex((row) => score > row.score);
+      // The demo shows the table without a score. Endless lives earn no place on it either.
+      const made = game.godMode ? undefined : score;
+      let rank = -1;
 
-      if (score !== undefined && rank >= 0) {
-        rows.splice(rank, 0, Object.freeze({ score, name: ' '.repeat(NAME_LENGTH) }));
-        rows.pop();
+      if (made !== undefined) {
+        restore();
+        rank = insert({ score: made, name: ' '.repeat(NAME_LENGTH) });
+      }
+
+      if (rank >= 0) {
+        save();
       }
 
       drawTable(rank);
@@ -251,26 +404,25 @@ export function highScores(game: Game): HighScores {
         }
 
         await takeName(rank);
-      }
 
-      const milliseconds = rank >= 0 ? RANKED_SCORE_MS : UNRANKED_SCORE_MS;
-
-      // The press that saved the name must not also send the finished table away.
-      let released = !game.readFire();
-
-      for (let remaining = simulationSteps(milliseconds); remaining > 0; remaining--) {
-        if ((await game.wait()) === 'to-menu' || (await game.lobby.checkDemoExit()) === 'to-menu') {
+        if (game.isStopped()) {
           return 'to-menu';
         }
-
-        if (!game.readFire()) {
-          released = true;
-        } else if (released && !game.session.isDemo) {
-          break;
-        }
       }
 
-      return 'continue';
+      if (score === undefined) {
+        return hold(DEMO_TABLE_MS);
+      }
+
+      try {
+        finished = { left: false };
+        showStandings(rank, 'ENTER  MENU', made);
+
+        return await hold(FINISHED_TABLE_MS);
+      } finally {
+        finished = undefined;
+        offer = undefined;
+      }
     },
   };
 }

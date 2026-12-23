@@ -1,0 +1,150 @@
+import { expect, test } from 'playwright/test';
+import { PNG } from 'pngjs';
+import { openGame } from './page.mjs';
+
+const SECOND = 1000;
+const BUBBLE = [88, 52];
+const BACK = [23, 94];
+const STORAGE_KEY = 'bad-street-remade.high-scores';
+
+/** Clicks the canvas at a place in percentages of it. */
+async function click(page, canvas, [x, y]) {
+  const { width, height } = await canvas.boundingBox();
+
+  await canvas.click({ position: { x: (width * x) / 100, y: (height * y) / 100 } });
+  await page.clock.runFor(200);
+}
+
+/** A page with one score of the player's own, whose sharing and clipboard only take notes. */
+async function openWithScore(page, { sheet }) {
+  await page.addInitScript(
+    ([key, hasSheet]) => {
+      globalThis.shared = [];
+      globalThis.copied = [];
+      localStorage.setItem(key, localStorage.getItem(key) ?? '[{"name":"ALX","score":12345}]');
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (text) => void globalThis.copied.push(text) },
+      });
+
+      if (hasSheet) {
+        Navigator.prototype.share = async (message) => void globalThis.shared.push(message);
+      } else {
+        delete Navigator.prototype.share;
+      }
+    },
+    [STORAGE_KEY, sheet],
+  );
+
+  return openGame(page);
+}
+
+test('the high scores survive a reload and Quit', async ({ page }) => {
+  const canvas = await openWithScore(page, { sheet: false });
+  const leader = () => canvas.screenshot();
+
+  await page.keyboard.press('Control+x');
+  await page.clock.runFor(SECOND);
+  const before = await leader();
+
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toContain('12345');
+  await page.reload();
+  await expect(canvas).toBeFocused();
+  await page.clock.runFor(SECOND);
+  expect((await leader()).equals(before)).toBe(true);
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+test('Granny shares the best score with the key and with a click, and says so', async ({
+  page,
+}) => {
+  const canvas = await openWithScore(page, { sheet: false });
+
+  // On the menu S is no more than a letter.
+  await page.keyboard.press('s');
+  await page.clock.runFor(200);
+  expect(await page.evaluate(() => globalThis.copied)).toEqual([]);
+
+  await page.keyboard.press('4');
+  await page.clock.runFor(200);
+  const offered = await canvas.screenshot({ path: 'test-results/share-offer.png' });
+
+  await page.keyboard.press('s');
+  await page.clock.runFor(200);
+  const copied = await canvas.screenshot({ path: 'test-results/share-copied.png' });
+
+  expect(copied.equals(offered)).toBe(false);
+  await click(page, canvas, BUBBLE);
+
+  const texts = await page.evaluate(() => globalThis.copied);
+
+  expect(texts).toHaveLength(2);
+  expect(new Set(texts).size).toBe(1);
+  expect(texts[0]).toContain('12,345');
+  expect(texts[0]).toContain('https://pavkam.dev/bad-street-remade/');
+
+  // The table stays up for sharing, and goes with its own button.
+  await click(page, canvas, BACK);
+  await click(page, canvas, BUBBLE);
+  expect(await page.evaluate(() => globalThis.copied)).toHaveLength(2);
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+test('a device with a share sheet gets the score, the words and the address', async ({ page }) => {
+  const canvas = await openWithScore(page, { sheet: true });
+
+  await page.keyboard.press('4');
+  await page.clock.runFor(200);
+  await click(page, canvas, BUBBLE);
+
+  const [message] = await page.evaluate(() => globalThis.shared);
+
+  expect(message.text).toContain('12,345');
+  expect(message.url).toBe('https://pavkam.dev/bad-street-remade/');
+  expect(await page.evaluate(() => globalThis.copied)).toEqual([]);
+});
+
+test('the page has its icons, and a picture and words for other sites', async ({
+  page,
+  request,
+}) => {
+  await page.goto(process.env.BADSTR_URL);
+
+  const content = (name) =>
+    page.locator(`meta[property="${name}"], meta[name="${name}"]`).getAttribute('content');
+  const picture = async (address) => {
+    const { pathname } = new URL(address, process.env.BADSTR_URL);
+    const response = await request.get(
+      new URL(pathname.replace('/bad-street-remade/', '/'), process.env.BADSTR_URL).href,
+    );
+
+    expect(response.status(), address).toBe(200);
+
+    return PNG.sync.read(await response.body());
+  };
+
+  for (const name of ['description', 'og:title', 'og:description', 'og:image:alt']) {
+    expect((await content(name)).length, name).toBeGreaterThan(10);
+  }
+
+  expect(await content('twitter:card')).toBe('summary_large_image');
+
+  // Other sites fetch these from outside, so they are whole addresses.
+  const home = await page.locator('link[rel="canonical"]').getAttribute('href');
+  const card = await content('og:image');
+
+  expect(await content('og:url')).toBe(home);
+  expect(card.startsWith(home)).toBe(true);
+
+  const { width, height } = await picture(card);
+
+  expect([width, height].map(String)).toEqual([
+    await content('og:image:width'),
+    await content('og:image:height'),
+  ]);
+
+  for (const icon of await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').all()) {
+    const { width: side, height: rows } = await picture(await icon.getAttribute('href'));
+
+    expect(`${side}x${rows}`).toBe(await icon.getAttribute('sizes'));
+  }
+});

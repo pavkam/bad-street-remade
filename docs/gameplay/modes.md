@@ -34,4 +34,4 @@ Leave the main menu idle for about ten seconds and a demonstration starts on the
 
 To leave a fight, press **Esc**, choose **Main Menu**, then confirm **End Game**. This gives up your current run. **Cancel** takes you back to the pause menu.
 
-**Quit** on the main menu asks **Forget streets and high scores?**, with **Cancel** selected. Confirming opens the main menu as a new game, which resets the menu choices, unlocked streets and high scores. **Ctrl+X** does the same at once. Losing keyboard focus releases the held controls. Holding any key down counts as one press.
+**Quit** on the main menu asks **Forget streets you reached?**, with **Cancel** selected. Confirming opens the main menu as a new game, which resets the menu choices and unlocked streets. **Ctrl+X** does the same at once. Your [high scores](scoring.md#high-scores) stay. Losing keyboard focus releases the held controls. Holding any key down counts as one press.

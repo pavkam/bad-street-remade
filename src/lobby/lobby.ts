@@ -73,6 +73,7 @@ export function lobby(game: Game): Lobby {
         });
 
         visible = card;
+        game.highScores.closeTable();
         card.show(game);
 
         if (!paused && page === 'main') {
@@ -199,6 +200,7 @@ export function lobby(game: Game): Lobby {
       game.pauseDue();
       visible = undefined;
       pointer = undefined;
+      game.highScores.closeTable();
       keyboard.releaseAll();
     }
   }
@@ -214,7 +216,11 @@ export function lobby(game: Game): Lobby {
       validateNumber(y, 'y');
       validateBoolean(activate, 'activate');
 
-      const hit = visible?.hit(x, y);
+      if (!visible) {
+        return game.highScores.point(x, y, activate);
+      }
+
+      const hit = visible.hit(x, y);
 
       if (hit === undefined) {
         return false;

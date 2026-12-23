@@ -9,9 +9,9 @@ import { useMode } from './adapters/session-probe.mjs';
 import artwork from '../dist/compiled-artwork.js';
 
 const cases = [
-  { name: 'unranked score', waits: 70, pictures: 1 },
-  { name: 'name entered', ranked: true, waits: 89, pictures: 14 },
-  { name: 'fire held at name entry', ranked: true, held: true, waits: 89, pictures: 14 },
+  { name: 'unranked score', waits: 540, pictures: 1 },
+  { name: 'name entered', ranked: true, waits: 540, pictures: 14 },
+  { name: 'fire held at name entry', ranked: true, held: true, waits: 540, pictures: 14 },
   { name: 'menu key during score display', keyAt: 6, waits: 6, pictures: 1 },
   { name: 'full demo exit', attract: 240, waits: 170, pictures: 1 },
   { name: 'demo expires inside the table', attract: 2, waits: 172, pictures: 2 },
@@ -134,15 +134,15 @@ async function observe(scenario) {
 // Each display uses one clock tick per frame.
 const expected = {
   'unranked score': {
-    frames: 70,
+    frames: 540,
     attract: 0,
   },
   'name entered': {
-    frames: 102,
+    frames: 553,
     attract: 0,
   },
   'fire held at name entry': {
-    frames: 102,
+    frames: 553,
     attract: 0,
   },
   'menu key during score display': {

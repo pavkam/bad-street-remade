@@ -216,7 +216,8 @@ function validateRules(rules: SessionRules): void {
 /** The finished stage keeps running this long after its last opponent is gone. */
 const CLEAR_DELAY_MS = 1389;
 
-const SCORE_LIMIT = 1_000_000;
+/** The six-digit score starts again from here. */
+export const SCORE_LIMIT = 1_000_000;
 
 /** The score, lives and progress of one playthrough. */
 function player({

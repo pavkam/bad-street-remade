@@ -2,6 +2,7 @@ import type { AudioSink } from './audio/index.js';
 import { AUDIO_POLL_MS } from './audio/time.js';
 import { browserAudioSink } from './audio/browser-audio-sink.js';
 import { game } from './game/game.js';
+import { browserScores } from './lobby/browser-scores.js';
 import { cosmeticRandom } from './playfield/chatter.js';
 import type { Game, GameArtwork, GameOptions, TimingProvider } from './game/index.js';
 import { validateGame } from './game/validation.js';
@@ -45,7 +46,17 @@ export interface BrowserGame extends TimingProvider {
   dispose(): Promise<void>;
 }
 
-/** Use the page's controls by default. Custom pages can supply their own streets and enemies. */
+/** What a shared score says, before the address of the game. */
+function boast(score: number): string {
+  const points = score.toLocaleString('en');
+
+  return `I scored ${points} in Bad Street Brawler Remade, and Granny saw everything. Beat that:`;
+}
+
+/**
+ * Use the page's controls by default. Custom pages can supply their own streets and enemies. Only the
+ * game as shipped keeps its high scores in the browser: other streets pay other points.
+ */
 export function browserGame(
   options: Pick<GameOptions, 'streets' | 'nextStreetIndex' | 'families'> & {
     elements?: {
@@ -146,6 +157,7 @@ export function browserGame(
       nextStreetIndex,
       families,
       chatterInteger: smallTalk,
+      scoreStore: streets || play ? undefined : browserScores,
     });
 
     if (godMode) {
@@ -419,10 +431,57 @@ export function browserGame(
     return active && at ? active.lobby.linkAt(at.x, at.y) : undefined;
   }
 
+  /** The score to share when the pointer is on the standings' Share bubble. */
+  function shared(event: MouseEvent): number | undefined {
+    const at = place(event);
+
+    return active && at ? active.highScores.shareAt(at.x, at.y) : undefined;
+  }
+
+  /**
+   * Hand the score to the device's own sharing, or else to the clipboard. Browsers allow both only while
+   * they handle a click or a key.
+   */
+  async function share(score: number): Promise<void> {
+    const from = active;
+    const text = boast(score);
+    // The address with the picture and the words that other sites show for the game.
+    const url =
+      document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ??
+      location.origin + location.pathname;
+
+    if ('share' in navigator) {
+      try {
+        await navigator.share({ title: 'Bad Street Brawler Remade', text, url });
+
+        return;
+      } catch (error) {
+        // The player changed their mind, or the last sheet is still open.
+        if (
+          error instanceof DOMException &&
+          (error.name === 'AbortError' || error.name === 'InvalidStateError')
+        ) {
+          return;
+        }
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      from?.highScores.tellShared('copied');
+    } catch (error) {
+      console.warn('The score could not be shared', error);
+      from?.highScores.tellShared('failed');
+    }
+  }
+
   canvas.addEventListener(
     'pointermove',
     (event) => {
-      canvas.style.cursor = link(event) !== undefined || point(event, false) ? 'pointer' : '';
+      const clickable =
+        link(event) !== undefined || shared(event) !== undefined || point(event, false);
+
+      canvas.style.cursor = clickable ? 'pointer' : '';
     },
     { signal },
   );
@@ -435,6 +494,14 @@ export function browserGame(
       // A browser opens a new tab only while it handles the click itself, so this cannot wait for the menu's turn.
       if (address !== undefined) {
         window.open(address, '_blank', 'noopener');
+
+        return;
+      }
+
+      const score = shared(event);
+
+      if (score !== undefined) {
+        void share(score);
 
         return;
       }
@@ -463,6 +530,19 @@ export function browserGame(
       if (ctrlKey && code === 'KeyX') {
         event.preventDefault();
         active.stop();
+      }
+
+      return;
+    }
+
+    const score = active.highScores.shareable;
+
+    // The standings name this key in the Share bubble. Anywhere else it is a letter like the others.
+    if (score !== undefined && (code === 'KeyS' || key.toLowerCase() === 's')) {
+      event.preventDefault();
+
+      if (!event.repeat) {
+        void share(score);
       }
 
       return;

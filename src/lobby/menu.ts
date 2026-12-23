@@ -206,7 +206,7 @@ export function menu(choices: {
         {
           x: CENTRE,
           top: 35,
-          text: paused ? 'YOUR PROGRESS.' : 'AND HIGH SCORES?',
+          text: paused ? 'YOUR PROGRESS.' : 'YOU REACHED?',
           color: white,
           align: 'centre',
         },

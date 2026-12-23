@@ -42,7 +42,7 @@ async function tableFramesAfter(code, key, heldFrames, pressAgainAt) {
 }
 
 test('the press that saves the name leaves the finished table up, and the next one puts it away', async () => {
-  const whole = Math.round(4944 / STEP_MS);
+  const whole = Math.round(30_000 / STEP_MS);
 
   for (const [code, key] of [
     ['Enter', 'Enter'],

@@ -23,6 +23,7 @@ jobs:
           mkdir -p "$site/dist"
           cp index.html "$site/"
           cp dist/{arcade.woff2,OFL.txt} "$site/dist/"
+          cp -R dist/page "$site/dist/"
           sed '/^\/\/# sourceMappingURL=/d' dist/browser-bundle.js > "$site/dist/browser-bundle.js"
           # The Punch Lab, which Control and F1 open from the game's page. Its page names its files
           # from the root of the local server; the site lives in a folder, so they become relative.

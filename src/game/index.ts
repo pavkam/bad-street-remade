@@ -3,7 +3,7 @@ import type { Button } from '../units/player.js';
 import type { AudioSink } from '../audio/index.js';
 import type { synthesizer } from '../audio/synthesizer.js';
 import type { Font, Image, Renderer, Surface } from '../rendering/index.js';
-import type { HighScores, Lobby } from '../lobby/index.js';
+import type { HighScores, Lobby, ScoreStore } from '../lobby/index.js';
 import type { Street } from '../streets/engine/index.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger, sharedValues } from '../utils.js';
@@ -122,6 +122,8 @@ export interface GameOptions {
    * the bubble artwork) nobody speaks up.
    */
   readonly chatterInteger?: RandomInteger | undefined;
+  /** Keeps the player's high scores between games. Without it they last as long as the game. */
+  readonly scoreStore?: ScoreStore | undefined;
 }
 
 /** Monotonic time measured from the start of the run. */
