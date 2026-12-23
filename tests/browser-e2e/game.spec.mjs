@@ -60,6 +60,9 @@ test('the demo starts after nine seconds on the menu', async ({ page }) => {
 test('a fresh press leaves either half of the demo score display and the menu takes the next key', async ({
   page,
 }) => {
+  // It sits through two whole demos.
+  test.slow();
+
   const played = await openMenu(page);
   const menu = played.seen.at(-1).frame;
 
