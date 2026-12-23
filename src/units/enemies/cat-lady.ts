@@ -5,6 +5,8 @@ import { hasCatOnFace } from '../player.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { fourFrameExit } from './walks.js';
 import { fighter } from './fighter.js';
+import { Facing } from '../facing.js';
+import { OFFSCREEN_SPLIT_X, worldCoordinate } from '../../geometry.js';
 import { Impact } from '../impact.js';
 import { enemy } from '../declaration.js';
 import { step } from '../shared/frames.js';
@@ -21,7 +23,7 @@ const GRAB_FROM = 30;
 /** Her hands close on a cat this close to her, in world units: it has run into her. */
 const CATCH_FROM = 14;
 
-/** Her words hang over her head, which keeps them on the street while she is still at its edge. */
+/** Coming from the right, her words hang over her head and stay on the street while she is at its edge. */
 const WORDS_OFFSET = -40;
 
 /** What the player scores when she leaves and neither she nor her cat was hit. */
@@ -182,7 +184,7 @@ export const catLady = enemy({
           called = actor.launch({
             kind: speechBubble.name,
             behavior: SpawnBehavior.HereKittyBubble,
-            xOffset: WORDS_OFFSET,
+            xOffset: actor.state.facing === Facing.Left ? WORDS_OFFSET : 0,
             yOffset: -1,
             inheritFacing: false,
           });
@@ -200,7 +202,10 @@ export const catLady = enemy({
             return undefined;
           }
 
-          const ahead = cat.seen.projectedX - actor.state.seen.projectedX;
+          // Measured from the split behind the screen, so that the way in from the left counts as ahead.
+          const ahead =
+            worldCoordinate(cat.seen.projectedX - OFFSCREEN_SPLIT_X) -
+            worldCoordinate(actor.state.seen.projectedX - OFFSCREEN_SPLIT_X);
 
           return { distance: Math.abs(ahead), side: ahead < 0 ? 'left' : 'right' };
         },

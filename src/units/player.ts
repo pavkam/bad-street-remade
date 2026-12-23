@@ -1529,7 +1529,7 @@ function* heavyKnockdown(player: PlayerUnit): UnitSequence {
     return;
   }
 
-  player.sound(slam, "the player's hard fall");
+  player.sound(slam, 'hard fall slam');
   yield* stayDown(
     player,
     player.game.rules.player.lieDownMilliseconds - KNOCKDOWN_POSE_MS,
@@ -1557,7 +1557,7 @@ function* slidingKnockdown(player: PlayerUnit): UnitSequence {
     return;
   }
 
-  player.sound(slam, "the player's hard fall");
+  player.sound(slam, 'hard fall slam');
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));

@@ -302,8 +302,47 @@ test('every sound of the game has a moment to be heard at, with the one who make
   assert.notEqual(words.length, 0);
   assert.ok(words.every(({ left, width }) => left >= 0 && left + width <= 320));
   assert.deepEqual(doers('purse-throw'), ['Granny']);
+  // One sound for several moves: each moment has a name of its own, and a short one.
+  assert.deepEqual(
+    scenes
+      .get('dog-paws')
+      .map(({ reason }) => reason)
+      .sort(),
+    ['landing paws', 'trotting paws'],
+  );
+  assert.ok(scenes.get('slam').every(({ reason }) => reason.endsWith(' slam')));
   // A held sound is shown until he lets go of it.
   const [{ clip }] = scenes.get('fight-cloud');
 
   assert.ok(clip.sounds.some(({ cue, ends }) => ends && cue.name === 'fight-cloud'));
+});
+
+test('the cat lady reaches her cat from either side, with all her words on the street', async () => {
+  for (const side of ['left', 'right']) {
+    const { lab, field } = await open();
+    const turn = () => field.playTurn(async () => 'continue');
+
+    lab.spawn('Cat', 'right');
+    await turn();
+    lab.spawn('Cat lady', side);
+    const words = [];
+
+    for (let count = 0; count < 120; count++) {
+      await turn();
+      words.push(
+        ...field.units
+          .present()
+          .filter(({ state }) => state.role === 'speech-bubble')
+          .map((bubble) => bubble.sprite()?.left)
+          .filter((left) => left !== undefined),
+      );
+    }
+
+    assert.notEqual(words.length, 0, side);
+    // The words are 52 units wide and the street shows 320.
+    assert.ok(
+      words.every((left) => left >= 0 && left + 52 <= 320),
+      `${side}: ${words}`,
+    );
+  }
 });

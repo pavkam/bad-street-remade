@@ -329,6 +329,8 @@ export function projector(
     }),
     options.picks
       ? latch('Only this sound', alone, (on) => {
+          // A held sound that is now left out would never hear its end.
+          pause();
           alone = on;
           label();
           play();

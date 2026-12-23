@@ -73,13 +73,14 @@ async function collect(): Promise<ReadonlyMap<string, readonly SoundScene[]>> {
     for (const heard of clip.sounds) {
       const { cue, reason, frame, ends } = heard;
       // What befalls the brawler is the same whoever is there, except the blow itself.
-      const doer = reason.startsWith('the player')
-        ? BRAWLER
-        : reason.startsWith('the girl')
-          ? 'Street girl'
-          : reason.startsWith('the cat ') && !reason.startsWith('the cat lady')
-            ? 'Cat'
-            : who;
+      const doer =
+        reason.startsWith('the player') || reason === 'hard fall slam'
+          ? BRAWLER
+          : reason.startsWith('the girl')
+            ? 'Street girl'
+            : reason.startsWith('the cat ') && !reason.startsWith('the cat lady')
+              ? 'Cat'
+              : who;
       const known = scenes.get(cue.name) ?? [];
 
       if (

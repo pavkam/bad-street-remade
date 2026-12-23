@@ -123,13 +123,13 @@ export const bulldog = enemy({
         /** Off the pavement, and back on it. Out of view he makes no sound. */
         pushOff(): void {
           if (actor.isInView()) {
-            actor.sound(dogClaws, 'the bulldog trots');
+            actor.sound(dogClaws, 'the bulldog pushes off');
           }
         },
 
         touchDown(): void {
           if (actor.isInView()) {
-            actor.sound(dogPaws, 'the bulldog trots');
+            actor.sound(dogPaws, 'trotting paws');
           }
         },
 
@@ -182,7 +182,7 @@ export const bulldog = enemy({
           yield actor.presentFrame(step(poses.HopCrouched, { shift: -11 }));
 
           if (actor.isInView()) {
-            actor.sound(dogPaws, 'the bulldog lands');
+            actor.sound(dogPaws, 'landing paws');
           }
 
           yield actor.presentFrame(step(poses.HopCrouched, { milliseconds: 167, shift: -9 }));
