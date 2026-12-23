@@ -3,7 +3,6 @@ import { AUDIO_POLL_MS } from './audio/time.js';
 import { browserAudioSink } from './audio/browser-audio-sink.js';
 import { game } from './game/game.js';
 import { browserScores } from './lobby/browser-scores.js';
-import { cosmeticRandom } from './playfield/chatter.js';
 import type { Game, GameArtwork, GameOptions, TimingProvider } from './game/index.js';
 import { validateGame } from './game/validation.js';
 import { DisplayAspectRatio } from './geometry.js';
@@ -11,6 +10,7 @@ import { browserRenderer } from './rendering/browser-renderer.js';
 import { canvasFont } from './rendering/canvas-font.js';
 import type { Font, Renderer } from './rendering/index.js';
 import {
+  cosmeticRandom,
   requiredElement,
   validateBoolean,
   validateInteger,

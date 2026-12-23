@@ -9,7 +9,6 @@ import { streetScenery } from '../dist/playfield/drawing.js';
 import {
   BUBBLE_TURNS,
   chatter,
-  cosmeticRandom,
   IDLE_TURNS,
   LULL_TURNS,
   OPENING_TURNS,
@@ -21,6 +20,7 @@ import { SpawnBehavior } from '../dist/units/action.js';
 import { enemy } from '../dist/units/declaration.js';
 import { FAMILIES } from '../dist/units/families.js';
 import { STEP_MS } from '../dist/timing.js';
+import { cosmeticRandom } from '../dist/utils.js';
 import { StopRun } from '../dist/testing/stop-run.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { holdButtons } from './adapters/buttons.mjs';

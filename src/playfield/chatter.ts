@@ -461,20 +461,3 @@ export function chatter(options: {
     }
   }
 }
-
-/** A 32-bit linear congruential generator. */
-const MULTIPLIER = 1664525;
-const INCREMENT = 1013904223;
-const WORD_BITS = 32;
-const STATES = 2 ** WORD_BITS;
-
-/** A small repeatable generator of its own, so that small talk never draws from the game's numbers. */
-export function cosmeticRandom(start: number): RandomInteger {
-  let value = start >>> 0;
-
-  return (limit) => {
-    value = (Math.imul(value, MULTIPLIER) + INCREMENT) >>> 0;
-
-    return Math.floor((value / STATES) * limit);
-  };
-}
