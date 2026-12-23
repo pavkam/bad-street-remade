@@ -80,7 +80,7 @@ test('Granny shares the best score with the key and with a click, and says so', 
   expect(texts).toHaveLength(2);
   expect(new Set(texts).size).toBe(1);
   expect(texts[0]).toContain('12,345');
-  expect(texts[0]).toContain('https://pavkam.dev/bad-street-remade/');
+  expect(texts[0]).toContain('https://pavkam.dev/bsb/');
 
   // The table stays up for sharing, and goes with its own button.
   await click(page, canvas, BACK);
@@ -99,7 +99,7 @@ test('a device with a share sheet gets the score, the words and the address', as
   const [message] = await page.evaluate(() => globalThis.shared);
 
   expect(message.text).toContain('12,345');
-  expect(message.url).toBe('https://pavkam.dev/bad-street-remade/');
+  expect(message.url).toBe('https://pavkam.dev/bsb/');
   expect(await page.evaluate(() => globalThis.copied)).toEqual([]);
 });
 
@@ -133,7 +133,7 @@ test('the page has its icons, and a picture and words for other sites', async ({
   const card = await content('og:image');
 
   expect(await content('og:url')).toBe(home);
-  expect(card.startsWith(home)).toBe(true);
+  expect(new URL(card).origin).toBe(new URL(home).origin);
 
   const { width, height } = await picture(card);
 
@@ -147,4 +147,38 @@ test('the page has its icons, and a picture and words for other sites', async ({
 
     expect(`${side}x${rows}`).toBe(await icon.getAttribute('sizes'));
   }
+});
+
+test('the published files send a visitor to the public address, and play inside its frame', async ({
+  page,
+}) => {
+  const files = 'https://pavkam.dev/bad-street-remade/';
+
+  // The public site, played by the local server.
+  await page.route('https://pavkam.dev/**', async (route) => {
+    const address = route.request().url();
+
+    if (address === 'https://pavkam.dev/bsb/') {
+      await route.fulfill({
+        contentType: 'text/html',
+        body: '<!doctype html><iframe src="/bad-street-remade/"></iframe>',
+      });
+    } else {
+      const response = await route.fetch({
+        url: new URL(address.slice(files.length), process.env.BADSTR_URL).href,
+      });
+
+      await route.fulfill({ response });
+    }
+  });
+
+  await page.goto(files, { waitUntil: 'commit' });
+  await page.waitForURL('https://pavkam.dev/bsb/');
+  await expect(page.frameLocator('iframe').locator('#game')).toBeVisible();
+  expect(page.frames().map((frame) => frame.url())).toEqual(['https://pavkam.dev/bsb/', files]);
+
+  // The tester's addresses stay where they are.
+  await page.goto(`${files}#god`);
+  await expect(page.locator('#game')).toBeFocused();
+  expect(page.url()).toBe(`${files}#god`);
 });

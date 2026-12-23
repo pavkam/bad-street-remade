@@ -62,4 +62,4 @@ The [test guide](tests/README.md) explains how to narrow failures. The [gameplay
 
 ## Publish
 
-[Game verification](.github/workflows/verify.yml) publishes the game to GitHub Pages after both the standard checks and Chromium pass on `main`. To republish the current version, choose **Actions → Game verification → Run workflow** and select `main`. The [short address](https://pavkam.dev/bsb/) embeds that build from the main site. Keep asset paths relative to the document so they work locally and under [the project URL](https://pavkam.dev/bad-street-remade/).
+[Game verification](.github/workflows/verify.yml) publishes the game to GitHub Pages after both the standard checks and Chromium pass on `main`. To republish the current version, choose **Actions → Game verification → Run workflow** and select `main`. The game's one address is [pavkam.dev/bsb](https://pavkam.dev/bsb/), a page of the main site that shows this build in a frame and carries the same icons and card. The project's own Pages address only holds the files and sends visitors there. Keep asset paths relative to the document so they work locally and in the project's folder.

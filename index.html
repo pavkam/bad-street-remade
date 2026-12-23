@@ -7,9 +7,19 @@
     name="description"
     content="The 1987 street brawl, redrawn for your browser. Fourteen ridiculous streets, one pair of yellow trunks and a granny who hits back. Free, nothing to install."
   />
-  <!-- What other sites show when somebody shares the game. They want whole addresses. The Share bubble
-       of the high scores sends the canonical one. -->
-  <link rel="canonical" href="https://pavkam.dev/bad-street-remade/" />
+  <!-- The game's one public address. That page shows this one in a frame, and the Share bubble of the
+       high scores sends it. -->
+  <link rel="canonical" href="https://pavkam.dev/bsb/" />
+  <script>
+    // Whoever opens the published files directly goes to the public address. The tester's addresses,
+    // #lab and #god, still open here, and so does the game on any other server.
+    const { href, origin } = new URL(document.querySelector('link[rel="canonical"]').href);
+
+    if (window === window.top && location.origin === origin && !location.hash) {
+      location.replace(href);
+    }
+  </script>
+  <!-- What other sites show when somebody shares the game. They want whole addresses. -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Bad Street Brawler Remade" />
   <meta property="og:title" content="Bad Street Brawler Remade" />
@@ -17,7 +27,7 @@
     property="og:description"
     content="Fourteen ridiculous streets, one pair of yellow trunks and a granny who hits back. Play free in your browser."
   />
-  <meta property="og:url" content="https://pavkam.dev/bad-street-remade/" />
+  <meta property="og:url" content="https://pavkam.dev/bsb/" />
   <meta property="og:image" content="https://pavkam.dev/bad-street-remade/dist/page/card.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
