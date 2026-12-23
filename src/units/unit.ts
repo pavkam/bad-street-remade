@@ -438,7 +438,6 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     },
 
     nudge(delta: number): void {
-      // A byte, see `Blow.strikerAnchorX`.
       actor.state.horizontalDelta = wrapStep(
         actor.state.horizontalDelta +
           (actor.state.direction === UnitDirection.Right ? delta : -delta),

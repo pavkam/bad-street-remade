@@ -323,21 +323,19 @@ export function fromFractions(fractions: number): number {
   return fractions / FRACTIONS_PER_UNIT;
 }
 
-/** A byte holds this many values; a pending step is kept in one (`wrapStep`). */
-const BYTE_VALUES = 256;
-/** The first stored value that stands for a negative step. */
-const HIGH_BIT = BYTE_VALUES / 2;
+/** From this far on, the other way round the page is the shorter one. */
+const HALF_PAGE = PAGE_WIDTH / 2;
 
 /**
- * A pending horizontal step (`horizontalDelta`) in world units: a whole number from -128 to 127.
- * Successive nudges and anchor corrections add to it and it wraps past either end (a step of 127
- * plus 1 becomes -128). Motion then moves the unit by the
- * step, except that a negative step moves one unit less far (see `pendingStepDistance`).
+ * A pending horizontal step (`horizontalDelta`), taken the shorter way round the page: a whole number of
+ * world units from -128 to 127. Nudges and anchor corrections add to it, and places on the page are
+ * compared through it, so a sum of -250 is a step of 6. Motion then moves the unit by the step, except
+ * that a negative step moves one unit less far (see `pendingStepDistance`).
  */
 export function wrapStep(value: number): number {
-  const stored = value & (BYTE_VALUES - 1);
+  const ahead = wrapPage(value);
 
-  return stored >= HIGH_BIT ? stored - BYTE_VALUES : stored;
+  return ahead >= HALF_PAGE ? ahead - PAGE_WIDTH : ahead;
 }
 
 /**

@@ -36,7 +36,7 @@ function mirrorOffset(state: UnitState, pose: ContactPoint | undefined): number 
 
 /** The same offset wrapped to the page. */
 function mirrorShift(state: UnitState, pose: ContactPoint | undefined): number {
-  // A negative offset is stored as a byte (-4 is 252), and the sums that follow rely on that: a mirrored
+  // The sums that follow rely on the wrap of a negative offset (-4 is 252 on the page): a mirrored
   // unit's anchors come out on the other side of its picture.
   return wrapPage(mirrorOffset(state, pose));
 }
@@ -66,7 +66,7 @@ export function measureNearAnchor(state: UnitState, pose: ContactPoint | undefin
 export function measureFarAnchor(state: UnitState, pose: ContactPoint | undefined): number {
   const width = state.seen.facing === Facing.Left ? heldWidth(state) : anchorOf(pose);
 
-  // A byte: a unit with no pose has anchor 384, which reads as 128.
+  // A unit with no pose has anchor 384, which is 128 on the page.
   return wrapPage(width);
 }
 

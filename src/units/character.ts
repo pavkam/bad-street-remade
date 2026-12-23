@@ -51,7 +51,7 @@ export function character(game: UnitContext, state: UnitState): Character {
       }
 
       const partner = partnerOf(actor.state);
-      // A byte, see `Blow.strikerAnchorX`.
+      // Compared on the page, as `Blow.strikerAnchorX` is kept.
       const ownX = wrapPage(actor.state.x);
       const correction =
         partner.seen.facing === Facing.Right
@@ -65,7 +65,7 @@ export function character(game: UnitContext, state: UnitState): Character {
             measureFarAnchor(actor.state, pose) -
             ownX;
 
-      // A byte, see `Blow.strikerAnchorX`: a correction past 127 turns into a step the other way.
+      // The shorter way round the page, see `Blow.strikerAnchorX`.
       actor.state.horizontalDelta = wrapStep(actor.state.horizontalDelta + correction);
     },
 

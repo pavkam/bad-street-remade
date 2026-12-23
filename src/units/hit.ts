@@ -58,9 +58,8 @@ export interface Blow {
   anchorShift: number | undefined;
   /**
    * The attacker's place on its page when it struck, kept level with the street as it scrolls. Like
-   * the pending step (`horizontalDelta`) it wraps as a signed step: a blow struck from the
-   * second page lines its victim up by the place on the page, and an anchor correction past 127
-   * world units in either direction becomes a step the other way (a short walk, not a long one).
+   * the pending step (`horizontalDelta`) it wraps: a blow struck from the second page lines its
+   * victim up by the place on the page, and the correction goes the shorter way round the page.
    */
   strikerAnchorX: number;
   /** The heading of the attacker that struck the unit (or, for the player, the side the opponent is on). */

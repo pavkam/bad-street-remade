@@ -59,8 +59,7 @@ const parameters = {
     /**
      * The player's jump momentum builds by a step at each jump and saturates here; a jump that
      * leaves it below the cap takes the higher arc, and at the cap the lower raised one. The cap is
-     * a game number that happens to be a byte's maximum: 250, 254, 256 and 260 each change which arc
-     * some starting momentum takes, so it is not a free choice.
+     * not a free choice: 250, 254, 256 and 260 each change which arc some starting momentum takes.
      */
     momentumCap: 255,
     /** What each jump's momentum increase adds, before it saturates at the cap. */
