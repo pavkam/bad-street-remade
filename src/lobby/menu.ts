@@ -82,7 +82,6 @@ type Action =
   | 'confirm';
 
 const SHORTCUTS = new Map<string, Action>([
-  ['1', 'stage'],
   ['3', 'start'],
   ['4', 'scores'],
 ]);

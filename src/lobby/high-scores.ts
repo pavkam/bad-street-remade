@@ -1,4 +1,4 @@
-import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from '../game/index.js';
+import type { FlowStep, Game, ScreenLine } from '../game/index.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import { nowMilliseconds, simulationSteps } from '../timing.js';
 import { ok, requiredAt, validateInteger, validateNumber, validateObject } from '../utils.js';
@@ -234,7 +234,7 @@ export function highScores(game: Game, store?: ScoreStore): HighScores {
       lastInput = nowMilliseconds(game.clock);
       idleMilliseconds = 0;
 
-      if (key === '\r' || key === LEAVE_KEY || key === 'Escape') {
+      if (key === '\r' || key === 'Escape') {
         return true;
       }
 

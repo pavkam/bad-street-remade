@@ -34,6 +34,5 @@ Each demo lasts 25 seconds and shows the next street of the [route](streets/inde
 
 ## Leaving and restarting
 
-To leave a fight, press **Esc**, choose **Main Menu**, then confirm **End Game**. This gives up your current run. **Cancel** takes you back to the pause menu. The **1** key is the quick way out: during a street or a stage card it goes to the main menu at once, without asking, and gives up the run just the same.
-
+To leave a fight, press **Esc**, choose **Main Menu**, then confirm **End Game**. This gives up your current run. **Cancel** takes you back to the pause menu.
 **Quit** on the main menu asks **Forget streets you reached?**, with **Cancel** selected. Confirming opens the main menu as a new game, which resets the menu choices and unlocked streets. **Ctrl+X** does the same at once. Your [high scores](scoring.md#high-scores) stay. Losing keyboard focus releases the held controls. Holding any key down counts as one press.

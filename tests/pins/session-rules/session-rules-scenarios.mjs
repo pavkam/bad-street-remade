@@ -162,7 +162,7 @@ const COMPLETIONS = [
 async function lifecycle() {
   const rows = [];
 
-  for (const key of [undefined, '1']) {
+  for (const key of [undefined, 'Escape']) {
     for (const playing of [false, true]) {
       for (const players of [0, 1]) {
         for (const lives of [1, 2, 5]) {
@@ -195,6 +195,7 @@ async function lifecycle() {
               playfield.encounter.state.finished = true;
               const outcome = await stageOutcomeOf(game, {
                 pollKey: () => key,
+                pause: async () => 'to-menu',
                 redrawLives: () => calls.push('lives'),
                 markTimerTilesDirty: () => calls.push('timer'),
                 enterHighScore: async () => {

@@ -40,17 +40,12 @@ test('each game owns its held buttons and pending key presses', () => {
 test('an arrow or a blow pressed in the same turn does not swallow the way out', () => {
   const game = createGame(testHost());
 
-  for (const [code, key, leaves] of [
-    ['Escape', 'Escape', 'Escape'],
-    ['Digit1', '1', '1'],
-  ]) {
-    game.keyboard.press('ArrowUp');
-    game.keyboard.press(code, key);
-    game.keyboard.press('ArrowLeft');
-    game.keyboard.press('Enter');
-    assert.equal(game.pollKey(), leaves);
-    assert.equal(game.pollKey(), undefined);
-  }
+  game.keyboard.press('ArrowUp');
+  game.keyboard.press('Escape');
+  game.keyboard.press('ArrowLeft');
+  game.keyboard.press('Enter');
+  assert.equal(game.pollKey(), 'Escape');
+  assert.equal(game.pollKey(), undefined);
 });
 
 test('a poll gives the last press, works every hotkey and leaves the held buttons alone', () => {

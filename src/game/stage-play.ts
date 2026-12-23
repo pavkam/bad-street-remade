@@ -1,4 +1,4 @@
-import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from './index.js';
+import type { FlowStep, Game, ScreenLine } from './index.js';
 import { STEP_MS } from '../timing.js';
 import { GameParameters } from '../parameters.js';
 import { playerDown } from '../sounds/index.js';
@@ -226,7 +226,7 @@ export class StagePlay {
 
   /**
    * The game is won: the banner, then the high scores take the score as they do for a lost game.
-   * Leaving the banner by the leave key drops the game without an entry, as it does anywhere else.
+   * Leaving the banner through the pause menu drops the game without an entry, as it does anywhere else.
    */
   private async celebrateWin(): Promise<FlowStep> {
     const { session } = this.game;
@@ -259,10 +259,7 @@ export class StagePlay {
       return key !== undefined;
     }
 
-    return (
-      key === LEAVE_KEY ||
-      ((key === 'Escape' || this.game.pauseDue()) && (await this.game.pause()) === 'to-menu')
-    );
+    return (key === 'Escape' || this.game.pauseDue()) && (await this.game.pause()) === 'to-menu';
   }
 
   /** Let the playfield bring the checkpoint into view while the game handles input and exits. */

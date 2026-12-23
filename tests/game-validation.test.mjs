@@ -102,7 +102,7 @@ test('invalid waits fail before polling keys or presenting a frame', async () =>
   const { renderer } = host;
   const { wait, keyboard } = game(host);
 
-  keyboard.press('Digit1', '1');
+  keyboard.press('Escape');
   await assert.rejects(wait('1'), TypeError);
 
   for (const milliseconds of [-1, 0.1, Infinity, NaN, Number.MAX_SAFE_INTEGER + 1]) {

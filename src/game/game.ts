@@ -5,7 +5,6 @@ import {
   type GameArtwork,
   type GameBoundary,
   type GameOptions,
-  LEAVE_KEY,
   MUSIC_KEY,
   type ScreenLine,
   type Session,
@@ -455,7 +454,7 @@ export function game(options: GameOptions = {}): Game {
       // Apply every hotkey in order, even when a later press supplies the result of this poll.
       for (let key = instance.nextKey(); key !== undefined; key = instance.nextKey()) {
         // A blow or a step in the same turn must not swallow the way out.
-        if (last !== 'Escape' && last !== LEAVE_KEY) {
+        if (last !== 'Escape') {
           last = key;
         }
       }
@@ -619,7 +618,6 @@ export function game(options: GameOptions = {}): Game {
 
         if (
           (dismissOnKey && key !== undefined) ||
-          key === LEAVE_KEY ||
           (milliseconds === undefined
             ? key === 'Escape'
             : (key === 'Escape' || instance.pauseDue()) && (await instance.pause()) === 'to-menu')

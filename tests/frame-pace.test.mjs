@@ -129,7 +129,8 @@ test('a held card advances time and sound without moving the street or redrawing
   assert.equal(passClock.mock.callCount(), 25);
   assert.equal(sound.mock.callCount(), 25);
 
-  game.keyboard.press('Digit1', '1');
+  t.mock.method(game, 'pause', async () => 'to-menu');
+  game.keyboard.press('Escape');
   assert.equal(await game.wait(556), 'to-menu');
   assert.equal(clock.tick, 25);
   assert.deepEqual(shown, [1]);

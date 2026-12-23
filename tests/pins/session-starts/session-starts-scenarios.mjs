@@ -2,6 +2,7 @@
 // title menu starts for each run of keys.
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
+import { menuKeys } from '../../adapters/buttons.mjs';
 import { menuChoices } from '../../adapters/recording-surface.mjs';
 import { runSession } from '../../adapters/street-game-fixture.mjs';
 
@@ -40,22 +41,14 @@ function stageNumbers() {
   return { rows: rows.length, digest: sha(rows) };
 }
 
-/** The menu's keys: 1 changes the street, 3 starts. */
-const MENU_SCRIPTS = [
-  ['3'],
-  ['1', '3'],
-  ['1', '1', '3'],
-  ['1', '1', '1', '3'],
-  ['1', '1', '1', '1', '1', '3'],
-  ['1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '3'],
-  ['1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '3'],
-];
+/** How many times the menu's stage is moved on before the game starts. */
+const STAGE_MOVES = [0, 1, 2, 3, 5, 10, 12];
 
 async function menuSelections() {
   const rows = [];
 
-  for (const script of MENU_SCRIPTS) {
-    let step = 0;
+  for (const moves of STAGE_MOVES) {
+    const keys = menuKeys(moves + 1);
     let record;
     let choices;
 
@@ -64,10 +57,10 @@ async function menuSelections() {
 
       if (name === 'menu.ready') {
         choices = menuChoices(game);
-        const key = script[step++];
+        const key = keys.shift();
 
-        game.keyboard.press(`Digit${key}`, key);
-        game.keyboard.release(`Digit${key}`);
+        game.keyboard.press(...key);
+        game.keyboard.release(key[0]);
       }
 
       if (name === 'stage.enter') {
@@ -82,7 +75,7 @@ async function menuSelections() {
 
       return false;
     });
-    rows.push([script.join(''), record]);
+    rows.push([moves, record]);
   }
 
   return rows;

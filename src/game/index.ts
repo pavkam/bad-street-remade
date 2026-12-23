@@ -13,8 +13,6 @@ import type { Hud } from '../hud/index.js';
 import type { DemoPlayer } from './demo-player.js';
 import type { StagePlay } from './stage-play.js';
 
-/** Leave a stage, skip a wait or finish entering a high score. */
-export const LEAVE_KEY = '1';
 /** Toggle all sound. */
 export const SOUND_KEY = 'F1';
 /** Toggle music. */

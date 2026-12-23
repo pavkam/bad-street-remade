@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
+import { menuKeys } from './adapters/buttons.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
 
 // Compare concurrent games with independent runs of the current code. Each
 // game has its own controls, score table, clock, random choices and renderer.
 async function play(street, enterScore) {
-  const keys = [...Array(street - 1).fill('1'), '3'];
+  const keys = menuKeys(street);
   const initials = ['A', 'B', 'C', 'Enter'];
   const pictures = createHash('sha256');
   let playing = false;
@@ -18,9 +19,7 @@ async function play(street, enterScore) {
       const { session, keyboard } = game;
 
       if (name === 'menu.ready') {
-        const key = keys.shift();
-
-        keyboard.press(`Digit${key}`, key);
+        keyboard.press(...keys.shift());
       }
 
       if (name === 'stage.enter') {

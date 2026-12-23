@@ -134,8 +134,9 @@ test('every demo starts with the panel of a fresh game, also after a game was pl
     }
 
     // The first demo and the game are left for the menu.
-    game.keyboard.press('Digit1', '1');
-    game.keyboard.release('Digit1');
+    game.pause = async () => 'to-menu';
+    game.keyboard.press('Escape');
+    game.keyboard.release('Escape');
 
     return false;
   });

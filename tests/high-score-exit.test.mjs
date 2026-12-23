@@ -83,10 +83,10 @@ function enterName(score, readNameKey) {
 }
 
 test('initials accept only digits and capitals, up to three characters', async () => {
-  const keys = [':', ';', '<', '=', '>', '?', '@', 'a', ' ', 'AB', 'Tab', '0', '9', 'A', 'Z'];
+  const keys = [':', ';', '<', '=', '>', '?', '@', 'a', ' ', 'AB', 'Tab', '1', '9', 'A', 'Z'];
   const { table } = await enterName(10000, () => keys.shift() ?? '\r');
 
-  assert.equal(table.leader.name, '09A');
+  assert.equal(table.leader.name, '19A');
 });
 
 test('Backspace erases one initial, including in a full name, and stops at empty', async () => {

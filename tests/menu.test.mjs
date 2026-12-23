@@ -52,10 +52,10 @@ for (const paused of [false, true]) {
 
 test('cycling the starting street wraps in both directions', async () => {
   const steps = [
-    [1, '1'],
-    [2, '1'],
-    [3, '1'],
     [1, 'ArrowDown'],
+    [1, 'ArrowRight'],
+    [2, 'ArrowRight'],
+    [3, 'ArrowRight'],
     [1, 'ArrowLeft'],
     [3, '3'],
   ];
@@ -82,8 +82,8 @@ test('holding attack to leave a demo returns to the selected menu and requires a
   let demo = false;
 
   await runSession((name, game) => {
-    if (name === 'menu.ready' && ++choices === 1) {
-      game.keyboard.press('Digit1', '1');
+    if (name === 'menu.ready' && ++choices <= 2) {
+      game.keyboard.press(choices === 1 ? 'ArrowDown' : 'ArrowRight');
     }
 
     if (name === 'stage.enter' && game.session.isDemo) {
@@ -97,7 +97,7 @@ test('holding attack to leave a demo returns to the selected menu and requires a
       assert.deepEqual(menuChoices(game), { street: 2, furthest: 3 });
     }
 
-    if (demo && name === 'frame.after' && !game.inPlay && choices > 2) {
+    if (demo && name === 'frame.after' && !game.inPlay && choices > 3) {
       game.keyboard.press('Enter');
     }
 

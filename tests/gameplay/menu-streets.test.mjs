@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Facing } from '../../dist/units/facing.js';
 import { simulationSteps } from '../../dist/timing.js';
+import { menuKeys } from '../adapters/buttons.mjs';
 import { runSession } from '../adapters/street-game-fixture.mjs';
 
 // Play the three streets offered on a fresh menu using only keyboard input.
@@ -80,7 +81,7 @@ for (const { street, seed, taps } of [
   { street: 3, seed: 6, taps: true },
 ]) {
   test(`play street ${street} from the menu to the next street using only keys`, async () => {
-    const keys = [...Array(street - 1).fill('1'), '3'];
+    const keys = menuKeys(street);
     const checkpoints = new Set();
     let turns = 0;
     let down = new Set();
@@ -96,8 +97,8 @@ for (const { street, seed, taps } of [
           const key = keys.shift();
 
           assert.ok(key, 'returned to the menu before clearing the street');
-          keyboard.press(`Digit${key}`, key);
-          keyboard.release(`Digit${key}`);
+          keyboard.press(...key);
+          keyboard.release(key[0]);
         }
 
         if (name === 'stage.enter') {

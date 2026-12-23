@@ -4,7 +4,7 @@ import { nextShippedStreetIndex } from '../../dist/streets/shipped-streets.js';
 
 /**
  * What the stage does after a frame, run on the real stage loop with the screens' work replaced by the
- * calls of `services` ({ pollKey, redrawLives, markTimerTilesDirty, enterHighScore }).
+ * calls of `services` ({ pollKey, pause, redrawLives, markTimerTilesDirty, enterHighScore }).
  */
 export function stageOutcomeOf(components, services) {
   components.hud.showPlayer = (values) => {
@@ -31,6 +31,7 @@ export function stageOutcomeOf(components, services) {
     components,
     Object.getOwnPropertyDescriptors({
       pollKey: () => services.pollKey(),
+      pause: () => services.pause(),
       lobby,
       highScores,
     }),

@@ -101,8 +101,9 @@ async function observe(scenario) {
     waits++;
 
     if (waits === scenario.keyAt) {
-      game.keyboard.press('Digit1', '1');
-      game.keyboard.release('Digit1');
+      game.pause = async () => 'to-menu';
+      game.keyboard.press('Escape');
+      game.keyboard.release('Escape');
     }
 
     return wait(milliseconds);

@@ -6,6 +6,9 @@ import { PlayedPage } from './page.mjs';
 test.use({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 1 });
 
 test('the street scrolls on the composited page as it does in the game', async ({ page }) => {
+  // It compares every device pixel many times over, which a busy machine does slowly.
+  test.slow();
+
   const played = await PlayedPage.open(page);
   const { canvas } = played;
 

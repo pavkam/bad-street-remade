@@ -17,7 +17,9 @@ async function openMenu(page) {
 test('the score table waits for a key and keeps the selected menu options', async ({ page }) => {
   const played = await openMenu(page);
 
-  await played.press('Digit1');
+  await played.press('ArrowDown');
+  await page.clock.runFor(250);
+  await played.press('ArrowRight');
   await page.clock.runFor(250);
   const menu = await played.see('the next stage');
 
@@ -96,7 +98,7 @@ test('the menu and stage card stay on Canvas without repeated writes', async ({ 
   await page.clock.runFor(1000);
   expect(await shownFrames(page)).toBe(menu);
 
-  await played.press('Digit1');
+  await played.press('ArrowDown');
   await page.clock.runFor(400);
   expect(await shownFrames(page)).toBe(menu + 1);
 
@@ -189,8 +191,11 @@ for (const [level, direction] of [
   }) => {
     const played = await openMenu(page);
 
+    await played.press('ArrowDown');
+    await page.clock.runFor(350);
+
     for (let selection = 1; selection < level; selection++) {
-      await played.press('Digit1');
+      await played.press('ArrowRight');
       await page.clock.runFor(350);
     }
 
