@@ -15,7 +15,7 @@ test('initials entered on the last life stay in the rankings while the next game
     const { session, highScores, keyboard } = game;
 
     if (name === 'menu.ready') {
-      keyboard.press('Digit3', '3');
+      keyboard.press('Enter');
     }
 
     if (name === 'stage.enter') {

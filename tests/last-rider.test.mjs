@@ -18,7 +18,7 @@ async function walkPastTheRiders(streetIndex, checkpoint, meets) {
     const { units } = game.playfield ?? {};
 
     if (name === 'menu.ready') {
-      game.keyboard.press('Digit3', '3');
+      game.keyboard.press('Enter');
     }
 
     if (name === 'stage.setup' && frames === 0) {

@@ -13,11 +13,6 @@ import type { Hud } from '../hud/index.js';
 import type { DemoPlayer } from './demo-player.js';
 import type { StagePlay } from './stage-play.js';
 
-/** Toggle all sound. */
-export const SOUND_KEY = 'F1';
-/** Toggle music. */
-export const MUSIC_KEY = 'F2';
-
 /** A line positioned in percentages of the screen. */
 export interface ScreenLine {
   readonly x: number;
@@ -305,10 +300,8 @@ export interface Game {
   startSoundTimer(): void;
   /** Play every elapsed sound tick once. */
   serviceSoundTimer(): void;
-  /** Apply all pending hotkeys in order and return the most recent press, or the first one that leaves. */
+  /** Take all pending presses and return the most recent, or Escape if it is among them. */
   pollKey(): string | undefined;
-  /** Take the oldest pending press alone, and apply it if it is a hotkey. */
-  nextKey(): string | undefined;
   /** Whether the attack button is held. */
   readFire(): boolean;
   /** Hold the running scene and its clock until the player resumes or leaves. */

@@ -480,7 +480,7 @@ test('Control, Shift and F1 open the lab from the menu and switch god mode durin
   // The menu has to be up before it takes a key.
   await expect
     .poll(async () => {
-      await page.keyboard.press('3');
+      await page.keyboard.press('Enter');
 
       return inPlay();
     })

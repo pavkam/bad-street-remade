@@ -58,7 +58,7 @@ async function observe(scenario) {
       }
 
       if (name === 'frame.after' && menuTurns !== undefined && ++menuTurns === TURNS_BEFORE_START) {
-        current.keyboard.press('Digit3', '3');
+        current.keyboard.press('Enter');
       }
 
       if (name === 'stage.enter') {
@@ -68,7 +68,7 @@ async function observe(scenario) {
       // Answer after a moment of peace. An earlier attack is still part of the fight.
       if (observing && name === 'high-score.key' && ++entryTurns === ANSWER_TURN) {
         if (scenario.held) {
-          current.keyboard.press('Numpad5');
+          current.keyboard.press('ControlLeft', 'Control');
         } else {
           current.keyboard.press('Enter', '\r');
           current.keyboard.release('Enter');
@@ -76,7 +76,7 @@ async function observe(scenario) {
       }
 
       if (observing && name === 'frame.after' && waits === scenario.fireAt) {
-        current.keyboard.press('Numpad5');
+        current.keyboard.press('ControlLeft', 'Control');
       }
     },
   });

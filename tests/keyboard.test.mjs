@@ -4,20 +4,12 @@ import { keyboard as createKeyboard } from '../dist/game/keyboard.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { game as createGame } from '../dist/game/game.js';
 
-test('polling applies all hotkeys in order and returns the last typed key', () => {
-  const { keyboard, audio, pollKey } = createGame(testHost());
+test('a poll gives the last press and leaves the held buttons alone', () => {
+  const { keyboard, pollKey } = createGame(testHost());
 
-  assert.equal(audio.soundEnabled, true);
-  assert.equal(audio.musicEnabled, true);
-
-  for (const code of ['F1', 'F2', 'F1', 'ArrowDown']) {
-    keyboard.press(code);
-  }
-
+  keyboard.press('ArrowDown');
   keyboard.press('KeyX', 'x');
   assert.equal(pollKey(), 'X');
-  assert.equal(audio.soundEnabled, true);
-  assert.equal(audio.musicEnabled, false);
   assert.equal(pollKey(), undefined);
   assert.deepEqual([...keyboard.heldButtons()], ['down']);
   keyboard.releaseAll();
@@ -25,15 +17,15 @@ test('polling applies all hotkeys in order and returns the last typed key', () =
 });
 
 test('either attack release clears the shared button without dropping queued presses', () => {
-  for (const release of ['Enter', 'Numpad5']) {
+  for (const release of ['Enter', 'ControlLeft']) {
     const keyboard = createKeyboard();
 
     keyboard.press('Enter');
-    keyboard.press('Numpad5', 'Clear');
+    keyboard.press('ControlLeft', 'Control');
     assert.deepEqual([...keyboard.heldButtons()], ['attack']);
     assert.ok(keyboard.release(release));
     assert.equal(keyboard.heldButtons().size, 0);
-    assert.deepEqual([keyboard.nextKey(), keyboard.nextKey()], ['\r', 'Numpad5']);
+    assert.equal(keyboard.nextKey(), '\r');
   }
 });
 
@@ -71,7 +63,10 @@ test('the keyboard takes the keys of the game and leaves the others to the page'
   const keyboard = createKeyboard();
 
   for (const [code, key] of [
+    ['F1', 'F1'],
+    ['F2', 'F2'],
     ['F5', 'F5'],
+    ['Numpad5', '5'],
     ['NumpadEnter', 'Enter'],
     ['Numpad4', '4'],
     ['ShiftLeft', 'Shift'],

@@ -188,3 +188,10 @@ export class PlayedPage {
     return node.game;
   }
 }
+
+/** Confirms the way out at the foot of the menu: Quit on the title menu, Main Menu on the pause menu. */
+export async function confirmLastRow(page) {
+  for (const key of ['ArrowUp', 'Enter', 'ArrowDown', 'Enter']) {
+    await page.keyboard.press(key);
+  }
+}

@@ -33,7 +33,7 @@ export function enterAuthoredStreet(
   { streetIndex = game.streets.length - 1, checkpoint = 0 } = {},
 ) {
   if (name === 'menu.ready') {
-    game.keyboard.press('Digit3', '3');
+    game.keyboard.press('Enter');
   }
 
   if (name === 'stage.setup') {

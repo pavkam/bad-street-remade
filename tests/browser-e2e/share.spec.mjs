@@ -1,6 +1,6 @@
 import { expect, test } from 'playwright/test';
 import { PNG } from 'pngjs';
-import { openGame } from './page.mjs';
+import { confirmLastRow, openGame } from './page.mjs';
 
 const SECOND = 1000;
 const BUBBLE = [88, 52];
@@ -13,6 +13,15 @@ async function click(page, canvas, [x, y]) {
 
   await canvas.click({ position: { x: (width * x) / 100, y: (height * y) / 100 } });
   await page.clock.runFor(200);
+}
+
+/** Chooses High Scores, five rows below the top of the menu. */
+async function showHighScores(page) {
+  for (let row = 0; row < 5; row++) {
+    await page.keyboard.press('ArrowDown');
+  }
+
+  await page.keyboard.press('Enter');
 }
 
 /** A page with one score of the player's own, whose sharing and clipboard only take notes. */
@@ -42,7 +51,7 @@ test('the high scores survive a reload and Quit', async ({ page }) => {
   const canvas = await openWithScore(page, { sheet: false });
   const leader = () => canvas.screenshot();
 
-  await page.keyboard.press('Control+x');
+  await confirmLastRow(page);
   await page.clock.runFor(SECOND);
   const before = await leader();
 
@@ -64,7 +73,7 @@ test('Granny shares the best score with the key and with a click, and says so', 
   await page.clock.runFor(200);
   expect(await page.evaluate(() => globalThis.copied)).toEqual([]);
 
-  await page.keyboard.press('4');
+  await showHighScores(page);
   await page.clock.runFor(200);
   const offered = await canvas.screenshot({ path: 'test-results/share-offer.png' });
 
@@ -92,7 +101,7 @@ test('Granny shares the best score with the key and with a click, and says so', 
 test('a device with a share sheet gets the score, the words and the address', async ({ page }) => {
   const canvas = await openWithScore(page, { sheet: true });
 
-  await page.keyboard.press('4');
+  await showHighScores(page);
   await page.clock.runFor(200);
   await click(page, canvas, BUBBLE);
 

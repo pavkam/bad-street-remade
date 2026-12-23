@@ -2,7 +2,7 @@
 
 [Gameplay](index.md)
 
-The page opens on the main menu. The keys stand under the choices: the arrows move, **Enter** or **Ctrl** selects and attacks, **Esc** opens the menu or goes back. Click or tap an item, or use **Up** and **Down** to move the yellow bar. **Enter**, **Numpad 5** or letting go of **Ctrl** selects the highlighted item. **Left** and **Right** change the stage or audio setting. Choose **Start Game** when you're ready. The [number keys](units/player.md#controls) are shortcuts.
+The page opens on the main menu. The keys stand under the choices: the arrows move, **Enter** or **Ctrl** selects and attacks, **Esc** opens the menu or goes back. Click or tap an item, or use **Up** and **Down** to move the yellow bar. **Enter** or letting go of **Ctrl** selects the highlighted item. **Left** and **Right** change the stage or audio setting. Choose **Start Game** when you're ready.
 
 Browsers keep sound off until you interact with the page, so the game plays silently until your first key press or tap. That press or tap also reaches the game.
 
@@ -35,4 +35,4 @@ Each demo lasts 25 seconds and shows the next street of the [route](streets/inde
 ## Leaving and restarting
 
 To leave a fight, press **Esc**, choose **Main Menu**, then confirm **End Game**. This gives up your current run. **Cancel** takes you back to the pause menu.
-**Quit** on the main menu asks **Forget streets you reached?**, with **Cancel** selected. Confirming opens the main menu as a new game, which resets the menu choices and unlocked streets. **Ctrl+X** does the same at once. Your [high scores](scoring.md#high-scores) stay. Losing keyboard focus releases the held controls. Holding any key down counts as one press.
+**Quit** on the main menu asks **Forget streets you reached?**, with **Cancel** selected. Confirming opens the main menu as a new game, which resets the menu choices and unlocked streets. Your [high scores](scoring.md#high-scores) stay. Losing keyboard focus releases the held controls. Holding any key down counts as one press.

@@ -40,8 +40,8 @@ async function posesWith(events, turns = 60) {
     },
     onBoundary: (name) => {
       if (name === 'menu.ready') {
-        game.keyboard.press('Digit3', '3');
-        game.keyboard.release('Digit3');
+        game.keyboard.press('Enter');
+        game.keyboard.release('Enter');
       } else if (name === 'stage.enter') {
         opened ??= host.clock.readMilliseconds();
       }

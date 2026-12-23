@@ -76,8 +76,7 @@ test('the game checks each supplied service independently', async () => {
   const current = game({ clock, speaker });
 
   assert.equal(current.clock, clock);
-  current.keyboard.press('F1');
-  current.pollKey();
+  current.audio.toggleSound();
   assert.deepEqual(speaker.requests, [{ tick: 0, kind: 'silence' }]);
 });
 

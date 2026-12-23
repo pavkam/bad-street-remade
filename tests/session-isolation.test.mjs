@@ -19,7 +19,7 @@ async function play(street, enterScore) {
       const { session, keyboard } = game;
 
       if (name === 'menu.ready') {
-        keyboard.press(...keys.shift());
+        keyboard.press(keys.shift());
       }
 
       if (name === 'stage.enter') {

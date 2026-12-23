@@ -27,7 +27,7 @@ for (const insert of [false, true]) {
       } = game;
 
       if (name === 'menu.ready') {
-        game.keyboard.press('Digit3', '3');
+        game.keyboard.press('Enter');
       }
 
       if (name === 'stage.frame.after' && ++frames === 5) {
@@ -71,7 +71,7 @@ test('a stage begins with full teeth and no opponent on the panel, whatever the 
     const { active } = game.session;
 
     if (name === 'menu.ready') {
-      game.keyboard.press('Digit3', '3');
+      game.keyboard.press('Enter');
     }
 
     if (name === 'stage.enter') {
@@ -104,8 +104,8 @@ test('every demo starts with the panel of a fresh game, also after a game was pl
 
   await runSession((name, game) => {
     if (name === 'menu.ready' && fresh && !played) {
-      game.keyboard.press('Digit3', '3');
-      game.keyboard.release('Digit3');
+      game.keyboard.press('Enter');
+      game.keyboard.release('Enter');
     }
 
     if (name === 'stage.setup' && game.session.isDemo) {
@@ -184,7 +184,7 @@ for (const bonus of bonusCases) {
       const { session } = game;
 
       if (name === 'menu.ready') {
-        game.keyboard.press('Digit3', '3');
+        game.keyboard.press('Enter');
       }
 
       if (name !== 'stage.frame.after') {

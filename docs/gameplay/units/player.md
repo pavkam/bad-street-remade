@@ -8,16 +8,13 @@ A blond, bare-chested bruiser with a lot of chin. See the [sprites](../../../ass
 
 ## Controls
 
-| Key                            | In a fight                                            | In a menu                              |
-| ------------------------------ | ----------------------------------------------------- | -------------------------------------- |
-| **Arrows**                     | Walk, jump, crouch and aim an attack                  | Move the bar; change a setting         |
-| **Enter**, **Numpad 5**        | Attack                                                | Select                                 |
-| **Ctrl** (either side)         | Attack                                                | Select, when you let it go             |
-| **Esc**                        | Pause                                                 | Go back, or resume from the pause menu |
-| **Backspace**                  |                                                       | Go back, or erase an initial           |
-| **F1** / **F2**                | [All sound / music](../music/index.md#sound-switches) | The same                               |
-| **3** / **4** (main menu only) |                                                       | Start / high scores                    |
-| **Ctrl+X**                     | Drop the game and return to the title                 | The same                               |
+| Key                    | In a fight                           | In a menu                              |
+| ---------------------- | ------------------------------------ | -------------------------------------- |
+| **Arrows**             | Walk, jump, crouch and aim an attack | Move the bar; change a setting         |
+| **Enter**              | Attack                               | Select                                 |
+| **Ctrl** (either side) | Attack                               | Select, when you let it go             |
+| **Esc**                | Pause                                | Go back, or resume from the pause menu |
+| **Backspace**          |                                      | Go back, or erase an initial           |
 
 Click or tap a menu row to select it. Ctrl selects on release, so a browser shortcut does not pick a row, and other shortcuts with Ctrl or Command stay the browser's own. On macOS, Ctrl with an arrow switches desktops or opens Mission Control by default, so use Enter there or turn those shortcuts off. Holding a key does not repeat a menu choice.
 

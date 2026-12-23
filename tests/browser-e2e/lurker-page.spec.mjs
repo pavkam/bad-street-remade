@@ -24,7 +24,7 @@ test(`the page of the Lurker's street draws the street and the Lurker`, async ({
   const canvas = await openGame(page, url);
 
   await page.clock.runFor(3500);
-  await page.keyboard.press('Digit3');
+  await page.keyboard.press('Enter');
   await page.clock.runFor(3000);
   const early = await readFrame(canvas);
 

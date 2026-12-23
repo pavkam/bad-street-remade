@@ -34,7 +34,7 @@ test('the stage card shows the leader next to the player', async ({ page }) => {
   await page.addStyleTag({ content: 'main { flex: none; width: 960px; height: 720px; }' });
   await expect.poll(async () => (await played.canvas.boundingBox()).height).toBe(720);
   await page.clock.runFor(3500);
-  await played.press('Digit3');
+  await played.press('Enter');
   await page.clock.runFor(500);
   const { pixels: card, frame } = await screenshotPixels(played.canvas);
 
@@ -62,7 +62,7 @@ test('the status panel keeps the leader while the clock waits for street entry',
   await page.clock.runFor(3500);
   await see('menu');
 
-  await played.press('Digit3');
+  await played.press('Enter');
   await page.clock.runFor(500);
   const card = await see('stage-card');
   const blankHeader = new Uint32Array(56 * 8);

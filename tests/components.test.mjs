@@ -1,4 +1,3 @@
-import { maskOf } from './adapters/buttons.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { game as createGame } from '../dist/game/game.js';
@@ -46,44 +45,6 @@ test('an arrow or a blow pressed in the same turn does not swallow the way out',
   game.keyboard.press('Enter');
   assert.equal(game.pollKey(), 'Escape');
   assert.equal(game.pollKey(), undefined);
-});
-
-test('a poll gives the last press, works every hotkey and leaves the held buttons alone', () => {
-  const host = testHost();
-  const { speaker } = host;
-  const game = createGame(host);
-  const { keyboard } = game;
-  const poll = () => game.pollKey();
-
-  keyboard.press('Enter', '\r');
-  keyboard.press('Numpad5', '5');
-  keyboard.release('Enter');
-  assert.equal(maskOf(keyboard.heldButtons()), 0);
-  assert.equal(poll(), '5');
-
-  for (let count = 0; count < 15; count++) {
-    keyboard.press('F1');
-  }
-
-  keyboard.press('F2');
-  keyboard.press('ArrowLeft');
-  assert.equal(keyboard.pendingCount, 17);
-  assert.equal(game.audio.soundEnabled, true);
-  assert.equal(game.audio.musicEnabled, true);
-  assert.equal(speaker.requests.length, 0);
-  assert.equal(maskOf(keyboard.heldButtons()), 4);
-  assert.equal(poll(), 'ArrowLeft');
-  assert.deepEqual(
-    speaker.requests.map(({ kind }) => kind),
-    Array(16).fill('silence'),
-  );
-  assert.equal(game.audio.soundEnabled, false);
-  assert.equal(game.audio.musicEnabled, false);
-  keyboard.release('ArrowLeft');
-  keyboard.press('KeyA', 'a');
-  keyboard.press('KeyZ', 'z');
-  assert.equal(poll(), 'Z');
-  assert.equal(poll(), undefined);
 });
 
 test('the timer and key polls share elapsed sound ticks only while sound is running', (t) => {

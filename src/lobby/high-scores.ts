@@ -276,7 +276,11 @@ export function highScores(game: Game, store?: ScoreStore): HighScores {
         game.boundary('high-score.key');
 
         // Several letters can arrive in one turn, and each one counts.
-        for (let key = game.nextKey(); key !== undefined && !ended; key = game.nextKey()) {
+        for (
+          let key = game.keyboard.nextKey();
+          key !== undefined && !ended;
+          key = game.keyboard.nextKey()
+        ) {
           ended = take(key);
         }
       }

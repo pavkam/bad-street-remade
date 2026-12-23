@@ -97,8 +97,8 @@ for (const { street, seed, taps } of [
           const key = keys.shift();
 
           assert.ok(key, 'returned to the menu before clearing the street');
-          keyboard.press(...key);
-          keyboard.release(key[0]);
+          keyboard.press(key);
+          keyboard.release(key);
         }
 
         if (name === 'stage.enter') {

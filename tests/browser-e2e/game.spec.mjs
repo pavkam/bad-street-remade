@@ -1,5 +1,5 @@
 import { expect, test } from 'playwright/test';
-import { PlayedPage, shownFrames } from './page.mjs';
+import { confirmLastRow, PlayedPage, shownFrames } from './page.mjs';
 import { playInNode } from './node-game.mjs';
 
 const SECOND = 1000;
@@ -23,7 +23,10 @@ test('the score table waits for a key and keeps the selected menu options', asyn
   await page.clock.runFor(250);
   const menu = await played.see('the next stage');
 
-  await played.press('Digit4');
+  for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter']) {
+    await played.press(key);
+  }
+
   await page.clock.runFor(250);
   expect(await played.see('high scores')).not.toEqual(menu);
   const shown = await shownFrames(page);
@@ -32,7 +35,14 @@ test('the score table waits for a key and keeps the selected menu options', asyn
   expect(await shownFrames(page)).toBe(shown);
   await played.press('KeyX');
   await page.clock.runFor(250);
-  expect(await played.see('back to menu')).toEqual(menu);
+  await played.see('back to menu');
+
+  for (let row = 0; row < 4; row++) {
+    await played.press('ArrowUp');
+  }
+
+  await page.clock.runFor(250);
+  expect(await played.see('the stage chosen before')).toEqual(menu);
   await played.expectSameInNode();
 });
 
@@ -102,12 +112,16 @@ test('the menu and stage card stay on Canvas without repeated writes', async ({ 
   await page.clock.runFor(400);
   expect(await shownFrames(page)).toBe(menu + 1);
 
-  await played.press('Digit3');
-  await page.clock.runFor(1000);
+  await played.press('ArrowUp');
+  await page.clock.runFor(400);
   expect(await shownFrames(page)).toBe(menu + 2);
 
+  await played.press('Enter');
   await page.clock.runFor(1000);
-  expect(await shownFrames(page)).toBeGreaterThan(menu + 2);
+  expect(await shownFrames(page)).toBe(menu + 3);
+
+  await page.clock.runFor(1000);
+  expect(await shownFrames(page)).toBeGreaterThan(menu + 3);
 });
 
 test('the first street: menu, walk, attack, score, quit back to the menu', async ({ page }) => {
@@ -116,7 +130,7 @@ test('the first street: menu, walk, attack, score, quit back to the menu', async
 
   const played = await openMenu(page);
 
-  await played.press('Digit3');
+  await played.press('Enter');
   await page.clock.runFor(500);
   await played.see('stage card');
   await page.clock.runFor(5 * SECOND);
@@ -151,18 +165,20 @@ test('the first street: menu, walk, attack, score, quit back to the menu', async
   expect((await without('ArrowRight'))[walkingCount - 1]).not.toEqual(walking);
   expect((await without('Enter'))[count - 1]).not.toEqual(attack);
 
-  await page.keyboard.press('Control+x');
+  await page.keyboard.press('Escape');
+  await page.clock.runFor(200);
+  await confirmLastRow(page);
   await page.clock.runFor(500);
   await expect(played.canvas).toBeFocused();
   await expect(page.getByRole('status')).toBeHidden();
-  expect(await played.see('menu after Ctrl+X')).toEqual(played.seen[0].frame);
+  expect(await played.see('menu after leaving')).toEqual(played.seen[0].frame);
   expect(await page.pageErrors()).toEqual([]);
 });
 
 test('Control attacks with an arrow held, like Enter', async ({ page }) => {
   const played = await openMenu(page);
 
-  await played.press('Digit3');
+  await played.press('Enter');
   await page.clock.runFor(5.5 * SECOND);
   await played.down('ArrowRight');
   await page.clock.runFor(900);
@@ -200,7 +216,9 @@ for (const [level, direction] of [
     }
 
     await played.see('menu, stage selected');
-    await played.press('Digit3');
+    await played.press('ArrowUp');
+    await page.clock.runFor(350);
+    await played.press('Enter');
     await page.clock.runFor(500);
     await played.see('stage card');
     await page.clock.runFor(5.5 * SECOND);

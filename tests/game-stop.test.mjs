@@ -17,7 +17,7 @@ for (const screen of ['menu', 'stage card', 'street', 'demo', 'name entry']) {
           current = 'menu';
 
           if (screen !== 'menu' && screen !== 'demo') {
-            game.keyboard.press('Digit3', '3');
+            game.keyboard.press('Enter');
           }
         } else if (name === 'stage.setup') {
           current = 'stage card';

@@ -31,4 +31,4 @@ So a kick during Granny's purse turns her down for a moment, and the music stays
 
 ## Sound switches
 
-Open the main menu or press **Esc** during play. **All Sound** controls every sound. Switch **Music** off to keep effects and silence the theme. If **Music** reads **Muted**, turning **All Sound** back on will bring the theme back. The **F1** and **F2** shortcuts also operate these switches. **All Sound** cuts every sound short. **Music** lets the effects ring on. Entering a street cuts short the falling tune of a lost life.
+Open the main menu or press **Esc** during play. **All Sound** controls every sound. Switch **Music** off to keep effects and silence the theme. If **Music** reads **Muted**, turning **All Sound** back on will bring the theme back. **All Sound** cuts every sound short. **Music** lets the effects ring on. Entering a street cuts short the falling tune of a lost life.

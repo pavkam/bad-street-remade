@@ -46,7 +46,6 @@ test('the press that saves the name leaves the finished table up, and the next o
 
   for (const [code, key] of [
     ['Enter', 'Enter'],
-    ['Numpad5', 'Clear'],
     ['ControlLeft', 'Control'],
   ]) {
     assert.equal(await tableFramesAfter(code, key), whole, `${code} held all along`);

@@ -1149,7 +1149,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   const active = h.games.at(-1);
 
   const send = (type, code, key, options) => sendKey(h, type, code, key, options);
-  const buttons = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Numpad5: 16, Enter: 16 };
+  const buttons = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Enter: 16 };
 
   const keys = [
     'ArrowUp',
@@ -1157,13 +1157,10 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
     'ArrowLeft',
     'ArrowRight',
     'Enter',
-    'Numpad5',
     ...Array.from('1234567890', (n) => `Digit${n}`),
     ...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (c) => `Key${c}`),
     'Minus',
     'Equal',
-    'F1',
-    'F2',
     'Escape',
     'Backspace',
     'Tab',
@@ -1190,16 +1187,17 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
 
   assert.equal(send('keydown', 'NumpadEnter', 'Enter'), false);
 
-  for (const code of ['F3', 'F5', 'ShiftRight', 'AltLeft', 'CapsLock']) {
+  for (const code of ['F1', 'F2', 'F5', 'ShiftRight', 'AltLeft', 'CapsLock']) {
     assert.equal(send('keydown', code, code), false, code);
   }
 
-  assert.equal(send('keydown', 'Numpad4', '4'), false);
+  assert.equal(send('keydown', 'Numpad5', '5'), false);
 
   // With Ctrl or Cmd a key is the browser's: the game neither stops it nor takes it.
   // Arrows with Ctrl are the exception, since Ctrl is an attack button.
   for (const options of [{ ctrlKey: true }, { metaKey: true }]) {
     assert.equal(send('keydown', 'KeyR', 'r', options), false);
+    assert.equal(send('keydown', 'KeyX', 'x', options), false);
   }
 
   assert.equal(send('keydown', 'ArrowLeft', 'ArrowLeft', { metaKey: true }), false);
@@ -1219,11 +1217,8 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
     assert.equal(active.pollKey(), expected);
   }
 
-  const sound = active.audio.soundEnabled;
-
-  // Holding a key presses it once: a held F1 must not flip the sound on and off.
+  // Holding a key presses it once.
   for (const [code, key] of [
-    ['F1', 'F1'],
     ['KeyA', 'a'],
     ['Backspace', 'Backspace'],
   ]) {
@@ -1235,15 +1230,13 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   }
 
   assert.equal(send('keydown', 'F5', 'F5', { repeat: true }), false, 'not a key of the game');
-  assert.equal(active.audio.soundEnabled, !sound);
   send('keydown', 'ArrowLeft', 'ArrowLeft');
   send('keydown', 'ArrowDown', 'ArrowDown');
   h.window.dispatchEvent(new Event('blur'));
   assert.equal(maskOf(active.keyboard.heldButtons()), 0);
   assert.equal(send('keyup', 'ArrowDown', 'ArrowDown'), false);
   assert.equal(active.pollKey(), 'ArrowDown');
-  assert.equal(send('keydown', 'KeyX', 'x', { ctrlKey: true }), true);
-  assert.equal(active.isStopped(), true);
+  active.stop();
   assert.equal(active.pollKey(), undefined);
   resume();
   await session;

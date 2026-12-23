@@ -35,11 +35,12 @@ export function holdButtons(game, read) {
   game.keyboard.heldButtons = () => buttonsOf(typeof read === 'function' ? read() : read);
 }
 
-/** The keys that start a street from the title menu, one for each time the menu is ready: its code and what it types. */
+/** The keys that start a street from the title menu, one for each time the menu is ready. */
 export function menuKeys(place) {
-  return [
-    ['ArrowDown', 'ArrowDown'],
-    ...Array.from({ length: place - 1 }, () => ['ArrowRight', 'ArrowRight']),
-    ['Digit3', '3'],
-  ];
+  if (place === 1) {
+    return ['Enter'];
+  }
+
+  // Down to the stage and back up to the start.
+  return ['ArrowDown', ...Array(place - 1).fill('ArrowRight'), 'ArrowUp', 'Enter'];
 }

@@ -23,7 +23,7 @@ for (const paused of [false, true]) {
 
       assert.deepEqual(card.actions, actions);
 
-      for (const key of ['\r', 'Numpad5', 'ControlLeft', 'ControlRight']) {
+      for (const key of ['\r', 'ControlLeft', 'ControlRight']) {
         assert.equal(card.actionFor(key), action);
       }
 
@@ -35,16 +35,15 @@ for (const paused of [false, true]) {
 
       assert.ok(card.lines.some(({ text }) => text === 'MUTED'));
       assert.equal(card.actionFor('A'), undefined);
-      assert.equal(card.actionFor('3'), paused ? undefined : 'start');
+      assert.equal(card.actionFor('3'), undefined);
     }
   });
 
-  test(`the ${title} menu defaults to cancel and ignores start shortcuts on secondary pages`, () => {
+  test(`the ${title} menu defaults to cancel on secondary pages`, () => {
     for (const page of ['scores', 'controls', 'credits', 'confirm']) {
       const card = menu({ ...base, page, selected: 0 });
 
       assert.equal(card.actionFor('\r'), 'back');
-      assert.equal(card.actionFor('3'), undefined);
       assert.equal(card.actions.includes('confirm'), page === 'confirm');
     }
   });
@@ -57,7 +56,8 @@ test('cycling the starting street wraps in both directions', async () => {
     [2, 'ArrowRight'],
     [3, 'ArrowRight'],
     [1, 'ArrowLeft'],
-    [3, '3'],
+    [3, 'ArrowUp'],
+    [3, 'Enter'],
   ];
 
   await runSession((name, game) => {
@@ -65,7 +65,7 @@ test('cycling the starting street wraps in both directions', async () => {
       const [street, key] = steps.shift();
 
       assert.deepEqual(menuChoices(game), { street, furthest: 3 });
-      game.keyboard.press(key.length === 1 ? `Digit${key}` : key, key);
+      game.keyboard.press(key);
     }
 
     if (name === 'stage.enter') {

@@ -530,11 +530,6 @@ export function browserGame(
     if (shortcut) {
       releaseControls();
 
-      if (ctrlKey && code === 'KeyX') {
-        event.preventDefault();
-        active.stop();
-      }
-
       return;
     }
 

@@ -4,7 +4,7 @@ import { NO_OUTPUT } from '../dist/audio/index.js';
 import { synthesizer } from '../dist/audio/synthesizer.js';
 import * as sounds from '../dist/sounds/index.js';
 
-// Every effect sounds when it is asked for. The one PC speaker's choosing between sounds is gone.
+// Every effect sounds when it is asked for.
 
 /** A synthesizer with the theme started, and what it asks of its output. */
 function listen() {

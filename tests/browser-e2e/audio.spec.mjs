@@ -3,7 +3,7 @@ import { NO_OUTPUT } from '../../dist/audio/index.js';
 import { synthesizer } from '../../dist/audio/synthesizer.js';
 import { GameParameters } from '../../dist/parameters.js';
 import { streetTheme } from '../../dist/sounds/index.js';
-import { openGame } from './page.mjs';
+import { confirmLastRow, openGame } from './page.mjs';
 
 /** Open the page and make the gesture that unlocks its sound. */
 async function openWithSound(page) {
@@ -187,20 +187,25 @@ test(`plays the score, toggles music and sound, yields to impact and keeps sound
   // Turn the music and the sound off and on, then enter the street.
   await page.clock.runFor(5300);
 
-  for (const [key, expectedGain, wait] of [
-    ['F2', 0, 600],
-    ['F2', 1, 600],
-    ['F1', 0, 700],
-    ['F1', 1, 1050],
+  for (const [row, moves, expectedGain, wait] of [
+    ['Music', ['ArrowDown', 'ArrowDown', 'ArrowDown'], 0, 600],
+    ['Music', [], 1, 600],
+    ['All Sound', ['ArrowUp'], 0, 700],
+    ['All Sound', [], 1, 1050],
   ]) {
-    await page.keyboard.press(key);
+    for (const key of [...moves, 'Enter']) {
+      await page.keyboard.press(key);
+    }
+
     await page.clock.runFor(wait);
     const gain = await page.evaluate(() => globalThis.playbackSessions[0].gains.at(-1));
 
-    expect(gain, `${key} changes the audible gain`).toBe(expectedGain);
+    expect(gain, `${row} changes the audible gain`).toBe(expectedGain);
   }
 
-  await page.keyboard.press('Digit3');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
   await page.clock.runFor(600);
 
   await page.clock.runFor(5500);
@@ -212,11 +217,10 @@ test(`plays the score, toggles music and sound, yields to impact and keeps sound
   await page.keyboard.up('Enter');
   await page.keyboard.up('ArrowRight');
   await page.clock.runFor(950);
-  await page.keyboard.press('Control+x');
   const performance = await page.evaluate(() => {
     const { events, ducks, lookahead, context, gains } = globalThis.playbackSessions[0];
 
-    return { events, ducks, lookahead, state: context.state, lastGain: gains.at(-1) };
+    return { events, ducks, lookahead, state: context.state, gains: gains.length };
   });
 
   expect(performance.events.find(({ tones }) => tones).tones).toEqual([
@@ -235,13 +239,25 @@ test(`plays the score, toggles music and sound, yields to impact and keeps sound
 
   expect(after.length).toBeGreaterThan(3);
   expect(after[0].time - performance.events[hit].time).toBeLessThan(150_000);
-  expect([performance.state, performance.lastGain]).toEqual(['running', 0]);
+  expect(performance.state).toBe('running');
   // The tune is written a tenth of a second ahead. This page's clock is moved by hand, which the sink
   // follows to within a quarter of a second.
   expect(performance.lookahead).toBeGreaterThan(0);
   expect(performance.lookahead).toBeLessThan(0.36);
-  // The next game opens at the menu by itself, on the same unlocked context.
+  // Leaving the fight and then the game silences it. The next game opens at the menu by itself, on the
+  // same unlocked context.
+  await page.keyboard.press('Escape');
+  await page.clock.runFor(200);
+  await confirmLastRow(page);
   await page.clock.runFor(500);
+  await confirmLastRow(page);
+  await page.clock.runFor(500);
+  expect(
+    await page.evaluate(
+      (from) => globalThis.playbackSessions[0].gains.slice(from),
+      performance.gains,
+    ),
+  ).toContain(0);
   await expect(page.locator('canvas')).toBeFocused();
   expect(
     await page.evaluate(() => globalThis.playbackSessions.map((entry) => entry.context.state)),
@@ -256,7 +272,7 @@ test('Down and Enter on the first street play a grab over the running tune', asy
   await page.addInitScript(observeWebAudio);
   await openWithSound(page);
   await page.clock.runFor(5300);
-  await page.keyboard.press('Digit3');
+  await page.keyboard.press('Enter');
   await page.clock.runFor(6100);
   await page.keyboard.down('ArrowRight');
   await page.clock.runFor(900);

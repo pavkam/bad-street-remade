@@ -35,7 +35,7 @@ test('in god mode a lost life costs nothing and the street starts again from its
   const game = await run((name, current) => {
     if (name === 'menu.ready') {
       current.setGodMode(true);
-      current.keyboard.press('Digit3', '3');
+      current.keyboard.press('Enter');
     }
 
     if (name === 'stage.enter') {
@@ -110,7 +110,7 @@ test('a street chosen in god mode is the one that starts, whatever has been reac
       game.setGodMode(true, 9);
       started = false;
     } else if (name === 'menu.ready') {
-      game.keyboard.press('Digit3', '3');
+      game.keyboard.press('Enter');
     }
 
     if (name === 'stage.enter') {
@@ -132,7 +132,7 @@ test('god mode is off by default, can be switched off in play, and then lives co
     if (name === 'menu.ready') {
       assert.equal(game.godMode, false);
       assert.equal(game.inPlay, false);
-      game.keyboard.press('Digit3', '3');
+      game.keyboard.press('Enter');
     }
 
     if (name === 'stage.enter' && turns > 0) {

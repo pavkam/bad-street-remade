@@ -59,8 +59,8 @@ async function menuSelections() {
         choices = menuChoices(game);
         const key = keys.shift();
 
-        game.keyboard.press(...key);
-        game.keyboard.release(key[0]);
+        game.keyboard.press(key);
+        game.keyboard.release(key);
       }
 
       if (name === 'stage.enter') {

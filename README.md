@@ -69,7 +69,6 @@ They will not leave _you_ alone. That is the joke.
 | **↑**, **↓**          | Jump, crouch                      |
 | **Enter** or **Ctrl** | Attack, in the direction you hold |
 | **Esc**               | Pause                             |
-| **F1**, **F2**        | All sound, music                  |
 
 Hold an arrow and hit attack. **Forward** and **up** change from street to street: a headbutt here, a piledriver there, a slap on Bank Row, dirt in the face on the Strip. **Back** is always a spinning kick, and **down** grabs whatever is low enough to bite you. [All the moves](docs/gameplay/units/player.md#attacks-by-street).
 

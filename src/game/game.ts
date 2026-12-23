@@ -1,15 +1,13 @@
 import { playfield } from '../playfield/playfield.js';
-import {
-  type FlowStep,
-  type Game,
-  type GameArtwork,
-  type GameBoundary,
-  type GameOptions,
-  MUSIC_KEY,
-  type ScreenLine,
-  type Session,
-  SOUND_KEY,
-  type TimingProvider,
+import type {
+  FlowStep,
+  Game,
+  GameArtwork,
+  GameBoundary,
+  GameOptions,
+  ScreenLine,
+  Session,
+  TimingProvider,
 } from './index.js';
 import { checkedRandom, validateGame, validateSession } from './validation.js';
 import { keyboard } from './keyboard.js';
@@ -449,10 +447,10 @@ export function game(options: GameOptions = {}): Game {
       }
 
       instance.serviceSoundTimer();
+      const { keyboard } = instance;
       let last: string | undefined;
 
-      // Apply every hotkey in order, even when a later press supplies the result of this poll.
-      for (let key = instance.nextKey(); key !== undefined; key = instance.nextKey()) {
+      for (let key = keyboard.nextKey(); key !== undefined; key = keyboard.nextKey()) {
         // A blow or a step in the same turn must not swallow the way out.
         if (last !== 'Escape') {
           last = key;
@@ -460,18 +458,6 @@ export function game(options: GameOptions = {}): Game {
       }
 
       return last;
-    },
-
-    nextKey(): string | undefined {
-      const key = instance.isStopped() ? undefined : instance.keyboard.nextKey();
-
-      if (key === SOUND_KEY) {
-        audio.toggleSound();
-      } else if (key === MUSIC_KEY) {
-        audio.toggleMusic();
-      }
-
-      return key;
     },
 
     readFire(): boolean {

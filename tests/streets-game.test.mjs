@@ -49,7 +49,7 @@ for (const [streetIndex, route] of routes.entries()) {
         const { units, camera, encounter } = playfield;
 
         if (name === 'menu.ready') {
-          keyboard.press('Digit3', '3');
+          keyboard.press('Enter');
         }
 
         if (name === 'stage.setup' && !entries) {

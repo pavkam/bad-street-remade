@@ -1,4 +1,4 @@
-import { type Button, type Keyboard, MUSIC_KEY, SOUND_KEY } from './index.js';
+import type { Button, Keyboard } from './index.js';
 
 /** The keys that are buttons, by their place on the keyboard (`KeyboardEvent.code`). */
 const BUTTON_KEYS = new Map<string, Button>([
@@ -7,7 +7,6 @@ const BUTTON_KEYS = new Map<string, Button>([
   ['ArrowLeft', 'left'],
   ['ArrowRight', 'right'],
   ['Enter', 'attack'],
-  ['Numpad5', 'attack'],
   ['ControlLeft', 'attack'],
   ['ControlRight', 'attack'],
 ]);
@@ -24,8 +23,6 @@ const CONTROL_KEYS: ReadonlySet<string> = new Set(['ControlLeft', 'ControlRight'
 /** The keys without a character that the game takes; every key that types one is the game's too. */
 const NAMED_KEYS: ReadonlySet<string> = new Set([
   ...BUTTON_KEYS.keys(),
-  SOUND_KEY,
-  MUSIC_KEY,
   'Backspace',
   'Escape',
   'Tab',

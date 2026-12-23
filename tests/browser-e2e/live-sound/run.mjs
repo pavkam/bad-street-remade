@@ -78,7 +78,7 @@ async function open(page, url, scene) {
   await page.waitForFunction(() => globalThis.liveSound?.context?.state === 'running');
   await page.evaluate(() => globalThis.liveSound.ready);
   await page.waitForTimeout(4000);
-  await page.keyboard.press('Digit3');
+  await page.keyboard.press('Enter');
   await page.waitForFunction(() => globalThis.liveSound.playing, undefined, { timeout: 20000 });
 }
 

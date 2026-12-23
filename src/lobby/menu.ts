@@ -1,4 +1,4 @@
-import { type Game, MUSIC_KEY, type ScreenLine, SOUND_KEY } from '../game/index.js';
+import type { Game, ScreenLine } from '../game/index.js';
 import { TextCell } from '../geometry.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import { requiredAt, validateBoolean, validateInteger, validateObject } from '../utils.js';
@@ -80,11 +80,6 @@ type Action =
   | 'leave'
   | 'back'
   | 'confirm';
-
-const SHORTCUTS = new Map<string, Action>([
-  ['3', 'start'],
-  ['4', 'scores'],
-]);
 
 /** A page of the title or pause menu. Only the title menu offers a new game. */
 export type MenuPage = 'main' | 'controls' | 'scores' | 'credits' | 'confirm';
@@ -330,19 +325,14 @@ export function menu(choices: {
     actionFor(key) {
       switch (key) {
         case '\r':
-        case 'Numpad5':
         case 'ControlLeft':
         case 'ControlRight':
           return active.action;
         case 'ArrowLeft':
         case 'ArrowRight':
           return active.value ? active.action : undefined;
-        case MUSIC_KEY:
-          return 'music';
-        case SOUND_KEY:
-          return 'sound';
         default:
-          return !paused && page === 'main' ? SHORTCUTS.get(key) : undefined;
+          return undefined;
       }
     },
     hit(x, y) {
