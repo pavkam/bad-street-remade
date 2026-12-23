@@ -28,7 +28,9 @@ The game is for one player. You keep playing through clears and restarts until y
 
 ## Demo
 
-Leave the main menu idle for about ten seconds and a demonstration starts on the opening street. The game chooses gestures at random, favoring some moves and holding some longer than others. An unfinished gesture can carry into the next demonstration. The demo skips the stage card and the normal player countdown, and the panel shows a fresh game's values throughout. If the demo runs its course or the fighter dies, it shows the [score table](scoring.md#high-scores) without entering a score. Press any game key during the demo or the standings to return to the menu. Press **Enter** again to start playing.
+Leave the main menu alone for nine seconds and the brawler goes to work by himself. He walks up to the nearest opponent and picks from the attacks of the street he is on. If one does nothing, he tries another. He grabs dogs, kicks at whoever comes from behind, lets people get up before he hits them again and walks round those who are [best left alone](units/enemies.md#who-to-leave-alone). On the later streets he sometimes loses, like everybody else.
+
+Each demo lasts 25 seconds and shows the next street of the [route](streets/index.md), then starts over from the first. There is no stage card. The panel shows his score, teeth and clock, but the score is nobody's and the streets he visits stay locked. When his time is up or he goes down, the [score table](scoring.md#high-scores) appears. Press any game key to return to the menu, and **Enter** again to start playing.
 
 ## Leaving and restarting
 

@@ -140,6 +140,7 @@ What an enemy is like, apart from its pictures and its moves, is one value of th
 | `tooHeavyToLift`      | `false`        | The player strains against it and collapses, and it shakes off a transformation.                                             |
 | `unanswered`          | none           | The blows that do not move it: `unanswered: [Impact.Lift]`.                                                                  |
 | `headOutOfReach`      | `false`        | Too tall to be had by the head: a hit marked `atHead` does nothing to it, and it is told through `whenHeadMissed(attacker)`. |
+| `bystander`           | `false`        | Somebody who should be left alone. The player can still hit it; the demo's brawler walks round it.                           |
 
 A sound of its own is a value beside it (`thud` above), which a move passes to `actor.sound`: [The sounds of the game](../src/sounds/README.md) says how one is written. The shipped ones are imported from [`index.ts`](../src/sounds/index.ts) there.
 
