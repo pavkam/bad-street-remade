@@ -6,21 +6,21 @@ import { moves, type settings } from './settings.js';
 
 type Move = keyof typeof moves;
 
-/** The streets as the player meets them, by stage number, with the place each one shows. */
+/** The name of each street and the place it shows, in the order of `SHIPPED_STREETS`. */
 const NAMES = [
   ['Street One', 'Pizza block'],
   ['Street Two', 'Park and zoo'],
   ['Street Three', 'Laundromat'],
   ['Street Four', 'Docks'],
   ['Street Five', 'Court'],
-  ['Bank Row', 'Financial street'],
   ['Street Six', 'The Ritz'],
-  ['The Strip', 'Neon and dice'],
   ['Street Seven', 'Scrapyard'],
-  ['Street Nine', 'Fair'],
   ['Street Eight', 'Noodle bars'],
-  ['Bingo Avenue', 'Bingo hall'],
+  ['Street Nine', 'Fair'],
   ['Street Ten', 'Boxing gym'],
+  ['Bank Row', 'Financial street'],
+  ['The Strip', 'Neon and dice'],
+  ['Bingo Avenue', 'Bingo hall'],
   ['The Plaza', 'Last stop'],
 ] as const;
 
@@ -45,7 +45,7 @@ function nameOf(action: PlayerAction | undefined): Move {
 
 export const stops: readonly Stop[] = SHIPPED_ROUTE.map((index, place) => {
   const { attacks, panorama } = requiredAt(SHIPPED_STREETS, index);
-  const [name, shows] = requiredAt(NAMES, place);
+  const [name, shows] = requiredAt(NAMES, index);
 
   return {
     stage: place + 1,
