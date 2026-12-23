@@ -1,5 +1,6 @@
 import { artUnits } from '../geometry.js';
 import type { Image, Surface } from '../rendering/index.js';
+import { isScuffing } from '../units/player.js';
 import type { Unit } from '../units/unit.js';
 import type { DrawnHead, StreetUnits } from './index.js';
 
@@ -22,9 +23,6 @@ const SPRAY = [
   'player/dirt-spray-third',
 ] as const;
 const SPRAY_PICTURE_MS = 56;
-
-/** The picture of the player with his foot scuffing the street. */
-const SCUFF = 'player/dust-kick-scuff';
 
 /** The shipped sprites have two pixels for each one of the street's. */
 const ART_SCALE = 2;
@@ -103,7 +101,7 @@ export function dirt(options: {
       }
 
       const kicker = units.unitOf(units.player);
-      const foot = kicker?.state.shownPose?.image === SCUFF ? head(kicker) : undefined;
+      const foot = kicker && isScuffing(kicker.state.shownPose) ? head(kicker) : undefined;
 
       if (foot === undefined) {
         scuffedAtMs = undefined;

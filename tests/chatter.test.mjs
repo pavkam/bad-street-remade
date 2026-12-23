@@ -28,6 +28,7 @@ import { font } from './adapters/node-font.mjs';
 import { seededRandom } from './browser-e2e/seeded-random.mjs';
 
 const KINDS = cast().kinds;
+const POSES = KINDS.player.poses.poses;
 
 /** A street of stand-ins: only what the small talk reads. */
 function street(randomInteger = () => 0) {
@@ -163,7 +164,7 @@ test('the player comments on a fall, on a swing at nothing and on standing about
   const fall = street();
 
   fall.turns(OPENING_TURNS);
-  fall.player.state.shownPose = { image: 'player/knockdown-face-down' };
+  fall.player.state.shownPose = POSES.KnockdownFaceDown;
   fall.talk.turn();
   assert.equal(fall.talk.bubble?.word, 'oof');
 
@@ -184,7 +185,7 @@ test('the player comments on a fall, on a swing at nothing and on standing about
 
   const idle = street();
 
-  idle.player.state.shownPose = { image: 'player/fighting-stance' };
+  idle.player.state.shownPose = POSES.FightingStance;
   idle.turns(IDLE_TURNS - 1);
   assert.equal(idle.talk.bubble, undefined);
   idle.talk.turn();
@@ -194,6 +195,7 @@ test('the player comments on a fall, on a swing at nothing and on standing about
 test('whoever threw the thing gets the last laugh, and a bomb worries the player', () => {
   const purse = street();
   const granny = purse.add('granny', 250);
+
   // Another granny has nothing to laugh at.
   purse.add('granny', 220);
   const thrown = purse.add('granny-purse', 120);
@@ -206,7 +208,7 @@ test('whoever threw the thing gets the last laugh, and a bomb worries the player
   thrown.state.role = undefined;
   hurt(purse, purse.player);
   assert.equal(purse.talk.bubble, undefined, 'the clock draining him is no hit');
-  purse.player.state.shownPose = { image: 'player/knockback-leaning' };
+  purse.player.state.shownPose = POSES.KnockbackLeaning;
   hurt(purse, purse.player);
   assert.equal(purse.talk.bubble?.speaker, granny);
   assert.equal(purse.talk.bubble.word, 'ha');
@@ -450,7 +452,7 @@ test('the player crows over a beaten enemy and grunts as he hoists one up', () =
   const lift = street();
 
   lift.turns(OPENING_TURNS);
-  lift.player.state.shownPose = { image: 'player/overhead-lift-bent-arms' };
+  lift.player.state.shownPose = POSES.OverheadLiftBentArms;
   lift.talk.turn();
   assert.equal(lift.talk.bubble?.speaker, lift.player);
   assert.equal(lift.talk.bubble.word, 'hmph');

@@ -2,7 +2,14 @@ import { WorldView } from '../geometry.js';
 import type { Image, Surface } from '../rendering/index.js';
 import { simulationSteps, STEP_MS } from '../timing.js';
 import { isLinkedAttackInProgress } from '../units/hold.js';
-import { jumpHeight } from '../units/player.js';
+import {
+  isFaceDown,
+  isKnockedAbout,
+  isLiftingSomebody,
+  isStandingReady,
+  jumpHeight,
+} from '../units/player.js';
+import type { Pose } from '../units/shared/pose-sheet.js';
 import { isDepleted, type UnitState } from '../units/state.js';
 import { isSize, UnitSize } from '../units/unit-size.js';
 import type { Unit } from '../units/unit.js';
@@ -59,8 +66,6 @@ const HUD_ROWS = 34;
 const ROOM_UNITS = 56;
 /** Where the tail's tip is, from the bubble's left edge. */
 const TAIL_UNITS = 4;
-/** The pictures of the player with someone held over his head start like this. */
-const LIFT_IMAGES = 'player/overhead-lift';
 
 /** What prompts a remark, and how often it gets one (percent). */
 const CHANCES = {
@@ -234,7 +239,7 @@ export interface Chatter {
 
 interface Memory {
   health: number;
-  image: string | undefined;
+  pose: Pose | undefined;
   /** Which side of the player the unit was on. */
   side: number;
   /** The unit has been seen in the picture. */
@@ -483,14 +488,13 @@ export function chatter(options: {
       const { state } = unit;
       const known = memories.get(state);
       const side = Math.sign(state.x - units.player.x);
-      const image = state.shownPose?.image;
-
+      const pose = state.shownPose;
       const arrived = known?.arrived === true || onScreen(unit);
 
-      memories.set(state, { health: state.health, image, side, arrived });
+      memories.set(state, { health: state.health, pose, side, arrived });
 
       if (state === units.player) {
-        yield* observePlayer(unit, known, image);
+        yield* observePlayer(unit, known);
       } else if (arrived && known?.arrived !== true) {
         // A unit walks on some turns after it joins the street.
         if (player && state.role === 'bomb') {
@@ -515,12 +519,10 @@ export function chatter(options: {
     }
   }
 
-  function* observePlayer(
-    unit: Unit,
-    known: Memory | undefined,
-    image: string | undefined,
-  ): Iterable<Remark> {
-    idleTurns = image === 'player/fighting-stance' ? idleTurns + 1 : 0;
+  function* observePlayer(unit: Unit, known: Memory | undefined): Iterable<Remark> {
+    const { shownPose: pose } = unit.state;
+
+    idleTurns = isStandingReady(pose) ? idleTurns + 1 : 0;
 
     if (idleTurns === IDLE_TURNS) {
       yield { speaker: unit, occasion: 'idle' };
@@ -530,16 +532,16 @@ export function chatter(options: {
       return;
     }
 
-    if (image === 'player/knockdown-face-down' && known.image !== image) {
+    if (isFaceDown(pose) && !isFaceDown(known.pose)) {
       yield { speaker: unit, occasion: 'knockedDown' };
     }
 
-    if (image?.startsWith(LIFT_IMAGES) === true && known.image?.startsWith(LIFT_IMAGES) !== true) {
+    if (isLiftingSomebody(pose) && !isLiftingSomebody(known.pose)) {
       yield { speaker: unit, occasion: 'lift' };
     }
 
     // Only a blow gets a laugh. The clock also drains his health, with him on his feet.
-    if (unit.state.health < known.health && image?.startsWith('player/knock') === true) {
+    if (unit.state.health < known.health && isKnockedAbout(pose)) {
       // Whoever has left since has nobody to laugh at.
       const striker = units.present().find(({ state }) => state === lastHitter);
 
