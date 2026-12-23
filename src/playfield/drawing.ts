@@ -12,7 +12,6 @@ import {
   artUnits,
   fromFractions,
   OFFSCREEN_SPLIT_X,
-  PanoramaRepeatX,
   type Side,
   StreetColumnUnits,
   WORLD_WIDTH,
@@ -387,11 +386,6 @@ export function streetScenery(options: {
     // The HUD covers the top of the panorama. Jumps and impacts reveal the art behind it.
     if (view.top < 0) {
       surface.fill(SCREEN_COLORS.ground, { ...view, height: -view.top });
-    }
-
-    // Longer streets still have real scenery beyond the repeat point.
-    if (view.left + view.width > width && view.left + view.width > PanoramaRepeatX) {
-      surface.draw(PanoramaRepeatX, 0, panorama, size);
     }
 
     surface.draw(0, 0, panorama, size);

@@ -218,14 +218,7 @@ export class StagePlay {
     }
 
     validateInteger(next, 'nextStreetIndex', 0, streets.length - 1);
-    const left = streets[session.active.streetIndex];
-
     session.moveOnTo(next);
-
-    if (left?.keepsRestartPointsToItself || streets[next]?.keepsRestartPointsToItself) {
-      session.active.checkpoint = 0;
-    }
-
     lobby.offerStreet(next);
 
     return true;
@@ -375,7 +368,7 @@ export class StagePlay {
 
   /**
    * One check of the street's end: once the street is empty at its end the clear delay starts, then it
-   * counts down. True when it has run down: the checkpoint starts again at the opening of the next street.
+   * counts down. True when it has run down.
    */
   private streetFinished(): boolean {
     const { active } = this.game.session;
@@ -388,13 +381,7 @@ export class StagePlay {
       return false;
     }
 
-    if (!active.advanceClearing(STEP_MS)) {
-      return false;
-    }
-
-    active.checkpoint = 0;
-
-    return true;
+    return active.advanceClearing(STEP_MS);
   }
 
   /** A stage is over: its flying pieces stop, the street's edge holds, the clock shows lit. */

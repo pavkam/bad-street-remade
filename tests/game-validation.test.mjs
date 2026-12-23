@@ -27,7 +27,7 @@ test('the game rejects malformed options and malformed streets at construction',
   assert.throws(() => game(null), /options must/);
   assert.throws(() => game({ streets: {} }), /streets must/);
   assert.throws(() => game({ streets: [] }), /at least one street/);
-  assert.throws(() => game({ streets: [{}] }), /street must implement restartAt/);
+  assert.throws(() => game({ streets: [{}] }), /street must implement secondsFrom/);
   assert.throws(() => game({ nextStreetIndex: 1 }), /nextStreetIndex must/);
   assert.throws(() => game({ families: [null] }), /family must/);
   assert.throws(() => game({ artwork: { sprites: {}, hud: new Map() } }), /get\(\)/);

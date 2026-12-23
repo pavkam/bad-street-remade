@@ -93,7 +93,6 @@ for (const [index, street] of SHIPPED_STREETS.entries()) {
 
     assert.equal(opening.at, undefined);
     assert.equal(restarts.length, 2);
-    assert.equal(street.keepsRestartPointsToItself, true);
 
     for (const { at } of restarts) {
       assert.ok(marks.includes(street.columnAt(at) + PREFILL_COLUMNS), String(at));

@@ -34,8 +34,6 @@ export const secondStreet = street({
   units: [thug, granny, shorty, gorilla, oldMan],
   timeLimitSeconds: 300,
   enemyReach: 60,
-  // Three restart points of its own: none comes in from the street before or goes on to the next.
-  keepsRestartPointsToItself: true,
   attacks: { up: swingOpponent, forward: kneeDrive, back: spinKick },
   panorama: panorama(
     'park-and-zoo',

@@ -94,6 +94,7 @@ export function session(options: SessionOptions): Session {
 
       active.stageNumber = (active.stageNumber + 1) % STAGE_NUMBER_LIMIT;
       active.streetIndex = nextStreetIndex;
+      active.checkpoint = 0;
     },
     takeLife(): boolean {
       const { active } = current;

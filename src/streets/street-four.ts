@@ -38,8 +38,6 @@ export const fourthStreet = street({
   units: [thug, gorilla, granny, bulldog, blackBelt, shorty, cat, catLady],
   timeLimitSeconds: 300,
   enemyReach: 64,
-  // Three restart points of its own: none comes in from the street before or goes on to the next.
-  keepsRestartPointsToItself: true,
   attacks: { up: overheadThrow, forward: twoHandedPunch, back: spinKick },
   panorama: panorama(
     'docks',

@@ -34,8 +34,6 @@ export const fifthStreet = street({
   units: [gorilla, thug, shorty, granny, bulldog, dribbler, biker],
   timeLimitSeconds: 300,
   enemyReach: 64,
-  // Three restart points of its own: none comes in from the street before or goes on to the next.
-  keepsRestartPointsToItself: true,
   attacks: { up: jumpKick, forward: piledriver, back: spinKick, upForward: jumpKick },
   panorama: panorama(
     'court',

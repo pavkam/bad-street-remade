@@ -22,7 +22,7 @@ Some blows spin you around. Others slide you along the ground or throw you throu
 
 ## Clearing a street
 
-The view must be at the [end gate](scrolling.md), the final encounter must have finished and everything besides the player must have left. Even a loose projectile or the lingering [bubble](../units/objects.md#speech-bubbles) of a granny or a bulldog can delay the clear. Play continues briefly after the clear begins. A normal finish resets the checkpoint and moves you on. The [time bonus](../scoring.md#time-bonus) depends on the clock.
+The view must be at the [end gate](scrolling.md), the final encounter must have finished and everything besides the player must have left. Even a loose projectile or the lingering [bubble](../units/objects.md#speech-bubbles) of a granny or a bulldog can delay the clear. Play continues briefly after the clear begins. Then you move on to the opening of the next street. The [time bonus](../scoring.md#time-bonus) depends on the clock.
 
 ## Losing a life at the gate
 
@@ -41,8 +41,8 @@ sequenceDiagram
         S->>S: Last obstacle leaves at the gate
         S->>S: Begin the clear delay
         P->>S: Lose a life before the delay ends
-        S-->>T: Keep the win and carry the checkpoint
+        S-->>T: Keep the win and open the next street
     end
 ```
 
-Both paths assume you have a life left. If the life ends during the clear delay, the win still counts. [Street Six](index.md#street-six) handles a late checkpoint from Five or Ten that it doesn't have by starting at the opening with the late restart's time penalty.
+Both paths assume you have a life left. If the life ends during the clear delay, the win still counts. The next street starts at its opening with its whole clock.

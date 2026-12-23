@@ -669,7 +669,9 @@ export function game(options: GameOptions = {}): Game {
   const titles = lobby(instance);
   const nextStreetIndex =
     options.nextStreetIndex ??
-    (streets === SHIPPED_STREETS ? nextShippedStreetIndex : (index: number) => (index + 1) % streets.length);
+    (streets === SHIPPED_STREETS
+      ? nextShippedStreetIndex
+      : (index: number) => (index + 1) % streets.length);
   const stagePlay = new StagePlay(instance, nextStreetIndex);
   const scores = highScores(instance);
 

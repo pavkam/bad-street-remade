@@ -17,7 +17,10 @@ test('street lookup returns the authored definitions with their reach and moment
   // The enemies' reach in world units, and the fast momentum from the sixth street of the list on.
   assert.deepEqual(
     SHIPPED_STREETS.map((definition) => [definition.enemyReach, definition.fastMomentum ?? false]),
-    [54, 60, 60, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64].map((reach, index) => [reach, index >= 5]),
+    [54, 60, 60, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64].map((reach, index) => [
+      reach,
+      index >= 5,
+    ]),
   );
 
   for (const index of [-1, 14, 255, NaN]) {
@@ -147,14 +150,13 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
 
 test('a street factory returns independent methods with no route metadata', () => {
   const definition = street({ ...SHIPPED_STREETS[0], timeLimitSeconds: 200 });
-  const { columnAt, percentOf, restartAt, secondsFrom } = definition;
+  const { columnAt, percentOf, secondsFrom } = definition;
 
   assert.equal(Object.getPrototypeOf(definition), Object.prototype);
   assert.equal('id' in definition, false);
   assert.equal('nextId' in definition, false);
   assert.equal(columnAt(100), definition.columns);
   assert.equal(percentOf(definition.marks[0].id), definition.marks[0].percent);
-  assert.equal(restartAt(1).opens, definition.checkpoints[1]);
   assert.equal(secondsFrom(1), 140);
   assert.equal(SHIPPED_STREETS[0].secondsFrom(1), 260);
 });

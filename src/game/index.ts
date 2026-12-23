@@ -225,7 +225,7 @@ export interface Session {
   updateClock(): boolean;
   /** The player's first stage of the session: they play the street they start on. */
   startFirstStreet(): void;
-  /** The player goes on from a cleared street to this one. */
+  /** The player goes on from a cleared street to the opening of this one. */
   moveOnTo(streetIndex: number): void;
   /** The player died: one life less; whether none is left. */
   takeLife(): boolean;

@@ -51,7 +51,7 @@ export function playfield(
   },
   previous?: Playfield,
 ): Playfield {
-  validateMethods(street, 'street', 'restartAt', 'columnAt');
+  validateMethods(street, 'street', 'columnAt');
   validateMethods(
     options,
     'options',
@@ -72,13 +72,12 @@ export function playfield(
   validateMethods(cast, 'cast', 'shared');
   validateInteger(checkpoint, 'checkpoint');
 
-  const restart = street.restartAt(checkpoint);
+  const opens = street.checkpoints[checkpoint];
 
-  if (!restart) {
+  if (!opens) {
     throw new RangeError(`Unsupported stage checkpoint ${String(checkpoint)}`);
   }
 
-  const { opens } = restart;
   const firstColumn = street.columnAt(opens.at ?? 0);
   const endColumn = street.columnAt(opens.gate ?? 100);
   const view = camera();
@@ -129,7 +128,7 @@ export function playfield(
       reachCheckpoint: options.reachCheckpoint,
     },
     street,
-    restart.index,
+    checkpoint,
   );
 
   // Only an actual turn ages the artwork. Opening scrolls, hit pauses and repaints stay still.

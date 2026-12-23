@@ -34,8 +34,6 @@ export const thePlaza = street({
   timeLimitSeconds: 320,
   enemyReach: 64,
   fastMomentum: true,
-  // Three restart points of its own: none comes in from the street before or goes on to the next.
-  keepsRestartPointsToItself: true,
   attacks: { up: jumpKick, forward: dustKick, back: spinKick, upForward: jumpKick },
   panorama: panorama(
     'the-plaza',

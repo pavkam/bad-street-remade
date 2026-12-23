@@ -4,7 +4,7 @@
 
 The old picture slides left below the fixed status panel as the new panorama comes in from the right. The player enters first. Once the view fills, the camera follows the player toward the right. The street glides by evenly, picks up speed gently as the camera starts to follow and settles just as gently when it stops. Underneath, the camera alternates a step forward with a short pause. Getting farther ahead keeps it following at the same pace. Falling back far enough stops the scroll. Walking left never rewinds the panorama or undoes a [wave](encounters.md#moving-waves).
 
-As scenery moves left, everyone on the street moves left with it, including the point where a blow connected. This keeps the fighters together during a [grab](../units/combat.md#holds-and-releases). At the far edge the scenery can repeat a strip of the panorama. The end gate decides where scrolling stops.
+As scenery moves left, everyone on the street moves left with it, including the point where a blow connected. This keeps the fighters together during a [grab](../units/combat.md#holds-and-releases). The end gate decides where scrolling stops.
 
 ## When a fight stops the camera
 

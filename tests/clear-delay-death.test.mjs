@@ -1,8 +1,6 @@
-// A life lost while the clear delay runs takes the player to the next street with the restart point
-// they had reached. After street 5 that would be the third restart point of Bank Row (street 11),
-// half way down the street: Bank Row ignores a carried restart point and
-// is played from its opening with its whole clock. The Plaza (street 14) is the last of the route, so
-// there the life is lost and the game is won all the same.
+// A life lost while the clear delay runs still wins the street: the next one is played from its opening
+// with its whole clock, whatever restart point the player had reached. The Plaza (street 14) is the last
+// of the route, so there the life is lost and the game is won all the same.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
@@ -76,44 +74,26 @@ async function loseALifeInTheClearDelay(street, checkpoint, wonAtFrame) {
   return seen;
 }
 
-test('losing a life in the clear delay of street 5 at its last restart point enters street 11 at its opening', async () => {
-  assert.deepEqual(await loseALifeInTheClearDelay(5, 2, 40), {
-    wasClearing: true,
-    street: 11,
-    restartPoint: 0,
-    clock: 300,
-    firstColumn: 0,
-  });
-});
-
-// Every hop of the route, left from the last restart point of the street before: the next street is
-// entered, and where either street keeps its restart points to itself it is entered at its opening
-// with its whole clock.
+// Every hop of the route, left from the last restart point of the street before.
 for (const [stop, index] of SHIPPED_ROUTE.slice(0, -1).entries()) {
   const next = SHIPPED_ROUTE[stop + 1];
   const last = SHIPPED_STREETS[index].checkpoints.length - 1;
-  const own =
-    SHIPPED_STREETS[index].keepsRestartPointsToItself ||
-    SHIPPED_STREETS[next].keepsRestartPointsToItself;
 
-  test(`a life lost as street ${index + 1} clears from its last restart point enters street ${next + 1}`, async () => {
+  test(`a life lost as street ${index + 1} clears from its last restart point enters street ${next + 1} at its opening`, async () => {
     const seen = await loseALifeInTheClearDelay(index + 1, last, 40);
 
-    assert.equal(seen.wasClearing, true);
-    assert.equal(seen.street, next + 1);
-
-    if (own) {
-      assert.equal(seen.restartPoint, 0);
-      assert.equal(seen.firstColumn, 0);
-      assert.equal(seen.clock, SHIPPED_STREETS[next].timeLimitSeconds);
-    } else {
-      assert.ok(seen.clock > 0, 'the street takes the restart point or opens with its penalty');
-    }
+    assert.deepEqual(seen, {
+      wasClearing: true,
+      street: next + 1,
+      restartPoint: 0,
+      clock: SHIPPED_STREETS[next].timeLimitSeconds,
+      firstColumn: 0,
+    });
   });
 }
 
 test('losing a life in the clear delay of the last street still wins the game', async () => {
-  assert.deepEqual(await loseALifeInTheClearDelay(14, 1, 40), {
+  assert.deepEqual(await loseALifeInTheClearDelay(14, 2, 40), {
     wasClearing: true,
     won: true,
     lives: 4,

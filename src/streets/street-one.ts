@@ -32,8 +32,6 @@ export const firstStreet = street({
   units: [thug, granny, bulldog],
   timeLimitSeconds: 320,
   enemyReach: 54,
-  // Three restart points of its own: none comes in from the street before or goes on to the next.
-  keepsRestartPointsToItself: true,
   attacks: { up: punchCombo, forward: headbutt, back: spinKick },
   panorama: panorama(
     'pizza-block',

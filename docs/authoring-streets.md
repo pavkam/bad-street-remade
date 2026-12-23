@@ -122,7 +122,7 @@ console.log(JSON.stringify({ columns: myStreet.columns, findings }));
 JS
 ```
 
-[tests/artwork-check.test.mjs](../tests/artwork-check.test.mjs) lists the findings of the shipped ten. Look at [src/streets/street-five.ts](../src/streets/street-five.ts) for fights that pause scrolling.
+[tests/artwork-check.test.mjs](../tests/artwork-check.test.mjs) lists the findings of the shipped streets. Look at [src/streets/street-five.ts](../src/streets/street-five.ts) for fights that pause scrolling.
 
 ## The picture
 
@@ -143,7 +143,7 @@ For a single fixed view, pass one screen-sized image directly, as in [Punch Lab]
 
 [Adding a panorama](../assets/README.md#add-a-panorama) covers the build steps. [Shared geometry](../src/geometry.ts) scales the panorama to the full 200-unit camera height before converting its width to columns. At the shipped height of 200 pixels, each column spans eight pixels. The HUD overlays the first 32 rows. Paint all of them. A jump can reveal 16 rows, with another four visible during an impact. An image at twice the width and height covers the same street.
 
-Keep restart points in percent. The camera can scroll one column past the art. `PanoramaRepeatX` in shared geometry sets the repeat period.
+Keep restart points in percent.
 
 ## Choosing the order
 

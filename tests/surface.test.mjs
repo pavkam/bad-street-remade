@@ -171,44 +171,6 @@ test('text begins at its place, is centred on it or ends at it, over its backgro
   assert.deepEqual(written(''), ['......', '......']);
 });
 
-test('the horizontal repeat past the street end follows the same camera shake', async () => {
-  const COLUMN = 8;
-  const columns = 240;
-  const colorAt = (column, row) => colorOf(0x010000 + row * 256 + column);
-  const game = createGame(STAND_IN_DISPLAY);
-  const { camera } = game.playfield;
-
-  showPanorama(
-    game,
-    image({
-      width: columns * COLUMN,
-      height: 200,
-      pixels: Uint32Array.from({ length: columns * COLUMN * 200 }, (_, at) =>
-        colorAt(Math.floor(at / COLUMN) % columns, Math.floor(at / (columns * COLUMN))),
-      ),
-    }),
-  );
-  camera.worldColumn = columns + 1;
-
-  function checkRow(y, source) {
-    const { pixels, width } = game.drawFrame();
-    const line = pixels.subarray(y * width, (y + 1) * width);
-
-    // Column 240 wraps to column 10 on the same row.
-    assert.equal(line[width - COLUMN - 1], colorAt(columns - 1, source));
-    assert.equal(line[width - COLUMN], colorAt(10, source));
-    assert.equal(line[width - 1], colorAt(10, source));
-  }
-
-  checkRow(100, 100);
-  camera.requestShake();
-  await camera.shake(async () => {
-    checkRow(32, 28);
-    checkRow(100, 96);
-  });
-  checkRow(32, 32);
-});
-
 test('the game is the same picture at twice the pixels: nothing that is drawn knows how many there are', async () => {
   const game = createGame(STAND_IN_DISPLAY);
 

@@ -33,8 +33,6 @@ export const thirdStreet = street({
   units: [thug, shorty, granny, bulldog, blackBelt],
   timeLimitSeconds: 300,
   enemyReach: 60,
-  // Three restart points of its own: none comes in from the street before or goes on to the next.
-  keepsRestartPointsToItself: true,
   attacks: { up: risingLowBlow, forward: turningKnee, back: spinKick },
   panorama: panorama(
     'laundromat-block',

@@ -112,7 +112,7 @@ test('playfield services must be callable before any update', () => {
   const current = game();
 
   assert.throws(() => playfield(null), TypeError);
-  assert.throws(() => playfield({}), /restartAt/);
+  assert.throws(() => playfield({}), /columnAt/);
   assert.throws(() => playfield(current.street, {}), /beginFrame/);
   assert.throws(
     () =>

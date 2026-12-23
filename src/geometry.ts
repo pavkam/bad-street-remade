@@ -36,12 +36,6 @@ export const TextCell = { width: 2.5, height: 4 } as const;
 /** The HUD overlays the top of the full-height street, in screen percentages. */
 export const HUD_HEIGHT = 16;
 
-/** Past the end of its art a street repeats: column 233 shows column 3 again. */
-const PANORAMA_LOOP_COLUMNS = 230;
-
-/** World position of the first repeated panorama column. */
-export const PanoramaRepeatX = PANORAMA_LOOP_COLUMNS * StreetColumnUnits;
-
 /**
  * The two shared places in the street. A normal fighter takes one and a wide one takes both.
  * Player and prop footprints are measured separately in half-place increments.

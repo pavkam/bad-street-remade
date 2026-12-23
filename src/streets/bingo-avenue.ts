@@ -40,8 +40,6 @@ export const bingoAvenue = street({
   timeLimitSeconds: 300,
   enemyReach: 64,
   fastMomentum: true,
-  // Three restart points of its own: none comes in from the street before or goes on to the next.
-  keepsRestartPointsToItself: true,
   attacks: { up: earClap, forward: twoHandedPunch, back: spinKick },
   panorama: panorama(
     'bingo-avenue',

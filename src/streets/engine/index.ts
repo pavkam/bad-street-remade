@@ -66,22 +66,6 @@ export interface StreetSpec<Mark extends string = string> {
   readonly marks?: readonly StreetMark<Mark>[];
   /** Its restart points in the order the player earns them; the first is the opening. */
   readonly checkpoints: readonly Checkpoint<Mark>[];
-  /**
-   * For a street that a player can enter with one restart point more than it lists (the number is
-   * the player's, and can come from the street before): the stage then opens as the opening does,
-   * with this penalty. A street without it refuses such an entry.
-   */
-  readonly unlistedRestartPoint?: {
-    /** Penalty for replaying the opening from a carried checkpoint. */
-    readonly timePenaltySeconds: number;
-  };
-  /**
-   * A life lost in the clear delay of a street takes that street's restart point along to the next,
-   * and the ten streets take it as their own. A street that sets this neither takes one from the
-   * street before nor hands its own on: the street entered is played from its opening, so that no
-   * part of a long street is skipped and a short street is not asked for a restart point it lacks.
-   */
-  readonly keepsRestartPointsToItself?: boolean;
 }
 
 /** A street's script: what a wave reply (`Reply`) may answer, and what the step gives back (`Result`). */
@@ -196,17 +180,6 @@ export interface Street<Mark extends string = string> extends StreetSpec<Mark> {
   percentOf(place: Mark | number): number;
   /** Seconds remaining after the restart penalty. */
   secondsFrom(checkpoint: number): number;
-  /** Select the checkpoint to play, or return undefined for an unsupported restart. */
-  restartAt(checkpoint: number):
-    | {
-        /** First checkpoint script to execute. */
-        index: number;
-        /** Entry panorama and gate for the selected checkpoint. */
-        opens: Checkpoint<Mark>;
-        /** Seconds deducted from the opening time limit. */
-        timePenaltySeconds: number;
-      }
-    | undefined;
 }
 
 /**
@@ -227,14 +200,7 @@ export function panorama(name: string, ...sections: readonly Image[]): Image {
 /** Build a reusable street. Its position and successor belong to the game that plays it. */
 export function street<const Mark extends string = string>(spec: StreetSpec<Mark>): Street<Mark> {
   validateObject(spec, 'spec');
-  const {
-    checkpoints,
-    marks = [],
-    panorama,
-    timeLimitSeconds,
-    unlistedRestartPoint,
-    units = [],
-  } = spec;
+  const { checkpoints, marks = [], panorama, timeLimitSeconds, units = [] } = spec;
 
   validateArray(units, 'units');
 
@@ -250,10 +216,6 @@ export function street<const Mark extends string = string>(spec: StreetSpec<Mark
 
   if (spec.fastMomentum !== undefined) {
     validateBoolean(spec.fastMomentum, 'spec.fastMomentum');
-  }
-
-  if (spec.keepsRestartPointsToItself !== undefined) {
-    validateBoolean(spec.keepsRestartPointsToItself, 'spec.keepsRestartPointsToItself');
   }
 
   validateObject(spec.attacks, 'spec.attacks');
@@ -298,55 +260,24 @@ export function street<const Mark extends string = string>(spec: StreetSpec<Mark
     validatePenalty(checkpoint.timePenaltySeconds ?? 0, timeLimitSeconds);
   }
 
-  if (unlistedRestartPoint !== undefined) {
-    validateObject(unlistedRestartPoint, 'unlistedRestartPoint');
-    validatePenalty(unlistedRestartPoint.timePenaltySeconds, timeLimitSeconds);
-  }
-
-  function restartAt(checkpoint: number): ReturnType<Street<Mark>['restartAt']> {
-    const listed = checkpoints[checkpoint];
-
-    if (listed) {
-      return {
-        index: checkpoint,
-        opens: listed,
-        timePenaltySeconds: listed.timePenaltySeconds ?? 0,
-      };
-    }
-
-    // A restart carried from the previous street may pay a penalty but replay the opening.
-    const opening = checkpoints[0];
-
-    if (opening && unlistedRestartPoint && checkpoint === checkpoints.length) {
-      return {
-        index: 0,
-        opens: opening,
-        timePenaltySeconds: unlistedRestartPoint.timePenaltySeconds,
-      };
-    }
-
-    return undefined;
-  }
-
   return {
     ...spec,
     units,
     marks,
     columns,
-    restartAt,
     columnAt(percent) {
       validateNumber(percent, 'percent');
 
       return Math.round((columns * percent) / 100);
     },
     secondsFrom(checkpoint) {
-      const restart = restartAt(checkpoint);
+      const restart = checkpoints[checkpoint];
 
       if (!restart) {
         throw new RangeError(`Street has no restart point ${String(checkpoint)}`);
       }
 
-      return timeLimitSeconds - restart.timePenaltySeconds;
+      return timeLimitSeconds - (restart.timePenaltySeconds ?? 0);
     },
     percentOf(place) {
       if (typeof place === 'number') {
