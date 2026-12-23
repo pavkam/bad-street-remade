@@ -98,16 +98,16 @@ export interface PoseSheet<Name extends string> {
 }
 
 /**
- * The parts a pose can play in the reactions every fighter shares (thug, dribbler, granny,
- * gorilla, bulldog, black belt, bruiser). The shared moves name a part; each sheet declares which of
- * its poses plays it (`poseSheet`'s third argument, listed per sheet in tests/reaction-slots.test.mjs).
+ * The parts a pose can play in the reactions every fighter shares. The shared moves name a part; each
+ * sheet declares which of its poses plays it (`poseSheet`'s third argument, listed per sheet in
+ * tests/reaction-slots.test.mjs).
  */
 export type ReactionRole =
   /** Upright pose the unit starts from and returns to; also the first pose of the walk. */
   | 'stance'
   | 'walkSecond'
   | 'walkThird'
-  /** Only the sheets that walk off with four poses (granny, dribbler) draw this one. */
+  /** Only the sheets that walk off with four poses draw this one. */
   | 'walkFourth'
   /** Leaning back from a blow, ready to be knocked further. */
   | 'recoil'

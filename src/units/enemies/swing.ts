@@ -10,7 +10,7 @@ import { Facing, oppositeFacing } from '../facing.js';
 import type { Hit } from '../hit.js';
 import type { Unit } from '../unit.js';
 
-/** The gorilla and Black Belt swing from the same height above their feet. */
+/** How far above the feet a swing strikes when the move does not say. */
 const HAND_HEIGHT = 41;
 
 /**

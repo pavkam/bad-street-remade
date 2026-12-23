@@ -73,7 +73,7 @@ export function* linkedKnockback(unit: Fighter): UnitSequence {
 
 export function* lowHitReaction(unit: Fighter): UnitSequence {
   unit.face('attacker');
-  unit.sound(kick, 'rising low blow hit');
+  unit.sound(kick, 'the low blow lands');
   yield unit.presentFrame(step('stance', { ground: true }));
   unit.payBlow(unit.game.rules.blows.low);
   yield unit.presentFrame(step('reel', { milliseconds: 111 }));
@@ -105,7 +105,7 @@ export function* airborneHitReaction(unit: Fighter): UnitSequence {
   yield unit.presentFrame(step('recoil', { shift: 10 }));
   unit.nudge(THROWN_BACK_SHIFT);
   yield unit.presentFrame(step('recoil', { milliseconds: 167, shift: -10 }));
-  unit.sound(kick, 'turning knee hit');
+  unit.sound(kick, 'the blow lands in mid-air');
   yield unit.presentFrame(step('recoil', { shift: 10 }));
   yield unit.presentFrame(step('recoil', { shift: 10, unitsPerSecond: 270 }));
   yield unit.presentFrame(step('recoil', { shift: 5 }));

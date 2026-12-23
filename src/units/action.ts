@@ -47,7 +47,7 @@ export const NO_ORDER: OrderIdentity = { kind: 'order', name: 'none', turned: 'n
 export type ActionIdentity = OrderIdentity | { readonly kind: 'intent'; readonly name: string };
 export interface ActionPolicy {
   readonly facingOnRefresh?: Facing;
-  /** The Black Belt follow-up is allowed unless the linked action specifically blocks it. */
+  /** An opponent may follow up on this action with a second blow, unless it says no. */
   readonly allowsLinkedFollowup?: boolean;
 }
 export interface ActionSelection extends ActionPolicy {

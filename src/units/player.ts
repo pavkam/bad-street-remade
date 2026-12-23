@@ -597,7 +597,7 @@ export function buttonOrders(
 
   function orderOf(buttons: Buttons): PlayerOrder {
     const name = nameOf(buttons);
-    // The black belt's blast follows any order but to crouch.
+    // A second blow may follow him into any order but to crouch.
     const allowsLinkedFollowup = !(buttons.size === 1 && buttons.has('down'));
 
     if (buttons.has('attack')) {
@@ -1550,7 +1550,7 @@ function* spinningHit(player: PlayerUnit): UnitSequence {
   player.alignPartnerAnchor(poses.FightingStance);
   yield player.presentFrame(step(poses.FightingStance, { ground: true }));
   yield player.presentFrame(step(poses.TurnBackToCamera));
-  player.sound(playerSpin, 'the black belt spins the player round');
+  player.sound(playerSpin, 'the blow spins the player round');
   yield* spinRound(player, { front: 56, back: 56 });
   yield* spinRound(player, { front: 56, back: 111 });
   yield* spinRound(player, { front: 111, back: 167 });
