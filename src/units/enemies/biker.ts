@@ -88,6 +88,7 @@ export const biker = enemy({
     (game, state) => {
       const shared = game.shared(riderState);
       const base = enemyUnit(game, state);
+      let hasRiddenIn = false;
 
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.beginFixedRecovery(),
@@ -99,9 +100,28 @@ export const biker = enemy({
           [Impact.Light]: (): ActionSelection => actor.select(() => actor.impact(), 'impact:Light'),
         }),
 
-        // Street ten can end a wave while the rider still holds both places. The shared
-        // landing action would leave him stationary, blocking every following rider.
+        /** Called off, he rides on the way he is going. */
+        answerToTimeout(): ActionSelection {
+          return actor.select(() => actor.whenTimedOut(), 'timeout');
+        },
+
+        /** Rides on out of the picture and does not come back. Whoever stands in his way is run over. */
         *whenTimedOut(): UnitSequence {
+          actor.stopReaction('interruptible');
+          actor.roamFreely();
+
+          // He may be called off before he has ridden in, or when he is out of the picture anyway: then
+          // he is gone at once.
+          if (hasRiddenIn && actor.sprite() && !actor.isInExitBand()) {
+            let hasRunOver = false;
+
+            // A bounce may have left him off the ground.
+            yield actor.presentFrame(step('recoveryRide', { unitsPerSecond: 486, ground: true }));
+            yield* actor.rideOutOfThePicture(() => {
+              hasRunOver ||= actor.strike(hits.ride);
+            });
+          }
+
           yield actor.remove();
         },
 
@@ -172,6 +192,8 @@ export const biker = enemy({
         *fallingRecovery(): UnitSequence {
           const impact = hits.ride;
 
+          hasRiddenIn = true;
+
           // Rides in until the player is hit, then bounces away, waits out of the picture and starts over.
           for (;;) {
             yield actor.presentFrame(step('recoveryRide', { unitsPerSecond: 486 }));
@@ -189,15 +211,22 @@ export const biker = enemy({
           }
         },
 
-        /** Rides out at the right and lets the player get back on his feet. */
-        *waitOutOfThePicture(): UnitSequence {
+        /** Rides the way he faces until all of him is out of the picture. */
+        *rideOutOfThePicture(onTheWay?: () => void): UnitSequence {
           while (!actor.isInExitBand()) {
             yield actor.presentFrame(step('recoveryRide', { unitsPerSecond: 486 }));
+            onTheWay?.();
             yield actor.presentFrame(step('recoveryCrouched', { unitsPerSecond: 486 }));
+            onTheWay?.();
           }
 
           // The tail of the motorcycle is still to be seen: it slides out before he stops.
           yield actor.presentFrame(step('recoveryRide', { unitsPerSecond: 486 }));
+        },
+
+        /** Rides out and lets the player get back on his feet. */
+        *waitOutOfThePicture(): UnitSequence {
+          yield* actor.rideOutOfThePicture();
           yield actor.presentFrame(
             step('recoveryHidden', { milliseconds: RETURN_WAIT_MS, stop: true }),
           );

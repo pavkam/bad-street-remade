@@ -26,7 +26,7 @@ Only the jumping kick (on streets [Five](../streets/index.md#street-five) and [T
 
 ## Leaving and dying
 
-He leaves when kicked off, or vanishes at once if the street calls time.
+He leaves when kicked off. If the street calls time he rides on out of the picture and does not come back; get out of his way or he still runs you over.
 
 ## Face, sounds and words
 

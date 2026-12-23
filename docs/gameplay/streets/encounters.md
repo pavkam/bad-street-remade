@@ -41,4 +41,4 @@ For example, on [Street Ten](index.md#street-ten) a rider can keep the next ride
 
 ## Timeouts
 
-Timeouts give enemies a reason to leave. Some have their own countdown. A landmark can also call time on a particular group or on the whole wave. A fighter may finish a protected reaction, then walk or roll away. A timed-out motorcycle leaves immediately when it takes that action. A [thrown object](../units/objects.md#things-that-fly-free) carries on independently. A wait for a guard ends when the matching enemies are gone, however they left. The [final clear](checkpoints.md#clearing-a-street) waits for every remaining object as well.
+Timeouts give enemies a reason to leave. Some have their own countdown. A landmark can also call time on a particular group or on the whole wave. A fighter may finish a protected reaction, then walk or roll away. A timed-out motorcycle rides on out of the picture. A [thrown object](../units/objects.md#things-that-fly-free) carries on independently. A wait for a guard ends when the matching enemies are gone, however they left. The [final clear](checkpoints.md#clearing-a-street) waits for every remaining object as well.
