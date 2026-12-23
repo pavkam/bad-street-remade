@@ -1,4 +1,4 @@
-import { DUSTED } from '../../dist/playfield/dirt.js';
+import { DUSTED } from '../../dist/units/enemies/index.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { unitKinds } from '../adapters/shipped.mjs';

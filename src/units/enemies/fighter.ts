@@ -25,7 +25,7 @@ import { Facing } from '../facing.js';
 import type { BehaviorFactory, UnitSequence } from '../unit-script.js';
 import { keepInsideStreet, roamAndReturn } from '../movement.js';
 import { beyondEntryLimit, WorldView } from '../../geometry.js';
-import type { BlowPrice } from './index.js';
+import { type BlowPrice, DUSTED } from './index.js';
 
 /** World units a body takes up at the right edge of the screen before all of it is in view. */
 const BODY_ROOM_UNITS = 48;
@@ -110,7 +110,7 @@ function baseFighter(game: UnitContext, state: UnitState): Fighter {
             return undefined;
           }
 
-          return actor.reaction(() => actor.blinded(), 'impact:Dust');
+          return actor.reaction(() => actor.blinded(), DUSTED);
       }
     },
 

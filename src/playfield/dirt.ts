@@ -1,11 +1,9 @@
 import { artUnits } from '../geometry.js';
 import type { Image, Surface } from '../rendering/index.js';
+import { DUSTED } from '../units/enemies/index.js';
 import { isScuffing } from '../units/player.js';
 import type { Unit } from '../units/unit.js';
 import type { DrawnHead, StreetUnits } from './index.js';
-
-/** The reaction of one with dirt in the eyes, as the fighters name it. */
-export const DUSTED = 'impact:Dust';
 
 /** The cloud of grit round a blinded head: its pictures, in order, and how long each is shown. */
 const CLOUD = [

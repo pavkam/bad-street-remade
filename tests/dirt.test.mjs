@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dirt, DUSTED } from '../dist/playfield/dirt.js';
+import { dirt } from '../dist/playfield/dirt.js';
+import { DUSTED } from '../dist/units/enemies/index.js';
 import { unitPoses } from '../dist/units/families.js';
 
 const { poses } = unitPoses.player;

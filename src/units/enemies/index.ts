@@ -16,6 +16,9 @@ export const Contact = {
   low: { anchor: 48 },
 } as const;
 
+/** The name of the reaction of one with dirt in the eyes. The cloud round the head is drawn by it. */
+export const DUSTED = 'impact:Dust';
+
 /**
  * What an enemy is like, apart from its pictures and its moves. An enemy states only what differs from
  * `DEFAULT_ATTRIBUTES`; an entrance may state its own health and time.
