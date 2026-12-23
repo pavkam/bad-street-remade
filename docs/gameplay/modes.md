@@ -10,7 +10,7 @@ The first three streets are available at the start. Following the [street route]
 
 ## Credits and source
 
-**Credits** on the main menu shows the game's sign with the authors of the original for six seconds or until a key, then the makers of the remake. **Esc**, **Enter** or **Back** returns to the menu. The cat in boxing gloves on the pavement of the main menu, under its **GitHub** sign, is a link: click it to open the [source](https://github.com/pavkam/bad-street-remade) in a new tab.
+**Credits** on the main menu shows the game's sign with the authors of the original for six seconds or until a key, then the makers of the remake. **Esc**, **Enter** or **Back** returns to the menu. The prizefighting cat on the pavement of the main menu, under its **GitHub** sign, is a link: click it to open the [source](https://github.com/pavkam/bad-street-remade) in a new tab.
 
 ## Pausing
 

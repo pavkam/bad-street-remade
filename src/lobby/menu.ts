@@ -49,9 +49,9 @@ const MAKERS = [
 const MAKERS_TOP = 18;
 const MAKERS_GAP = 14.5;
 const NAME_DROP = 5.5;
-// The cat stands on the pavement in the corner of the title menu's picture, half again as large as it is drawn.
+// The cat stands on the pavement in the corner of the title menu's picture, at the size it is drawn.
 const CAT = { left: 87.75, top: 81, width: 11.75, height: 18.75 } as const;
-// It holds up a sign that says where it leads. The sign is part of the link.
+// The sign over its head says where it leads, and is part of the link.
 const SIGN_HEIGHT = 5.5;
 const SIGN = {
   left: CAT.left,

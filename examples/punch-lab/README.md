@@ -44,7 +44,7 @@ The marks over the position show where a sound begins. Turn on **Sound** to hear
 [Sounds](http://127.0.0.1:8088/#sound) plays every effect of the game with the attack that makes it, on the picture it belongs to.
 
 1. Pick a fighter to list what he is heard doing, or **Everyone's sounds** for the whole game. What nobody else does comes first.
-2. Click a sound. Its first moment plays at once. The others are under the screen, each with whoever makes it and the game's own reason for the sound. **Repeat** plays the moment over and over, and slowing it down leaves the sounds as they are.
+2. Click a sound. Its first moment plays at once. If you came straight to this address, the browser stays silent until your first click. The others are under the screen, each with whoever makes it and the game's own reason for the sound. **Repeat** plays the moment over and over, and slowing it down leaves the sounds as they are.
 3. Turn on **Street theme** to hear how it sits over the tune, which is turned down for the long ones. **Just the sound** plays it without the scene. A held one, like **Held strike**, goes on until you click **Let go**.
 
 **Level** raises or lowers any sound. **Granny projectile** is pitched, so its parts can also change their waveforms. **Low hit** is [percussion](../../src/sounds/README.md#percussive-sounds), which is shaped in its file. The scene plays again with each change, and Animations plays the change too. A pencil marks what you have changed. The lab remembers it until you reload, and **Reset** puts the game's own sound back.

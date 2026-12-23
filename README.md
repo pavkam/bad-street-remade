@@ -23,7 +23,7 @@ See the [game rules](docs/gameplay/index.md) for attacks, enemies, checkpoints, 
 
 ## Credits
 
-Choose **Credits** on the main menu: the game's sign with the authors of the original, then the makers of the remake. The cat in boxing gloves on the main menu opens this repository.
+Choose **Credits** on the main menu: the game's sign with the authors of the original, then the makers of the remake. The prizefighting cat on the main menu opens this repository.
 
 | Bad Street Brawler · © 1987 Beam Software          | Bad Street Brawler Remade                                                  |
 | -------------------------------------------------- | -------------------------------------------------------------------------- |
