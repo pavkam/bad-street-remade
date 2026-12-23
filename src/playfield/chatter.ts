@@ -2,8 +2,16 @@ import { WorldView } from '../geometry.js';
 import type { Image, Surface } from '../rendering/index.js';
 import { simulationSteps, STEP_MS } from '../timing.js';
 import { isLinkedAttackInProgress } from '../units/hold.js';
-import { jumpHeight } from '../units/player.js';
+import {
+  isFaceDown,
+  isKnockedAbout,
+  isLiftingSomebody,
+  isStandingReady,
+  jumpHeight,
+} from '../units/player.js';
+import type { Pose } from '../units/shared/pose-sheet.js';
 import { isDepleted, type UnitState } from '../units/state.js';
+import { isSize, UnitSize } from '../units/unit-size.js';
 import type { Unit } from '../units/unit.js';
 import { type RandomInteger, validateMethods, validateObject } from '../utils.js';
 import type { DrawnHead, StreetUnits } from './index.js';
@@ -58,15 +66,13 @@ const HUD_ROWS = 34;
 const ROOM_UNITS = 56;
 /** Where the tail's tip is, from the bubble's left edge. */
 const TAIL_UNITS = 4;
-/** The pictures of the player with someone held over his head start like this. */
-const LIFT_IMAGES = 'player/overhead-lift';
 
 /** What prompts a remark, and how often it gets one (percent). */
 const CHANCES = {
   knockedDown: 70,
   whiff: 50,
   idle: 100,
-  bomb: 70,
+  alarm: 70,
   jumpedOver: 70,
   defeated: 60,
   knockout: 50,
@@ -81,134 +87,14 @@ type Occasion = keyof typeof CHANCES;
 
 type Lines = Readonly<Partial<Record<Occasion, readonly string[]>>>;
 
-const PLAYER_LINES: Lines = {
+/** What the player says. An enemy's words are in its declaration. */
+export const PLAYER_LINES: Lines = {
   knockedDown: ['oof', 'ugh', 'ow'],
   whiff: ['confused', 'huh'],
   idle: ['meh', 'hmph'],
-  bomb: ['yikes', 'zoinks', 'nope'],
+  alarm: ['yikes', 'zoinks', 'nope'],
   knockout: ['ha', 'meh'],
   lift: ['hmph', 'oi', 'ha'],
-};
-
-/** What each kind of enemy says, to suit it. A kind that is not listed keeps quiet. */
-const ENEMY_LINES: Readonly<Record<string, Lines>> = {
-  thug: {
-    jumpedOver: ['wha', 'huh'],
-    defeated: ['bruh'],
-    hurt: ['yikes', 'ow'],
-    gloat: ['ha', 'meh'],
-    arrive: ['oi'],
-    banter: ['oi', 'meh', 'hmph', 'ha'],
-  },
-  pimp: {
-    jumpedOver: ['wha', 'oi'],
-    defeated: ['bruh'],
-    hurt: ['oi', 'yikes'],
-    gloat: ['ha'],
-    arrive: ['oi'],
-    banter: ['oi', 'ha', 'meh'],
-  },
-  'street-girl': {
-    jumpedOver: ['wha'],
-    defeated: ['rude'],
-    hurt: ['rude', 'ow'],
-    gloat: ['ha'],
-    arrive: ['meh'],
-    banter: ['meh', 'hmph'],
-  },
-  'cat-lady': {
-    jumpedOver: ['wha'],
-    defeated: ['rude'],
-    hurt: ['rude', 'yikes'],
-    arrive: ['oi', 'yikes'],
-    banter: ['oi', 'wha', 'yikes'],
-  },
-  'old-man': {
-    jumpedOver: ['wha', 'hmph'],
-    defeated: ['rude'],
-    hurt: ['rude', 'oi'],
-    gloat: ['ha', 'hmph'],
-    arrive: ['hmph'],
-    banter: ['hmph', 'meh', 'wha'],
-  },
-  businessman: {
-    jumpedOver: ['wha', 'rude'],
-    defeated: ['nope'],
-    hurt: ['rude', 'yikes'],
-    gloat: ['ha', 'meh'],
-    arrive: ['hmph'],
-    banter: ['hmph', 'meh', 'nope'],
-  },
-  bruiser: {
-    jumpedOver: ['huh'],
-    defeated: ['ugh'],
-    hurt: ['ugh', 'grr'],
-    gloat: ['ha'],
-    arrive: ['oi', 'grr'],
-    banter: ['grr', 'oi', 'hmph'],
-  },
-  granny: {
-    jumpedOver: ['wha', 'hmph'],
-    defeated: ['rude'],
-    hurt: ['rude', 'ow'],
-    gloat: ['ha', 'hmph'],
-    arrive: ['hmph'],
-    banter: ['hmph', 'rude', 'wha'],
-  },
-  bulldog: {
-    jumpedOver: ['woof', 'confused'],
-    defeated: ['woof'],
-    hurt: ['woof', 'ow'],
-    gloat: ['woof', 'grr'],
-    arrive: ['woof', 'grr'],
-    banter: ['woof', 'grr', 'confused'],
-  },
-  dribbler: {
-    jumpedOver: ['huh'],
-    defeated: ['bruh', 'zoinks'],
-    hurt: ['yikes', 'bruh'],
-    gloat: ['ha'],
-    arrive: ['oi', 'meh'],
-    banter: ['meh', 'oi'],
-  },
-  'black-belt': {
-    jumpedOver: ['wha'],
-    defeated: ['nope'],
-    hurt: ['yikes', 'nope'],
-    gloat: ['ha', 'meh'],
-    arrive: ['hmph'],
-    banter: ['hmph', 'meh', 'ha'],
-  },
-  gorilla: {
-    jumpedOver: ['ook'],
-    defeated: ['ook', 'ugh'],
-    hurt: ['ook'],
-    gloat: ['ook', 'ha'],
-    arrive: ['ook', 'grr'],
-    banter: ['ook', 'grr', 'huh'],
-  },
-  shorty: {
-    jumpedOver: ['eek'],
-    defeated: ['zoinks', 'eek'],
-    hurt: ['eek'],
-    gloat: ['ha'],
-    arrive: ['oi', 'eek'],
-    banter: ['oi', 'ha', 'eek'],
-  },
-};
-
-/** Every word there is a bubble for. */
-export function spokenWords(): ReadonlySet<string> {
-  return new Set(
-    [PLAYER_LINES, ...Object.values(ENEMY_LINES)].flatMap((lines) => Object.values(lines).flat()),
-  );
-}
-
-/** Who is behind a thing that hurt the player. */
-const THROWERS: Readonly<Record<string, string>> = {
-  'granny-purse': 'granny',
-  basketball: 'dribbler',
-  banana: 'gorilla',
 };
 
 export interface Bubble {
@@ -240,7 +126,7 @@ export interface Chatter {
 
 interface Memory {
   health: number;
-  image: string | undefined;
+  pose: Pose | undefined;
   /** Which side of the player the unit was on. */
   side: number;
   /** The unit has been seen in the picture. */
@@ -290,9 +176,9 @@ export function chatter(options: {
       })
     | undefined;
   let swings: { attacker: UnitState; landed: boolean }[] = [];
-  // Who last touched the player. A thrown thing is gone before its blow takes his health, so its
-  // kind is noted as it lands.
-  let lastHitter: { state: UnitState; role: string } | undefined;
+  // Who last hurt the player, by hand or by what it threw. A thrown thing is gone before its blow
+  // takes his health, so its thrower is noted as it lands.
+  let lastHitter: UnitState | undefined;
 
   return {
     get bubble() {
@@ -302,7 +188,8 @@ export function chatter(options: {
       swings.push({ attacker, landed });
 
       if (landed && attacker !== units.player && attacker.role !== undefined) {
-        lastHitter = { state: attacker, role: attacker.role };
+        // A thing has its thrower for a partner from the moment it is launched.
+        lastHitter = isSize(attacker.standing, UnitSize.Prop) ? attacker.partner : attacker;
       }
     },
     turn() {
@@ -314,7 +201,7 @@ export function chatter(options: {
 
       // The granny and the bulldog have their own bubbles. Nobody starts small talk over them; a
       // remark already in the air is left to finish, or it would only flash.
-      const scripted = present.some(({ state }) => state.role === 'speech-bubble');
+      const scripted = present.some(({ state }) => isSize(state.standing, UnitSize.Bubble));
 
       if (bubble && now >= bubble.until) {
         bubble = undefined;
@@ -404,7 +291,7 @@ export function chatter(options: {
       (unit) =>
         unit.state !== units.player &&
         !isDepleted(unit.state.health) &&
-        linesOf(unit.state) !== undefined &&
+        linesOf(unit) !== undefined &&
         onScreen(unit),
     );
 
@@ -421,7 +308,7 @@ export function chatter(options: {
 
   function say({ speaker, occasion }: Remark): boolean {
     const { state } = speaker;
-    const lines = linesOf(state)?.[occasion];
+    const lines = linesOf(speaker)?.[occasion];
 
     if (
       !lines?.length ||
@@ -462,12 +349,13 @@ export function chatter(options: {
     return target === state && isLinkedAttackInProgress(holdState);
   }
 
-  function linesOf(state: UnitState): Lines | undefined {
-    if (state === units.player) {
-      return PLAYER_LINES;
-    }
+  function linesOf({ state, definition }: Unit): Lines | undefined {
+    return state === units.player ? PLAYER_LINES : definition.lines;
+  }
 
-    return state.role === undefined ? undefined : ENEMY_LINES[state.role];
+  /** Whether this is somebody, rather than a thing or a bubble. */
+  function isFigure({ standing }: UnitState): boolean {
+    return !isSize(standing, UnitSize.Prop) && !isSize(standing, UnitSize.Bubble);
   }
 
   function onScreen(unit: Unit): boolean {
@@ -488,18 +376,17 @@ export function chatter(options: {
       const { state } = unit;
       const known = memories.get(state);
       const side = Math.sign(state.x - units.player.x);
-      const image = state.shownPose?.image;
-
+      const pose = state.shownPose;
       const arrived = known?.arrived === true || onScreen(unit);
 
-      memories.set(state, { health: state.health, image, side, arrived });
+      memories.set(state, { health: state.health, pose, side, arrived });
 
       if (state === units.player) {
-        yield* observePlayer(unit, known, image);
+        yield* observePlayer(unit, known);
       } else if (arrived && known?.arrived !== true) {
         // A unit walks on some turns after it joins the street.
-        if (player && state.role === 'bomb') {
-          yield { speaker: player, occasion: 'bomb' };
+        if (player && unit.definition.attributes.alarming) {
+          yield { speaker: player, occasion: 'alarm' };
         } else {
           yield { speaker: unit, occasion: 'arrive' };
         }
@@ -511,7 +398,7 @@ export function chatter(options: {
         yield { speaker: unit, occasion: down ? 'defeated' : 'hurt' };
 
         // If the loser keeps quiet, the player may have the word instead.
-        if (player && down && !isDepleted(known.health) && linesOf(state) !== undefined) {
+        if (player && down && !isDepleted(known.health) && isFigure(state)) {
           yield { speaker: player, occasion: 'knockout' };
         }
       } else if (side !== known.side && jumpHeight(units.player) > 0) {
@@ -520,12 +407,10 @@ export function chatter(options: {
     }
   }
 
-  function* observePlayer(
-    unit: Unit,
-    known: Memory | undefined,
-    image: string | undefined,
-  ): Iterable<Remark> {
-    idleTurns = image === 'player/fighting-stance' ? idleTurns + 1 : 0;
+  function* observePlayer(unit: Unit, known: Memory | undefined): Iterable<Remark> {
+    const { shownPose: pose } = unit.state;
+
+    idleTurns = isStandingReady(pose) ? idleTurns + 1 : 0;
 
     if (idleTurns === IDLE_TURNS) {
       yield { speaker: unit, occasion: 'idle' };
@@ -535,17 +420,18 @@ export function chatter(options: {
       return;
     }
 
-    if (image === 'player/knockdown-face-down' && known.image !== image) {
+    if (isFaceDown(pose) && !isFaceDown(known.pose)) {
       yield { speaker: unit, occasion: 'knockedDown' };
     }
 
-    if (image?.startsWith(LIFT_IMAGES) === true && known.image?.startsWith(LIFT_IMAGES) !== true) {
+    if (isLiftingSomebody(pose) && !isLiftingSomebody(known.pose)) {
       yield { speaker: unit, occasion: 'lift' };
     }
 
     // Only a blow gets a laugh. The clock also drains his health, with him on his feet.
-    if (unit.state.health < known.health && image?.startsWith('player/knock') === true) {
-      const striker = strikerOf();
+    if (unit.state.health < known.health && isKnockedAbout(pose)) {
+      // Whoever has left since has nobody to laugh at.
+      const striker = units.present().find(({ state }) => state === lastHitter);
 
       lastHitter = undefined;
 
@@ -553,19 +439,6 @@ export function chatter(options: {
         yield { speaker: striker, occasion: 'gloat' };
       }
     }
-  }
-
-  /** The enemy behind the last blow to the player, directly or by what it threw. */
-  function strikerOf(): Unit | undefined {
-    if (!lastHitter) {
-      return undefined;
-    }
-
-    const thrower = THROWERS[lastHitter.role];
-
-    return thrower === undefined
-      ? units.unitOf(lastHitter.state)
-      : units.present().find(({ state }) => state.role === thrower);
   }
 
   function* misses(present: readonly Unit[]): Iterable<Remark> {
@@ -577,8 +450,7 @@ export function chatter(options: {
         const crowded = present.some(
           ({ state }) =>
             state !== attacker &&
-            state.role !== undefined &&
-            ENEMY_LINES[state.role] !== undefined &&
+            isFigure(state) &&
             Math.abs(state.x - attacker.x) < NOBODY_NEAR_UNITS,
         );
 
@@ -588,21 +460,4 @@ export function chatter(options: {
       }
     }
   }
-}
-
-/** A 32-bit linear congruential generator. */
-const MULTIPLIER = 1664525;
-const INCREMENT = 1013904223;
-const WORD_BITS = 32;
-const STATES = 2 ** WORD_BITS;
-
-/** A small repeatable generator of its own, so that small talk never draws from the game's numbers. */
-export function cosmeticRandom(start: number): RandomInteger {
-  let value = start >>> 0;
-
-  return (limit) => {
-    value = (Math.imul(value, MULTIPLIER) + INCREMENT) >>> 0;
-
-    return Math.floor((value / STATES) * limit);
-  };
 }

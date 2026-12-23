@@ -4,20 +4,23 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import artwork from '../dist/compiled-artwork.js';
 import { game as createGame } from '../dist/game/game.js';
+import { cast } from '../dist/playfield/cast.js';
 import { streetScenery } from '../dist/playfield/drawing.js';
 import {
   BUBBLE_TURNS,
   chatter,
-  cosmeticRandom,
   IDLE_TURNS,
   LULL_TURNS,
   OPENING_TURNS,
+  PLAYER_LINES,
   QUIET_TURNS,
-  spokenWords,
   UNIT_QUIET_TURNS,
 } from '../dist/playfield/chatter.js';
 import { SpawnBehavior } from '../dist/units/action.js';
+import { enemy } from '../dist/units/declaration.js';
+import { FAMILIES } from '../dist/units/families.js';
 import { STEP_MS } from '../dist/timing.js';
+import { cosmeticRandom } from '../dist/utils.js';
 import { StopRun } from '../dist/testing/stop-run.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { holdButtons } from './adapters/buttons.mjs';
@@ -25,6 +28,9 @@ import { startCast } from './adapters/play-stage.mjs';
 import { bringIn } from './adapters/street-units.mjs';
 import { font } from './adapters/node-font.mjs';
 import { seededRandom } from './browser-e2e/seeded-random.mjs';
+
+const KINDS = cast().kinds;
+const POSES = KINDS.player.poses.poses;
 
 /** A street of stand-ins: only what the small talk reads. */
 function street(randomInteger = () => 0) {
@@ -36,9 +42,14 @@ function street(randomInteger = () => 0) {
       y: 236,
       health: 5,
       partner: undefined,
+      standing: { size: KINDS[role].attributes.size },
       shownPose: { image: `${role}/stand` },
     };
-    const unit = { state, sprite: () => ({ left: state.x, top: 150 }) };
+    const unit = {
+      state,
+      definition: KINDS[role],
+      sprite: () => ({ left: state.x, top: 150 }),
+    };
 
     units.push(unit);
 
@@ -159,7 +170,7 @@ test('the player comments on a fall, on a swing at nothing and on standing about
   const fall = street();
 
   fall.turns(OPENING_TURNS);
-  fall.player.state.shownPose = { image: 'player/knockdown-face-down' };
+  fall.player.state.shownPose = POSES.KnockdownFaceDown;
   fall.talk.turn();
   assert.equal(fall.talk.bubble?.word, 'oof');
 
@@ -180,7 +191,7 @@ test('the player comments on a fall, on a swing at nothing and on standing about
 
   const idle = street();
 
-  idle.player.state.shownPose = { image: 'player/fighting-stance' };
+  idle.player.state.shownPose = POSES.FightingStance;
   idle.turns(IDLE_TURNS - 1);
   assert.equal(idle.talk.bubble, undefined);
   idle.talk.turn();
@@ -190,7 +201,12 @@ test('the player comments on a fall, on a swing at nothing and on standing about
 test('whoever threw the thing gets the last laugh, and a bomb worries the player', () => {
   const purse = street();
   const granny = purse.add('granny', 250);
+
+  // Another granny has nothing to laugh at.
+  purse.add('granny', 220);
   const thrown = purse.add('granny-purse', 120);
+
+  thrown.state.partner = granny.state;
 
   purse.turns(OPENING_TURNS);
   purse.talk.swung(thrown.state, true);
@@ -198,7 +214,7 @@ test('whoever threw the thing gets the last laugh, and a bomb worries the player
   thrown.state.role = undefined;
   hurt(purse, purse.player);
   assert.equal(purse.talk.bubble, undefined, 'the clock draining him is no hit');
-  purse.player.state.shownPose = { image: 'player/knockback-leaning' };
+  purse.player.state.shownPose = POSES.KnockbackLeaning;
   hurt(purse, purse.player);
   assert.equal(purse.talk.bubble?.speaker, granny);
   assert.equal(purse.talk.bubble.word, 'ha');
@@ -334,9 +350,11 @@ test('while the street scrolls, a bubble stays over the spot where it was said',
     motion: { speed: 0 },
     shownFrame: { framesLeft: 1 },
     shownPose: { image: 'thug/stand' },
+    standing: { size: 'ordinary' },
   };
   const speaker = {
     state,
+    definition: KINDS.thug,
     drawnPose: (shown) => shown,
     sprite: () => ({
       image: 'thug/stand',
@@ -352,6 +370,7 @@ test('while the street scrolls, a bubble stays over the spot where it was said',
   };
   const player = {
     state: { role: 'player', x: 60, health: 5 },
+    definition: KINDS.player,
     drawnPose: () => undefined,
     sprite: () => undefined,
   };
@@ -442,7 +461,7 @@ test('the player crows over a beaten enemy and grunts as he hoists one up', () =
   const lift = street();
 
   lift.turns(OPENING_TURNS);
-  lift.player.state.shownPose = { image: 'player/overhead-lift-bent-arms' };
+  lift.player.state.shownPose = POSES.OverheadLiftBentArms;
   lift.talk.turn();
   assert.equal(lift.talk.bubble?.speaker, lift.player);
   assert.equal(lift.talk.bubble.word, 'hmph');
@@ -458,8 +477,58 @@ test('the player crows over a beaten enemy and grunts as he hoists one up', () =
   assert.equal(knockout.talk.bubble.word, 'ha');
 });
 
+test('an enemy with nothing to say is an enemy all the same', () => {
+  for (const role of ['biker', 'cat']) {
+    const knockout = street();
+    const silent = knockout.add(role);
+
+    silent.state.health = 1;
+    knockout.turns(OPENING_TURNS);
+    hurt(knockout, silent);
+    assert.equal(knockout.talk.bubble?.speaker, knockout.player, `he crows over the ${role}`);
+    assert.equal(knockout.talk.bubble.word, 'ha');
+
+    const miss = street();
+
+    miss.add(role, 150);
+    miss.turns(OPENING_TURNS);
+    miss.talk.swung(miss.player.state, false);
+    miss.talk.turn();
+    assert.equal(miss.talk.bubble, undefined, `a miss beside the ${role} is just a miss`);
+  }
+
+  const thing = street();
+
+  thing.add('basketball', 150);
+  thing.turns(OPENING_TURNS);
+  thing.talk.swung(thing.player.state, false);
+  thing.talk.turn();
+  assert.equal(thing.talk.bubble?.word, 'confused', 'a ball in the air is nobody');
+});
+
+test('a street can bring an enemy with words of its own', () => {
+  const heckler = enemy({
+    name: 'heckler',
+    lines: { hurt: ['rude'] },
+    poses: {
+      Stand: { picture: null, anchor: 24, hurt: { near: 8, far: 24, floor: 6, ceiling: 60 } },
+    },
+    enters: { right: {} },
+    unit: () => () => undefined,
+  });
+
+  assert.deepEqual(cast([...FAMILIES, heckler]).kinds.heckler.lines, { hurt: ['rude'] });
+  assert.throws(
+    () => enemy({ name: 'mute', lines: { hurt: 'rude' }, poses: {}, enters: {}, unit: () => {} }),
+    /lines/,
+  );
+});
+
 test('every word that can be said has a picture, and every picture is used', () => {
-  assert.deepEqual([...spokenWords()].sort(), [...artwork.bubbles.keys()].sort());
+  const lines = [PLAYER_LINES, ...Object.values(KINDS).flatMap((kind) => kind.lines ?? [])];
+  const words = new Set(lines.flatMap((said) => Object.values(said).flat()));
+
+  assert.deepEqual([...words].sort(), [...artwork.bubbles.keys()].sort());
 });
 
 test('the cosmetic generator repeats and stays within its limit', () => {
@@ -630,40 +699,73 @@ test('on a real street the player sighs when left alone and frets over a bomb', 
   assert.equal(talk.bubble?.word, 'yikes');
 });
 
-test('on a real street a thrown purse that lands gets its granny a laugh', () => {
-  const stage = startCast({
-    cast: [{ preset: 'granny-from-right', x: 230 }],
-    talk: { artwork, chatterInteger: () => 0 },
+for (const { preset, thing, others = [] } of [
+  { preset: 'granny-from-right', thing: 'granny-purse' },
+  { preset: 'granny-from-right', thing: 'granny-purse', others: ['granny-from-right'] },
+  { preset: 'businessman', thing: 'brick-phone' },
+  { preset: 'street-girl-from-right', thing: 'stiletto' },
+]) {
+  test(`on a real street a ${thing} that lands gets its thrower a laugh, ${others.length} like it standing by`, () => {
+    const stage = startCast({
+      cast: [...others, preset].map((name, place) => ({ preset: name, x: 250 - 20 * place })),
+      talk: { artwork, chatterInteger: () => 0 },
+    });
+    const { chatter: talk, units } = stage.game.playfield;
+
+    // Let the street's opening quiet pass.
+    for (let turn = 0; turn < OPENING_TURNS; turn++) {
+      talk.turn();
+    }
+
+    // The last to come in lets go of it, as in a move of its own.
+    const thrower = units.present().at(-1);
+
+    thrower.face('partner');
+    assert.ok(
+      thrower.launch({
+        kind: thing,
+        behavior: SpawnBehavior.Default,
+        xOffset: 10,
+        yOffset: 45,
+        inheritFacing: true,
+      }),
+    );
+
+    const health = stage.player.health;
+
+    for (let turn = 0; turn < 40 && talk.bubble === undefined; turn++) {
+      stage.update();
+      talk.turn();
+    }
+
+    assert.ok(stage.player.health < health, 'it lands');
+    assert.equal(talk.bubble?.speaker, thrower);
+    assert.equal(talk.bubble.word, 'ha');
   });
-  const { chatter: talk, units } = stage.game.playfield;
+}
 
-  // Let the street's opening quiet pass.
-  for (let turn = 0; turn < OPENING_TURNS; turn++) {
-    talk.turn();
-  }
+// Thrown at a player who just stands there, these two seldom land.
+for (const { preset, thing } of [
+  { preset: 'dribbler', thing: 'basketball' },
+  { preset: 'gorilla', thing: 'banana' },
+]) {
+  test(`a ${thing} in flight belongs to the ${preset} who threw it`, () => {
+    const { units } = startCast({ cast: [{ preset }] }).game.playfield;
+    const thrower = units.present().at(-1);
 
-  // The granny lets go of her purse, as her own move does.
-  const granny = units.present().find(({ state }) => state.role === 'granny');
+    assert.ok(
+      thrower.launch({
+        kind: thing,
+        behavior: SpawnBehavior.Default,
+        xOffset: 24,
+        yOffset: 45,
+        inheritFacing: true,
+      }),
+    );
 
-  granny.face('partner');
-  assert.ok(
-    granny.launch({
-      kind: 'granny-purse',
-      behavior: SpawnBehavior.Default,
-      xOffset: 10,
-      yOffset: 45,
-      inheritFacing: true,
-    }),
-  );
+    const { state } = units.present().find((unit) => unit.state.role === thing);
 
-  const health = stage.player.health;
-
-  for (let turn = 0; turn < 40 && talk.bubble === undefined; turn++) {
-    stage.update();
-    talk.turn();
-  }
-
-  assert.ok(stage.player.health < health, 'the purse lands');
-  assert.equal(talk.bubble?.speaker, granny);
-  assert.equal(talk.bubble.word, 'ha');
-});
+    assert.equal(state.standing.size, 'prop');
+    assert.equal(state.partner, thrower.state);
+  });
+}

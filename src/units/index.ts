@@ -1,7 +1,7 @@
 /** What the units know of the game: every interface it hands them. A test hands them its own. */
 
 import type { GameParameters } from '../parameters.js';
-import type { Attributes } from './enemies/index.js';
+import type { Attributes, EnemyLines, Portrait } from './enemies/index.js';
 import type { Hit, StrikeOrigin } from './hit.js';
 import type { UnitSignal } from './signal.js';
 import type { Cue } from '../audio/index.js';
@@ -21,6 +21,10 @@ export const PLAYER_KIND = 'player';
 export interface UnitDefinition {
   readonly unit: UnitFactory;
   readonly attributes: Attributes;
+  /** Its small talk, if it has any. */
+  readonly lines: EnemyLines | undefined;
+  /** Its face on the status panel, if it has one of its own. */
+  readonly portrait: Portrait | undefined;
   readonly hits: Readonly<Record<string, Hit>>;
   /** A custom enemy may borrow a different kind's artwork. */
   readonly appearance: string;

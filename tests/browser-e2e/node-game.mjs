@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../dist/game/game.js';
 import artwork from '../../dist/compiled-artwork.js';
-import { cosmeticRandom } from '../../dist/playfield/chatter.js';
+import { cosmeticRandom } from '../../dist/utils.js';
 import { streetShake } from '../../dist/sounds/street-shake.js';
 import { testHost } from '../../dist/testing/test-host.js';
 import { seededRandom } from './seeded-random.mjs';

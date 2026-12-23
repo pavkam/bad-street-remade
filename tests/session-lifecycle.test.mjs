@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { bonusCases } from './pins/time-bonus/time-bonus-cases.mjs';
 import { drawnBy } from './adapters/recording-surface.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
+import { fighter } from './adapters/shipped.mjs';
 
 for (const insert of [false, true]) {
   test(`final life returns to the menu ${insert ? 'after editing the high score' : 'with no qualifying score'}`, async () => {
@@ -85,7 +86,7 @@ test('a stage begins with full teeth and no opponent on the panel, whatever the 
     }
 
     if (name === 'stage.frame.after' && ++frames === 5) {
-      game.hud.showStamina(3, { state: { role: 'thug', health: 2 } });
+      game.hud.showStamina(3, fighter('thug', 2));
       assert.notDeepEqual(pictures(game), first);
       game.playfield.units.player.health = 3;
       active.stage = 'clearing';

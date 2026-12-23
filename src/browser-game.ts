@@ -3,7 +3,6 @@ import { AUDIO_POLL_MS } from './audio/time.js';
 import { browserAudioSink } from './audio/browser-audio-sink.js';
 import { game } from './game/game.js';
 import { browserScores } from './lobby/browser-scores.js';
-import { cosmeticRandom } from './playfield/chatter.js';
 import type { Game, GameArtwork, GameOptions, TimingProvider } from './game/index.js';
 import { validateGame } from './game/validation.js';
 import { DisplayAspectRatio } from './geometry.js';
@@ -11,6 +10,7 @@ import { browserRenderer } from './rendering/browser-renderer.js';
 import { canvasFont } from './rendering/canvas-font.js';
 import type { Font, Renderer } from './rendering/index.js';
 import {
+  cosmeticRandom,
   requiredElement,
   validateBoolean,
   validateInteger,
@@ -55,10 +55,11 @@ function boast(score: number): string {
 
 /**
  * Use the page's controls by default. Custom pages can supply their own streets and enemies. Only the
- * game as shipped keeps its high scores in the browser: other streets pay other points.
+ * game as shipped keeps its high scores in the browser: other streets, or another order, pay other
+ * points.
  */
 export function browserGame(
-  options: Pick<GameOptions, 'streets' | 'nextStreetIndex' | 'families'> & {
+  options: Pick<GameOptions, 'streets' | 'streetOrder' | 'nextStreetIndex' | 'families'> & {
     elements?: {
       canvas: HTMLCanvasElement;
       /** Without a button the game starts at once and sound waits for the first gesture. */
@@ -75,6 +76,7 @@ export function browserGame(
 
   const {
     streets,
+    streetOrder,
     nextStreetIndex,
     families,
     onStart,
@@ -86,7 +88,7 @@ export function browserGame(
     },
   } = options;
 
-  validateGame({ streets, nextStreetIndex, families });
+  validateGame({ streets, streetOrder, nextStreetIndex, families });
   validateObject(elements, 'elements');
 
   if (onStart !== undefined && typeof onStart !== 'function') {
@@ -154,10 +156,11 @@ export function browserGame(
       speaker,
       renderer,
       streets,
+      streetOrder,
       nextStreetIndex,
       families,
       chatterInteger: smallTalk,
-      scoreStore: streets || play ? undefined : browserScores,
+      scoreStore: streets || streetOrder || nextStreetIndex || play ? undefined : browserScores,
     });
 
     if (godMode) {

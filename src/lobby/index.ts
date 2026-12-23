@@ -17,7 +17,7 @@ export interface Lobby {
   point(x: number, y: number, activate: boolean): boolean;
   /** The address a picture on the visible menu leads to, at a place in percentages of the game canvas. */
   linkAt(x: number, y: number): string | undefined;
-  /** Unlock the menu choice of a reached street, up to the seventh of the menu's order. */
+  /** Unlock the menu's choices up to a reached street, in the menu's order. */
   offerStreet(streetIndex: number): void;
   /** Put the menu's choice on a zero-based place in its order of streets, as far as it offers them. */
   chooseStage(place: number): void;

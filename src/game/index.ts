@@ -100,14 +100,15 @@ export interface GameOptions {
   /** The playable streets; the shipped ones by default. */
   readonly streets?: readonly Street[] | undefined;
   /**
-   * The order the title menu offers the streets in, as indexes of `streets`: the menu's first
-   * street is the first of this order, and a game started on a street shows its place here as the
-   * stage number. List order by default; the shipped streets use their route.
+   * The order of the streets, as indexes of `streets`: the title menu offers them in it, a game
+   * started on a street shows its place here as the stage number, and clearing a street leads to
+   * the next. List order by default; the shipped streets use their route.
    */
   readonly streetOrder?: readonly number[] | undefined;
   /**
    * Choose a zero-based successor on completion, or nothing when the street cleared was the last
-   * one: the game is then won. Custom lists normally advance in order and loop.
+   * one: the game is then won. By default `streetOrder` decides, and begins again after its last
+   * street; only the shipped route ends there.
    */
   readonly nextStreetIndex?: ((index: number) => number | undefined) | undefined;
   /** Shared families available alongside each street’s own units. Defaults to the shipped cast. */

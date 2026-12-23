@@ -12,6 +12,9 @@ import { Band, body, Span } from '../shared/bodies.js';
 import { hop, step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
 import { STRIDE, walkOffLeft } from './walks.js';
+import grin from '../../../assets/graphics/hud/bulldog-grin.png';
+import gag from '../../../assets/graphics/hud/bulldog-pant.png';
+import ouch from '../../../assets/graphics/hud/bulldog-ouch.png';
 
 /** Every pose is hit in the same place; only the drawing differs. */
 const BODY = { anchor: 48, hurt: body(Span.broad, Band.low) } as const;
@@ -32,6 +35,15 @@ const LEAP = [9, 7, 5, 1, 0, -1, -5, -7] as const;
 /** The bulldog trots in from the left edge, bites, and gives up after a while. */
 export const bulldog = enemy({
   name: 'bulldog',
+  portrait: { panting: true, rest: grin, idle: gag, dazed: ouch },
+  lines: {
+    jumpedOver: ['woof', 'confused'],
+    defeated: ['woof'],
+    hurt: ['woof', 'ow'],
+    gloat: ['woof', 'grr'],
+    arrive: ['woof', 'grr'],
+    banter: ['woof', 'grr', 'confused'],
+  },
   companions: [speechBubble],
   // Kicked dirt goes over a dog's head, even one in the air.
   attributes: { health: 5, timeoutMilliseconds: 26667, unanswered: [Impact.Dust] },

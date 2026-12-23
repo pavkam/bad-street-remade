@@ -1,5 +1,6 @@
 import type { UnitFactory } from '../unit.js';
 import { enemyUnit } from './enemy.js';
+import type { Portrait } from './index.js';
 import { CenterBand, ENTER_FROM_RIGHT_X } from '../../geometry.js';
 import { Facing } from '../facing.js';
 import { Interruption, type UnitState } from '../state.js';
@@ -12,6 +13,9 @@ import { enterFacingLeftAt } from '../entry.js';
 import { step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
 import { coatFlap } from '../../sounds/index.js';
+import grin from '../../../assets/graphics/hud/shorty-grin.png';
+import gag from '../../../assets/graphics/hud/shorty-idle.png';
+import ouch from '../../../assets/graphics/hud/shorty-ouch.png';
 
 /** Where he comes in again on the right. */
 const RIGHT_ENTRY_X = 479;
@@ -235,9 +239,21 @@ export const shortyUnit: UnitFactory = (game, state) => {
 /** He enters this far nearer the street than the usual entry from the right. */
 const ENTRY_NEARER_UNITS = 40;
 
+/** His face on the status panel. Invisible or not, he keeps his hat. */
+export const shortyPortrait: Portrait = { rest: grin, idle: gag, dazed: ouch };
+
 /** Shorty opens his coat to drop a bomb or a heart. */
 export const shorty = enemy({
   name: 'shorty',
+  portrait: shortyPortrait,
+  lines: {
+    jumpedOver: ['eek'],
+    defeated: ['zoinks', 'eek'],
+    hurt: ['eek'],
+    gloat: ['ha'],
+    arrive: ['oi', 'eek'],
+    banter: ['oi', 'ha', 'eek'],
+  },
   attributes: { health: 10, timeoutMilliseconds: 7111 },
   // He is hit where these boxes say, which is not always where he is drawn.
   poses: {

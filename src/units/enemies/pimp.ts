@@ -10,6 +10,9 @@ import { hit } from '../hit.js';
 import { step } from '../shared/frames.js';
 import { pimpCrew, streetGirl } from './street-girl.js';
 import type { UnitSequence } from '../unit-script.js';
+import grin from '../../../assets/graphics/hud/pimp-grin.png';
+import gag from '../../../assets/graphics/hud/pimp-idle.png';
+import ouch from '../../../assets/graphics/hud/pimp-ouch.png';
 
 // His choices, in percent.
 /** At a stride with the player beyond the back of his hand, he stops and calls one of his girls. */
@@ -51,6 +54,15 @@ const COMPOSURE_MS = 667;
  */
 export const pimp = enemy({
   name: 'pimp',
+  portrait: { rest: grin, idle: gag, dazed: ouch },
+  lines: {
+    jumpedOver: ['wha', 'oi'],
+    defeated: ['bruh'],
+    hurt: ['oi', 'yikes'],
+    gloat: ['ha'],
+    arrive: ['oi'],
+    banter: ['oi', 'ha', 'meh'],
+  },
   attributes: { health: 6 },
   enters: { right: {} },
   companions: [speechBubble, streetGirl],

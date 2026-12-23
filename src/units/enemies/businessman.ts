@@ -10,6 +10,9 @@ import { hit } from '../hit.js';
 import { Band } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
+import grin from '../../../assets/graphics/hud/businessman-grin.png';
+import gag from '../../../assets/graphics/hud/businessman-idle.png';
+import ouch from '../../../assets/graphics/hud/businessman-ouch.png';
 
 // His choices, in percent.
 /** After a stride out of the briefcase's reach he stops and throws his phone. */
@@ -37,6 +40,15 @@ const BACK_AWAY_STRIDES = 2;
  */
 export const businessman = enemy({
   name: 'businessman',
+  portrait: { rest: grin, idle: gag, dazed: ouch },
+  lines: {
+    jumpedOver: ['wha', 'rude'],
+    defeated: ['nope'],
+    hurt: ['rude', 'yikes'],
+    gloat: ['ha', 'meh'],
+    arrive: ['hmph'],
+    banter: ['hmph', 'meh', 'nope'],
+  },
   attributes: { health: 4 },
   enters: { right: {} },
   companions: [brickPhone],

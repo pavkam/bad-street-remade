@@ -1428,8 +1428,40 @@ export function kickHeldOut(player: UnitState): Hit | undefined {
 }
 
 /** Whether the cat is on his face in the picture he shows. */
-export function hasCatOnFace(player: UnitState): boolean {
-  return player.shownPose?.image?.startsWith('player/cat-on-face') === true;
+export function hasCatOnFace({ shownPose }: UnitState): boolean {
+  return (
+    shownPose === poses.CatOnFaceFirst ||
+    shownPose === poses.CatOnFaceSecond ||
+    shownPose === poses.CatOnFaceThird ||
+    shownPose === poses.CatOnFaceFourth
+  );
+}
+
+/** Whether he just stands there, fists up, in this pose. */
+export function isStandingReady(shown: Pose | undefined): boolean {
+  return shown === poses.FightingStance;
+}
+
+/** Whether he holds somebody over his head in this pose. */
+export function isLiftingSomebody(shown: Pose | undefined): boolean {
+  return shown === poses.OverheadLiftBentArms || shown === poses.OverheadLiftStraightArms;
+}
+
+/** Whether he lies on his face in this pose. */
+export function isFaceDown(shown: Pose | undefined): boolean {
+  return shown === poses.KnockdownFaceDown;
+}
+
+/** Whether a blow has him reeling or on the ground in this pose. */
+export function isKnockedAbout(shown: Pose | undefined): boolean {
+  return (
+    shown === poses.KnockbackLeaning || shown === poses.KnockbackStumbling || isFaceDown(shown)
+  );
+}
+
+/** Whether his foot is out scuffing the street in this pose. */
+export function isScuffing(shown: Pose | undefined): boolean {
+  return shown === poses.DustKickScuff;
 }
 
 /** The cat's paws go round this many times while it clings: about three seconds in all. */

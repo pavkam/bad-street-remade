@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hud } from '../dist/hud/hud.js';
+import { cast } from '../dist/playfield/cast.js';
+import { enemy } from '../dist/units/declaration.js';
 import { FAMILIES } from '../dist/units/families.js';
 import { UnitSize } from '../dist/units/unit-size.js';
-import { MUGSHOT_ROLES } from './adapters/artwork.mjs';
+import { fighter, unitKinds } from './adapters/shipped.mjs';
 import { drawnBy } from './adapters/recording-surface.mjs';
 
 const font = {
@@ -34,8 +36,6 @@ function idle(panel, updates = 72) {
   });
 }
 
-const fighter = (role, health = 5) => ({ state: { role, health } });
-
 test('every shipped enemy has its own portrait at rest, in its gag and dazed', () => {
   // A fighting unit is one with a pose in the shipped families that is bigger than a prop.
   const shipped = FAMILIES.flatMap((family) => Object.entries(family.kinds))
@@ -44,9 +44,12 @@ test('every shipped enemy has its own portrait at rest, in its gag and dazed', (
     )
     .map(([name]) => name);
 
-  assert.deepEqual([...new Set(shipped)].sort(), [...MUGSHOT_ROLES, 'bomb-drop'].sort());
+  for (const role of shipped) {
+    assert.ok(unitKinds[role].portrait, `${role} has a portrait`);
+  }
 
-  for (const role of MUGSHOT_ROLES) {
+  // The bomb drop has Shorty's.
+  for (const role of shipped.filter((name) => name !== 'bomb-drop')) {
     const panel = display();
     const foe = fighter(role);
     const idlePose = role === 'bulldog' ? 'pant' : 'idle';
@@ -103,6 +106,32 @@ test('strangers without a portrait get the mascot', () => {
     panel.showStamina(10, fighter(role));
     assert.equal(face(panel), 'bulldog-grin', String(role));
   }
+});
+
+test('an enemy of a street’s own brings its face with it', () => {
+  const face28 = (name) => ({ ...unitKinds.thug.portrait.rest, name });
+  const portrait = { rest: face28('calm'), idle: face28('winks'), dazed: face28('stars') };
+  const stranger = enemy({
+    name: 'stranger',
+    portrait,
+    poses: {
+      Stand: { picture: null, anchor: 24, hurt: { near: 8, far: 24, floor: 6, ceiling: 60 } },
+    },
+    enters: { right: {} },
+    unit: () => () => undefined,
+  });
+  const panel = display();
+  const foe = {
+    state: { role: 'stranger', health: 5 },
+    definition: cast([...FAMILIES, stranger]).kinds.stranger,
+  };
+
+  panel.showStamina(10, foe);
+  assert.equal(face(panel), 'calm');
+  assert.ok(idle(panel).includes('winks'));
+  foe.state.health = 4;
+  panel.showStamina(10, foe);
+  assert.equal(face(panel), 'stars');
 });
 
 test('a departing fighter keeps the portrait while the bar still shows it', () => {

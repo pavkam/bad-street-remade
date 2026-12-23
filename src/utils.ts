@@ -115,6 +115,23 @@ export function randomInteger(exclusiveMaximum: number): number {
   return Math.floor(Math.random() * exclusiveMaximum);
 }
 
+/** A 32-bit linear congruential generator. */
+const MULTIPLIER = 1664525;
+const INCREMENT = 1013904223;
+const WORD_BITS = 32;
+const STATES = 2 ** WORD_BITS;
+
+/** Repeatable random numbers for what only shows, such as small talk, so that it never draws from the game's. */
+export function cosmeticRandom(start: number): RandomInteger {
+  let value = start >>> 0;
+
+  return (limit) => {
+    value = (Math.imul(value, MULTIPLIER) + INCREMENT) >>> 0;
+
+    return Math.floor((value / STATES) * limit);
+  };
+}
+
 /** The page's element a selector names, which must be there and of this type. */
 export function requiredElement<T extends Element>(selector: string, elementType: new () => T): T {
   const element = document.querySelector(selector);

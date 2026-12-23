@@ -4,7 +4,7 @@
 //
 // and open dist/promenade-page.html from `npm start`.
 import { type BrowserGame, browserGame } from 'badstr/browser-game.js';
-import { nextShippedStreetIndex, SHIPPED_STREETS } from 'badstr/streets/shipped-streets.js';
+import { SHIPPED_ROUTE, SHIPPED_STREETS } from 'badstr/streets/shipped-streets.js';
 import { promenadeStreet } from './street.js';
 
 /** Build the page for the example's custom street. */
@@ -14,7 +14,7 @@ export function start(): BrowserGame {
     onStart(game) {
       Object.assign(globalThis, { trialGame: game });
     },
-    nextStreetIndex: nextShippedStreetIndex,
+    streetOrder: SHIPPED_ROUTE,
     streets: [promenadeStreet(), ...SHIPPED_STREETS.slice(1)],
   });
 }

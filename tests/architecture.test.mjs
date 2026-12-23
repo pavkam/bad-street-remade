@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
+import { FAMILIES } from '../dist/units/families.js';
+import { PLAYER_KIND } from '../dist/units/index.js';
 
 function files(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
@@ -135,6 +137,7 @@ test('units can request moves without controlling the street or deciding who is 
     );
   }
 
+  // demo-player.ts may: it looks at the units on the street, as a person at the keyboard does.
   for (const file of ['src/game/game.ts', 'src/game/stage-play.ts']) {
     assert.doesNotMatch(readFileSync(file, 'utf8'), /\.(?:units|encounter|camera|spawner)\b/, file);
   }
@@ -173,6 +176,20 @@ test('an enemy that uses another enemy brings it along', async () => {
 
   for (const exception of exceptions) {
     assert.ok(seen.has(exception), `${exception}: no longer so`);
+  }
+});
+
+test('the playfield, the HUD, the game and the lobby name no kind of unit but the player', () => {
+  const kinds = FAMILIES.flatMap((family) => Object.keys(family.kinds)).filter(
+    (kind) => kind !== PLAYER_KIND,
+  );
+  const named = new RegExp(`(['"\`])(?:${kinds.join('|')})\\1`, 'g');
+
+  // What sets a unit apart belongs in its declaration, where a new one can state it too.
+  for (const file of ['playfield', 'hud', 'game', 'lobby'].flatMap((part) =>
+    files(`src/${part}`),
+  )) {
+    assert.deepEqual(readFileSync(file, 'utf8').match(named) ?? [], [], file);
   }
 });
 

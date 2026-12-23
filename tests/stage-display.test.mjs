@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { startOnStreet } from './adapters/session-probe.mjs';
 import { game as createGame } from '../dist/game/game.js';
+import { SHIPPED_ROUTE } from '../dist/streets/shipped-streets.js';
 
 // The route visits the streets in its own order, so the stage number and the street's place in the list differ.
 test('the displayed stage number counts streets while the street index follows progression', () => {
@@ -64,6 +65,31 @@ test('the menu unlocks streets by their place on the route, up to the last', () 
   assert.equal(game.lobby.furthestStage, 7, 'the Strip is the eighth');
   game.lobby.offerStreet(13);
   assert.equal(game.lobby.furthestStage, 13, 'the Plaza is the last');
+});
+
+test('play follows the order the menu offers, whoever the streets belong to', () => {
+  const [first, ...others] = createGame().streets;
+  // A list of its own in the shipped order, as the example pages have.
+  const game = createGame({ streets: [{ ...first }, ...others], streetOrder: SHIPPED_ROUTE });
+  const played = [0];
+
+  game.startSession(game.newGame());
+
+  while (game.stagePlay.enterNextStreet()) {
+    played.push(game.session.active.streetIndex);
+    assert.equal(game.session.active.stageNumber, played.length);
+    assert.equal(game.lobby.furthestStage, Math.max(2, played.length - 1), 'one more at a time');
+  }
+
+  assert.deepEqual(played, SHIPPED_ROUTE, 'and the shipped route ends in a win');
+
+  const ordered = createGame({ streets: [first, ...others], streetOrder: [2, 0] });
+
+  ordered.startSession(ordered.newGame(2));
+  ordered.stagePlay.enterNextStreet();
+  assert.equal(ordered.session.active.streetIndex, 0);
+  ordered.stagePlay.enterNextStreet();
+  assert.equal(ordered.session.active.streetIndex, 2, 'any other order begins again');
 });
 
 test('a game with its own streets orders its menu by the list unless it names an order', () => {

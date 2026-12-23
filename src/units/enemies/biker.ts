@@ -12,6 +12,9 @@ import { hit } from '../hit.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import type { BehaviorFactory, UnitSequence } from '../unit-script.js';
+import grin from '../../../assets/graphics/hud/biker-grin.png';
+import gag from '../../../assets/graphics/hud/biker-idle.png';
+import ouch from '../../../assets/graphics/hud/biker-ouch.png';
 
 const SCORE = 500;
 
@@ -35,6 +38,7 @@ export function riderState(): {
 /** The biker rides in from the left edge and through the street. */
 export const biker = enemy({
   name: 'biker',
+  portrait: { rest: grin, idle: gag, dazed: ouch },
   // A rider wears goggles: kicked dirt does nothing to him.
   attributes: { size: UnitSize.BothPlaces, health: 10, unanswered: [Impact.Dust] },
   poses: {

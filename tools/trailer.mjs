@@ -16,7 +16,7 @@ import artwork from '../dist/compiled-artwork.js';
 import fontUrl from '../dist/compiled-font.js';
 import { game as createGame } from '../dist/game/game.js';
 import { isOffscreen, worldCoordinate } from '../dist/geometry.js';
-import { cosmeticRandom } from '../dist/playfield/chatter.js';
+import { cosmeticRandom } from '../dist/utils.js';
 import { canvasFont } from '../dist/rendering/canvas-font.js';
 import { SHIPPED_ROUTE } from '../dist/streets/shipped-streets.js';
 import { StopRun } from '../dist/testing/stop-run.js';

@@ -6,6 +6,7 @@ import { colorOf, SCREEN_COLORS } from '../dist/rendering/color.js';
 import { surface } from '../dist/rendering/surface.js';
 import { DefaultResolution } from '../dist/geometry.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
+import { fighter } from './adapters/shipped.mjs';
 
 const { font, artwork } = STAND_IN_DISPLAY;
 const ground = colorOf(SCREEN_COLORS.ground);
@@ -95,7 +96,7 @@ test('both stamina bars show each segment in order and clear the whole enemy lin
   const { panel, screen } = display();
 
   for (let health = 0; health <= 10; health++) {
-    panel.showStamina(health, { state: { health: 10 - health } });
+    panel.showStamina(health, fighter(undefined, 10 - health));
     const picture = draw(panel, screen);
 
     for (const [row, filled, segment] of [
@@ -146,7 +147,7 @@ test('reset erases player data and restores the idle faces without touching the 
   panel.showPlayerLabel();
   panel.showPlayer({ stage: 42, score: 123456, lives: 5 });
   panel.showLeader({ name: 'ABC', score: 789 });
-  panel.showStamina(3, { state: { health: 5 } });
+  panel.showStamina(3, fighter());
   draw(panel, screen);
   screen.pixels.fill(0, width * 30);
   panel.reset();
@@ -163,7 +164,7 @@ test('the entire HUD scales independently on each axis, including right-aligned 
   panel.showPlayer({ score: 123456, lives: 5, stage: 42 });
   panel.showLeader({ name: 'ABC', score: 789 });
   panel.showTime(120);
-  panel.showStamina(7, { state: { health: 4 } });
+  panel.showStamina(7, fighter(undefined, 4));
   const original = draw(panel, screen);
 
   for (const [across, down] of [

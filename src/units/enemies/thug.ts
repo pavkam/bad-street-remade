@@ -21,6 +21,9 @@ import { Band } from '../shared/bodies.js';
 import { step } from '../shared/frames.js';
 import type { Pose } from '../shared/pose-sheet.js';
 import type { BehaviorFactory, UnitSequence } from '../unit-script.js';
+import grin from '../../../assets/graphics/hud/thug-grin.png';
+import gag from '../../../assets/graphics/hud/thug-idle.png';
+import ouch from '../../../assets/graphics/hud/thug-ouch.png';
 
 // His choices, in percent.
 /** He lets the player pass without attacking. */
@@ -79,6 +82,15 @@ function returnStrokeX(x: number, facing: Facing): number {
 /** The thug carries his knife in the same picture as his body. */
 export const thug = enemy({
   name: 'thug',
+  portrait: { rest: grin, idle: gag, dazed: ouch },
+  lines: {
+    jumpedOver: ['wha', 'huh'],
+    defeated: ['bruh'],
+    hurt: ['yikes', 'ow'],
+    gloat: ['ha', 'meh'],
+    arrive: ['oi'],
+    banter: ['oi', 'meh', 'hmph', 'ha'],
+  },
   poses: {
     WalkLongStride: {
       frames: ['walk-heel-lift'],

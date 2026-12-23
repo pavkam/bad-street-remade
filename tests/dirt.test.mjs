@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dirt, DUSTED } from '../dist/playfield/dirt.js';
+import { dirt } from '../dist/playfield/dirt.js';
+import { DUSTED } from '../dist/units/enemies/index.js';
+import { unitPoses } from '../dist/units/families.js';
+
+const { poses } = unitPoses.player;
 
 const pictures = new Map(
   [
@@ -17,7 +21,7 @@ const pictures = new Map(
 /** A street with the player and one thug, and everything drawn on it. */
 function street({ scuffing = false, dusted = false, mirrored = false } = {}) {
   const player = {
-    state: { shownPose: { image: scuffing ? 'player/dust-kick-scuff' : 'player/fighting-stance' } },
+    state: { shownPose: scuffing ? poses.DustKickScuff : poses.FightingStance },
     control: { lastSelection: null },
   };
   const thug = {

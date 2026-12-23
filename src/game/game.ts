@@ -41,11 +41,7 @@ import { demoPlayer } from './demo-player.js';
 import { session as createSession } from './session.js';
 import type { HighScores, Lobby } from '../lobby/index.js';
 import { highScores } from '../lobby/high-scores.js';
-import {
-  nextShippedStreetIndex,
-  SHIPPED_ROUTE,
-  SHIPPED_STREETS,
-} from '../streets/shipped-streets.js';
+import { SHIPPED_ROUTE, SHIPPED_STREETS } from '../streets/shipped-streets.js';
 import { StagePlay } from './stage-play.js';
 import { lobby } from '../lobby/lobby.js';
 
@@ -107,6 +103,13 @@ export function game(options: GameOptions = {}): Game {
   let pendingCard: (() => Surface) | undefined;
   let godMode = false;
   let inPlay = false;
+
+  /** The shipped route ends, and the game is won. Any other order begins again. */
+  function nextStop(streetIndex: number): number | undefined {
+    const next = streetOrder[streetOrder.indexOf(streetIndex) + 1];
+
+    return next ?? (streetOrder === SHIPPED_ROUTE ? undefined : streetOrder[0]);
+  }
 
   function onExtraLife(): void {
     // The chord plays over whatever is sounding. A second life starts it again.
@@ -671,12 +674,7 @@ export function game(options: GameOptions = {}): Game {
   } satisfies Game;
 
   const titles = lobby(instance);
-  const nextStreetIndex =
-    options.nextStreetIndex ??
-    (streets === SHIPPED_STREETS
-      ? nextShippedStreetIndex
-      : (index: number) => (index + 1) % streets.length);
-  const stagePlay = new StagePlay(instance, nextStreetIndex);
+  const stagePlay = new StagePlay(instance, options.nextStreetIndex ?? nextStop);
   const scores = highScores(instance, options.scoreStore);
 
   return instance;
