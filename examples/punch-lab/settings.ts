@@ -73,6 +73,12 @@ export const moves = {
   'Ear clap': earClap,
 } satisfies Record<string, PlayerAction>;
 
+/** Down always grabs low, whatever the street. */
+export const LOW_GRAB = 'Low grab';
+
+/** A move by the name the lab shows. */
+export type MoveName = keyof typeof moves | typeof LOW_GRAB;
+
 /** The initial bindings and street rules for each visit to the lab. */
 export const settings = {
   timeLimitSeconds: 999,

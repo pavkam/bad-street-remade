@@ -22,21 +22,37 @@
     }
     main {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 19rem;
-      align-items: center;
-      gap: 2rem;
-      max-width: 100rem;
+      grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 26rem;
+      gap: 0.9rem 1.5rem;
+      max-width: 110rem;
       min-height: 100dvh;
       margin: auto;
-      padding: 1.5rem;
+      padding: 1rem 1.5rem 1.25rem;
+    }
+    main > header {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem 0.75rem;
+    }
+    main > header h1 {
+      margin-right: auto;
+    }
+    .floor {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      height: calc(100dvh - 6.5rem);
     }
     .ring {
-      height: calc(100dvh - 3rem);
+      flex: 1;
+      min-height: 0;
       display: grid;
       place-content: center;
       container-type: size;
     }
-    canvas {
+    #game {
       grid-area: 1 / 1;
       width: min(100cqw, 400cqh / 3);
       height: min(75cqw, 100cqh);
@@ -46,8 +62,9 @@
         0 0 0 4px #000,
         0 0 0 6px #7f80b9;
     }
-    canvas:focus {
+    #game:focus {
       outline: 3px solid #55ffff;
+      outline-offset: 6px;
     }
     .launch {
       grid-area: 1 / 1;
@@ -59,21 +76,28 @@
       display: none;
     }
     h1,
-    #sound-title {
-      background: #101126;
+    dialog h2 {
       font:
-        1.6rem/1.4 Arcade,
+        1.5rem/1.4 Arcade,
         monospace;
       margin: 0;
+      background: #101126;
       color: #ffff55;
       text-shadow: 3px 3px #aa3340;
     }
-    h2 {
-      background: #101126;
+    aside {
+      align-self: start;
+    }
+    aside h2 {
       font:
         0.85rem/1.5 Arcade,
         monospace;
+      background: #101126;
       color: #55ffff;
+      margin: 0 0 0.5rem;
+    }
+    aside section + section {
+      margin-top: 1.1rem;
     }
     p {
       margin: 0.5rem 0;
@@ -92,48 +116,52 @@
       border: 2px solid #6267a5;
       padding: 0.4rem;
     }
-    button {
+    button,
+    .plain {
       cursor: pointer;
       font:
-        0.85rem Arcade,
+        0.8rem/1.2 Arcade,
         monospace;
       border: 2px solid black;
       background: #ffff55;
       box-shadow: 0 4px #bd6322;
       color: #131227;
-      padding: 0.9rem;
+      padding: 0.75rem 0.8rem;
+      text-decoration: none;
     }
     button:disabled {
       filter: grayscale(1);
       opacity: 0.6;
       cursor: default;
     }
-    button:enabled:hover {
+    button:enabled:hover,
+    .plain:hover {
       background: #fff;
     }
-    #end {
-      background: #ff8283;
-      box-shadow: 0 4px #9b314e;
-    }
-    #leave {
-      display: inline-block;
-      margin: 0.9rem 0 0.4rem;
-      padding: 0.6rem 0.9rem;
-      border: 2px solid black;
-      background: #ff8283;
-      box-shadow: 0 4px #9b314e;
-      color: #131227;
-      font:
-        0.85rem Arcade,
-        monospace;
-      text-decoration: none;
-    }
-    #leave:hover {
-      background: #fff;
-    }
-    #leave:focus-visible {
+    :focus-visible {
       outline: 3px solid white;
-      outline-offset: 3px;
+      outline-offset: 2px;
+    }
+    #end,
+    #leave {
+      background: #ff8283;
+      box-shadow: 0 4px #9b314e;
+    }
+    main > header button {
+      background: #55ffff;
+      box-shadow: 0 4px #247ba1;
+    }
+    #check,
+    #trigger {
+      background: #55ffff;
+      box-shadow: 0 4px #247ba1;
+    }
+    #check:enabled:hover,
+    #trigger:enabled:hover,
+    #end:enabled:hover,
+    #leave:hover,
+    main > header button:enabled:hover {
+      background: #fff;
     }
     kbd {
       padding: 0.1em 0.4em;
@@ -146,43 +174,343 @@
         monospace;
     }
     #feedback {
-      min-height: 3em;
+      min-height: 1.45em;
+      margin: 0.7rem 0 0;
       color: #ffff95;
     }
     #status:empty {
       display: none;
     }
+    .corner {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .corner #feedback {
+      flex: 1;
+      margin: 0;
+    }
     .buttons {
       display: flex;
-      gap: 0.75rem;
-      margin: 0.9rem 0;
+      gap: 0.6rem;
+      margin: 0.8rem 0 0;
     }
-    #check,
-    #trigger {
-      background: #55ffff;
-      box-shadow: 0 4px #247ba1;
+    .hint {
+      color: #c3c5ea;
+      font-size: 0.85rem;
     }
-    #check:enabled:hover,
-    #trigger:enabled:hover {
-      background: white;
+
+    /* A picture to choose by: a fighter, a move or both. */
+    .tile {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 0;
+      border: 2px solid #41457c;
+      background: linear-gradient(#1b1d40 70%, #2d2c4a 70%);
+      box-shadow: none;
+      color: white;
+      font:
+        600 0.75rem/1.2 system-ui,
+        sans-serif;
+      overflow: hidden;
     }
-    #sound {
-      width: min(32rem, 94vw);
-      max-width: none;
-      padding: 1.75rem;
+    .tile canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1.2;
+    }
+    .tile {
+      position: relative;
+    }
+    .unseen::before {
+      content: '?';
+      position: absolute;
+      inset: 18% 0 auto;
+      color: #9a9dd6;
+      font:
+        1.8rem Arcade,
+        monospace;
+    }
+    .tile .name,
+    .tile small {
+      width: 100%;
+      padding: 0.25rem 0.2rem;
+      background: #101126;
+      text-align: center;
+    }
+    .tile .name {
+      flex: 1;
+      display: grid;
+      place-content: center;
+    }
+    .tile small {
+      padding-top: 0;
+      font-weight: 400;
+      color: #c3c5ea;
+    }
+    .tile:enabled:hover {
+      border-color: #55ffff;
+      background: linear-gradient(#2a2d63 70%, #403e67 70%);
+    }
+    .tile[aria-pressed='true'] {
+      border-color: #ffff55;
+      background: linear-gradient(#343a83 70%, #55508a 70%);
+    }
+    .tile[aria-pressed='true'] .name {
+      background: #ffff55;
+      color: #131227;
+    }
+    #volunteers {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+    .slots > div {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 0.3rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #c3c5ea;
+    }
+    .slots .arrow {
+      margin-right: 0.2rem;
+      color: #ffff55;
+      font-size: 0.95rem;
+    }
+    #down {
+      cursor: default;
+      border-style: dashed;
+    }
+    #from-left,
+    #from-right {
+      flex: 1;
+    }
+    .like {
+      grid-template-columns: auto 1fr;
+      gap: 0.7rem;
+      margin-top: 0.7rem;
+      font-size: 0.9rem;
+    }
+    .switch {
+      display: flex;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .switch input {
+      width: 1.2rem;
+      height: 1.2rem;
+      margin: 0;
+      accent-color: #ffff55;
+    }
+
+    /* The rooms beside the ring. */
+    dialog {
+      padding: 1.5rem;
       background: #101126;
       color: white;
       border: 3px solid #7f80b9;
       color-scheme: dark;
     }
-    #sound::backdrop {
+    dialog::backdrop {
       background: #050516c9;
     }
-    #sound-title {
+    dialog header,
+    dialog footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    dialog .secondary {
+      font: inherit;
+      background: #282951;
+      color: white;
+      padding: 0.45rem 0.8rem;
+      border: 2px solid #6267a5;
+      box-shadow: none;
+    }
+    dialog .secondary:enabled:hover {
+      border-color: #55ffff;
+      background: #282951;
+    }
+    #picker,
+    #streets {
+      width: min(62rem, 96vw);
+      max-width: none;
+    }
+    #choices {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+    #choices .tile {
+      font-size: 0.9rem;
+    }
+    #choices .tile small {
+      font-size: 0.78rem;
+      padding-bottom: 0.35rem;
+    }
+    #no-move {
+      margin-top: 1rem;
+    }
+    #street-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+    .stop {
+      display: grid;
+      align-content: start;
+      gap: 0.1rem;
+      padding-bottom: 0.5rem;
+      border: 2px solid #41457c;
+      background: #1b1d40;
+      color: white;
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+    .stop canvas {
+      width: 100%;
+      aspect-ratio: 1.9;
+      margin-bottom: 0.35rem;
+    }
+    .stop strong,
+    .stop small {
+      padding-inline: 0.6rem;
+    }
+    .stop small {
+      color: #c3c5ea;
+    }
+    .stop:hover {
+      border-color: #ffff55;
+      background: #2a2d63;
+    }
+    #film-room {
+      width: min(80rem, 97vw);
+      max-width: none;
+      height: min(52rem, 96dvh);
+      max-height: none;
+    }
+    #film-room[open] {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .film {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 17rem minmax(0, 1fr) 12.5rem;
+      gap: 1rem;
+    }
+    #film-cast {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-content: start;
+      gap: 0.4rem;
+      overflow-y: auto;
+      padding: 3px;
+    }
+    #film-acts {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      overflow-y: auto;
+      padding: 3px;
+    }
+    #film-acts button {
+      flex: none;
+      padding: 0.4rem 0.65rem;
+      border: 0;
+      border-left: 4px solid transparent;
+      background: #1b1d40;
+      box-shadow: none;
+      color: white;
+      font:
+        0.95rem/1.35 system-ui,
+        sans-serif;
+      text-align: left;
+    }
+    #film-acts button:hover {
+      background: #343a83;
+    }
+    #film-acts button[aria-pressed='true'] {
+      border-color: #ffff55;
+      background: #343a83;
+      color: #ffff95;
+    }
+    .screen {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      min-height: 0;
+    }
+    #film-screen {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      background:
+        linear-gradient(transparent calc(100% - 1.6rem), #3a3763 calc(100% - 1.6rem)), #191b3c;
+    }
+    #film-drawings {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+      align-content: start;
+      gap: 0.7rem;
+      overflow-y: auto;
+    }
+    figure {
+      margin: 0;
+      padding: 0.5rem 0.5rem 0.4rem;
+      background: #1b1d40;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+    figure canvas {
+      width: 100%;
+      height: 7.5rem;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #film-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    #film-play {
+      min-width: 6rem;
+    }
+    #film-position {
+      flex: 1;
+      min-width: 4rem;
+      accent-color: #55ffff;
+    }
+    #film-caption {
+      margin: 0;
+      min-height: 1.45em;
+      color: #ffff95;
+    }
+    #sound {
+      width: min(32rem, 94vw);
+      max-width: none;
+      padding: 1.75rem;
+    }
+    dialog #sound-title {
       font-size: clamp(0.95rem, 4vw, 1.35rem);
     }
-    #sound header,
-    #sound footer,
     #sound .level {
       display: flex;
       align-items: center;
@@ -193,28 +521,12 @@
       margin-top: 1.4rem;
       padding-top: 1rem;
     }
-    #sound .secondary {
-      font: inherit;
-      background: #282951;
-      color: white;
-      padding: 0.45rem 0.8rem;
-      border: 2px solid #6267a5;
-      box-shadow: none;
-    }
-    #sound .secondary:enabled:hover {
-      border-color: #55ffff;
-    }
     #sound .buttons {
       display: grid;
       grid-template-columns: 1.4fr 1fr 1fr;
     }
     #sound .buttons button {
       padding-inline: 0.25rem;
-    }
-    #sound :focus-visible,
-    .launch :focus-visible {
-      outline: 3px solid white;
-      outline-offset: 3px;
     }
     #playing {
       color: #ffff95;
@@ -295,66 +607,161 @@
         font-size: 0.72rem;
       }
     }
-    @media (max-width: 800px) {
+    @media (max-height: 860px) and (min-width: 1001px) {
+      aside .tile canvas {
+        aspect-ratio: 1.5;
+      }
+      aside section + section {
+        margin-top: 0.8rem;
+      }
+    }
+    @media (max-width: 1000px) {
       main {
-        grid-template-columns: 1fr;
-        gap: 1.25rem;
-        padding: 1rem;
+        grid-template: auto auto auto / minmax(0, 1fr);
+      }
+      .floor {
+        height: auto;
       }
       .ring {
-        height: min(72vw, 65dvh);
+        flex: none;
+        height: min(72vw, 62dvh);
+      }
+      .corner {
+        flex-wrap: wrap;
+      }
+      .film {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(14rem, 1fr) auto;
+        overflow-y: auto;
+      }
+      #film-cast {
+        grid-auto-flow: column;
+        grid-template-columns: none;
+        grid-auto-columns: 5.5rem;
+        overflow-x: auto;
+      }
+      #film-acts {
+        flex-flow: row wrap;
+      }
+      #choices {
+        grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
       }
     }
   </style>
   <main>
-    <div class="ring">
-      <canvas id="game" tabindex="0" aria-label="Punch Lab ring"></canvas>
-      <div class="buttons launch">
-        <button id="start" disabled>Start lab</button>
-        <button id="check" aria-haspopup="dialog" disabled>Sound check</button>
+    <header>
+      <h1>PUNCH LAB</h1>
+      <button id="open-film" type="button" aria-haspopup="dialog" disabled>Animations</button>
+      <button id="open-streets" type="button" aria-haspopup="dialog" disabled>Streets</button>
+      <a
+        id="leave"
+        title="Control, Shift and F1, or the key left of 1"
+        class="plain"
+        data-game
+        href="../index.html"
+        >&lt; Back to the game</a
+      >
+    </header>
+    <div class="floor">
+      <div class="ring">
+        <canvas id="game" tabindex="0" aria-label="Punch Lab ring"></canvas>
+        <div class="buttons launch">
+          <button id="start" disabled>Start lab</button>
+          <button id="check" aria-haspopup="dialog" disabled>Sound check</button>
+        </div>
+      </div>
+      <div class="corner">
+        <p id="feedback" aria-live="polite"></p>
+        <label class="switch"
+          ><input type="checkbox" id="endless" checked /> God mode: lives never run out</label
+        >
+        <button id="end" type="button" disabled>End run</button>
       </div>
     </div>
     <aside aria-label="Practice settings">
-      <h1>PUNCH LAB</h1>
-      <p>Bad Street Brawler Remade · Test build</p>
-      <a id="leave" href="../index.html">&lt; Back to the game</a>
-      <p><kbd>Ctrl</kbd> + <kbd>F1</kbd> or <kbd>Ctrl</kbd> + <kbd>`</kbd> also leaves the lab.</p>
       <p id="status" role="status">Loading…</p>
-      <h2>Crash test volunteers</h2>
-      <label
-        >Opponent
-        <select id="opponent"></select
-      ></label>
-      <label
-        >Entrance
-        <select id="entrance"></select
-      ></label>
-      <div class="buttons">
-        <button id="spawn" disabled>Spawn</button>
-        <button id="end" disabled>End run</button>
-      </div>
-      <p id="feedback" aria-live="polite"></p>
-      <h2>Direction + Enter</h2>
-      <label
-        >Up
-        <select id="up"></select
-      ></label>
-      <label
-        >Forward
-        <select id="forward"></select
-      ></label>
-      <label
-        >Back
-        <select id="back"></select
-      ></label>
-      <label
-        >Up + fwd
-        <select id="upForward"></select
-      ></label>
-      <p>Down always grabs low. Forward follows the way you face.</p>
-      <p>Use the arrows to move. Click the ring to clear stuck keys and return to the fight.</p>
+      <section aria-labelledby="volunteers-title">
+        <h2 id="volunteers-title">Crash test volunteers</h2>
+        <div id="volunteers"></div>
+        <div class="buttons">
+          <button id="from-left" type="button" disabled>&lt; From left</button>
+          <button id="from-right" type="button" disabled>From right &gt;</button>
+        </div>
+      </section>
+      <section aria-labelledby="moves-title">
+        <h2 id="moves-title">Direction + Enter</h2>
+        <div class="slots">
+          <div id="slot-up">
+            <span><span class="arrow" aria-hidden="true">↑</span>Up</span>
+          </div>
+          <div id="slot-forward">
+            <span><span class="arrow" aria-hidden="true">→</span>Forward</span>
+          </div>
+          <div id="slot-back">
+            <span><span class="arrow" aria-hidden="true">←</span>Back</span>
+          </div>
+          <div id="slot-upForward">
+            <span><span class="arrow" aria-hidden="true">↗</span>Up + fwd</span>
+          </div>
+          <div id="slot-down">
+            <span><span class="arrow" aria-hidden="true">↓</span>Down</span>
+          </div>
+        </div>
+        <label class="like"
+          >Moves of
+          <select id="like-stage">
+            <option value="">your own choice</option>
+          </select></label
+        >
+      </section>
     </aside>
   </main>
+  <dialog id="picker" aria-labelledby="picker-title">
+    <header>
+      <h2 id="picker-title">Up + Enter</h2>
+      <form method="dialog"><button class="secondary">Close</button></form>
+    </header>
+    <div id="choices"></div>
+    <button id="no-move" type="button" class="secondary">No move, as on most streets</button>
+  </dialog>
+  <dialog id="film-room" aria-labelledby="film-title">
+    <header>
+      <h2 id="film-title">ANIMATIONS</h2>
+      <form method="dialog"><button class="secondary">Close</button></form>
+    </header>
+    <div class="film">
+      <div id="film-cast" role="group" aria-label="Fighters"></div>
+      <div class="screen">
+        <canvas id="film-screen" role="img" aria-labelledby="film-caption"></canvas>
+        <div id="film-drawings" hidden></div>
+        <p id="film-caption" role="status"></p>
+        <div id="film-controls">
+          <button id="film-play" type="button">Play</button>
+          <button id="film-back" type="button" class="secondary" aria-label="One picture back">
+            &lt;
+          </button>
+          <input id="film-position" type="range" min="0" value="0" aria-label="Position" />
+          <button id="film-next" type="button" class="secondary" aria-label="One picture on">
+            &gt;
+          </button>
+          <select id="film-speed" aria-label="Speed">
+            <option value="1">Full speed</option>
+            <option value="0.5">Half</option>
+            <option value="0.25">Quarter</option>
+          </select>
+        </div>
+      </div>
+      <div id="film-acts" role="group" aria-label="What to watch"></div>
+    </div>
+  </dialog>
+  <dialog id="streets" aria-labelledby="streets-title">
+    <header>
+      <h2 id="streets-title">PICK A STREET</h2>
+      <form method="dialog"><button class="secondary">Close</button></form>
+    </header>
+    <p>The game opens in god mode with the street on its menu. Press <kbd>Enter</kbd> to start.</p>
+    <div id="street-list"></div>
+  </dialog>
   <dialog id="sound" aria-labelledby="sound-title">
     <header>
       <h2 id="sound-title">SOUND CHECK</h2>
@@ -380,15 +787,23 @@
     </footer>
   </dialog>
   <script>
-    // The way back to the game: the link, or the keys that open the lab from the game's page. The game
-    // takes the lab's place in the browser's history, so Back does not return here. This runs before
-    // the lab itself has loaded, so the link never works any other way.
+    // The way back to the game: a link to it, or the keys that open the lab from the game's page. The game
+    // takes the lab's place in the browser's history, so Back does not return here. God mode comes
+    // and goes in the address. This runs before the lab itself has loaded, so the link never works any
+    // other way.
     const leave = document.querySelector('#leave');
-    const leaveLab = () => location.replace(leave.href);
 
-    leave.addEventListener('click', (event) => {
-      event.preventDefault();
-      leaveLab();
+    if (location.hash === '#god') {
+      leave.hash = location.hash;
+    }
+
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a[data-game]');
+
+      if (link) {
+        event.preventDefault();
+        location.replace(link.href);
+      }
     });
     addEventListener(
       'keydown',
@@ -397,7 +812,11 @@
 
         if (event.ctrlKey && hidden) {
           event.preventDefault();
-          leaveLab();
+
+          // The keys that opened the lab may still be down.
+          if (!event.repeat) {
+            location.replace(leave.href);
+          }
         }
       },
       true,

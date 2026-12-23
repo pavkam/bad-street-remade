@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { game } from '../dist/game/game.js';
 import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 import { punchLab } from '../dist/examples/punch-lab/street.js';
-import { moves, opponents } from '../dist/examples/punch-lab/settings.js';
-import { buttonOrders, lowGrab } from '../dist/units/player.js';
+import { LOW_GRAB, moves, opponents } from '../dist/examples/punch-lab/settings.js';
+import { entrance, exchange, solo, SOLO } from '../dist/examples/punch-lab/clips.js';
+import { stagesWith, stops } from '../dist/examples/punch-lab/stops.js';
+import { buttonOrders, idle, lowGrab } from '../dist/units/player.js';
 import { Facing } from '../dist/units/facing.js';
 import { PREFILL_COLUMNS } from '../dist/geometry.js';
 import { testHost } from '../dist/testing/test-host.js';
@@ -123,6 +125,12 @@ test('every configured move can be swapped live, with facing, fixed low grabs an
   assert.throws(() => lab.spawn('Biker', 'right'), RangeError);
   assert.throws(() => lab.bind('down', 'Piledriver'), RangeError);
   assert.throws(() => lab.bind('back', 'Unknown'), RangeError);
+  // Only the fourth direction may be left without a move, as most streets leave it.
+  assert.throws(() => lab.bind('back', undefined), RangeError);
+  lab.bind('upForward', undefined);
+  assert.equal(lab.street.attacks.upForward, undefined);
+  buttons = new Set(['attack', 'up', 'right']);
+  assert.equal(orders.current(Facing.Right).action, idle);
 });
 
 test('the live player performs a reassigned spin kick on Up and Enter', async () => {
@@ -140,4 +148,72 @@ test('the live player performs a reassigned spin kick on Up and Enter', async ()
 
   assert.ok(seen.has('player/spin-kick-windup'));
   assert.ok(seen.has('player/spin-kick-leg-extended'));
+});
+
+test('the lab names every stage and knows all its moves', () => {
+  assert.equal(stops.length, 14);
+  assert.deepEqual(
+    stops.map(({ stage }) => stage),
+    Array.from({ length: 14 }, (_, place) => place + 1),
+  );
+
+  for (const { name, attacks } of stops) {
+    for (const direction of ['up', 'forward', 'back']) {
+      assert.ok(attacks[direction], `${name}, ${direction}`);
+    }
+  }
+
+  for (const move of Object.keys(moves)) {
+    assert.notEqual(stagesWith(move).length, 0, `${move} is on some street`);
+  }
+
+  assert.equal(stagesWith('Spin kick').length, 14);
+});
+
+/** Nobody can lay a hand on these two. */
+const UNTOUCHABLE = ['Shorty', 'Invisible Shorty'];
+
+for (const [name, unit] of Object.entries(opponents)) {
+  test(`the clips show ${name} on the street and under every move`, async () => {
+    const own = ({ name: picture }) => picture.startsWith(`${unit.name}/`);
+    const walk = await entrance(name);
+
+    assert.equal(walk.frames.flat().some(own), name !== 'Invisible Shorty');
+    assert.ok(walk.frames.flat().every(({ picture, name: file }) => picture && file));
+
+    const landed = [];
+
+    for (const move of [...Object.keys(moves), LOW_GRAB]) {
+      const clip = await exchange(move, name);
+
+      assert.ok(clip.best < clip.frames.length, move);
+      assert.ok(clip.frames[clip.best].some(({ name: file }) => file.startsWith('player/')));
+
+      if (clip.landed) {
+        landed.push(move);
+      }
+    }
+
+    assert.equal(landed.length === 0, UNTOUCHABLE.includes(name), landed.join());
+  });
+}
+
+test('the clips show the brawler alone, and the same clip is the same every time', async () => {
+  for (const act of [...Object.keys(SOLO), ...Object.keys(moves), LOW_GRAB]) {
+    const clip = await solo(act);
+
+    assert.ok(
+      clip.frames.flat().every(({ name }) => name.startsWith('player/')),
+      act,
+    );
+  }
+
+  const [one, other] = [await entrance('Thug'), await entrance('Thug')];
+
+  assert.deepEqual(
+    one.frames.map((frame) => frame.map(({ name, left, top }) => [name, left, top])),
+    other.frames.map((frame) => frame.map(({ name, left, top }) => [name, left, top])),
+  );
+  await assert.rejects(entrance('Nobody'), RangeError);
+  await assert.rejects(exchange('Slap', 'Nobody'), RangeError);
 });

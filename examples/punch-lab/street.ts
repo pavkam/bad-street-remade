@@ -2,6 +2,7 @@ import { street, type Street, StreetSignal } from 'badstr/streets/engine/index.j
 import { castEntry, type EntrySide } from 'badstr/units/entry.js';
 import { moves, opponents, settings } from './settings.js';
 import type { DeclaredUnit } from 'badstr/units/declaration.js';
+import type { StreetAttacks } from 'badstr/units/player.js';
 import backdrop from './lab.png';
 
 /**
@@ -10,7 +11,8 @@ import backdrop from './lab.png';
  */
 export function punchLab(update: (message: string) => void): {
   readonly street: Street;
-  bind(direction: keyof typeof settings.attacks, move: keyof typeof moves): void;
+  /** Without a move the direction does nothing, as on the streets that leave it out. */
+  bind(direction: keyof typeof settings.attacks, move: keyof typeof moves | undefined): void;
   spawn(name: string, from: EntrySide): void;
   reset(): void;
 } {
@@ -18,7 +20,7 @@ export function punchLab(update: (message: string) => void): {
     throw new TypeError('update must be a function');
   }
 
-  const attacks = {
+  const attacks: { -readonly [Direction in keyof StreetAttacks]: StreetAttacks[Direction] } = {
     up: moves[settings.attacks.up],
     forward: moves[settings.attacks.forward],
     back: moves[settings.attacks.back],
@@ -56,9 +58,19 @@ export function punchLab(update: (message: string) => void): {
 
   return {
     street: arena,
-    bind(direction: keyof typeof attacks, move: keyof typeof moves): void {
-      if (!Object.hasOwn(attacks, direction) || !Object.hasOwn(moves, move)) {
-        throw new RangeError('Unknown attack direction or move');
+    bind(direction, move): void {
+      if (!Object.hasOwn(settings.attacks, direction)) {
+        throw new RangeError('Unknown attack direction');
+      }
+
+      if (move === undefined && direction === 'upForward') {
+        delete attacks.upForward;
+
+        return;
+      }
+
+      if (move === undefined || !Object.hasOwn(moves, move)) {
+        throw new RangeError('Unknown move');
       }
 
       attacks[direction] = moves[move];

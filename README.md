@@ -33,7 +33,7 @@ Choose **Credits** on the main menu: the game's sign with the authors of the ori
 
 ## Punch Lab
 
-Run `npm run lab` to open a separate [one-screen test street](examples/punch-lab/README.md). Spawn an opponent, pick an entrance and change your attacks while you play. The rubber chicken is off duty.
+Run `npm run lab` to open a separate [one-screen test street](examples/punch-lab/README.md). Send in an opponent, change your attacks while you play, watch every animation picture by picture and open any street in god mode. The rubber chicken is off duty.
 
 For longer streets, browse the [scenery catalogue](assets/graphics/panoramas/README.md) and [join sections in a street definition](docs/authoring-streets.md#the-picture).
 

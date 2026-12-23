@@ -21,6 +21,23 @@ async function openLab(page) {
   await page.goto(new URL('dist/punch-lab.html', process.env.BADSTR_URL).href);
 }
 
+const volunteer = (page, name) =>
+  page.locator('#volunteers').getByRole('button', { name, exact: true });
+
+/** Whether anything at all is painted on a canvas. */
+const isPainted = (canvas) =>
+  canvas.evaluate((element) => {
+    const { width, height } = element;
+
+    if (width === 0 || height === 0) {
+      return false;
+    }
+
+    const { data } = element.getContext('2d').getImageData(0, 0, width, height);
+
+    return data.some((value) => value !== 0);
+  });
+
 test('Sound Check borrows the theme, releases a held note and exports a playable score', async ({
   page,
 }) => {
@@ -106,24 +123,29 @@ test('Punch Lab admits a volunteer, changes an attack and restarts on a clean sc
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   await openLab(page);
   const start = page.locator('#start');
-  const spawn = page.locator('#spawn');
+  const left = page.locator('#from-left');
+  const right = page.locator('#from-right');
   const canvas = page.locator('#game');
-  const entrance = page.locator('#entrance');
   const feedback = page.locator('#feedback');
   const up = page.locator('#up');
 
-  await expect(spawn).toBeDisabled();
+  await expect(right).toBeDisabled();
   await start.click();
-  await page.selectOption('#opponent', 'Gorilla');
-  await expect(entrance).toHaveValue('right');
-  await expect(entrance).toBeDisabled();
-  await spawn.click();
+  await volunteer(page, 'Gorilla').click();
+  await expect(volunteer(page, 'Gorilla')).toHaveAttribute('aria-pressed', 'true');
+  // The arrows play the game again at once, whatever was clicked.
+  await expect(canvas).toBeFocused();
+  await expect(left).toBeDisabled();
+  await right.click();
   await expect(canvas).toBeFocused();
   await page.clock.runFor(5100);
   await expect(feedback).toHaveText('Gorilla entered from the right.');
   const before = await readFrame(canvas);
 
-  await up.selectOption('Spin kick');
+  await expect(up).toContainText('Punch combo');
+  await up.click();
+  await page.locator('#choices').getByRole('button', { name: 'Spin kick' }).click();
+  await expect(up).toContainText('Spin kick');
   await expect(canvas).toBeFocused();
   await page.keyboard.down('ArrowUp');
   await page.keyboard.down('Enter');
@@ -134,13 +156,12 @@ test('Punch Lab admits a volunteer, changes an attack and restarts on a clean sc
 
   await page.locator('#end').click();
   await page.clock.runFor(350);
-  await expect(spawn).toBeDisabled();
+  await expect(right).toBeDisabled();
   await expect(start).toHaveText('Restart');
   await start.click();
-  await expect(up).toHaveValue('Spin kick');
-  await page.selectOption('#opponent', 'Thug');
-  await entrance.selectOption('left');
-  await spawn.click();
+  await expect(up).toContainText('Spin kick');
+  await volunteer(page, 'Thug').click();
+  await left.click();
   await page.clock.runFor(5100);
   await expect(feedback).toHaveText('Thug entered from the left.');
   expect(errors).toEqual([]);
@@ -198,9 +219,7 @@ test("Control and F1 on the game's page open the lab, with every fighter and mov
   await expect(page).toHaveURL(/dist\/punch-lab\.html$/);
 
   for (const name of ['Businessman', 'Pimp', 'Street girl', 'Old man', 'Cat lady', 'Cat']) {
-    const option = page.locator('#opponent option', { hasText: new RegExp(`^${name}$`) });
-
-    await expect(option, name).toHaveCount(1);
+    await expect(volunteer(page, name), name).toHaveCount(1);
   }
 });
 
@@ -222,7 +241,7 @@ async function expectTheGameToStay(page) {
   await expect(page.locator('#game')).toBeFocused();
   await page.waitForTimeout(500);
   await expect(page).toHaveURL(/\/index\.html$/);
-  await expect(page.locator('#opponent')).toHaveCount(0);
+  await expect(page.locator('#volunteers')).toHaveCount(0);
 }
 
 test('the lab leads back to the game by its link, and the game stays', async ({ page }) => {
@@ -263,4 +282,126 @@ test('#lab added to the address of the open game opens the lab', async ({ page }
     globalThis.location.hash = '#lab';
   });
   await expect(page).toHaveURL(/dist\/punch-lab\.html$/);
+});
+
+test('every fighter and move is chosen by a picture, and only Invisible Shorty has none', async ({
+  page,
+}) => {
+  await page.goto(new URL('dist/punch-lab.html', process.env.BADSTR_URL).href);
+  const tiles = page.locator('#volunteers .tile');
+
+  await expect(tiles).toHaveCount(16);
+
+  for (const tile of await tiles.all()) {
+    const seen = !(await tile.textContent()).startsWith('Invisible');
+
+    if (seen) {
+      await expect.poll(() => isPainted(tile.locator('canvas'))).toBe(true);
+    } else {
+      await expect(tile).toHaveClass(/unseen/);
+      expect(await isPainted(tile.locator('canvas'))).toBe(false);
+    }
+  }
+
+  await page.locator('#forward').click();
+  const choices = page.locator('#choices .tile');
+
+  await expect(choices).toHaveCount(15);
+
+  for (const choice of await choices.all()) {
+    await expect.poll(() => isPainted(choice.locator('canvas'))).toBe(true);
+  }
+
+  await choices.filter({ hasText: 'Uppercut' }).click();
+  await expect(page.locator('#forward')).toContainText('Uppercut');
+  // The moves of a street come together, with the direction that most streets leave out.
+  await page.locator('#like-stage').selectOption('6');
+  await expect(page.locator('#up')).toContainText('Uppercut');
+  await expect(page.locator('#forward')).toContainText('Slap');
+  await expect(page.locator('#upForward')).toContainText('No move');
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+test('Animations plays a fighter, a move on him and his drawings, and stops at one picture', async ({
+  page,
+}) => {
+  await page.goto(new URL('dist/punch-lab.html', process.env.BADSTR_URL).href);
+  await page.getByRole('button', { name: 'Animations' }).click();
+  const room = page.getByRole('dialog');
+  const screen = page.locator('#film-screen');
+  const position = page.locator('#film-position');
+  const caption = page.locator('#film-caption');
+
+  await expect(caption).toHaveText('Thug meets a brawler who stands and waits.');
+  await expect.poll(() => isPainted(screen)).toBe(true);
+  await room.getByRole('button', { name: 'Gorilla' }).click();
+  await room.getByRole('button', { name: 'Slap' }).click();
+  await expect(caption).toHaveText('Slap on Gorilla: it lands.');
+  await room.getByRole('button', { name: 'Pause' }).click();
+  const at = Number(await position.inputValue());
+
+  await room.getByRole('button', { name: 'One picture on' }).click();
+  const next = Number(await position.inputValue());
+
+  expect(next === at + 1 || next === 0).toBe(true);
+  await room.getByRole('button', { name: 'All drawings' }).click();
+  await expect(page.locator('#film-drawings figure')).toHaveCount(19);
+  await expect(screen).toBeHidden();
+  // The next fighter shows the same thing.
+  await room.getByRole('button', { name: 'Invisible Shorty' }).click();
+  await expect(caption).toHaveText('Invisible Shorty has no drawings. That is the whole idea.');
+  await room.getByRole('button', { name: 'Close' }).click();
+  await expect(room).toBeHidden();
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+const godMode = (page) => page.evaluate(() => globalThis.badStreet?.godMode);
+
+test('Streets opens the game in god mode on the street that was picked', async ({ page }) => {
+  await page.goto(new URL('dist/punch-lab.html', process.env.BADSTR_URL).href);
+  await page.getByRole('button', { name: 'Streets' }).click();
+  await expect(page.locator('.stop')).toHaveCount(14);
+  await page.getByRole('link', { name: '9. Street Seven' }).click();
+  await expect(page).toHaveURL(/index\.html#god-9$/);
+  await expect(page.locator('#game')).toBeFocused();
+  expect(await godMode(page)).toBe(true);
+});
+
+test('Control, Shift and F1 open the lab from the menu and switch god mode during a street', async ({
+  page,
+}) => {
+  await page.goto(new URL('index.html', process.env.BADSTR_URL).href);
+  await expect(page.locator('#game')).toBeFocused();
+  const inPlay = () => page.evaluate(() => globalThis.badStreet.inPlay);
+
+  expect(await inPlay()).toBe(false);
+  // The menu has to be up before it takes a key.
+  await expect
+    .poll(async () => {
+      await page.keyboard.press('3');
+
+      return inPlay();
+    })
+    .toBe(true);
+  expect(await godMode(page)).toBe(false);
+  await page.keyboard.press('Control+Shift+F1');
+  expect(await godMode(page)).toBe(true);
+  await expect(page).toHaveURL(/index\.html#god$/);
+  await page.keyboard.press('Control+Shift+Backquote');
+  expect(await godMode(page)).toBe(false);
+  await expect(page).toHaveURL(/index\.html$/);
+  await page.keyboard.press('Control+Shift+F1');
+
+  // Loading the page again stays in god mode. On the menu the same keys lead to the lab and back.
+  await page.reload();
+  await expect(page.locator('#game')).toBeFocused();
+  expect(await godMode(page)).toBe(true);
+  await page.keyboard.press('Control+Shift+F1');
+  await expect(page).toHaveURL(/punch-lab\.html#god$/);
+  await expect(page.getByRole('button', { name: 'Start lab' })).toBeEnabled();
+  await page.keyboard.press('Control+Shift+F1');
+  await expect(page).toHaveURL(/index\.html#god$/);
+  await expect(page.locator('#game')).toBeFocused();
+  expect(await godMode(page)).toBe(true);
+  expect(await page.pageErrors()).toEqual([]);
 });
