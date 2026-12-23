@@ -68,6 +68,10 @@ interface Temper {
   spoken: boolean;
 }
 
+export const damnKids = speechBubble('damn-kids-bubble', {
+  BubbleDamnKids: 'old-man/bubble-damn-kids',
+});
+
 /**
  * The old man is out for a walk. He crosses the street slowly and minds his own business until
  * somebody fights near him or lays a hand on him. Then he goes for the player with his cane, and the
@@ -85,7 +89,7 @@ export const oldMan = enemy({
     arrive: ['hmph'],
     banter: ['hmph', 'meh', 'wha'],
   },
-  companions: [speechBubble],
+  companions: [damnKids],
   // Dirt kicked his way is not a hand laid on him: he does not so much as blink.
   attributes: { unanswered: [Impact.Dust], bystander: true },
   poses: {
@@ -203,8 +207,8 @@ export const oldMan = enemy({
         /** DAMN KIDS! over his head. False when the street has no room for the words. */
         shout(): boolean {
           return actor.launch({
-            kind: speechBubble.name,
-            behavior: SpawnBehavior.DamnKidsBubble,
+            kind: damnKids.name,
+            behavior: SpawnBehavior.Default,
             xOffset: 0,
             yOffset: -1,
             inheritFacing: false,

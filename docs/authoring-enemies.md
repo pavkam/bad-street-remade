@@ -300,6 +300,16 @@ actor.launch({
 
 Only one prop is on the street at a time, of any kind. While one is there, `launch` returns `false` and nothing is thrown.
 
+What it says aloud during a move is a companion too. Draw the words, declare the bubble beside the enemy with [`speechBubble`](../src/units/props/speech-bubble.ts), list it in `companions` and launch it with `yOffset: -1`:
+
+```ts
+export const damnKids = speechBubble('damn-kids-bubble', {
+  BubbleDamnKids: 'old-man/bubble-damn-kids',
+});
+```
+
+With several pictures one is drawn by lot. A third argument changes how the bubble rises or where it hangs, as for the granny's **!**. A bubble takes [room on the street](#sizes); the words an enemy only mutters go in `lines`.
+
 An enemy can also call another one on from the edge of the street. The [pimp](../src/units/enemies/pimp.ts) imports his girl, lists her in `companions` and passes one of her `entries` to `actor.game.play.summon`, which returns `false` when there is no room for her. `hasRoomToSummon` asks first. A street that names him then has her too.
 
 For an attack that stays with the fighter, draw the extended arm or weapon in the fighter’s pose. Keep its anchor and hurt box on the body. [`startSwing`](../src/units/enemies/swing.ts) reserves the shared space and returns `false` if it is taken. Give it a sequence of hits, one entry per update. A `null` holds the space without striking. The first entry runs before the fighter acts on the next update. The contact point scrolls with the street.

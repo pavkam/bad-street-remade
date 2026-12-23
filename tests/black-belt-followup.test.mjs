@@ -27,16 +27,15 @@ for (const [behavior, expected] of [
   });
 }
 
-test('only the corresponding starting action of each linked enemy or effect blocks the strike', () => {
-  for (const [preset, blocks, allows] of [
-    ['thug-from-right', SpawnBehavior.FastApproach, SpawnBehavior.MarginApproach],
-    ['speech-bubble', SpawnBehavior.ExclamationBubble, SpawnBehavior.NiceDogBubble],
+test('only the starts that say so block the strike', () => {
+  for (const [preset, start, allowed] of [
+    ['thug-from-right', SpawnBehavior.FastApproach, false],
+    ['thug-from-right', SpawnBehavior.MarginApproach, true],
+    ['exclamation-bubble', SpawnBehavior.Default, false],
+    ['nice-dog-bubble', SpawnBehavior.Default, true],
   ]) {
-    const game = createGame();
+    const target = bringIn(createGame(), preset);
 
-    const target = bringIn(game, preset);
-
-    assert.equal(target.initialBehavior(blocks).allowsLinkedFollowup, false, blocks);
-    assert.equal(target.initialBehavior(allows).allowsLinkedFollowup, true, allows);
+    assert.equal(target.initialBehavior(start).allowsLinkedFollowup, allowed, `${preset} ${start}`);
   }
 });

@@ -10,11 +10,19 @@ import { existsSync } from 'node:fs';
 import { FAMILIES, spriteFiles } from '../dist/units/families.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
 
-test('each shipped unit has one definition in the file bearing its name', async () => {
+test('each shipped unit has one definition in the file bearing its name, a bubble in its speaker’s', async () => {
   for (const family of FAMILIES) {
     const { name, kinds } = family;
+    const speakers = FAMILIES.filter(({ companions }) => companions.includes(family));
+    const isBubble = kinds[name].size === UnitSize.Bubble;
+
+    if (isBubble) {
+      assert.equal(speakers.length, 1, `${name} has one speaker`);
+    }
+
+    const home = isBubble ? speakers[0].name : name;
     const files = ['', 'enemies/', 'projectiles/', 'props/']
-      .map((folder) => new URL(`../dist/units/${folder}${name}.js`, import.meta.url))
+      .map((folder) => new URL(`../dist/units/${folder}${home}.js`, import.meta.url))
       .filter((path) => existsSync(path));
 
     assert.deepEqual(Object.keys(kinds), [name]);

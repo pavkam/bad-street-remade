@@ -31,9 +31,9 @@ test('from afar he shouts a name and a girl walks on from the edge; when she goe
 
   const named = stage.until(
     () =>
-      stage.present('speech-bubble') &&
+      stage.present('girl-name-bubble') &&
       /^pimp\/bubble-(candy|karma|bambi|roxy)$/.test(
-        stage.first('speech-bubble').shownPose?.image ?? '',
+        stage.first('girl-name-bubble').shownPose?.image ?? '',
       ),
   );
 
@@ -107,8 +107,8 @@ test('he shouts no name while the street has no room for a girl', () => {
   for (let turn = 0; turn < 300; turn++) {
     stage.update();
     const named =
-      stage.present('speech-bubble') &&
-      (stage.first('speech-bubble').shownPose?.image ?? '').startsWith('pimp/bubble-');
+      stage.present('girl-name-bubble') &&
+      (stage.first('girl-name-bubble').shownPose?.image ?? '').startsWith('pimp/bubble-');
 
     names += Number(named && !wasNamed);
     wasNamed = named;

@@ -75,7 +75,7 @@ test('the grabbed unit decides whether the holder shows a speech bubble at conta
     assert.equal(player.target, victim);
     const bubble = game.playfield.units
       .present()
-      .find((actor) => actor.state.role === 'speech-bubble');
+      .find((actor) => actor.state.role === 'nice-dog-bubble');
 
     if (preset === 'bulldog') {
       assert.ok(bubble);

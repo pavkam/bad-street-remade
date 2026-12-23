@@ -63,6 +63,11 @@ const KICK_MEETS_FROM = 90;
 /** After a scratch it waits this many drawings for him to be shown with it on his face. */
 const GRIP_WAIT_DRAWINGS = 2;
 
+/** What you say to it when you catch it. */
+export const goodKitty = speechBubble('good-kitty-bubble', {
+  BubbleGoodKitty: 'cat/bubble-good-kitty',
+});
+
 /**
  * The cat has got away from its lady and takes it out on the player: it runs up and leaps at his
  * face, where it clings and claws for about three seconds whatever he does. It is nobody to hit. The
@@ -72,7 +77,7 @@ const GRIP_WAIT_DRAWINGS = 2;
 export const cat = enemy({
   name: 'cat',
   portrait: { rest: grin, idle: gag, dazed: ouch },
-  companions: [speechBubble],
+  companions: [goodKitty],
   // Too low and too quick for kicked dirt, on the ground or in the air.
   attributes: {
     health: 2,
@@ -139,8 +144,8 @@ export const cat = enemy({
           }
 
           holder.launch({
-            kind: speechBubble.name,
-            behavior: SpawnBehavior.GoodKittyBubble,
+            kind: goodKitty.name,
+            behavior: SpawnBehavior.Default,
             xOffset: 24,
             yOffset: -1,
             inheritFacing: false,

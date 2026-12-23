@@ -11,6 +11,13 @@ import { companion } from '../declaration.js';
 import { hit } from '../hit.js';
 import type { UnitSequence } from '../unit-script.js';
 
+declare module '../action.js' {
+  interface FamilyBehaviors {
+    /** Thrown from close by, straight at the face. */
+    'point-blank': true;
+  }
+}
+
 /** The ball the dribbler throws. */
 export const basketball = companion({
   name: 'basketball',
@@ -49,7 +56,7 @@ export const basketball = companion({
       const starts: Starts = {
         [SpawnBehavior.Default]: () => actor.throwBasketball(),
         // Level and at the height it left his hands, until it meets a face or the edge of the screen.
-        [SpawnBehavior.PointBlank]: () => actor.flyLevel(),
+        'point-blank': () => actor.flyLevel(),
       };
       const actor = Object.assign(base, {
         starts,

@@ -45,6 +45,14 @@ const SHORT_STANDING = { floor: 24, ceiling: 66 };
 /** Whenever he sets off he adjusts his coat first. */
 const COMPOSURE_MS = 667;
 
+/** The names he calls. Which one comes up is drawn by lot. */
+export const girlName = speechBubble('girl-name-bubble', {
+  BubbleCandy: 'pimp/bubble-candy',
+  BubbleKarma: 'pimp/bubble-karma',
+  BubbleBambi: 'pimp/bubble-bambi',
+  BubbleRoxy: 'pimp/bubble-roxy',
+});
+
 /**
  * The pimp owns the pavement outside the clubs, or says he does. He keeps the player at the end of
  * his cane and backhands him up close with a fistful of rings. His big number is his girls: from
@@ -65,7 +73,7 @@ export const pimp = enemy({
   },
   attributes: { health: 6 },
   enters: { right: {} },
-  companions: [speechBubble, streetGirl],
+  companions: [girlName, streetGirl],
   poses: {
     WalkLongStride: {
       frames: ['walk-heel-lift'],
@@ -225,8 +233,8 @@ export const pimp = enemy({
           const named =
             GIRL_WAYS_IN.some((wayIn) => actor.game.play.hasRoomToSummon(wayIn)) &&
             actor.launch({
-              kind: speechBubble.name,
-              behavior: SpawnBehavior.GirlNameBubble,
+              kind: girlName.name,
+              behavior: SpawnBehavior.Default,
               xOffset: 0,
               yOffset: -1,
               inheritFacing: false,

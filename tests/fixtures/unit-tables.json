@@ -136,8 +136,62 @@
         "facing": 0
       }
     },
-    "speech-bubble": {
-      "role": "speech-bubble",
+    "exclamation-bubble": {
+      "role": "exclamation-bubble",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      },
+      "timeoutMilliseconds": 2667
+    },
+    "nice-dog-bubble": {
+      "role": "nice-dog-bubble",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      },
+      "timeoutMilliseconds": 2667
+    },
+    "brute-bubble": {
+      "role": "brute-bubble",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      },
+      "timeoutMilliseconds": 2667
+    },
+    "damn-kids-bubble": {
+      "role": "damn-kids-bubble",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      },
+      "timeoutMilliseconds": 2667
+    },
+    "good-kitty-bubble": {
+      "role": "good-kitty-bubble",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      },
+      "timeoutMilliseconds": 2667
+    },
+    "here-kitty-bubble": {
+      "role": "here-kitty-bubble",
+      "health": 3,
+      "entry": {
+        "x": 0,
+        "facing": 0
+      },
+      "timeoutMilliseconds": 2667
+    },
+    "girl-name-bubble": {
+      "role": "girl-name-bubble",
       "health": 3,
       "entry": {
         "x": 0,
@@ -428,8 +482,86 @@
         "alarming": false
       }
     },
-    "speech-bubble": {
-      "sheet": "speech-bubble",
+    "exclamation-bubble": {
+      "sheet": "exclamation-bubble",
+      "attributes": {
+        "size": "bubble",
+        "health": 3,
+        "timeoutMilliseconds": 2667,
+        "tooHeavyToLift": false,
+        "unanswered": [],
+        "headOutOfReach": false,
+        "bystander": false,
+        "alarming": false
+      }
+    },
+    "nice-dog-bubble": {
+      "sheet": "nice-dog-bubble",
+      "attributes": {
+        "size": "bubble",
+        "health": 3,
+        "timeoutMilliseconds": 2667,
+        "tooHeavyToLift": false,
+        "unanswered": [],
+        "headOutOfReach": false,
+        "bystander": false,
+        "alarming": false
+      }
+    },
+    "brute-bubble": {
+      "sheet": "brute-bubble",
+      "attributes": {
+        "size": "bubble",
+        "health": 3,
+        "timeoutMilliseconds": 2667,
+        "tooHeavyToLift": false,
+        "unanswered": [],
+        "headOutOfReach": false,
+        "bystander": false,
+        "alarming": false
+      }
+    },
+    "damn-kids-bubble": {
+      "sheet": "damn-kids-bubble",
+      "attributes": {
+        "size": "bubble",
+        "health": 3,
+        "timeoutMilliseconds": 2667,
+        "tooHeavyToLift": false,
+        "unanswered": [],
+        "headOutOfReach": false,
+        "bystander": false,
+        "alarming": false
+      }
+    },
+    "good-kitty-bubble": {
+      "sheet": "good-kitty-bubble",
+      "attributes": {
+        "size": "bubble",
+        "health": 3,
+        "timeoutMilliseconds": 2667,
+        "tooHeavyToLift": false,
+        "unanswered": [],
+        "headOutOfReach": false,
+        "bystander": false,
+        "alarming": false
+      }
+    },
+    "here-kitty-bubble": {
+      "sheet": "here-kitty-bubble",
+      "attributes": {
+        "size": "bubble",
+        "health": 3,
+        "timeoutMilliseconds": 2667,
+        "tooHeavyToLift": false,
+        "unanswered": [],
+        "headOutOfReach": false,
+        "bystander": false,
+        "alarming": false
+      }
+    },
+    "girl-name-bubble": {
+      "sheet": "girl-name-bubble",
       "attributes": {
         "size": "bubble",
         "health": 3,

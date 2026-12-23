@@ -154,7 +154,7 @@ export const dribbler = enemy({
             step(poses.ThrowBallWindup, { milliseconds: SCORN_MS, stop: true }),
           );
 
-          if (actor.launchBall(SpawnBehavior.PointBlank, FACE_HEIGHT)) {
+          if (actor.launchBall('point-blank', FACE_HEIGHT)) {
             const throwFrames = actor.countedPasses(simulationSteps(THROW_MS));
 
             do {

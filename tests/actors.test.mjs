@@ -3,15 +3,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
 import { MotionFrames } from '../dist/units/facing.js';
-import { SpawnBehavior } from '../dist/units/action.js';
 import { framesPresented, isRunning } from './adapters/engine-views.mjs';
 import { bringIn, emptyStreet } from './adapters/street-units.mjs';
 
-function fixture(behavior = SpawnBehavior.Default, preset = 'speech-bubble') {
+function fixture(preset = 'brute-bubble') {
   const game = createGame({ randomInteger: () => 0 });
 
   game.playfield.units.player.x = 500;
-  const unit = bringIn(game, preset, { behavior });
+  const unit = bringIn(game, preset);
 
   unit.state.motion.framesLeft = MotionFrames.Continuous;
   const releases = [];
@@ -27,13 +26,13 @@ function fixture(behavior = SpawnBehavior.Default, preset = 'speech-bubble') {
   return { game, unit, releases };
 }
 
-for (const [behavior, totalFrames] of [
-  [SpawnBehavior.Default, 9],
-  [SpawnBehavior.NiceDogBubble, 9],
-  [SpawnBehavior.ExclamationBubble, 1],
+for (const [preset, totalFrames] of [
+  ['brute-bubble', 9],
+  ['nice-dog-bubble', 9],
+  ['exclamation-bubble', 1],
 ]) {
-  test(`speech bubble ${behavior} presents its full animation and leaves the street once`, () => {
-    const after = fixture(behavior);
+  test(`${preset} presents its full animation and leaves the street once`, () => {
+    const after = fixture(preset);
 
     for (let tick = 0; tick < 40; tick++) {
       after.game.playfield.units.advanceAnimations();
@@ -60,7 +59,7 @@ test('a unit that leaves keeps its state without a role, the next one is another
   assert.equal(game.playfield.units.unitOf(left), first, "one that has left is still its state's");
   assert.deepEqual(game.playfield.units.present(), []);
 
-  const second = bringIn(game, 'speech-bubble', { behavior: SpawnBehavior.NiceDogBubble });
+  const second = bringIn(game, 'nice-dog-bubble');
 
   assert.notEqual(second, first);
   assert.notEqual(second.state, left, 'the newcomer has a state of its own');
@@ -79,7 +78,7 @@ test('a unit that leaves keeps its state without a role, the next one is another
 });
 
 test('the ride-in starts a native sequence and session reset disposes it', () => {
-  const { game, unit: actor } = fixture(SpawnBehavior.Default, 'biker');
+  const { game, unit: actor } = fixture('biker');
 
   game.playfield.units.advanceAnimations();
   assert.ok(isRunning(actor));
@@ -96,7 +95,7 @@ test('the ride-in starts a native sequence and session reset disposes it', () =>
 });
 
 test('a timed-out biker frees both places for the next rider', () => {
-  const { game, unit } = fixture(SpawnBehavior.Default, 'biker');
+  const { game, unit } = fixture('biker');
 
   beginAction(unit, unit.answerToTimeout());
   assert.equal(unit.removed, true);

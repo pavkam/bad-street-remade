@@ -36,8 +36,8 @@ test('the lady calls her cat, goes after it and has it when it runs into her', (
 
   const gone = stage.until(() => {
     called ||=
-      stage.present('speech-bubble') &&
-      stage.first('speech-bubble').shownPose?.image === 'cat-lady/bubble-here-kitty';
+      stage.present('here-kitty-bubble') &&
+      stage.first('here-kitty-bubble').shownPose?.image === 'cat-lady/bubble-here-kitty';
     carried ||=
       stage.present('cat-lady') && stage.first('cat-lady').shownPose?.image?.includes('carry-');
 
@@ -104,8 +104,8 @@ test('caught by the player, the cat gets a GOOD KITTY!', () => {
   assert.notEqual(
     stage.until(
       () =>
-        stage.present('speech-bubble') &&
-        stage.first('speech-bubble').shownPose?.image === 'cat/bubble-good-kitty',
+        stage.present('good-kitty-bubble') &&
+        stage.first('good-kitty-bubble').shownPose?.image === 'cat/bubble-good-kitty',
     ),
     null,
   );

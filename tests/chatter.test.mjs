@@ -338,7 +338,7 @@ test('a bubble stays where it was said, and is not cut off by the street’s own
   const remark = scripted.talk.bubble;
 
   assert.ok(remark, 'she remarks on the blow');
-  scripted.add('speech-bubble', 130);
+  scripted.add('brute-bubble', 130);
   scripted.talk.turn();
   assert.equal(scripted.talk.bubble, remark, 'a remark in the air finishes: it does not flash');
   scripted.turns(BUBBLE_TURNS + QUIET_TURNS);

@@ -294,13 +294,73 @@ const movements = [
     ),
   ],
   [
-    'speech-bubble',
-    'drift',
+    'brute-bubble',
+    'say',
+    500,
+    null,
+    [
+      [0, 'bubble-brute'],
+      [500, 'hidden BubbleBrute'],
+    ],
+  ],
+  [
+    'exclamation-bubble',
+    'say',
+    222,
+    null,
+    [
+      [0, 'bubble-exclamation'],
+      [222, 'hidden BubbleExclamation'],
+    ],
+  ],
+  [
+    'nice-dog-bubble',
+    'say',
     1000,
     null,
     [
       [0, 'bubble-nice-dog'],
       [1000, 'hidden BubbleNiceDog'],
+    ],
+  ],
+  [
+    'damn-kids-bubble',
+    'say',
+    500,
+    null,
+    [
+      [0, 'bubble-damn-kids'],
+      [500, 'hidden BubbleDamnKids'],
+    ],
+  ],
+  [
+    'good-kitty-bubble',
+    'say',
+    500,
+    null,
+    [
+      [0, 'bubble-good-kitty'],
+      [500, 'hidden BubbleGoodKitty'],
+    ],
+  ],
+  [
+    'here-kitty-bubble',
+    'say',
+    500,
+    null,
+    [
+      [0, 'bubble-here-kitty'],
+      [500, 'hidden BubbleHereKitty'],
+    ],
+  ],
+  [
+    'girl-name-bubble',
+    'say',
+    500,
+    null,
+    [
+      [0, 'bubble-candy'],
+      [500, 'hidden BubbleCandy'],
     ],
   ],
 ];
@@ -327,7 +387,7 @@ for (const [unit, method, duration, travel, changes] of movements) {
       for (const frame of frames) {
         const { image, ms, pose, mirrored } = frame;
         const drawing = image?.split('/').at(-1) ?? `hidden ${pose}`;
-        const backward = image && mirrored !== (sign < 0 && unit !== 'speech-bubble');
+        const backward = image && mirrored !== (sign < 0 && !unit.endsWith('-bubble'));
         const row = backward ? [drawing, true] : [drawing];
 
         if (!previous || previous.drawing !== drawing || previous.backward !== backward) {
@@ -343,8 +403,10 @@ for (const [unit, method, duration, travel, changes] of movements) {
         assert.equal(last.left, frames[0].left + sign * travel, 'travel');
       }
 
-      if (unit === 'speech-bubble') {
-        assert.ok(frames.at(-2).top < frames[0].top, 'the words rise before disappearing');
+      if (unit.endsWith('-bubble')) {
+        const rise = { 'nice-dog-bubble': 8, 'exclamation-bubble': 0 }[unit] ?? 16;
+
+        assert.equal(frames[0].top - frames.at(-2).top, rise, 'how far the words rise');
       } else if (travel !== null) {
         checkAlignment(unit, frames, sign);
       }

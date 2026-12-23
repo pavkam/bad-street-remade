@@ -150,7 +150,7 @@ test('an enemy that uses another enemy brings it along', async () => {
   const enemies = resolve('src/units/enemies');
   const declared = async (name) =>
     Object.values(await import(`../dist/units/enemies/${name}.js`)).find(
-      (value) => value?.kinds && value.entries,
+      (value) => value?.kinds && value.name === name,
     );
 
   for (const file of files(enemies).filter((file) => file.endsWith('.ts'))) {

@@ -5855,8 +5855,8 @@
         }
       }
     },
-    "speech-bubble": {
-      "folder": "speech-bubble",
+    "exclamation-bubble": {
+      "folder": "exclamation-bubble",
       "poses": {
         "BubbleExclamation": {
           "image": "granny/bubble-exclamation",
@@ -5874,7 +5874,13 @@
             "bottomInset": 0,
             "height": 42
           }
-        },
+        }
+      },
+      "reactions": {}
+    },
+    "nice-dog-bubble": {
+      "folder": "nice-dog-bubble",
+      "poses": {
         "BubbleNiceDog": {
           "image": "bulldog/bubble-nice-dog",
           "artScale": 2,
@@ -5891,7 +5897,13 @@
             "bottomInset": 0,
             "height": 42
           }
-        },
+        }
+      },
+      "reactions": {}
+    },
+    "brute-bubble": {
+      "folder": "brute-bubble",
+      "poses": {
         "BubbleBrute": {
           "image": "granny/bubble-brute",
           "artScale": 2,
@@ -5908,7 +5920,13 @@
             "bottomInset": 0,
             "height": 42
           }
-        },
+        }
+      },
+      "reactions": {}
+    },
+    "damn-kids-bubble": {
+      "folder": "damn-kids-bubble",
+      "poses": {
         "BubbleDamnKids": {
           "image": "old-man/bubble-damn-kids",
           "artScale": 2,
@@ -5925,7 +5943,13 @@
             "bottomInset": 0,
             "height": 42
           }
-        },
+        }
+      },
+      "reactions": {}
+    },
+    "good-kitty-bubble": {
+      "folder": "good-kitty-bubble",
+      "poses": {
         "BubbleGoodKitty": {
           "image": "cat/bubble-good-kitty",
           "artScale": 2,
@@ -5942,7 +5966,13 @@
             "bottomInset": 0,
             "height": 42
           }
-        },
+        }
+      },
+      "reactions": {}
+    },
+    "here-kitty-bubble": {
+      "folder": "here-kitty-bubble",
+      "poses": {
         "BubbleHereKitty": {
           "image": "cat-lady/bubble-here-kitty",
           "artScale": 2,
@@ -5959,7 +5989,13 @@
             "bottomInset": 0,
             "height": 42
           }
-        },
+        }
+      },
+      "reactions": {}
+    },
+    "girl-name-bubble": {
+      "folder": "girl-name-bubble",
+      "poses": {
         "BubbleCandy": {
           "image": "pimp/bubble-candy",
           "artScale": 2,

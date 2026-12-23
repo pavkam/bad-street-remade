@@ -16,7 +16,7 @@ test('a street that holds four others is full: nobody else comes in until one le
   const owner = bringIn(game, 'thug-from-right');
 
   bringIn(game, 'thug-from-left');
-  bringIn(game, 'speech-bubble');
+  bringIn(game, 'brute-bubble');
   const bomb = bringIn(game, 'bomb').state;
 
   assert.equal(othersOf(game).length, GameParameters.street.mostOthers);

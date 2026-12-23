@@ -78,7 +78,7 @@ test('a fight near him makes him cross, and the cane lands on the thug too', () 
 
 const always = (limit) => limit - 1;
 const bubbleShown = (stage) =>
-  stage.present('speech-bubble') ? stage.first('speech-bubble').shownPose?.image : undefined;
+  stage.present('damn-kids-bubble') ? stage.first('damn-kids-bubble').shownPose?.image : undefined;
 
 test('DAMN KIDS! comes before the cane: a player who stays close is warned, then hit once', () => {
   const stage = startCast({ cast: [{ preset: 'old-man-from-right', x: 150 }], random: always });
@@ -113,7 +113,7 @@ test('he shouts at nobody who keeps his distance, and an outburst does not cost 
   const far = startCast({ cast: [{ preset: 'old-man-from-right', x: 300 }], random: always });
 
   far.update(40);
-  assert.equal(far.present('speech-bubble'), false);
+  assert.equal(far.present('damn-kids-bubble'), false);
 
   const near = startCast({ cast: [{ preset: 'old-man-from-right', x: 150 }], random: always });
 

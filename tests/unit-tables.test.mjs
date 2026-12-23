@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
-import { SpawnBehavior } from '../dist/units/action.js';
 import { standIn } from './adapters/street-units.mjs';
 import { UnitKind } from './adapters/unit-kinds.mjs';
 import { captureUnitTables } from './pins/unit-tables/unit-tables-capture.mjs';
@@ -28,12 +27,12 @@ test('the bulldog and the cat answer a grab, each with a bubble of its own', () 
 
   for (const kind of Object.values(UnitKind)) {
     standIn(match, undefined, kind).whenGrabbed({
-      launch: (launched) => answers.push([kind, launched.kind, launched.behavior]) > 0,
+      launch: (launched) => answers.push([kind, launched.kind]) > 0,
     });
   }
 
   assert.deepEqual(answers, [
-    [UnitKind.Bulldog, UnitKind.SpeechBubble, SpawnBehavior.NiceDogBubble],
-    [UnitKind.Cat, UnitKind.SpeechBubble, SpawnBehavior.GoodKittyBubble],
+    [UnitKind.Bulldog, UnitKind.NiceDogBubble],
+    [UnitKind.Cat, UnitKind.GoodKittyBubble],
   ]);
 });

@@ -11,7 +11,7 @@ const KIND_OF_SIZE = {
   ordinary: UnitKind.Thug,
   tall: UnitKind.Dribbler,
   wide: UnitKind.Gorilla,
-  bubble: UnitKind.SpeechBubble,
+  bubble: UnitKind.BruteBubble,
   'both-places': UnitKind.Biker,
   prop: UnitKind.Bomb,
   player: UnitKind.Player,

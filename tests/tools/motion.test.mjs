@@ -62,7 +62,7 @@ test('the studio samples every declared drawing both ways, including shared and 
 });
 
 test('speech rises on either side with readable lettering and ends when the bubble leaves', () => {
-  const { clips } = capture({ unit: 'speech-bubble', method: 'showNiceDogBubble' });
+  const { clips } = capture({ unit: 'nice-dog-bubble', method: 'say' });
 
   for (const { frames } of clips) {
     assert.ok(frames.slice(0, -1).every((f) => f.image && !f.mirrored));

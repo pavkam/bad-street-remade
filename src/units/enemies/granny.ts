@@ -6,7 +6,7 @@ import { purseSpin, purseThrow } from '../../sounds/index.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { fourFrameExit } from './walks.js';
 import { fighter } from './fighter.js';
-import { enemy } from '../declaration.js';
+import { type DeclaredUnit, enemy } from '../declaration.js';
 import { requiredAt } from '../../utils.js';
 import { step, type UnitFrame } from '../shared/frames.js';
 import type { Pose } from '../shared/pose-sheet.js';
@@ -77,6 +77,25 @@ function firstDrawingOf(pose: Pose): Pose {
 
   return still;
 }
+
+export const brute = speechBubble('brute-bubble', { BubbleBrute: 'granny/bubble-brute' });
+
+/** How far right of the player her exclamation appears, in world units. */
+const EXCLAMATION_OFFSET = 24;
+
+/** It comes up beside the player, for a moment. */
+export const exclamation = speechBubble(
+  'exclamation-bubble',
+  { BubbleExclamation: 'granny/bubble-exclamation' },
+  {
+    rise: { milliseconds: 222, shift: 2, stop: true },
+    steps: 1,
+    place: ({ state, game }) => {
+      state.x = game.play.player.x + EXCLAMATION_OFFSET;
+    },
+    policy: { allowsLinkedFollowup: false },
+  },
+);
 
 /** The granny: she walks at the player and swings her purse, which she also throws. */
 export const granny = enemy({
@@ -214,7 +233,7 @@ export const granny = enemy({
     right: { health: 4, timeoutMilliseconds: 13333 },
     left: { health: 3, timeoutMilliseconds: 17778 },
   },
-  companions: [grannyPurse, speechBubble],
+  companions: [grannyPurse, brute, exclamation],
   /** Patrols with her purse. The more the player has hit grannies, the likelier she turns and throws it. */
   unit: ({ poses }) => {
     /** How she looks without her purse. */
@@ -351,7 +370,7 @@ export const granny = enemy({
         /** A bubble says that the player has earned more of her purse; otherwise she may show it off. */
         *rewardCheck(): UnitSequence {
           if (actor.recordBonusProgress()) {
-            actor.say(SpawnBehavior.Default);
+            actor.say(brute);
 
             return;
           }
@@ -363,10 +382,10 @@ export const granny = enemy({
           yield* actor.showOff();
         },
 
-        say(bubble: SpawnBehavior): void {
+        say(bubble: DeclaredUnit): void {
           actor.launch({
-            kind: speechBubble.name,
-            behavior: bubble,
+            kind: bubble.name,
+            behavior: SpawnBehavior.Default,
             xOffset: 0,
             yOffset: -1,
             inheritFacing: false,
@@ -382,7 +401,7 @@ export const granny = enemy({
           ]);
 
           if (!actor.isBeyondEntryLimit()) {
-            actor.say(SpawnBehavior.ExclamationBubble);
+            actor.say(exclamation);
           }
 
           yield* actor.spin({ milliseconds: 167 });

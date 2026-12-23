@@ -7,10 +7,10 @@ import type { Image } from '../rendering/index.js';
 import { type Pose, posePictures, type PoseSheet } from './shared/pose-sheet.js';
 import type { UnitFactory } from './unit.js';
 import { dribbler } from './enemies/dribbler.js';
-import { bulldog } from './enemies/bulldog.js';
+import { bulldog, niceDog } from './enemies/bulldog.js';
 import { bruiser } from './enemies/bruiser.js';
 import { gorilla } from './enemies/gorilla.js';
-import { granny } from './enemies/granny.js';
+import { brute, exclamation, granny } from './enemies/granny.js';
 import { blackBelt } from './enemies/black-belt.js';
 import { thug } from './enemies/thug.js';
 import { biker } from './enemies/biker.js';
@@ -23,14 +23,13 @@ import { grannyPurse } from './projectiles/granny-purse.js';
 import { bomb } from './props/bomb.js';
 import { businessman } from './enemies/businessman.js';
 import { brickPhone } from './projectiles/brick-phone.js';
-import { oldMan } from './enemies/old-man.js';
-import { cat } from './enemies/cat.js';
-import { catLady } from './enemies/cat-lady.js';
-import { pimp } from './enemies/pimp.js';
+import { damnKids, oldMan } from './enemies/old-man.js';
+import { cat, goodKitty } from './enemies/cat.js';
+import { catLady, hereKitty } from './enemies/cat-lady.js';
+import { girlName, pimp } from './enemies/pimp.js';
 import { streetGirl } from './enemies/street-girl.js';
 import { stiletto } from './projectiles/stiletto.js';
 import { flyingHeart } from './props/flying-heart.js';
-import { speechBubble } from './props/speech-bubble.js';
 
 /** One kind of unit: the factory that builds it and the size its pictures need in the street. */
 export type FamilyKind = {
@@ -97,7 +96,14 @@ export const FAMILIES: readonly UnitFamily[] = [
   biker,
   shorty,
   bombDrop,
-  speechBubble,
+  // The bubbles their speakers declare.
+  exclamation,
+  niceDog,
+  brute,
+  damnKids,
+  goodKitty,
+  hereKitty,
+  girlName,
   flyingHeart,
   bomb,
   // Kinds that joined the cast later go last: the places above are counted on.

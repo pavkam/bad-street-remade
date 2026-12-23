@@ -49,7 +49,7 @@ test('each pass skips departures and defers arrivals, even when the player arriv
 
 test('malformed arrivals and size requests leave the current occupants alone', () => {
   const current = game();
-  const bubble = bringIn(current, 'speech-bubble');
+  const bubble = bringIn(current, 'brute-bubble');
   const { spawn } = current.playfield;
   const walker = current.cast.spawns['thug-from-left'];
 

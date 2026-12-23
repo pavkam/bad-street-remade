@@ -9,14 +9,6 @@ export const SpawnBehavior = {
   MarginApproach: 'margin-approach',
   SlowApproach: 'slow-approach',
   RepeatedApproach: 'repeated-approach',
-  NiceDogBubble: 'nice-dog-bubble',
-  ExclamationBubble: 'exclamation-bubble',
-  DamnKidsBubble: 'damn-kids-bubble',
-  GoodKittyBubble: 'good-kitty-bubble',
-  HereKittyBubble: 'here-kitty-bubble',
-  GirlNameBubble: 'girl-name-bubble',
-  /** Thrown from close by, straight at the face. */
-  PointBlank: 'point-blank',
   Collectable: 'collectable',
   Bomb: 'bomb',
 } as const;

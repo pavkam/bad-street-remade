@@ -349,7 +349,7 @@ test('the cat lady reaches her cat from either side, with all her words on the s
       words.push(
         ...field.units
           .present()
-          .filter(({ state }) => state.role === 'speech-bubble')
+          .filter(({ state }) => state.role === 'here-kitty-bubble')
           .map((bubble) => bubble.sprite()?.left)
           .filter((left) => left !== undefined),
       );

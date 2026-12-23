@@ -204,14 +204,14 @@ for (const rate of [0, 1, 2, 3]) {
 /** The most units a bubble drifts up in one update. */
 const DRIFT = 2;
 
-for (const [picture, behavior] of [
-  ['granny/bubble-brute', SpawnBehavior.Default],
-  ['granny/bubble-exclamation', SpawnBehavior.ExclamationBubble],
-  ['bulldog/bubble-nice-dog', SpawnBehavior.NiceDogBubble],
-  ['old-man/bubble-damn-kids', SpawnBehavior.DamnKidsBubble],
-  ['cat/bubble-good-kitty', SpawnBehavior.GoodKittyBubble],
-  ['cat-lady/bubble-here-kitty', SpawnBehavior.HereKittyBubble],
-  ['pimp/bubble-candy', SpawnBehavior.GirlNameBubble],
+for (const [picture, kind] of [
+  ['granny/bubble-brute', 'brute-bubble'],
+  ['granny/bubble-exclamation', 'exclamation-bubble'],
+  ['bulldog/bubble-nice-dog', 'nice-dog-bubble'],
+  ['old-man/bubble-damn-kids', 'damn-kids-bubble'],
+  ['cat/bubble-good-kitty', 'good-kitty-bubble'],
+  ['cat-lady/bubble-here-kitty', 'here-kitty-bubble'],
+  ['pimp/bubble-candy', 'girl-name-bubble'],
 ]) {
   test(`${picture} comes up over the street with its own words from the first`, () => {
     const stage = startCast({ playerX: 100, cast: [{ preset: 'granny-from-right', x: 200 }] });
@@ -220,8 +220,8 @@ for (const [picture, behavior] of [
     const drawn = [];
 
     speaker.launch({
-      kind: 'speech-bubble',
-      behavior,
+      kind,
+      behavior: SpawnBehavior.Default,
       xOffset: 0,
       yOffset: -1,
       inheritFacing: false,
@@ -230,7 +230,7 @@ for (const [picture, behavior] of [
 
     for (let i = 0; i < 4; i++) {
       turn(stage, () => {
-        const bubble = units.unitOf(stage.first('speech-bubble')).sprite();
+        const bubble = units.unitOf(stage.first(kind)).sprite();
 
         if (bubble) {
           drawn.push(bubble);

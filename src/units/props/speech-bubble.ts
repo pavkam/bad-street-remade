@@ -1,140 +1,84 @@
+import { ok, validateObject } from '../../utils.js';
 import { groundRowOf, UnitSize } from '../unit-size.js';
 import { hasActed, heldStanding, Interruption } from '../state.js';
 import { spritePlacement } from '../geometry.js';
-import { SpawnBehavior, type Starts } from '../action.js';
-import { baseUnit } from '../unit.js';
-import { companion } from '../declaration.js';
+import { type ActionPolicy, SpawnBehavior, type Starts } from '../action.js';
+import { baseUnit, type Unit } from '../unit.js';
+import { companion, type DeclaredUnit } from '../declaration.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import { step, type UnitFrame } from '../shared/frames.js';
+import { step } from '../shared/frames.js';
 import type { UnitSequence } from '../unit-script.js';
 
-/** A bubble stays for this many steps of its drift. */
-const DRIFT_STEPS = 9;
+/** How a bubble hangs over the street, where it is not like the others. */
+interface BubbleOptions {
+  /** One step of its rise. */
+  readonly rise?: Parameters<typeof step>[1];
+  /** It is gone after this many steps. */
+  readonly steps?: number;
+  /** Puts it somewhere else than over its speaker, before it is first seen. */
+  readonly place?: (bubble: Unit) => void;
+  readonly policy?: ActionPolicy;
+}
 
-/** How far right of the player the exclamation appears, in world units. */
-const OFFSET_UNITS = 24;
+/**
+ * What a unit says in words drawn for it: the bubble appears over the street, rises a little and is
+ * gone. A speaker declares its own beside its moves, lists it in `companions` and launches it.
+ * `words` names a pose for each picture; with several, one is drawn by lot. Nothing lowers a
+ * bubble's health, so it has no death of its own.
+ */
+export function speechBubble(
+  name: string,
+  words: Readonly<Record<string, string>>,
+  { rise = { shift: 2, stop: true }, steps = 9, place, policy = {} }: BubbleOptions = {},
+): DeclaredUnit {
+  validateObject(words, 'words');
 
-/** The bubble the granny, the bulldog, the old man, the cat lady and the cat's catcher speak with. */
-export const speechBubble = companion({
-  name: 'speech-bubble',
-  attributes: { size: UnitSize.Bubble, timeoutMilliseconds: 2667 },
-  poses: {
-    BubbleExclamation: {
-      picture: 'granny/bubble-exclamation',
-      anchor: 48,
-      hurt: UNTOUCHABLE,
-    },
-    BubbleNiceDog: {
-      picture: 'bulldog/bubble-nice-dog',
-      anchor: 48,
-      hurt: UNTOUCHABLE,
-    },
-    BubbleBrute: {
-      picture: 'granny/bubble-brute',
-      anchor: 48,
-      hurt: UNTOUCHABLE,
-    },
-    BubbleDamnKids: {
-      picture: 'old-man/bubble-damn-kids',
-      anchor: 48,
-      hurt: UNTOUCHABLE,
-    },
-    BubbleGoodKitty: {
-      picture: 'cat/bubble-good-kitty',
-      anchor: 48,
-      hurt: UNTOUCHABLE,
-    },
-    BubbleHereKitty: {
-      picture: 'cat-lady/bubble-here-kitty',
-      anchor: 48,
-      hurt: UNTOUCHABLE,
-    },
-    // The names the pimp calls. Which one comes up is drawn by lot.
-    BubbleCandy: { picture: 'pimp/bubble-candy', anchor: 48, hurt: UNTOUCHABLE },
-    BubbleKarma: { picture: 'pimp/bubble-karma', anchor: 48, hurt: UNTOUCHABLE },
-    BubbleBambi: { picture: 'pimp/bubble-bambi', anchor: 48, hurt: UNTOUCHABLE },
-    BubbleRoxy: { picture: 'pimp/bubble-roxy', anchor: 48, hurt: UNTOUCHABLE },
-  },
-  /**
-   * What a unit says: the bubble appears over the street, rises a little and is gone. Nothing lowers
-   * its health, so it has no death of its own.
-   */
-  unit:
-    ({ poses }) =>
-    (game, state) => {
-      const base = baseUnit(game, state);
+  if (Object.keys(words).length === 0) {
+    throw new RangeError('A speech bubble needs words');
+  }
 
-      const starts: Starts = {
-        [SpawnBehavior.Default]: () => actor.showBruteBubble(),
-        [SpawnBehavior.NiceDogBubble]: () => actor.showNiceDogBubble(),
-        [SpawnBehavior.DamnKidsBubble]: () => actor.showWords(poses.BubbleDamnKids),
-        [SpawnBehavior.GoodKittyBubble]: () => actor.showWords(poses.BubbleGoodKitty),
-        [SpawnBehavior.HereKittyBubble]: () => actor.showWords(poses.BubbleHereKitty),
-        [SpawnBehavior.GirlNameBubble]: () => actor.showGirlName(),
-        [SpawnBehavior.ExclamationBubble]: {
-          play: () => actor.showExclamationBubble(),
-          policy: { allowsLinkedFollowup: false },
-        },
-      };
-      const actor = Object.assign(base, {
-        starts,
+  return companion({
+    name,
+    attributes: { size: UnitSize.Bubble, timeoutMilliseconds: 2667 },
+    poses: Object.fromEntries(
+      Object.entries(words).map(([pose, picture]) => [
+        pose,
+        { picture, anchor: 48, hurt: UNTOUCHABLE },
+      ]),
+    ),
+    unit:
+      ({ poses }) =>
+      (game, state) => {
+        const base = baseUnit(game, state);
+        const starts: Starts = {
+          [SpawnBehavior.Default]: { play: () => actor.say(), policy },
+        };
+        const actor = Object.assign(base, {
+          starts,
 
-        /** It chooses its words and its place in its first update. Until then there is nothing to read. */
-        sprite(): ReturnType<typeof spritePlacement> {
-          return hasActed(state) ? spritePlacement(state) : undefined;
-        },
+          /** It chooses its words and its place in its first update. Until then there is nothing to read. */
+          sprite(): ReturnType<typeof spritePlacement> {
+            return hasActed(state) ? spritePlacement(state) : undefined;
+          },
 
-        *showNiceDogBubble(): UnitSequence {
-          yield* actor.drift(step(poses.BubbleNiceDog, { milliseconds: 111, shift: 1 }));
-        },
+          *say(): UnitSequence {
+            const sayings = Object.values(poses);
+            const saying = sayings[sayings.length > 1 ? game.randomInteger(sayings.length) : 0];
 
-        *showBruteBubble(): UnitSequence {
-          yield* actor.drift(step(poses.BubbleBrute, { shift: 2, stop: true }));
-        },
+            ok(saying, 'A bubble has words');
+            actor.setInterruption(Interruption.ByNothing);
+            actor.state.y = groundRowOf(heldStanding(actor.state));
+            place?.(actor);
 
-        /** The words of the new cast rise at the pace of Granny's BRUTE!. */
-        *showWords(words: Parameters<typeof step>[0]): UnitSequence {
-          yield* actor.drift(step(words, { shift: 2, stop: true }));
-        },
+            for (let count = 0; count < steps; count++) {
+              yield actor.presentFrame(step(saying, rise));
+            }
 
-        /** One of the pimp's girls, by name. */
-        *showGirlName(): UnitSequence {
-          const names = [poses.BubbleCandy, poses.BubbleKarma, poses.BubbleBambi, poses.BubbleRoxy];
-          const name = names[actor.game.randomInteger(names.length)] ?? poses.BubbleCandy;
+            yield actor.remove();
+          },
+        });
 
-          yield* actor.showWords(name);
-        },
-
-        *drift(rise: UnitFrame): UnitSequence {
-          actor.setInterruption(Interruption.ByNothing);
-          actor.placeAtBubbleHeight();
-
-          for (let frame = 0; frame < DRIFT_STEPS; frame++) {
-            yield actor.presentFrame(rise);
-          }
-
-          yield actor.remove();
-        },
-
-        *showExclamationBubble(): UnitSequence {
-          actor.setInterruption(Interruption.ByNothing);
-          actor.placeAtBubbleHeight();
-          actor.placeBesidePlayer();
-          yield actor.presentFrame(
-            step(poses.BubbleExclamation, { milliseconds: 222, shift: 2, stop: true }),
-          );
-          yield actor.remove();
-        },
-
-        placeAtBubbleHeight(): void {
-          actor.state.y = groundRowOf(heldStanding(actor.state));
-        },
-
-        placeBesidePlayer(): void {
-          actor.state.x = actor.game.play.player.x + OFFSET_UNITS;
-        },
-      });
-
-      return actor;
-    },
-});
+        return actor;
+      },
+  });
+}

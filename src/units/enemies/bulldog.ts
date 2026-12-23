@@ -32,6 +32,13 @@ const KICKED_AWAY: BlowPrice = { stamina: 3, score: 50 };
 // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- heights, one per frame
 const LEAP = [9, 7, 5, 1, 0, -1, -5, -7] as const;
 
+/** What you say to him when you pick him up. It rises slower than the others. */
+export const niceDog = speechBubble(
+  'nice-dog-bubble',
+  { BubbleNiceDog: 'bulldog/bubble-nice-dog' },
+  { rise: { milliseconds: 111, shift: 1 } },
+);
+
 /** The bulldog trots in from the left edge, bites, and gives up after a while. */
 export const bulldog = enemy({
   name: 'bulldog',
@@ -44,7 +51,7 @@ export const bulldog = enemy({
     arrive: ['woof', 'grr'],
     banter: ['woof', 'grr', 'confused'],
   },
-  companions: [speechBubble],
+  companions: [niceDog],
   // Kicked dirt goes over a dog's head, even one in the air.
   attributes: { health: 5, timeoutMilliseconds: 26667, unanswered: [Impact.Dust] },
   poses: {
@@ -94,8 +101,8 @@ export const bulldog = enemy({
         /** The balloon follows the holder's position and faces right. */
         whenGrabbed(holder: Unit): void {
           holder.launch({
-            kind: speechBubble.name,
-            behavior: SpawnBehavior.NiceDogBubble,
+            kind: niceDog.name,
+            behavior: SpawnBehavior.Default,
             xOffset: 24,
             yOffset: -1,
             inheritFacing: false,

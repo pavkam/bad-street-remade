@@ -30,7 +30,13 @@ const moves = {
   basketball: { spin: travel(378, 8) },
   'granny-purse': { flight: travel(324, 8) },
   'flying-heart': { flutter: travel(27, 8) },
-  'speech-bubble': { drift: (actor) => actor.showNiceDogBubble() },
+  'brute-bubble': { say: (actor) => actor.say() },
+  'exclamation-bubble': { say: (actor) => actor.say() },
+  'nice-dog-bubble': { say: (actor) => actor.say() },
+  'damn-kids-bubble': { say: (actor) => actor.say() },
+  'good-kitty-bubble': { say: (actor) => actor.say() },
+  'here-kitty-bubble': { say: (actor) => actor.say() },
+  'girl-name-bubble': { say: (actor) => actor.say() },
   bomb: { fuse: travel(0, 6) },
   businessman: { walk: standardWalk },
   'brick-phone': { flight: travel(216, 8) },
@@ -162,8 +168,8 @@ function record(current, actor, poses, direction, move) {
   actor.appearAt({
     x: facing === Facing.Left ? 264 : 64,
     y: state.y,
-    // Both speakers launch the lettering with inheritFacing disabled.
-    facing: state.role === 'speech-bubble' ? Facing.Right : facing,
+    // Speakers launch the lettering with inheritFacing disabled.
+    facing: state.role.endsWith('-bubble') ? Facing.Right : facing,
   });
   state.direction = headingOf(facing);
   state.actionLockTicks = ActionLock.None;

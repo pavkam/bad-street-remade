@@ -38,6 +38,10 @@ interface Way {
   readonly side: Side;
 }
 
+export const hereKitty = speechBubble('here-kitty-bubble', {
+  BubbleHereKitty: 'cat-lady/bubble-here-kitty',
+});
+
 /**
  * The cat lady wants her cat back. She trots after it wherever it goes, grabs for it and misses, and
  * harms nobody, until it runs right into her: then she has it and carries it home. She calls it as she
@@ -53,7 +57,7 @@ export const catLady = enemy({
     arrive: ['oi', 'yikes'],
     banter: ['oi', 'wha', 'yikes'],
   },
-  companions: [speechBubble, cat],
+  companions: [hereKitty, cat],
   // She has eyes only for the cat: kicked dirt does not reach them.
   attributes: { unanswered: [Impact.Dust], bystander: true },
   poses: {
@@ -207,8 +211,8 @@ export const catLady = enemy({
           }
 
           called = actor.launch({
-            kind: speechBubble.name,
-            behavior: SpawnBehavior.HereKittyBubble,
+            kind: hereKitty.name,
+            behavior: SpawnBehavior.Default,
             xOffset: actor.state.facing === Facing.Left ? WORDS_OFFSET : 0,
             yOffset: -1,
             inheritFacing: false,
