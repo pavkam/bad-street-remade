@@ -1,5 +1,5 @@
 // However quickly the granny swings her purse, each drawing of it stays on screen for a whole turn.
-// A swing held for one turn used to show two drawings, each for half of it, and the purse flashed.
+// A swing held for one turn that showed two drawings, each for half of it, would make the purse flash.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { STEP_MS } from '../dist/timing.js';

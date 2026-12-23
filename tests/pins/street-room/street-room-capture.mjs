@@ -1,23 +1,20 @@
-import { recordedName } from '../../adapters/recorded/names.mjs';
-// Serves asset-allocation.json: every decision of the street's room for unit pictures (sizes and the
+// Serves street-room.json: every decision of the street's room for unit pictures (sizes and the
 // places they stand in), in the game's terms, swept over every mix of units a street holds.
 import { placeUnit } from '../../../dist/playfield/placement.js';
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
 import { GameParameters } from '../../../dist/parameters.js';
-import { UnitKind } from '../../adapters/recorded/kinds.mjs';
+import { UnitKind } from '../../adapters/unit-kinds.mjs';
 import { SIZE_MEASURES, standingOf } from '../../../dist/units/unit-size.js';
 import { emptyStreet, namesOf, standIn } from '../../adapters/street-units.mjs';
 
 /** A street holds the player and this many others. */
 const MOST_OTHERS = GameParameters.street.mostOthers;
 
-/** Every standing the game has: each size, in each of its places. Tests may register sizes of their own; they are left out. */
-const STANDINGS = Object.entries(SIZE_MEASURES)
-  .filter(([size]) => !size.startsWith('recorded-'))
-  .flatMap(([size, { places }]) =>
-    places === 1 ? [standingOf(size, 0), standingOf(size, 1)] : [standingOf(size)],
-  );
+/** Every standing the game has: each size, in each of its places. */
+const STANDINGS = Object.entries(SIZE_MEASURES).flatMap(([size, { places }]) =>
+  places === 1 ? [standingOf(size, 0), standingOf(size, 1)] : [standingOf(size)],
+);
 const PLAYER_STANDING = standingOf('player');
 /** What one of the others can hold. */
 const OTHER_STANDINGS = STANDINGS.filter(({ size }) => size !== 'player');
@@ -107,7 +104,7 @@ function unitSnapshot(game, { role, standing, previousStanding, x, y, health, pa
   const name = namesOf(game.playfield.units);
 
   return [
-    recordedName(role),
+    role,
     nameOf(standing),
     nameOf(previousStanding),
     x,
@@ -120,10 +117,10 @@ function unitSnapshot(game, { role, standing, previousStanding, x, y, health, pa
 const residentsOf = (game) =>
   game.playfield.units
     .present()
-    .map(({ state }) => `${recordedName(state.role)}:${nameOf(state.standing)}`)
+    .map(({ state }) => `${state.role}:${nameOf(state.standing)}`)
     .join(' ');
 
-export function captureAssetAllocation() {
+export function captureStreetRoom() {
   const game = newGame();
 
   // 1. One request against one resident.
@@ -183,7 +180,7 @@ export function captureAssetAllocation() {
 
       spawn.push(
         [
-          recordedName(name),
+          name,
           result,
           result === 'spawned' && !residents.includes(newcomer)
             ? unitSnapshot(fresh, newcomer.state)

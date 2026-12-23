@@ -1,32 +1,4 @@
 {
-  "kinds": {
-    "Player": "player",
-    "Mafioso": "mafioso",
-    "BasketBaller": "basket-baller",
-    "Granny": "granny",
-    "Gorilla": "gorilla",
-    "Bulldog": "bulldog",
-    "KarateGuy": "karate-guy",
-    "Banana": "banana",
-    "GrannyPurse": "granny-purse",
-    "Basketball": "basketball",
-    "Fatty": "fatty",
-    "SpeechBubble": "speech-bubble",
-    "Motorcyclist": "motorcyclist",
-    "InvisibleScalper": "invisible-scalper",
-    "FlyingHeart": "flying-heart",
-    "InvisibleProjectile": "invisible-projectile",
-    "Scalper": "scalper",
-    "Bomb": "bomb",
-    "Businessman": "businessman",
-    "BrickPhone": "brick-phone",
-    "OldMan": "old-man",
-    "Cat": "cat",
-    "CatLady": "cat-lady",
-    "Pimp": "pimp",
-    "StreetGirl": "street-girl",
-    "Stiletto": "stiletto"
-  },
   "spawns": {
     "player": {
       "role": "player",
@@ -36,26 +8,26 @@
         "facing": 0
       }
     },
-    "mafioso-from-right": {
-      "role": "mafioso",
+    "thug-from-right": {
+      "role": "thug",
       "health": 3,
       "entry": {
         "x": 380,
         "facing": 1
       },
-      "timeoutFrames": 640
+      "timeoutMilliseconds": 35556
     },
-    "mafioso-from-left": {
-      "role": "mafioso",
+    "thug-from-left": {
+      "role": "thug",
       "health": 4,
       "entry": {
         "x": 400,
         "facing": 0
       },
-      "timeoutFrames": 480
+      "timeoutMilliseconds": 26667
     },
-    "basket-baller": {
-      "role": "basket-baller",
+    "dribbler": {
+      "role": "dribbler",
       "health": 6,
       "entry": {
         "x": 380,
@@ -77,7 +49,7 @@
         "x": 380,
         "facing": 1
       },
-      "timeoutFrames": 240
+      "timeoutMilliseconds": 13333
     },
     "granny-from-left": {
       "role": "granny",
@@ -86,7 +58,7 @@
         "x": 400,
         "facing": 0
       },
-      "timeoutFrames": 320
+      "timeoutMilliseconds": 17778
     },
     "granny-purse": {
       "role": "granny-purse",
@@ -103,7 +75,7 @@
         "x": 360,
         "facing": 1
       },
-      "timeoutFrames": 1440
+      "timeoutMilliseconds": 80000
     },
     "banana": {
       "role": "banana",
@@ -120,44 +92,44 @@
         "x": 400,
         "facing": 0
       },
-      "timeoutFrames": 480
+      "timeoutMilliseconds": 26667
     },
-    "karate-guy": {
-      "role": "karate-guy",
+    "black-belt": {
+      "role": "black-belt",
       "health": 4,
       "entry": {
         "x": 380,
         "facing": 1
       },
-      "timeoutFrames": 1280
+      "timeoutMilliseconds": 71111
     },
-    "fatty": {
-      "role": "fatty",
+    "bruiser": {
+      "role": "bruiser",
       "health": 5,
       "entry": {
         "x": 380,
         "facing": 1
       }
     },
-    "motorcyclist": {
-      "role": "motorcyclist",
+    "biker": {
+      "role": "biker",
       "health": 10,
       "entry": {
         "x": 400,
         "facing": 0
       }
     },
-    "scalper": {
-      "role": "scalper",
+    "shorty": {
+      "role": "shorty",
       "health": 10,
       "entry": {
         "x": 340,
         "facing": 1
       },
-      "timeoutFrames": 128
+      "timeoutMilliseconds": 7111
     },
-    "invisible-scalper": {
-      "role": "invisible-scalper",
+    "bomb-drop": {
+      "role": "bomb-drop",
       "health": 3,
       "entry": {
         "x": 400,
@@ -171,7 +143,7 @@
         "x": 0,
         "facing": 0
       },
-      "timeoutFrames": 48
+      "timeoutMilliseconds": 2667
     },
     "flying-heart": {
       "role": "flying-heart",
@@ -220,7 +192,7 @@
         "x": 380,
         "facing": 1
       },
-      "timeoutFrames": 400
+      "timeoutMilliseconds": 22222
     },
     "old-man-from-left": {
       "role": "old-man",
@@ -229,7 +201,7 @@
         "x": 400,
         "facing": 0
       },
-      "timeoutFrames": 400
+      "timeoutMilliseconds": 22222
     },
     "cat": {
       "role": "cat",
@@ -238,7 +210,7 @@
         "x": 380,
         "facing": 1
       },
-      "timeoutFrames": 480
+      "timeoutMilliseconds": 26667
     },
     "cat-lady-from-right": {
       "role": "cat-lady",
@@ -247,7 +219,7 @@
         "x": 380,
         "facing": 1
       },
-      "timeoutFrames": 480
+      "timeoutMilliseconds": 26667
     },
     "cat-lady-from-left": {
       "role": "cat-lady",
@@ -256,7 +228,7 @@
         "x": 400,
         "facing": 0
       },
-      "timeoutFrames": 480
+      "timeoutMilliseconds": 26667
     },
     "pimp": {
       "role": "pimp",
@@ -293,539 +265,500 @@
   },
   "roles": {
     "player": {
-      "size": "player",
       "sheet": "player",
       "attributes": {
         "size": "player",
         "health": 10,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
-    "mafioso": {
-      "size": "ordinary",
-      "sheet": "mafioso",
+    "thug": {
+      "sheet": "thug",
       "attributes": {
         "size": "ordinary",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
-    "basket-baller": {
-      "size": "tall",
-      "sheet": "basket-baller",
+    "dribbler": {
+      "sheet": "dribbler",
       "attributes": {
         "size": "tall",
         "health": 6,
         "tooHeavyToLift": false,
         "unanswered": ["linked"],
-        "headOutOfReach": true,
-        "answersHoldWithBubble": false
+        "headOutOfReach": true
       }
     },
     "basketball": {
-      "size": "prop",
       "sheet": "basketball",
       "attributes": {
         "size": "prop",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
     "granny": {
-      "size": "ordinary",
       "sheet": "granny",
       "attributes": {
         "size": "ordinary",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
     "granny-purse": {
-      "size": "prop",
       "sheet": "granny-purse",
       "attributes": {
         "size": "prop",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
     "gorilla": {
-      "size": "ordinary",
       "sheet": "gorilla",
       "attributes": {
         "size": "ordinary",
         "health": 5,
+        "timeoutMilliseconds": 80000,
         "tooHeavyToLift": false,
         "unanswered": ["lift", "dust"],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false,
-        "timeoutFrames": 1440
+        "headOutOfReach": false
       }
     },
     "banana": {
-      "size": "prop",
       "sheet": "banana",
       "attributes": {
         "size": "prop",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
     "bulldog": {
-      "size": "ordinary",
       "sheet": "bulldog",
       "attributes": {
         "size": "ordinary",
         "health": 5,
+        "timeoutMilliseconds": 26667,
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": true,
-        "timeoutFrames": 480
+        "headOutOfReach": false
       }
     },
-    "karate-guy": {
-      "size": "ordinary",
-      "sheet": "karate-guy",
+    "black-belt": {
+      "sheet": "black-belt",
       "attributes": {
         "size": "ordinary",
         "health": 4,
+        "timeoutMilliseconds": 71111,
         "tooHeavyToLift": false,
         "unanswered": ["lift", "stagger", "knockback"],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false,
-        "timeoutFrames": 1280
+        "headOutOfReach": false
       }
     },
-    "fatty": {
-      "size": "ordinary",
-      "sheet": "fatty",
+    "bruiser": {
+      "sheet": "bruiser",
       "attributes": {
         "size": "ordinary",
         "health": 5,
         "tooHeavyToLift": true,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
-    "motorcyclist": {
-      "size": "both-places",
-      "sheet": "motorcyclist",
+    "biker": {
+      "sheet": "biker",
       "attributes": {
         "size": "both-places",
         "health": 10,
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
-    "scalper": {
-      "size": "ordinary",
-      "sheet": "scalper",
+    "shorty": {
+      "sheet": "shorty",
       "attributes": {
         "size": "ordinary",
         "health": 10,
+        "timeoutMilliseconds": 7111,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false,
-        "timeoutFrames": 128
+        "headOutOfReach": false
       }
     },
-    "invisible-scalper": {
-      "size": "ordinary",
-      "sheet": "invisible-scalper",
+    "bomb-drop": {
+      "sheet": "bomb-drop",
       "attributes": {
         "size": "ordinary",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
     "speech-bubble": {
-      "size": "bubble",
       "sheet": "speech-bubble",
       "attributes": {
         "size": "bubble",
         "health": 3,
+        "timeoutMilliseconds": 2667,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false,
-        "timeoutFrames": 48
+        "headOutOfReach": false
       }
     },
     "flying-heart": {
-      "size": "prop",
       "sheet": "flying-heart",
       "attributes": {
         "size": "prop",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
     "invisible-projectile": {
-      "size": "prop",
       "sheet": "invisible-projectile",
       "attributes": {
         "size": "prop",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
     "bomb": {
-      "size": "prop",
       "sheet": "bomb",
       "attributes": {
         "size": "prop",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
     "businessman": {
-      "size": "ordinary",
       "sheet": "businessman",
       "attributes": {
         "size": "ordinary",
         "health": 4,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
     "brick-phone": {
-      "size": "prop",
       "sheet": "brick-phone",
       "attributes": {
         "size": "prop",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
     "old-man": {
-      "size": "ordinary",
       "sheet": "old-man",
       "attributes": {
         "size": "ordinary",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
     "cat": {
-      "size": "ordinary",
       "sheet": "cat",
       "attributes": {
         "size": "ordinary",
         "health": 2,
+        "timeoutMilliseconds": 26667,
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false,
-        "timeoutFrames": 480
+        "headOutOfReach": false
       }
     },
     "cat-lady": {
-      "size": "ordinary",
       "sheet": "cat-lady",
       "attributes": {
         "size": "ordinary",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
     "pimp": {
-      "size": "ordinary",
       "sheet": "pimp",
       "attributes": {
         "size": "ordinary",
         "health": 6,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
     "street-girl": {
-      "size": "ordinary",
       "sheet": "street-girl",
       "attributes": {
         "size": "ordinary",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     },
     "stiletto": {
-      "size": "prop",
       "sheet": "stiletto",
       "attributes": {
         "size": "prop",
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false,
-        "answersHoldWithBubble": false
+        "headOutOfReach": false
       }
     }
   },
   "hits": {
-    "knockdown": {
-      "height": -56,
-      "heightBottom": -56,
+    "unplayed knockdown": {
+      "impact": "knockdown",
       "near": 48,
       "far": 88,
-      "action": "knockdown",
+      "top": 56,
+      "bottom": 56,
       "damage": 0
     },
-    "linked": {
-      "height": -62,
-      "heightBottom": -62,
+    "player.headbutt": {
+      "impact": "linked",
       "near": 50,
       "far": 90,
-      "action": "linked",
-      "damage": 0
+      "top": 62,
+      "bottom": 62,
+      "damage": 0,
+      "contactAhead": 52
     },
-    "airborne": {
-      "height": -62,
-      "heightBottom": -62,
+    "player.turningKnee": {
+      "impact": "airborne",
       "near": 50,
       "far": 90,
-      "action": "airborne",
-      "damage": 0
+      "top": 62,
+      "bottom": 62,
+      "damage": 0,
+      "contactAhead": 52
     },
-    "lift": {
-      "height": -62,
-      "heightBottom": -62,
+    "player.piledriver": {
+      "impact": "lift",
       "near": 50,
       "far": 90,
-      "action": "lift",
-      "damage": 0
+      "top": 62,
+      "bottom": 62,
+      "damage": 0,
+      "contactAhead": 50
     },
-    "combination": {
-      "height": -62,
-      "heightBottom": -62,
+    "player.kneeDrive": {
+      "impact": "combination",
       "near": 50,
       "far": 90,
-      "action": "combination",
-      "damage": 0
+      "top": 62,
+      "bottom": 62,
+      "damage": 0,
+      "contactAhead": 31,
+      "atHead": true
     },
-    "light": {
-      "height": -70,
-      "heightBottom": -70,
+    "player.jumpKick": {
+      "impact": "light",
       "near": 30,
       "far": 80,
-      "action": "light",
+      "top": 70,
+      "bottom": 70,
       "damage": 0
     },
-    "stagger": {
-      "height": -56,
-      "heightBottom": -56,
+    "player.punchCombo": {
+      "impact": "stagger",
       "near": 48,
       "far": 88,
-      "action": "stagger",
-      "damage": 0
+      "top": 56,
+      "bottom": 56,
+      "damage": 0,
+      "contactAhead": 44
     },
-    "knockback": {
-      "height": -26,
-      "heightBottom": -26,
+    "player.lowGrab": {
+      "impact": "knockback",
       "near": 30,
       "far": 80,
-      "action": "knockback",
-      "damage": 0
+      "top": 26,
+      "bottom": 26,
+      "damage": 0,
+      "contactAhead": 44
     },
-    "forward": {
-      "height": -56,
-      "heightBottom": -56,
+    "player.twoHandedPunch": {
+      "impact": "forward",
       "near": 46,
       "far": 86,
-      "action": "forward",
-      "damage": 0
+      "top": 56,
+      "bottom": 56,
+      "damage": 0,
+      "contactAhead": 44
     },
-    "upper": {
-      "height": -48,
-      "heightBottom": -48,
+    "player.spinKick": {
+      "impact": "upper",
       "near": 46,
       "far": 86,
-      "action": "upper",
-      "damage": 0
+      "top": 48,
+      "bottom": 48,
+      "damage": 0,
+      "contactAhead": 44
     },
-    "held-strike": {
-      "height": -62,
-      "heightBottom": -62,
+    "player.swingOpponent": {
+      "impact": "held-strike",
       "near": 50,
       "far": 90,
-      "action": "held-strike",
-      "damage": 0
+      "top": 62,
+      "bottom": 62,
+      "damage": 0,
+      "contactAhead": 48
     },
-    "low": {
-      "height": -54,
-      "heightBottom": -54,
+    "player.risingLowBlow": {
+      "impact": "low",
       "near": 32,
       "far": 60,
-      "action": "low",
-      "damage": 0
+      "top": 54,
+      "bottom": 54,
+      "damage": 0,
+      "contactAhead": 34
     },
-    "transform": {
-      "height": -62,
-      "heightBottom": -62,
+    "player.overheadThrow": {
+      "impact": "transform",
       "near": 50,
       "far": 90,
-      "action": "transform",
-      "damage": 0
+      "top": 62,
+      "bottom": 62,
+      "damage": 0,
+      "contactAhead": 50
     },
-    "outer-strike": {
-      "height": -86,
-      "heightBottom": -86,
+    "thug.outerStrike": {
+      "impact": "combination",
       "near": 30,
       "far": 60,
-      "action": "combination",
+      "top": 86,
+      "bottom": 86,
       "damage": 1
     },
-    "blade-upper-cut": {
-      "height": -40,
-      "heightBottom": -40,
+    "thug.upperCut": {
+      "impact": "combination",
       "near": -20,
       "far": 30,
-      "action": "combination",
+      "top": 40,
+      "bottom": 40,
       "damage": 1
     },
-    "blade-lower-cut": {
-      "height": -32,
-      "heightBottom": -32,
+    "thug.lowerCut": {
+      "impact": "combination",
       "near": -20,
       "far": 30,
-      "action": "combination",
+      "top": 32,
+      "bottom": 32,
       "damage": 2
     },
-    "basketball": {
-      "height": -30,
-      "heightBottom": -20,
+    "basketball.ball": {
+      "impact": "combination",
       "near": 0,
       "far": 32,
-      "action": "combination",
+      "top": 30,
+      "bottom": 20,
       "damage": 4
     },
-    "banana": {
-      "height": -42,
-      "heightBottom": -32,
+    "banana.banana": {
+      "impact": "combination",
       "near": 0,
       "far": 24,
-      "action": "combination",
+      "top": 42,
+      "bottom": 32,
       "damage": 2
     },
-    "arms": {
-      "height": -30,
-      "heightBottom": -30,
+    "gorilla.arms": {
+      "impact": "combination",
       "near": 0,
       "far": 34,
-      "action": "combination",
+      "top": 30,
+      "bottom": 30,
       "damage": 3
     },
-    "bite": {
-      "height": -26,
-      "heightBottom": -26,
+    "bulldog.bite": {
+      "impact": "combination",
       "near": 14,
       "far": 40,
-      "action": "combination",
+      "top": 26,
+      "bottom": 26,
       "damage": 3
     },
-    "roll": {
-      "height": -30,
-      "heightBottom": -30,
+    "black-belt.roll": {
+      "impact": "lift",
       "near": 10,
       "far": 40,
-      "action": "lift",
+      "top": 30,
+      "bottom": 30,
       "damage": 2
     },
-    "diagonal-blast": {
-      "height": -32,
-      "heightBottom": -32,
+    "black-belt.diagonal": {
+      "impact": "combination",
       "near": 0,
       "far": 32,
-      "action": "combination",
+      "top": 32,
+      "bottom": 32,
       "damage": 2
     },
-    "horizontal-blast": {
-      "height": -32,
-      "heightBottom": -32,
+    "black-belt.horizontal": {
+      "impact": "combination",
       "near": 0,
       "far": 32,
-      "action": "combination",
+      "top": 32,
+      "bottom": 32,
       "damage": 1
     },
-    "belly": {
-      "height": -40,
-      "heightBottom": -40,
+    "bruiser.belly": {
+      "impact": "linked",
       "near": 24,
       "far": 50,
-      "action": "linked",
+      "top": 40,
+      "bottom": 40,
       "damage": 0
     },
-    "riding-motorcyclist": {
-      "height": -32,
-      "heightBottom": -32,
+    "biker.ride": {
+      "impact": "knockdown",
       "near": 60,
       "far": 116,
-      "action": "knockdown",
-      "damage": 0
+      "top": 32,
+      "bottom": 32,
+      "damage": 0,
+      "contactAhead": 40
     },
-    "pickup": {
-      "height": -20,
-      "heightBottom": -20,
+    "flying-heart.touch": {
+      "impact": "airborne",
       "near": 0,
       "far": 32,
-      "action": "airborne",
+      "top": 20,
+      "bottom": 20,
       "damage": 0
     },
-    "thrown-object-hit": {
-      "height": -32,
-      "heightBottom": -32,
+    "straight throw": {
+      "impact": "combination",
       "near": 10,
       "far": 40,
-      "action": "combination",
+      "top": 32,
+      "bottom": 32,
       "damage": 2
     }
   }

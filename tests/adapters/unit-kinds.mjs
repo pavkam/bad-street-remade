@@ -1,4 +1,4 @@
-/** The names used by the recorded scenarios, independent of the runtime definitions. */
+/** The names of the shipped kinds, as the tests write them. */
 export const UnitKind = {
   Player: 'player',
   Thug: 'thug',

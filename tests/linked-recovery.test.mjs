@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/units/impact.js';
 import { UnitBeat } from '../dist/units/unit-script.js';
-import { actorFixture } from './adapters/actor-native-fixture.mjs';
+import { besidePlayer } from './adapters/beside-player.mjs';
 import { HoldState } from '../dist/units/hold.js';
 import { Interruption } from '../dist/units/state.js';
 
@@ -16,7 +16,7 @@ import { Interruption } from '../dist/units/state.js';
  * may interrupt it, then its behavior begins (see startSelection), so the lock comes from the selection.
  */
 function victimIn(impact) {
-  const { unit: actor, player: playerUnit } = actorFixture('thug-from-right');
+  const { unit: actor, player: playerUnit } = besidePlayer('thug-from-right');
   const player = playerUnit.state;
   const calls = [];
 

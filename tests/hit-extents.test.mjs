@@ -1,8 +1,7 @@
-import { recordedName } from './adapters/recorded/names.mjs';
 import assert from 'node:assert/strict';
 import { SHIPPED_HITS } from './adapters/shipped-hits.mjs';
 import { createHash } from 'node:crypto';
-import { UnitKind } from './adapters/recorded/kinds.mjs';
+import { UnitKind } from './adapters/unit-kinds.mjs';
 import test from 'node:test';
 import { unitPoses } from '../dist/units/families.js';
 import { reachesInHeight } from '../dist/playfield/combat.js';
@@ -17,7 +16,6 @@ const GROUNDS = [0, 1, 9, 10, 20, 40, 78, 100, 177, 200, 227, 236, 250, 255];
 function outcomes(bodies) {
   const results = [];
 
-  // In the order the game's table of hits had, which the digest was taken in.
   for (const [name, reach] of Object.entries(SHIPPED_HITS)) {
     for (const body of bodies) {
       for (const attackerGround of GROUNDS) {
@@ -27,7 +25,7 @@ function outcomes(bodies) {
           const target = { pose: body, groundRow: targetGround };
 
           results.push([
-            recordedName(name),
+            name,
             attackerGround,
             targetGround,
             reachesInHeight(attacker, target, reach),
@@ -60,5 +58,5 @@ test('vertical hit reach near the top and bottom of the picture, as it is today'
     'a hit at one edge of the picture reaches a body at the other',
   );
   assert.ok(results.some(([, , , hit]) => !hit));
-  assert.equal(hash, 'ed5dd41afd17265599552c3a3d54af616a9010373b1d969e3c77765f1ce06d2e');
+  assert.equal(hash, '31cc48d1f3ac4ccc504bfff247d37ad3c627ec559a8025fda49026b5eaa2c7e7');
 });

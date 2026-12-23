@@ -1,57 +1,54 @@
-// Every hit of the shipped game by name. The game keeps no such list: a hit stands on the action or the
-// unit that strikes with it. The names and their order are those of the table the game had until
-// 2026-12-17, by which the pins and the recordings know them.
+// Hits of the shipped game by name, for the tables and sweeps over them. The game keeps no such list: a hit
+// stands on the action or the unit that strikes with it.
 import { hit } from '../../dist/units/hit.js';
 import { Impact } from '../../dist/units/impact.js';
-import { UnitKind } from './recorded/kinds.mjs';
 import { STRAIGHT_THROW } from '../../dist/units/projectiles/projectile.js';
 import { unitKinds } from './shipped.mjs';
+import { UnitKind } from './unit-kinds.mjs';
 
-const hitsOf = (kind) => unitKinds[kind].hits;
-
-/**
- * The player's knockdown, which none of his attacks strikes with (the two punches that did were never
- * played).
- */
+/** A blow that knocks down, which none of the player's attacks is. */
 export const UNPLAYED_KNOCKDOWN = hit(Impact.Knockdown, { height: 56, near: 48, far: 88 });
 
-export const SHIPPED_HITS = {
-  knockdown: UNPLAYED_KNOCKDOWN,
-  linked: hitsOf(UnitKind.Player).headbutt,
-  airborne: hitsOf(UnitKind.Player).turningKnee,
-  lift: hitsOf(UnitKind.Player).piledriver,
-  combination: hitsOf(UnitKind.Player).kneeDrive,
-  light: hitsOf(UnitKind.Player).jumpKick,
-  stagger: hitsOf(UnitKind.Player).punchCombo,
-  knockback: hitsOf(UnitKind.Player).lowGrab,
-  forward: hitsOf(UnitKind.Player).twoHandedPunch,
-  upper: hitsOf(UnitKind.Player).spinKick,
-  'held-strike': hitsOf(UnitKind.Player).swingOpponent,
-  low: hitsOf(UnitKind.Player).risingLowBlow,
-  transform: hitsOf(UnitKind.Player).overheadThrow,
-  'outer-strike': hitsOf(UnitKind.Thug).outerStrike,
-  'blade-upper-cut': hitsOf(UnitKind.Thug).upperCut,
-  'blade-lower-cut': hitsOf(UnitKind.Thug).lowerCut,
-  basketball: hitsOf(UnitKind.Basketball).ball,
-  banana: hitsOf(UnitKind.Banana).banana,
-  arms: hitsOf(UnitKind.Gorilla).arms,
-  bite: hitsOf(UnitKind.Bulldog).bite,
-  roll: hitsOf(UnitKind.BlackBelt).roll,
-  'diagonal-blast': hitsOf(UnitKind.BlackBelt).diagonal,
-  'horizontal-blast': hitsOf(UnitKind.BlackBelt).horizontal,
-  belly: hitsOf(UnitKind.Bruiser).belly,
-  'riding-biker': hitsOf(UnitKind.Biker).ride,
-  pickup: hitsOf(UnitKind.FlyingHeart).touch,
-  'thrown-object-hit': STRAIGHT_THROW.hit,
-};
+/** The hits of each kind, in the order the sweeps draw them. */
+const HITS_BY_KIND = [
+  [
+    UnitKind.Player,
+    [
+      'headbutt',
+      'turningKnee',
+      'piledriver',
+      'kneeDrive',
+      'jumpKick',
+      'punchCombo',
+      'lowGrab',
+      'twoHandedPunch',
+      'spinKick',
+      'swingOpponent',
+      'risingLowBlow',
+      'overheadThrow',
+    ],
+  ],
+  [UnitKind.Thug, ['outerStrike', 'upperCut', 'lowerCut']],
+  [UnitKind.Basketball, ['ball']],
+  [UnitKind.Banana, ['banana']],
+  [UnitKind.Gorilla, ['arms']],
+  [UnitKind.Bulldog, ['bite']],
+  [UnitKind.BlackBelt, ['roll', 'diagonal', 'horizontal']],
+  [UnitKind.Bruiser, ['belly']],
+  [UnitKind.Biker, ['ride']],
+  [UnitKind.FlyingHeart, ['touch']],
+];
+
+export const SHIPPED_HITS = Object.fromEntries([
+  ['unplayed knockdown', UNPLAYED_KNOCKDOWN],
+  ...HITS_BY_KIND.flatMap(([kind, names]) =>
+    names.map((name) => [`${kind}.${name}`, unitKinds[kind].hits[name]]),
+  ),
+  ['straight throw', STRAIGHT_THROW.hit],
+]);
 
 for (const [name, shipped] of Object.entries(SHIPPED_HITS)) {
   if (shipped === undefined) {
     throw new RangeError(`The game has no hit ${name}`);
   }
-}
-
-/** A hit as the pins hold it: its heights as rows from the attacker's ground, down the page. */
-export function recordedHit({ impact, near, far, top, bottom, damage }) {
-  return { height: 0 - top, heightBottom: 0 - bottom, near, far, action: impact, damage };
 }

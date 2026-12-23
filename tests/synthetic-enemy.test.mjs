@@ -11,7 +11,7 @@ import { unitKinds, unitSpawns } from './adapters/shipped.mjs';
 import { fighter } from '../dist/units/enemies/fighter.js';
 import { startCast } from './adapters/play-stage.mjs';
 import { step } from '../dist/units/shared/frames.js';
-import { UnitKind } from './adapters/recorded/kinds.mjs';
+import { UnitKind } from './adapters/unit-kinds.mjs';
 
 // Proves a new enemy can be authored from a sprite set, moves, a hit and one behavior factory,
 // and spawned by a scenario, without editing the engine, renderer or pool: every piece is

@@ -1,4 +1,4 @@
-// Serves session-residue.json: what a stage number does to the street a player enters next, what the title
+// Serves session-starts.json: what a stage number does to the street a player enters next, what the title
 // menu starts for each run of keys, and what the demo player holds for each random draw.
 import { createHash } from 'node:crypto';
 import { game as createGame } from '../../../dist/game/game.js';
@@ -8,7 +8,7 @@ import { runSession } from '../../adapters/street-game-fixture.mjs';
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
-export async function sessionResidueScenarios() {
+export async function sessionStartScenarios() {
   return {
     stageNumbers: stageNumbers(),
     menuSelections: await menuSelections(),

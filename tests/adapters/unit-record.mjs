@@ -1,5 +1,3 @@
-import { recordedName } from './recorded/names.mjs';
-import { recordedPose } from './recorded/sprites.mjs';
 import { gorillaState } from '../../dist/units/enemies/gorilla.js';
 import { grannyState } from '../../dist/units/enemies/granny.js';
 import { riderState } from '../../dist/units/enemies/biker.js';
@@ -8,7 +6,6 @@ import { riderState } from '../../dist/units/enemies/biker.js';
 // caller gives it, see `namesOf` in street-units.mjs; a spawn by its name, a pose by its sheet and name).
 import { sharedSheets, unitPoses } from '../../dist/units/families.js';
 import { unitSpawns } from './shipped.mjs';
-import { recordedHit } from './shipped-hits.mjs';
 import { namesOf } from './street-units.mjs';
 
 const POSE_NAMES = new Map(
@@ -16,18 +13,13 @@ const POSE_NAMES = new Map(
     ...Object.entries(unitPoses).map(([kind, sheet]) => [kind, sheet.poses]),
     ...Object.entries(sharedSheets).map(([name, sheet]) => [name, sheet.poses]),
   ].flatMap(([sheet, poses]) =>
-    Object.entries(poses).map(([name, pose]) => [
-      pose,
-      `${recordedName(sheet)}.${recordedPose(sheet, name)}`,
-    ]),
+    Object.entries(poses).map(([name, pose]) => [pose, `${sheet}.${name}`]),
   ),
 );
 
 /** Every pose of the shipped sheets, in sheet order. */
 export const SHIPPED_POSES = [...POSE_NAMES.keys()];
-const SPAWN_NAMES = new Map(
-  Object.entries(unitSpawns).map(([name, spawn]) => [spawn, recordedName(name)]),
-);
+const SPAWN_NAMES = new Map(Object.entries(unitSpawns).map(([name, spawn]) => [spawn, name]));
 
 /** A pose by its sheet and name; one the shipped sheets do not hold, by its picture. */
 export function poseName(pose) {
@@ -40,10 +32,6 @@ export function poseName(pose) {
 function spawnName(spawn) {
   return spawn === undefined ? undefined : (SPAWN_NAMES.get(spawn) ?? spawn);
 }
-
-/** The hit that struck a unit: the pins hold it as a table entry. */
-const isHit = (value) =>
-  value !== null && typeof value === 'object' && 'impact' in value && 'contactAhead' in value;
 
 /** Whether a value is a unit's record. */
 const isUnitState = (value) =>
@@ -60,7 +48,6 @@ export function unitRecord(state, name = unnamed(state)) {
     JSON.stringify(
       {
         ...rest,
-        role: recordedName(state.role),
         spawn: spawnName(name.originOf?.(state)),
         shownPose: poseName(shownPose),
         selectedPose: poseName(selectedPose),
@@ -69,36 +56,28 @@ export function unitRecord(state, name = unnamed(state)) {
         target: target === undefined ? undefined : name(target),
       },
       (key, value) =>
-        key !== '' && isUnitState(value)
-          ? name(value)
-          : isHit(value)
-            ? recordedHit(value)
-            : value === undefined
-              ? null
-              : value,
+        key !== '' && isUnitState(value) ? name(value) : value === undefined ? null : value,
     ),
   );
 }
 
-/** What the units of the street share, in the entity and geometry recordings. */
+/** What the units of the street share. */
 export function poolFields({ timeoutPrescaler, unitsMovedSincePicture, playerAnchorAtSnapshot }) {
   return { timeoutPrescaler, unitsMovedSincePicture, playerAnchorAtSnapshot };
 }
 
-/** Project family-owned values into the order and names of the original recording. */
-function recordedCounters(shared) {
+/** The values the units of a family share, of the families that have them. */
+function familyValues(shared) {
   return { ...shared(gorillaState), ...shared(grannyState), ...shared(riderState) };
 }
 
 /** Everyone in the street, in the order they came in, each as `unitRecord` gives it, and what they share. */
-export function poolRecord(units, shared = {}) {
+export function poolRecord(units, shared) {
   const name = namesOf(units);
 
   return {
     ...poolFields(units),
-    shared: JSON.parse(
-      JSON.stringify(typeof shared === 'function' ? recordedCounters(shared) : shared),
-    ),
+    shared: JSON.parse(JSON.stringify(familyValues(shared))),
     units: units.present().map(({ state }) => unitRecord(state, name)),
   };
 }

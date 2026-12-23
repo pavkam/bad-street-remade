@@ -7,18 +7,16 @@ import { SpawnBehavior } from '../dist/units/action.js';
 import { UNPLAYED_KNOCKDOWN } from './adapters/shipped-hits.mjs';
 import { game as createGame } from '../dist/game/game.js';
 import { character } from '../dist/units/character.js';
-import { UnitKind } from './adapters/recorded/kinds.mjs';
+import { UnitKind } from './adapters/unit-kinds.mjs';
 import { Facing } from '../dist/units/facing.js';
 import { bringIn, emptyStreet, firstOf } from './adapters/street-units.mjs';
 
-// Shorty counts its encounters with the player in the value that says whom it is linked to (the
-// original held both in one byte). Any link written into Shorty therefore also changes its count: a
+// Shorty's encounters with the player and its link go together: any link written into Shorty changes its count: a
 // link to anyone but the player reads as "has had an encounter", a link to the player clears it. Who
 // the other is and when it came in make no difference. These scenarios drive each writer of
 // the link (a blast broadcast, a jump broadcast, a strike, a spawn, a fresh initialization) and the
 // counter itself, and observe only what Shorty does with it (forgetEncounter's answer) and
-// which actor it faces. They were recorded on the code that kept the one byte, and hold unchanged
-// for the code that keeps a link and a count apart.
+// which actor it faces.
 
 /**
  * Puts `target` in front of `striker` where `hit` lands: level with the blow in the middle of the hurt
@@ -180,8 +178,7 @@ const SCENARIOS = {
   },
 };
 
-// Recorded on the code that kept link and count in one byte.
-const RECORDED = {
+const EXPECTED = {
   'a new shorty has had no encounter': [false],
   'a near player is counted once and the count is cleared when read': [true, true, false],
   'a blast broadcast from a bomb links Shorty to the bomb and counts as an encounter': [
@@ -204,6 +201,6 @@ for (const [name, run] of Object.entries(SCENARIOS)) {
   test(`shorty link: ${name}`, () => {
     const options = name.includes('before Shorty') ? { bombFirst: true } : { near: true };
 
-    assert.deepEqual(run(world(options)), RECORDED[name], name);
+    assert.deepEqual(run(world(options)), EXPECTED[name], name);
   });
 }

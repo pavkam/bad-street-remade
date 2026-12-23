@@ -96,7 +96,7 @@ test('the purse she shows off jingles on every turn', () => {
     stage.update();
     game.audio.tick();
     const [shaking] = stage.withKind(granny.name);
-    const isBack = poseName(shaking?.shownPose) === 'granny.PurseRaised';
+    const isBack = poseName(shaking?.shownPose) === 'granny.PurseSwingForward';
 
     swings += isBack && !back ? 1 : 0;
     back = isBack;

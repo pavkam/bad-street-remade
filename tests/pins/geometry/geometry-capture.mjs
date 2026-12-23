@@ -17,16 +17,14 @@ import { poolFields, poseName, SHIPPED_POSES, unitRecord } from '../../adapters/
 import { emptyStreet, standIn } from '../../adapters/street-units.mjs';
 import { GameParameters } from '../../../dist/parameters.js';
 import { newUnitState } from '../../../dist/units/state.js';
-import { UnitKind } from '../../adapters/recorded/kinds.mjs';
+import { UnitKind } from '../../adapters/unit-kinds.mjs';
 
 const HITS = Object.entries(SHIPPED_HITS);
 /** Every shipped kind but the player's: what the others in a street can be. */
 const OTHER_KINDS = Object.values(UnitKind).filter((kind) => kind !== UnitKind.Player);
-const STANDINGS = Object.entries(SIZE_MEASURES)
-  .filter(([size]) => !size.startsWith('recorded-'))
-  .flatMap(([size, { places }]) =>
-    places === 1 ? [standingOf(size, 0), standingOf(size, 1)] : [standingOf(size)],
-  );
+const STANDINGS = Object.entries(SIZE_MEASURES).flatMap(([size, { places }]) =>
+  places === 1 ? [standingOf(size, 0), standingOf(size, 1)] : [standingOf(size)],
+);
 
 function lcg(seed) {
   let state = seed >>> 0;

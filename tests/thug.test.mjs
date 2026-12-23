@@ -3,7 +3,7 @@ import test from 'node:test';
 import { startCast } from './adapters/play-stage.mjs';
 import { SpawnBehavior } from '../dist/units/action.js';
 import { Impact } from '../dist/units/impact.js';
-import { UnitKind } from './adapters/recorded/kinds.mjs';
+import { UnitKind } from './adapters/unit-kinds.mjs';
 import { NO_OUTPUT } from '../dist/audio/index.js';
 import { knifeThrust, playerHurt, slash } from '../dist/sounds/index.js';
 import { STEP_MS } from '../dist/timing.js';

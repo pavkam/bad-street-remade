@@ -7,7 +7,7 @@ import { unitKinds } from './adapters/shipped.mjs';
 import { FAMILIES } from '../dist/units/families.js';
 import { checkFamilies } from '../dist/units/family-checks.js';
 import { game as createGame } from '../dist/game/game.js';
-import { UnitKind } from './adapters/recorded/kinds.mjs';
+import { UnitKind } from './adapters/unit-kinds.mjs';
 import { UnitSize } from '../dist/units/unit-size.js';
 
 const spawn = (kind) => ({ role: kind, health: 1, entry: ENTER_FROM_RIGHT });

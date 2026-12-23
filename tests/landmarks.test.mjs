@@ -4,10 +4,8 @@ import * as geometry from '../dist/geometry.js';
 
 const { WORLD_WIDTH, worldCoordinate } = geometry;
 
-// The landmarks were 25 bare numbers in eight files. These are the recorded values; each relation
-// the geometry computes is checked against the number it replaced.
-test('every landmark has the value it had as a bare number', () => {
-  const recorded = {
+test('the landmarks of the street stand at these places', () => {
+  const expected = {
     STREET_LEFT_EDGE: 24,
     STREET_ROW: 227,
     FLOOR_ROW: 236,
@@ -27,7 +25,7 @@ test('every landmark has the value it had as a bare number', () => {
     SECOND_PAGE_ENTRY_LIMIT_UNITS: 37,
   };
 
-  for (const [name, value] of Object.entries(recorded)) {
+  for (const [name, value] of Object.entries(expected)) {
     assert.equal(geometry[name], value, name);
   }
 });
@@ -71,7 +69,7 @@ test('left of is decided from the cut of the ring, not from zero', () => {
   assert.equal(geometry.isLeftOf(100, 400), false);
   assert.equal(geometry.isLeftOf(150, 150), false);
 
-  // The comparison it replaces, for every pair of places of the ring.
+  // For every pair of places of the ring.
   for (let a = 0; a < WORLD_WIDTH; a += 7) {
     for (let b = 0; b < WORLD_WIDTH; b += 5) {
       assert.equal(

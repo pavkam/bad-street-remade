@@ -4,7 +4,7 @@ import { step } from '../dist/units/shared/frames.js';
 import { timeoutSteps } from '../dist/playfield/street-units.js';
 
 test('the shipped timeouts convert to their expected number of street pulses', () => {
-  const recorded = {
+  const expected = {
     2667: 3,
     7111: 8,
     13333: 15,
@@ -15,7 +15,7 @@ test('the shipped timeouts convert to their expected number of street pulses', (
     80000: 90,
   };
 
-  for (const [written, steps] of Object.entries(recorded)) {
+  for (const [written, steps] of Object.entries(expected)) {
     assert.equal(timeoutSteps(Number(written)), steps, written);
   }
 });

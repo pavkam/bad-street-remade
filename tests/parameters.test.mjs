@@ -7,8 +7,7 @@ import { GameParameters } from '../dist/parameters.js';
 import { SCREEN_COLORS } from '../dist/rendering/color.js';
 import { START_MESSAGE_MS } from '../dist/game/stage-play.js';
 
-// The tunables as the game had them before they were gathered in one place.
-test('the game parameters keep their original values', () => {
+test('the game parameters hold these values', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(GameParameters)), {
     session: {
       startingLives: 5,
@@ -51,8 +50,7 @@ test('the game parameters keep their original values', () => {
   });
 });
 
-// The values that moved to the code that uses them, where a test or a tool reads them.
-test('the values that moved out of the parameters keep their original values', () => {
+test('the times and colors that stand beside their code hold these values', () => {
   assert.equal(TIMEOUT_INTERVAL_MS, 889);
   assert.equal(DEMO_IDLE_MS, 9_000);
   assert.equal(START_MESSAGE_MS, 1389);

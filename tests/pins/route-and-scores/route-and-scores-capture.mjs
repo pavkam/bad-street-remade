@@ -1,6 +1,5 @@
-// Serves ui-residue.json: the streets a player walks through from the first, and the high-score entry.
+// Serves route-and-scores.json: the streets a player walks through from the first, and the high-score entry.
 import { createHash } from 'node:crypto';
-import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import { useMode } from '../../adapters/session-probe.mjs';
 import { game as createGame } from '../../../dist/game/game.js';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
@@ -59,7 +58,7 @@ async function highScores() {
         points,
         name,
         outcome,
-        rowsWithSpare(table).map(({ score, name: letters }) => [score, letters]),
+        table.rows.map(({ score, name: letters }) => [score, letters]),
         entry === undefined
           ? null
           : { rank: entry.rank, letters: entry.letters, idleMilliseconds: entry.idleMilliseconds },
@@ -70,7 +69,7 @@ async function highScores() {
   return sha(outcomes);
 }
 
-export async function captureUiResidue() {
+export async function captureRouteAndScores() {
   return {
     streets: streets(),
     highScores: await highScores(),

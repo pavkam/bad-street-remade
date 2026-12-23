@@ -1,5 +1,4 @@
-// What the game used to export for its own tables and tests, derived from the built-in families and
-// streets: no part of the game reads these; tests do.
+// The built-in kinds and spawns by name, for the tests and their tables.
 import { FAMILIES } from '../../dist/units/families.js';
 import { cast } from '../../dist/playfield/cast.js';
 
@@ -9,12 +8,12 @@ const shipped = cast(FAMILIES);
 export const unitKinds = shipped.kinds;
 export const unitSpawns = shipped.spawns;
 
-/** The recorded role table predates the combined unit definition. */
+/** What each kind of these families is: its attributes and the sheet it is drawn from. */
 export function rolesOf(families) {
   return Object.fromEntries(
     Object.entries(cast(families).kinds).map(([name, { attributes, appearance }]) => [
       name,
-      { size: attributes.size, sheet: appearance, attributes },
+      { sheet: appearance, attributes },
     ]),
   );
 }

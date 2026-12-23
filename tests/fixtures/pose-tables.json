@@ -3,8 +3,8 @@
     "player": {
       "folder": "player",
       "poses": {
-        "WalkWide": {
-          "image": "player/walk-wide",
+        "WalkLongStride": {
+          "image": "player/walk-long-stride",
           "artScale": 2,
           "anchor": 44,
           "hurt": {
@@ -32,8 +32,8 @@
             ]
           }
         },
-        "WalkUpright": {
-          "image": "player/walk-upright",
+        "WalkRearFootRaised": {
+          "image": "player/walk-rear-foot-raised",
           "artScale": 2,
           "anchor": 44,
           "hurt": {
@@ -59,8 +59,8 @@
             ]
           }
         },
-        "WalkFrontFoot": {
-          "image": "player/walk-front-foot",
+        "WalkHeelFirst": {
+          "image": "player/walk-heel-first",
           "artScale": 2,
           "anchor": 44,
           "hurt": {
@@ -88,8 +88,8 @@
             ]
           }
         },
-        "WalkBent": {
-          "image": "player/walk-bent",
+        "WalkKneesBent": {
+          "image": "player/walk-knees-bent",
           "artScale": 2,
           "anchor": 44,
           "hurt": {
@@ -116,8 +116,8 @@
             ]
           }
         },
-        "Ready": {
-          "image": "player/ready",
+        "FightingStance": {
+          "image": "player/fighting-stance",
           "artScale": 2,
           "anchor": 52,
           "hurt": {
@@ -151,8 +151,8 @@
             "loop": true
           }
         },
-        "ShortPunch": {
-          "image": "player/short-punch",
+        "ComboFirstPunch": {
+          "image": "player/combo-first-punch",
           "artScale": 2,
           "anchor": 52,
           "hurt": {
@@ -179,8 +179,8 @@
             "durationMs": 167
           }
         },
-        "Crouch": {
-          "image": "player/crouch",
+        "DuckLow": {
+          "image": "player/duck-low",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -207,8 +207,8 @@
             ]
           }
         },
-        "JumpTucked": {
-          "image": "player/jump-tucked",
+        "JumpKneesTucked": {
+          "image": "player/jump-knees-tucked",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -234,8 +234,8 @@
             ]
           }
         },
-        "FlyingKick": {
-          "image": "player/flying-kick",
+        "JumpKickLegExtended": {
+          "image": "player/jump-kick-leg-extended",
           "artScale": 2,
           "anchor": 36,
           "hurt": {
@@ -262,8 +262,8 @@
             "durationMs": 222
           }
         },
-        "StrikeExtended": {
-          "image": "player/strike-extended",
+        "GrabArmsExtended": {
+          "image": "player/grab-arms-extended",
           "artScale": 2,
           "anchor": 52,
           "hurt": {
@@ -289,8 +289,8 @@
             ]
           }
         },
-        "StrikeRecoil": {
-          "image": "player/strike-recoil",
+        "GrabLeanBack": {
+          "image": "player/grab-lean-back",
           "artScale": 2,
           "anchor": 72,
           "hurt": {
@@ -316,8 +316,8 @@
             ]
           }
         },
-        "StrikeRaised": {
-          "image": "player/strike-raised",
+        "TurnBackToCamera": {
+          "image": "player/turn-back-to-camera",
           "artScale": 2,
           "anchor": 36,
           "hurt": {
@@ -343,8 +343,8 @@
             ]
           }
         },
-        "GrabOverhead": {
-          "image": "player/grab-overhead",
+        "OverheadLiftBentArms": {
+          "image": "player/overhead-lift-bent-arms",
           "artScale": 2,
           "anchor": 36,
           "hurt": {
@@ -370,8 +370,8 @@
             ]
           }
         },
-        "LiftOverhead": {
-          "image": "player/lift-overhead",
+        "OverheadLiftStraightArms": {
+          "image": "player/overhead-lift-straight-arms",
           "artScale": 2,
           "anchor": 36,
           "hurt": {
@@ -399,8 +399,8 @@
             ]
           }
         },
-        "JumpRaised": {
-          "image": "player/jump-tucked",
+        "JumpTakeoff": {
+          "image": "player/jump-knees-tucked",
           "artScale": 2,
           "anchor": 32,
           "hurt": {
@@ -427,7 +427,7 @@
           }
         },
         "JumpLanding": {
-          "image": "player/squat",
+          "image": "player/slam-crouch",
           "artScale": 2,
           "anchor": 44,
           "hurt": {
@@ -453,8 +453,8 @@
             ]
           }
         },
-        "LeapBent": {
-          "image": "player/leap-bent",
+        "JumpArmsBack": {
+          "image": "player/jump-arms-back",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -480,8 +480,8 @@
             ]
           }
         },
-        "KneeRaised": {
-          "image": "player/knee-raised",
+        "TurningKneeStrike": {
+          "image": "player/turning-knee-strike",
           "artScale": 2,
           "anchor": 44,
           "hurt": {
@@ -507,8 +507,8 @@
             ]
           }
         },
-        "BentForward": {
-          "image": "player/bent-forward",
+        "HeadbuttImpact": {
+          "image": "player/headbutt-impact",
           "artScale": 2,
           "anchor": 52,
           "hurt": {
@@ -534,8 +534,8 @@
             ]
           }
         },
-        "SweepGuard": {
-          "image": "player/sweep-guard",
+        "SpinKickWindup": {
+          "image": "player/spin-kick-windup",
           "artScale": 2,
           "anchor": 36,
           "hurt": {
@@ -748,8 +748,8 @@
             "height": 88
           }
         },
-        "FallingBack": {
-          "image": "player/falling-back",
+        "KnockbackLeaning": {
+          "image": "player/knockback-leaning",
           "artScale": 2,
           "anchor": 36,
           "hurt": {
@@ -775,8 +775,8 @@
             ]
           }
         },
-        "FallingSeated": {
-          "image": "player/falling-seated",
+        "KnockbackStumbling": {
+          "image": "player/knockback-stumbling",
           "artScale": 2,
           "anchor": 44,
           "hurt": {
@@ -802,8 +802,8 @@
             ]
           }
         },
-        "Grounded": {
-          "image": "player/grounded",
+        "KnockdownFaceDown": {
+          "image": "player/knockdown-face-down",
           "artScale": 2,
           "anchor": 52,
           "hurt": {
@@ -830,7 +830,7 @@
           }
         },
         "GettingUp": {
-          "image": "player/crouch",
+          "image": "player/duck-low",
           "artScale": 2,
           "anchor": 52,
           "hurt": {
@@ -857,8 +857,8 @@
             ]
           }
         },
-        "GuardBent": {
-          "image": "player/guard-bent",
+        "SpinKickKneeRaised": {
+          "image": "player/spin-kick-knee-raised",
           "artScale": 2,
           "anchor": 72,
           "hurt": {
@@ -885,8 +885,8 @@
             ]
           }
         },
-        "Squat": {
-          "image": "player/squat",
+        "SlamCrouch": {
+          "image": "player/slam-crouch",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -913,8 +913,8 @@
             ]
           }
         },
-        "ThrowReach": {
-          "image": "player/throw-reach",
+        "LowGrabHandsOpen": {
+          "image": "player/low-grab-hands-open",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -940,8 +940,8 @@
             ]
           }
         },
-        "ThrowExtend": {
-          "image": "player/throw-extend",
+        "LowGrabHandsClosed": {
+          "image": "player/low-grab-hands-closed",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -968,8 +968,8 @@
             ]
           }
         },
-        "Rising": {
-          "image": "player/rising",
+        "RisingLowBlowKneeBent": {
+          "image": "player/rising-low-blow-knee-bent",
           "artScale": 2,
           "anchor": 64,
           "hurt": {
@@ -995,8 +995,8 @@
             ]
           }
         },
-        "KneeDrive": {
-          "image": "player/knee-drive",
+        "KneeDriveArmsBent": {
+          "image": "player/knee-drive-arms-bent",
           "artScale": 2,
           "anchor": 52,
           "hurt": {
@@ -1022,8 +1022,8 @@
             ]
           }
         },
-        "OverheadReach": {
-          "image": "player/overhead-reach",
+        "TwoHandedPunchWindup": {
+          "image": "player/two-handed-punch-windup",
           "artScale": 2,
           "anchor": 72,
           "hurt": {
@@ -1049,8 +1049,8 @@
             ]
           }
         },
-        "AirPunch": {
-          "image": "player/air-punch",
+        "TwoHandedPunchLunge": {
+          "image": "player/two-handed-punch-lunge",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -1076,8 +1076,8 @@
             ]
           }
         },
-        "SideKick": {
-          "image": "player/side-kick",
+        "SpinKickLegExtended": {
+          "image": "player/spin-kick-leg-extended",
           "artScale": 2,
           "anchor": 36,
           "hurt": {
@@ -1104,8 +1104,8 @@
             "durationMs": 222
           }
         },
-        "AlternatePunch": {
-          "image": "player/alternate-punch",
+        "ComboSecondPunch": {
+          "image": "player/combo-second-punch",
           "artScale": 2,
           "anchor": 56,
           "hurt": {
@@ -1268,8 +1268,8 @@
             "height": 82
           }
         },
-        "SweepTurn": {
-          "image": "player/sweep-turn",
+        "SpinKickTurn": {
+          "image": "player/spin-kick-turn",
           "artScale": 2,
           "anchor": 32,
           "hurt": {
@@ -1298,7 +1298,7 @@
       },
       "reactions": {
         "reel": {
-          "image": "player/falling-back",
+          "image": "player/knockback-leaning",
           "artScale": 2,
           "anchor": 36,
           "hurt": {
@@ -1325,7 +1325,7 @@
           }
         },
         "grounded": {
-          "image": "player/grounded",
+          "image": "player/knockdown-face-down",
           "artScale": 2,
           "anchor": 52,
           "hurt": {
@@ -1353,11 +1353,11 @@
         }
       }
     },
-    "mafioso": {
-      "folder": "mafioso",
+    "thug": {
+      "folder": "thug",
       "poses": {
-        "WalkWide": {
-          "image": "mafioso/walk-wide",
+        "WalkLongStride": {
+          "image": "thug/walk-long-stride",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -1383,8 +1383,8 @@
             ]
           }
         },
-        "WalkUpright": {
-          "image": "mafioso/walk-upright",
+        "WalkFeetTogether": {
+          "image": "thug/walk-feet-together",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -1411,8 +1411,8 @@
             ]
           }
         },
-        "WalkStep": {
-          "image": "mafioso/walk-step",
+        "WalkFrontFootRaised": {
+          "image": "thug/walk-front-foot-raised",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -1439,8 +1439,8 @@
             ]
           }
         },
-        "KnifeForward": {
-          "image": "mafioso/knife-forward",
+        "KnifeThrustBentArm": {
+          "image": "thug/knife-thrust-bent-arm",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -1467,8 +1467,8 @@
             ]
           }
         },
-        "KneeRaised": {
-          "image": "mafioso/knee-raised",
+        "RecoilKneeRaised": {
+          "image": "thug/recoil-knee-raised",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -1494,8 +1494,8 @@
             ]
           }
         },
-        "Grounded": {
-          "image": "mafioso/grounded",
+        "KnockdownFaceDown": {
+          "image": "thug/knockdown-face-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -1538,8 +1538,8 @@
             "height": 68
           }
         },
-        "FallingSeated": {
-          "image": "mafioso/falling-seated",
+        "KnockbackSeated": {
+          "image": "thug/knockback-seated",
           "artScale": 2,
           "anchor": 36,
           "hurt": {
@@ -1611,8 +1611,8 @@
             "loop": true
           }
         },
-        "BladeRaised": {
-          "image": "mafioso/blade-raised",
+        "KnifeHeldUpright": {
+          "image": "thug/knife-held-upright",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -1638,8 +1638,8 @@
             ]
           }
         },
-        "Head": {
-          "image": "mafioso/head",
+        "SlamHeadOnly": {
+          "image": "thug/slam-head-only",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -1665,8 +1665,8 @@
             ]
           }
         },
-        "KnifeLow": {
-          "image": "mafioso/knife-low",
+        "FlinchKnifeAtHip": {
+          "image": "thug/flinch-knife-at-hip",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -1693,8 +1693,8 @@
             ]
           }
         },
-        "KnifeRetracted": {
-          "image": "mafioso/knife-retracted",
+        "KnifeThrustStraightArm": {
+          "image": "thug/knife-thrust-straight-arm",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -1720,8 +1720,8 @@
             ]
           }
         },
-        "BladeOverhead": {
-          "image": "mafioso/blade-overhead",
+        "KnifeSwingWindup": {
+          "image": "thug/knife-swing-windup",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -1747,8 +1747,8 @@
             ]
           }
         },
-        "StrikeRecover": {
-          "image": "mafioso/strike-recover",
+        "KnifeSwingFollowThrough": {
+          "image": "thug/knife-swing-follow-through",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -1777,7 +1777,7 @@
       },
       "reactions": {
         "stance": {
-          "image": "mafioso/walk-wide",
+          "image": "thug/walk-long-stride",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -1804,7 +1804,7 @@
           }
         },
         "walkSecond": {
-          "image": "mafioso/walk-upright",
+          "image": "thug/walk-feet-together",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -1832,7 +1832,7 @@
           }
         },
         "walkThird": {
-          "image": "mafioso/walk-step",
+          "image": "thug/walk-front-foot-raised",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -1860,7 +1860,7 @@
           }
         },
         "recoil": {
-          "image": "mafioso/knee-raised",
+          "image": "thug/recoil-knee-raised",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -1887,7 +1887,7 @@
           }
         },
         "grounded": {
-          "image": "mafioso/grounded",
+          "image": "thug/knockdown-face-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -1931,7 +1931,7 @@
           }
         },
         "reel": {
-          "image": "mafioso/falling-seated",
+          "image": "thug/knockback-seated",
           "artScale": 2,
           "anchor": 36,
           "hurt": {
@@ -1958,7 +1958,7 @@
           }
         },
         "head": {
-          "image": "mafioso/head",
+          "image": "thug/slam-head-only",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -1986,11 +1986,11 @@
         }
       }
     },
-    "basket-baller": {
-      "folder": "basket-baller",
+    "dribbler": {
+      "folder": "dribbler",
       "poses": {
-        "DribbleAtHip": {
-          "image": "basket-baller/dribble-at-hip",
+        "DribbleBallByKnee": {
+          "image": "dribbler/dribble-ball-by-knee",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2017,8 +2017,8 @@
             ]
           }
         },
-        "DribbleRaised": {
-          "image": "basket-baller/dribble-raised",
+        "DribbleBallAtWaist": {
+          "image": "dribbler/dribble-ball-at-waist",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2045,8 +2045,8 @@
             ]
           }
         },
-        "DribbleMid": {
-          "image": "basket-baller/dribble-mid",
+        "DribbleBallByShin": {
+          "image": "dribbler/dribble-ball-by-shin",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2073,8 +2073,8 @@
             ]
           }
         },
-        "DribbleLow": {
-          "image": "basket-baller/dribble-low",
+        "DribbleBallOnGround": {
+          "image": "dribbler/dribble-ball-on-ground",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2101,8 +2101,8 @@
             ]
           }
         },
-        "Upright": {
-          "image": "basket-baller/upright",
+        "RecoilLeaningBack": {
+          "image": "dribbler/recoil-leaning-back",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -2128,8 +2128,8 @@
             ]
           }
         },
-        "Grounded": {
-          "image": "basket-baller/grounded",
+        "KnockdownOnBack": {
+          "image": "dribbler/knockdown-on-back",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2172,8 +2172,8 @@
             "height": 86
           }
         },
-        "SideOn": {
-          "image": "basket-baller/upright",
+        "KnockbackLeaningBack": {
+          "image": "dribbler/recoil-leaning-back",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2199,8 +2199,8 @@
             ]
           }
         },
-        "BallRaised": {
-          "image": "basket-baller/ball-raised",
+        "ThrowBallWindup": {
+          "image": "dribbler/throw-ball-windup",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2226,8 +2226,8 @@
             ]
           }
         },
-        "Head": {
-          "image": "basket-baller/head",
+        "SlamHeadOnly": {
+          "image": "dribbler/slam-head-only",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2253,8 +2253,8 @@
             ]
           }
         },
-        "RaisedKnee": {
-          "image": "basket-baller/raised-knee",
+        "ThrowBallFollowThrough": {
+          "image": "dribbler/throw-ball-follow-through",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2283,7 +2283,7 @@
       },
       "reactions": {
         "stance": {
-          "image": "basket-baller/dribble-at-hip",
+          "image": "dribbler/dribble-ball-by-knee",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2311,7 +2311,7 @@
           }
         },
         "walkSecond": {
-          "image": "basket-baller/dribble-raised",
+          "image": "dribbler/dribble-ball-at-waist",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2339,7 +2339,7 @@
           }
         },
         "walkThird": {
-          "image": "basket-baller/dribble-mid",
+          "image": "dribbler/dribble-ball-by-shin",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2367,7 +2367,7 @@
           }
         },
         "walkFourth": {
-          "image": "basket-baller/dribble-low",
+          "image": "dribbler/dribble-ball-on-ground",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2395,7 +2395,7 @@
           }
         },
         "recoil": {
-          "image": "basket-baller/upright",
+          "image": "dribbler/recoil-leaning-back",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -2422,7 +2422,7 @@
           }
         },
         "grounded": {
-          "image": "basket-baller/grounded",
+          "image": "dribbler/knockdown-on-back",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2466,7 +2466,7 @@
           }
         },
         "reel": {
-          "image": "basket-baller/upright",
+          "image": "dribbler/recoil-leaning-back",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2493,7 +2493,7 @@
           }
         },
         "head": {
-          "image": "basket-baller/head",
+          "image": "dribbler/slam-head-only",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2524,8 +2524,8 @@
     "basketball": {
       "folder": "basketball",
       "poses": {
-        "Ball": {
-          "image": "basketball/ball",
+        "ThrownBasketball": {
+          "image": "dribbler/thrown-basketball",
           "artScale": 2,
           "anchor": 24,
           "hurt": {
@@ -2562,8 +2562,8 @@
     "granny": {
       "folder": "granny",
       "poses": {
-        "WalkWide": {
-          "image": "granny/walk-wide",
+        "WalkLongStride": {
+          "image": "granny/walk-long-stride",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -2590,8 +2590,8 @@
             ]
           }
         },
-        "WalkUpright": {
-          "image": "granny/walk-upright",
+        "WalkFeetTogether": {
+          "image": "granny/walk-feet-together",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -2618,8 +2618,8 @@
             ]
           }
         },
-        "StepForward": {
-          "image": "granny/walk-wide",
+        "WalkReturnStride": {
+          "image": "granny/walk-long-stride",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -2646,8 +2646,8 @@
             ]
           }
         },
-        "FeetTogether": {
-          "image": "granny/walk-upright",
+        "WalkReturnFeetTogether": {
+          "image": "granny/walk-feet-together",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -2674,8 +2674,8 @@
             ]
           }
         },
-        "LeanForward": {
-          "image": "granny/lean-forward",
+        "RecoilHunched": {
+          "image": "granny/recoil-hunched",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2702,7 +2702,7 @@
           }
         },
         "LiftedOverhead": {
-          "image": "granny/lean-forward",
+          "image": "granny/recoil-hunched",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -2728,8 +2728,8 @@
             ]
           }
         },
-        "Grounded": {
-          "image": "granny/grounded",
+        "KnockdownFaceDown": {
+          "image": "granny/knockdown-face-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -2772,8 +2772,8 @@
             "height": 46
           }
         },
-        "Seated": {
-          "image": "granny/seated",
+        "KnockbackSeated": {
+          "image": "granny/knockback-seated",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -2799,8 +2799,8 @@
             ]
           }
         },
-        "PurseRaised": {
-          "image": "granny/purse-raised",
+        "PurseSwingForward": {
+          "image": "granny/purse-swing-forward",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -2826,8 +2826,8 @@
             ]
           }
         },
-        "Head": {
-          "image": "granny/head",
+        "SlamHeadOnly": {
+          "image": "granny/slam-head-only",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -2853,8 +2853,8 @@
             ]
           }
         },
-        "PurseDrawn": {
-          "image": "granny/purse-drawn",
+        "PurseSwingBack": {
+          "image": "granny/purse-swing-back",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3080,7 +3080,7 @@
       },
       "reactions": {
         "stance": {
-          "image": "granny/walk-wide",
+          "image": "granny/walk-long-stride",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3108,7 +3108,7 @@
           }
         },
         "walkSecond": {
-          "image": "granny/walk-upright",
+          "image": "granny/walk-feet-together",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3136,7 +3136,7 @@
           }
         },
         "walkThird": {
-          "image": "granny/walk-wide",
+          "image": "granny/walk-long-stride",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3164,7 +3164,7 @@
           }
         },
         "walkFourth": {
-          "image": "granny/walk-upright",
+          "image": "granny/walk-feet-together",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3192,7 +3192,7 @@
           }
         },
         "recoil": {
-          "image": "granny/lean-forward",
+          "image": "granny/recoil-hunched",
           "artScale": 2,
           "anchor": 40,
           "hurt": {
@@ -3219,7 +3219,7 @@
           }
         },
         "grounded": {
-          "image": "granny/grounded",
+          "image": "granny/knockdown-face-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3263,7 +3263,7 @@
           }
         },
         "reel": {
-          "image": "granny/seated",
+          "image": "granny/knockback-seated",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3290,7 +3290,7 @@
           }
         },
         "head": {
-          "image": "granny/head",
+          "image": "granny/slam-head-only",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3321,8 +3321,8 @@
     "granny-purse": {
       "folder": "granny-purse",
       "poses": {
-        "Purse": {
-          "image": "granny-purse/purse",
+        "ThrownPurse": {
+          "image": "granny/thrown-purse",
           "artScale": 2,
           "anchor": 24,
           "hurt": {
@@ -3354,7 +3354,7 @@
       },
       "reactions": {
         "thrownFirst": {
-          "image": "granny-purse/purse",
+          "image": "granny/thrown-purse",
           "artScale": 2,
           "anchor": 24,
           "hurt": {
@@ -3388,8 +3388,8 @@
     "gorilla": {
       "folder": "gorilla",
       "poses": {
-        "KnuckleStand": {
-          "image": "gorilla/knuckle-stand",
+        "WalkKnucklesDown": {
+          "image": "gorilla/walk-knuckles-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3416,8 +3416,8 @@
             ]
           }
         },
-        "WalkBent": {
-          "image": "gorilla/walk-bent",
+        "WalkFrontArmDown": {
+          "image": "gorilla/walk-front-arm-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3445,8 +3445,8 @@
             ]
           }
         },
-        "WalkTall": {
-          "image": "gorilla/walk-tall",
+        "WalkRearArmDown": {
+          "image": "gorilla/walk-rear-arm-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3474,8 +3474,8 @@
             ]
           }
         },
-        "LeapTucked": {
-          "image": "gorilla/knuckle-stand",
+        "JumpKneesTucked": {
+          "image": "gorilla/walk-knuckles-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3502,8 +3502,8 @@
             ]
           }
         },
-        "LeapExtended": {
-          "image": "gorilla/leap-extended",
+        "JumpArmsBack": {
+          "image": "gorilla/jump-arms-back",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3529,8 +3529,8 @@
             ]
           }
         },
-        "Grounded": {
-          "image": "gorilla/grounded",
+        "KnockdownCurled": {
+          "image": "gorilla/knockdown-curled",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3573,8 +3573,8 @@
             "height": 54
           }
         },
-        "ArmDrawn": {
-          "image": "gorilla/arm-drawn",
+        "PunchWindup": {
+          "image": "gorilla/punch-windup",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3601,8 +3601,8 @@
             ]
           }
         },
-        "SwingLevel": {
-          "image": "gorilla/swing-level",
+        "PunchStraight": {
+          "image": "gorilla/punch-straight",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3629,8 +3629,8 @@
             ]
           }
         },
-        "ArmExtended": {
-          "image": "gorilla/arm-extended",
+        "PunchFollowThrough": {
+          "image": "gorilla/punch-follow-through",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3656,8 +3656,8 @@
             ]
           }
         },
-        "Landing": {
-          "image": "gorilla/walk-tall",
+        "JumpLanding": {
+          "image": "gorilla/walk-rear-arm-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3686,7 +3686,7 @@
       },
       "reactions": {
         "stance": {
-          "image": "gorilla/knuckle-stand",
+          "image": "gorilla/walk-knuckles-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3714,7 +3714,7 @@
           }
         },
         "walkSecond": {
-          "image": "gorilla/walk-bent",
+          "image": "gorilla/walk-front-arm-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3743,7 +3743,7 @@
           }
         },
         "walkThird": {
-          "image": "gorilla/walk-tall",
+          "image": "gorilla/walk-rear-arm-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3772,7 +3772,7 @@
           }
         },
         "recoil": {
-          "image": "gorilla/leap-extended",
+          "image": "gorilla/jump-arms-back",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3799,7 +3799,7 @@
           }
         },
         "grounded": {
-          "image": "gorilla/grounded",
+          "image": "gorilla/knockdown-curled",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3843,7 +3843,7 @@
           }
         },
         "reel": {
-          "image": "gorilla/arm-drawn",
+          "image": "gorilla/punch-windup",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3871,7 +3871,7 @@
           }
         },
         "head": {
-          "image": "gorilla/walk-tall",
+          "image": "gorilla/walk-rear-arm-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3902,8 +3902,8 @@
     "banana": {
       "folder": "banana",
       "poses": {
-        "Banana": {
-          "image": "banana/banana",
+        "ThrownBanana": {
+          "image": "gorilla/thrown-banana",
           "artScale": 2,
           "anchor": 24,
           "hurt": {
@@ -3938,8 +3938,8 @@
     "bulldog": {
       "folder": "bulldog",
       "poses": {
-        "SitWide": {
-          "image": "bulldog/sit-wide",
+        "HopCrouched": {
+          "image": "bulldog/hop-crouched",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3966,8 +3966,8 @@
             ]
           }
         },
-        "SitUpright": {
-          "image": "bulldog/sit-upright",
+        "HopUpright": {
+          "image": "bulldog/hop-upright",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -3994,7 +3994,7 @@
           }
         },
         "StandUpright": {
-          "image": "bulldog/sit-upright",
+          "image": "bulldog/hop-upright",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4010,8 +4010,8 @@
             "height": 42
           }
         },
-        "CrouchWide": {
-          "image": "bulldog/sit-wide",
+        "WalkCrouched": {
+          "image": "bulldog/hop-crouched",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4038,8 +4038,8 @@
             ]
           }
         },
-        "CrouchUpright": {
-          "image": "bulldog/sit-upright",
+        "WalkUpright": {
+          "image": "bulldog/hop-upright",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4065,8 +4065,8 @@
             ]
           }
         },
-        "Leap": {
-          "image": "bulldog/leap",
+        "LeapingBite": {
+          "image": "bulldog/leaping-bite",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4092,8 +4092,8 @@
             ]
           }
         },
-        "Grounded": {
-          "image": "bulldog/grounded",
+        "KnockdownOnBack": {
+          "image": "bulldog/knockdown-on-back",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4136,8 +4136,8 @@
             "height": 36
           }
         },
-        "Bark": {
-          "image": "bulldog/bark",
+        "BarkMouthOpen": {
+          "image": "bulldog/bark-mouth-open",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4164,8 +4164,8 @@
             ]
           }
         },
-        "CrouchTurn": {
-          "image": "bulldog/crouch-turn",
+        "TurnCrouched": {
+          "image": "bulldog/turn-crouched",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4191,8 +4191,8 @@
             ]
           }
         },
-        "FaceFront": {
-          "image": "bulldog/face-front",
+        "TurnFacingFront": {
+          "image": "bulldog/turn-facing-front",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4237,7 +4237,7 @@
       },
       "reactions": {
         "stance": {
-          "image": "bulldog/sit-wide",
+          "image": "bulldog/hop-crouched",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4265,7 +4265,7 @@
           }
         },
         "walkSecond": {
-          "image": "bulldog/sit-upright",
+          "image": "bulldog/hop-upright",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4292,7 +4292,7 @@
           }
         },
         "walkThird": {
-          "image": "bulldog/sit-wide",
+          "image": "bulldog/hop-crouched",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4320,7 +4320,7 @@
           }
         },
         "recoil": {
-          "image": "bulldog/leap",
+          "image": "bulldog/leaping-bite",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4347,7 +4347,7 @@
           }
         },
         "grounded": {
-          "image": "bulldog/grounded",
+          "image": "bulldog/knockdown-on-back",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4391,7 +4391,7 @@
           }
         },
         "reel": {
-          "image": "bulldog/bark",
+          "image": "bulldog/bark-mouth-open",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4419,7 +4419,7 @@
           }
         },
         "head": {
-          "image": "bulldog/face-front",
+          "image": "bulldog/turn-facing-front",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4447,11 +4447,11 @@
         }
       }
     },
-    "karate-guy": {
-      "folder": "karate-guy",
+    "black-belt": {
+      "folder": "black-belt",
       "poses": {
-        "RollSide": {
-          "image": "karate-guy/roll-side",
+        "RollSideways": {
+          "image": "black-belt/roll-sideways",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4478,8 +4478,8 @@
             ]
           }
         },
-        "RollTucked": {
-          "image": "karate-guy/roll-tucked",
+        "RollHeadDown": {
+          "image": "black-belt/roll-head-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4506,8 +4506,8 @@
             ]
           }
         },
-        "RollFront": {
-          "image": "karate-guy/roll-front",
+        "RollFeetForward": {
+          "image": "black-belt/roll-feet-forward",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4550,8 +4550,8 @@
             "height": 0
           }
         },
-        "Standing": {
-          "image": "karate-guy/standing",
+        "GuardFistsRaised": {
+          "image": "black-belt/guard-fists-raised",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4585,8 +4585,8 @@
             "loop": true
           }
         },
-        "Grounded": {
-          "image": "karate-guy/grounded",
+        "KnockdownOnBack": {
+          "image": "black-belt/knockdown-on-back",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4613,7 +4613,7 @@
           }
         },
         "GettingUp": {
-          "image": "karate-guy/throw-crouch",
+          "image": "black-belt/roll-knees-tucked",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4629,8 +4629,8 @@
             "height": 62
           }
         },
-        "ThrowCrouch": {
-          "image": "karate-guy/throw-crouch",
+        "RollKneesTucked": {
+          "image": "black-belt/roll-knees-tucked",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4656,8 +4656,8 @@
             ]
           }
         },
-        "DiagonalBlast": {
-          "image": "karate-guy/diagonal-blast",
+        "PunchUpward": {
+          "image": "black-belt/punch-upward",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4684,8 +4684,8 @@
             ]
           }
         },
-        "HorizontalBlast": {
-          "image": "karate-guy/horizontal-blast",
+        "PunchStraight": {
+          "image": "black-belt/punch-straight",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4711,8 +4711,8 @@
             ]
           }
         },
-        "Strike": {
-          "image": "karate-guy/strike",
+        "PunchWindup": {
+          "image": "black-belt/punch-windup",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4741,7 +4741,7 @@
       },
       "reactions": {
         "stance": {
-          "image": "karate-guy/roll-side",
+          "image": "black-belt/roll-sideways",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4769,7 +4769,7 @@
           }
         },
         "walkSecond": {
-          "image": "karate-guy/roll-tucked",
+          "image": "black-belt/roll-head-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4797,7 +4797,7 @@
           }
         },
         "walkThird": {
-          "image": "karate-guy/roll-front",
+          "image": "black-belt/roll-feet-forward",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4825,7 +4825,7 @@
           }
         },
         "recoil": {
-          "image": "karate-guy/standing",
+          "image": "black-belt/guard-fists-raised",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4860,7 +4860,7 @@
           }
         },
         "grounded": {
-          "image": "karate-guy/grounded",
+          "image": "black-belt/knockdown-on-back",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4887,7 +4887,7 @@
           }
         },
         "gettingUp": {
-          "image": "karate-guy/throw-crouch",
+          "image": "black-belt/roll-knees-tucked",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4904,7 +4904,7 @@
           }
         },
         "reel": {
-          "image": "karate-guy/throw-crouch",
+          "image": "black-belt/roll-knees-tucked",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4931,7 +4931,7 @@
           }
         },
         "head": {
-          "image": "karate-guy/strike",
+          "image": "black-belt/punch-windup",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4959,11 +4959,11 @@
         }
       }
     },
-    "fatty": {
-      "folder": "fatty",
+    "bruiser": {
+      "folder": "bruiser",
       "poses": {
-        "WalkWide": {
-          "image": "fatty/walk-wide",
+        "WalkLongStride": {
+          "image": "bruiser/walk-long-stride",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -4991,8 +4991,8 @@
             ]
           }
         },
-        "WalkUpright": {
-          "image": "fatty/walk-upright",
+        "WalkFeetTogether": {
+          "image": "bruiser/walk-feet-together",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5018,8 +5018,8 @@
             ]
           }
         },
-        "WalkForward": {
-          "image": "fatty/walk-forward",
+        "WalkFrontFootRaised": {
+          "image": "bruiser/walk-front-foot-raised",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5046,8 +5046,8 @@
             ]
           }
         },
-        "WalkBent": {
-          "image": "fatty/walk-bent",
+        "WalkKneesBent": {
+          "image": "bruiser/walk-knees-bent",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5074,8 +5074,8 @@
             ]
           }
         },
-        "StrikeReady": {
-          "image": "fatty/strike-ready",
+        "BellyChargeWindup": {
+          "image": "bruiser/belly-charge-windup",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5101,8 +5101,8 @@
             ]
           }
         },
-        "Grounded": {
-          "image": "fatty/grounded",
+        "KnockdownFaceDown": {
+          "image": "bruiser/knockdown-face-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5145,8 +5145,8 @@
             "height": 66
           }
         },
-        "BellyStrike": {
-          "image": "fatty/belly-strike",
+        "BellyChargeImpact": {
+          "image": "bruiser/belly-charge-impact",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5176,7 +5176,7 @@
       },
       "reactions": {
         "stance": {
-          "image": "fatty/walk-wide",
+          "image": "bruiser/walk-long-stride",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5205,7 +5205,7 @@
           }
         },
         "walkSecond": {
-          "image": "fatty/walk-upright",
+          "image": "bruiser/walk-feet-together",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5232,7 +5232,7 @@
           }
         },
         "walkThird": {
-          "image": "fatty/walk-forward",
+          "image": "bruiser/walk-front-foot-raised",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5260,7 +5260,7 @@
           }
         },
         "recoil": {
-          "image": "fatty/strike-ready",
+          "image": "bruiser/belly-charge-windup",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5287,7 +5287,7 @@
           }
         },
         "grounded": {
-          "image": "fatty/grounded",
+          "image": "bruiser/knockdown-face-down",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5331,7 +5331,7 @@
           }
         },
         "reel": {
-          "image": "fatty/belly-strike",
+          "image": "bruiser/belly-charge-impact",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5360,11 +5360,11 @@
         }
       }
     },
-    "motorcyclist": {
-      "folder": "motorcyclist",
+    "biker": {
+      "folder": "biker",
       "poses": {
-        "RideForward": {
-          "image": "motorcyclist/ride-forward",
+        "RideLeaningForward": {
+          "image": "biker/ride-leaning-forward",
           "artScale": 2,
           "anchor": 96,
           "hurt": {
@@ -5390,8 +5390,8 @@
             ]
           }
         },
-        "RideCrouched": {
-          "image": "motorcyclist/ride-crouched",
+        "RideLowOverHandlebars": {
+          "image": "biker/ride-low-over-handlebars",
           "artScale": 2,
           "anchor": 96,
           "hurt": {
@@ -5417,8 +5417,8 @@
             ]
           }
         },
-        "ImpactRaised": {
-          "image": "motorcyclist/impact-raised",
+        "CrashArmsRaised": {
+          "image": "biker/crash-arms-raised",
           "artScale": 2,
           "anchor": 96,
           "hurt": {
@@ -5445,8 +5445,8 @@
             ]
           }
         },
-        "ImpactRecoil": {
-          "image": "motorcyclist/impact-recoil",
+        "CrashLeaningBack": {
+          "image": "biker/crash-leaning-back",
           "artScale": 2,
           "anchor": 96,
           "hurt": {
@@ -5507,7 +5507,7 @@
           }
         },
         "recoveryRide": {
-          "image": "motorcyclist/ride-forward",
+          "image": "biker/ride-leaning-forward",
           "artScale": 2,
           "anchor": 96,
           "hurt": {
@@ -5534,7 +5534,7 @@
           }
         },
         "recoveryCrouched": {
-          "image": "motorcyclist/ride-crouched",
+          "image": "biker/ride-low-over-handlebars",
           "artScale": 2,
           "anchor": 96,
           "hurt": {
@@ -5562,11 +5562,11 @@
         }
       }
     },
-    "scalper": {
-      "folder": "scalper",
+    "shorty": {
+      "folder": "shorty",
       "poses": {
-        "WalkUpright": {
-          "image": "scalper/walk-upright",
+        "WalkFeetTogether": {
+          "image": "shorty/walk-feet-together",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5593,8 +5593,8 @@
             ]
           }
         },
-        "WalkWide": {
-          "image": "scalper/walk-wide",
+        "WalkLongStride": {
+          "image": "shorty/walk-long-stride",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5621,8 +5621,8 @@
             ]
           }
         },
-        "WalkForward": {
-          "image": "scalper/walk-forward",
+        "WalkFrontFootRaised": {
+          "image": "shorty/walk-front-foot-raised",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5649,8 +5649,8 @@
             ]
           }
         },
-        "OpenCoat": {
-          "image": "scalper/open-coat",
+        "OpenCoatToDrop": {
+          "image": "shorty/open-coat-to-drop",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5679,7 +5679,7 @@
       },
       "reactions": {
         "stance": {
-          "image": "scalper/walk-upright",
+          "image": "shorty/walk-feet-together",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5707,7 +5707,7 @@
           }
         },
         "walkSecond": {
-          "image": "scalper/walk-wide",
+          "image": "shorty/walk-long-stride",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5735,7 +5735,7 @@
           }
         },
         "walkThird": {
-          "image": "scalper/walk-forward",
+          "image": "shorty/walk-front-foot-raised",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5763,7 +5763,7 @@
           }
         },
         "openCoat": {
-          "image": "scalper/open-coat",
+          "image": "shorty/open-coat-to-drop",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5791,10 +5791,10 @@
         }
       }
     },
-    "invisible-scalper": {
-      "folder": "invisible-scalper",
+    "bomb-drop": {
+      "folder": "bomb-drop",
       "poses": {
-        "WalkUpright": {
+        "WalkFeetTogether": {
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5810,7 +5810,7 @@
             "height": 0
           }
         },
-        "WalkWide": {
+        "WalkLongStride": {
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5826,7 +5826,7 @@
             "height": 0
           }
         },
-        "WalkForward": {
+        "WalkFrontFootRaised": {
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5842,7 +5842,7 @@
             "height": 0
           }
         },
-        "OpenCoat": {
+        "OpenCoatToDrop": {
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5929,8 +5929,8 @@
     "speech-bubble": {
       "folder": "speech-bubble",
       "poses": {
-        "Exclamation": {
-          "image": "speech-bubble/exclamation",
+        "BubbleExclamation": {
+          "image": "granny/bubble-exclamation",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5946,8 +5946,8 @@
             "height": 42
           }
         },
-        "NiceDog": {
-          "image": "speech-bubble/nice-dog",
+        "BubbleNiceDog": {
+          "image": "bulldog/bubble-nice-dog",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -5963,8 +5963,8 @@
             "height": 42
           }
         },
-        "Brute": {
-          "image": "speech-bubble/brute",
+        "BubbleBrute": {
+          "image": "granny/bubble-brute",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -6099,8 +6099,8 @@
             "height": 42
           }
         },
-        "RiderCrouched": {
-          "image": "motorcyclist/ride-crouched",
+        "BikerCrouched": {
+          "image": "biker/ride-low-over-handlebars",
           "artScale": 2,
           "anchor": 96,
           "hurt": {
@@ -6131,7 +6131,7 @@
       },
       "reactions": {
         "recoveryHidden": {
-          "image": "motorcyclist/ride-crouched",
+          "image": "biker/ride-low-over-handlebars",
           "artScale": 2,
           "anchor": 96,
           "hurt": {
@@ -6160,7 +6160,7 @@
           }
         },
         "recoveryRide": {
-          "image": "speech-bubble/exclamation",
+          "image": "granny/bubble-exclamation",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -6177,7 +6177,7 @@
           }
         },
         "recoveryCrouched": {
-          "image": "speech-bubble/nice-dog",
+          "image": "bulldog/bubble-nice-dog",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -6198,8 +6198,8 @@
     "flying-heart": {
       "folder": "flying-heart",
       "poses": {
-        "Winged": {
-          "image": "flying-heart/winged",
+        "HeartWingsUp": {
+          "image": "shorty/heart-wings-up",
           "artScale": 2,
           "anchor": 24,
           "hurt": {
@@ -6225,8 +6225,8 @@
             ]
           }
         },
-        "Heart": {
-          "image": "flying-heart/heart",
+        "HeartWingsDown": {
+          "image": "shorty/heart-wings-down",
           "artScale": 2,
           "anchor": 24,
           "hurt": {
@@ -6252,7 +6252,7 @@
             ]
           }
         },
-        "Burst": {
+        "HeartCollected": {
           "artScale": 2,
           "anchor": 24,
           "hurt": {
@@ -6290,8 +6290,8 @@
             "height": 0
           }
         },
-        "ScalperUpright": {
-          "image": "scalper/walk-upright",
+        "ShortyFeetTogether": {
+          "image": "shorty/walk-feet-together",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -6318,8 +6318,8 @@
             ]
           }
         },
-        "ScalperWide": {
-          "image": "scalper/walk-wide",
+        "ShortyLongStride": {
+          "image": "shorty/walk-long-stride",
           "artScale": 2,
           "anchor": 48,
           "hurt": {
@@ -6369,8 +6369,8 @@
     "bomb": {
       "folder": "bomb",
       "poses": {
-        "FuseFirst": {
-          "image": "bomb/fuse-first",
+        "BombFuseLong": {
+          "image": "shorty/bomb-fuse-long",
           "artScale": 2,
           "anchor": 24,
           "hurt": {
@@ -6396,8 +6396,8 @@
             ]
           }
         },
-        "FuseSecond": {
-          "image": "bomb/fuse-second",
+        "BombFuseShort": {
+          "image": "shorty/bomb-fuse-short",
           "artScale": 2,
           "anchor": 24,
           "hurt": {
@@ -6423,8 +6423,8 @@
             ]
           }
         },
-        "Explosion": {
-          "image": "bomb/explosion",
+        "BombExplosion": {
+          "image": "shorty/bomb-explosion",
           "artScale": 2,
           "anchor": 24,
           "hurt": {
@@ -9746,8 +9746,8 @@
     "fightCloud": {
       "folder": "fight-cloud",
       "poses": {
-        "LimbLeft": {
-          "image": "fight-cloud/limb-left",
+        "LimbOutLeft": {
+          "image": "fight-cloud/limb-out-left",
           "artScale": 2,
           "anchor": 72,
           "hurt": {
@@ -9773,8 +9773,8 @@
             ]
           }
         },
-        "LimbBelow": {
-          "image": "fight-cloud/limb-below",
+        "LimbOutBelow": {
+          "image": "fight-cloud/limb-out-below",
           "artScale": 2,
           "anchor": 72,
           "hurt": {
@@ -9800,8 +9800,8 @@
             ]
           }
         },
-        "LimbRight": {
-          "image": "fight-cloud/limb-right",
+        "LimbOutRight": {
+          "image": "fight-cloud/limb-out-right",
           "artScale": 2,
           "anchor": 72,
           "hurt": {
@@ -9827,8 +9827,8 @@
             ]
           }
         },
-        "LimbTop": {
-          "image": "fight-cloud/limb-top",
+        "LimbOutAbove": {
+          "image": "fight-cloud/limb-out-above",
           "artScale": 2,
           "anchor": 72,
           "hurt": {

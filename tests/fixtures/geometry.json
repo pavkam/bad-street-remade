@@ -1,11 +1,11 @@
 {
   "extents": {
-    "player.WalkWide": {
+    "player.WalkLongStride": {
       "horizontal": false,
       "hurt": [136, 154],
       "vertical": [175, 228, 54]
     },
-    "player.LiftOverhead": {
+    "player.OverheadLiftStraightArms": {
       "horizontal": false,
       "hurt": [138, 152],
       "vertical": [177, 228, 52]
@@ -15,12 +15,12 @@
       "hurt": [384, 384],
       "vertical": [2, 2, 1]
     },
-    "mafioso.GettingUp": {
+    "thug.GettingUp": {
       "horizontal": false,
       "hurt": [136, 166],
       "vertical": [229, 252, 24]
     },
-    "granny.Seated": {
+    "granny.KnockbackSeated": {
       "horizontal": false,
       "hurt": [154, 168],
       "vertical": [205, 246, 42]
@@ -30,12 +30,12 @@
       "hurt": [142, 166],
       "vertical": [191, 246, 56]
     },
-    "bulldog.Leap": {
+    "bulldog.LeapingBite": {
       "horizontal": false,
       "hurt": [138, 162],
       "vertical": [215, 232, 18]
     },
-    "fightCloud.LimbTop": {
+    "fightCloud.LimbOutAbove": {
       "horizontal": false,
       "hurt": [138, 162],
       "vertical": [0, 255, 84]
@@ -54,15 +54,15 @@
     "update": 4000
   },
   "chains": {
-    "horizontalOverlap": "944d7e521a548f82ff51cf7d25de0f90aec6948d30f225edbcc56354389762d5",
-    "verticalOverlap": "5974306f02e57eeccf63b25f0c143d60bb7ed6fe5fb8f67e1f7feb1b66090585",
-    "nearAnchor": "6a821da635f6bd71465a11fb60f8f96a2a0cac43f415075e66abb3de20511ea4",
-    "farAnchor": "97ed83fdbe49d73275f55b653a79024ed23b973ffe34bd762b70cac3e0823a92",
-    "floorStanding": "597529161257155ae378bf8e17c1f1f52c6f48d0a2bf5aea431bc24fa78632ef",
-    "scrollLeft": "885abd9556e3f3e4eb2d844e4ea5a5d1927095ecea125974a3c426a10c5df166",
-    "advanceMotion": "93a3f033d830618ba62fd786f4ab9855362fd92420003372ced5b4126de2580b",
-    "snapshotGeometry": "fde78deebb61bc5b771ffed1b9ab8b485b738fbfe253604bfb3e1aaf2aa16540",
-    "projectPositions": "af27f7a2a87e22cbde543172bf769301acdcc487a2820fc4c1115544c1ec7944",
-    "update": "fc97a04d2d2782a4397e6e700cb811cf46ef1a160f88cc49e03ec2ebb89a829f"
+    "horizontalOverlap": "6df87633666141248c88145899476faf888787d3bfb6f402d3122297068c5baf",
+    "verticalOverlap": "eefaa04eab11fb13df6e133a7bb2c079e135f691d0ba96ca55597aed47c7d872",
+    "nearAnchor": "bf5890950013cf29f126bfb0fc4085bcb30b64670d9f0b7fcc3a97fd83e7b05a",
+    "farAnchor": "d45ea7e16a2f58c215d46d44ccb86e3ae37682949a6d6dca0a0581336b042e7b",
+    "floorStanding": "943d5b91dbde693af52166914ce6e3cdb311a8089ac1d873356e2d44de9aa968",
+    "scrollLeft": "dcb10dcdf5a4095f5f174428bba4f3f73a8dd4e9797b1434a6d541081d923a84",
+    "advanceMotion": "8113c9c9804b4a8d2c4424656d98a582a97ce451e16fadb4ac102cc1945c21b6",
+    "snapshotGeometry": "8730bfd14f733598de5a8785b7a8cbe2bc5831bc2099bc61a4d8853747719c1b",
+    "projectPositions": "1b92d5f50f6fe2c24f7228c0bdc2277d9edc3500a04ca2fcf8bd1157c034eed2",
+    "update": "f484b8df65c9331b8fc58106aa9fb448c895f1b9aa7b99af5d4b6051ba531771"
   }
 }

@@ -17,7 +17,7 @@ import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
 // The development-time check of the artwork and of who fits in the street (tools/gates/artwork-check.mjs). It changes
 // nothing in play; these tests pin what it reports for the shipped streets and for small authored ones.
 const roles = rolesOf(FAMILIES);
-const artworkOf = (kind) => roles[kind];
+const artworkOf = (kind) => roles[kind].attributes;
 
 /** A street whose script is `play`, with one restart point. */
 function street(play) {
@@ -28,11 +28,7 @@ function street(play) {
  * What the check says of the shipped ten, once per street, wave, spawn and kind (the same wave is
  * reported for each restart point that plays it). Keep the expected capacity warnings explicit.
  * All nineteen are the engine's first limit, two enemies at a time: the
- * spawn that comes while two others of its wave are alive. Before the check named its reasons in the
- * engine's order, the rows of level 3 to 10 read 'no-room' (the tiles never refused them: two
- * ordinary enemies and a tall one always fit) and the level 9 Black Belt wave and level 10 closing
- * bikers read 'entity-cap' (a street full of others is never reached by enemies: the third is refused
- * first). Each row below lists the same spawn as before, only the reason changed.
+ * spawn that comes while two others of its wave are alive.
  * - waits: the script spawns the actors back to back and the engine retries the later one until one
  *   of the two enemies has left, so the wave arrives in turns;
  * - skipped: in a repeating wave a spawn that finds no room is dropped, which thins that repeat.

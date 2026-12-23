@@ -3,14 +3,14 @@
 // partnership remembers, since one that has left holds no size.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { UnitKind } from './adapters/recorded/kinds.mjs';
+import { UnitKind } from './adapters/unit-kinds.mjs';
 import { unitPoses } from '../dist/units/families.js';
 import { Facing } from '../dist/units/facing.js';
-import { actorFixture } from './adapters/actor-native-fixture.mjs';
+import { besidePlayer } from './adapters/beside-player.mjs';
 import { bringIn } from './adapters/street-units.mjs';
 
 function struckByBomb() {
-  const { game, unit: victim } = actorFixture('thug-from-right');
+  const { game, unit: victim } = besidePlayer('thug-from-right');
   const bomb = bringIn(game, 'bomb').state;
 
   bomb.seen.facing = Facing.Left;

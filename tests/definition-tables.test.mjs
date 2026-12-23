@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actorFixture } from './adapters/actor-native-fixture.mjs';
+import { besidePlayer } from './adapters/beside-player.mjs';
 import { purseThrowChancePercent } from '../dist/units/enemies/granny.js';
 
 // The granny's reward thresholds by bonus counter / 4.
@@ -17,7 +17,7 @@ test('granny reward chances decide every draw as the threshold table does', () =
 
     for (let draw = 0; draw < 200; draw++) {
       const requests = [];
-      const { unit: actor } = actorFixture('granny-from-right', (count) => {
+      const { unit: actor } = besidePlayer('granny-from-right', (count) => {
         requests.push(count);
 
         return draw;

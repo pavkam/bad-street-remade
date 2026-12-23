@@ -1,5 +1,5 @@
-// The records keep a set of held buttons as the low five bits of a byte; the game keeps a Set of their names.
-// The tests and pins speak in the byte (0 to 31): up 1, down 2, left 4, right 8, attack 16.
+// The game keeps the held buttons as a set of names. The tests write a set as one number, the sum of the
+// buttons held: up 1, down 2, left 4, right 8, attack 16.
 
 export const ControlButton = {
   Up: 1,
@@ -20,63 +20,17 @@ const BITS = new Map([
   ['attack', ControlButton.Attack],
 ]);
 
-/** The set a byte holds. */
+/** The buttons a number stands for. */
 export function buttonsOf(mask) {
   return new Set([...BITS.keys()].filter((name) => (mask & BITS.get(name)) !== 0));
 }
 
-/** The byte a set is stored as. */
+/** The number for a set of buttons. */
 export function maskOf(buttons) {
   return [...buttons].reduce((mask, name) => mask | BITS.get(name), 0);
 }
 
-/** Supply a recorded button mask at each read without generating typed keys. */
+/** Hold the buttons of a number at each read, without the keys being typed. */
 export function holdButtons(game, read) {
   game.keyboard.heldButtons = () => buttonsOf(typeof read === 'function' ? read() : read);
-}
-
-/** The byte behind an order of the player, whose name is that of the buttons that gave it (player.ts). */
-export function maskOfOrder(name) {
-  return name === 'none' ? 0 : maskOf(name.split('+'));
-}
-
-/** An action identity as the pins recorded it: an order of the player was the byte of the buttons held. */
-export function recordedIdentity(identity) {
-  return identity?.kind === 'order'
-    ? { kind: 'input', buttons: maskOfOrder(identity.name) }
-    : identity;
-}
-
-/**
- * A value with every set of buttons and every order in it (inside arrays and plain objects) replaced by its
- * byte, as the pins recorded them. A value holding none is returned as it is, so objects the trace compares by identity
- * (a pose, a frame, an artwork variant) stay the same objects.
- */
-export function buttonsAsBytes(value, seen = new Set()) {
-  if (value instanceof Set) {
-    return maskOf(value);
-  }
-
-  if (value?.kind === 'order') {
-    return recordedIdentity(value);
-  }
-
-  const plain =
-    value !== null &&
-    typeof value === 'object' &&
-    (Array.isArray(value) || Object.getPrototypeOf(value) === Object.prototype);
-
-  if (!plain || seen.has(value)) {
-    return value;
-  }
-
-  seen.add(value);
-
-  const entries = Object.entries(value).map(([key, inner]) => [key, buttonsAsBytes(inner, seen)]);
-
-  if (entries.every(([key, inner]) => inner === value[key])) {
-    return value;
-  }
-
-  return Array.isArray(value) ? entries.map(([, inner]) => inner) : Object.fromEntries(entries);
 }

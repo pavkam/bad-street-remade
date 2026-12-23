@@ -4,12 +4,12 @@ import { grannyState, purseProgress } from '../dist/units/enemies/granny.js';
 // it and every granny rolls against it, so a second granny's patrol changes what the first rolls.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actorFixture } from './adapters/actor-native-fixture.mjs';
+import { besidePlayer } from './adapters/beside-player.mjs';
 import { bringIn } from './adapters/street-units.mjs';
 
 test('the first granny rolls against the chance the second granny set', () => {
   let draw = 0;
-  const { game, unit: first } = actorFixture('granny-from-right', () => draw);
+  const { game, unit: first } = besidePlayer('granny-from-right', () => draw);
   const second = bringIn(game, 'granny-from-right');
 
   // Step 0 of the bonus counter is no chance; step 4 is 70 in 100 (a draw of 60 or more).

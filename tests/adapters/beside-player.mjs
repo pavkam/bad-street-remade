@@ -11,7 +11,7 @@ const UNIT_X = 150;
  * A street with the player and one unit of `preset` beside him: `player` and `unit` are the units
  * themselves (their records are `.state`). For the 'player' preset he is alone, and `unit` is the player.
  */
-export function actorFixture(preset, random) {
+export function besidePlayer(preset, random) {
   let randomCalls = 0;
   const game = createGame({
     randomInteger: random ?? ((limit) => (++randomCalls * 37) % limit),

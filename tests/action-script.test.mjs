@@ -5,11 +5,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { beginAction } from '../dist/units/action-cycle.js';
 import { UnitBeat } from '../dist/units/unit-script.js';
-import { actorFixture } from './adapters/actor-native-fixture.mjs';
+import { besidePlayer } from './adapters/beside-player.mjs';
 import { Interruption } from '../dist/units/state.js';
 
 function thug() {
-  const { unit } = actorFixture('thug-from-right');
+  const { unit } = besidePlayer('thug-from-right');
 
   return { actor: unit };
 }

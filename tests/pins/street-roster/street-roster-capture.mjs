@@ -7,7 +7,7 @@ import { opposing } from '../../../dist/units/player.js';
 import { buttonsOf } from '../../adapters/buttons.mjs';
 import { emptyStreet, standIn, statesOf } from '../../adapters/street-units.mjs';
 import { GameParameters } from '../../../dist/parameters.js';
-import { UnitKind } from '../../adapters/recorded/kinds.mjs';
+import { UnitKind } from '../../adapters/unit-kinds.mjs';
 
 // Records who is in the street of a new game and, over a fixed pseudo-random sequence of streets, the
 // rules of who may still come in, of the timeouts and of the counting, in the game's terms.
@@ -93,7 +93,7 @@ function newGame() {
   return createGame({ randomInteger: () => 0 });
 }
 
-export function captureEntityResidue() {
+export function captureStreetRoster() {
   const game = newGame();
   const start = plain(poolRecord(game.playfield.units, game.cast.shared));
 

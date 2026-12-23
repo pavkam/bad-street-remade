@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actorFixture } from './adapters/actor-native-fixture.mjs';
+import { besidePlayer } from './adapters/beside-player.mjs';
 import { transformedHitReaction } from '../dist/units/enemies/reactions/transform.js';
 import { HoldState } from '../dist/units/hold.js';
 
@@ -19,7 +19,7 @@ const ARTWORKS_AFTER_EACH_UPDATE = [
 const artworkOf = ({ size, place }) => (place === undefined ? size : `${size} ${String(place)}`);
 
 function thug() {
-  const { unit: actor, player } = actorFixture('thug-from-right');
+  const { unit: actor, player } = besidePlayer('thug-from-right');
   const attacker = player.state;
 
   return { actor, attacker, artwork: () => artworkOf(actor.state.standing) };

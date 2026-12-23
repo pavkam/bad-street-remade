@@ -1,7 +1,7 @@
 import { unitMotion } from '../dist/playfield/motion.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actorFixture } from './adapters/actor-native-fixture.mjs';
+import { besidePlayer } from './adapters/beside-player.mjs';
 import { BoundaryMode, Facing } from '../dist/units/facing.js';
 
 // An opponent off screen remembers the side of the street it left through, whatever happens to its
@@ -11,7 +11,7 @@ const LEFT_HALF_OFFSCREEN = 300;
 const RIGHT_HALF_OFFSCREEN = 450;
 
 function opponent() {
-  const { game, unit } = actorFixture('thug-from-right');
+  const { game, unit } = besidePlayer('thug-from-right');
 
   return { game, actor: unit.state };
 }

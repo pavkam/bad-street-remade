@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Facing } from '../dist/units/facing.js';
-import { UnitKind } from './adapters/recorded/kinds.mjs';
+import { UnitKind } from './adapters/unit-kinds.mjs';
 import { Impact } from '../dist/units/impact.js';
 import { startCast } from './adapters/play-stage.mjs';
 import { standIn } from './adapters/street-units.mjs';

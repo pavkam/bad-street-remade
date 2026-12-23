@@ -3,7 +3,7 @@ import { streetScenery } from '../../dist/playfield/drawing.js';
 // (`game.playfield.units`: `player`, `present()`, `inPlay()`, `enemies()`, `unitOf(state)`); a test names a unit by
 // what it brought in, never by a place.
 import assert from 'node:assert/strict';
-import { UnitKind } from './recorded/kinds.mjs';
+import { UnitKind } from './unit-kinds.mjs';
 import { newUnitState } from '../../dist/units/state.js';
 
 /** A kind that has each size, for a unit that only has to hold a standing. */
@@ -124,7 +124,7 @@ export function namesOf(units, scope = units) {
     return known.has(state) ? `unit ${known.get(state)}` : 'a unit never seen in the street';
   };
 
-  // The recorded row includes its entrance even though only the playfield owns it now.
+  // A record names the spawn a unit came by, which only the playfield knows.
   name.originOf = (state) => units.origins.get(state);
 
   return name;

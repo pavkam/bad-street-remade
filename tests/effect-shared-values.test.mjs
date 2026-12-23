@@ -4,10 +4,10 @@
 // actor changes what the first reads.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actorFixture } from './adapters/actor-native-fixture.mjs';
+import { besidePlayer } from './adapters/beside-player.mjs';
 
 test('no second biker can be alive beside one: he takes both places', () => {
-  const { game } = actorFixture('biker');
+  const { game } = besidePlayer('biker');
 
   assert.equal(game.playfield.spawn(game.cast.spawns['biker']), 'retry');
 });
@@ -15,7 +15,7 @@ test('no second biker can be alive beside one: he takes both places', () => {
 test('no second thrown piece can be alive beside one: the room for a piece holds one', () => {
   for (const first of ['basketball', 'banana']) {
     for (const second of ['basketball', 'banana']) {
-      const { game } = actorFixture(first);
+      const { game } = besidePlayer(first);
 
       assert.equal(
         game.playfield.spawn(game.cast.spawns[second]),

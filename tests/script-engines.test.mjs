@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { UnitBeat, unitScript } from '../dist/units/unit-script.js';
-import { UnitKind } from './adapters/recorded/kinds.mjs';
+import { UnitKind } from './adapters/unit-kinds.mjs';
 import { encounter as createEncounter } from '../dist/playfield/encounter.js';
 
 // The street's engine is its encounter: it runs the street's script, retries a blocked step and
