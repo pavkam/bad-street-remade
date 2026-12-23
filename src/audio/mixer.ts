@@ -39,7 +39,7 @@ export function mixer(): Mixer {
 }
 
 /** A part offers one change a tick: its pitch band, then the fine adjustment, then the attack of the
- * note. A tick without a change is silent, which is what gives the tune its plucked sound. */
+ * note. A part without a change offers nothing that tick. */
 function offer(
   heard: Channel['heard'],
   last: { coarse: number; fine: number },
