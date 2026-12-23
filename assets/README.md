@@ -16,7 +16,7 @@ Every picture of the game lives here, and the recording of every effect. The sco
 | The screen font                 | [`fonts/press-start-2p-latin.woff2`](fonts/press-start-2p-latin.woff2)      | Press Start 2P at 8 px, with a one-pixel italic slant                                                 |
 | Opening and score illustrations | `graphics/title.png`, `graphics/splash.png`, `graphics/scores.png`          | Opaque 8:5 images, currently 320 × 200 each                                                           |
 | Title and pause menus           | `graphics/menu.png`, `graphics/pause.png`                                   | Opaque 640 × 400 pictures with room for a column of choices on the left                               |
-| The link to the source          | `graphics/menu-github.png`                                                  | 50 × 50 on a transparent background: GitHub's mark in boxing gloves, drawn by the title menu          |
+| The link to the source          | `graphics/menu-github.png`                                                  | 75 × 75 on a transparent background: GitHub's cat as a prizefighter, drawn by the title menu          |
 | A street's scenery              | `graphics/panoramas/<section>.png`                                          | 200 rows high, 8 pixels per world column. See [panoramas](graphics/panoramas/README.md)               |
 | The recording of an effect      | `sounds/<effect>.wav`                                                       | Mono, 16 bits, 48 kHz. Made by `npm run sounds:bake`                                                  |
 
