@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hud } from '../dist/hud/hud.js';
+import { cast } from '../dist/playfield/cast.js';
+import { enemy } from '../dist/units/declaration.js';
 import { FAMILIES } from '../dist/units/families.js';
 import { UnitSize } from '../dist/units/unit-size.js';
 import { fighter, unitKinds } from './adapters/shipped.mjs';
@@ -104,6 +106,32 @@ test('strangers without a portrait get the mascot', () => {
     panel.showStamina(10, fighter(role));
     assert.equal(face(panel), 'bulldog-grin', String(role));
   }
+});
+
+test('an enemy of a street’s own brings its face with it', () => {
+  const face28 = (name) => ({ ...unitKinds.thug.portrait.rest, name });
+  const portrait = { rest: face28('calm'), idle: face28('winks'), dazed: face28('stars') };
+  const stranger = enemy({
+    name: 'stranger',
+    portrait,
+    poses: {
+      Stand: { picture: null, anchor: 24, hurt: { near: 8, far: 24, floor: 6, ceiling: 60 } },
+    },
+    enters: { right: {} },
+    unit: () => () => undefined,
+  });
+  const panel = display();
+  const foe = {
+    state: { role: 'stranger', health: 5 },
+    definition: cast([...FAMILIES, stranger]).kinds.stranger,
+  };
+
+  panel.showStamina(10, foe);
+  assert.equal(face(panel), 'calm');
+  assert.ok(idle(panel).includes('winks'));
+  foe.state.health = 4;
+  panel.showStamina(10, foe);
+  assert.equal(face(panel), 'stars');
 });
 
 test('a departing fighter keeps the portrait while the bar still shows it', () => {
