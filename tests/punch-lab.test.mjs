@@ -9,8 +9,10 @@ import { isOf } from '../dist/examples/punch-lab/film.js';
 import { soundScenes } from '../dist/examples/punch-lab/sound-scenes.js';
 import { stagesWith, stops } from '../dist/examples/punch-lab/stops.js';
 import * as sounds from '../dist/sounds/index.js';
+import { FAMILIES } from '../dist/units/families.js';
 import { buttonOrders, idle, lowGrab } from '../dist/units/player.js';
 import { Facing } from '../dist/units/facing.js';
+import { UnitSize } from '../dist/units/unit-size.js';
 import { PREFILL_COLUMNS } from '../dist/geometry.js';
 import { testHost } from '../dist/testing/test-host.js';
 import { STAND_IN_DISPLAY } from './adapters/stand-in-artwork.mjs';
@@ -53,6 +55,16 @@ test('an empty lab stays on one screen while the player walks and the stage rema
 
   assert.notEqual(field.units.player.x, start);
   assert.equal(field.units.countEnemies(), 0);
+});
+
+test('the lab has every shipped enemy', () => {
+  const enemies = FAMILIES.filter(({ kinds }) =>
+    Object.values(kinds).some(
+      ({ size }) => ![UnitSize.Prop, UnitSize.Bubble, UnitSize.Player].includes(size),
+    ),
+  );
+
+  assert.deepEqual(new Set(Object.values(opponents)), new Set(enemies));
 });
 
 for (const [name, unit] of Object.entries(opponents)) {
