@@ -103,11 +103,12 @@ function stageCard(
 export function showStageCard(state: StageScreen): boolean {
   const { hud, session } = state;
 
+  hud.showPlayer({ stage: session.active.stageNumber });
+
   if (session.isDemo) {
     return false;
   }
 
-  hud.showPlayer({ stage: session.active.stageNumber });
   const startWidth = 50;
 
   stageCard(state, stageStart(session.active.stageNumber), startWidth);
@@ -147,10 +148,7 @@ export class StagePlay {
     this.game.boundary('stage.setup');
     const { session } = this.game;
 
-    if (!session.isDemo) {
-      this.game.hud.showPlayerLabel();
-    }
-
+    this.game.hud.showPlayerLabel();
     this.game.beginScreen();
 
     if ((await this.startDueStreet()) === 'to-menu') {
@@ -158,11 +156,9 @@ export class StagePlay {
     }
 
     // The card already shows what this attempt starts with. The clock begins to run with the fight.
-    if (!session.isDemo) {
-      session.startClock(this.game.street.secondsFrom(session.active.checkpoint));
-      this.game.hud.showTime(session.secondsRemaining);
-      this.game.hud.showStamina(GameParameters.player.maxHealth);
-    }
+    session.startClock(this.game.street.secondsFrom(session.active.checkpoint));
+    this.game.hud.showTime(session.secondsRemaining);
+    this.game.hud.showStamina(GameParameters.player.maxHealth);
 
     if (showStageCard(this.game) && (await this.game.wait(START_MESSAGE_MS)) === 'to-menu') {
       return 'to-menu';
@@ -191,7 +187,11 @@ export class StagePlay {
 
     if (stage === 'not-started') {
       session.startFirstStreet();
-      this.game.lobby.offerStreet(session.active.streetIndex);
+
+      // A street seen in the demo is not a street reached.
+      if (!session.isDemo) {
+        this.game.lobby.offerStreet(session.active.streetIndex);
+      }
     } else if (stage === 'cleared') {
       if ((await this.awardRemainingTimeBonus()) === 'to-menu') {
         return 'to-menu';
@@ -293,9 +293,7 @@ export class StagePlay {
     while (!this.game.isStopped()) {
       const { session, hud, playfield } = this.game;
 
-      if (!session.isDemo) {
-        hud.showPlayer({ score: session.active.score });
-      }
+      hud.showPlayer({ score: session.active.score });
 
       const outcome = await playfield.playTurn(async () => {
         if ((await this.game.lobby.checkDemoExit()) === 'to-menu') {
@@ -305,6 +303,7 @@ export class StagePlay {
         const result = await this.outcomeAfterCheck();
 
         if (result === 'continue') {
+          session.demo?.look(playfield);
           this.updateStatusPanels();
         }
 
@@ -393,11 +392,6 @@ export class StagePlay {
   /** The timer, the low-time blink and the stamina panels. */
   private updateStatusPanels(): void {
     const { session, playfield, hud } = this.game;
-
-    if (session.isDemo) {
-      return;
-    }
-
     const { health, opponent } = playfield.stamina(session.updateClock());
 
     hud.showTime(session.secondsRemaining, 'running');

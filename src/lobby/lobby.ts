@@ -267,6 +267,11 @@ export function lobby(game: Game): Lobby {
       game.audio.playMusic();
       game.boundary('menu.enter');
 
+      if (game.session.isDemo) {
+        // Its score is nobody's.
+        showFreshPanel();
+      }
+
       game.hud.showLeader(game.highScores.leader);
 
       const action = await navigate(false);
@@ -278,7 +283,7 @@ export function lobby(game: Game): Lobby {
       }
 
       if (action === 'demo') {
-        // The demo leaves the panel alone, so clear away the last game's street, time and opponent.
+        // Clear away the last game's score and lives.
         showFreshPanel();
 
         return game.newDemo();

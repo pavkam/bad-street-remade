@@ -271,7 +271,8 @@
         "health": 10,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "thug": {
@@ -281,7 +282,8 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "dribbler": {
@@ -291,7 +293,8 @@
         "health": 6,
         "tooHeavyToLift": false,
         "unanswered": ["linked"],
-        "headOutOfReach": true
+        "headOutOfReach": true,
+        "bystander": false
       }
     },
     "basketball": {
@@ -301,7 +304,8 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "granny": {
@@ -311,7 +315,8 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": true
       }
     },
     "granny-purse": {
@@ -321,7 +326,8 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "gorilla": {
@@ -332,7 +338,8 @@
         "timeoutMilliseconds": 80000,
         "tooHeavyToLift": false,
         "unanswered": ["lift", "dust"],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "banana": {
@@ -342,7 +349,8 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "bulldog": {
@@ -353,7 +361,8 @@
         "timeoutMilliseconds": 26667,
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "black-belt": {
@@ -364,7 +373,8 @@
         "timeoutMilliseconds": 71111,
         "tooHeavyToLift": false,
         "unanswered": ["lift", "stagger", "knockback"],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "bruiser": {
@@ -374,7 +384,8 @@
         "health": 5,
         "tooHeavyToLift": true,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "biker": {
@@ -384,7 +395,8 @@
         "health": 10,
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "shorty": {
@@ -395,7 +407,8 @@
         "timeoutMilliseconds": 7111,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "bomb-drop": {
@@ -405,7 +418,8 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "speech-bubble": {
@@ -416,7 +430,8 @@
         "timeoutMilliseconds": 2667,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "flying-heart": {
@@ -426,7 +441,8 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "invisible-projectile": {
@@ -436,7 +452,8 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "bomb": {
@@ -446,7 +463,8 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "businessman": {
@@ -456,7 +474,8 @@
         "health": 4,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "brick-phone": {
@@ -466,7 +485,8 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "old-man": {
@@ -476,7 +496,8 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": true
       }
     },
     "cat": {
@@ -487,7 +508,8 @@
         "timeoutMilliseconds": 26667,
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": true
       }
     },
     "cat-lady": {
@@ -497,7 +519,8 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": true
       }
     },
     "pimp": {
@@ -507,7 +530,8 @@
         "health": 6,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "street-girl": {
@@ -517,7 +541,8 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     },
     "stiletto": {
@@ -527,7 +552,8 @@
         "health": 3,
         "tooHeavyToLift": false,
         "unanswered": [],
-        "headOutOfReach": false
+        "headOutOfReach": false,
+        "bystander": false
       }
     }
   },

@@ -35,6 +35,8 @@ export interface Attributes {
   readonly unanswered: readonly Impact[];
   /** It stands too tall for the player to get at its head: a move that needs the head (`Hit.atHead`) falls short. */
   readonly headOutOfReach: boolean;
+  /** Somebody who should be left alone: the demo's player goes around it and never strikes it. */
+  readonly bystander: boolean;
 }
 
 /** An ordinary figure, one of two that fit in the street, that stays until it is beaten and answers every blow. */
@@ -45,4 +47,5 @@ export const DEFAULT_ATTRIBUTES: Attributes = {
   tooHeavyToLift: false,
   unanswered: [],
   headOutOfReach: false,
+  bystander: false,
 };

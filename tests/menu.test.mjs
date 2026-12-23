@@ -97,7 +97,7 @@ test('holding attack to leave a demo returns to the selected menu and requires a
       assert.deepEqual(menuChoices(game), { street: 2, furthest: 3 });
     }
 
-    if (demo && name === 'frame.after' && game.session.isDemo && choices > 2) {
+    if (demo && name === 'frame.after' && !game.inPlay && choices > 2) {
       game.keyboard.press('Enter');
     }
 

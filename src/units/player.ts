@@ -574,7 +574,6 @@ const BUTTON_ORDER: readonly Button[] = ['up', 'down', 'left', 'right', 'attack'
 export function buttonOrders(
   controls: {
     readButtons(): Buttons;
-    readonly heldByPlayer: boolean;
     /** How often the attack button went down. Without it, a repeated attack looks like a held one. */
     readonly attackPresses?: number;
     /** Told when he starts on the buttons read last. */
@@ -589,10 +588,6 @@ export function buttonOrders(
 
   function current(facing: Facing): PlayerOrder | undefined {
     const buttons = controls.readButtons();
-
-    if (!controls.heldByPlayer) {
-      return orderOf(buttons);
-    }
 
     if (opposing(buttons)) {
       return undefined;
@@ -661,10 +656,6 @@ function facingOf(buttons: Buttons): Facing | undefined {
 
 /** What the attack button does with the held directions on a street; right is the way he faces. */
 function attackOf(buttons: Buttons, attacks: StreetAttacks): PlayerAction {
-  if (opposing(buttons)) {
-    return land;
-  }
-
   if (buttons.has('down')) {
     return lowGrab;
   }
@@ -682,17 +673,9 @@ function attackOf(buttons: Buttons, attacks: StreetAttacks): PlayerAction {
   return up ? attacks.up : idle;
 }
 
-/** What the held directions alone do. A person never gets to the two falls: see `buttonOrders`. */
+/** What the held directions alone do. */
 function movementOf(buttons: Buttons): PlayerAction {
   const sideways = buttons.has('left') || buttons.has('right');
-
-  if (buttons.has('left') && buttons.has('right')) {
-    return heavyKnockdown;
-  }
-
-  if (buttons.has('up') && buttons.has('down')) {
-    return buttons.has('left') ? slidingKnockdown : death;
-  }
 
   if (buttons.has('down')) {
     return crouch;
@@ -720,11 +703,6 @@ export function* crouch(player: PlayerUnit): UnitSequence {
   } while (player.commandUnchanged());
 
   yield player.refresh();
-}
-
-/** He lands and takes the next order: what an order that makes no sense comes to. */
-export function* land(player: PlayerUnit): UnitSequence {
-  yield* player.restoreAssetAndRefresh();
 }
 
 /** One walk cycle; the order is read again before each pose. */

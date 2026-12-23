@@ -107,6 +107,11 @@ test('every demo starts with the panel of a fresh game, also after a game was pl
       game.keyboard.release('Digit3');
     }
 
+    if (name === 'stage.setup' && game.session.isDemo) {
+      // The second demo would show another street and its number.
+      Object.assign(game.session.active, { streetIndex: 0, stageNumber: 1 });
+    }
+
     if (name !== 'stage.frame.after' || ++frames < 5) {
       return false;
     }

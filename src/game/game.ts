@@ -37,7 +37,8 @@ import { NO_OUTPUT } from '../audio/index.js';
 import { synthesizer } from '../audio/synthesizer.js';
 import { extraLife, streetShake, streetTheme } from '../sounds/index.js';
 import { hud } from '../hud/hud.js';
-import { session as createSession, demoButtons } from './session.js';
+import { demoPlayer } from './demo-player.js';
+import { session as createSession } from './session.js';
 import type { HighScores, Lobby } from '../lobby/index.js';
 import { highScores } from '../lobby/high-scores.js';
 import {
@@ -80,7 +81,7 @@ export function game(options: GameOptions = {}): Game {
   const panel = hud({ font, pictures: artwork?.hud });
   let field: Playfield | undefined;
   let previous: Playfield | undefined;
-  const demo = demoButtons(draw);
+  let demosShown = 0;
 
   audio.enqueue(streetTheme, GameParameters.clock.musicRate);
 
@@ -113,10 +114,13 @@ export function game(options: GameOptions = {}): Game {
   }
 
   function newDemo(): Session {
+    const stop = demosShown % streetOrder.length;
+
     return createSession({
       rules: GameParameters.session,
-      streetIndex: FIRST_STREET,
-      demo,
+      streetIndex: requiredAt(streetOrder, stop),
+      stageNumber: stop + 1,
+      demo: demoPlayer(draw),
       onExtraLife,
     });
   }
@@ -269,17 +273,15 @@ export function game(options: GameOptions = {}): Game {
       const orders = buttonOrders(
         {
           // The demo plays itself; a person's buttons are polled from the keyboard.
-          get heldByPlayer() {
-            return !instance.session.isDemo;
-          },
           readButtons: () =>
-            instance.session.readButtons() ??
+            instance.session.demo?.buttons ??
             instance.keyboard.unansweredTap() ??
             instance.keyboard.heldButtons(),
           get attackPresses() {
-            return instance.keyboard.attackPresses;
+            return (instance.session.demo ?? instance.keyboard).attackPresses;
           },
           answerTap: () => {
+            instance.session.demo?.answered();
             instance.keyboard.answerTap();
           },
         },
@@ -389,6 +391,8 @@ export function game(options: GameOptions = {}): Game {
       instance.session = session;
 
       if (session.isDemo) {
+        demosShown++;
+
         return;
       }
 
