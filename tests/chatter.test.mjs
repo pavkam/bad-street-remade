@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import artwork from '../dist/compiled-artwork.js';
 import { game as createGame } from '../dist/game/game.js';
+import { cast } from '../dist/playfield/cast.js';
 import { streetScenery } from '../dist/playfield/drawing.js';
 import {
   BUBBLE_TURNS,
@@ -26,6 +27,8 @@ import { bringIn } from './adapters/street-units.mjs';
 import { font } from './adapters/node-font.mjs';
 import { seededRandom } from './browser-e2e/seeded-random.mjs';
 
+const KINDS = cast().kinds;
+
 /** A street of stand-ins: only what the small talk reads. */
 function street(randomInteger = () => 0) {
   const units = [];
@@ -36,6 +39,7 @@ function street(randomInteger = () => 0) {
       y: 236,
       health: 5,
       partner: undefined,
+      standing: { size: KINDS[role].attributes.size },
       shownPose: { image: `${role}/stand` },
     };
     const unit = { state, sprite: () => ({ left: state.x, top: 150 }) };
@@ -190,7 +194,11 @@ test('the player comments on a fall, on a swing at nothing and on standing about
 test('whoever threw the thing gets the last laugh, and a bomb worries the player', () => {
   const purse = street();
   const granny = purse.add('granny', 250);
+  // Another granny has nothing to laugh at.
+  purse.add('granny', 220);
   const thrown = purse.add('granny-purse', 120);
+
+  thrown.state.partner = granny.state;
 
   purse.turns(OPENING_TURNS);
   purse.talk.swung(thrown.state, true);
@@ -630,40 +638,47 @@ test('on a real street the player sighs when left alone and frets over a bomb', 
   assert.equal(talk.bubble?.word, 'yikes');
 });
 
-test('on a real street a thrown purse that lands gets its granny a laugh', () => {
-  const stage = startCast({
-    cast: [{ preset: 'granny-from-right', x: 230 }],
-    talk: { artwork, chatterInteger: () => 0 },
+for (const { preset, thing, others = [] } of [
+  { preset: 'granny-from-right', thing: 'granny-purse' },
+  { preset: 'granny-from-right', thing: 'granny-purse', others: ['granny-from-right'] },
+  { preset: 'businessman', thing: 'brick-phone' },
+  { preset: 'street-girl-from-right', thing: 'stiletto' },
+]) {
+  test(`on a real street a ${thing} that lands gets its thrower a laugh, ${others.length} like it standing by`, () => {
+    const stage = startCast({
+      cast: [...others, preset].map((name, place) => ({ preset: name, x: 250 - 20 * place })),
+      talk: { artwork, chatterInteger: () => 0 },
+    });
+    const { chatter: talk, units } = stage.game.playfield;
+
+    // Let the street's opening quiet pass.
+    for (let turn = 0; turn < OPENING_TURNS; turn++) {
+      talk.turn();
+    }
+
+    // The last to come in lets go of it, as in a move of its own.
+    const thrower = units.present().at(-1);
+
+    thrower.face('partner');
+    assert.ok(
+      thrower.launch({
+        kind: thing,
+        behavior: SpawnBehavior.Default,
+        xOffset: 10,
+        yOffset: 45,
+        inheritFacing: true,
+      }),
+    );
+
+    const health = stage.player.health;
+
+    for (let turn = 0; turn < 40 && talk.bubble === undefined; turn++) {
+      stage.update();
+      talk.turn();
+    }
+
+    assert.ok(stage.player.health < health, 'it lands');
+    assert.equal(talk.bubble?.speaker, thrower);
+    assert.equal(talk.bubble.word, 'ha');
   });
-  const { chatter: talk, units } = stage.game.playfield;
-
-  // Let the street's opening quiet pass.
-  for (let turn = 0; turn < OPENING_TURNS; turn++) {
-    talk.turn();
-  }
-
-  // The granny lets go of her purse, as her own move does.
-  const granny = units.present().find(({ state }) => state.role === 'granny');
-
-  granny.face('partner');
-  assert.ok(
-    granny.launch({
-      kind: 'granny-purse',
-      behavior: SpawnBehavior.Default,
-      xOffset: 10,
-      yOffset: 45,
-      inheritFacing: true,
-    }),
-  );
-
-  const health = stage.player.health;
-
-  for (let turn = 0; turn < 40 && talk.bubble === undefined; turn++) {
-    stage.update();
-    talk.turn();
-  }
-
-  assert.ok(stage.player.health < health, 'the purse lands');
-  assert.equal(talk.bubble?.speaker, granny);
-  assert.equal(talk.bubble.word, 'ha');
-});
+}

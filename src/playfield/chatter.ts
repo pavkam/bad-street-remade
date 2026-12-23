@@ -4,6 +4,7 @@ import { simulationSteps, STEP_MS } from '../timing.js';
 import { isLinkedAttackInProgress } from '../units/hold.js';
 import { jumpHeight } from '../units/player.js';
 import { isDepleted, type UnitState } from '../units/state.js';
+import { isSize, UnitSize } from '../units/unit-size.js';
 import type { Unit } from '../units/unit.js';
 import { type RandomInteger, validateMethods, validateObject } from '../utils.js';
 import type { DrawnHead, StreetUnits } from './index.js';
@@ -204,13 +205,6 @@ export function spokenWords(): ReadonlySet<string> {
   );
 }
 
-/** Who is behind a thing that hurt the player. */
-const THROWERS: Readonly<Record<string, string>> = {
-  'granny-purse': 'granny',
-  basketball: 'dribbler',
-  banana: 'gorilla',
-};
-
 export interface Bubble {
   readonly speaker: Unit;
   /** The name of the bubble's picture. */
@@ -290,9 +284,9 @@ export function chatter(options: {
       })
     | undefined;
   let swings: { attacker: UnitState; landed: boolean }[] = [];
-  // Who last touched the player. A thrown thing is gone before its blow takes his health, so its
-  // kind is noted as it lands.
-  let lastHitter: { state: UnitState; role: string } | undefined;
+  // Who last hurt the player, by hand or by what it threw. A thrown thing is gone before its blow
+  // takes his health, so its thrower is noted as it lands.
+  let lastHitter: UnitState | undefined;
 
   return {
     get bubble() {
@@ -302,7 +296,8 @@ export function chatter(options: {
       swings.push({ attacker, landed });
 
       if (landed && attacker !== units.player && attacker.role !== undefined) {
-        lastHitter = { state: attacker, role: attacker.role };
+        // A thing has its thrower for a partner from the moment it is launched.
+        lastHitter = isSize(attacker.standing, UnitSize.Prop) ? attacker.partner : attacker;
       }
     },
     turn() {
@@ -545,7 +540,8 @@ export function chatter(options: {
 
     // Only a blow gets a laugh. The clock also drains his health, with him on his feet.
     if (unit.state.health < known.health && image?.startsWith('player/knock') === true) {
-      const striker = strikerOf();
+      // Whoever has left since has nobody to laugh at.
+      const striker = units.present().find(({ state }) => state === lastHitter);
 
       lastHitter = undefined;
 
@@ -553,19 +549,6 @@ export function chatter(options: {
         yield { speaker: striker, occasion: 'gloat' };
       }
     }
-  }
-
-  /** The enemy behind the last blow to the player, directly or by what it threw. */
-  function strikerOf(): Unit | undefined {
-    if (!lastHitter) {
-      return undefined;
-    }
-
-    const thrower = THROWERS[lastHitter.role];
-
-    return thrower === undefined
-      ? units.unitOf(lastHitter.state)
-      : units.present().find(({ state }) => state.role === thrower);
   }
 
   function* misses(present: readonly Unit[]): Iterable<Remark> {
