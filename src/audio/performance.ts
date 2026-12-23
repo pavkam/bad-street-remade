@@ -86,6 +86,11 @@ const EDGE_SCALE = 0.8482;
 
 /** One sample of a wave built from its partials, so that it never folds back at high pitches. */
 function waveAt(wave: Voicing['waves'][number], turn: number, hz: number): number {
+  // A part that opens with a rest has no pitch yet, and a wave without one has no end of partials.
+  if (hz === 0) {
+    return 0;
+  }
+
   const angle = 2 * Math.PI * turn;
 
   if (wave === 'sine') {

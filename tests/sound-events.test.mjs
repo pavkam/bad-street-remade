@@ -97,7 +97,7 @@ function standingThug(x = 144, preset = 'thug-from-right') {
 
   thug.strike = () => false;
   thug.sound = (cue, reason) => {
-    if (!reason.startsWith('the thug')) {
+    if (cue !== sounds.slash && cue !== sounds.knifeThrust) {
       sound(cue, reason);
     }
   };
@@ -288,6 +288,10 @@ const EVENTS = {
   'biker struck off and crashing': () => alone('biker', { act: struck(Impact.Light) }),
   'biker coming back': () =>
     alone('biker', { behavior: SpawnBehavior.Default, x: 300, untouchable: true }),
+  'gorilla swings his arms': () =>
+    alone('gorilla', { act: doing('swingArms'), milliseconds: 1500 }),
+  'cat lady calls her cat': () =>
+    alone('cat-lady-from-right', { x: 200, act: (lady) => lady.callCat(), milliseconds: 300 }),
   'gorilla jumps and lands': () =>
     alone('gorilla', {
       act: (gorilla) =>
@@ -317,15 +321,15 @@ const EXPECTED = {
   'standing jump and landing': 'jump, landing',
   'running jump and landing': 'jump, landing',
   punch: 'punch',
-  'two-handed punch': 'lowHit',
+  'two-handed punch': 'heavyPunch',
   slap: 'swing, slapHit',
   'ear clap': 'swing, earClapHit',
   uppercut: 'swing, uppercutHit',
   'dust kick': 'dustScuff',
   headbutt: 'grab, shake, headbutt',
-  'low grab': 'grab, knockback',
-  'overhead throw': 'grab, heldStrike x7, stop heldStrike, heldStrikeFinale',
-  'lifting one too heavy': 'grab, shake, knockback',
+  'low grab': 'grab, shove',
+  'overhead throw': 'grab, fightCloud x7, stop fightCloud, overheadToss',
+  'lifting one too heavy': 'grab, shake, shove',
   'flying kick': 'leap, kick',
   'knee drive': 'grab, kneeDrive x14',
   piledriver: 'grab, slam',
@@ -335,38 +339,40 @@ const EXPECTED = {
   'turning knee': 'grab, kick',
   'headbutt at thin air': '',
   'flying kick at thin air': 'leap',
-  'player struck down where he stands': 'spinningHit',
-  'player spun round': 'spinningHit',
+  'player struck down where he stands': 'playerHurt',
+  'player spun round': 'playerSpin, playerHurt',
   'player thrown': 'slam',
-  'player thrown, out of stamina': 'knockdown',
+  'player thrown, out of stamina': 'playerDown',
   'player slides': 'slam',
-  'player slides, out of stamina': 'knockdown',
-  'fighter shoved': 'knockback',
+  'player slides, out of stamina': 'playerDown',
+  'fighter shoved': 'shove',
   'fighter hit low': 'kick',
   'fighter hit in the air': 'kick',
-  "thug's thrust": 'thugMiddleStrike',
-  "thug's overhead cut": 'thugOuterStrike',
-  "thug's crossing slash": 'thugOuterStrike',
+  "thug's thrust": 'knifeThrust',
+  "thug's overhead cut": 'slash',
+  "thug's crossing slash": 'slash',
   'businessman swings his briefcase': 'briefcase',
   'cat leaps': 'catYowl',
   'cat on the face': 'catYowl, catScreech x7',
   'cat leaps into a kick': 'swing, catYowl, kick',
-  'old man loses his temper for nothing': 'cane, spinningHit',
+  'old man loses his temper for nothing': 'cane, playerHurt',
   'pimp pokes with his cane': 'cane',
-  'pimp backhands': 'thugOuterStrike',
+  'pimp backhands': 'slash',
   'pimp calls a girl': 'pimpWhistle',
   'girl blows her gum': 'gumPop',
   'girl swings her handbag': 'handbag',
   'girl throws her shoe': 'shoeWhistle',
   'old man swings his cane': 'cane',
   'businessman throws his phone': 'phoneRing',
-  'granny spins and throws her purse': 'grannyTurn x3, grannyProjectile, spinningHit',
+  'granny spins and throws her purse': 'purseSpin x3, purseThrow, playerHurt',
   'granny spins again after her purse has landed':
-    'grannyTurn x3, grannyProjectile, grannyTurn, spinningHit, grannyTurn x2',
-  'bulldog barks': 'bulldogAttack x5',
-  'bomb goes off': 'shake, fuseImpact, slam',
-  'biker struck off and crashing': 'knockback, fuseImpact',
-  'biker coming back': 'recovery x4',
+    'purseSpin x3, purseThrow, purseSpin, playerHurt, purseSpin x2',
+  'bulldog barks': 'bulldogBark x5',
+  'bomb goes off': 'shake, explosion, slam',
+  'biker struck off and crashing': 'shove, explosion',
+  'biker coming back': 'motorcycleEngine x4',
+  'gorilla swings his arms': 'gorillaSwing x6',
+  'cat lady calls her cat': 'kittyCall',
   'gorilla jumps and lands': 'landing, shake',
   'heart caught': 'extraLife',
   'extra life earned': 'extraLife',
@@ -399,7 +405,7 @@ test('the events above reach every request for a sound in the game', () => {
   // The theme and the screen's noise are asked for by the game itself, not by an event here.
   assert.deepEqual(
     Object.keys(sounds).filter((name) => !cues.has(name)),
-    ['impact', 'streetTheme'],
+    ['streetShake', 'streetTheme'],
     'each cue is asked for by some event',
   );
 });

@@ -5,6 +5,7 @@ import type { Playfield } from 'badstr/playfield/index.js';
 import { type Font, type Image, image, type Surface } from 'badstr/rendering/index.js';
 import { type Cue, NO_OUTPUT } from 'badstr/audio/index.js';
 import { STEP_MS } from 'badstr/timing.js';
+import { catLady } from 'badstr/units/enemies/cat-lady.js';
 import { castEntry, type EnemyCast, type EntrySide } from 'badstr/units/entry.js';
 import { Facing } from 'badstr/units/facing.js';
 import type { SpawnBehavior } from 'badstr/units/action.js';
@@ -350,6 +351,12 @@ export async function entrance(name: string, take: Take = {}): Promise<Clip> {
   const { lab, game: playing, field, frames, sounds, turn } = await studio(draws(seed));
 
   const side = usualSide(opponent);
+
+  // She comes for her cat. With none about she would turn round and go home.
+  if (opponent === catLady) {
+    lab.spawn('Cat', 'right');
+    await turn();
+  }
 
   lab.spawn(name, side, behavior && { behavior });
   hold(playing, SOLO[act]);

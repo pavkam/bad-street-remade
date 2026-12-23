@@ -153,8 +153,8 @@ export async function playSolo(page, url, cues) {
     const seconds = await page.evaluate((cue) => {
       const { game, sounds, instances } = globalThis.liveSound;
 
-      if (cue === 'impact') {
-        game.audio.playNoise(sounds.impact);
+      if (cue === 'streetShake') {
+        game.audio.playNoise(sounds.streetShake);
       } else {
         game.audio.play(sounds[cue], 'alone');
       }
@@ -163,7 +163,7 @@ export async function playSolo(page, url, cues) {
     }, name);
 
     // A loop lasts as long as its lease. Then a pause, so that each is heard by itself.
-    await page.waitForTimeout(name === 'heldStrike' ? 1200 : seconds * 1000 + 700);
+    await page.waitForTimeout(name === 'fightCloud' ? 1200 : seconds * 1000 + 700);
   }
 
   return collect(page, from);

@@ -1,7 +1,7 @@
 import type { UnitContext } from './index.js';
 import type { UnitState } from './state.js';
 import { measureFarAnchor, measureNearAnchor } from './geometry.js';
-import { heldStrike } from '../sounds/index.js';
+import { fightCloud } from '../sounds/index.js';
 import type { Hit } from './hit.js';
 import { baseUnit, type Unit } from './unit.js';
 import { Facing } from './facing.js';
@@ -19,7 +19,7 @@ export interface Character extends Unit {
   playSteps(steps: readonly ShiftedFrame[], hit?: Hit): UnitSequence;
   alignPartnerAnchor(pose: Pick<Pose, 'anchor'>): void;
   followPartner(): void;
-  endHeldStrikeSound(): void;
+  endFightCloudSound(): void;
   loseStamina(damage: number): void;
   isStaminaDepleted(): boolean;
 }
@@ -78,8 +78,8 @@ export function character(game: UnitContext, state: UnitState): Character {
     },
 
     /** Ends the sound of a held strike, which plays on until the hold is over. */
-    endHeldStrikeSound(): void {
-      actor.game.audio.stop(heldStrike);
+    endFightCloudSound(): void {
+      actor.game.audio.stop(fightCloud);
     },
 
     /** Takes stamina from it, never below zero. */

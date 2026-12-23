@@ -24,21 +24,21 @@ Every cue asked for plays to its end, each request on voices of its own, beside 
 
 Everything then sums into the master bus of the [sink](../audio/browser-audio-sink.ts): 2 dB of headroom, a compressor that limits from -6 dBFS (fast attack, 100 ms release), and a safety curve that keeps a transient below 0.97. A lone sound never reaches the limiter. A crowded moment is turned down as a whole instead of distorting.
 
-| Priority | Cues                                                                                   | Turns what lies under it down by |
-| -------- | -------------------------------------------------------------------------------------- | -------------------------------- |
-| 2        | `HIT`: the blows and other short sounds of the fight, and the shake                    | 4.5 dB                           |
-| 1        | `TUNE`: Granny's two sounds, the overhead hold, jump, fall, engine and the award chord | 8 dB                             |
-| 0        | the music                                                                              |                                  |
+| Priority | Cues                                                                                     | Turns what lies under it down by |
+| -------- | ---------------------------------------------------------------------------------------- | -------------------------------- |
+| 2        | `HIT`: the blows and other short sounds of the fight, and the shake                      | 4.5 dB                           |
+| 1        | `TUNE`: Granny's two sounds, the overhead hold, jump, fall, engine and the award fanfare | 8 dB                             |
+| 0        | the music                                                                                |                                  |
 
 Say where a cue sits when it is exported, with [`cue('punch', HIT)`](effects/cue.ts). [sound-mix.test.mjs](../../tests/sound-mix.test.mjs) pins the ranks. A cue holds the mix down while it is louder than a tenth of its peak, a loop until it is stopped. A duck of 6 dB or more also takes the highest overtones off the music. The sink allows 48 strikes at once, far more than a fight asks for, and fades out the oldest beyond that.
 
-A cue with `loop: true`, like the [held strike](held-strike.ts), repeats while it keeps being requested. Its recording must begin and end in silence, or at the same level, so that the join is not heard.
+A cue with `loop: true`, like the [fight cloud](fight-cloud.ts), repeats while it keeps being requested. Its recording must begin and end in silence, or at the same level, so that the join is not heard.
 
 A thump is a sine gliding down, its bite a few milliseconds of band-passed noise. A cue that told the player something by its pitch keeps that line as oscillator layers over the thump. The tests hold a patch under 750 ms unless it is named as longer. Keep part of every hit above 300 Hz so a laptop speaker plays it. `node tools/audio/percussion-levels.mjs` lists each recording's length, level and share above 300 Hz. The theme's loudest tick is about -23 dB at the output.
 
 ## Pitched sounds
 
-The rest of this page describes the pitched scores: the theme, the jump, Granny's two sounds and the award. The examples of hits are now [test evidence](../../tests/audio-cues/retired-cues/index.mjs).
+The rest of this page describes the pitched scores: the theme, the jump and Granny's two sounds. The examples of hits are now [test evidence](../../tests/audio-cues/retired-cues/index.mjs).
 
 The [authoring-sounds skill](../../.agents/skills/authoring-sounds/SKILL.md) pairs a looping tune with a hit that answers it and shows how to check the return to the music.
 
@@ -75,7 +75,7 @@ For a moving sound, set `sustainMs` on the score to keep the attack at full volu
 
 The [Thug’s thrust](../../tests/audio-cues/retired-cues/thug-middle-strike.json) starts with a sharp square wave. The fourth part rests briefly, then answers with a rounder descending triangle wave. The [wider slash](../../tests/audio-cues/retired-cues/thug-outer-strike.json) gives both parts longer to sound.
 
-Effects mix with each other over the theme: see [the music rules](../../docs/gameplay/music/index.md#what-happens-during-a-fight). Asking again for an effect that is still sounding adds another beside it, and `stop` ends them all. Once it has rung, what lay under it swells back. The opening pause only applies when queuing music. The [short impact](effects/impact.json) that accompanies a screen shake sounds over everything else.
+Effects mix with each other over the theme: see [the music rules](../../docs/gameplay/music/index.md#what-happens-during-a-fight). Asking again for an effect that is still sounding adds another beside it, and `stop` ends them all. Once it has rung, what lay under it swells back. The opening pause only applies when queuing music. The [short impact](effects/street-shake.json) that accompanies a screen shake sounds over everything else.
 
 The player starts the [headbutt](../../tests/audio-cues/retired-cues/headbutt.json) at contact and releases it when the impact pose ends, even if the move is interrupted.
 
@@ -89,7 +89,7 @@ The player starts the [headbutt](../../tests/audio-cues/retired-cues/headbutt.js
 | `{ "note": "hold", "ms": 100 }`  | Continue the preceding note or silence without a new attack. |
 
 - Durations round to the nearest of the fixed musical steps of the [synthesizer](../audio/synthesizer.ts), with a minimum of one step. Longer notes release on their last step. Use `"legato": true` to sound through that step.
-- `cents` tunes the target pitch. A semitone is 100 cents. Negative values lower the pitch. Use `overMs` to end a glide early and sustain its target. The [turn](effects/granny-turn.json) preserves a high sweep that folds through the pitch range three times with `wraps`. Its hold uses `on` to settle on a new pitch.
+- `cents` tunes the target pitch. A semitone is 100 cents. Negative values lower the pitch. Use `overMs` to end a glide early and sustain its target. The [turn](effects/purse-spin.json) preserves a high sweep that folds through the pitch range three times with `wraps`. Its hold uses `on` to settle on a new pitch.
 - `times` repeats a note a fixed number of times, as in the [knockdown](../../tests/audio-cues/retired-cues/knockdown.json). A part with a `loop` plays its `notes` once and repeats the loop for ever. Only the archived [held strike](../../tests/audio-cues/retired-cues/held-strike.json) has one: a recording needs a score that ends.
 - `vibrato` names a [preset](effects/vibrato.json). `stepHz` is the pitch change each step and `periodMs` is the duration of a full swing. `begins` can set its initial direction to `rising` or `falling`. `stepped` publishes changes halfway through and at the end of each half cycle. `pullHz` draws the pitch back toward the note each step, doubling for each octave above zero.
 

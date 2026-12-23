@@ -8,7 +8,7 @@ import recordings from '../dist/compiled-sounds.js';
 import { browserAudioSink } from '../dist/audio/browser-audio-sink.js';
 import { readRecording } from '../dist/audio/recording.js';
 import { browserGame } from '../dist/browser-game.js';
-import { grannyProjectile, heldStrike, impact, kick, punch } from '../dist/sounds/index.js';
+import { fightCloud, kick, punch, purseThrow, streetShake } from '../dist/sounds/index.js';
 import { colorOf } from '../dist/rendering/color.js';
 
 /** Native browser services are mocked at the boundary; the real game components are assembled. */
@@ -390,13 +390,13 @@ test('sessions own input, native audio and timers, then release everything befor
     assert.deepEqual(audio.oscillator.frequency.events.at(-1), [440, 2]);
     h.browser.speaker.silence();
     assert.deepEqual(tuneGate(audio).at(-1), [0, 2]);
-    h.browser.speaker.playNoise(impact);
+    h.browser.speaker.playNoise(streetShake);
     const first = audio.sources.at(-1);
 
     assert.ok(Math.abs(first.buffer.duration - 0.08) < 1e-3);
     h.browser.speaker.playTones([220]);
     assert.deepEqual(tuneGate(audio).at(-1), [1, 2], 'the tune carries on under the impact');
-    h.browser.speaker.playNoise(impact);
+    h.browser.speaker.playNoise(streetShake);
     assert.equal(first.stopAt, undefined, 'an earlier burst rings on beside the next');
     const down = Object.assign(new Event('keydown', { cancelable: true }), {
       code: 'ArrowLeft',
@@ -574,13 +574,13 @@ test('the impact takes its 75 draws from the shared chance and always sounds the
   const [audio] = contexts;
   const draws = t.mock.method(Math, 'random', () => 0.3);
 
-  playNoise(impact);
-  playNoise(impact);
+  playNoise(streetShake);
+  playNoise(streetShake);
   const [first, second] = audio.sources;
 
   assert.equal(draws.mock.callCount(), 2 * 75, 'preserve the next random draw for gameplay');
   assert.equal(first.buffer, second.buffer);
-  assert.ok(Math.abs(first.buffer.duration - impact.milliseconds / 1000) < 1e-3);
+  assert.ok(Math.abs(first.buffer.duration - streetShake.milliseconds / 1000) < 1e-3);
 });
 
 test('every recording is read when the sound opens, once, and a cue then sounds at once', async (t) => {
@@ -596,7 +596,7 @@ test('every recording is read when the sound opens, once, and a cue then sounds 
   assert.deepEqual(context.sources, []);
   play(punch);
   play(punch);
-  play(heldStrike);
+  play(fightCloud);
   const [first, second, held] = context.sources;
 
   assert.ok(first.startedAt === undefined && first.started, 'without a wait');
@@ -622,15 +622,15 @@ test('a recording that is missing or damaged is reported once and costs only its
   await activate();
   const sounds = () => contexts[0].sources.length;
 
-  for (const cue of [punch, grannyProjectile, punch, grannyProjectile]) {
+  for (const cue of [punch, purseThrow, punch, purseThrow]) {
     play(cue);
   }
 
-  playNoise(impact);
+  playNoise(streetShake);
   assert.equal(sounds(), 0);
   assert.deepEqual(
     warn.mock.calls.map(({ arguments: [message] }) => message),
-    ['punch', 'granny-projectile', 'impact'].map((name) => `The sound ${name} is unavailable`),
+    ['punch', 'purse-throw', 'street-shake'].map((name) => `The sound ${name} is unavailable`),
   );
   play(kick);
   assert.equal(sounds(), 1);
@@ -672,8 +672,8 @@ test('strikes past the most at once end the oldest with a fade, and a loop has o
   assert.deepEqual(oldest.target.gain.events, [[0, 2]]);
   assert.ok(oldest.stopAt > 2.02, 'after its fade');
 
-  play(heldStrike);
-  play(heldStrike);
+  play(fightCloud);
+  play(fightCloud);
   assert.equal(ended(), 4, 'two made room and the first turn of the loop gave way');
   stop(kick);
   assert.equal(ended(), 5);
@@ -685,8 +685,8 @@ test('a locked sink draws the same random numbers as a playing one', (t) => {
   const { browser, contexts } = harness(t);
   const draws = t.mock.method(Math, 'random', () => 0.5);
 
-  browser.speaker.playNoise(impact);
-  assert.equal(draws.mock.callCount(), impact.pulses);
+  browser.speaker.playNoise(streetShake);
+  assert.equal(draws.mock.callCount(), streetShake.pulses);
   assert.equal(contexts.length, 0);
 });
 
@@ -697,7 +697,7 @@ test('invalid frequencies and noise leave the active browser mix untouched', asy
   await activate();
   playTones([220]);
   assert.throws(() => playTones([440, NaN]), RangeError);
-  assert.throws(() => playNoise({ ...impact, pulses: -1 }), RangeError);
+  assert.throws(() => playNoise({ ...streetShake, pulses: -1 }), RangeError);
   assert.throws(() => play({ ...punch, duckDb: NaN }), RangeError);
   const { oscillators } = contexts[0];
 
@@ -751,7 +751,7 @@ test('a sound turns down what ranks under it, never to silence, and lets it swel
   const short = 10 ** (-4.5 / 20);
 
   playTones([220, 330, 440]);
-  play(grannyProjectile);
+  play(purseThrow);
   const [[held, , whistled], [swollen, whistleOver]] = course(music);
 
   assert.deepEqual([held, whistled, swollen], [long, undefined, 1]);
@@ -766,16 +766,16 @@ test('a sound turns down what ranks under it, never to silence, and lets it swel
   assert.ok(later > 2 && later < 2.2, 'and is back as soon as the blow has rung');
   assert.equal(course(music)[0][0], long, 'the music takes the deeper of the two');
 
-  stop(grannyProjectile);
+  stop(purseThrow);
   assert.deepEqual(course(music), [
     [short, 2],
     [1, later],
   ]);
 
   // A held loop holds the mix down until it is stopped.
-  play(heldStrike);
+  play(fightCloud);
   assert.equal(course(music).at(-1)[0], long);
-  stop(heldStrike);
+  stop(fightCloud);
   assert.equal(course(music).at(-1)[0], 1);
 
   assert.ok(
@@ -974,7 +974,7 @@ test('a failed node setup releases its context and leaves silent playback availa
   await activate();
   assert.equal(contexts[0].closed, true);
   playTones([440]);
-  playNoise(impact);
+  playNoise(streetShake);
   silence();
   assert.equal(contexts[0].oscillators.length, 0);
 });

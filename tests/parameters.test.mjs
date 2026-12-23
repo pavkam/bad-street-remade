@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { impact } from '../dist/sounds/impact.js';
+import { streetShake } from '../dist/sounds/street-shake.js';
 import { TIMEOUT_INTERVAL_MS } from '../dist/playfield/street-units.js';
 import { DEMO_IDLE_MS } from '../dist/lobby/lobby.js';
 import { GameParameters } from '../dist/parameters.js';
@@ -65,11 +65,11 @@ test('the values that moved out of the parameters keep their original values', (
     ink: 0x000000,
     Transparent: 0,
   });
-  assert.deepEqual(impact, {
+  assert.deepEqual(streetShake, {
     milliseconds: 80,
     pulses: 75,
     shortestPulseMilliseconds: 0.05,
     longestPulseMilliseconds: 1.85,
-    cue: { name: 'impact', priority: 2, duckDb: 4.5 },
+    cue: { name: 'street-shake', priority: 2, duckDb: 4.5 },
   });
 });

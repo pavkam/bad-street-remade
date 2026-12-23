@@ -7,7 +7,7 @@ import { UnitSignal } from '../dist/units/signal.js';
 import { GameParameters } from '../dist/parameters.js';
 import { bringIn, standIn, statesOf } from './adapters/street-units.mjs';
 
-for (const preset of ['invisible-shorty', 'shorty']) {
+for (const preset of ['bomb-drop', 'shorty']) {
   for (const random of [20, 180]) {
     for (const blocked of ['none', 'asset', 'street', 'timeout']) {
       test(`carrier ${preset}, random ${random}, blocked ${blocked}: bomb/life drops remain mutually exclusive`, () => {

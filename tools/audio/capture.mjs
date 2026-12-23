@@ -87,8 +87,8 @@ export async function capture(scenario, seconds) {
           const [id, gap = '2000'] = name.split('@');
           setTimeout(() => {
             mark(id);
-            if (id === 'impact') {
-              audio.playNoise(sounds.impact);
+            if (id === 'streetShake') {
+              audio.playNoise(sounds.streetShake);
             } else {
               audio.play(sounds[id], 'capture');
             }

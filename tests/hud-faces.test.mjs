@@ -44,7 +44,7 @@ test('every shipped enemy has its own portrait at rest, in its gag and dazed', (
     )
     .map(([name]) => name);
 
-  assert.deepEqual([...new Set(shipped)].sort(), [...MUGSHOT_ROLES, 'invisible-shorty'].sort());
+  assert.deepEqual([...new Set(shipped)].sort(), [...MUGSHOT_ROLES, 'bomb-drop'].sort());
 
   for (const role of MUGSHOT_ROLES) {
     const panel = display();
@@ -88,10 +88,10 @@ test('the portrait follows the opponent and a newcomer arrives fresh', () => {
   assert.equal(face(panel), 'bulldog-grin');
 });
 
-test('the invisible Shorty still shows the hat', () => {
+test("a bomb drop still shows Shorty's hat", () => {
   const panel = display();
 
-  panel.showStamina(10, fighter('invisible-shorty'));
+  panel.showStamina(10, fighter('bomb-drop'));
   assert.equal(face(panel), 'shorty-grin');
 });
 

@@ -5,7 +5,7 @@ import { SpawnBehavior } from '../dist/units/action.js';
 import { Impact } from '../dist/units/impact.js';
 import { UnitKind } from './adapters/recorded/kinds.mjs';
 import { NO_OUTPUT } from '../dist/audio/index.js';
-import { spinningHit, thugMiddleStrike, thugOuterStrike } from '../dist/sounds/index.js';
+import { knifeThrust, playerHurt, slash } from '../dist/sounds/index.js';
 import { STEP_MS } from '../dist/timing.js';
 
 function fight(move, side = 'right') {
@@ -97,15 +97,10 @@ test('each knife stroke swishes once, and contact is heard beside the last swish
     return heard;
   }
 
-  assert.deepEqual(listen('upperThrust', 152, 12), [thugMiddleStrike, spinningHit]);
-  assert.deepEqual(listen('crossSlash', 152, 12), [thugOuterStrike, spinningHit]);
+  assert.deepEqual(listen('upperThrust', 152, 12), [knifeThrust, playerHurt]);
+  assert.deepEqual(listen('crossSlash', 152, 12), [slash, playerHurt]);
   // Just outside reach, each stroke is heard. The last two are back to back.
-  assert.deepEqual(listen('repeatedAttack', 220, 27), [
-    thugMiddleStrike,
-    thugOuterStrike,
-    thugMiddleStrike,
-    thugOuterStrike,
-  ]);
+  assert.deepEqual(listen('repeatedAttack', 220, 27), [knifeThrust, slash, knifeThrust, slash]);
 });
 
 test('a held knife and a thrown object exclude each other until the cut ends', () => {

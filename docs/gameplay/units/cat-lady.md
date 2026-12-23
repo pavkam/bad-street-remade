@@ -30,7 +30,7 @@ Once the cat is caught or gone she goes home, off to the left. If neither she no
 
 ## Face, sounds and words
 
-She has her own face on the panel. Small talk: `oi`, `wha`, `yikes`, `rude`.
+She has her own face on the panel. She calls her cat with a quick pss, pss, pss as **HERE KITTY!** goes up. Small talk: `oi`, `wha`, `yikes`, `rude`.
 
 ## Where
 

@@ -1,12 +1,15 @@
-import type { Clip } from './clips.js';
+import type { Clip, Heard } from './clips.js';
 import { dropdown, fill } from './controls.js';
 import { paint, type Shot } from './film.js';
-import type { SoundDesk } from './sound-desk.js';
+import { type SoundDesk, titleOf } from './sound-desk.js';
 
 /** Shows a clip on a screen, with its sounds and the buttons to look at it closely. */
 export interface Projector {
-  /** Load a clip and start it, or clear the screen until there is one. */
-  show(clip: Clip | undefined, shot: Shot): void;
+  /**
+   * Load a clip and start it, or clear the screen until there is one. The sound that was picked, if
+   * one was, can be heard by itself.
+   */
+  show(clip: Clip | undefined, shot: Shot, picked?: Pick<Heard, 'cue' | 'reason'>): void;
   play(): void;
   pause(): void;
   /** Draw the same picture again after the size has changed. */
@@ -15,6 +18,8 @@ export interface Projector {
   say(text: string): void;
 }
 
+/** How long the lamp of a sound stays lit. */
+const LIT_MS = 300;
 const HALF = 0.5;
 const SPEEDS = [
   ['Full speed', 1],
@@ -55,8 +60,8 @@ export function projector(
   place: HTMLElement,
   options: {
     readonly desk: SoundDesk;
-    /** Whether the sounds are on to begin with. */
-    readonly loud: boolean;
+    /** Whether a sound is picked to go with each clip, and heard alone unless the tester wants them all. */
+    readonly picks: boolean;
     /** Whether a clip begins again when it is over. */
     readonly again: boolean;
   },
@@ -81,7 +86,13 @@ export function projector(
     },
   );
   const held = new Set<string>();
-  let { loud, again } = options;
+  const heard = document.createElement('div');
+  const lamps = new Map<string, HTMLElement>();
+  /** With a sound to pick, the sounds are on to begin with. */
+  let loud = options.picks;
+  let alone = options.picks;
+  let picked: Pick<Heard, 'cue' | 'reason'> | undefined;
+  let { again } = options;
   let clip: Clip | undefined;
   let shot: Shot = { left: 0, width: 1, height: 1 };
   let frame = 0;
@@ -102,6 +113,9 @@ export function projector(
   position.setAttribute('aria-label', 'Position');
   speed.value = '1';
   transport.className = 'transport';
+  heard.className = 'heard';
+  heard.setAttribute('role', 'group');
+  heard.setAttribute('aria-label', 'Sounds in this clip');
   track.append(ticks, position);
 
   function draw(at: number): void {
@@ -109,6 +123,50 @@ export function projector(
     position.value = String(at);
     fill(position);
     paint(screen, clip?.frames[at] ?? [], shot);
+  }
+
+  /** Whether this one is left out while the picked sound is heard by itself. */
+  function muted({ cue, reason, ends }: Heard): boolean {
+    return (
+      alone && picked !== undefined && (cue !== picked.cue || (!ends && reason !== picked.reason))
+    );
+  }
+
+  function light(name: string): void {
+    const lamp = lamps.get(name);
+
+    lamp?.classList.add('lit');
+    setTimeout(() => lamp?.classList.remove('lit'), LIT_MS);
+  }
+
+  /** A mark for each sound where it begins, and a lamp that says which one it is. */
+  function label(): void {
+    const starting = clip?.sounds.filter(({ ends }) => !ends) ?? [];
+    const length = Math.max(1, (clip?.frames.length ?? 1) - 1);
+
+    ticks.replaceChildren(
+      ...starting.map((sound) => {
+        const tick = document.createElement('i');
+
+        tick.style.setProperty('--at', String(sound.frame / length));
+        tick.classList.toggle('muted', muted(sound));
+
+        return tick;
+      }),
+    );
+    lamps.clear();
+
+    for (const sound of starting) {
+      const { name } = sound.cue;
+      const lamp = lamps.get(name) ?? document.createElement('span');
+
+      lamp.textContent = titleOf(name);
+      // One sound can come twice, and only one of the two be the one that was picked.
+      lamp.classList.toggle('muted', starting.filter(({ cue }) => cue === sound.cue).every(muted));
+      lamps.set(name, lamp);
+    }
+
+    heard.replaceChildren(...lamps.values());
   }
 
   function endHeld(): void {
@@ -121,8 +179,10 @@ export function projector(
 
   /** What comes with the pictures after one and up to another. */
   function listen(after: number, upTo: number): void {
-    for (const { cue, frame: at, ends } of clip?.sounds ?? []) {
-      if (at <= after || at > upTo) {
+    for (const sound of clip?.sounds ?? []) {
+      const { cue, frame: at, ends } = sound;
+
+      if (at <= after || at > upTo || muted(sound)) {
         continue;
       }
 
@@ -132,11 +192,15 @@ export function projector(
         if (loud) {
           desk.stop(cue.name);
         }
-      } else if (loud) {
-        desk.play(cue.name);
+      } else {
+        light(cue.name);
 
-        if (cue.loop) {
-          held.add(cue.name);
+        if (loud) {
+          desk.play(cue.name);
+
+          if (cue.loop) {
+            held.add(cue.name);
+          }
         }
       }
     }
@@ -263,38 +327,34 @@ export function projector(
     latch('Repeat', again, (on) => {
       again = on;
     }),
-    latch('Sound', loud, (on) => {
-      loud = on;
+    options.picks
+      ? latch('Only this sound', alone, (on) => {
+          alone = on;
+          label();
+          play();
+        })
+      : latch('Sound', loud, (on) => {
+          loud = on;
 
-      if (on) {
-        void desk.open();
-      } else {
-        held.clear();
-        desk.hush();
-      }
-    }),
+          if (on) {
+            void desk.open();
+          } else {
+            held.clear();
+            desk.hush();
+          }
+        }),
   );
-  place.replaceChildren(screen, caption, transport);
+  place.replaceChildren(screen, caption, transport, heard);
 
   return {
-    show(loaded, framing) {
+    show(loaded, framing, sound) {
       pause();
       clip = loaded;
       shot = framing;
+      picked = sound;
       frame = 0;
-      const length = (loaded?.frames.length ?? 1) - 1;
-      const starting = loaded?.sounds.filter(({ ends }) => !ends) ?? [];
-
-      position.max = String(length);
-      ticks.replaceChildren(
-        ...starting.map(({ frame: at }) => {
-          const tick = document.createElement('i');
-
-          tick.style.setProperty('--at', String(at / Math.max(1, length)));
-
-          return tick;
-        }),
-      );
+      position.max = String((loaded?.frames.length ?? 1) - 1);
+      label();
       draw(0);
       play();
     },

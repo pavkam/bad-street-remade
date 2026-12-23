@@ -43,7 +43,7 @@ Out of fangs, it lies still and disappears. After a minute or more, or when the 
 
 ## Face, sounds and words
 
-Its portrait is its own. You hear a thud when it lands. Small talk: "ook", "grr", "huh", "ha", "ugh".
+Its portrait is its own. You hear a heavy rush of air with each arm it swings, and a thud when it lands. Small talk: "ook", "grr", "huh", "ha", "ugh".
 
 ## Where you meet them
 

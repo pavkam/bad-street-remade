@@ -40,7 +40,7 @@ export interface SoundDesk {
 /** How long to wait for a browser that has not made up its mind about sound. */
 const PATIENCE_MS = 400;
 
-/** `low-hit` as a title: Low hit. */
+/** `heavy-punch` as a title: Heavy punch. */
 export function titleOf(name: string): string {
   const words = name.replaceAll('-', ' ');
 

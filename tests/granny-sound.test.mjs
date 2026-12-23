@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { grannyProjectile, grannyTurn } from '../dist/sounds/index.js';
+import { purseSpin, purseThrow } from '../dist/sounds/index.js';
 import { simulationSteps } from '../dist/timing.js';
 import { granny, purseProgress } from '../dist/units/enemies/granny.js';
 import { fromRight, street } from '../dist/streets/engine/index.js';
@@ -43,9 +43,9 @@ test('a spin after a landed purse is heard, and nothing cuts the whistle of a th
 
   game.audio.play = (sound, ...rest) => {
     play(sound, ...rest);
-    throws += sound === grannyProjectile ? 1 : 0;
+    throws += sound === purseThrow ? 1 : 0;
 
-    if (sound === grannyTurn) {
+    if (sound === purseSpin) {
       const aloft = game.playfield.units
         .present()
         .some((unit) => unit.state.role === grannyPurse.name);
@@ -55,7 +55,7 @@ test('a spin after a landed purse is heard, and nothing cuts the whistle of a th
   };
 
   game.audio.stop = (sound) => {
-    stopped += sound === grannyProjectile ? 1 : 0;
+    stopped += sound === purseThrow ? 1 : 0;
     stop(sound);
   };
 
@@ -103,6 +103,6 @@ test('the purse she shows off jingles on every turn', () => {
   }
 
   assert.ok(swings > 8, 'she shows off her purse');
-  assert.ok(turns.every((sound) => sound === grannyTurn));
+  assert.ok(turns.every((sound) => sound === purseSpin));
   assert.equal(turns.length, swings, 'one jingle for every swing of the purse');
 });

@@ -58,7 +58,7 @@ export function soundRoom(desk: SoundDesk): Room & { open(): void } {
   let holding: string | undefined;
   const film = projector(requiredElement('#sound-booth', HTMLDivElement), {
     desk,
-    loud: true,
+    picks: true,
     again: false,
   });
 
@@ -68,7 +68,7 @@ export function soundRoom(desk: SoundDesk): Room & { open(): void } {
     }
 
     holding = undefined;
-    alone.textContent = 'Just the sound';
+    alone.textContent = 'Hear it';
   }
 
   function showMixer(): void {
@@ -142,7 +142,7 @@ export function soundRoom(desk: SoundDesk): Room & { open(): void } {
     showMixer();
     showParts();
     film.say(`${scene.reason.charAt(0).toUpperCase()}${scene.reason.slice(1)}.`);
-    film.show(scene.clip, scene.shot);
+    film.show(scene.clip, scene.shot, scene);
   }
 
   function visit(name: string): void {
@@ -170,8 +170,11 @@ export function soundRoom(desk: SoundDesk): Room & { open(): void } {
       const about = document.createElement('small');
 
       entry.type = 'button';
-      about.textContent = scene.reason;
-      entry.append(titleOf(scene.cue.name), about);
+      // One sound can serve several moves. Each then goes by the move, with the sound's name below.
+      const shared = his.filter(({ cue }) => cue === scene.cue).length > 1;
+
+      about.textContent = shared ? `sound: ${titleOf(scene.cue.name)}` : scene.reason;
+      entry.append(titleOf(shared ? scene.reason : scene.cue.name), about);
       entry.addEventListener('click', () => {
         choose(scene);
       });

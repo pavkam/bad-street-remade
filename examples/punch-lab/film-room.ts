@@ -43,7 +43,7 @@ export function filmRoom(desk: SoundDesk): Room & { open(name: string): void } {
   let takes = 0;
   const film = projector(booth, {
     desk,
-    loud: false,
+    picks: false,
     again: true,
   });
 
@@ -70,14 +70,14 @@ export function filmRoom(desk: SoundDesk): Room & { open(name: string): void } {
   }
 
   function showDrawings(): void {
-    const folder = fighter === BRAWLER ? 'player' : (opponents[fighter]?.name ?? '');
-    const pictures = [...artwork.sprites].filter(([name]) => name.startsWith(`${folder}/`));
+    const own = isOf(fighter === BRAWLER ? 'player' : (opponents[fighter]?.name ?? ''));
+    const pictures = [...artwork.sprites].filter(([name]) => own({ name }));
     const canvases = pictures.map(([name, picture]) => {
       const figure = document.createElement('figure');
       const canvas = document.createElement('canvas');
       const label = document.createElement('figcaption');
 
-      label.textContent = name.slice(folder.length + 1).replaceAll('-', ' ');
+      label.textContent = name.slice(name.indexOf('/') + 1).replaceAll('-', ' ');
       figure.append(canvas, label);
 
       return { figure, draw: () => paintPicture(canvas, picture) };
@@ -89,10 +89,7 @@ export function filmRoom(desk: SoundDesk): Room & { open(name: string): void } {
       each.draw();
     }
 
-    count.textContent =
-      pictures.length === 0
-        ? `${fighter} has no drawings. That is the whole idea.`
-        : `${String(pictures.length)} drawings of ${fighter}.`;
+    count.textContent = `${String(pictures.length)} drawings of ${fighter}.`;
   }
 
   function show(next: string): void {

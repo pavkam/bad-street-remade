@@ -45,10 +45,7 @@ test('each kind creates independent plain objects with one shared definition', (
     assert.equal(first.state.partner, second.state);
   }
 
-  assert.equal(
-    game.cast.kinds[UnitKind.Shorty].unit,
-    game.cast.kinds[UnitKind.InvisibleShorty].unit,
-  );
+  assert.equal(game.cast.kinds[UnitKind.Shorty].unit, game.cast.kinds[UnitKind.BombDrop].unit);
 });
 
 test('every spawn enters as its spawn says: its role, health, place and facing', () => {

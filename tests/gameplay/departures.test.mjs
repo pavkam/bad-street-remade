@@ -28,7 +28,7 @@ const departures = [
   ['cat-lady-from-right', 2722, 'knockdown-face-down'],
   ['cat-lady-from-left', 2722, 'knockdown-face-down'],
   ['shorty', 1444],
-  ['invisible-shorty', 1444],
+  ['bomb-drop', 1444],
   ['biker', 56],
 ];
 

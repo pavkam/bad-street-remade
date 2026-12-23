@@ -1,4 +1,4 @@
-import { impact } from '../dist/sounds/impact.js';
+import { streetShake } from '../dist/sounds/street-shake.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { game as createGame } from '../dist/game/game.js';
@@ -80,7 +80,7 @@ test('stopping during a shake restores the camera without presenting the still f
   const game = createGame({ ...STAND_IN_DISPLAY, ...host });
 
   host.clock.waitMilliseconds = async (ms) => {
-    assert.equal(ms, impact.milliseconds);
+    assert.equal(ms, streetShake.milliseconds);
     assert.equal(host.speaker.requests.at(-1).kind, 'noise');
     game.stop();
   };

@@ -6,7 +6,7 @@ const identifiers = {
   'black-belt': 'karate-guy',
   bruiser: 'fatty',
   biker: 'motorcyclist',
-  'invisible-shorty': 'invisible-scalper',
+  'bomb-drop': 'invisible-scalper',
   'thug-from-left': 'mafioso-from-left',
   'thug-from-right': 'mafioso-from-right',
   'riding-biker': 'riding-motorcyclist',
@@ -21,10 +21,12 @@ function pascal(name) {
 }
 
 const before = new Map([
-  ['the biker recovers', 'the motorcyclist recovers'],
+  ['motorcycle riding off', 'the motorcyclist recovers'],
+  ['a blow hurts the player', 'a blow spins the player round'],
+  ['motorcycle coming back', 'the biker appears again'],
   ['the headbutt lands', 'the strike forward lands'],
   ['the player drives a knee into the opponent', 'the player lifts someone'],
-  ['the spinning kick lands', 'the side kick lands'],
+  ['spin kick hit', 'the side kick lands'],
 ]);
 const after = new Map([['held linked strike', 'overhead throw']]);
 

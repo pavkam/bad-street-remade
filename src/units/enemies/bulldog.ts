@@ -1,7 +1,7 @@
 import type { Unit } from '../unit.js';
 import { speechBubble } from '../props/speech-bubble.js';
 import type { BlowPrice } from './index.js';
-import { bulldogAttack } from '../../sounds/index.js';
+import { bulldogBark } from '../../sounds/index.js';
 import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { Impact } from '../impact.js';
 import { fighter } from './fighter.js';
@@ -178,7 +178,7 @@ export const bulldog = enemy({
           const barks = actor.countedPasses(BARKS);
 
           do {
-            actor.sound(bulldogAttack, 'the bulldog barks');
+            actor.sound(bulldogBark, 'the bulldog barks');
 
             // Each bark is two woofs, a fifth of a second apart, and his mouth is open for both.
             for (let woof = 0; woof < WOOFS; woof++) {

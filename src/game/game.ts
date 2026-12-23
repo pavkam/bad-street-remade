@@ -35,7 +35,7 @@ import { cast as buildCast } from '../playfield/cast.js';
 import { buttonOrders } from '../units/player.js';
 import { NO_OUTPUT } from '../audio/index.js';
 import { synthesizer } from '../audio/synthesizer.js';
-import { extraLife, impact, streetTheme } from '../sounds/index.js';
+import { extraLife, streetShake, streetTheme } from '../sounds/index.js';
 import { hud } from '../hud/hud.js';
 import { session as createSession, demoButtons } from './session.js';
 import type { HighScores, Lobby } from '../lobby/index.js';
@@ -225,8 +225,8 @@ export function game(options: GameOptions = {}): Game {
     render(instance.drawFrame(drawingSurface(), outgoing));
 
     if (audio.soundEnabled) {
-      audio.playNoise(impact);
-      await instance.clock.waitMilliseconds(impact.milliseconds);
+      audio.playNoise(streetShake);
+      await instance.clock.waitMilliseconds(streetShake.milliseconds);
     } else {
       await waitUntil((elapsedIntervals(now(), STEP_MS) + 1) * STEP_MS);
     }

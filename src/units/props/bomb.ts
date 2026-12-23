@@ -3,7 +3,7 @@ import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
-import { fuseImpact } from '../../sounds/index.js';
+import { explosion } from '../../sounds/index.js';
 import { baseUnit } from '../unit.js';
 import { companion } from '../declaration.js';
 import { hop, step } from '../shared/frames.js';
@@ -93,7 +93,7 @@ export const bomb = companion({
 
           actor.setPlayerAttackerHeading();
           actor.game.camera.requestShake();
-          actor.sound(fuseImpact, 'the bomb goes off');
+          actor.sound(explosion, 'the bomb goes off');
           actor.broadcast(UnitSignal.Blast);
 
           yield actor.presentFrame(step(poses.BombExplosion, { milliseconds: 278, shift: -5 }));

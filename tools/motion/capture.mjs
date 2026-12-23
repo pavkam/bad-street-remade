@@ -24,7 +24,7 @@ const moves = {
   'black-belt': { roll: (actor) => actor.walk() },
   bruiser: { walk: (actor) => actor.walk() },
   shorty: { walk: (actor) => actor.walk(), run: (actor) => actor.run() },
-  'invisible-shorty': { walk: (actor) => actor.walk() },
+  'bomb-drop': { walk: (actor) => actor.walk() },
   biker: { ride: travel(486, 6) },
   banana: { spin: travel(162, 6, true) },
   basketball: { spin: travel(378, 8) },

@@ -33,7 +33,7 @@ flowchart TD
     Heart -->|Miss| Leave[Heart leaves]
 ```
 
-Touch the heart to refill stamina and earn [points](../scoring.md). The [award chord](../music/effects.md#the-award-chord) also plays for an extra life. Reach the sputtering bomb with [Down and Attack](player.md#attacks-by-street) to send it bouncing away for points. Otherwise the fuse burns down, the street [shakes](../streets/scrolling.md#shaking-the-view) and the blast can throw you off your feet.
+Touch the heart to refill stamina and earn [points](../scoring.md). The [award fanfare](../music/effects.md#the-award-fanfare) also plays for an extra life. Reach the sputtering bomb with [Down and Attack](player.md#attacks-by-street) to send it bouncing away for points. Otherwise the fuse burns down, the street [shakes](../streets/scrolling.md#shaking-the-view) and the blast can throw you off your feet.
 
 ## Speech bubbles
 

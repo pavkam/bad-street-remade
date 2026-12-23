@@ -8,6 +8,7 @@ import { fighter } from './fighter.js';
 import { Impact } from '../impact.js';
 import { enemy } from '../declaration.js';
 import { step } from '../shared/frames.js';
+import { kittyCall } from '../../sounds/index.js';
 import type { Unit } from '../unit.js';
 import type { UnitSequence } from '../unit-script.js';
 
@@ -19,6 +20,9 @@ const GRAB_FROM = 30;
 
 /** Her hands close on a cat this close to her, in world units: it has run into her. */
 const CATCH_FROM = 14;
+
+/** Her words hang over her head, which keeps them on the street while she is still at its edge. */
+const WORDS_OFFSET = -40;
 
 /** What the player scores when she leaves and neither she nor her cat was hit. */
 const LEFT_IN_PEACE_POINTS = 500;
@@ -178,10 +182,14 @@ export const catLady = enemy({
           called = actor.launch({
             kind: speechBubble.name,
             behavior: SpawnBehavior.HereKittyBubble,
-            xOffset: 0,
+            xOffset: WORDS_OFFSET,
             yOffset: -1,
             inheritFacing: false,
           });
+
+          if (called) {
+            actor.sound(kittyCall, 'the cat lady calls her cat');
+          }
         },
 
         /** The cat she is after, while it is loose on the street. */

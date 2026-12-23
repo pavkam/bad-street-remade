@@ -5,6 +5,7 @@ import { SHIPPED_ROUTE, SHIPPED_STREETS } from '../dist/streets/shipped-streets.
 import { punchLab } from '../dist/examples/punch-lab/street.js';
 import { LOW_GRAB, moves, opponents } from '../dist/examples/punch-lab/settings.js';
 import { entrance, exchange, solo, SOLO } from '../dist/examples/punch-lab/clips.js';
+import { isOf } from '../dist/examples/punch-lab/film.js';
 import { soundScenes } from '../dist/examples/punch-lab/sound-scenes.js';
 import { stagesWith, stops } from '../dist/examples/punch-lab/stops.js';
 import { LONG_STREETS } from '../dist/streets/long-streets.js';
@@ -187,14 +188,14 @@ test('the lab names every stage and knows all its moves', () => {
 });
 
 /** Nobody can lay a hand on these two. */
-const UNTOUCHABLE = ['Shorty', 'Invisible Shorty'];
+const UNTOUCHABLE = ['Shorty', 'Bomb drop'];
 
 for (const [name, unit] of Object.entries(opponents)) {
   test(`the clips show ${name} on the street and under every move`, async () => {
-    const own = ({ name: picture }) => picture.startsWith(`${unit.name}/`);
+    const own = isOf(unit.name);
     const walk = await entrance(name);
 
-    assert.equal(walk.frames.flat().some(own), name !== 'Invisible Shorty');
+    assert.equal(walk.frames.flat().some(own), true);
     assert.ok(walk.frames.flat().every(({ picture, name: file }) => picture && file));
 
     const landed = [];
@@ -249,7 +250,7 @@ test('every sound of the game has a moment to be heard at, with the one who make
     .filter((cue) => 'priority' in cue)
     .map(({ name }) => name);
 
-  assert.equal(names.length, 38);
+  assert.equal(names.length, 41);
 
   for (const name of names) {
     const moments = scenes.get(name) ?? [];
@@ -276,11 +277,30 @@ test('every sound of the game has a moment to be heard at, with the one who make
 
   const doers = (name) => scenes.get(name).map(({ who }) => who);
 
-  assert.deepEqual(doers('thug-outer-strike').sort(), ['Pimp', 'Thug', 'Thug']);
+  assert.deepEqual(doers('slash').sort(), ['Pimp', 'Thug', 'Thug']);
   assert.deepEqual(doers('slap-hit'), ['Brawler']);
-  assert.deepEqual(doers('granny-projectile'), ['Granny']);
-  // A held sound is shown until he lets go of it.
-  const [{ clip }] = scenes.get('held-strike');
+  assert.deepEqual(doers('gorilla-swing'), ['Gorilla']);
+  assert.deepEqual(doers('kitty-call'), ['Cat lady']);
+  assert.deepEqual(doers('player-spin'), ['Black Belt']);
+  assert.deepEqual(new Set(doers('cat-screech')), new Set(['Cat']));
 
-  assert.ok(clip.sounds.some(({ cue, ends }) => ends && cue.name === 'held-strike'));
+  // There is somebody to pick for every fighter, and something to hear from each.
+  for (const name of Object.keys(opponents)) {
+    assert.ok(
+      [...scenes.values()].flat().some(({ who }) => who === name),
+      name,
+    );
+  }
+
+  // Her words stand on the street, all of them, from the first moment.
+  const [call] = scenes.get('kitty-call');
+  const words = call.clip.frames.flat().filter(({ name }) => name === 'cat-lady/bubble-here-kitty');
+
+  assert.notEqual(words.length, 0);
+  assert.ok(words.every(({ left, width }) => left >= 0 && left + width <= 320));
+  assert.deepEqual(doers('purse-throw'), ['Granny']);
+  // A held sound is shown until he lets go of it.
+  const [{ clip }] = scenes.get('fight-cloud');
+
+  assert.ok(clip.sounds.some(({ cue, ends }) => ends && cue.name === 'fight-cloud'));
 });

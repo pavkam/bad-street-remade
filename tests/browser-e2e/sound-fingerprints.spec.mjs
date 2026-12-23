@@ -80,7 +80,7 @@ async function fingerprints() {
     for (const [ms, stop] of stops) {
       await stop;
 
-      if (name === 'impact' && ms === askAt) {
+      if (name === 'streetShake' && ms === askAt) {
         audio.playNoise(cue);
       } else if (cue?.loop) {
         // A held sound is asked for again for as long as the hold lasts.

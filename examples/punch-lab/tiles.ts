@@ -28,6 +28,8 @@ export function tile(label: string, film?: Film): Tile {
   const name = document.createElement('span');
   let clip: Clip | undefined;
   let current = film;
+  /** The frame to show while it does not move. */
+  let still = 0;
   let selected = false;
   let pointed = false;
   let stop: (() => void) | undefined;
@@ -45,7 +47,10 @@ export function tile(label: string, film?: Film): Tile {
       const sprites = clip.frames[at] ?? [];
       const cast = only ? sprites.filter(only) : sprites;
 
-      paint(canvas, cast, shot(cast, clip));
+      // Whoever has left the street for a moment stays in the picture.
+      if (cast.length > 0 || sprites.length === 0) {
+        paint(canvas, cast, shot(cast, clip));
+      }
     }
   }
 
@@ -55,7 +60,7 @@ export function tile(label: string, film?: Film): Tile {
     if (!moving) {
       stop?.();
       stop = undefined;
-      frame(clip?.best ?? 0);
+      frame(still);
     } else if (clip && !stop) {
       stop = loop(clip, frame);
     }
@@ -73,8 +78,13 @@ export function tile(label: string, film?: Film): Tile {
         const { only } = next;
 
         clip = loaded;
-        // Somebody may well be there, but nobody will ever see him.
-        button.classList.toggle('unseen', only ? !loaded.frames.flat().some(only) : false);
+        still = loaded.best;
+
+        // Some take a while to turn up.
+        while (only && still < loaded.frames.length - 1 && !loaded.frames[still]?.some(only)) {
+          still++;
+        }
+
         update();
       }
     });

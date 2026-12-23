@@ -350,7 +350,7 @@ _Act on others and on the world_
 - `isStaminaDepleted()`: whether its health is gone.
 - `award(points)`: add to the player's score.
 - `sound(sound, reason)`: play a sound (`src/sounds/`, or your own). It mixes over the music and every other sound; asking again for a cue that is still sounding adds another beside it. The `reason` is a few words for whoever looks into what plays.
-- `endHeldStrikeSound()`: stop the sound of a held strike, which plays on until the hold is over.
+- `endFightCloudSound()`: stop the sound of the fight cloud, which plays on until the hold is over.
 - `changeSize(request)`: borrow another size (`{ size }`, with the place to try first as `prefer`), or give it back with `'previous'`; returns `false` when the street has no room for it.
 - `alignPartnerAnchor(pose)`: line this unit up with the partner that holds or pushes it.
 - `followPartner()`: after lining up, move as far as the partner has since its blow.

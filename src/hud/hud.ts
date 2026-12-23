@@ -115,7 +115,7 @@ const MUGSHOTS: ReadonlyMap<string, Mugshot> = new Map([
   ['thug', { rest: thugGrin, idle: thugIdle, dazed: thugOuch }],
   ['granny', { rest: grannyGrin, idle: grannyIdle, dazed: grannyOuch }],
   ['shorty', SHORTY],
-  ['invisible-shorty', SHORTY],
+  ['bomb-drop', SHORTY],
   ['bruiser', { rest: bruiserGrin, idle: bruiserIdle, dazed: bruiserOuch }],
   ['dribbler', { rest: dribblerGrin, idle: dribblerIdle, dazed: dribblerOuch }],
   ['biker', { rest: bikerGrin, idle: bikerIdle, dazed: bikerOuch }],

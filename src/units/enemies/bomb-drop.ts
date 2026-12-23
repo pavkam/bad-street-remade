@@ -4,9 +4,9 @@ import { flyingHeart } from '../props/flying-heart.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { shortyUnit } from './shorty.js';
 
-/** The left entrance uses the same patrol and drops as Shorty, with blank poses. */
-export const invisibleShorty = enemy({
-  name: 'invisible-shorty',
+/** A bomb, or now and then a heart, turns up with nobody to be seen: Shorty's patrol from the left with blank poses. */
+export const bombDrop = enemy({
+  name: 'bomb-drop',
   enters: { left: {} },
   companions: [bomb, flyingHeart],
   poses: {

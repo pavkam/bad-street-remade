@@ -53,7 +53,7 @@ function* spinInFightCloud(unit: Fighter): UnitSequence {
 
 /** A victim too heavy to take into the fight cloud: it lands, or breaks free of the attacker, and the hit is over. */
 function* heavyThrown(unit: Fighter): UnitSequence {
-  unit.endHeldStrikeSound();
+  unit.endFightCloudSound();
 
   if (!unit.changeSize('previous')) {
     yield unit.presentFrame(step('walkSecond', { ground: true }));

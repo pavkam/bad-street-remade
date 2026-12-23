@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import recordings from '../dist/compiled-sounds.js';
 import { readRecording, RECORDING_RATE } from '../dist/audio/recording.js';
-import { heldStrike } from '../dist/sounds/index.js';
+import { fightCloud } from '../dist/sounds/index.js';
 import * as sounds from '../dist/sounds/index.js';
 
 // The effects are files (assets/sounds), made by tools/audio/bake.mjs and carried inside the page. Whether
@@ -37,12 +37,12 @@ test('every recording starts and ends in silence and stays short of full scale',
 });
 
 test('the held loop joins its end to its start without a step or a gap', () => {
-  assert.equal(heldStrike.loop, true);
+  assert.equal(fightCloud.loop, true);
   assert.deepEqual(
     cues.filter(({ loop }) => loop),
-    [heldStrike],
+    [fightCloud],
   );
-  const samples = readRecording(recordings[heldStrike.name]);
+  const samples = readRecording(recordings[fightCloud.name]);
   const around = [...samples.subarray(-480), ...samples.subarray(0, 480)];
   const steps = around.slice(1).map((value, index) => Math.abs(value - around[index]));
 

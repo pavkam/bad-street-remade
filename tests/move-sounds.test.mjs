@@ -4,11 +4,11 @@ import { simulationSteps } from '../dist/timing.js';
 import { Facing } from '../dist/units/facing.js';
 import { step } from '../dist/units/shared/frames.js';
 import {
+  fightCloud,
   grab,
   headbutt,
-  heldStrike,
-  heldStrikeFinale,
   kneeDrive,
+  overheadToss,
   slam,
   swing,
 } from '../dist/sounds/index.js';
@@ -68,7 +68,7 @@ for (const [name, street, button, sounds] of [
   ['swingOpponent', 2, 'up', [grab, swing]],
   ['kneeDrive', 2, 'right', [grab, kneeDrive]],
   ['turningKnee', 3, 'right', [grab]],
-  ['overheadThrow', 4, 'up', [grab, heldStrike, heldStrikeFinale]],
+  ['overheadThrow', 4, 'up', [grab, fightCloud, overheadToss]],
   ['piledriver', 5, 'right', [grab, slam]],
 ]) {
   test(`${name} is heard from the catch to the finish, and not on a miss`, () => {
@@ -81,9 +81,9 @@ for (const [name, street, button, sounds] of [
 
 test('the spin of a hold ends before the throw is heard', () => {
   const asked = heard(4, 'up');
-  const throwAt = asked.indexOf(heldStrikeFinale);
+  const throwAt = asked.indexOf(overheadToss);
 
   assert.ok(
-    asked.slice(0, throwAt).some((entry) => entry[0] === 'stop' && entry[1] === heldStrike),
+    asked.slice(0, throwAt).some((entry) => entry[0] === 'stop' && entry[1] === fightCloud),
   );
 });

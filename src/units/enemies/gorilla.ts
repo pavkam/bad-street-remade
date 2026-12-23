@@ -4,7 +4,7 @@ import { startSwing } from './swing.js';
 import { UnitSize } from '../unit-size.js';
 import { ENTER_FROM_RIGHT_X } from '../../geometry.js';
 import { Interruption } from '../state.js';
-import { landing } from '../../sounds/index.js';
+import { gorillaSwing, landing } from '../../sounds/index.js';
 import { Impact } from '../impact.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { fighter } from './fighter.js';
@@ -229,7 +229,9 @@ export const gorilla = enemy({
 
           while (startSwing(actor, swing, { continues: () => shared.armsKeepSwinging })) {
             yield actor.presentFrame(step(poses.WalkKnucklesDown));
+            actor.sound(gorillaSwing, 'the gorilla swings his arms');
             yield actor.presentFrame(step(poses.PunchStraight, { milliseconds: 167 }));
+            actor.sound(gorillaSwing, 'the gorilla swings his arms');
             yield actor.presentFrame(step(poses.PunchFollowThrough, { milliseconds: 167 }));
 
             if (!actor.carriedCountLeft(ARM_SWINGS)) {

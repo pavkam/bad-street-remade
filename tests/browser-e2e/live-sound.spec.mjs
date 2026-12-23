@@ -22,10 +22,10 @@ const MOST_OSCILLATORS = 3;
 /** No sample at the output goes past this: nothing clips. */
 const HIGHEST_PEAK = 0.98;
 /** A loop is one instance however often it is asked for, and lasts as long as its hold. */
-const LOOPS = ['heldStrike'];
+const LOOPS = ['fightCloud'];
 
 /** The only cues their owner may end early: the hold's whirl, a fall cut by the next stage, a missed butt. */
-const OWNED = ['heldStrike', 'knockdown', 'headbutt'];
+const OWNED = ['fightCloud', 'playerDown', 'headbutt'];
 
 /** Whether the cue's owner ended this instance by design. */
 const ended = ({ stops }, { name, at }, length) =>
@@ -118,13 +118,13 @@ test('every sound a fight asks for is heard in full, under or over the others', 
   expect(quietSamples, 'there were quiet moments to check').toBeGreaterThan(0);
   expect(endsChecked, 'the ends of the cues were heard').toBeGreaterThan(100);
   const [, showOff] = results.find(([scene]) => scene === 'showOff');
-  const jingles = showOff.requests.filter(({ name }) => name === 'grannyTurn').length;
+  const jingles = showOff.requests.filter(({ name }) => name === 'purseSpin').length;
 
   expect(showOff.swings, 'she showed off').toBeGreaterThanOrEqual(20);
   // The reading may fall between a swing and the look that counts it.
   expect(Math.abs(showOff.swings - jingles), 'a jingle for every swing').toBeLessThanOrEqual(1);
   const [, spins] = results.find(([scene]) => scene === 'granny');
-  const turns = spins.requests.filter(({ name }) => name === 'grannyTurn');
+  const turns = spins.requests.filter(({ name }) => name === 'purseSpin');
 
   expect(turns.length, 'the granny spun').toBeGreaterThanOrEqual(20);
 });

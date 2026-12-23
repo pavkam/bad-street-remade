@@ -45,7 +45,7 @@ Hits, grabs, swishes and falls are layered patches: see [writing a sound](../../
 
 ## Write a pitched effect
 
-Write pitched effects in [effects/](../../../src/sounds/effects/). The shipped ones are the jump, Granny's two sounds and the award chord. This hit answers the climb above with a quick drop from G to C. The second part gives it a short bass accent.
+Write pitched effects in [effects/](../../../src/sounds/effects/). The shipped ones are the jump and Granny's two sounds. This hit answers the climb above with a quick drop from G to C. The second part gives it a short bass accent.
 
 ```json
 {
@@ -72,8 +72,8 @@ Call `actor.sound(alleyHit, 'the glove connects')` where the move connects. Foll
 
 - Every effect sounds when asked for, over the theme and the other effects. Asking again for one that is still sounding adds another beside it; only its owner stops it, with `audio.stop`. The theme keeps its own time. Say where a cue sits in [the mix](../../../src/sounds/README.md#the-mix) where it is exported: `HIT` for a blow, `TUNE` for a long, held or tune-like cue. A granny turning during a jump is heard with it. The theme's opening wait belongs to the first entrance.
 - Give struck or plucked parts a `decayMs`. For a sweep, set `sustainMs` to hold full volume before the fade and `portamentoMs` to glide between successive pitches. Compare [knockback](../../../tests/audio-cues/retired-cues/knockback.json) with the [Thug’s thrust](../../../tests/audio-cues/retired-cues/thug-middle-strike.json). Check the volume of every audio tick with the bass attenuated. A quiet bass part can sound silent on a laptop. Try two cuts back to back.
-- Plan how every loop ends. The [held strike](../../../src/sounds/held-strike.ts) cue has `loop: true` and rings while it keeps being asked for. The player stops it with `audio.stop(heldStrike)` before the [finale](../../../src/sounds/held-strike-finale.ts), or when the hold breaks, and it also ends by itself when the requests stop. A recording needs a score that ends, so the `loop` of a part is for the theme and the archive. `playMusic()` starts the theme and leaves the effects ringing.
-- The [short impact](../../../src/sounds/effects/impact.json) belongs to a screen shake. `playNoise(impact)` sounds over the other voices. It leaves the other sounds as they are. Its duration affects the shake and it consumes a random draw per pulse, shared with gameplay.
+- Plan how every loop ends. The [fight cloud](../../../src/sounds/fight-cloud.ts) cue has `loop: true` and rings while it keeps being asked for. The player stops it with `audio.stop(fightCloud)` before the [toss](../../../src/sounds/overhead-toss.ts), or when the hold breaks, and it also ends by itself when the requests stop. A recording needs a score that ends, so the `loop` of a part is for the theme and the archive. `playMusic()` starts the theme and leaves the effects ringing.
+- The [street shake](../../../src/sounds/effects/street-shake.json) belongs to a screen shake. `playNoise(streetShake)` sounds over the other voices. It leaves the other sounds as they are. Its duration affects the shake and it consumes a random draw per pulse, shared with gameplay.
 
 ## Listen and verify
 

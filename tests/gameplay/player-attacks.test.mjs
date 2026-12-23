@@ -22,7 +22,7 @@ const stances = {
   bruiser: 'WalkLongStride',
   biker: 'RideLeaningForward',
   shorty: 'WalkFeetTogether',
-  'invisible-shorty': 'WalkFeetTogether',
+  'bomb-drop': 'WalkFeetTogether',
   'speech-bubble': 'BubbleExclamation',
   'flying-heart': 'HeartWingsUp',
   'invisible-projectile': 'Hidden',

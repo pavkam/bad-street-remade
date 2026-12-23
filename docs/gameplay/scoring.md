@@ -6,7 +6,7 @@ Fighters award points as they react to [particular blows](units/combat.md). Diff
 
 ## Extra lives
 
-You start with a full stock. When points are awarded, the resulting score is checked against special score ranges. If it falls inside a range and there's room, you earn a life. Jumping straight over the range misses it. Staying inside it can earn more lives on later awards until you're full. Earning a life rings the [award chord](music/effects.md#the-award-chord) along with whatever else is sounding.
+You start with a full stock. When points are awarded, the resulting score is checked against special score ranges. If it falls inside a range and there's room, you earn a life. Jumping straight over the range misses it. Staying inside it can earn more lives on later awards until you're full. Earning a life rings the [award fanfare](music/effects.md#the-award-fanfare) along with whatever else is sounding.
 
 ## Time bonus
 

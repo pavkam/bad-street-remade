@@ -13,7 +13,7 @@ export const UnitKind = {
   Bruiser: 'bruiser',
   SpeechBubble: 'speech-bubble',
   Biker: 'biker',
-  InvisibleShorty: 'invisible-shorty',
+  BombDrop: 'bomb-drop',
   FlyingHeart: 'flying-heart',
   InvisibleProjectile: 'invisible-projectile',
   Shorty: 'shorty',

@@ -1,7 +1,192 @@
 {
-  "gainDb": 1.5,
-  "parts": [
-    { "wave": "square", "notes": [{ "note": "C5", "ms": 2000 }] },
-    { "wave": "triangle", "notes": [{ "note": "G3", "ms": 2000 }] }
+  "gainDb": -4,
+  "layers": [
+    {
+      "wave": "square",
+      "hz": 392,
+      "level": 0.25,
+      "attackMs": 2,
+      "decayMs": 150,
+      "curve": 1.8,
+      "filter": {
+        "type": "lowpass",
+        "hz": 5200,
+        "toHz": 1600,
+        "q": 0.8
+      }
+    },
+    {
+      "wave": "triangle",
+      "hz": 392,
+      "level": 0.5,
+      "attackMs": 2,
+      "decayMs": 180,
+      "curve": 1.8
+    },
+    {
+      "wave": "square",
+      "hz": 523.25,
+      "level": 0.25,
+      "delayMs": 111,
+      "attackMs": 2,
+      "decayMs": 150,
+      "curve": 1.8,
+      "filter": {
+        "type": "lowpass",
+        "hz": 5200,
+        "toHz": 1600,
+        "q": 0.8
+      }
+    },
+    {
+      "wave": "triangle",
+      "hz": 523.25,
+      "level": 0.5,
+      "delayMs": 111,
+      "attackMs": 2,
+      "decayMs": 180,
+      "curve": 1.8
+    },
+    {
+      "wave": "square",
+      "hz": 659.26,
+      "level": 0.25,
+      "delayMs": 222,
+      "attackMs": 2,
+      "decayMs": 150,
+      "curve": 1.8,
+      "filter": {
+        "type": "lowpass",
+        "hz": 5200,
+        "toHz": 1600,
+        "q": 0.8
+      }
+    },
+    {
+      "wave": "triangle",
+      "hz": 659.26,
+      "level": 0.5,
+      "delayMs": 222,
+      "attackMs": 2,
+      "decayMs": 180,
+      "curve": 1.8
+    },
+    {
+      "wave": "square",
+      "hz": 783.99,
+      "level": 0.28,
+      "delayMs": 333,
+      "attackMs": 2,
+      "decayMs": 230,
+      "curve": 1.8,
+      "filter": {
+        "type": "lowpass",
+        "hz": 5200,
+        "toHz": 1600,
+        "q": 0.8
+      }
+    },
+    {
+      "wave": "triangle",
+      "hz": 783.99,
+      "level": 0.55,
+      "delayMs": 333,
+      "attackMs": 2,
+      "decayMs": 276,
+      "curve": 1.8
+    },
+    {
+      "wave": "square",
+      "hz": 659.26,
+      "level": 0.25,
+      "delayMs": 556,
+      "attackMs": 2,
+      "decayMs": 120,
+      "curve": 1.8,
+      "filter": {
+        "type": "lowpass",
+        "hz": 5200,
+        "toHz": 1600,
+        "q": 0.8
+      }
+    },
+    {
+      "wave": "triangle",
+      "hz": 659.26,
+      "level": 0.5,
+      "delayMs": 556,
+      "attackMs": 2,
+      "decayMs": 144,
+      "curve": 1.8
+    },
+    {
+      "wave": "square",
+      "hz": 1046.5,
+      "level": 0.3,
+      "delayMs": 667,
+      "attackMs": 2,
+      "decayMs": 750,
+      "curve": 1.8,
+      "filter": {
+        "type": "lowpass",
+        "hz": 5200,
+        "toHz": 1600,
+        "q": 0.8
+      }
+    },
+    {
+      "wave": "triangle",
+      "hz": 1046.5,
+      "level": 0.6,
+      "delayMs": 667,
+      "attackMs": 2,
+      "decayMs": 900,
+      "curve": 1.8
+    },
+    {
+      "wave": "triangle",
+      "hz": 783.99,
+      "level": 0.35,
+      "delayMs": 667,
+      "attackMs": 2,
+      "decayMs": 850,
+      "curve": 1.8
+    },
+    {
+      "wave": "triangle",
+      "hz": 261.63,
+      "level": 0.4,
+      "delayMs": 667,
+      "attackMs": 2,
+      "decayMs": 600,
+      "curve": 1.8
+    },
+    {
+      "wave": "triangle",
+      "hz": 1318.5,
+      "level": 0.22,
+      "delayMs": 778,
+      "attackMs": 2,
+      "decayMs": 300,
+      "curve": 1.6
+    },
+    {
+      "wave": "triangle",
+      "hz": 1568,
+      "level": 0.2,
+      "delayMs": 861,
+      "attackMs": 2,
+      "decayMs": 300,
+      "curve": 1.6
+    },
+    {
+      "wave": "triangle",
+      "hz": 2093,
+      "level": 0.2,
+      "delayMs": 944,
+      "attackMs": 2,
+      "decayMs": 600,
+      "curve": 1.6
+    }
   ]
 }

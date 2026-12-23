@@ -36,12 +36,32 @@ export const RECORDED_CUES = [
 /** The cues of the original's table that nothing requests. */
 export const UNREACHABLE_CUES = RECORDED_CUES.filter((name) => name.startsWith('unused-'));
 
+/** What the recordings call the sounds that have since been given a plainer name. */
+const RECORDED_NAMES = {
+  'player-hurt': 'spinning-hit',
+  'motorcycle-engine': 'recovery',
+  explosion: 'fuse-impact',
+  'street-shake': 'impact',
+  shove: 'knockback',
+  'player-down': 'knockdown',
+  'heavy-punch': 'low-hit',
+  'overhead-toss': 'held-strike-finale',
+  'fight-cloud': 'held-strike',
+  'knife-thrust': 'thug-middle-strike',
+  slash: 'thug-outer-strike',
+  'purse-spin': 'granny-turn',
+  'purse-throw': 'granny-projectile',
+  'bulldog-bark': 'bulldog-attack',
+};
+
 const NAMES = new Map();
 
 /** Takes up the sounds a build exports, so that their names are known. */
 export function nameSounds(exported) {
   for (const [name, sound] of Object.entries(exported)) {
-    NAMES.set(sound, currentName(name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)));
+    const spelled = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+
+    NAMES.set(sound, RECORDED_NAMES[spelled] ?? currentName(spelled));
   }
 }
 

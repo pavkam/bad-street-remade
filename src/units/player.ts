@@ -13,22 +13,23 @@ import {
   catScreech,
   dustScuff,
   earClapHit,
+  fightCloud,
   grab,
   headbutt as headbuttSound,
-  heldStrike,
-  heldStrikeFinale,
+  heavyPunch,
   jump,
   kick,
   kneeDrive as kneeDriveSound,
-  knockback,
-  knockdown,
   landing,
   leap,
-  lowHit,
+  overheadToss,
+  playerDown,
+  playerHurt,
+  playerSpin,
   punch,
+  shove,
   slam,
   slapHit,
-  spinningHit as spinningHitSound,
   swing as swingSound,
   uppercutHit,
 } from '../sounds/index.js';
@@ -892,7 +893,7 @@ const RECOIL_SHIFT = 20;
 function* collapseUnderWeight(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   player.loseStamina(1);
-  player.sound(knockback, 'the victim is too heavy to lift');
+  player.sound(shove, 'the victim is too heavy to lift');
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
@@ -917,7 +918,7 @@ export function* punchCombo(player: PlayerUnit): UnitSequence {
  * a step back, and it is over before most of them can answer.
  */
 export function* slap(player: PlayerUnit): UnitSequence {
-  player.sound(swingSound, 'the open hand comes round');
+  player.sound(swingSound, 'slap swing');
   yield player.presentFrame(step(poses.SlapHandBack, { milliseconds: 56 }));
   yield player.presentFrame(step(poses.SlapAcross));
 
@@ -935,7 +936,7 @@ export function* slap(player: PlayerUnit): UnitSequence {
  */
 export function* earClap(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.EarClapArmsWide, { milliseconds: 111 }));
-  player.sound(swingSound, 'both arms swing in');
+  player.sound(swingSound, 'ear clap swing');
   yield player.presentFrame(step(poses.EarClapPalmsMeet));
 
   if (player.strike(hits.earClap)) {
@@ -952,7 +953,7 @@ export function* earClap(player: PlayerUnit): UnitSequence {
  */
 export function* uppercut(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.UppercutCrouch, { milliseconds: 167, stop: true }));
-  player.sound(swingSound, 'the fist comes up');
+  player.sound(swingSound, 'uppercut swing');
   yield player.presentFrame(step(poses.UppercutRise));
 
   if (player.strike(hits.uppercut)) {
@@ -988,7 +989,7 @@ export function* twoHandedPunch(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.TwoHandedPunchLunge, { milliseconds: 111 }));
 
   if (player.strike(hits.twoHandedPunch)) {
-    player.sound(lowHit, 'the long punch lands');
+    player.sound(heavyPunch, 'the long punch lands');
     yield player.presentFrame(step(poses.TwoHandedPunchLunge, { milliseconds: 111 }));
   }
 
@@ -1002,7 +1003,7 @@ export function* headbutt(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
 
   if (player.strike(hits.headbutt)) {
-    player.sound(grab, 'the player catches a head to butt');
+    player.sound(grab, 'headbutt grab');
     yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 222 }));
     player.nudge(-RECOIL_SHIFT);
     yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 167 }));
@@ -1039,7 +1040,7 @@ export function* lowGrab(player: PlayerUnit): UnitSequence {
     return;
   }
 
-  player.sound(grab, 'the player grabs low');
+  player.sound(grab, 'low grab');
   heldTarget(player)?.whenGrabbed(player);
 
   yield player.presentFrame(step(poses.LowGrabHandsClosed, { milliseconds: 167 }));
@@ -1067,7 +1068,7 @@ export function* overheadThrow(player: PlayerUnit): UnitSequence {
     yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
     player.nudge(-RECOIL_SHIFT);
     yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: 111 }));
-    player.sound(grab, 'the player takes hold');
+    player.sound(grab, 'overhead throw grab');
     player.nudge(LIFT_SHIFT);
     player.setInterruption(Interruption.ByAnything);
 
@@ -1089,7 +1090,7 @@ function* holdAndThrow(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.OverheadLiftStraightArms, { milliseconds: 167 }));
 
   for (;;) {
-    player.sound(heldStrike, 'the player holds someone up');
+    player.sound(fightCloud, 'the player holds someone up');
     yield player.presentFrame(step(poses.OverheadLiftBentArms, { milliseconds: 111 }));
 
     if (!stillAsked(player)) {
@@ -1103,8 +1104,8 @@ function* holdAndThrow(player: PlayerUnit): UnitSequence {
     }
   }
 
-  player.endHeldStrikeSound();
-  player.sound(heldStrikeFinale, 'the player throws whom he held');
+  player.endFightCloudSound();
+  player.sound(overheadToss, 'the player throws whom he held');
   letGo(player);
   player.nudge(THROW_SHIFT);
   yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
@@ -1141,7 +1142,7 @@ export function* jumpKick(player: PlayerUnit): UnitSequence {
 
     if (player.strike(hits.jumpKick) && !landed) {
       landed = true;
-      player.sound(kick, 'the flying kick lands');
+      player.sound(kick, 'jump kick hit');
     }
   }
 
@@ -1166,7 +1167,7 @@ export function* kneeDrive(player: PlayerUnit): UnitSequence {
     return;
   }
 
-  player.sound(grab, 'the player takes hold to drive the knee');
+  player.sound(grab, 'knee drive grab');
 
   do {
     player.sound(kneeDriveSound, 'the player drives a knee into the opponent');
@@ -1188,7 +1189,7 @@ export function* piledriver(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.GrabArmsExtended));
 
   if (player.strike(hits.piledriver)) {
-    player.sound(grab, 'the player takes hold to slam');
+    player.sound(grab, 'piledriver grab');
     yield* player.playSteps([
       { frame: step(poses.GrabArmsExtended, { milliseconds: 111 }) },
       { frame: step(poses.GrabLeanBack, { milliseconds: 111 }), shiftBefore: 4 },
@@ -1203,7 +1204,7 @@ export function* piledriver(player: PlayerUnit): UnitSequence {
     }
 
     player.nudge(RAISED_DROP_SHIFT);
-    player.sound(slam, 'the player slams whom he held');
+    player.sound(slam, 'piledriver slam');
     yield player.presentFrame(step(poses.SlamCrouch));
   }
 
@@ -1238,7 +1239,7 @@ export function* swingOpponent(player: PlayerUnit): UnitSequence {
     return;
   }
 
-  player.sound(grab, 'the player takes hold to swing');
+  player.sound(grab, 'swing opponent grab');
   makeRoomToSwing(player);
   yield* swing(player, { windUp: 222, swing: 222, recover: 222 });
 
@@ -1276,7 +1277,7 @@ function* swing(
 ): UnitSequence {
   yield player.presentFrame(step(poses.GrabLeanBack, { milliseconds: duration.windUp }));
   player.nudge(SWING_SHIFT);
-  player.sound(swingSound, 'the player swings whom he held');
+  player.sound(swingSound, 'opponent swing');
   yield player.presentFrame(step(poses.TurnBackToCamera, { milliseconds: duration.swing }));
   player.turnOnTheSpot('backward');
   player.nudge(-SWING_SHIFT);
@@ -1297,7 +1298,7 @@ const RISING_STEPS = hop(RISING_CLIMB).map((height, update) => ({
 /** Jumps straight up and hits low on every step, then lands. */
 export function* risingLowBlow(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.FightingStance, { milliseconds: 111, stop: true }));
-  player.sound(swingSound, 'the player leaps into a low blow');
+  player.sound(swingSound, 'rising low blow swing');
   yield* player.playSteps(RISING_STEPS, hits.risingLowBlow);
   yield* settle(player);
 }
@@ -1314,12 +1315,12 @@ export function* spinKick(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.SpinKickKneeRaised, { milliseconds: 111 }));
   player.nudge(SPIN_KICK_STEP_BACK);
   player.setInterruption(Interruption.ByAnything);
-  player.sound(swingSound, 'the leg comes round');
+  player.sound(swingSound, 'spin kick swing');
   yield player.presentFrame(step(poses.SpinKickTurn, { milliseconds: 111 }));
   yield player.presentFrame(step(poses.SpinKickLegExtended));
 
   if (player.strike(hits.spinKick)) {
-    player.sound(kick, 'the spinning kick lands');
+    player.sound(kick, 'spin kick hit');
   }
 
   yield player.presentFrame(step(poses.SpinKickLegExtended, { milliseconds: 167 }));
@@ -1337,7 +1338,7 @@ export function* turningKnee(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.GrabArmsExtended, { milliseconds: 111 }));
 
   if (player.strike(hits.turningKnee)) {
-    player.sound(grab, 'the player catches to turn with the knee');
+    player.sound(grab, 'turning knee grab');
     yield* player.playSteps([
       { frame: step(poses.GrabArmsExtended, { milliseconds: 167 }) },
       { frame: step(poses.GrabLeanBack, { milliseconds: 167 }), shiftBefore: -20 },
@@ -1382,7 +1383,7 @@ function* lieDead(player: PlayerUnit): UnitSequence {
 
 /** He falls back, hurt by whatever struck. He stands ready until the order changes, or goes down for good. */
 function* fallFromBlow(player: PlayerUnit): UnitSequence {
-  player.sound(spinningHitSound, 'a blow spins the player round');
+  player.sound(playerHurt, 'a blow hurts the player');
   player.loseStamina(damageOfBlow(player));
   yield player.presentFrame(step(poses.KnockbackLeaning, { ground: true }));
   yield player.presentFrame(step(poses.KnockbackLeaning, { milliseconds: 111 }));
@@ -1414,7 +1415,7 @@ function damageOfBlow(player: PlayerUnit): number {
 
 /** He falls and stays down. */
 function* death(player: PlayerUnit): UnitSequence {
-  player.endHeldStrikeSound();
+  player.endFightCloudSound();
   player.setInterruption(Interruption.ByNothing);
   yield player.presentFrame(step(poses.KnockbackLeaning, { milliseconds: 111, ground: true }));
   yield* collapse(player);
@@ -1423,13 +1424,13 @@ function* death(player: PlayerUnit): UnitSequence {
 /** The end of a fatal fall, from leaning back to lying still. */
 function* collapse(player: PlayerUnit): UnitSequence {
   yield player.presentFrame(step(poses.KnockbackStumbling, { milliseconds: 111 }));
-  player.sound(knockdown, 'the player goes down');
+  player.sound(playerDown, 'the player goes down');
   yield* lieDead(player);
 }
 
 /** A blow knocks him down without spinning him. */
 function* knockedDown(player: PlayerUnit): UnitSequence {
-  player.endHeldStrikeSound();
+  player.endFightCloudSound();
   player.setInterruption(Interruption.ByNothing);
   player.alignPartnerAnchor(poses.KnockbackLeaning);
   yield* fallFromBlow(player);
@@ -1472,7 +1473,7 @@ function* catOnFace(player: PlayerUnit): UnitSequence {
     poses.CatOnFaceFourth,
   ];
 
-  player.endHeldStrikeSound();
+  player.endFightCloudSound();
   player.setInterruption(Interruption.ByNothing);
   player.loseStamina(damageOfBlow(player));
 
@@ -1522,13 +1523,13 @@ function* heavyKnockdown(player: PlayerUnit): UnitSequence {
   );
 
   if (player.isStaminaDepleted()) {
-    player.sound(knockdown, 'the player goes down');
+    player.sound(playerDown, 'the player goes down');
     yield* lieDead(player);
 
     return;
   }
 
-  player.sound(slam, 'the player hits the ground');
+  player.sound(slam, "the player's hard fall");
   yield* stayDown(
     player,
     player.game.rules.player.lieDownMilliseconds - KNOCKDOWN_POSE_MS,
@@ -1550,13 +1551,13 @@ function* slidingKnockdown(player: PlayerUnit): UnitSequence {
   player.loseStamina(player.game.rules.player.knockdownStamina);
 
   if (player.isStaminaDepleted()) {
-    player.sound(knockdown, 'the player goes down');
+    player.sound(playerDown, 'the player goes down');
     yield* lieDead(player);
 
     return;
   }
 
-  player.sound(slam, 'the player hits the ground');
+  player.sound(slam, "the player's hard fall");
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
   yield player.presentFrame(step(poses.KnockdownFaceDown, { milliseconds: 222 }));
@@ -1567,12 +1568,13 @@ function* slidingKnockdown(player: PlayerUnit): UnitSequence {
 
 /** He is spun round three times by a blow, slower and slower, then falls. */
 function* spinningHit(player: PlayerUnit): UnitSequence {
-  player.endHeldStrikeSound();
+  player.endFightCloudSound();
   player.setInterruption(Interruption.ByNothing);
   player.face('backward');
   player.alignPartnerAnchor(poses.FightingStance);
   yield player.presentFrame(step(poses.FightingStance, { ground: true }));
   yield player.presentFrame(step(poses.TurnBackToCamera));
+  player.sound(playerSpin, 'the black belt spins the player round');
   yield* spinRound(player, { front: 56, back: 56 });
   yield* spinRound(player, { front: 56, back: 111 });
   yield* spinRound(player, { front: 111, back: 167 });

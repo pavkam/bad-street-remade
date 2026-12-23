@@ -29,7 +29,7 @@ In god mode the lives never run out: whoever goes down starts again at the last 
 
 Clicking a picture returns the keys to the ring. If the fighter keeps moving after you release a key, click the ring. This clears all held controls without ending your run.
 
-The ring stays on one screen. The camera follows jumps vertically and the ring stays open when empty. The ordinary rules for fighting, space and the clock still apply. Invisible Shorty really is invisible. Watch for the drop.
+The ring stays on one screen. The camera follows jumps vertically and the ring stays open when empty. The ordinary rules for fighting, space and the clock still apply. **Bomb drop** brings a bomb, or now and then a heart, with nobody to be seen.
 
 ## Watch the animations
 
@@ -37,17 +37,17 @@ The ring stays on one screen. The camera follows jumps vertically and the ring s
 
 These clips are not drawn for the lab. [clips.ts](clips.ts) plays each one in a hidden game by the real rules and keeps what it would have shown and played, so a change to a move, a reaction or a drawing shows here after a build. Some volunteers step back from a move they see coming; the lab then lets them start a blow of their own first.
 
-The marks over the position show where a sound begins. Turn on **Sound** to hear them.
+The marks over the position show where a sound begins, and the lamps below name each sound and light up as it plays. Turn on **Sound** to hear them.
 
 ## Hear a move over the music
 
 [Sounds](http://127.0.0.1:8088/#sound) plays every effect of the game with the attack that makes it, on the picture it belongs to.
 
 1. Pick a fighter to list his sounds, each with what he does to make it. What nobody else is heard doing comes first. A sound he makes in two ways is listed twice.
-2. Click one to watch and hear it. If you came straight to this address, the browser stays silent until your first click. **Repeat** plays the moment over and over, and slowing it down leaves the sounds as they are.
-3. Turn on **Street theme** to hear how it sits over the tune, which is turned down for the long ones. **Just the sound** plays it without the scene. A held one, like **Held strike**, goes on until you click **Let go**.
+2. Click one to watch and hear it. If you came straight to this address, the browser stays silent until your first click. You hear only the sound you picked; the others in the scene are struck out. Turn off **Only this sound** to hear them all. The lamps show which one is playing. **Repeat** plays the moment over and over, and slowing it down leaves the sounds as they are.
+3. Turn on **Street theme** to hear how it sits over the tune, which is turned down for the long ones. **Hear it** plays it without the scene. A held one, like **Fight cloud**, goes on until you click **Let go**.
 
-**Level** raises or lowers any sound. **Granny projectile** is pitched, so its parts can also change their waveforms. **Low hit** is [percussion](../../src/sounds/README.md#percussive-sounds), which is shaped in its file. The scene plays again with each change, and Animations plays the change too. A pencil marks what you have changed. The lab remembers it until you reload, and **Reset** puts the game's own sound back.
+**Level** raises or lowers any sound. **Purse throw** is pitched, so its parts can also change their waveforms. **Heavy punch** is [percussion](../../src/sounds/README.md#percussive-sounds), which is shaped in its file. The scene plays again with each change, and Animations plays the change too. A pencil marks what you have changed. The lab remembers it until you reload, and **Reset** puts the game's own sound back.
 
 **Save JSON** downloads the full [score](../../src/sounds/README.md). To use it in the game, replace the matching file in [effects/](../../src/sounds/effects/) and run `npm run sounds:bake`, which makes its recording again.
 

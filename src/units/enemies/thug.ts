@@ -8,7 +8,7 @@ import {
 } from '../../geometry.js';
 import { Facing, headingOf } from '../facing.js';
 import { Interruption } from '../state.js';
-import { thugMiddleStrike, thugOuterStrike } from '../../sounds/index.js';
+import { knifeThrust, slash as slashSound } from '../../sounds/index.js';
 import { type ActionSelection, responses, SpawnBehavior, type Starts } from '../action.js';
 import { UnitSignal } from '../signal.js';
 import { Impact } from '../impact.js';
@@ -417,7 +417,7 @@ export const thug = enemy({
 
         /** Start high and finish with two cuts, each as the blade comes down to where it is drawn. */
         *overheadSwing(): UnitSequence {
-          actor.sound(thugOuterStrike, 'the thug swings');
+          actor.sound(slashSound, 'overhead slash');
           actor.setInterruption(Interruption.ByHitsOnly);
           yield actor.presentFrame(step(poses.KnifeSwingWindup, { milliseconds: 111, stop: true }));
           actor.strike(hits.outerStrike);
@@ -441,7 +441,7 @@ export const thug = enemy({
         },
 
         *thrust(cut: Hit, closing: Pose): UnitSequence {
-          actor.sound(thugMiddleStrike, 'the thug thrusts');
+          actor.sound(knifeThrust, 'the thug thrusts');
           actor.setInterruption(Interruption.ByHitsOnly);
           yield actor.presentFrame(step(poses.KnifeThrustBentArm, { stop: true }));
 
@@ -457,7 +457,7 @@ export const thug = enemy({
         *crossSlash(): UnitSequence {
           const slash = hits.outerStrike;
 
-          actor.sound(thugOuterStrike, 'the thug slashes');
+          actor.sound(slashSound, 'cross slash');
           actor.setInterruption(Interruption.ByHitsOnly);
           actor.face('partner');
           yield actor.presentFrame(step(poses.KnifeSwingWindup, { stop: true }));

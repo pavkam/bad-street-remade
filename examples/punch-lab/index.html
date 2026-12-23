@@ -238,15 +238,6 @@
     .tile {
       position: relative;
     }
-    .unseen::before {
-      content: '?';
-      position: absolute;
-      inset: 18% 0 auto;
-      color: #9a9dd6;
-      font:
-        1.8rem Arcade,
-        monospace;
-    }
     .tile .name,
     .tile small {
       width: 100%;
@@ -591,6 +582,37 @@
       height: calc(0.4rem + 6px);
       margin-left: -2px;
       background: #ffff55;
+    }
+    .ticks .muted {
+      background: #5a5e96;
+    }
+    /* Lamps, not buttons: each lights up while its sound begins. */
+    .heard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem 1.2rem;
+      min-height: 1.5rem;
+      font-size: 0.95rem;
+    }
+    .heard span::before {
+      content: '';
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: 0.45rem;
+      background: #3a3763;
+      box-shadow: 0 0 0 2px #6267a5;
+    }
+    .heard .lit {
+      color: #ffff55;
+    }
+    .heard .lit::before {
+      background: #ffff55;
+      box-shadow: 0 0 0 2px #bd6322;
+    }
+    .heard .muted {
+      color: #7d81b5;
+      text-decoration: line-through;
     }
     .step {
       padding: 0.75rem 0.8rem;
@@ -946,7 +968,7 @@
             <input type="range" step="0.5" id="level" />
           </div>
           <div class="buttons">
-            <button id="trigger" type="button">Just the sound</button>
+            <button id="trigger" type="button">Hear it</button>
             <button id="reset-sound" type="button" class="secondary">Reset</button>
             <button id="save-sound" type="button" class="secondary">Save JSON</button>
           </div>

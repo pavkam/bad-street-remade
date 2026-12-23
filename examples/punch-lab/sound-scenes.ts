@@ -1,5 +1,5 @@
 import type { Cue } from 'badstr/audio/index.js';
-import { type Clip, SOLO, type Take } from './clips.js';
+import { type Clip, type Heard, SOLO, type Take } from './clips.js';
 import { RING, type Shot, STREET } from './film.js';
 import { entranceOf, exchangeOf, soloOf } from './library.js';
 import { BRAWLER, LOW_GRAB, type MoveName, moves, opponents, VICTIM } from './settings.js';
@@ -45,7 +45,7 @@ const LEAD = 40;
 const TRAIL = 72;
 
 /** The part of a clip around one of its sounds. A held sound is shown until it ends. */
-function around(clip: Clip, cue: Cue, frame: number): Clip {
+function around(clip: Clip, { cue, frame }: Heard): Clip {
   const end = clip.sounds.find((heard) => heard.ends && heard.cue === cue && heard.frame > frame);
   const from = Math.max(0, frame - LEAD);
   const to = Math.min(clip.frames.length, Math.max(frame, end?.frame ?? 0) + TRAIL);
@@ -70,13 +70,16 @@ async function collect(): Promise<ReadonlyMap<string, readonly SoundScene[]>> {
     shot: Shot,
     wanted: (reason: string, frame: number) => boolean = () => true,
   ): void {
-    for (const { cue, reason, frame, ends } of clip.sounds) {
+    for (const heard of clip.sounds) {
+      const { cue, reason, frame, ends } = heard;
       // What befalls the brawler is the same whoever is there, except the blow itself.
       const doer = reason.startsWith('the player')
         ? BRAWLER
         : reason.startsWith('the girl')
           ? 'Street girl'
-          : who;
+          : reason.startsWith('the cat ') && !reason.startsWith('the cat lady')
+            ? 'Cat'
+            : who;
       const known = scenes.get(cue.name) ?? [];
 
       if (
@@ -86,7 +89,7 @@ async function collect(): Promise<ReadonlyMap<string, readonly SoundScene[]>> {
       ) {
         scenes.set(cue.name, [
           ...known,
-          { cue, who: doer, reason, clip: around(clip, cue, frame), shot },
+          { cue, who: doer, reason, clip: around(clip, heard), shot },
         ]);
       }
     }

@@ -1,28 +1,28 @@
-import bulldogAttack from './bulldog-attack.json' with { type: 'json' };
+import bulldogBark from './bulldog-bark.json' with { type: 'json' };
 import extraLife from './extra-life.json' with { type: 'json' };
-import fuseImpact from './fuse-impact.json' with { type: 'json' };
+import explosion from './explosion.json' with { type: 'json' };
 import grab from './grab.json' with { type: 'json' };
-import grannyProjectile from './granny-projectile.json' with { type: 'json' };
-import grannyTurn from './granny-turn.json' with { type: 'json' };
+import purseThrow from './purse-throw.json' with { type: 'json' };
+import purseSpin from './purse-spin.json' with { type: 'json' };
 import headbutt from './headbutt.json' with { type: 'json' };
-import heldStrikeFinale from './held-strike-finale.json' with { type: 'json' };
-import heldStrike from './held-strike.json' with { type: 'json' };
-import impact from './impact.json' with { type: 'json' };
+import overheadToss from './overhead-toss.json' with { type: 'json' };
+import fightCloud from './fight-cloud.json' with { type: 'json' };
+import streetShake from './street-shake.json' with { type: 'json' };
 import jump from './jump.json' with { type: 'json' };
 import kick from './kick.json' with { type: 'json' };
 import kneeDrive from './knee-drive.json' with { type: 'json' };
-import knockback from './knockback.json' with { type: 'json' };
-import knockdown from './knockdown.json' with { type: 'json' };
+import shove from './shove.json' with { type: 'json' };
+import playerDown from './player-down.json' with { type: 'json' };
 import landing from './landing.json' with { type: 'json' };
 import leap from './leap.json' with { type: 'json' };
-import lowHit from './low-hit.json' with { type: 'json' };
+import heavyPunch from './heavy-punch.json' with { type: 'json' };
 import punch from './punch.json' with { type: 'json' };
-import recovery from './recovery.json' with { type: 'json' };
+import motorcycleEngine from './motorcycle-engine.json' with { type: 'json' };
 import slam from './slam.json' with { type: 'json' };
-import spinningHit from './spinning-hit.json' with { type: 'json' };
+import playerHurt from './player-hurt.json' with { type: 'json' };
 import swing from './swing.json' with { type: 'json' };
-import thugMiddleStrike from './thug-middle-strike.json' with { type: 'json' };
-import thugOuterStrike from './thug-outer-strike.json' with { type: 'json' };
+import knifeThrust from './knife-thrust.json' with { type: 'json' };
+import slash from './slash.json' with { type: 'json' };
 import catScreech from './cat-screech.json' with { type: 'json' };
 import catYowl from './cat-yowl.json' with { type: 'json' };
 import cane from './cane.json' with { type: 'json' };
@@ -36,6 +36,9 @@ import slapHit from './slap-hit.json' with { type: 'json' };
 import earClapHit from './ear-clap-hit.json' with { type: 'json' };
 import uppercutHit from './uppercut-hit.json' with { type: 'json' };
 import dustScuff from './dust-scuff.json' with { type: 'json' };
+import gorillaSwing from './gorilla-swing.json' with { type: 'json' };
+import kittyCall from './kitty-call.json' with { type: 'json' };
+import playerSpin from './player-spin.json' with { type: 'json' };
 import type { Patch } from '../../audio/percussion.js';
 import type { Score } from './index.js';
 
@@ -44,31 +47,31 @@ import type { Score } from './index.js';
  * sounds:bake`): the game plays the recordings, and only tools, tests and the Punch Lab read the scores.
  */
 export const scores: Readonly<Record<string, Score | Patch>> = {
-  'bulldog-attack': bulldogAttack as Score | Patch,
-  'extra-life': extraLife,
-  'fuse-impact': fuseImpact as Score | Patch,
+  'bulldog-bark': bulldogBark as Score | Patch,
+  'extra-life': extraLife as Score | Patch,
+  explosion: explosion as Score | Patch,
   grab: grab as Score | Patch,
-  'granny-projectile': grannyProjectile,
-  'granny-turn': grannyTurn,
+  'purse-throw': purseThrow,
+  'purse-spin': purseSpin,
   headbutt: headbutt as Score | Patch,
-  'held-strike-finale': heldStrikeFinale as Score | Patch,
-  'held-strike': heldStrike as Score | Patch,
-  impact: impact as Score | Patch,
+  'overhead-toss': overheadToss as Score | Patch,
+  'fight-cloud': fightCloud as Score | Patch,
+  'street-shake': streetShake as Score | Patch,
   jump,
   kick: kick as Score | Patch,
   'knee-drive': kneeDrive as Score | Patch,
-  knockback: knockback as Score | Patch,
-  knockdown: knockdown as Score | Patch,
+  shove: shove as Score | Patch,
+  'player-down': playerDown as Score | Patch,
   landing: landing as Score | Patch,
   leap: leap as Score | Patch,
-  'low-hit': lowHit as Score | Patch,
+  'heavy-punch': heavyPunch as Score | Patch,
   punch: punch as Score | Patch,
-  recovery: recovery as Score | Patch,
+  'motorcycle-engine': motorcycleEngine as Score | Patch,
   slam: slam as Score | Patch,
-  'spinning-hit': spinningHit as Score | Patch,
+  'player-hurt': playerHurt as Score | Patch,
   swing: swing as Score | Patch,
-  'thug-middle-strike': thugMiddleStrike as Score | Patch,
-  'thug-outer-strike': thugOuterStrike as Score | Patch,
+  'knife-thrust': knifeThrust as Score | Patch,
+  slash: slash as Score | Patch,
   'cat-screech': catScreech as Score | Patch,
   'cat-yowl': catYowl as Score | Patch,
   cane: cane as Score | Patch,
@@ -82,4 +85,7 @@ export const scores: Readonly<Record<string, Score | Patch>> = {
   'ear-clap-hit': earClapHit as Score | Patch,
   'uppercut-hit': uppercutHit as Score | Patch,
   'dust-scuff': dustScuff as Score | Patch,
+  'gorilla-swing': gorillaSwing as Score | Patch,
+  'player-spin': playerSpin as Score | Patch,
+  'kitty-call': kittyCall as Score | Patch,
 };

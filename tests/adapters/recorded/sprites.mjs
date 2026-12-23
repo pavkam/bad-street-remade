@@ -168,7 +168,7 @@ const poses = {
     LimbOutBelow: 'LimbBelow',
     LimbOutAbove: 'LimbTop',
   },
-  'invisible-shorty': shorty,
+  'bomb-drop': shorty,
 };
 
 /** The identifier of this pose in the saved unit traces. */

@@ -38,7 +38,7 @@ Stamina is how many fangs an enemy has on the panel. A light hit costs you a too
 | Biker      | A blast when the motorcycle crashes, the engine on return | Too fast to chat                             |
 | Shorty     | None of his own; the bomb goes off with a blast           | eek, zoinks, ha, oi                          |
 
-Blows you land make their own [sounds](../music/effects.md#what-you-hear-when). [Small talk](objects.md#small-talk) says when each word comes. Invisible Shorty behaves like Shorty, unseen and silent.
+Blows you land make their own [sounds](../music/effects.md#what-you-hear-when). [Small talk](objects.md#small-talk) says when each word comes. The bomb drop is Shorty’s patrol with nobody to be seen.
 
 ## Thug
 
@@ -118,6 +118,6 @@ The pimp keeps you at the end of his cane, backhands you up close and, from a sa
 
 ## Shorty
 
-[Shorty in full](shorty.md) (and [Invisible Shorty](invisible-shorty.md), on no street yet).
+[Shorty in full](shorty.md) (and the [bomb drop](bomb-drop.md), on no street yet).
 
 Shorty usually opens his coat near the middle of the screen and drops [a heart or a bomb](objects.md#heart-or-bomb). Crowd him near the edge and he can run away, then resume his patrol. If his time runs out first, he leaves empty-handed.

@@ -126,7 +126,7 @@ export type ReactionRole =
    */
   | 'recoveryHidden'
   | 'recoveryRide'
-  /** Shorty's coat held open to offer a drop (invisible Shorty's is a blank). */
+  /** Shorty's coat held open to offer a drop (a bomb drop's is a blank). */
   | 'openCoat'
   /** The drawing of a thing that flies straight (STRAIGHT_THROW). */
   | 'thrownFirst'

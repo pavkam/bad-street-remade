@@ -87,33 +87,57 @@ test('Sounds plays each sound with the attack that makes it, over the theme if a
 
   // Whoever is picked shows what he is heard doing, and nothing that others do.
   await view.getByRole('button', { name: 'Thug', exact: true }).click();
-  await expect(list).toContainText([/^Thug /, /^Thug /, /^Thug /, /^Spinning hit/]);
-  await list.filter({ hasText: 'the thug swings' }).click();
-  await expect(caption).toHaveText('The thug swings.');
-  await list.filter({ hasText: 'the thug slashes' }).click();
-  await expect(caption).toHaveText('The thug slashes.');
+  await expect(list).toContainText([
+    /^Knife thrust/,
+    /^Overhead slash/,
+    /^Cross slash/,
+    /^Player hurt/,
+  ]);
+  await list.filter({ hasText: 'Overhead slash' }).click();
+  await expect(caption).toHaveText('Overhead slash.');
+  await list.filter({ hasText: 'Cross slash' }).click();
+  await expect(caption).toHaveText('Cross slash.');
   await expect.poll(() => view.locator('.ticks i').count()).toBeGreaterThan(0);
 
-  // Without the sound the pictures go on in silence.
-  await view.getByRole('button', { name: 'Pause' }).click();
-  await view.getByRole('button', { name: 'Sound', exact: true }).click();
-  const before = (await started(page)).length;
+  // Only the picked sound is heard, and a lamp says when. The others in the scene are struck out.
+  await view.getByRole('button', { name: 'Gorilla', exact: true }).click();
+  await expect(caption).toHaveText('The gorilla swings his arms.');
+  const lamps = view.locator('.heard span');
+  const swing = lamps.filter({ hasText: 'Gorilla swing' });
 
-  await play.click();
-  await expect(play).toHaveText('Pause');
+  await expect(lamps.filter({ hasText: 'Player hurt' })).toHaveClass(/muted/);
+  await expect(swing).not.toHaveClass(/muted/);
+  await expect(swing).toHaveClass(/lit/);
   await expect(play).toHaveText('Play', { timeout: 10_000 });
-  expect((await started(page)).length).toBe(before);
+  const swings = await view.locator('.ticks i:not(.muted)').count();
+  const all = await view.locator('.ticks i').count();
+  const plays = async () => {
+    const before = (await started(page)).length;
+
+    await play.click();
+    await expect(play).toHaveText('Pause');
+    await expect(play).toHaveText('Play', { timeout: 10_000 });
+
+    return (await started(page)).length - before;
+  };
+
+  expect(all).toBeGreaterThan(swings);
+  expect(await plays()).toBe(swings);
+  await view.getByRole('button', { name: 'Only this sound' }).click();
+  await expect(view.locator('.heard .muted')).toHaveCount(0);
+  await expect(play).toHaveText('Play', { timeout: 10_000 });
+  expect(await plays()).toBe(all);
 
   // A held sound rings until it is let go.
   await view.getByRole('button', { name: 'Brawler', exact: true }).click();
-  await list.filter({ hasText: 'Held strike' }).first().click();
+  await list.filter({ hasText: 'Fight cloud' }).first().click();
   const alone = page.locator('#trigger');
 
   await alone.click();
   await expect(alone).toHaveText('Let go');
   await expect.poll(async () => (await started(page)).at(-1).loop).toBe(true);
   await alone.click();
-  await expect(alone).toHaveText('Just the sound');
+  await expect(alone).toHaveText('Hear it');
 
   const theme = page.locator('#theme');
 
@@ -131,7 +155,7 @@ test('a changed sound plays in its moment, is saved as a score and can be put ba
   page,
 }) => {
   const original = JSON.parse(
-    readFileSync(new URL('../../src/sounds/effects/granny-projectile.json', import.meta.url)),
+    readFileSync(new URL('../../src/sounds/effects/purse-throw.json', import.meta.url)),
   );
 
   await listenIn(page);
@@ -146,9 +170,9 @@ test('a changed sound plays in its moment, is saved as a score and can be put ba
 
   await expect(view).toBeVisible();
   await view.getByRole('button', { name: 'Granny', exact: true }).click();
-  await list.filter({ hasText: 'Granny projectile' }).click();
+  await list.filter({ hasText: 'Purse throw' }).click();
   await expect(view.locator('.caption')).toHaveText('The granny throws her purse.');
-  await view.getByRole('button', { name: 'Sound', exact: true }).click();
+  await view.getByRole('button', { name: 'Pause' }).click();
   await expect(reset).toBeDisabled();
   await alone.click();
   await expect.poll(last).toBeGreaterThan(0);
@@ -161,12 +185,12 @@ test('a changed sound plays in its moment, is saved as a score and can be put ba
   await expect.poll(last).toBeLessThan(loud);
   // The change is kept while another sound is looked at.
   await view.getByRole('button', { name: 'Brawler', exact: true }).click();
-  await list.filter({ hasText: 'Low hit' }).first().click();
+  await list.filter({ hasText: 'Heavy punch' }).first().click();
   // A percussive sound has a level but no waveforms to pick here.
   await expect(wave).toHaveCount(0);
   await expect(level).toHaveValue('0');
   await view.getByRole('button', { name: 'Granny', exact: true }).click();
-  await list.filter({ hasText: 'Granny projectile' }).click();
+  await list.filter({ hasText: 'Purse throw' }).click();
   await expect(wave).toHaveText('Sine');
   await expect(level).toHaveValue('-9.5');
   const saving = page.waitForEvent('download');
@@ -174,7 +198,7 @@ test('a changed sound plays in its moment, is saved as a score and can be put ba
   await page.getByRole('button', { name: 'Save JSON' }).click();
   const file = await saving;
 
-  expect(file.suggestedFilename()).toBe('granny-projectile.json');
+  expect(file.suggestedFilename()).toBe('purse-throw.json');
   expect(JSON.parse(readFileSync(await file.path()))).toEqual({
     ...original,
     gainDb: -9.5,
@@ -356,23 +380,14 @@ test('#lab added to the address of the open game opens the lab', async ({ page }
   await expect(page).toHaveURL(/dist\/punch-lab\.html$/);
 });
 
-test('every fighter and move is chosen by a picture, and only Invisible Shorty has none', async ({
-  page,
-}) => {
+test('every fighter and move is chosen by a picture, and nobody is missing', async ({ page }) => {
   await page.goto(new URL('dist/punch-lab.html', process.env.BADSTR_URL).href);
   const tiles = page.locator('#volunteers .tile');
 
   await expect(tiles).toHaveCount(16);
 
   for (const tile of await tiles.all()) {
-    const seen = !(await tile.textContent()).startsWith('Invisible');
-
-    if (seen) {
-      await expect.poll(() => isPainted(tile.locator('canvas'))).toBe(true);
-    } else {
-      await expect(tile).toHaveClass(/unseen/);
-      expect(await isPainted(tile.locator('canvas'))).toBe(false);
-    }
+    await expect.poll(() => isPainted(tile.locator('canvas'))).toBe(true);
   }
 
   await page.locator('#forward').click();
@@ -420,10 +435,8 @@ test('Animations plays a fighter, a move on him and his drawings, and stops at o
   await expect(page.locator('#film-drawings figure')).toHaveCount(19);
   await expect(screen).toBeHidden();
   // The next fighter shows the same thing.
-  await view.getByRole('button', { name: 'Invisible Shorty' }).click();
-  await expect(page.locator('#film-count')).toHaveText(
-    'Invisible Shorty has no drawings. That is the whole idea.',
-  );
+  await view.getByRole('button', { name: 'Bomb drop' }).click();
+  await expect(page.locator('#film-count')).toHaveText('6 drawings of Bomb drop.');
   // The list of speeds works with the keys, and Escape shuts the list and not the room.
   const speed = view.getByRole('button', { name: /^Speed: / });
 
@@ -503,12 +516,16 @@ test('the name of a sound never runs into its level, however wide the window is'
 
   // The longest single words.
   for (const [who, sound] of [
-    ['Granny', 'Granny projectile'],
-    ['Brawler', 'Knockdown'],
+    ['Granny', 'Purse throw'],
+    ['Biker', 'Motorcycle engine'],
     ['Brawler', 'Knee drive'],
   ]) {
     await page.locator('#sound-cast').getByRole('button', { name: who, exact: true }).click();
-    await list.filter({ hasText: sound }).first().click();
+    // The knee drive's own sound, not the grab that begins it.
+    await list
+      .filter({ hasText: new RegExp(`${sound}(the |$)`) })
+      .first()
+      .click();
     await expect(name).toHaveText(sound);
 
     for (const width of [390, 1010, 1160, 1280, 1440]) {

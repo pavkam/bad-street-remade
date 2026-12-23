@@ -2,7 +2,7 @@ import { speechBubble } from '../props/speech-bubble.js';
 import { grannyPurse, lastPurse } from '../projectiles/granny-purse.js';
 import { isSize, UnitSize } from '../unit-size.js';
 import { hasActed, Interruption } from '../state.js';
-import { grannyProjectile, grannyTurn } from '../../sounds/index.js';
+import { purseSpin, purseThrow } from '../../sounds/index.js';
 import { SpawnBehavior, type Starts } from '../action.js';
 import { fourFrameExit } from './walks.js';
 import { fighter } from './fighter.js';
@@ -401,7 +401,7 @@ export const granny = enemy({
         *jingle(frames: readonly UnitFrame[]): UnitSequence {
           for (const frame of frames) {
             if (frame.pose === poses.PurseSwingBack) {
-              actor.sound(grannyTurn, 'the granny turns');
+              actor.sound(purseSpin, 'the granny turns');
             }
 
             yield actor.presentFrame(frame);
@@ -443,7 +443,7 @@ export const granny = enemy({
 
           if (thrown) {
             thrownLast.thrower = actor.state;
-            actor.sound(grannyProjectile, 'the granny throws her purse');
+            actor.sound(purseThrow, 'the granny throws her purse');
             actor.spendBonusProgress();
           }
 

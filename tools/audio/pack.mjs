@@ -100,8 +100,8 @@ async function render(build, seconds, cues, music = true) {
           // A held sound is asked for again about every audio tick.
           const repeats = held > 0 && ms > at * 1000 && ms < (at + held) * 1000 && ms % 56 < 8;
 
-          if (id === 'impact' && starts) {
-            audio.playNoise(sounds.impact);
+          if (id === 'streetShake' && starts) {
+            audio.playNoise(sounds.streetShake);
           } else if (sounds[id] && (starts || repeats)) {
             audio.play(sounds[id], 'pack');
           } else if (held > 0 && previous < (at + held) * 1000 && ms >= (at + held) * 1000) {
@@ -153,35 +153,35 @@ const every = (id, from, apart, count) =>
 /** Each cue as the game asks for it: the clip's name, what happens, the requests. */
 const rows = [
   ['punch', 'Punch', one('punch')],
-  ['low-hit', 'Heavy punch', one('lowHit')],
+  ['heavy-punch', 'Heavy punch', one('heavyPunch')],
   ['kick', 'A kick lands', one('kick')],
-  ['knockback', 'Shove', one('knockback')],
+  ['shove', 'Shove', one('shove')],
   ['headbutt', 'Headbutt', one('headbutt')],
-  ['impact', 'The shake', one('impact')],
+  ['street-shake', 'The shake', one('streetShake')],
   ['grab', 'Taking hold', one('grab')],
   ['swing', 'Swinging someone, three turns', every('swing', AT, 0.4, 3)],
   [
-    'held-strike',
+    'fight-cloud',
     'Held overhead for a second and a half',
-    [{ id: 'heldStrike', at: AT, held: 1.5 }],
+    [{ id: 'fightCloud', at: AT, held: 1.5 }],
   ],
-  ['held-strike-finale', 'The throw', one('heldStrikeFinale')],
+  ['overhead-toss', 'The throw', one('overheadToss')],
   ['slam', 'Slam', one('slam')],
   ['knee-drive', 'Knee drive', one('kneeDrive')],
-  ['spinning-hit', 'Spun round', one('spinningHit')],
+  ['player-hurt', 'The player hurt', one('playerHurt')],
   ['leap', 'Leap into a flying kick', one('leap')],
   ['jump', 'Jump', one('jump')],
   ['landing', 'Landing', one('landing')],
-  ['knockdown', 'The fall that ends a life', one('knockdown')],
-  ['thug-middle-strike', "The thug's thrust", one('thugMiddleStrike')],
-  ['thug-outer-strike', "The thug's slash", one('thugOuterStrike')],
-  ['bulldog-attack', 'Bark', one('bulldogAttack')],
-  ['fuse-impact', 'Blast', one('fuseImpact')],
-  ['recovery', 'The returning engine', one('recovery')],
+  ['player-down', 'The fall that ends a life', one('playerDown')],
+  ['knife-thrust', "The thug's thrust", one('knifeThrust')],
+  ['slash', "The thug's slash", one('slash')],
+  ['bulldog-bark', 'Bark', one('bulldogBark')],
+  ['explosion', 'Blast', one('explosion')],
+  ['motorcycle-engine', 'The returning engine', one('motorcycleEngine')],
   // The granny asks again with each turn of her purse, three times in all.
-  ['granny-turn', "Granny's purse turning", every('grannyTurn', AT, 0.222, 3)],
-  ['granny-projectile', "Granny's flying purse", one('grannyProjectile')],
-  ['extra-life', 'The award chord', one('extraLife')],
+  ['purse-spin', "Granny's purse turning", every('purseSpin', AT, 0.222, 3)],
+  ['purse-throw', "Granny's flying purse", one('purseThrow')],
+  ['extra-life', 'The award fanfare', one('extraLife')],
   ['cat-yowl', 'Yowl', one('catYowl')],
   ['cat-screech', 'Screech', one('catScreech')],
   ['cane', 'Cane', one('cane')],
@@ -195,31 +195,34 @@ const rows = [
   ['ear-clap-hit', 'Ear clap', one('earClapHit')],
   ['uppercut-hit', 'Uppercut', one('uppercutHit')],
   ['dust-scuff', 'Dust kick', one('dustScuff')],
+  ['gorilla-swing', "The gorilla's arm", one('gorillaSwing')],
+  ['kitty-call', 'The cat lady calls', one('kittyCall')],
+  ['player-spin', 'Spun round', one('playerSpin')],
 ];
 
 /** Twenty seconds in which about every cue plays, most of them over others. */
 const fight = [
-  ...every('grannyTurn', 1, 0.222, 9),
+  ...every('purseSpin', 1, 0.222, 9),
   ...every('punch', 1.5, 0.45, 12),
   ...every('kick', 1.7, 0.9, 8),
-  ...every('thugOuterStrike', 2, 1.3, 9),
-  ...every('knockback', 2.4, 1.7, 8),
-  { id: 'grannyProjectile', at: 3.2 },
+  ...every('slash', 2, 1.3, 9),
+  ...every('shove', 2.4, 1.7, 8),
+  { id: 'purseThrow', at: 3.2 },
   { id: 'jump', at: 4 },
   { id: 'landing', at: 4.7 },
   { id: 'grab', at: 7 },
-  { id: 'heldStrike', at: 7.3, held: 2 },
-  { id: 'heldStrikeFinale', at: 9.35 },
+  { id: 'fightCloud', at: 7.3, held: 2 },
+  { id: 'overheadToss', at: 9.35 },
   { id: 'slam', at: 9.8 },
-  { id: 'impact', at: 9.8 },
+  { id: 'streetShake', at: 9.8 },
   ...every('swing', 10.6, 0.4, 5),
   ...every('kneeDrive', 13, 0.35, 5),
-  { id: 'fuseImpact', at: 14.5 },
-  { id: 'impact', at: 14.5 },
+  { id: 'explosion', at: 14.5 },
+  { id: 'streetShake', at: 14.5 },
   { id: 'jump', at: 15.4 },
-  ...every('bulldogAttack', 15.5, 0.6, 3),
+  ...every('bulldogBark', 15.5, 0.6, 3),
   { id: 'extraLife', at: 16.6 },
-  { id: 'knockdown', at: 17 },
+  { id: 'playerDown', at: 17 },
 ];
 
 await mkdir(join(out, 'before'), { recursive: true });

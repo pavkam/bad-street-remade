@@ -1,7 +1,7 @@
 import { simulationSteps } from '../../timing.js';
 import { Facing } from '../facing.js';
 import { enemyUnit } from './enemy.js';
-import { fuseImpact, knockback, recovery } from '../../sounds/index.js';
+import { explosion, motorcycleEngine, shove } from '../../sounds/index.js';
 import { roamFreely } from '../movement.js';
 import { UnitSize } from '../unit-size.js';
 import { Interruption } from '../state.js';
@@ -108,7 +108,7 @@ export const biker = enemy({
         /** He is flung away, slower with every frame. */
         *impact(): UnitSequence {
           actor.setInterruption(Interruption.ByNothing);
-          actor.sound(knockback, 'the biker is flung away');
+          actor.sound(shove, 'the biker is flung away');
           actor.leaveAtScreenEdge(() => actor.finishBikerImpact());
           yield actor.presentFrame(step(poses.CrashArmsRaised, { unitsPerSecond: 432 }));
           yield actor.presentFrame(step(poses.CrashArmsRaised, { unitsPerSecond: 378 }));
@@ -122,7 +122,7 @@ export const biker = enemy({
 
         *finishBikerImpact(): UnitSequence {
           actor.loseStamina(10);
-          actor.sound(fuseImpact, 'the motorcycle crashes');
+          actor.sound(explosion, 'the motorcycle crashes');
           yield actor.presentFrame(step(poses.CrashLeaningBack, { milliseconds: 222, stop: true }));
           actor.award(SCORE);
           yield actor.remove();
@@ -132,7 +132,7 @@ export const biker = enemy({
           actor.snapshotFacing();
           actor.saveFixedAction(() => actor.fallingRecovery());
           actor.beginRecovery();
-          actor.sound(recovery, 'the biker recovers');
+          actor.sound(motorcycleEngine, 'motorcycle riding off');
           actor.restartRecoveryCountdown();
 
           do {
@@ -154,7 +154,7 @@ export const biker = enemy({
             yield actor.presentFrame(step('recoveryHidden', { stop: true }));
           } while (actor.advanceRecovery().finished);
 
-          actor.sound(recovery, 'the biker appears again');
+          actor.sound(motorcycleEngine, 'motorcycle coming back');
           actor.restartRecoveryCountdown();
 
           do {

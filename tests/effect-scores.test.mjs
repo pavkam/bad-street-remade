@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { glideTo, hold, play, rest } from '../dist/audio/index.js';
 import { renderScore, tonesOf } from '../dist/audio/performance.js';
-import { effect } from '../dist/sounds/effects/index.js';
+import { effect, renderEffect } from '../dist/sounds/effects/index.js';
 import * as pitched from './adapters/pitched-scores.mjs';
 import { retired } from './audio-cues/retired-cues/index.mjs';
 
@@ -217,4 +217,24 @@ test('the parts of a chord share the level, and high notes add no false tones', 
   const folded = RATE - hz * (2 * Math.ceil(RATE / hz / 4) + 1);
 
   assert.ok(power(Math.abs(folded)) < power(hz) * 1e-6);
+});
+
+test('a part may wait with a rest before its first note', () => {
+  const samples = renderEffect(
+    {
+      parts: [
+        {
+          wave: 'square',
+          notes: [
+            { note: 'rest', ms: 111 },
+            { note: 'C5', ms: 111 },
+          ],
+        },
+      ],
+    },
+    8000,
+  );
+
+  assert.ok(samples.subarray(0, 600).every((value) => Math.abs(value) < 1e-6));
+  assert.ok(samples.subarray(1000).some((value) => Math.abs(value) > 0.1));
 });

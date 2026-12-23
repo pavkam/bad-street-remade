@@ -332,7 +332,7 @@ test('the impact sounds through its last pulse then falls quiet at both common s
   await page.goto(process.env.BADSTR_URL);
   const levels = await page.evaluate(async () => {
     const { browserAudioSink } = await import('/dist/audio/browser-audio-sink.js');
-    const { impact } = await import('/dist/sounds/impact.js');
+    const { streetShake } = await import('/dist/sounds/street-shake.js');
     const { default: recordings } = await import('/dist/compiled-sounds.js');
     const result = [];
     let randomIndex = 0;
@@ -356,7 +356,7 @@ test('the impact sounds through its last pulse then falls quiet at both common s
       const speaker = browserAudioSink(recordings);
 
       await speaker.activate();
-      speaker.playNoise(impact);
+      speaker.playNoise(streetShake);
       const samples = (await rendering.startRendering()).getChannelData(0);
 
       await speaker.close();
@@ -501,7 +501,7 @@ test('every cue is heard over the tune, sounds the same each time and ends', asy
     return results;
   });
 
-  expect(results.length).toBe(36);
+  expect(results.length).toBe(39);
 
   for (const { name, onset, difference, tail, under, later, jump } of results) {
     expect(onset, name).toBeGreaterThan(0.004);
@@ -583,14 +583,14 @@ test('long effects let the tune swell back, and a cut-off strike does not click'
     const theme = await render(() => {});
     const pitched = [];
 
-    for (const name of ['jump', 'grannyTurn', 'grannyProjectile', 'extraLife']) {
+    for (const name of ['jump', 'purseSpin', 'purseThrow', 'extraLife']) {
       const ask = (audio, ms) => {
         // The granny asks again with each turn of her purse, three times in all.
-        if (ms === 800 || (name === 'grannyTurn' && (ms === 1024 || ms === 1248))) {
+        if (ms === 800 || (name === 'purseSpin' && (ms === 1024 || ms === 1248))) {
           audio.play(sounds[name], 'granny');
         }
 
-        if (name === 'grannyTurn' && ms === 2000) {
+        if (name === 'purseSpin' && ms === 2000) {
           audio.stop(sounds[name]);
         }
       };
@@ -609,8 +609,8 @@ test('long effects let the tune swell back, and a cut-off strike does not click'
     const retriggers = [];
 
     for (const [name, every] of [
-      ['knockdown', 112],
-      ['fuseImpact', 104],
+      ['playerDown', 112],
+      ['explosion', 104],
       ['kick', 80],
     ]) {
       const once = await render((audio, ms) => ms === 800 && audio.play(sounds[name], 'once'));
@@ -626,9 +626,9 @@ test('long effects let the tune swell back, and a cut-off strike does not click'
     // The overhead hold rings for a second and a half: what is left of the mix beside it is the tune.
     const hold = (audio, ms) => {
       if (ms >= 800 && ms < 2300 && (ms - 800) % 56 === 0) {
-        audio.play(sounds.heldStrike, 'holding');
+        audio.play(sounds.fightCloud, 'holding');
       } else if (ms === 2300) {
-        audio.stop(sounds.heldStrike);
+        audio.stop(sounds.fightCloud);
       }
     };
 
@@ -687,7 +687,7 @@ test('the browser decodes every recording to the very samples the page reads fro
     );
   });
 
-  expect(files.length).toBe(38);
+  expect(files.length).toBe(41);
 
   for (const { name, padding, furthest } of files) {
     expect(padding, `${name} has nothing added at its ends`).toBe(0);

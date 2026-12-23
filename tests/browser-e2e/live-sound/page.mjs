@@ -281,7 +281,7 @@ function watch(game) {
   };
 
   game.audio.playNoise = (noise) => {
-    live.requests.push({ name: 'impact', at: now() });
+    live.requests.push({ name: 'streetShake', at: now() });
     playNoise(noise);
   };
 

@@ -1,5 +1,5 @@
 import { Interruption } from '../state.js';
-import { cane, pimpWhistle, thugOuterStrike } from '../../sounds/index.js';
+import { cane, pimpWhistle, slash } from '../../sounds/index.js';
 import { speechBubble } from '../props/speech-bubble.js';
 import type { UnitState } from '../state.js';
 import { SpawnBehavior, type Starts } from '../action.js';
@@ -176,7 +176,7 @@ export const pimp = enemy({
         *backhand(): UnitSequence {
           yield actor.presentFrame(step(poses.BackhandWindup, { milliseconds: 167, stop: true }));
           actor.setInterruption(Interruption.ByHitsOnly);
-          actor.sound(thugOuterStrike, 'the pimp backhands');
+          actor.sound(slash, 'the pimp backhands');
           actor.strike(hits.backhand);
           yield actor.presentFrame(step(poses.Backhand, { milliseconds: 222 }));
           actor.setInterruption(Interruption.ByAnything);

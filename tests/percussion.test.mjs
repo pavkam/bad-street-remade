@@ -11,7 +11,14 @@ import * as sounds from '../dist/sounds/index.js';
 const RATE = 48000;
 const percussive = Object.entries(scores).filter(([, score]) => score.layers);
 /** A fighting sound is over in a moment. These ones are longer, in milliseconds. */
-const LONGER_MS = { knockdown: 3200, recovery: 1500, 'fuse-impact': 1800 };
+const LONGER_MS = {
+  'player-down': 3200,
+  'motorcycle-engine': 1500,
+  explosion: 1800,
+  'overhead-toss': 1000,
+  'player-spin': 1000,
+  'extra-life': 1700,
+};
 
 test('every percussive sound renders the same samples each time, whatever chance does', (t) => {
   assert.ok(percussive.length >= 16);
@@ -53,32 +60,32 @@ function listen() {
 
 test('a loop rings once while it is asked for and ends when stopped or forgotten', () => {
   const { audio, heard } = listen();
-  const { heldStrike } = sounds;
+  const { fightCloud } = sounds;
 
   for (let tick = 0; tick < 24; tick++) {
     if (tick % 4 === 0) {
-      audio.play(heldStrike, 'still holding');
+      audio.play(fightCloud, 'still holding');
     }
 
     audio.tick();
   }
 
-  assert.deepEqual(heard, [['play', heldStrike]]);
-  assert.ok(audio.isHeld(heldStrike));
-  audio.stop(heldStrike);
-  assert.deepEqual(heard.at(-1), ['stop', heldStrike]);
-  assert.ok(!audio.isHeld(heldStrike));
+  assert.deepEqual(heard, [['play', fightCloud]]);
+  assert.ok(audio.isHeld(fightCloud));
+  audio.stop(fightCloud);
+  assert.deepEqual(heard.at(-1), ['stop', fightCloud]);
+  assert.ok(!audio.isHeld(fightCloud));
 
   heard.length = 0;
-  audio.play(heldStrike, 'a move that is then cut off');
+  audio.play(fightCloud, 'a move that is then cut off');
 
   for (let tick = 0; tick < 10; tick++) {
     audio.tick();
   }
 
   assert.deepEqual(heard, [
-    ['play', heldStrike],
-    ['stop', heldStrike],
+    ['play', fightCloud],
+    ['stop', fightCloud],
   ]);
 });
 
@@ -123,10 +130,10 @@ test('the tune keeps its time whatever sounds over it', () => {
   }
 
   const alone = ticks([]);
-  const { extraLife, grannyProjectile, heldStrike, punch } = sounds;
+  const { extraLife, purseThrow, fightCloud, punch } = sounds;
 
   assert.ok(alone.length > 80);
-  assert.deepEqual(ticks([extraLife, grannyProjectile, heldStrike, punch]), alone);
+  assert.deepEqual(ticks([extraLife, purseThrow, fightCloud, punch]), alone);
 });
 
 test('the tune keeps its written time for ten minutes, however unevenly the page wakes', () => {

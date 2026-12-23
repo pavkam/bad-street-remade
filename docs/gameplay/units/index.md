@@ -17,7 +17,7 @@ A unit is something that acts on the street. Your fighter, a flying purse and a 
 - [Thug](thug.md)
 - [Granny](granny.md)
 - [Shorty](shorty.md)
-- [Invisible Shorty](invisible-shorty.md)
+- [Bomb drop](bomb-drop.md)
 - [Bruiser](bruiser.md)
 - [Dribbler](dribbler.md)
 - [Biker](biker.md)

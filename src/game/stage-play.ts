@@ -1,7 +1,7 @@
 import { type FlowStep, type Game, LEAVE_KEY, type ScreenLine } from './index.js';
 import { STEP_MS } from '../timing.js';
 import { GameParameters } from '../parameters.js';
-import { knockdown } from '../sounds/index.js';
+import { playerDown } from '../sounds/index.js';
 import { CLOCK_DIGITS, STAGE_DIGITS } from '../hud/index.js';
 import { formatCounter, validateInteger } from '../utils.js';
 import { HUD_HEIGHT } from '../geometry.js';
@@ -172,7 +172,7 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    this.game.audio.stop(knockdown);
+    this.game.audio.stop(playerDown);
 
     this.game.session.active.hold();
     this.game.boundary('stage.enter');

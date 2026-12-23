@@ -66,8 +66,8 @@ const rows = await page.evaluate(async () => {
     const cue = sounds[name]?.cue ?? sounds[name];
     const ends = cue && (cue.loop ? 1 : readRecording(recordings[cue.name]).length / rate);
 
-    if (name === 'impact') {
-      audio.playNoise(sounds.impact);
+    if (name === 'streetShake') {
+      audio.playNoise(sounds.streetShake);
     } else if (cue) {
       audio.play(cue, 'contact');
     }

@@ -27,11 +27,11 @@ function listen() {
   return { audio, heard };
 }
 
-const { jump, extraLife, grannyProjectile, grannyTurn, punch, kick, knockdown } = sounds;
+const { jump, extraLife, purseThrow, purseSpin, punch, kick, playerDown } = sounds;
 
 test('every cue is asked of the sink at once, over the music and over each other', () => {
   const { audio, heard } = listen();
-  const busy = [extraLife, punch, grannyProjectile, punch, kick, jump, knockdown, grannyTurn, jump];
+  const busy = [extraLife, punch, purseThrow, punch, kick, jump, playerDown, purseSpin, jump];
 
   heard.tones = 0;
 
@@ -53,7 +53,7 @@ test('every cue is asked of the sink at once, over the music and over each other
 test('a menu, a title or a new street starts the tune and leaves the cues ringing', () => {
   const { audio, heard } = listen();
 
-  audio.play(knockdown, 'the last fall');
+  audio.play(playerDown, 'the last fall');
   audio.play(extraLife, 'a life');
   audio.playMusic();
   audio.enqueue(sounds.streetTheme);
@@ -63,10 +63,10 @@ test('a menu, a title or a new street starts the tune and leaves the cues ringin
 test('an owner stops its own effect and leaves the others', () => {
   const { audio, heard } = listen();
 
-  audio.play(grannyProjectile, 'a purse');
+  audio.play(purseThrow, 'a purse');
   audio.play(jump, 'a jump');
-  audio.stop(grannyProjectile);
-  assert.deepEqual(heard.stopped, [grannyProjectile]);
+  audio.stop(purseThrow);
+  assert.deepEqual(heard.stopped, [purseThrow]);
 });
 
 test('the fighting ranks over the long cues, and every cue over the music', () => {
@@ -83,15 +83,15 @@ test('the fighting ranks over the long cues, and every cue over the music', () =
 
   assert.deepEqual(ranks[1].sort(), [
     'extraLife',
-    'grannyProjectile',
-    'grannyTurn',
-    'heldStrike',
+    'fightCloud',
     'jump',
-    'knockdown',
-    'recovery',
+    'motorcycleEngine',
+    'playerDown',
+    'purseSpin',
+    'purseThrow',
   ]);
 
-  for (const name of ['punch', 'kick', 'impact']) {
+  for (const name of ['punch', 'kick', 'streetShake']) {
     assert.ok(ranks[2].includes(name), name);
   }
 });

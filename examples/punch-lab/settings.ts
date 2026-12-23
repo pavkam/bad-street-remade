@@ -1,5 +1,6 @@
 import { biker } from 'badstr/units/enemies/biker.js';
 import { blackBelt } from 'badstr/units/enemies/black-belt.js';
+import { bombDrop } from 'badstr/units/enemies/bomb-drop.js';
 import { bruiser } from 'badstr/units/enemies/bruiser.js';
 import { bulldog } from 'badstr/units/enemies/bulldog.js';
 import { businessman } from 'badstr/units/enemies/businessman.js';
@@ -8,7 +9,6 @@ import { catLady } from 'badstr/units/enemies/cat-lady.js';
 import { dribbler } from 'badstr/units/enemies/dribbler.js';
 import { gorilla } from 'badstr/units/enemies/gorilla.js';
 import { granny } from 'badstr/units/enemies/granny.js';
-import { invisibleShorty } from 'badstr/units/enemies/invisible-shorty.js';
 import { oldMan } from 'badstr/units/enemies/old-man.js';
 import { pimp } from 'badstr/units/enemies/pimp.js';
 import { shorty } from 'badstr/units/enemies/shorty.js';
@@ -45,7 +45,7 @@ export const opponents: Record<string, DeclaredUnit> = {
   Bruiser: bruiser,
   Dribbler: dribbler,
   Biker: biker,
-  'Invisible Shorty': invisibleShorty,
+  'Bomb drop': bombDrop,
   Businessman: businessman,
   Pimp: pimp,
   'Street girl': streetGirl,

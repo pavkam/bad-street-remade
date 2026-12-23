@@ -1,0 +1,77 @@
+{
+  "gainDb": 3,
+  "layers": [
+    {
+      "wave": "noise",
+      "level": 0.8,
+      "delayMs": 0,
+      "attackMs": 75,
+      "decayMs": 92,
+      "curve": 1.4,
+      "filter": {
+        "type": "bandpass",
+        "hz": 1100,
+        "toHz": 2420,
+        "q": 1.8
+      }
+    },
+    {
+      "wave": "triangle",
+      "hz": 990,
+      "toHz": 605,
+      "level": 0.44000000000000006,
+      "delayMs": 0,
+      "attackMs": 42,
+      "decayMs": 117,
+      "curve": 1.4
+    },
+    {
+      "wave": "noise",
+      "level": 0.75,
+      "delayMs": 167,
+      "attackMs": 125,
+      "decayMs": 153,
+      "curve": 1.4,
+      "filter": {
+        "type": "bandpass",
+        "hz": 820,
+        "toHz": 1804.0000000000002,
+        "q": 1.8
+      }
+    },
+    {
+      "wave": "triangle",
+      "hz": 738,
+      "toHz": 451.00000000000006,
+      "level": 0.41250000000000003,
+      "delayMs": 167,
+      "attackMs": 70,
+      "decayMs": 195,
+      "curve": 1.4
+    },
+    {
+      "wave": "noise",
+      "level": 0.7,
+      "delayMs": 444,
+      "attackMs": 194,
+      "decayMs": 237,
+      "curve": 1.4,
+      "filter": {
+        "type": "bandpass",
+        "hz": 560,
+        "toHz": 1232,
+        "q": 1.8
+      }
+    },
+    {
+      "wave": "triangle",
+      "hz": 504,
+      "toHz": 308,
+      "level": 0.385,
+      "delayMs": 444,
+      "attackMs": 108,
+      "decayMs": 301,
+      "curve": 1.4
+    }
+  ]
+}

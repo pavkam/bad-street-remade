@@ -6,7 +6,7 @@ import { game as createGame } from '../../dist/game/game.js';
 import { LONG_STREETS } from '../../dist/streets/long-streets.js';
 import artwork from '../../dist/compiled-artwork.js';
 import { cosmeticRandom } from '../../dist/playfield/chatter.js';
-import { impact } from '../../dist/sounds/impact.js';
+import { streetShake } from '../../dist/sounds/street-shake.js';
 import { testHost } from '../../dist/testing/test-host.js';
 import { seededRandom } from './seeded-random.mjs';
 
@@ -52,7 +52,7 @@ export async function playInNode(keys, count, resolution, refreshTimes = {}) {
     },
     // The page's impact noise takes random numbers too.
     onNoise: () => {
-      for (let pulse = 0; pulse < impact.pulses; pulse++) {
+      for (let pulse = 0; pulse < streetShake.pulses; pulse++) {
         random();
       }
     },

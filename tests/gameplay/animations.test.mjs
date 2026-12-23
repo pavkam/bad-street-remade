@@ -153,7 +153,7 @@ const movements = [
   ['shorty', 'walk', 333, 18, loop(normal, ...shorty)],
   ['shorty', 'run', 167, 18, loop(fast, ...shorty)],
   [
-    'invisible-shorty',
+    'bomb-drop',
     'walk',
     333,
     null,

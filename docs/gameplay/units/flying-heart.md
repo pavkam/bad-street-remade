@@ -8,7 +8,7 @@ A heart with wings, flapping. See the [sprites](../../../assets/graphics/sprites
 
 ## What it does
 
-[Shorty](shorty.md) releases it instead of a bomb. It hovers, then bobs up and down, and eventually leaves. Touch it to get all your teeth back, plus points and the award chord. Nothing can hit or damage it. It can restore you even when the clock has run out.
+[Shorty](shorty.md) releases it instead of a bomb. It hovers, then bobs up and down, and eventually leaves. Touch it to get all your teeth back, plus points and the award fanfare. Nothing can hit or damage it. It can restore you even when the clock has run out.
 
 Its points are `PICKUP_SCORE` in the file above.
 

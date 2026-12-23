@@ -17,7 +17,7 @@ import { biker } from './enemies/biker.js';
 import { player } from './player.js';
 import { invisibleProjectile } from './projectiles/invisible-projectile.js';
 import { shorty } from './enemies/shorty.js';
-import { invisibleShorty } from './enemies/invisible-shorty.js';
+import { bombDrop } from './enemies/bomb-drop.js';
 import { banana } from './projectiles/banana.js';
 import { basketball } from './projectiles/basketball.js';
 import { grannyPurse } from './projectiles/granny-purse.js';
@@ -93,7 +93,7 @@ export const FAMILIES: readonly UnitFamily[] = [
   bruiser,
   biker,
   shorty,
-  invisibleShorty,
+  bombDrop,
   speechBubble,
   flyingHeart,
   invisibleProjectile,

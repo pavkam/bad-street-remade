@@ -50,7 +50,7 @@ export function* heldLiftReaction(unit: Fighter): UnitSequence {
     ]);
 
     if (unit.tooHeavyToLift()) {
-      unit.endHeldStrikeSound();
+      unit.endFightCloudSound();
 
       if (unit.changeSize('previous')) {
         yield* struggleFree(unit);

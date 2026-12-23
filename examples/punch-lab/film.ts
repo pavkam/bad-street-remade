@@ -145,11 +145,14 @@ export const RING: Shot = { left: 40, width: 300, height: 150 };
 /** The whole street, edge to edge. */
 export const STREET: Shot = { left: -4, width: 328, height: 150 };
 
+/** Whose pictures are kept with somebody else's. */
+const BORROWED: Readonly<Record<string, string>> = { 'bomb-drop': 'shorty/bomb-' };
+
 /** Whether a picture belongs to this unit rather than to what it throws, says or fights. */
 export const isOf =
   (unit: string) =>
-  ({ name }: Sprite): boolean =>
-    name.startsWith(`${unit}/`);
+  ({ name }: Pick<Sprite, 'name'>): boolean =>
+    name.startsWith(BORROWED[unit] ?? `${unit}/`);
 
 /** A little air above the tallest and beside the widest. */
 const MARGIN = 6;
