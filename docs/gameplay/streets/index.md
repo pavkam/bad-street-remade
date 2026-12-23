@@ -6,7 +6,7 @@ Each street gives you a panorama to cross, [attacks](../units/player.md#attacks-
 
 ## Following the route
 
-Your stage counter starts at the selected street and advances with every clear. It rolls over when the display fills. The streets keep the numbers they were made with, and four named streets come between them, so the stage on the panel and the street's number differ from the sixth stage on: Bank Row is Stage Six and the Ritz, Street Six, is Stage Seven. Street Nine comes before Street Eight. The Plaza is the last. Clear it and you have won: the panel shows your last time bonus, the wall says **YOU WON** and your score goes to the [high scores](../scoring.md#high-scores).
+There are fourteen streets. Your stage counter starts at the selected street and advances with every clear. Ten streets have a number and four have a name, so the stage on the panel and the street's number differ from the sixth stage on: Bank Row is Stage Six and the Ritz, Street Six, is Stage Seven. Street Nine comes before Street Eight. The Plaza is the last. Clear it and you have won: the panel shows your last time bonus, the wall says **YOU WON** and your score goes to the [high scores](../scoring.md#high-scores).
 
 ```mermaid
 flowchart TD
@@ -22,7 +22,7 @@ flowchart TD
     Plaza -->|Cleared| Won[You won]
 ```
 
-Jump to [One](#street-one), [Two](#street-two), [Three](#street-three), [Four](#street-four), [Five](#street-five), [Six](#street-six), [Seven](#street-seven), [Nine](#street-nine), [Eight](#street-eight), [Ten](#street-ten) or [the four new streets](#bank-row-the-strip-bingo-avenue-and-the-plaza).
+Jump to [One](#street-one), [Two](#street-two), [Three](#street-three), [Four](#street-four), [Five](#street-five), [Bank Row](#bank-row), [Six](#street-six), [the Strip](#the-strip), [Seven](#street-seven), [Nine](#street-nine), [Eight](#street-eight), [Bingo Avenue](#bingo-avenue), [Ten](#street-ten) or [the Plaza](#the-plaza).
 
 ## Street One
 
@@ -70,9 +70,20 @@ A new opponent is met in ones before it guards a fight, and the old ones come ba
 
 ## Bank Row, the Strip, Bingo Avenue and the Plaza
 
-Bank Row has its own scenery: the bank's steps, a broker's ticker, a revolving door, an armoured van, phone booths, an office lobby, a shoe-shine stand and a tower of glass, at early evening. So has the Strip: a club under a neon flamingo, a row of bars, a disco, an all-night diner, a tattoo parlour, a cab rank and a casino, at night on wet paving. And Bingo Avenue: the bingo hall, a wool shop, tea rooms, a chemist, a house with five cat flaps, an allotment fence, a mobility shop, a bandstand and a bus shelter, on a sunny afternoon. And the Plaza: the city's square at night, dressed for a celebration, with a floodlit arch, a grand hotel, a fountain with a boxer's statue, city hall, a grandstand, a row of statues and a winner's podium where the walk ends. Each of the four is built like the others: three stretches, a guard at the end of the first two, and a restart point behind each guard.
+Four streets go by name instead of number. They are built like the others.
 
-- **Bank Row** follows Street Five and is where the [Businessman](../units/businessman.md) first appears. A businessman and thugs lead past Shorty to a Black Belt guard; a thug from behind the van and a conference call of two businessmen lead to the first [Bruiser](../units/bruiser.md) of the game, who guards alone, on a street whose blows all work on him; Shorty and slow thugs lead to the last businessman. [Street script](../../../src/streets/bank-row.ts)
-- **The Strip** follows Street Six and is where the [Pimp](../units/pimp.md) and his [girls](../units/street-girl.md) work. Two girls, then the pimp with a dribbler, lead to a gorilla guard; a girl, a patrolling gorilla, Granny and a second pimp lead to the bouncer, another gorilla; a dribbler and repeated thugs lead to the last pimp and girl. [Street script](../../../src/streets/the-strip.ts)
-- **Bingo Avenue** follows Street Eight and is where the [Old man](../units/old-man.md) strolls and the [Cat lady](../units/cat-lady.md) chases her [Cat](../units/cat.md). Granny, the old man, a bulldog and Shorty lead to two thugs who hold the corner; the cat and its lady, two grannies, the old man again and a loose bulldog lead to a Bruiser; slow thugs lead to the last Shorty and bulldog. [Street script](../../../src/streets/bingo-avenue.ts)
-- **The Plaza** follows Street Ten and ends the game: clearing it shows [the hero on the winner's podium](../../../assets/graphics/won.png) with the cup, the cat on his head and the street cheering. Thugs, a patrolling Black Belt, a Businessman leaving the hotel and a dribbler lead to a Bruiser guard; a Pimp on the hotel steps and a wave of bikers lead to a Black Belt guard; a Street girl, a dribbler and a second wave of bikers lead to the last Bruiser and Businessman. [Street script](../../../src/streets/the-plaza.ts)
+### Bank Row
+
+[Bank Row in full](bank-row.md). The bank, the broker and the armoured van, between Street Five and Street Six. The first [Businessman](../units/businessman.md) of the game opens it. A Black Belt holds the first guard fight, and the first [Bruiser](../units/bruiser.md) of the game holds the second. Shorty and a last Businessman close the street. [Street script](../../../src/streets/bank-row.ts)
+
+### The Strip
+
+[The Strip in full](the-strip.md). Neon and night clubs, between Street Six and Street Seven. The [Pimp](../units/pimp.md) and his [girls](../units/street-girl.md) work here. A gorilla holds the first guard fight, and the bouncer, another gorilla, the second. A last Pimp and a last girl close the street. [Street script](../../../src/streets/the-strip.ts)
+
+### Bingo Avenue
+
+[Bingo Avenue in full](bingo-avenue.md). Bingo, wool and tea, between Street Eight and Street Ten. The [Old man](../units/old-man.md) takes his walk and the [Cat lady](../units/cat-lady.md) chases her [Cat](../units/cat.md). Two thugs hold the corner and a Bruiser the second guard fight. A last Shorty and a last bulldog close the street. [Street script](../../../src/streets/bingo-avenue.ts)
+
+### The Plaza
+
+[The Plaza in full](the-plaza.md). The city's square, dressed for a celebration, after Street Ten. A Bruiser and a Black Belt hold the guard fights, and two waves of [Bikers](../units/biker.md) ride through. A last Bruiser and a last Businessman stand between you and [the winner's podium](../../../assets/graphics/won.png). [Street script](../../../src/streets/the-plaza.ts)

@@ -6,11 +6,11 @@
 
 Each stretch ends when its [encounter finishes](encounters.md). Sometimes that's the moment a guard leaves. Sometimes the camera starts moving again and another enemy must enter before the checkpoint counts. The saved position is a chosen restart point, so you may see part of the street again.
 
-On [Street Four](index.md#street-four), the Black Belt guard releases the camera. The encounter still has to bring in [Shorty](../units/enemies.md#shorty). If the entrance has to wait, losing a life in that gap sends you back to the previous restart point.
+On [Street Four](index.md#street-four), the Black Belt guard releases the camera. The encounter still has to bring in [Shorty](../units/enemies.md#shorty). If the entrance has to wait, losing a life in that gap sends you back to the previous restart point. Streets [Five](index.md#street-five) and [Ten](index.md#street-ten) bring in Shorty after a guard too.
 
 ## Restarting
 
-Each entry gives you fresh stamina and rebuilds the street from your saved stretch. Enemies and flying objects from the old attempt disappear. Earlier stretches stay complete. The stage clock starts from the street's time allowance with a deduction for a later restart. The restart can also change where the final gate holds the view. Your [jump momentum](../units/player.md#moving) starts fresh, too.
+Each entry gives you fresh stamina and rebuilds the street from your saved stretch. Enemies and flying objects from the old attempt disappear. Earlier stretches stay complete. The stage clock starts from the street's time allowance with a deduction for a later restart. On Streets Five and Ten, restarting on the last stretch also moves the final gate a little nearer. Your [jump momentum](../units/player.md#moving) starts fresh, too.
 
 ## Running out of time
 
@@ -22,7 +22,7 @@ Some blows spin you around. Others slide you along the ground or throw you throu
 
 ## Clearing a street
 
-The view must be at the [end gate](scrolling.md), the final encounter must have finished and everything besides the player must have left. Even a loose projectile or the lingering [bubble](../units/objects.md#speech-bubbles) of a granny or a bulldog can delay the clear. Play continues briefly after the clear begins. Then you move on to the opening of the next street. The [time bonus](../scoring.md#time-bonus) depends on the clock.
+The view must be at the [end gate](scrolling.md), the final encounter must have finished and everything besides the player must have left. Even a loose projectile or a shout still hanging in the air, such as Granny's [**BRUTE!**](../units/objects.md#speech-bubbles), can delay the clear. Play continues briefly after the clear begins. Then you move on to the opening of the next street. The [time bonus](../scoring.md#time-bonus) depends on the clock.
 
 ## Losing a life at the gate
 

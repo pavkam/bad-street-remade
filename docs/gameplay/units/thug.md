@@ -17,7 +17,7 @@ He walks a little faster than you, and can rush faster still. When he stops to p
 - **A plain walk-on** ambles up and then, nearly half the time, lets you pass instead of attacking; otherwise one thrust.
 - **A patrol** paces back and forth, turning around now and then, and sometimes stops to swing. He always comes into view before he does either.
 - **Blade up**, he steps just onto the screen and waits there with the knife raised, breathing. Come within his reach and he runs through the whole knife routine.
-- **A rush** closes fast, strikes from both sides and backs off.
+- **A rush** closes fast, strikes ahead and behind, and backs off.
 - **A slow or repeated approach** runs through the whole knife routine. Some end with crossing slashes, out and back.
 
 ## Attacks
@@ -46,6 +46,10 @@ Which street gives which move is in the [attack table](player.md#attacks-by-stre
 | Two-handed punch        | Is sent sliding a long way                                                |
 | Jumping kick            | Loses a little and skids                                                  |
 | Piledriver              | Is hoisted, dropped on the head and stays down a while                    |
+| Slap                    | Loses a little and skids                                                  |
+| Uppercut                | Is sent sliding a long way                                                |
+| Ear clap                | Staggers back a few steps                                                 |
+| Dust kick               | Stops and rubs both eyes for a moment, but only the first time            |
 | Spinning kick           | Is knocked skidding                                                       |
 | Low grab                | Is shoved to the floor and stays there while you hold, with no teeth lost |
 
@@ -59,4 +63,4 @@ His portrait in the status panel is his own. You hear a knife swish for thrusts 
 
 ## Where you meet them
 
-In the order of the route: [One](../streets/index.md#street-one), [Two](../streets/index.md#street-two), [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five), Bank Row, [Six](../streets/index.md#street-six), the Strip, [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine), [Eight](../streets/index.md#street-eight), Bingo Avenue, [Ten](../streets/index.md#street-ten) and the Plaza.
+In the order of the route: [One](../streets/index.md#street-one), [Two](../streets/index.md#street-two), [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five), [Bank Row](../streets/bank-row.md), [Six](../streets/index.md#street-six), [the Strip](../streets/the-strip.md), [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine), [Eight](../streets/index.md#street-eight), [Bingo Avenue](../streets/bingo-avenue.md), [Ten](../streets/index.md#street-ten) and [the Plaza](../streets/the-plaza.md).

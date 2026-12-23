@@ -22,7 +22,7 @@ After a moment with the engine sound he tears in from the left, far faster than 
 
 ## What your moves do
 
-Only the jumping kick (on streets [Five](../streets/index.md#street-five) and [Ten](../streets/index.md#street-ten)) touches him: he flies off, crashes at the edge of the screen and you score. Everything else misses.
+Only the jumping kick touches him, and every street he rides on has it. He flies off, crashes at the edge of the screen and you score 500. Everything else you have there goes past him.
 
 ## Leaving and dying
 
@@ -30,8 +30,8 @@ He leaves when kicked off. If the street calls time he rides on out of the pictu
 
 ## Face, sounds and words
 
-His portrait is his own. You hear the engine when he comes back, a shove when he is kicked and a blast as he crashes. He is too fast to chat.
+His portrait is his own. You hear the engine before he rides in and again when he comes back, a shove when he is kicked and a blast as he crashes. He is too fast to chat.
 
 ## Where you meet them
 
-In the order of the route: [Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten) and the Plaza.
+In the order of the route: [Five](../streets/index.md#street-five), [Ten](../streets/index.md#street-ten) and [the Plaza](../streets/the-plaza.md).

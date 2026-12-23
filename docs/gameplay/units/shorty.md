@@ -32,8 +32,8 @@ He runs off the edge of the screen.
 
 ## Face, sounds and words
 
-His portrait is a hat. You hear his coat flap open, just before he drops something. Small talk: "oi", "eek", "ha", "zoinks".
+His portrait is a hat. You hear his coat flap open, just before he drops something. Small talk: "oi", "eek", "ha".
 
 ## Where you meet them
 
-In the order of the route: [Two](../streets/index.md#street-two), [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five), Bank Row, [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine), [Eight](../streets/index.md#street-eight), Bingo Avenue and [Ten](../streets/index.md#street-ten).
+In the order of the route: [Two](../streets/index.md#street-two), [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five), [Bank Row](../streets/bank-row.md), [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine), [Eight](../streets/index.md#street-eight), [Bingo Avenue](../streets/bingo-avenue.md) and [Ten](../streets/index.md#street-ten).

@@ -21,7 +21,7 @@ The time beside a restart point is what it takes off the clock.
 
 ## How it plays
 
-The lists give the order of the script. A walker called while both places on the street are taken [is skipped](encounters.md#room-on-the-street), so you won't always meet everyone.
+The lists give the order of the script. With two others already on the street, the next one [waits for room](encounters.md#when-an-entrance-is-blocked), and a wave that keeps coming skips a turn.
 
 **First stretch**
 

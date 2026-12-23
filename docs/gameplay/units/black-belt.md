@@ -8,7 +8,7 @@ White hair, white pyjamas, black belt and a very dramatic guard. See the [sprite
 
 ## Health
 
-Medium. The exact values are `health` and `timeoutMilliseconds` in the file above, and how often he keeps rolling is `ROLL_INSTEAD_PERCENT`.
+Low, for all the drama. The exact values are `health` and `timeoutMilliseconds` in the file above, and how often he keeps rolling is `ROLL_INSTEAD_PERCENT`.
 
 ## How he moves and decides
 
@@ -27,22 +27,27 @@ If there is no room for a blast, he goes back to rolling.
 
 Which street gives which move is in the [attack table](player.md#attacks-by-street).
 
-While he is rolling he is too low for any of your moves. Wait until he stands up; then the table below applies.
+While he is rolling he is too low for any of your moves. Wait until he stands up; then the table below applies. The punching combination, the ear clap and the piledriver do nothing to him either, but you never have them where he fights.
 
-| Your move               | What happens                                                         |
-| ----------------------- | -------------------------------------------------------------------- |
-| Punching combination    | Nothing                                                              |
-| Headbutt                | Is caught, butted and skids away                                     |
-| Rising low blow         | Is knocked skidding                                                  |
-| Turning knee            | Is flung up and over                                                 |
-| Overhead lift and throw | Goes overhead into a fight cloud that drains teeth, then gets thrown |
-| Two-handed punch        | Is sent sliding a long way                                           |
-| Spinning kick           | Is knocked skidding                                                  |
-| Low grab                | Nothing                                                              |
+| Your move               | What happens                                                           |
+| ----------------------- | ---------------------------------------------------------------------- |
+| Headbutt                | Is caught, butted and skids away                                       |
+| Grab and swing          | Swings to and fro while you hold, then flies off; the throw hurts most |
+| Knee drive              | Is held while your knee drains teeth round by round                    |
+| Rising low blow         | Is knocked skidding                                                    |
+| Turning knee            | Is flung up and over                                                   |
+| Overhead lift and throw | Goes overhead into a fight cloud that drains teeth, then gets thrown   |
+| Two-handed punch        | Is sent sliding a long way                                             |
+| Jumping kick            | Loses a little and skids                                               |
+| Slap                    | Loses a little and skids                                               |
+| Uppercut                | Is sent sliding a long way                                             |
+| Dust kick               | Stops and rubs both eyes for a moment, but only the first time         |
+| Spinning kick           | Is knocked skidding                                                    |
+| Low grab                | Nothing                                                                |
 
 ## Leaving and dying
 
-Out of fangs, he lies still and disappears. After about a minute, or when the street calls time, he rolls off to the left.
+Out of fangs, he lies still and disappears. After about a minute, or when the street calls time, he rolls off to the left and can still bump you on the way.
 
 ## Face, sounds and words
 
@@ -50,4 +55,4 @@ His portrait is his own. Each blast comes with a snap of his sleeve and a short 
 
 ## Where you meet them
 
-In the order of the route: [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), Bank Row, [Six](../streets/index.md#street-six), [Nine](../streets/index.md#street-nine), [Eight](../streets/index.md#street-eight) and the Plaza.
+In the order of the route: [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Bank Row](../streets/bank-row.md), [Six](../streets/index.md#street-six), [Nine](../streets/index.md#street-nine), [Eight](../streets/index.md#street-eight) and [the Plaza](../streets/the-plaza.md).

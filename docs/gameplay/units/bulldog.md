@@ -30,6 +30,7 @@ It is low to the ground, so while it is trotting your upright blows pass over it
 | ------------------ | ----------------------------------------------------------------------------------------------- |
 | Low grab           | Reaches it on the ground: it loses teeth, is sent away for good, and you get a NICE DOG! bubble |
 | Piledriver         | Never works                                                                                     |
+| Dust kick          | Goes over its head, even in the air                                                             |
 | Every other attack | Misses it on the ground; a blow that catches it in the air can land                             |
 
 ## Leaving and dying
@@ -42,4 +43,4 @@ When nobody else has a portrait, its face stands in the panel, panting. It barks
 
 ## Where you meet them
 
-In the order of the route: [One](../streets/index.md#street-one), [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five), [Six](../streets/index.md#street-six), [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine), [Eight](../streets/index.md#street-eight) and Bingo Avenue.
+In the order of the route: [One](../streets/index.md#street-one), [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five), [Six](../streets/index.md#street-six), [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine), [Eight](../streets/index.md#street-eight) and [Bingo Avenue](../streets/bingo-avenue.md).

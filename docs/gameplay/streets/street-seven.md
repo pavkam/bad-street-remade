@@ -4,24 +4,24 @@
 
 ![Wrecked cars behind a chain fence with a lit workshop](../../../assets/graphics/panoramas/junk-cars.png)
 
-The scrapyard: a car crusher, the breaker yard, a fence of hubcaps, a magnet full of pots, the yard's office and a tyre shop, on the way to the fair. The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-seven.ts](../../../src/streets/street-seven.ts).
+The scrapyard: a car crusher, the breaker yard, a fence of hubcaps, a magnet full of pots, the yard's office and a tyre shop, on the way to the fair. You reach it after [the Strip](the-strip.md). The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-seven.ts](../../../src/streets/street-seven.ts).
 
 ## At a glance
 
-|                    |                                                                                                                                                                                                                                                                  |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Clock              | Four minutes and twenty seconds                                                                                                                                                                                                                                  |
-| Restart points     | The start; one about a fifth of the way (fifty seconds); one about halfway (a minute and fifty seconds)                                                                                                                                                          |
-| Up and Attack      | The punching combination                                                                                                                                                                                                                                         |
-| Forward and Attack | The slap                                                                                                                                                                                                                                                         |
-| Back and Attack    | The spinning kick                                                                                                                                                                                                                                                |
-| You meet           | [Granny](../units/granny.md), [thugs](../units/thug.md), [gorillas](../units/gorilla.md), [Shorty](../units/shorty.md), [a bulldog](../units/bulldog.md), [a Street girl](../units/street-girl.md), [a Bruiser](../units/bruiser.md), [a Pimp](../units/pimp.md) |
+|                    |                                                                                                                                                                                                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clock              | Four minutes and twenty seconds                                                                                                                                                                                                                                 |
+| Restart points     | The start; one about a fifth of the way (fifty seconds); one about halfway (a minute and fifty seconds)                                                                                                                                                         |
+| Up and Attack      | The punching combination                                                                                                                                                                                                                                        |
+| Forward and Attack | The slap                                                                                                                                                                                                                                                        |
+| Back and Attack    | The spinning kick                                                                                                                                                                                                                                               |
+| You meet           | [Granny](../units/granny.md), [thugs](../units/thug.md), [gorillas](../units/gorilla.md), [Shorty](../units/shorty.md), [a bulldog](../units/bulldog.md), [Street girls](../units/street-girl.md), [a Bruiser](../units/bruiser.md), [a Pimp](../units/pimp.md) |
 
 The time beside a restart point is what it takes off the clock.
 
 ## How it plays
 
-The lists give the order of the script. A walker called while both places on the street are taken [is skipped](encounters.md#room-on-the-street), so you won't always meet everyone.
+The lists give the order of the script. With two others already on the street, the next one [waits for room](encounters.md#when-an-entrance-is-blocked), and a wave that keeps coming skips a turn.
 
 **First stretch**
 

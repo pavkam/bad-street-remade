@@ -2,13 +2,13 @@
 
 Run commands from the repository root. Start with `npm ci`. Each suite builds the game in `dist/`, so finish one command before starting the next.
 
-| Command                    | What it runs                                                                                                                                            |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run test:gameplay`    | [Focused gameplay checks](../docs/verifying-gameplay.md) and their integration cases                                                                    |
-| `npm test`                 | All top-level Node tests and [gameplay](gameplay/)                                                                                                      |
-| `npm run verify`           | The same tests, TypeScript for the game and examples, ESLint and Prettier                                                                               |
-| `npm run test:e2e:browser` | [Playwright in Chromium](browser-e2e/README.md), including Canvas, audio, input and Punch Lab                                                           |
-| `npm run check:tools`      | The [Motion Studio](tools/motion.test.mjs), [planted feet](tools/planted-feet.test.mjs) and [standing drawings](tools/standing-drawings.test.mjs) tests |
+| Command                    | What it runs                                                                                                                                                                                                                                                                                    |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run test:gameplay`    | [Focused gameplay checks](../docs/verifying-gameplay.md) and their integration cases                                                                                                                                                                                                            |
+| `npm test`                 | All top-level Node tests and [gameplay](gameplay/)                                                                                                                                                                                                                                              |
+| `npm run verify`           | The same tests, TypeScript for the game and examples, ESLint and Prettier                                                                                                                                                                                                                       |
+| `npm run test:e2e:browser` | [Playwright in Chromium](browser-e2e/README.md), including Canvas, audio, input and Punch Lab                                                                                                                                                                                                   |
+| `npm run check:tools`      | The [Motion Studio](tools/motion.test.mjs), the [recordings](tools/bake.test.mjs) and the drawings: [planted feet](tools/planted-feet.test.mjs), [standing poses](tools/standing-drawings.test.mjs), [walks](tools/walk-drawings.test.mjs) and [the Thug's knife](tools/thug-drawings.test.mjs) |
 
 ## Run one case
 

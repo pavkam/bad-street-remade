@@ -14,7 +14,7 @@ Low; a bit more if she comes from the right. The exact values are `health` and `
 
 She patrols at about your own walking pace, turning to face you. Every so often she checks whether to throw her purse. The more you have hit grannies during a game, the likelier that gets: until you have hit a granny in this game, none of them throws. The last granny to start a patrol sets the odds for all of them, and each throw uses some of that grudge up. The progress carries from street to street and a new game clears it. A **BRUTE!** bubble means it just grew.
 
-Very rarely she shows off instead: a **!** by you, a purse shaken faster and faster and, if there is room overhead, a short flight. However fast she swings it, the purse is drawn no more often than once a turn, so it whirls and does not flash.
+Very rarely she shows off instead: a **!** by you, a purse shaken faster and faster and, if there is room overhead, a short flight.
 
 ## Attacks
 
@@ -36,6 +36,10 @@ Which street gives which move is in the [attack table](player.md#attacks-by-stre
 | Two-handed punch        | Is sent sliding a long way                                                |
 | Jumping kick            | Loses a little and skids                                                  |
 | Piledriver              | Is hoisted, dropped on the head and stays down a while                    |
+| Slap                    | Loses a little and skids                                                  |
+| Uppercut                | Is sent sliding a long way                                                |
+| Ear clap                | Staggers back a few steps                                                 |
+| Dust kick               | Stops and rubs both eyes for a moment, but only the first time            |
 | Spinning kick           | Is knocked skidding                                                       |
 | Low grab                | Is shoved to the floor and stays there while you hold, with no teeth lost |
 
@@ -49,4 +53,4 @@ Her own portrait shows in the panel. Every swing of her purse jingles, whether s
 
 ## Where you meet them
 
-In the order of the route: [One](../streets/index.md#street-one), [Two](../streets/index.md#street-two), [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five), [Six](../streets/index.md#street-six), the Strip, [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine), [Eight](../streets/index.md#street-eight), Bingo Avenue and [Ten](../streets/index.md#street-ten).
+In the order of the route: [One](../streets/index.md#street-one), [Two](../streets/index.md#street-two), [Three](../streets/index.md#street-three), [Four](../streets/index.md#street-four), [Five](../streets/index.md#street-five), [Six](../streets/index.md#street-six), [the Strip](../streets/the-strip.md), [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine), [Eight](../streets/index.md#street-eight), [Bingo Avenue](../streets/bingo-avenue.md) and [Ten](../streets/index.md#street-ten).

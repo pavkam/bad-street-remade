@@ -8,20 +8,20 @@ The docks: the Anchor Inn, a bait shop, the fish market, a tugboat, a crab shack
 
 ## At a glance
 
-|                    |                                                                                                                                                                                                                                                                   |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Clock              | Five minutes                                                                                                                                                                                                                                                      |
-| Restart points     | The start; one a bit over a fifth of the way (a minute); one about halfway (two minutes and ten seconds)                                                                                                                                                          |
-| Up and Attack      | The overhead lift and throw                                                                                                                                                                                                                                       |
-| Forward and Attack | The two-handed punch                                                                                                                                                                                                                                              |
-| Back and Attack    | The spinning kick                                                                                                                                                                                                                                                 |
-| You meet           | [thugs](../units/thug.md), [gorillas](../units/gorilla.md), [Granny](../units/granny.md), [a bulldog](../units/bulldog.md), [the Cat](../units/cat.md), [the Cat lady](../units/cat-lady.md), [Black Belts](../units/black-belt.md), [Shorty](../units/shorty.md) |
+|                    |                                                                                                                                                                                                                                                                  |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clock              | Five minutes                                                                                                                                                                                                                                                     |
+| Restart points     | The start; one a bit over a fifth of the way (a minute); one about halfway (two minutes and ten seconds)                                                                                                                                                         |
+| Up and Attack      | The overhead lift and throw                                                                                                                                                                                                                                      |
+| Forward and Attack | The two-handed punch                                                                                                                                                                                                                                             |
+| Back and Attack    | The spinning kick                                                                                                                                                                                                                                                |
+| You meet           | [thugs](../units/thug.md), [gorillas](../units/gorilla.md), [Granny](../units/granny.md), [bulldogs](../units/bulldog.md), [the Cat](../units/cat.md), [the Cat lady](../units/cat-lady.md), [Black Belts](../units/black-belt.md), [Shorty](../units/shorty.md) |
 
 The time beside a restart point is what it takes off the clock.
 
 ## How it plays
 
-The lists give the order of the script. A walker called while both places on the street are taken [is skipped](encounters.md#room-on-the-street), so you won't always meet everyone.
+The lists give the order of the script. With two others already on the street, the next one [waits for room](encounters.md#when-an-entrance-is-blocked), and a wave that keeps coming skips a turn.
 
 **First stretch**
 

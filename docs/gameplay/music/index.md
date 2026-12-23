@@ -23,7 +23,7 @@ Every sound plays when the fight asks for it, to its end, over the theme and ove
 Importance only decides how loud each sound sits. While one plays, everything that ranks under it is turned down a little, and swells back when it has passed. Nothing falls silent.
 
 - **The fighting** ranks highest: punches, kicks, grabs, slams, landings, shoves, barks, blasts and the hit of a shaking screen. Under a blow the music and the longer sounds drop to about three fifths of their level for as long as it rings.
-- **The long sounds** rank in the middle: Granny's purse [turning and flying](effects.md#pitched-sounds), the [whirl of the overhead hold](effects.md#percussive-sounds), the jump, the fall that ends a life, the returning engine and the [award fanfare](effects.md#the-award-fanfare). Under them the music drops to about two fifths and loses its highest edge.
+- **The long sounds** rank in the middle: Granny's purse [turning and flying](effects.md#pitched-sounds), the [whirl of the overhead hold](effects.md#percussive-sounds), the jump, the fall that ends a life, the motorcycle's engine and the [award fanfare](effects.md#the-award-fanfare). Under them the music drops to about two fifths and loses its highest edge.
 - **Small steps**, the bulldog's paws, claws and leap and the Dribbler's bouncing ball, rank with the long sounds: a blow turns them down. They come so often that the music does not dip for them.
 - **The music** lies under everything.
 
@@ -31,4 +31,4 @@ So a kick during Granny's purse turns her down for a moment, and the music stays
 
 ## Sound switches
 
-Open the main menu or press **Esc** during play. **All Sound** controls every sound. Switch **Music** off to keep effects and silence the theme. If **Music** reads **Muted**, turning **All Sound** back on will bring the theme back. The **F1** and **F2** shortcuts also operate these switches. **All Sound** cuts every sound short. **Music** lets the effects ring on. Returning to the [menu](../modes.md) selects music again. Entering play stops a lingering death sound if it's still selected.
+Open the main menu or press **Esc** during play. **All Sound** controls every sound. Switch **Music** off to keep effects and silence the theme. If **Music** reads **Muted**, turning **All Sound** back on will bring the theme back. The **F1** and **F2** shortcuts also operate these switches. **All Sound** cuts every sound short. **Music** lets the effects ring on. Entering a street cuts short the falling tune of a lost life.

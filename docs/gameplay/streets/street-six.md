@@ -4,24 +4,24 @@
 
 ![The Ritz cinema lit up at night beside torn film posters](../../../assets/graphics/panoramas/cinema.png)
 
-A night out: the Ritz and its sold-out box office, a moonlit alley, a popcorn stand, the projection booth and the stage door, ending at the sign for [the Strip](index.md#bank-row-the-strip-bingo-avenue-and-the-plaza). You reach it after Bank Row. The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-six.ts](../../../src/streets/street-six.ts).
+A night out: the Ritz and its sold-out box office, a moonlit alley, a popcorn stand, the projection booth and the stage door, ending at the sign for [the Strip](the-strip.md). You reach it after [Bank Row](bank-row.md). The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-six.ts](../../../src/streets/street-six.ts).
 
 ## At a glance
 
-|                    |                                                                                                                                                                            |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Clock              | Four minutes, the shortest on the route                                                                                                                                    |
-| Restart points     | The start; one about a sixth of the way (fifty seconds); one a bit before halfway (a minute and forty seconds)                                                             |
-| Up and Attack      | The grab and swing                                                                                                                                                         |
-| Forward and Attack | The headbutt                                                                                                                                                               |
-| Back and Attack    | The spinning kick                                                                                                                                                          |
-| You meet           | [thugs](../units/thug.md), [Granny](../units/granny.md), [a bulldog](../units/bulldog.md), [a Businessman](../units/businessman.md), [Black Belts](../units/black-belt.md) |
+|                    |                                                                                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clock              | Four minutes, the shortest on the route                                                                                                                                   |
+| Restart points     | The start; one about a sixth of the way (fifty seconds); one a bit before halfway (a minute and forty seconds)                                                            |
+| Up and Attack      | The grab and swing                                                                                                                                                        |
+| Forward and Attack | The headbutt                                                                                                                                                              |
+| Back and Attack    | The spinning kick                                                                                                                                                         |
+| You meet           | [thugs](../units/thug.md), [Granny](../units/granny.md), [bulldogs](../units/bulldog.md), [a Businessman](../units/businessman.md), [Black Belts](../units/black-belt.md) |
 
 The time beside a restart point is what it takes off the clock.
 
 ## How it plays
 
-The lists give the order of the script. A walker called while both places on the street are taken [is skipped](encounters.md#room-on-the-street), so you won't always meet everyone.
+The lists give the order of the script. With two others already on the street, the next one [waits for room](encounters.md#when-an-entrance-is-blocked), and a wave that keeps coming skips a turn.
 
 **First stretch**
 

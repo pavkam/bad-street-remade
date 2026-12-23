@@ -2,11 +2,9 @@
 
 [Gameplay](../index.md) › [Units](index.md) › [Enemies](enemies.md)
 
-![A man in a purple suit](../../../assets/graphics/sprites/pimp/walk-long-stride.png)
+![A short, fat man in a purple coat and a feathered hat, with a cane](../../../assets/graphics/sprites/pimp/walk-long-stride.png)
 
-He owns the pavement outside the clubs, or says he does. See the [sprites](../../../assets/graphics/sprites/pimp/). The rules live in [pimp.ts](../../../src/units/enemies/pimp.ts).
-
-He is a short, fat man, 66 rows high to the plume of his hat where a Thug stands 82, and he waddles.
+He owns the pavement outside the clubs, or says he does. He is short and fat, a head shorter than a [thug](thug.md) with his hat on, and he waddles. See the [sprites](../../../assets/graphics/sprites/pimp/). The rules live in [pimp.ts](../../../src/units/enemies/pimp.ts).
 
 ## Health
 
@@ -36,8 +34,8 @@ Out of fangs, he lies still and disappears, and his [girls](street-girl.md) walk
 
 ## Face, sounds and words
 
-He has his own face on the panel. His cane knocks like the Old man's, the back of his hand sounds like the thug's slash, and he whistles through two fingers when he calls a girl. Small talk: `oi`, `ha`, `meh`.
+He has his own face on the panel. His cane knocks like the Old man's, the back of his hand sounds like the thug's slash, and he whistles through two fingers when he calls a girl. Small talk: "oi", "ha", "meh", "wha", "bruh", "yikes".
 
 ## Where
 
-He first appears on the Strip, where the night clubs are. In the order of the route: [the Strip](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza), [Seven](../streets/index.md#street-seven), [Ten](../streets/index.md#street-ten) and [the Plaza](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza).
+He first appears on the Strip, where the night clubs are. In the order of the route: [the Strip](../streets/the-strip.md), [Seven](../streets/index.md#street-seven), [Ten](../streets/index.md#street-ten) and [the Plaza](../streets/the-plaza.md).

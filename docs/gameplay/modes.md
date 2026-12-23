@@ -2,7 +2,7 @@
 
 [Gameplay](index.md)
 
-The page opens on the main menu. There is no launch screen or title card to get through. The keys stand under the choices: the arrows move, **Enter** or **Ctrl** selects and attacks, **Esc** opens the menu or goes back. Click or tap an item, or use **Up** and **Down** to move the yellow bar. **Enter**, **Numpad 5** or letting go of **Ctrl** selects the highlighted item. **Left** and **Right** change the stage or audio setting. Choose **Start Game** when you're ready. The [number keys](units/player.md#controls) are shortcuts.
+The page opens on the main menu. The keys stand under the choices: the arrows move, **Enter** or **Ctrl** selects and attacks, **Esc** opens the menu or goes back. Click or tap an item, or use **Up** and **Down** to move the yellow bar. **Enter**, **Numpad 5** or letting go of **Ctrl** selects the highlighted item. **Left** and **Right** change the stage or audio setting. Choose **Start Game** when you're ready. The [number keys](units/player.md#controls) are shortcuts.
 
 Browsers keep sound off until you interact with the page, so the game plays silently until your first key press or tap. That press or tap also reaches the game.
 
@@ -10,7 +10,7 @@ The first three streets are available at the start. Following the [street route]
 
 ## Credits and source
 
-**Credits** on the main menu shows the game's sign with the authors of the original for six seconds or until a key, then the makers of the remake. **Esc**, **Enter** or **Back** returns to the menu. The prizefighting cat on the pavement of the main menu, under its **GitHub** sign, is a link: click it to open the [source](https://github.com/pavkam/bad-street-remade) in a new tab.
+**Credits** on the main menu shows the game's sign with the authors of the original for six seconds or until a key, then the makers of this one. **Esc**, **Enter** or **Back** returns to the menu. The prizefighting cat on the pavement of the main menu, under its **GitHub** sign, is a link: click it to open the [source](https://github.com/pavkam/bad-street-remade) in a new tab.
 
 ## Pausing
 
@@ -24,7 +24,7 @@ The brawler's side of the panel shows your stage, score and lives. Each pair of 
 
 ## One player
 
-The game is for one player. You keep playing through clears and restarts until you run out of lives or clear the last street, and a lost life returns you to the saved [checkpoint](streets/checkpoints.md#restarting) with fresh stamina and a shorter clock. When the last life goes, your score gets a [high-score check](scoring.md#high-scores) and the game returns to the menu. The other side of the panel shows the leading score.
+The game is for one player. You keep playing through clears and restarts until you run out of lives or clear the last street, and a lost life returns you to the saved [checkpoint](streets/checkpoints.md#restarting) with fresh stamina. A later checkpoint also takes time off the clock. When the last life goes, your score gets a [high-score check](scoring.md#high-scores) and the game returns to the menu. The other side of the panel shows the leading score.
 
 ## Demo
 
@@ -32,6 +32,6 @@ Leave the main menu idle for about ten seconds and a demonstration starts on the
 
 ## Leaving and restarting
 
-To leave a fight, press **Esc**, choose **Main Menu**, then confirm **End Game**. This gives up your current run. **Cancel** takes you back to the pause menu.
+To leave a fight, press **Esc**, choose **Main Menu**, then confirm **End Game**. This gives up your current run. **Cancel** takes you back to the pause menu. The **1** key is the quick way out: during a street or a stage card it goes to the main menu at once, without asking, and gives up the run just the same.
 
 **Quit** on the main menu asks **Forget streets you reached?**, with **Cancel** selected. Confirming opens the main menu as a new game, which resets the menu choices and unlocked streets. **Ctrl+X** does the same at once. Your [high scores](scoring.md#high-scores) stay. Losing keyboard focus releases the held controls. Holding any key down counts as one press.

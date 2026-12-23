@@ -13,3 +13,7 @@ Start with the [game rules](gameplay/index.md) for controls, fights, street prog
 | Check behavior after a change         | [Focused gameplay tests](verifying-gameplay.md) · [Test suites](../tests/README.md)                                  | [verifying-gameplay](../.agents/skills/verifying-gameplay/SKILL.md) |
 
 Use the [asset guide](../assets/README.md) for picture formats and locations, the [tools guide](../tools/README.md) for builds and previews, and [Punch Lab](../examples/punch-lab/README.md) for a one-screen fight, the animations and the sounds.
+
+## Publishing
+
+[Game verification](../.github/workflows/verify.yml) publishes the game after the standard checks and Chromium pass on `main`. To publish the current version again, choose **Actions → Game verification → Run workflow** and select `main`. The game's one address is [pavkam.dev/bsb](https://pavkam.dev/bsb/), a page of the main site that shows this build in a frame and carries the same icons and card. The project's own Pages address only holds the files and sends visitors there. Keep asset paths relative to the document so they work locally and in the project's folder.

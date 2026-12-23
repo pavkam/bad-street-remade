@@ -12,7 +12,7 @@ The [thug's blade](enemies.md#thug) stays in his hand and reaches ahead of the s
 
 Pages: [Granny's purse](granny-purse.md), [brick phone](brick-phone.md), [stiletto](stiletto.md), [basketball](basketball.md), [banana](banana.md).
 
-[Granny's purse](enemies.md#granny) flies straight. The [dribbler's shot](enemies.md#dribbler) and the gorilla's banana can rise and fall unpredictably. Once launched they travel on their own until they hit or leave the play area. A weapon can outlast the enemy who launched it and delay a [street clear](../streets/checkpoints.md#clearing-a-street).
+[Granny's purse](enemies.md#granny) flies straight. So do the businessman's phone and the street girl's shoe. The [dribbler's shot](enemies.md#dribbler) and the gorilla's banana drop as they go, faster or slower from throw to throw. Once launched they travel on their own until they hit or leave the play area. A weapon can outlast the enemy who launched it and delay a [street clear](../streets/checkpoints.md#clearing-a-street).
 
 ## Heart or bomb
 
@@ -33,19 +33,29 @@ flowchart TD
     Heart -->|Miss| Leave[Heart leaves]
 ```
 
-Touch the heart to refill stamina and earn [points](../scoring.md). The [award fanfare](../music/effects.md#the-award-fanfare) also plays for an extra life. Reach the sputtering bomb with [Down and Attack](player.md#attacks-by-street) to send it bouncing away for points. Otherwise the fuse burns down, the street [shakes](../streets/scrolling.md#shaking-the-view) and the blast can throw you off your feet.
+Touch the heart to refill stamina and earn 1000 [points](../scoring.md). The [award fanfare](../music/effects.md#the-award-fanfare) also plays for an extra life. Reach the sputtering bomb with [Down and Attack](player.md#attacks-by-street) to send it bouncing away for 500. Otherwise the fuse burns down, the street [shakes](../streets/scrolling.md#shaking-the-view) and the blast can throw you off your feet.
 
 ## Speech bubbles
 
 [Speech bubbles in full](speech-bubbles.md).
 
-A bubble can mark progress toward Granny's next throw (**BRUTE!**), her show of the purse (**!**) a successful grab on the bulldog (**NICE DOG!**) or on the cat (**GOOD KITTY!**), the old man's warning before his cane (**DAMN KIDS!**) or the cat lady calling her cat (**HERE KITTY!**). These bubbles use [overhead space](../streets/encounters.md#room-on-the-street) and can disappear when a taller fighter needs it.
+Some bubbles belong to a move. They take [overhead space](../streets/encounters.md#room-on-the-street) and can disappear when a taller fighter needs it.
+
+| Bubble                                        | What it means                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------- |
+| **BRUTE!**                                    | You have hit grannies, and [Granny](granny.md) is likelier to throw |
+| **!**                                         | Granny is showing off her purse                                     |
+| **NICE DOG!**                                 | You have grabbed the [bulldog](bulldog.md) and sent it away         |
+| **GOOD KITTY!**                               | You have caught the [cat](cat.md)                                   |
+| **HERE KITTY!**                               | The [cat lady](cat-lady.md) is calling it                           |
+| **DAMN KIDS!**                                | The [old man](old-man.md) is about to use his cane                  |
+| **CANDY!**, **KARMA!**, **BAMBI!**, **ROXY!** | The [pimp](pimp.md) is calling a girl                               |
 
 ### Small talk
 
-Someone is often muttering a word about the fight. The player grumbles after a fall, puzzles over a swing at thin air, sighs when left standing about, frets when a bomb arrives, grunts as he hoists an enemy up and crows over a beaten one. Enemies greet him, gloat over a hit, protest at being struck and gape when he jumps over them, each in their own words. The Biker is too fast to chat and Invisible Shorty stays discreet.
+Someone is often muttering a word about the fight. The player grumbles after a fall, puzzles over a swing at thin air, sighs when left standing about, frets when a bomb arrives, grunts as he hoists an enemy up and crows over a beaten one. Enemies greet him, gloat over a hit, protest at being struck and gape when he jumps over them, each in their own words. The Biker is too fast to chat, and the cat only yowls.
 
-These bubbles are only pictures. They take no room on the street, change no hit, score or timing and draw from their own random numbers. There is at most one, on screen for a couple of seconds. It pops up over the speaker, then bobs and rises from that spot on the street while the speaker walks on, stops short of the panel and shrinks away. A street opens with a moment of silence, stays quiet for a few seconds after each bubble and gives each speaker a longer rest. When a few more seconds, never quite the same number, pass with nothing to remark on, one of the enemies still standing heckles. No word comes twice running while the speaker has another. A prompt can pass without a word, and an enemy crowding the player keeps quiet so its words are not taken for his. Whoever stands too near the right edge for a bubble stays quiet too. In steady fighting that is a bubble every several seconds. Nobody starts small talk while one of Granny's or the bulldog's own bubbles is up; a remark already in the air finishes.
+These bubbles are only pictures. They take no room on the street, change no hit, score or timing and draw from their own random numbers. There is at most one, on screen for a couple of seconds. It pops up over the speaker, then bobs and rises from that spot on the street while the speaker walks on, stops short of the panel and shrinks away. A street opens with a moment of silence, stays quiet for a few seconds after each bubble and gives each speaker a longer rest. When a few more seconds, never quite the same number, pass with nothing to remark on, one of the enemies still standing heckles. No word comes twice running while the speaker has another. A prompt can pass without a word, and an enemy crowding the player keeps quiet so its words are not taken for his. Whoever stands too near the right edge for a bubble stays quiet too. In steady fighting that is a bubble every several seconds. Nobody starts small talk while one of the bubbles above is up; a remark already in the air finishes.
 
 | When                                              | Who speaks | What they might say                                 |
 | ------------------------------------------------- | ---------- | --------------------------------------------------- |

@@ -4,24 +4,24 @@
 
 ![A bridge silhouetted against a sunset behind iron girders](../../../assets/graphics/panoramas/sunset-bridge.png)
 
-Under the bridge at sunset, past the weigh-in, a yard of punchbags, a truck of gloves, a trophy shop and an alley chalked for roadwork to the boxing gym and the sign for [the Plaza](index.md#bank-row-the-strip-bingo-avenue-and-the-plaza), the last street. The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-ten.ts](../../../src/streets/street-ten.ts).
+Under the bridge at sunset, past the weigh-in, a yard of punchbags, a truck of gloves, a trophy shop and an alley chalked for roadwork to the boxing gym and the sign for [the Plaza](the-plaza.md), the last street. The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-ten.ts](../../../src/streets/street-ten.ts).
 
 ## At a glance
 
-|                    |                                                                                                                                                                                                                                                               |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Clock              | Five minutes                                                                                                                                                                                                                                                  |
-| Restart points     | The start; one about a fifth of the way (a minute); one about halfway (two minutes and ten seconds)                                                                                                                                                           |
-| Up and Attack      | The jumping kick                                                                                                                                                                                                                                              |
-| Forward and Attack | The piledriver                                                                                                                                                                                                                                                |
-| Back and Attack    | The spinning kick                                                                                                                                                                                                                                             |
-| You meet           | [thugs](../units/thug.md), [Granny](../units/granny.md), [Dribblers](../units/dribbler.md), [Bikers](../units/biker.md), [Shorty](../units/shorty.md), [a Businessman](../units/businessman.md), [a Pimp](../units/pimp.md), [a Bruiser](../units/bruiser.md) |
+|                    |                                                                                                                                                                                                                                                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clock              | Five minutes                                                                                                                                                                                                                                                                                                           |
+| Restart points     | The start; one about a fifth of the way (a minute); one about halfway (two minutes and ten seconds)                                                                                                                                                                                                                    |
+| Up and Attack      | The jumping kick                                                                                                                                                                                                                                                                                                       |
+| Forward and Attack | The piledriver                                                                                                                                                                                                                                                                                                         |
+| Back and Attack    | The spinning kick                                                                                                                                                                                                                                                                                                      |
+| You meet           | [thugs](../units/thug.md), [Granny](../units/granny.md), [Dribblers](../units/dribbler.md), [Bikers](../units/biker.md), [Shorty](../units/shorty.md), [a Businessman](../units/businessman.md), [a Pimp](../units/pimp.md) and the [Street girls](../units/street-girl.md) he calls, [a Bruiser](../units/bruiser.md) |
 
 The time beside a restart point is what it takes off the clock.
 
 ## How it plays
 
-The lists give the order of the script. A walker called while both places on the street are taken [is skipped](encounters.md#room-on-the-street), so you won't always meet everyone.
+The lists give the order of the script. With two others already on the street, the next one [waits for room](encounters.md#when-an-entrance-is-blocked), and a wave that keeps coming skips a turn.
 
 **First stretch**
 
@@ -45,7 +45,7 @@ Restarting on the third stretch moves the end gate a little earlier.
 
 ## What makes it hard
 
-A motorcycle needs the whole street, so it arrives only when there's room, and each one has to be kicked off with the jumping kick. The Dribbler's ball hits very hard.
+A motorcycle needs the whole street, so it arrives only when there's room. Only the jumping kick throws the rider; otherwise he keeps coming back until the street calls him off. The Dribbler's ball hits very hard.
 
 The piledriver fails on the Bruiser, who is too heavy.
 

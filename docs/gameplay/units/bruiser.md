@@ -24,16 +24,21 @@ He walks at you faster than you walk and, once in range, winds up and charges, b
 
 Which street gives which move is in the [attack table](player.md#attacks-by-street).
 
-| Your move               | What happens                                                              |
-| ----------------------- | ------------------------------------------------------------------------- |
-| Grab and swing          | Swings to and fro while you hold, then flies off; the throw hurts most    |
-| Knee drive              | Is held and kneed, but he can still knock you flat                        |
-| Overhead lift and throw | Too heavy: you collapse under him and lose a tooth, and he shakes free    |
-| Two-handed punch        | Is sent sliding a long way                                                |
-| Jumping kick            | Loses a little and skids                                                  |
-| Piledriver              | Too heavy: you collapse under him and lose a tooth                        |
-| Spinning kick           | Is knocked skidding                                                       |
-| Low grab                | Is shoved to the floor and stays there while you hold, with no teeth lost |
+| Your move            | What happens                                                              |
+| -------------------- | ------------------------------------------------------------------------- |
+| Punching combination | Staggers back a few steps                                                 |
+| Turning knee         | Is flung up and over                                                      |
+| Two-handed punch     | Is sent sliding a long way                                                |
+| Jumping kick         | Loses a little and skids                                                  |
+| Piledriver           | Too heavy: you collapse under him and lose a tooth, and he shakes free    |
+| Slap                 | Loses a little and skids                                                  |
+| Uppercut             | Is sent sliding a long way                                                |
+| Ear clap             | Staggers back a few steps                                                 |
+| Dust kick            | Stops and rubs both eyes for a moment, but only the first time            |
+| Spinning kick        | Is knocked skidding                                                       |
+| Low grab             | Is shoved to the floor and stays there while you hold, with no teeth lost |
+
+The overhead lift ends the same way as the piledriver: he is too heavy for either.
 
 ## Leaving and dying
 
@@ -45,4 +50,4 @@ His portrait is his own. You hear his belly bump: a thud that wobbles after. Sma
 
 ## Where you meet them
 
-In the order of the route: Bank Row, [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine), Bingo Avenue, [Ten](../streets/index.md#street-ten) and the Plaza.
+In the order of the route: [Bank Row](../streets/bank-row.md), [Seven](../streets/index.md#street-seven), [Nine](../streets/index.md#street-nine), [Bingo Avenue](../streets/bingo-avenue.md), [Ten](../streets/index.md#street-ten) and [the Plaza](../streets/the-plaza.md).

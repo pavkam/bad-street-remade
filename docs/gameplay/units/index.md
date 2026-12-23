@@ -2,7 +2,7 @@
 
 [Gameplay](../index.md)
 
-A unit is something that acts on the street. Your fighter, a flying purse and a bobbing heart can all move, react and leave independently. Even the speech bubble of a granny or a bulldog takes up room until it disappears. The [small talk](objects.md#small-talk) bubbles are only pictures.
+A unit is something that acts on the street. Your fighter, a flying purse and a bobbing heart can all move, react and leave independently. Even a [speech bubble](speech-bubbles.md) that belongs to a move, such as Granny's **BRUTE!**, takes up room until it disappears. The [small talk](objects.md#small-talk) bubbles are only pictures.
 
 | Follow                            | Rules                                                                          |
 | --------------------------------- | ------------------------------------------------------------------------------ |
@@ -13,31 +13,12 @@ A unit is something that acts on the street. Your fighter, a flying purse and a 
 
 ## One page each
 
-- [Player](player.md)
-- [Thug](thug.md)
-- [Granny](granny.md)
-- [Shorty](shorty.md)
-- [Bomb drop](bomb-drop.md)
-- [Bruiser](bruiser.md)
-- [Dribbler](dribbler.md)
-- [Biker](biker.md)
-- [Black Belt](black-belt.md)
-- [Gorilla](gorilla.md)
-- [Bulldog](bulldog.md)
-- [Businessman](businessman.md)
-- [Old man](old-man.md)
-- [Cat lady](cat-lady.md)
-- [Cat](cat.md)
-- [Pimp](pimp.md)
-- [Street girl](street-girl.md)
-- [Basketball](basketball.md)
-- [Granny's purse](granny-purse.md)
-- [Brick phone](brick-phone.md)
-- [Stiletto](stiletto.md)
-- [Banana](banana.md)
-- [Bomb](bomb.md)
-- [Flying heart](flying-heart.md)
-- [Speech bubbles](speech-bubbles.md)
+- **You:** [Player](player.md)
+- **Out to get you:** [Thug](thug.md), [Bulldog](bulldog.md), [Gorilla](gorilla.md), [Black Belt](black-belt.md), [Bruiser](bruiser.md), [Dribbler](dribbler.md), [Biker](biker.md), [Businessman](businessman.md), [Pimp](pimp.md) and [Street girl](street-girl.md)
+- **Best left alone:** [Granny](granny.md), [Old man](old-man.md), [Cat lady](cat-lady.md) and [Cat](cat.md)
+- **Bringing presents:** [Shorty](shorty.md) and the unseen [Bomb drop](bomb-drop.md)
+- **In the air:** [Granny's purse](granny-purse.md), [Basketball](basketball.md), [Banana](banana.md), [Brick phone](brick-phone.md) and [Stiletto](stiletto.md)
+- **Dropped or said:** [Flying heart](flying-heart.md), [Bomb](bomb.md) and [Speech bubbles](speech-bubbles.md)
 
 ## Who acts first
 

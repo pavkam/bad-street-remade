@@ -8,16 +8,17 @@ A blond, bare-chested bruiser with a lot of chin. See the [sprites](../../../ass
 
 ## Controls
 
-| Key                                    | In a fight                                            | In a menu                              |
-| -------------------------------------- | ----------------------------------------------------- | -------------------------------------- |
-| **Arrows**                             | Walk, jump, crouch and aim an attack                  | Move the bar; change a setting         |
-| **Enter**, **Numpad 5**                | Attack                                                | Select                                 |
-| **Ctrl** (either side)                 | Attack                                                | Select, when you let it go             |
-| **Esc**                                | Pause                                                 | Go back, or resume from the pause menu |
-| **Backspace**                          |                                                       | Go back, or erase an initial           |
-| **F1** / **F2**                        | [All sound / music](../music/index.md#sound-switches) | The same                               |
-| **1** / **3** / **4** (main menu only) |                                                       | Change stage / start / high scores     |
-| **Ctrl+X**                             | Drop the game and return to the title                 | The same                               |
+| Key                            | In a fight                                                                            | In a menu                                                                    |
+| ------------------------------ | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **Arrows**                     | Walk, jump, crouch and aim an attack                                                  | Move the bar; change a setting                                               |
+| **Enter**, **Numpad 5**        | Attack                                                                                | Select                                                                       |
+| **Ctrl** (either side)         | Attack                                                                                | Select, when you let it go                                                   |
+| **Esc**                        | Pause                                                                                 | Go back, or resume from the pause menu                                       |
+| **Backspace**                  |                                                                                       | Go back, or erase an initial                                                 |
+| **F1** / **F2**                | [All sound / music](../music/index.md#sound-switches)                                 | The same                                                                     |
+| **1**                          | [Leave for the main menu](../modes.md#leaving-and-restarting) at once, without asking | Change stage in the main menu; finish your initials or leave the score table |
+| **3** / **4** (main menu only) |                                                                                       | Start / high scores                                                          |
+| **Ctrl+X**                     | Drop the game and return to the title                                                 | The same                                                                     |
 
 Click or tap a menu row to select it. Ctrl selects on release, so a browser shortcut does not pick a row, and other shortcuts with Ctrl or Command stay the browser's own. On macOS, Ctrl with an arrow switches desktops or opens Mission Control by default, so use Enter there or turn those shortcuts off. Holding a key does not repeat a menu choice.
 
@@ -37,7 +38,7 @@ Hold a direction with Attack to choose a move. **Forward** means the way your fi
 
 A jump has a rising tune, and the [camera follows it](../streets/scrolling.md#following-a-jump).
 
-Standing and running jumps build momentum. It fades as you move or wait. Closely spaced jumps can change a tucked jump into a higher jump, then a lower raised jump at peak momentum. Momentum fades faster from [Bank Row](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza) onward. Starting a street or restarting from a [checkpoint](../streets/checkpoints.md) clears it.
+Standing and running jumps build momentum. It fades as you move or wait. Closely spaced jumps can change a tucked jump into a higher jump, then a lower raised jump at peak momentum. Momentum fades faster from [Bank Row](../streets/bank-row.md) onward. Starting a street or restarting from a [checkpoint](../streets/checkpoints.md) clears it.
 
 A quick tap is never lost. A tap of Left or Right turns him on the spot; hold the arrow to walk. If the fighter is in the middle of a step or finishing a move, the tap waits for him with the direction you held, for about a fifth of a second.
 
@@ -47,26 +48,26 @@ Opposite directions together leave the previous order in effect. Attack alone, U
 
 Two arrows mean the same on every street: **Back and Attack** is the spinning kick and **Down and Attack** the low grab. The other two change from street to street, in the order of the [route](../streets/index.md): **Up and Attack** is the bigger blow, **Forward and Attack** the one straight ahead. The first five streets teach five pairs; after them the blows come back in new pairs, with the four later ones (slap, uppercut, ear clap, dust kick) among them.
 
-| Street                                    | Up and Attack                                                                                 | Forward and Attack                                         |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| [One](../streets/index.md#street-one)     | Punching combination: only the opening punch can connect.                                     | Headbutt: catch the opponent, lean back and butt.          |
-| [Two](../streets/index.md#street-two)     | Grab and [swing](#grab-and-swing) the opponent from side to side while held.                  | Knee drive: hold the opponent and keep driving a knee in.  |
-| [Three](../streets/index.md#street-three) | Rising low blow: rise into the air, striking low throughout.                                  | Turning knee: catch the opponent and turn through them.    |
-| [Four](../streets/index.md#street-four)   | Overhead lift: keep holding to prolong the struggle, release to throw.                        | Two-handed punch: draw back and punch with both fists.     |
-| [Five](../streets/index.md#street-five)   | Jumping kick: it can connect during flight.                                                   | Piledriver: lift the opponent and slam them down.          |
-| Bank Row                                  | Uppercut: sink low, then a fist up under the jaw. Slow to start; it throws the opponent back. | Slap: the quickest blow, and a light one.                  |
-| [Six](../streets/index.md#street-six)     | Grab and swing.                                                                               | Headbutt.                                                  |
-| The Strip                                 | Ear clap: both palms on the opponent's ears. It stops them where they stand.                  | Dust kick: scuff the street and send the dirt into a face. |
-| [Seven](../streets/index.md#street-seven) | Punching combination.                                                                         | Slap.                                                      |
-| [Nine](../streets/index.md#street-nine)   | Uppercut.                                                                                     | Turning knee.                                              |
-| [Eight](../streets/index.md#street-eight) | Rising low blow.                                                                              | Knee drive.                                                |
-| Bingo Avenue                              | Ear clap.                                                                                     | Two-handed punch.                                          |
-| [Ten](../streets/index.md#street-ten)     | Jumping kick.                                                                                 | Piledriver.                                                |
-| The Plaza                                 | Jumping kick.                                                                                 | Dust kick.                                                 |
+| Street                                     | Up and Attack                                                                                 | Forward and Attack                                         |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [One](../streets/index.md#street-one)      | Punching combination: only the opening punch can connect.                                     | Headbutt: catch the opponent, lean back and butt.          |
+| [Two](../streets/index.md#street-two)      | Grab and [swing](#grab-and-swing) the opponent from side to side while held.                  | Knee drive: hold the opponent and keep driving a knee in.  |
+| [Three](../streets/index.md#street-three)  | Rising low blow: rise into the air, striking low throughout.                                  | Turning knee: catch the opponent and turn through them.    |
+| [Four](../streets/index.md#street-four)    | Overhead lift: keep holding to prolong the struggle, release to throw.                        | Two-handed punch: draw back and punch with both fists.     |
+| [Five](../streets/index.md#street-five)    | Jumping kick: it can connect during flight.                                                   | Piledriver: lift the opponent and slam them down.          |
+| [Bank Row](../streets/bank-row.md)         | Uppercut: sink low, then a fist up under the jaw. Slow to start; it throws the opponent back. | Slap: the quickest blow, and a light one.                  |
+| [Six](../streets/index.md#street-six)      | Grab and swing.                                                                               | Headbutt.                                                  |
+| [The Strip](../streets/the-strip.md)       | Ear clap: both palms on the opponent's ears. They stagger back a few steps.                   | Dust kick: scuff the street and send the dirt into a face. |
+| [Seven](../streets/index.md#street-seven)  | Punching combination.                                                                         | Slap.                                                      |
+| [Nine](../streets/index.md#street-nine)    | Uppercut.                                                                                     | Turning knee.                                              |
+| [Eight](../streets/index.md#street-eight)  | Rising low blow.                                                                              | Knee drive.                                                |
+| [Bingo Avenue](../streets/bingo-avenue.md) | Ear clap.                                                                                     | Two-handed punch.                                          |
+| [Ten](../streets/index.md#street-ten)      | Jumping kick.                                                                                 | Piledriver.                                                |
+| [The Plaza](../streets/the-plaza.md)       | Jumping kick.                                                                                 | Dust kick.                                                 |
 
 - **Down and Attack** always reaches low for a grab, even if a sideways arrow is held. A miss goes through a short recovery. A catch can keep a fighter down until you change the order. Try it on a [bulldog](enemies.md#bulldog) or a [burning bomb](objects.md#heart-or-bomb).
 - **Back and Attack** steps back, turns and extends one leg for a spinning kick, on every street. It lands on everyone who stands, so no street leaves you without an answer.
-- **The dust kick** (Forward and Attack on the Strip and the Plaza) scuffs a foot along the street and sends the dirt into a face: it reaches farther than any blow, hurts nobody and leaves the opponent rubbing their eyes for a moment, open to whatever comes next. It works on each opponent once: after the first handful they keep an arm up. The ones you should leave alone do not blink at it, and the dirt flies past them to whoever is fighting. The dog, the biker and things that fly are not blinded either. Nor is the gorilla, who does not so much as blink, or the dribbler, whose face is too far up: he answers with the ball in yours. Where the dirt lands you see it: a spray off the boot, and a cloud of grit round the head of whoever is rubbing it out of their eyes.
+- **The dust kick** (Forward and Attack on the Strip and the Plaza) scuffs a foot along the street and sends the dirt into a face. It reaches farther than any blow, hurts nobody and leaves the opponent rubbing their eyes for a moment, open to whatever comes next. It works on each opponent once: after the first handful they keep an arm up. The [old man](old-man.md), the [cat lady](cat-lady.md) and the [cat](cat.md) do not blink at it, and the dirt flies past them to whoever is fighting. It does nothing to the [bulldog](bulldog.md), the [biker](biker.md) or the [gorilla](gorilla.md) either. The [dribbler](dribbler.md)'s face is too far up, and he answers with the ball in yours.
 - **Up, Forward and Attack** also gives the jumping kick on Streets Five and Ten and on the Plaza.
 
 ## Holding an attack
@@ -75,39 +76,43 @@ Most strikes finish in a ready stance. Press Attack again, or change the directi
 
 ## Grab and swing
 
-On Streets Two and Six, Up and Attack catches an opponent and swings them from side to side. Both of you stay on the spot. Your fighter turns about and the opponent goes with your hands, even one you caught from behind. When you let go of the command, the throw goes to the side you end up facing. A swing begun close to the right edge of your walk first steps in a little, so there is room for it.
+On Streets Two and Six, Up and Attack catches an opponent and swings them from side to side. Both of you stay on the spot. Your fighter turns about and the opponent goes with your hands, even one you caught from behind. When you let go of the command, the throw goes to the side you end up facing. A swing begun close to either edge of your walk first steps in a little, so there is room for it.
 
 ## Picking your moment
 
-Watch the opponent as well as your fighter. A [heavy opponent](enemies.md#bruiser) can make a lift backfire. A [black belt](enemies.md#black-belt) can check whether you've already crouched before deciding to follow up.
+Watch the opponent as well as your fighter. A [heavy opponent](enemies.md#bruiser) makes a lift backfire. Some opponents [shrug off](enemies.md#the-cast) a move altogether, and three are [better left alone](enemies.md#who-to-leave-alone). A [black belt](enemies.md#black-belt) can check whether you've already crouched before deciding to follow up.
 
 ## Every move
 
-| Move                    | How                                       | Streets                 |
-| ----------------------- | ----------------------------------------- | ----------------------- |
-| Walk                    | Left or Right                             | All                     |
-| Crouch                  | Down                                      | All                     |
-| Jump                    | Up, with Left or Right for a running jump | All                     |
-| Low grab                | Down and Attack                           | All                     |
-| Punching combination    | Up and Attack                             | One, Seven              |
-| Headbutt                | Forward and Attack                        | One, Six                |
-| Grab and swing          | Up and Attack                             | Two, Six                |
-| Knee drive              | Forward and Attack                        | Two, Eight              |
-| Rising low blow         | Up and Attack                             | Three, Eight            |
-| Turning knee            | Forward and Attack                        | Three, Nine             |
-| Overhead lift and throw | Up and Attack                             | Four                    |
-| Two-handed punch        | Forward and Attack                        | Four, Bingo Avenue      |
-| Jumping kick            | Up and Attack, or Up, Forward and Attack  | Five, Ten, the Plaza    |
-| Piledriver              | Forward and Attack                        | Five, Ten               |
-| Spinning kick           | Back and Attack                           | All                     |
-| Slap                    | Forward and Attack                        | Bank Row, Seven         |
-| Ear clap                | Up and Attack                             | The Strip, Bingo Avenue |
-| Uppercut                | Up and Attack                             | Bank Row, Nine          |
-| Dust kick               | Forward and Attack                        | The Strip, the Plaza    |
+Fangs are what the blow takes from an opponent who has no answer of their own to it. Moves you hold go on taking and paying, round after round.
+
+| Move                    | How                                       | Streets                 | Fangs                      | Points                        |
+| ----------------------- | ----------------------------------------- | ----------------------- | -------------------------- | ----------------------------- |
+| Walk                    | Left or Right                             | All                     |                            |                               |
+| Crouch                  | Down                                      | All                     |                            |                               |
+| Jump                    | Up, with Left or Right for a running jump | All                     |                            |                               |
+| Low grab                | Down and Attack                           | All                     | 0                          | 0                             |
+| Spinning kick           | Back and Attack                           | All                     | 2                          | 150                           |
+| Punching combination    | Up and Attack                             | One, Seven              | 2                          | 150                           |
+| Headbutt                | Forward and Attack                        | One, Six                | 1                          | 225                           |
+| Grab and swing          | Up and Attack                             | Two, Six                | 1 a round, 3 for the throw | 25 a round, 550 for the throw |
+| Knee drive              | Forward and Attack                        | Two, Eight              | 1 a round                  | 25 a round                    |
+| Rising low blow         | Up and Attack                             | Three, Eight            | 2                          | 175                           |
+| Turning knee            | Forward and Attack                        | Three, Nine             | 2                          | 220                           |
+| Overhead lift and throw | Up and Attack                             | Four                    | 1 a round                  | 20 a round                    |
+| Two-handed punch        | Forward and Attack                        | Four, Bingo Avenue      | 2                          | 350                           |
+| Jumping kick            | Up and Attack, or Up, Forward and Attack  | Five, Ten, the Plaza    | 1                          | 25                            |
+| Piledriver              | Forward and Attack                        | Five, Ten               | 2                          | 425                           |
+| Uppercut                | Up and Attack                             | Bank Row, Nine          | 2                          | 350                           |
+| Slap                    | Forward and Attack                        | Bank Row, Seven         | 1                          | 25                            |
+| Ear clap                | Up and Attack                             | The Strip, Bingo Avenue | 2                          | 150                           |
+| Dust kick               | Forward and Attack                        | The Strip, the Plaza    | 0                          | 10                            |
+
+The prices are `blows` in [parameters.ts](../../../src/parameters.ts); the dirt's is `DUST_PRICE` in [knockback.ts](../../../src/units/enemies/reactions/knockback.ts).
 
 ## Health, lives and score
 
-- Your health is a mouthful of teeth. Most blows take a few; being knocked off your feet takes half. A [heart](flying-heart.md) restores them all, and so does a new life.
+- Your health is a mouthful of ten teeth. Most blows take one or two, a bite, a gorilla's fist or a basketball three or four, and being knocked off your feet takes five. A [heart](flying-heart.md) restores them all, and so does a new life.
 - You start with a full stock of spare lives, which is also the most you can hold. Scores in certain ranges [earn one back](../scoring.md#extra-lives).
 - Beating enemies, bombs, hearts and time left on the clock all [score](../scoring.md).
 - When the [clock](../streets/checkpoints.md#running-out-of-time) runs out your teeth drain.

@@ -2,11 +2,9 @@
 
 [Gameplay](../index.md) › [Units](index.md) › [Enemies](enemies.md)
 
-![An old lady in purple](../../../assets/graphics/sprites/cat-lady/walk-long-stride.png)
+![A lady in a purple dressing gown and curlers, with a tin of cat food](../../../assets/graphics/sprites/cat-lady/walk-long-stride.png)
 
-She wants her [cat](cat.md) back and has no time for anything else. See the [sprites](../../../assets/graphics/sprites/cat-lady/). The rules live in [cat-lady.ts](../../../src/units/enemies/cat-lady.ts).
-
-She wears a purple dressing gown, pink slippers and a head full of curlers, and carries a tin of cat food.
+She wants her [cat](cat.md) back and has no time for anything else. She wears a purple dressing gown, pink slippers and a head full of curlers, and carries a tin of cat food. See the [sprites](../../../assets/graphics/sprites/cat-lady/). The rules live in [cat-lady.ts](../../../src/units/enemies/cat-lady.ts).
 
 ## Health
 
@@ -22,7 +20,7 @@ None.
 
 ## What your moves do
 
-She is nobody to hit. Every attack that works on Granny works on her, but none scores, and a blow or a shove to the floor forfeits her thanks.
+She is nobody to hit. Every attack that works on [Granny](granny.md) works on her except the dust kick, which she does not notice. None of them scores, and a blow or a shove to the floor forfeits her thanks.
 
 ## Leaving and dying
 
@@ -30,8 +28,8 @@ Once the cat is caught or gone she goes home, off to the left. If neither she no
 
 ## Face, sounds and words
 
-She has her own face on the panel. She calls her cat with a quick pss, pss, pss as **HERE KITTY!** goes up. Small talk: `oi`, `wha`, `yikes`, `rude`.
+She has her own face on the panel. She calls her cat with a quick pss, pss, pss as **HERE KITTY!** goes up. Small talk: "oi", "wha", "yikes", "rude".
 
 ## Where
 
-[Four](../streets/index.md#street-four) and [Bingo Avenue](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza), behind her cat.
+[Four](../streets/index.md#street-four) and [Bingo Avenue](../streets/bingo-avenue.md), behind her cat.

@@ -4,24 +4,24 @@
 
 ![A noodle bar with red lanterns and steaming pots](../../../assets/graphics/panoramas/noodle-bar.png)
 
-The noodle bar, a dumpling cart, a lantern street, a fortune teller, a mask shop, a tea house, the dojo and a gong shop, ending at the sign for [Bingo Avenue](index.md#bank-row-the-strip-bingo-avenue-and-the-plaza). You reach it after [Street Nine](street-nine.md). The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-eight.ts](../../../src/streets/street-eight.ts).
+The noodle bar, a dumpling cart, a lantern street, a fortune teller, a mask shop, a tea house, the dojo and a gong shop, ending at the sign for [Bingo Avenue](bingo-avenue.md). You reach it after [Street Nine](street-nine.md). The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-eight.ts](../../../src/streets/street-eight.ts).
 
 ## At a glance
 
-|                    |                                                                                                                                                                                                          |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Clock              | Four minutes and forty seconds                                                                                                                                                                           |
-| Restart points     | The start; one a bit under a fifth of the way (55 seconds); one about halfway (two minutes)                                                                                                              |
-| Up and Attack      | The rising low blow                                                                                                                                                                                      |
-| Forward and Attack | The knee drive                                                                                                                                                                                           |
-| Back and Attack    | The spinning kick                                                                                                                                                                                        |
-| You meet           | [Black Belts](../units/black-belt.md), [thugs](../units/thug.md), [a bulldog](../units/bulldog.md), [Granny](../units/granny.md), [Shorty](../units/shorty.md), [a Businessman](../units/businessman.md) |
+|                    |                                                                                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clock              | Four minutes and forty seconds                                                                                                                                                                          |
+| Restart points     | The start; one a bit under a fifth of the way (55 seconds); one about halfway (two minutes)                                                                                                             |
+| Up and Attack      | The rising low blow                                                                                                                                                                                     |
+| Forward and Attack | The knee drive                                                                                                                                                                                          |
+| Back and Attack    | The spinning kick                                                                                                                                                                                       |
+| You meet           | [Black Belts](../units/black-belt.md), [thugs](../units/thug.md), [bulldogs](../units/bulldog.md), [Granny](../units/granny.md), [Shorty](../units/shorty.md), [a Businessman](../units/businessman.md) |
 
 The time beside a restart point is what it takes off the clock.
 
 ## How it plays
 
-The lists give the order of the script. A walker called while both places on the street are taken [is skipped](encounters.md#room-on-the-street), so you won't always meet everyone.
+The lists give the order of the script. With two others already on the street, the next one [waits for room](encounters.md#when-an-entrance-is-blocked), and a wave that keeps coming skips a turn.
 
 **First stretch**
 

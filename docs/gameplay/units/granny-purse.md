@@ -16,4 +16,4 @@ A couple of teeth. It whistles as it flies, and the whistle plays out even once 
 
 ## Where
 
-Any street with a granny.
+Any street with a [granny](granny.md#where-you-meet-them).

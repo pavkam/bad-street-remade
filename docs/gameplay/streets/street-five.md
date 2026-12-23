@@ -4,24 +4,24 @@
 
 ![A wall painted with a winged sneaker under the elevated train](../../../assets/graphics/panoramas/sneaker-wall.png)
 
-Under the elevated train past a pawn shop and a subway entrance to the basketball court, a handball wall and a motorcycle garage, ending at the sign for [Bank Row](index.md#bank-row-the-strip-bingo-avenue-and-the-plaza). The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-five.ts](../../../src/streets/street-five.ts).
+Under the elevated train past a pawn shop and a subway entrance to the basketball court, a handball wall and a motorcycle garage, ending at the sign for [Bank Row](bank-row.md). The picture shows the opening block; the [scenery notes](../../../assets/graphics/panoramas/README.md) list the rest. The script is [street-five.ts](../../../src/streets/street-five.ts).
 
 ## At a glance
 
-|                    |                                                                                                                                                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Clock              | Five minutes                                                                                                                                                                                                             |
-| Restart points     | The start; one about a fifth of the way (a minute); one about halfway (two minutes and ten seconds)                                                                                                                      |
-| Up and Attack      | The jumping kick                                                                                                                                                                                                         |
-| Forward and Attack | The piledriver                                                                                                                                                                                                           |
-| Back and Attack    | The spinning kick                                                                                                                                                                                                        |
-| You meet           | [thugs](../units/thug.md), [Shorty](../units/shorty.md), [Granny](../units/granny.md), [Dribblers](../units/dribbler.md), [a bulldog](../units/bulldog.md), [gorillas](../units/gorilla.md), [Bikers](../units/biker.md) |
+|                    |                                                                                                                                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clock              | Five minutes                                                                                                                                                                                                              |
+| Restart points     | The start; one about a fifth of the way (a minute); one about halfway (two minutes and ten seconds)                                                                                                                       |
+| Up and Attack      | The jumping kick                                                                                                                                                                                                          |
+| Forward and Attack | The piledriver                                                                                                                                                                                                            |
+| Back and Attack    | The spinning kick                                                                                                                                                                                                         |
+| You meet           | [thugs](../units/thug.md), [Shorty](../units/shorty.md), [Granny](../units/granny.md), [Dribblers](../units/dribbler.md), [bulldogs](../units/bulldog.md), [a gorilla](../units/gorilla.md), [a Biker](../units/biker.md) |
 
 The time beside a restart point is what it takes off the clock.
 
 ## How it plays
 
-The lists give the order of the script. A walker called while both places on the street are taken [is skipped](encounters.md#room-on-the-street), so you won't always meet everyone.
+The lists give the order of the script. With two others already on the street, the next one [waits for room](encounters.md#when-an-entrance-is-blocked), and a wave that keeps coming skips a turn.
 
 **First stretch**
 

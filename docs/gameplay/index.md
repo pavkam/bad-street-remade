@@ -30,12 +30,13 @@ flowchart TD
     Bonus --> Last{Was it the last street?}
     Last -->|No| Next[Advance to the next street]
     Next --> Enter
-    Last -->|Yes| Won[You won: enter the high scores]
-    Won --> Menu
+    Last -->|Yes| Won[You won]
+    Won --> Scores[Check the high scores]
     Fight -->|Life lost| Lives{Any lives left?}
     Lives -->|Yes| Restart[Restart at the checkpoint]
     Restart --> Enter
-    Lives -->|No| Menu[Return to the menu]
+    Lives -->|No| Scores
+    Scores --> Menu[Return to the menu]
     Menu --> Start
 ```
 

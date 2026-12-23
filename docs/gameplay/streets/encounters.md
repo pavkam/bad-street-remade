@@ -18,7 +18,7 @@ On [Street Three](index.md#street-three) thugs rush in from opposite sides. The 
 
 The street limits both the number of active things and the room their poses need. These limits apply across the whole view. Walking to the other side of a fighter won't make room for a motorcycle.
 
-- Ordinary walkers can share the street. A tall fighter also needs the space overhead. A motorcycle needs the whole fighting area.
+- Two ordinary walkers can share the street with you. A tall fighter also needs the space overhead. A motorcycle needs the whole fighting area.
 - A [speech bubble](../units/objects.md#speech-bubbles) floats over ordinary walkers and gives way when someone needs that overhead space. A fight cloud also spans the overhead space and keeps it. Granny can only lift off if she finds room above her. An overhead struggle needs that space to become a fight cloud.
 - [Weapons, flying attacks and pickups](../units/objects.md) share a single place. A blade in use can prevent a purse from appearing. A heart can keep a ball out of play. A failed throw doesn't wait in line for the next opening.
 
@@ -37,7 +37,7 @@ flowchart TD
     Wait --> Ask
 ```
 
-For example, on [Street Ten](index.md#street-ten) a rider can keep the next rider waiting even while the motorcycle is briefly hidden. Once the first rider leaves, the next request can succeed. When a wave of riders gives way to a fight on Street Ten or [the Plaza](index.md#bank-row-the-strip-bingo-avenue-and-the-plaza), the last rider is called off first, so he cannot keep the others out. A [failed throw](../units/objects.md) has its own outcome and never blocks the street's script.
+For example, on [Street Ten](index.md#street-ten) a rider can keep the next rider waiting even while the motorcycle is briefly hidden. Once the first rider leaves, the next request can succeed. When a wave of riders gives way to a fight on Street Ten or [the Plaza](index.md#the-plaza), the last rider is called off first, so he cannot keep the others out. A [failed throw](../units/objects.md) has its own outcome and never blocks the street's script.
 
 ## Timeouts
 

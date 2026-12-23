@@ -12,7 +12,7 @@ A [bomb](bomb.md) that turns up with nobody to be seen. The rules live in [bomb-
 
 ## How it behaves
 
-It is [Shorty](shorty.md)'s patrol without a picture. Somebody unseen comes in from the left, drops a bomb, or now and then a [heart](flying-heart.md), and runs. Your blows do nothing to him.
+It is [Shorty](shorty.md)'s patrol without a picture. Somebody unseen comes in from whichever side of the screen you are on, drops a bomb, or now and then a [heart](flying-heart.md), and runs. Your blows do nothing to him.
 
 ## Face, sounds and words
 

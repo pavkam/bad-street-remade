@@ -2,7 +2,7 @@
 
 [Gameplay](../index.md) › [Units](index.md) › [Weapons and pickups](objects.md)
 
-![A grey lump with an aerial](../../../assets/graphics/sprites/businessman/thrown-phone.png)
+![A grey brick of a mobile phone with an aerial](../../../assets/graphics/sprites/businessman/thrown-phone.png)
 
 A 1980s portable phone, airborne. See the [sprites](../../../assets/graphics/sprites/businessman/). The rules live in [brick-phone.ts](../../../src/units/projectiles/brick-phone.ts).
 
@@ -12,8 +12,8 @@ The [Businessman](businessman.md) throws it straight ahead, tilted, a third slow
 
 ## Damage and sound
 
-A tooth. It whistles as it flies.
+A tooth. It rings as it flies. He does not answer.
 
 ## Where
 
-Any street with a businessman.
+Any street with a [businessman](businessman.md#where).

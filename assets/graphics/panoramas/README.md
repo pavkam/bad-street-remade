@@ -19,7 +19,7 @@ Each PNG is a reusable stretch of street. Read the rows in [playing order](../..
 | [10](../../../src/streets/street-ten.ts)             | [sunset bridge](sunset-bridge.png) → [weigh in](weigh-in.png) → [loading bay](loading-bay.png) → [punchbag yard](punchbag-yard.png) → [glove truck](glove-truck.png) → [trophy shop](trophy-shop.png) → [crown shutters](crown-shutters.png) → [roadwork alley](roadwork-alley.png) → [boxing gym](boxing-gym.png) → [cut man](cut-man.png) → [to plaza](to-plaza.png) → [film posters](film-posters.png)                | The Plaza    |
 | [The Plaza](../../../src/streets/the-plaza.ts)       | [plaza arch](plaza-arch.png) → [grand hotel](grand-hotel.png) → [fountain](fountain.png) → [city hall](city-hall.png) → [parade stand](parade-stand.png) → [statue row](statue-row.png) → [champions podium](champions-podium.png)                                                                                                                                                                                       | You won      |
 
-The exit sign frames a glimpse of the next district. Streets 5 and 10 keep the film posters behind their sign. Some restarts hold the camera early, so the sign comes **before** the posters. The route still controls progression. Changing the sign only changes the view.
+The exit sign frames a glimpse of the next district. Streets 5 and 10 and Bank Row keep the film posters behind their sign. Some restarts hold the camera early, so the sign comes **before** the posters. The route still controls progression. Changing the sign only changes the view.
 
 ## Paint a section
 

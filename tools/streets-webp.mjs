@@ -1,5 +1,5 @@
-// Record docs/streets.webp: the opening two seconds of every shipped street, one after another, at the
-// 4:3 shape of the screen. Build first, then run from the repository root:
+// Record docs/streets.webp: the opening two seconds of every shipped street, in the order of the
+// menu, at the 4:3 shape of the screen. Build first, then run from the repository root:
 //   node tools/streets-webp.mjs [output.webp]
 // It needs ImageMagick (magick) and libwebp (img2webp).
 import { execFileSync } from 'node:child_process';
@@ -13,7 +13,7 @@ import fontUrl from '../dist/compiled-font.js';
 import { game as createGame } from '../dist/game/game.js';
 import { cosmeticRandom } from '../dist/playfield/chatter.js';
 import { canvasFont } from '../dist/rendering/canvas-font.js';
-import { SHIPPED_STREETS } from '../dist/streets/shipped-streets.js';
+import { SHIPPED_ROUTE } from '../dist/streets/shipped-streets.js';
 import { StopRun } from '../dist/testing/stop-run.js';
 import { testHost } from '../dist/testing/test-host.js';
 
@@ -37,8 +37,8 @@ const PLAY = new Map([
   [33, [['release', 'ArrowRight']]],
 ]);
 
-/** The pictures of one street, update by update, from a fresh game with a short scripted fight. */
-async function opening(streetIndex) {
+/** The pictures of one stage, update by update, from a fresh game with a short scripted fight. */
+async function opening(streetIndex, stageNumber) {
   const pictures = [];
   let latest;
 
@@ -56,7 +56,7 @@ async function opening(streetIndex) {
 
       if (boundary === 'stage.setup') {
         game.session.active.streetIndex = streetIndex;
-        game.session.active.stageNumber = streetIndex + 1;
+        game.session.active.stageNumber = stageNumber;
       }
 
       if (boundary !== 'stage.frame.after') {
@@ -89,8 +89,9 @@ async function opening(streetIndex) {
 const folder = mkdtempSync(join(tmpdir(), 'streets-webp-'));
 const frames = [];
 
-for (let street = 0; street < SHIPPED_STREETS.length; street++) {
-  const pictures = await opening(street);
+// The menu counts the streets by their place on the route.
+for (const [place, street] of SHIPPED_ROUTE.entries()) {
+  const pictures = await opening(street, place + 1);
 
   for (let index = 0; index < PICTURES; index++) {
     const { width, height, pixels } = pictures[Math.floor((index * UPDATES) / PICTURES)];

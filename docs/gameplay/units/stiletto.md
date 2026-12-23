@@ -2,7 +2,7 @@
 
 [Gameplay](../index.md) › [Units](index.md) › [Weapons and pickups](objects.md)
 
-![A pink lump](../../../assets/graphics/sprites/street-girl/thrown-stiletto.png)
+![A pink high-heeled shoe](../../../assets/graphics/sprites/street-girl/thrown-stiletto.png)
 
 A shoe with a heel like a nail. See the [sprites](../../../assets/graphics/sprites/street-girl/). The rules live in [stiletto.ts](../../../src/units/projectiles/stiletto.ts).
 
@@ -16,4 +16,4 @@ A tooth. It whistles as it flies.
 
 ## Where
 
-Any street with one of the girls.
+Any street with one of the [girls](street-girl.md#where).

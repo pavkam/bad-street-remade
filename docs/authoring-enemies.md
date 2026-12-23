@@ -126,7 +126,7 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 
 In your [street](authoring-streets.md), set `units: [stomper]`. Inside a checkpoint write `yield* scene.spawn(stomper, 'Stomper')`. A single entrance needs no direction. The playfield chooses when there is space and creates a fresh actor for each arrival.
 
-An enemy added to the shipped cast also needs two things that live outside its file. Its [face on the status panel](../src/hud/hud.ts) is picked by name, with the bulldog standing in until it has one. Its [small talk](../src/playfield/chatter.ts) is listed there too; a kind with no lines keeps quiet.
+An enemy added to the shipped cast also needs a few things that live outside its file. List it last in [the cast](../src/units/families.ts) and among [the lab's volunteers](../examples/punch-lab/settings.ts). Its [face on the status panel](../src/hud/hud.ts) is picked by name, with the bulldog standing in until it has one. Its [small talk](../src/playfield/chatter.ts) is listed there too; a kind with no lines keeps quiet.
 
 ## Attributes
 
@@ -251,6 +251,7 @@ Use `canStrike(target, hit)` to choose opponents per move and `acceptsHit(hit, a
 - `height`: how high above the ground it strikes, or a range `{ top: 80, bottom: 20 }`. It lands when it overlaps the `hurt` of the pose the target shows.
 - `damage`: the health it costs the player; none if not stated.
 - `contactAhead`: how far ahead of the attacker the target is held while the hit lasts. Leave it out and the target stays where it is.
+- `atHead: true`: it needs the target's head, so it falls short of one with `headOutOfReach`.
 - `impact`: what the target does.
 
 | `Impact`      | What the target does                                                                                                         |
@@ -268,8 +269,10 @@ Use `canStrike(target, hit)` to choose opponents per move and `acceptsHit(hit, a
 | `Combination` | Pulled in again and again while the attacker's combination goes on, one health cost each; ends when it ends.                 |
 | `HeldStrike`  | Held and struck over and over (it sways to and fro) until the attacker finishes with a slam.                                 |
 | `Transform`   | Drawn into the fight cloud and spun there until the attack that holds it ends.                                               |
+| `Dust`        | Dirt in the eyes: stands rubbing them for a moment. It costs no health and works once on each fighter.                       |
+| `Smother`     | A cat on the face. Only the cat deals it and only the player answers it.                                                     |
 
-The player answers four of them: `Combination` (he falls, and it costs him the hit's `damage`), `Lift` (spun round first, then the same), `Linked` (thrown along an arc) and `Knockdown` (slides along the ground); the last two cost him the game's price of a knockdown. The others are his own blows and pass him by, so give an enemy's hit one of the four.
+The player answers five of them: `Combination` (he falls, and it costs him the hit's `damage`), `Lift` (spun round first, then the same), `Linked` (thrown along an arc) and `Knockdown` (slides along the ground); the last two cost him the game's price of a knockdown. The fifth is `Smother`: he staggers about blind while the cat claws him, and it costs him the hit's `damage`. That one is the cat's, and the others are his own blows and pass him by, so give an enemy's hit one of the first four.
 
 An enemy answers these by itself, and loses its health inside the reaction. To answer differently:
 
@@ -310,7 +313,7 @@ Four things can be on the street beside the player, and at most two of them are 
 | `Player`         | 72                       | The player's own pictures.                                                                   | One holder.                                         |
 | `Prop`           | 24                       | A thrown or held thing up to about 24 wide (the pebble is 16).                               | One prop at a time, of any kind.                    |
 
-An ordinary or tall enemy that finds no room is dropped and the street goes on without it. The others wait. The reasons stand beside the sizes in [`unit-size.ts`](../src/units/unit-size.ts).
+While two enemies are out, the next one waits for one to leave. An ordinary or tall enemy that cannot fit beside the one that is out (a biker fills both places) is dropped, and the street goes on without it. The other sizes wait. The reasons stand beside the sizes in [`unit-size.ts`](../src/units/unit-size.ts).
 
 ## What a unit can use
 

@@ -34,7 +34,7 @@ The [grab and swing](../tests/gameplay/swing.test.mjs) has its own cases. What e
 
 ## Streets
 
-[The itinerary](../tests/gameplay/streets.json) is in shipped street order. Each street lists its stretches starting at checkpoint zero. A stretch stores its restart column, seconds left on restart, end gate and the waves before the next checkpoint. Write these facts from the [intended play](gameplay/streets/index.md). A change near the exit belongs in one stretch even though the earlier starts all play through it.
+[The itinerary](../tests/gameplay/streets.json) is in the order of `SHIPPED_STREETS`, and so are the street numbers in test names: 11 is Bank Row, 12 the Strip, 13 Bingo Avenue and 14 the Plaza. Each street lists its stretches starting at checkpoint zero. A stretch stores its restart column, seconds left on restart, end gate and the waves before the next checkpoint. Write these facts from the [intended play](gameplay/streets/index.md). A change near the exit belongs in one stretch even though the earlier starts all play through it.
 
 Each line lists events in order up to a wait, a repeated wave, a checkpoint or the end. A checkpoint separates stretches even when the script continues immediately. The [controlled encounter](../tests/gameplay/streets.test.mjs) admits every requested unit. It holds each obstacle for one update, then advances the camera past the mark or clears the requested group. This exercises the repeat and its release with no dependency on fighting speed.
 

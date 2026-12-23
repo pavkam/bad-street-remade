@@ -2,11 +2,9 @@
 
 [Gameplay](../index.md) › [Units](index.md) › [Enemies](enemies.md)
 
-![A woman in pink](../../../assets/graphics/sprites/street-girl/walk-long-stride.png)
+![A woman with a mountain of blonde hair, a pink jacket and one shoe](../../../assets/graphics/sprites/street-girl/walk-long-stride.png)
 
-One of the [pimp](pimp.md)'s girls, with a handbag and a spare shoe. See the [sprites](../../../assets/graphics/sprites/street-girl/). The rules live in [street-girl.ts](../../../src/units/enemies/street-girl.ts).
-
-She has a mountain of teased blonde hair, hoop earrings, a pink leopard jacket, one shoe on and a handbag on a chain.
+One of the [pimp](pimp.md)'s girls, with a mountain of teased blonde hair, hoop earrings, a pink leopard jacket, a handbag on a chain and one shoe on. The other one is for you. See the [sprites](../../../assets/graphics/sprites/street-girl/). The rules live in [street-girl.ts](../../../src/units/enemies/street-girl.ts).
 
 ## Health
 
@@ -18,11 +16,11 @@ She fixes her hair, walks up at Granny's pace and either swings her handbag or b
 
 ## Attacks
 
-| Attack  | Reach          | What it costs you |
-| ------- | -------------- | ----------------- |
-| Handbag | Close          | A tooth           |
-| Gum     | Close          | A tooth           |
-| Shoe    | Across the way | A tooth           |
+| Attack  | Reach                    | What it costs you |
+| ------- | ------------------------ | ----------------- |
+| Handbag | Close                    | A tooth           |
+| Gum     | Close                    | A tooth           |
+| Shoe    | A good stretch of street | A tooth           |
 
 ## What your moves do
 
@@ -34,8 +32,8 @@ Out of fangs, she lies still and disappears. When the pimp is down, or the stree
 
 ## Face, sounds and words
 
-She has her own face on the panel. Her handbag swishes and jingles on its chain, and her shoe whistles as it flies. Small talk: `meh`, `hmph`, `rude`.
+She has her own face on the panel. Her handbag swishes and jingles on its chain, and her shoe whistles as it flies. Small talk: "meh", "hmph", "rude", "wha", "ow", "ha".
 
 ## Where
 
-In the order of the route: [the Strip](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza), [Seven](../streets/index.md#street-seven) and [the Plaza](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza). A [pimp](pimp.md) can also call them in on Street Ten.
+In the order of the route: [the Strip](../streets/the-strip.md), [Seven](../streets/index.md#street-seven) and [the Plaza](../streets/the-plaza.md). A [pimp](pimp.md) can also call them in on Street Ten.

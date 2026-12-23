@@ -24,13 +24,15 @@ Use the game's own title, streets and sprites as the visual reference. Think ink
 
 Check the art at the game's native size and at the displayed aspect ratio. Can you tell what happened from the silhouette? Can you still read the score in the middle of the commotion? If the answer to either is no, simplify the picture.
 
-## Ten bad neighborhoods
+## Fourteen bad neighborhoods
 
-![The brawler picks a fight outside the pizza shop, the zoo, the laundromat and seven more street landmarks.](streets.webp)
+![The brawler picks a fight outside the pizza shop, the zoo, the laundromat and eleven more street landmarks.](streets.webp)
 
-This loop shows a couple of seconds from each [street](../assets/graphics/panoramas/README.md). Each clip starts a fresh game, so you can compare the openings in street number order. Record it again with [the street recorder](../tools/streets-webp.mjs) after changing a street’s opening or the panel.
+This loop shows a couple of seconds from each [street](../assets/graphics/panoramas/README.md). Each clip starts a fresh game, so you can compare the openings. Record it again with [the street recorder](../tools/streets-webp.mjs) after changing a street’s opening or the panel.
 
-Streets 1 and 6 share a layout. On the first, the pizza shop has enough empty boxes to build another floor. On the sixth, the cinema lights shine in the puddles and the rats have popcorn. Give each block a landmark you can recognize at a glance. Leave the scraps along the curb so you can still see a low kick coming.
+The brawl starts at the pizza shop, the zoo, the laundromat, the docks and the basketball court. It puts on airs along Bank Row and at the Ritz, loses them on the neon Strip and lands in the scrapyard. Then come the fair, the noodle bars, Bingo Avenue and the boxing gym, and the Plaza has dressed up for the winner.
+
+Every stop has a joke of its own. The pizza shop has enough empty boxes to build another floor. Outside the Ritz the cinema lights shine in the puddles and the rats have popcorn. Give each block a landmark you can recognize at a glance. Leave the scraps along the curb so you can still see a low kick coming.
 
 ## The street cast
 
@@ -46,17 +48,23 @@ This loop draws the game’s HUD through a staged fight, so you can see lost tee
 
 The [HUD](../src/hud/hud.ts) hangs on a brick wall. The grinning brawler stands for the player. Give him eyebrows thick enough to lift weights and a chin with its own biceps. Keep that jaw in place when he blinks or sees stars. The other end of the panel belongs to whoever is being fought, with a portrait that has its own idle gag and dazed face. The bulldog is the house mascot and stands in when nobody is.
 
-| Opponent   | Idle gag                             | Seeing stars                       |
-| ---------- | ------------------------------------ | ---------------------------------- |
-| Thug       | The shades slide down his nose       | Shades askew, teeth on show        |
-| Granny     | Her glasses glint as she plots       | The false teeth leave without her  |
-| Shorty     | He peeks out from under the hat      | The hat pops off a lumpy bald head |
-| Bruiser    | A gold tooth in a wide, gritted grin | The pompadour flops                |
-| Dribbler   | A basketball lands in his locks      | Spiral eyes and locks everywhere   |
-| Biker      | The visor goes up                    | A cracked visor and crossed eyes   |
-| Black Belt | A mighty kiai                        | The hair flops over the headband   |
-| Gorilla    | A big toothy grimace                 | Eyes wide, tongue hanging out      |
-| Bulldog    | Pants                                | A bandaged brow                    |
+| Opponent    | Idle gag                                     | Seeing stars                               |
+| ----------- | -------------------------------------------- | ------------------------------------------ |
+| Thug        | The shades slide down his nose               | Shades askew, teeth on show                |
+| Granny      | Her glasses glint as she plots               | The false teeth leave without her          |
+| Shorty      | He peeks out from under the hat              | The hat pops off a lumpy bald head         |
+| Bruiser     | A gold tooth in a wide, gritted grin         | The pompadour flops                        |
+| Dribbler    | A basketball lands in his locks              | Spiral eyes and locks everywhere           |
+| Biker       | The visor goes up                            | A cracked visor and crossed eyes           |
+| Black Belt  | A mighty kiai                                | The hair flops over the headband           |
+| Gorilla     | A big toothy grimace                         | Eyes wide, tongue hanging out              |
+| Bulldog     | Pants                                        | A bandaged brow                            |
+| Businessman | He bawls into a phone the size of a brick    | Hair on end, tongue out, still on the line |
+| Old man     | He nods off and blows a bubble with his nose | The cap flies off a bald head              |
+| Cat lady    | She shuts her eyes and puckers up            | The curlers fly off without her            |
+| Cat         | It licks a paw as if nothing happened        | Every hair on end                          |
+| Pimp        | He fans himself with banknotes               | The hat crumples and the tongue hangs out  |
+| Street girl | She files her nails                          | The gum bursts all over her face           |
 
 - Each pair of yellow underpants on the clothesline is a life. The high-score panel hangs a sausage out of the dog's reach.
 - The player has square teeth. The opponent has fangs. Count the remaining teeth to read stamina. An empty mouth still has gums. When the opponent leaves, the whole mouth disappears.

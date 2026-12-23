@@ -2,11 +2,9 @@
 
 [Gameplay](../index.md) › [Units](index.md) › [Enemies](enemies.md)
 
-![An old man in a green coat](../../../assets/graphics/sprites/old-man/walk-long-stride.png)
+![An old man in a flat cap and a green overcoat, leaning on a cane](../../../assets/graphics/sprites/old-man/walk-long-stride.png)
 
-He is out for his walk and the street is in his way. See the [sprites](../../../assets/graphics/sprites/old-man/). The rules live in [old-man.ts](../../../src/units/enemies/old-man.ts).
-
-He wears a flat cap, round glasses, a white moustache and an old green overcoat, and leans on a walking cane.
+He is out for his walk and the street is in his way. He wears a flat cap, round glasses, a white moustache and an old green overcoat, and leans on a walking cane. See the [sprites](../../../assets/graphics/sprites/old-man/). The rules live in [old-man.ts](../../../src/units/enemies/old-man.ts).
 
 ## Health
 
@@ -30,7 +28,7 @@ The cane does not take sides. A thug between you and him gets it too.
 
 ## What your moves do
 
-Every attack that works on [Granny](granny.md) works on him the same way, but none of them scores: a blow on him earns nothing, loses you the 500 and brings out the cane. Let go of him after a knee drive and the cane is already coming down.
+Every attack that works on [Granny](granny.md) works on him the same way, except the dust kick: he does not so much as blink. None of them scores: a blow on him earns nothing, loses you the 500 and brings out the cane. Let go of him after a knee drive and the cane is already coming down.
 
 ## Leaving and dying
 
@@ -38,8 +36,8 @@ Out of fangs, he lies still and disappears. After twenty seconds or so, or when 
 
 ## Face, sounds and words
 
-He has his own face on the panel. His cane whooshes and knocks. Small talk: `hmph`, `meh`, `wha`, `rude`, `oi`.
+He has his own face on the panel. His cane whooshes and knocks. Small talk: "hmph", "meh", "wha", "rude", "oi", "ha".
 
 ## Where
 
-In the order of the route: [Two](../streets/index.md#street-two), [Nine](../streets/index.md#street-nine) and [Bingo Avenue](../streets/index.md#bank-row-the-strip-bingo-avenue-and-the-plaza).
+In the order of the route: [Two](../streets/index.md#street-two), [Nine](../streets/index.md#street-nine) and [Bingo Avenue](../streets/bingo-avenue.md).

@@ -1,65 +1,119 @@
+<div align="center">
+
+<img src="assets/page/icon-192.png" width="128" alt="The brawler's face: blond spikes, blue eyes and a great many teeth">
+
 # Bad Street Brawler Remade
 
-A browser remake of **Bad Street Brawler** (© 1987 Beam Software), programmed by Andrew Davie and David Pentecost with art by Russel Comte. This edition has a new illustrated opening, lobby, high-score table and HUD. All fourteen streets run with their artwork, music, encounters and controls. A Canvas presents the frames and Web Audio plays the music and the percussion of the fight.
+**One man. No shirt. Fourteen bad streets.**
 
-**Everything has to be ridiculous.** See the [art direction](docs/art-direction.md) for the slapstick, pixel art and the reason your spare lives are hanging on a clothesline.
+A ridiculous side-scrolling brawler that runs in your browser.
 
-## Play
+### [▶ Play it now](https://pavkam.dev/bsb/)
 
-[Play Bad Street Brawler Remade in your browser](https://pavkam.dev/bsb/).
+[![The brawler fighting his way through the city](docs/media/trailer.webp)](https://pavkam.dev/bsb/)
 
-To run it locally, use Node.js 22.18 or a newer 22.x release.
+[Watch it with sound](docs/media/trailer.mp4)
+
+</div>
+
+You are a blond man in yellow underpants, and the city has let itself go. Walk right. Hit whoever deserves it. Try not to hit Granny, however much she asks for it.
+
+There is nothing to install and nothing to sign up for. Open [pavkam.dev/bsb](https://pavkam.dev/bsb/), press **Enter** and start swinging.
+
+|                                                                              |                                                                                               |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| ![The cat is on his face and the cat lady is calling it](docs/media/cat.png) | ![The Dribbler gets a piledriver next to a thug who already had one](docs/media/dribbler.png) |
+| ![Granny in a fight cloud above his head](docs/media/fight-cloud.png)        | ![Two gorillas and a banana in front of a clown](docs/media/gorilla.png)                      |
+| ![The old man shouts DAMN KIDS!](docs/media/old-man.png)                     | ![A kick that lands on a thug and on Granny, who shouts BRUTE!](docs/media/granny.png)        |
+
+## Who is out there
+
+<table>
+<tr>
+<td align="center" valign="bottom" width="20%"><a href="docs/gameplay/units/thug.md"><img src="assets/graphics/sprites/thug/walk-long-stride.png" height="110" alt="Thug"></a><br><b>Thug</b><br><sub>White hair, sharp suit, sharper knife.</sub></td>
+<td align="center" valign="bottom" width="20%"><a href="docs/gameplay/units/shorty.md"><img src="assets/graphics/sprites/shorty/walk-long-stride.png" height="110" alt="Shorty"></a><br><b>Shorty</b><br><sub>Leaves you a bomb. Or a heart. Guess.</sub></td>
+<td align="center" valign="bottom" width="20%"><a href="docs/gameplay/units/dribbler.md"><img src="assets/graphics/sprites/dribbler/dribble-ball-at-waist.png" height="110" alt="Dribbler"></a><br><b>Dribbler</b><br><sub>Too tall to slap. Aims for your face.</sub></td>
+<td align="center" valign="bottom" width="20%"><a href="docs/gameplay/units/gorilla.md"><img src="assets/graphics/sprites/gorilla/walk-knuckles-down.png" height="110" alt="Gorilla"></a><br><b>Gorilla</b><br><sub>Brought his own bananas.</sub></td>
+<td align="center" valign="bottom" width="20%"><a href="docs/gameplay/units/black-belt.md"><img src="assets/graphics/sprites/black-belt/guard-fists-raised.png" height="110" alt="Black Belt"></a><br><b>Black Belt</b><br><sub>Rolls through you and leaves you dizzy.</sub></td>
+</tr>
+<tr>
+<td align="center" valign="bottom" width="20%"><a href="docs/gameplay/units/bruiser.md"><img src="assets/graphics/sprites/bruiser/walk-long-stride.png" height="110" alt="Bruiser"></a><br><b>Bruiser</b><br><sub>Cannot be lifted. Leads with the belly.</sub></td>
+<td align="center" valign="bottom" width="20%"><a href="docs/gameplay/units/businessman.md"><img src="assets/graphics/sprites/businessman/walk-long-stride.png" height="110" alt="Businessman"></a><br><b>Businessman</b><br><sub>Will put you on hold with a flying phone.</sub></td>
+<td align="center" valign="bottom" width="20%"><a href="docs/gameplay/units/pimp.md"><img src="assets/graphics/sprites/pimp/walk-long-stride.png" height="110" alt="Pimp"></a><br><b>Pimp</b><br><sub>Shouts CANDY! and Candy comes.</sub></td>
+<td align="center" valign="bottom" width="20%"><a href="docs/gameplay/units/street-girl.md"><img src="assets/graphics/sprites/street-girl/gum-big.png" height="110" alt="Street girl"></a><br><b>Street girl</b><br><sub>Mind the bubble gum.</sub></td>
+<td align="center" valign="bottom" width="20%"><a href="docs/gameplay/units/biker.md"><img src="assets/graphics/sprites/biker/ride-leaning-forward.png" height="110" alt="Biker"></a><br><b>Biker</b><br><sub>Not stopping for you or anyone.</sub></td>
+</tr>
+</table>
+
+[Meet everybody](docs/gameplay/units/index.md), with their tempers, their weak spots and what they shout.
+
+### Best left alone
+
+<table>
+<tr>
+<td align="center" valign="bottom" width="20%"><a href="docs/gameplay/units/granny.md"><img src="assets/graphics/sprites/granny/walk-long-stride.png" height="110" alt="Granny"></a><br><b>Granny</b><br><sub>Hit her once and she remembers the handbag.</sub></td>
+<td align="center" valign="bottom" width="20%"><a href="docs/gameplay/units/old-man.md"><img src="assets/graphics/sprites/old-man/cane-raised.png" height="110" alt="Old man"></a><br><b>Old man</b><br><sub>DAMN KIDS! That is you. Move.</sub></td>
+<td align="center" valign="bottom" width="20%"><a href="docs/gameplay/units/cat-lady.md"><img src="assets/graphics/sprites/cat-lady/walk-long-stride.png" height="110" alt="Cat lady"></a><br><b>Cat lady</b><br><sub>Only wants her cat back.</sub></td>
+<td align="center" valign="bottom" width="20%"><a href="docs/gameplay/units/cat.md"><img src="assets/graphics/sprites/cat/leaping-bite.png" height="110" alt="Cat"></a><br><b>Cat</b><br><sub>Loves your face. Will not let go of it.</sub></td>
+<td align="center" valign="bottom" width="20%"><a href="docs/gameplay/units/bulldog.md"><img src="assets/graphics/sprites/bulldog/bark-mouth-open.png" height="110" alt="Bulldog"></a><br><b>Bulldog</b><br><sub>Bites, but melts when you grab him gently.</sub></td>
+</tr>
+</table>
+
+They will not leave _you_ alone. That is the joke.
+
+## How to fight
+
+| Key                   | What it does                      |
+| --------------------- | --------------------------------- |
+| **← →**               | Walk                              |
+| **↑**, **↓**          | Jump, crouch                      |
+| **Enter** or **Ctrl** | Attack, in the direction you hold |
+| **Esc**               | Pause                             |
+| **F1**, **F2**        | All sound, music                  |
+
+Hold an arrow and hit attack. **Forward** and **up** change from street to street: a headbutt here, a piledriver there, a slap on Bank Row, dirt in the face on the Strip. **Back** is always a spinning kick, and **down** grabs whatever is low enough to bite you. [All the moves](docs/gameplay/units/player.md#attacks-by-street).
+
+On a Mac, use **Enter** to attack: **Ctrl** with an arrow switches desktops.
+
+## Fourteen bad streets
+
+![The fourteen streets, one after another](docs/streets.webp)
+
+It starts outside a pizza place and ends on a winner's podium. On the way are the zoo, the laundromat, the docks, a basketball court, the bank, the casino, a scrapyard, a funfair and a bingo hall. Some corners hold you until everybody on them is lying down, and each street has places to start again when it is you who is lying down. [The whole route](docs/gameplay/streets/index.md).
+
+## Beat somebody
+
+<img src="docs/media/high-scores.png" width="420" align="right" alt="The score table, with Granny holding up a trophy and shouting SHARE!">
+
+Your scores stay on the table in your browser. When you are done, Granny shouts **SHARE!**: click her bubble, or press **S**, and send your score to somebody who thinks they can do better.
+
+<br clear="right">
+
+## Take it apart
+
+The game is written in TypeScript and draws on a plain canvas. It needs Node.js 22.18 or a newer 22.x release:
 
 ```sh
 npm ci
 npm start
 ```
 
-Open [the local game](http://127.0.0.1:8088) or the hosted version. The title opens as soon as the page loads; sound starts with your first key press or tap. Click or tap a menu item, or move with **↑ ↓** and press **Enter** to select. Use **← →** to change the stage and audio settings. **Controls** shows the moves and **High Scores** opens the standings.
+Then open [the local game](http://127.0.0.1:8088).
 
-Move with the arrows. Hold a direction and press **Enter**, **Numpad 5** or either **Ctrl** to attack. On macOS, Ctrl with an arrow switches desktops or opens Mission Control by default, so use **Enter** there or turn those shortcuts off. Press **Esc** for the pause menu. Change **All Sound** or **Music**, look up the controls or check the standings. Press **Esc** to go back and **Esc** again to resume. Choose **Main Menu** and confirm to leave the current game.
+**Punch Lab** (`npm run lab`, or **Ctrl+F1** in the game) is the gym: pick an opponent by their picture, try every move on them, look at each animation one drawing at a time and hear every sound with the blow that makes it. [What is in the lab](examples/punch-lab/README.md).
 
-Your high scores stay in your browser. Click Granny's **Share!** bubble on the score table, or press **S**, to [send your score](docs/gameplay/scoring.md#tell-everyone) to somebody who thinks they can beat it.
-
-See the [game rules](docs/gameplay/index.md) for attacks, enemies, checkpoints, the street route, scoring and sound.
+| I want to…                 | Start here                                                                                      |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| know how the game plays    | [Gameplay](docs/gameplay/index.md)                                                              |
+| see how it is built        | [Architecture](docs/architecture.md)                                                            |
+| add an enemy               | [Create an enemy](docs/authoring-enemies.md), then [make it move well](docs/authoring-units.md) |
+| build a street             | [Write a street](docs/authoring-streets.md)                                                     |
+| draw something for it      | [Art direction](docs/art-direction.md): everything has to be ridiculous                         |
+| make a noise               | [Sounds and music](src/sounds/README.md)                                                        |
+| check that I broke nothing | [Tests](tests/README.md)                                                                        |
 
 ## Credits
 
-Choose **Credits** on the main menu: the game's sign with the authors of the original, then the makers of the remake. The prizefighting cat on the main menu opens this repository.
+Made by **Alexandru Ciobanu**, with illustrations made with OpenAI ImageGen and adapted for the game, and [Press Start 2P](assets/README.md#screen-text) by CodeMan38 on every sign.
 
-| Bad Street Brawler · © 1987 Beam Software          | Bad Street Brawler Remade                                                  |
-| -------------------------------------------------- | -------------------------------------------------------------------------- |
-| **Programming** · Andrew Davie and David Pentecost | **Browser remake** · Alexandru Ciobanu                                     |
-| **Art** · Russel Comte                             | **New illustrations** · Made with OpenAI ImageGen and adapted for the game |
-| **Publisher** · Mindscape                          | **Font** · [Press Start 2P](assets/README.md#screen-text) by CodeMan38     |
-
-## Punch Lab
-
-Run `npm run lab` to open a separate [one-screen test street](examples/punch-lab/README.md). Send in an opponent, change your attacks while you play, watch every animation picture by picture, hear each sound with the attack that makes it and open any street in god mode. The rubber chicken is off duty.
-
-For longer streets, browse the [scenery catalogue](assets/graphics/panoramas/README.md) and [join sections in a street definition](docs/authoring-streets.md#the-picture).
-
-## Change the game
-
-Use the [documentation index](docs/README.md) to find the guide and agent skill for your change. The [architecture tour](docs/architecture.md) explains how the game, playfield, units and streets work together.
-
-- [Create a unit](docs/authoring-enemies.md) and [inspect its motion](docs/authoring-units.md). Try `npm run --silent motion -- --unit player --move walk --at 500` for the drawings around the heel plant, a contact sheet and measurements in JSON.
-- [Write a street](docs/authoring-streets.md) with its own cast, script, checkpoints and scenery.
-- [Work on the UI](.agents/skills/authoring-ui/SKILL.md) or [write music and effects](src/sounds/README.md). Listen to changes in [Punch Lab](examples/punch-lab/README.md#hear-a-move-over-the-music).
-
-## Check it
-
-| Command                    | Scope                                                                                      |
-| -------------------------- | ------------------------------------------------------------------------------------------ |
-| `npm run test:gameplay`    | [Movement, combat, street progression, camera and shake](docs/verifying-gameplay.md)       |
-| `npm run verify`           | Build, types, lint, formatting and the full Node test suite, including gameplay            |
-| `npm run test:e2e:browser` | [Chromium checks](tests/browser-e2e/README.md) for the page, controls, rendering and audio |
-| `npm run check:tools`      | [Motion Studio](tools/README.md#motion-studio) and its command-line output                 |
-
-Install Chromium once with `npx playwright install chromium --only-shell`. Run build and test commands one at a time in each checkout because they share `dist/`. GitHub Actions runs verification and Chromium on pushes and pull requests.
-
-The [test guide](tests/README.md) explains how to narrow failures. The [gameplay guide](docs/gameplay/index.md) and the tests define how the game behaves.
-
-## Publish
-
-[Game verification](.github/workflows/verify.yml) publishes the game to GitHub Pages after both the standard checks and Chromium pass on `main`. To republish the current version, choose **Actions → Game verification → Run workflow** and select `main`. The game's one address is [pavkam.dev/bsb](https://pavkam.dev/bsb/), a page of the main site that shows this build in a frame and carries the same icons and card. The project's own Pages address only holds the files and sends visitors there. Keep asset paths relative to the document so they work locally and in the project's folder.
+It is a loving reinvention of **Bad Street Brawler** (© 1987 Beam Software, published by Mindscape), programmed by Andrew Davie and David Pentecost with art by Russel Comte.

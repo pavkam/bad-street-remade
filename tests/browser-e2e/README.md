@@ -24,6 +24,10 @@ Independent [gameplay checks](../../docs/verifying-gameplay.md) exercise the und
 
 [hud.spec.mjs](hud.spec.mjs) compares the menu, the stage card, scrolling entry and first street. It checks the player and leader panels, clock and enemy bar on Chromium screenshots and compares each complete frame with Node. It also samples the HUD again after resizing the canvas from 960 × 720 to 640 × 480. The PNGs go into the test’s folder under test-results/browser/ for inspection. [The HUD pixel tests](../hud-visual.test.mjs) use stand-in artwork to check every stamina level, blinking digits and the boundary with the street.
 
+[share.spec.mjs](share.spec.mjs) checks that the high scores survive a reload, that Granny shares the best one by key, click and share sheet, and that the page has its icons, its picture for other sites and its public address. [viewport.spec.mjs](viewport.spec.mjs) checks loading, the canvas at several window sizes, sound that waits for the first key and shortcuts that stay with the browser.
+
+[lurker-page.spec.mjs](lurker-page.spec.mjs) and [promenade-page.spec.mjs](promenade-page.spec.mjs) build pages of their own from [the examples](../../examples) and play them. [motion.spec.mjs](motion.spec.mjs) opens the offline viewer of [Motion Studio](../../tools/README.md#motion-studio).
+
 ## Web Audio
 
 [sound-fingerprints.spec.mjs](sound-fingerprints.spec.mjs) plays every cue offline through the shipped synthesizer and sink and compares it with [the committed fingerprints](../sound-fingerprints/). Rewrite them only with `npm run sounds:update`.

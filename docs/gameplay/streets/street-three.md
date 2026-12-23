@@ -8,20 +8,20 @@ Past a laundromat, a dry cleaner, a heap of lost socks, an alley full of foam, a
 
 ## At a glance
 
-|                    |                                                                                                                                                                |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Clock              | Five minutes                                                                                                                                                   |
-| Restart points     | The start; one a bit under a fifth of the way (a minute); one about halfway (two minutes and ten seconds)                                                      |
-| Up and Attack      | The rising low blow                                                                                                                                            |
-| Forward and Attack | The turning knee                                                                                                                                               |
-| Back and Attack    | The spinning kick                                                                                                                                              |
-| You meet           | [thugs](../units/thug.md), [Shorty](../units/shorty.md), [Granny](../units/granny.md), [a bulldog](../units/bulldog.md), [Black Belts](../units/black-belt.md) |
+|                    |                                                                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clock              | Five minutes                                                                                                                                                  |
+| Restart points     | The start; one a bit under a fifth of the way (a minute); one about halfway (two minutes and ten seconds)                                                     |
+| Up and Attack      | The rising low blow                                                                                                                                           |
+| Forward and Attack | The turning knee                                                                                                                                              |
+| Back and Attack    | The spinning kick                                                                                                                                             |
+| You meet           | [thugs](../units/thug.md), [Shorty](../units/shorty.md), [Granny](../units/granny.md), [bulldogs](../units/bulldog.md), [Black Belts](../units/black-belt.md) |
 
 The time beside a restart point is what it takes off the clock.
 
 ## How it plays
 
-The lists give the order of the script. A walker called while both places on the street are taken [is skipped](encounters.md#room-on-the-street), so you won't always meet everyone.
+The lists give the order of the script. With two others already on the street, the next one [waits for room](encounters.md#when-an-entrance-is-blocked), and a wave that keeps coming skips a turn.
 
 **First stretch**
 

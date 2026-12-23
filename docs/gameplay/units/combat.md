@@ -6,7 +6,7 @@ A strike uses the positions and poses both fighters last showed. The edge of the
 
 ## Choosing a target
 
-Enemies attack the player. The player can strike enemies and certain objects. A strike tries the [newest arrival first](index.md#who-acts-first) and stops at the first opponent in reach who can take that hit. A move with several striking poses can try again. Someone in a protected reaction can be passed over. A fighter who has no response to a particular blow also lets it pass.
+Enemies strike the player. Only the [old man](old-man.md) is less choosy: his cane lands on everybody in front of it. The player can strike enemies and a burning [bomb](bomb.md). A strike tries the [newest arrival first](index.md#who-acts-first) and stops at the first opponent in reach who can take that hit. A move with several striking poses can try again. Someone in a protected reaction can be passed over. A fighter who has no response to a particular blow also lets it pass. So does the [Dribbler](dribbler.md) when a move goes for the head, because his is out of reach.
 
 ```mermaid
 flowchart TD

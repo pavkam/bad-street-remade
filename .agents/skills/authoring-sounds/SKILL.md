@@ -37,11 +37,11 @@ export const alleyTheme = track(
 
 Write positive durations in milliseconds. The score runs on the fixed steps of the [synthesizer](../../../src/audio/synthesizer.ts). Each instruction rounds independently to the nearest step, with a minimum of one. Count rounded steps when lining up phrases. Two steps make one [audio tick](../../../src/audio/time.ts). Use `hold` to carry a note without striking it again and `legato: true` to sound through the last step of a longer note.
 
-The [game](../../../src/game/game.ts) enqueues the theme once. The [lobby](../../../src/lobby/lobby.ts) starts it after the splash. The shipped `entersAfterMs: 32222` advances the parts silently into the refrain. Preserve that entrance and the shared position across the title, menu and streets. Calling `enqueue` again creates fresh parts.
+The [game](../../../src/game/game.ts) enqueues the theme once. The [lobby](../../../src/lobby/lobby.ts) starts it with the title menu. The shipped `entersAfterMs: 32222` advances the parts silently into the refrain. Preserve that entrance and the shared position across the menu and the streets. Calling `enqueue` again creates fresh parts.
 
 ## Fighting sounds are percussion
 
-Hits, grabs, swishes and falls are layered patches: see [writing a sound](../../../src/sounds/README.md#percussive-sounds). The pitched rules below apply to the jump, Granny's sounds, the award and the theme. Either kind is played from a recording, a WAV file in [assets/sounds](../../../assets/sounds). After any edit to a score run `npm run sounds:bake`, which makes the recordings again, and commit both.
+Hits, grabs, swishes and falls are layered patches: see [writing a sound](../../../src/sounds/README.md#percussive-sounds). The pitched rules below apply to the jump, Granny's sounds and the theme. Either kind is played from a recording, a WAV file in [assets/sounds](../../../assets/sounds). After any edit to a score run `npm run sounds:bake`, which makes the recordings again, and commit both.
 
 ## Write a pitched effect
 
@@ -81,7 +81,7 @@ Every cue has a [fingerprint](../../../tests/sound-fingerprints/) that the brows
 
 Run `npm run lab` and open [Sounds](http://127.0.0.1:8088/#sound). It plays every effect with the attack that makes it, over the street theme if asked. To audition the example pair in a scratch worktree, create `src/sounds/<theme>.ts` using `alley-theme` as the base name, export `alleyTheme` through the same index and enqueue `sounds.alleyTheme` in [the lab's sound desk](../../../examples/punch-lab/sound-desk.ts) before building the lab.
 
-Turn on **Street theme** and play the effect at several points of it. Try **Impact**, which sounds with other effects, and **Let go** during a looping sound. A new effect needs a moment in [sound-scenes.ts](../../../examples/punch-lab/sound-scenes.ts) if nobody makes it on an ordinary visit. **Save JSON** downloads the selected score. Replace the matching file and run `npm run sounds:bake` to use the edit. The [lab](../../../examples/punch-lab/README.md#hear-a-move-over-the-music) plays a moment as often as you like. Check the mix with other sounds in play.
+Turn on **Street theme** and play the effect at several points of it. Try **Street shake**, which sounds with other effects, and **Let go** during a looping sound. A new effect needs a moment in [sound-scenes.ts](../../../examples/punch-lab/sound-scenes.ts) if nobody makes it on an ordinary visit. **Save JSON** downloads the selected score. Replace the matching file and run `npm run sounds:bake` to use the edit. The [lab](../../../examples/punch-lab/README.md#hear-a-move-over-the-music) plays a moment as often as you like. Check the mix with other sounds in play.
 
 ```sh
 npm run build
