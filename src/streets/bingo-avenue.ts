@@ -31,8 +31,7 @@ import toGym from '../../assets/graphics/panoramas/to-gym.png';
 
 /**
  * Bingo Avenue, between the noodle bars and the gym, where the old man strolls and the cat lady
- * chases her cat. A street of double length: three stretches, two restart points and twice the
- * time. A sleepy street on a sunny afternoon: the bingo hall, a wool shop, tea rooms, a
+ * chases her cat. A sleepy street on a sunny afternoon: the bingo hall, a wool shop, tea rooms, a
  * chemist, a house of cat flaps, an allotment, a bandstand and a bus that is late.
  */
 export const bingoAvenue = street({

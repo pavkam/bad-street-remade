@@ -25,9 +25,8 @@ import statueRow from '../../assets/graphics/panoramas/statue-row.png';
 import championsPodium from '../../assets/graphics/panoramas/champions-podium.png';
 
 /**
- * The Plaza, after the gym: the last street of the route, and of double length: three stretches,
- * two restart points and twice the time. The city's square at night, dressed for a celebration: an
- * arch, a grand hotel, a fountain, city hall, a grandstand, statues and a winner's podium.
+ * The Plaza, after the gym: the last street of the route. The city's square at night, dressed for a
+ * celebration: an arch, a grand hotel, a fountain, city hall, a grandstand, statues and a winner's podium.
  */
 export const thePlaza = street({
   units: [thug, blackBelt, bruiser, biker, dribbler, businessman, pimp, streetGirl],

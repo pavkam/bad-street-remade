@@ -24,9 +24,8 @@ import casinoDoor from '../../assets/graphics/panoramas/casino-door.png';
 import toScrap from '../../assets/graphics/panoramas/to-scrap.png';
 
 /**
- * The Strip, between the Ritz and the scrapyard, where the pimp and his girls work. A street of
- * double length: three stretches, two restart points and twice the time. Neon at night on wet
- * paving: a club, a row of bars, a disco, a diner, a tattoo parlour, a cab rank and a casino.
+ * The Strip, between the Ritz and the scrapyard, where the pimp and his girls work. Neon at night on
+ * wet paving: a club, a row of bars, a disco, a diner, a tattoo parlour, a cab rank and a casino.
  */
 export const theStrip = street({
   units: [thug, dribbler, gorilla, granny, pimp, streetGirl],

@@ -24,8 +24,7 @@ import toRitz from '../../assets/graphics/panoramas/to-ritz.png';
 import filmPosters from '../../assets/graphics/panoramas/film-posters.png';
 
 /**
- * Bank Row, between the court and the Ritz, and the first street of double length: three stretches,
- * two restart points and twice the time. The financial street at early evening: the bank's steps, a
+ * Bank Row, between the court and the Ritz. The financial street at early evening: the bank's steps, a
  * broker's ticker, an armoured van, phone booths and a tower of glass.
  */
 export const bankRow = street({
