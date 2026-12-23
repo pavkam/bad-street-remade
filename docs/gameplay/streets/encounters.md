@@ -37,7 +37,7 @@ flowchart TD
     Wait --> Ask
 ```
 
-For example, on [Street Ten](index.md#street-ten) a rider can keep the next rider waiting even while the motorcycle is briefly hidden. Once the first rider leaves, the next request can succeed. A [failed throw](../units/objects.md) has its own outcome and never blocks the street's script.
+For example, on [Street Ten](index.md#street-ten) a rider can keep the next rider waiting even while the motorcycle is briefly hidden. Once the first rider leaves, the next request can succeed. When a wave of riders gives way to a fight on Street Ten or [the Plaza](index.md#bank-row-the-strip-bingo-avenue-and-the-plaza), the last rider is called off first, so he cannot keep the others out. A [failed throw](../units/objects.md) has its own outcome and never blocks the street's script.
 
 ## Timeouts
 

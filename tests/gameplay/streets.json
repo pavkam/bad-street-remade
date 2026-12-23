@@ -359,7 +359,8 @@
       "waves": [
         "pass 134",
         "retire all, biker, repeat until pass 268",
-        "biker, encounter-paused, thug-from-right margin-approach, thug-from-right repeated-approach, dribbler, clear dribbler",
+        "biker, encounter-paused, retire biker, clear biker",
+        "thug-from-right margin-approach, thug-from-right repeated-approach, dribbler, clear dribbler",
         "scrolling, retire all, checkpoint 2"
       ]
     },
@@ -370,7 +371,8 @@
       "waves": [
         "businessman, granny-from-right, pass 321",
         "retire all, shorty, pimp, biker, repeat until pass 415",
-        "biker, dribbler, bruiser, thug-from-right repeated-approach, thug-from-right margin-approach, biker, biker"
+        "biker, retire biker, clear biker",
+        "dribbler, bruiser, thug-from-right repeated-approach, thug-from-right margin-approach, biker, biker"
       ]
     }
   ],
@@ -503,7 +505,8 @@
         "thug-from-right repeated-approach, pimp, pass 129",
         "biker, repeat until pass 159",
         "biker, pass 189",
-        "retire all, encounter-paused, black-belt, clear black-belt",
+        "retire all, encounter-paused, clear biker",
+        "black-belt, clear black-belt",
         "scrolling, checkpoint 2"
       ]
     },
@@ -514,7 +517,8 @@
       "waves": [
         "dribbler, street-girl-from-left, pass 219",
         "biker, repeat until pass 267",
-        "biker, retire all, bruiser, businessman"
+        "biker, retire all, clear biker",
+        "bruiser, businessman"
       ]
     }
   ]

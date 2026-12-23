@@ -87,6 +87,9 @@ export const tenthStreet = street({
         } while (yield scene.repeatThrough('second-guard'));
 
         yield* scene.focus('Margin thug', function* (focus) {
+          // A rider takes up the whole street: nobody else gets in until he is gone.
+          focus.triggerEnemyTimeouts(biker);
+          yield focus.waitForEnemies(biker, 'Let the last rider leave');
           yield* focus.spawn(thug, 'Margin thug', marginFromRight);
           yield* focus.spawn(thug, 'Repeated thug', repeatedFromRight);
           yield* focus.spawn(dribbler, 'Dribbler checkpoint guard');
@@ -112,6 +115,8 @@ export const tenthStreet = street({
           yield* scene.spawn(biker, 'Biker wave');
         } while (yield scene.repeatThrough('biker-finale'));
 
+        scene.triggerEnemyTimeouts(biker);
+        yield scene.waitForEnemies(biker, 'Let the last rider of the wave leave');
         yield* scene.spawn(dribbler, 'Final dribbler');
         yield* scene.spawn(bruiser, 'Final bruiser');
         yield* scene.spawn(thug, 'Final repeated thug', repeatedFromRight);

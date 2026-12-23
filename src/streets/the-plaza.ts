@@ -87,6 +87,8 @@ export const thePlaza = street({
 
         yield* scene.arriveAt('black-belt-fight');
         yield* scene.focus('Black Belt checkpoint guard', function* (focus) {
+          // A rider takes up the whole street: nobody else gets in until he is gone.
+          yield focus.waitForEnemies(biker, 'Let the last rider leave');
           const guard = yield* focus.spawn(blackBelt, 'Black Belt checkpoint guard');
 
           yield focus.defeated(guard);
@@ -106,6 +108,7 @@ export const thePlaza = street({
         } while (yield scene.repeatThrough('last-fight'));
 
         scene.triggerEnemyTimeouts();
+        yield scene.waitForEnemies(biker, 'Let the last rider of the wave leave');
         yield* scene.spawn(bruiser, 'Last bruiser');
         yield* scene.spawn(businessman, 'Last businessman');
       },
