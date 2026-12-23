@@ -353,9 +353,13 @@ export function chatter(options: {
     return state === units.player ? PLAYER_LINES : definition.lines;
   }
 
-  /** Whether this is somebody, rather than a thing or a bubble. */
-  function isFigure({ standing }: UnitState): boolean {
-    return !isSize(standing, UnitSize.Prop) && !isSize(standing, UnitSize.Bubble);
+  /** Whether this is somebody to be seen, rather than a thing, a bubble or nobody in sight. */
+  function isFigure({ standing, shownPose }: UnitState): boolean {
+    return (
+      Boolean(shownPose?.image) &&
+      !isSize(standing, UnitSize.Prop) &&
+      !isSize(standing, UnitSize.Bubble)
+    );
   }
 
   function onScreen(unit: Unit): boolean {

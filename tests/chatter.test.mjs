@@ -189,6 +189,14 @@ test('the player comments on a fall, on a swing at nothing and on standing about
   crowded.talk.turn();
   assert.equal(crowded.talk.bubble, undefined, 'a miss beside an enemy is just a miss');
 
+  const unseen = street();
+
+  unseen.add('bomb-drop', 150).state.shownPose = KINDS['bomb-drop'].poses.poses.WalkFeetTogether;
+  unseen.turns(OPENING_TURNS);
+  unseen.talk.swung(unseen.player.state, false);
+  unseen.talk.turn();
+  assert.equal(unseen.talk.bubble?.word, 'confused', 'nobody can be seen beside him');
+
   const idle = street();
 
   idle.player.state.shownPose = POSES.FightingStance;
