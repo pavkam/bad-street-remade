@@ -76,9 +76,9 @@ function draws(seed) {
 }
 
 for (const { street, seed, taps } of [
-  { street: 1, seed: 10, taps: true },
-  { street: 2, seed: 6 },
-  { street: 3, seed: 6, taps: true },
+  { street: 1, seed: 26, taps: true },
+  { street: 2, seed: 3 },
+  { street: 3, seed: 8, taps: true },
 ]) {
   test(`play street ${street} from the menu to the next street using only keys`, async () => {
     const keys = menuKeys(street);

@@ -317,11 +317,3 @@ export function toFractions(units: number): number {
 export function fromFractions(fractions: number): number {
   return fractions / FRACTIONS_PER_UNIT;
 }
-
-/**
- * How far a pending step moves a unit: a negative step moves one world unit less far than it says, so a
- * step of -1 moves nothing and -128 moves -127.
- */
-export function pendingStepDistance(step: number): number {
-  return step < 0 ? step + 1 : step;
-}

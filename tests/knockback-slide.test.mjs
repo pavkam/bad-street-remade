@@ -126,7 +126,7 @@ for (const kind of FIGHTERS) {
 
   for (const [side, x, playerX] of [
     ['right', 244, 188],
-    ['left', 80, 136],
+    ['left', 81, 137],
   ]) {
     test(`${kind} is drawn at the ${side} edge as the crash shakes the view`, () => {
       const { shots, crashed } = slide({ kind, x, playerX });

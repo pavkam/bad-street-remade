@@ -3,7 +3,6 @@ import {
   fromFractions,
   isOffscreen,
   offscreenSide,
-  pendingStepDistance,
   playerPosition,
   REENTRY_FROM_LEFT_X,
   REENTRY_FROM_RIGHT_X,
@@ -50,7 +49,7 @@ export function moveUnit(
   // A nudge replaces one update without consuming any of the glide.
   if (movedSincePicture && horizontalDelta !== 0) {
     state.horizontalDelta = 0;
-    state.x = worldCoordinate(state.x + pendingStepDistance(horizontalDelta));
+    state.x = worldCoordinate(state.x + horizontalDelta);
   } else if (motion.framesLeft !== undefined) {
     if (motion.framesLeft !== MotionFrames.Continuous) {
       motion.framesLeft = motion.framesLeft === 0 ? undefined : motion.framesLeft - 1;

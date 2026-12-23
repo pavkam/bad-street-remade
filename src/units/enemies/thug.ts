@@ -1,7 +1,6 @@
 import { type BlowPrice, Contact } from './index.js';
 import {
   offscreenSide,
-  pendingStepDistance,
   REENTRY_FROM_LEFT_X,
   REENTRY_FROM_RIGHT_X,
   worldCoordinate,
@@ -68,7 +67,7 @@ const knife = { height: -1 };
 /** Crossing the offscreen split moves the strike to the reentry point. The hit still
  * uses the facing of the turn, before the edge correction of the former prop. */
 function returnStrokeX(x: number, facing: Facing): number {
-  const next = worldCoordinate(x + pendingStepDistance(CROSSING_SHIFT * headingOf(facing)));
+  const next = worldCoordinate(x + CROSSING_SHIFT * headingOf(facing));
   const from = offscreenSide(x);
   const to = offscreenSide(next);
 
