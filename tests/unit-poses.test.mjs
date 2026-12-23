@@ -8,10 +8,10 @@ const UNITS_PER_PIXEL = 2;
 
 /**
  * The drawn extent is its picture's size: two units for each pixel across and down at the sheet's
- * scale, except for a pose with no picture (it draws nothing) and these six, whose verified height
+ * scale, except for a pose with no picture (it draws nothing) and these six, whose stated height
  * is not their picture's.
  */
-const VERIFIED_HEIGHT_EXCEPTIONS = new Map([
+const STATED_HEIGHTS = new Map([
   ['ThrownBanana', 18],
   ['HeartWingsUp', 22],
   ['HeartWingsDown', 15],
@@ -20,7 +20,7 @@ const VERIFIED_HEIGHT_EXCEPTIONS = new Map([
   ['BombExplosion', 52],
 ]);
 
-test('a pose draws its picture at two units a pixel across and down, with the verified exceptions', () => {
+test('a pose draws its picture at two units a pixel across and down, with six stated exceptions', () => {
   const { sprites } = loadRuntimeArtwork();
 
   for (const [sheetName, sheet] of Object.entries({ ...unitPoses, ...sharedSheets })) {
@@ -37,7 +37,7 @@ test('a pose draws its picture at two units a pixel across and down, with the ve
       assert.equal(pose.drawn.width, (bitmap.width / pose.artScale) * UNITS_PER_PIXEL, where);
       assert.equal(
         pose.drawn.height,
-        VERIFIED_HEIGHT_EXCEPTIONS.get(name) ?? (bitmap.height / pose.artScale) * UNITS_PER_PIXEL,
+        STATED_HEIGHTS.get(name) ?? (bitmap.height / pose.artScale) * UNITS_PER_PIXEL,
         where,
       );
     }

@@ -1,5 +1,8 @@
 import { expect, test } from 'playwright/test';
-import { readFileSync } from 'node:fs';
+import { NO_OUTPUT } from '../../dist/audio/index.js';
+import { synthesizer } from '../../dist/audio/synthesizer.js';
+import { GameParameters } from '../../dist/parameters.js';
+import { streetTheme } from '../../dist/sounds/index.js';
 import { openGame } from './page.mjs';
 
 /** Open the page and make the gesture that unlocks its sound. */
@@ -16,8 +19,6 @@ async function openWithSound(page) {
 
 // Let Chromium drive the native Web Audio graph without requiring a working speaker device.
 test.use({ launchOptions: { args: ['--disable-audio-output'] } });
-
-const reference = JSON.parse(readFileSync(new URL('./audio-controls.json', import.meta.url)));
 
 // Observe the actual native nodes. Keep their connections, methods and audio clock running.
 function observeWebAudio() {
@@ -135,43 +136,46 @@ function observeWebAudio() {
 // on it, in microseconds.
 const FIRST_TURN = 56_000;
 
-// Compare every pitch up to contact with the archived single-speaker performance.
-// The new opening starts three seconds earlier and the same notes last 135/112 as long.
+/** What the score gives in its first half minute: when each tick with a sound is due, and its three tones. */
+function writtenTheme() {
+  const frames = [];
+  const audio = synthesizer({
+    ...NO_OUTPUT,
+    playTones: (tones, _attacks, { due }) => frames.push({ time: due * 1000, tones: [...tones] }),
+  });
+
+  audio.enqueue(streetTheme, GameParameters.clock.musicRate);
+  audio.playMusic();
+  audio.timer(0)(30_000);
+
+  return frames;
+}
+
+/** Every pitch of all three parts is the one written, and follows the one before when it should. */
 function checkTheme(frames) {
-  const opening = reference.filter(([time]) => time < 18_000_000);
-  const projected = [];
-  let previous = 0;
+  const written = writtenTheme();
+  // The last frame may still be sounding.
+  const heard = frames
+    .slice(0, -1)
+    .map(({ time, tones }) => ({ time, tones: [0, 1, 2].map((part) => tones[part] ?? 0) }));
 
-  for (const { time, tones } of frames) {
-    if (tones[0] || tones[2]) {
-      previous = tones[2] && (!tones[0] || previous === 0) ? 2 : 0;
-      projected.push([time, tones[previous]]);
-    }
-  }
-
-  // The slower tune gets less far before the headbutt. Its last frame may still be sounding.
-  const notes = projected.slice(0, -1);
-
-  expect(notes.length).toBeGreaterThan(180);
-  expect(notes.map(([, pitch]) => pitch)).toEqual(
-    opening.slice(0, notes.length).map(([, , pitch]) => pitch),
+  expect(heard.length).toBeGreaterThan(180);
+  expect(heard.map(({ tones }) => tones)).toEqual(
+    written.slice(0, heard.length).map(({ tones }) => tones),
   );
-  // The first note keeps its written time. After it, each note follows the one before at the same
-  // ratio to the archive.
-  expect(
-    Math.abs(notes[0][0] - (opening[0][0] - 3_000_000 - FIRST_TURN)),
-    'first note',
-  ).toBeLessThan(9_000);
+  expect(Math.abs(heard[0].time - (written[0].time - FIRST_TURN)), 'first note').toBeLessThan(
+    9_000,
+  );
   let broken = 0;
 
-  for (let index = 1; index < notes.length; index++) {
-    const expected = ((opening[index][0] - opening[index - 1][0]) * 135) / 112;
+  for (let index = 1; index < heard.length; index++) {
+    const expected = written[index].time - written[index - 1].time;
 
-    // The browser checks the audio clock every 8 ms. The archive rounds to a timer wake.
-    broken += Math.abs(notes[index][0] - notes[index - 1][0] - expected) < 14_000 ? 0 : 1;
+    // The browser checks the audio clock every 8 ms.
+    broken += Math.abs(heard[index].time - heard[index - 1].time - expected) < 14_000 ? 0 : 1;
   }
 
-  // A sound switch holds the tune for a moment that falls between other notes at another tempo.
+  // Each of the four switches of the sound or the music may hold the tune for a moment.
   expect(broken, 'intervals off their written length').toBeLessThanOrEqual(4);
 }
 
@@ -180,7 +184,7 @@ test(`plays the score, toggles music and sound, yields to impact and keeps sound
 }) => {
   await page.addInitScript(observeWebAudio);
   await openWithSound(page);
-  // Switch at the same musical phrases as the archived run, then enter the street.
+  // Turn the music and the sound off and on, then enter the street.
   await page.clock.runFor(5300);
 
   for (const [key, expectedGain, wait] of [

@@ -36,7 +36,7 @@ export const TextCell = { width: 2.5, height: 4 } as const;
 /** The HUD overlays the top of the full-height street, in screen percentages. */
 export const HUD_HEIGHT = 16;
 
-/** Street five can scroll past the art. Column 233 repeats column 3 on the original panorama. */
+/** Past the end of its art a street repeats: column 233 shows column 3 again. */
 const PANORAMA_LOOP_COLUMNS = 230;
 
 /** World position of the first repeated panorama column. */
@@ -125,7 +125,7 @@ export const UNINITIALIZED_POSE_GEOMETRY: PoseGeometry = {
   drawn: { bearing: 48, width: 0, bottomInset: 38, height: 25 },
 };
 
-/** Camera tracking releases one rule-grid step before each measured start threshold. */
+/** Camera tracking releases one rule-grid step before each start threshold. */
 export const CameraTracking = {
   walk: 190,
   run: 205,
@@ -136,7 +136,7 @@ export const CameraTracking = {
 export const OPPONENT_RIGHT_EDGE = WorldView.left + WorldView.width - StreetColumnUnits;
 /** A full double-width footprint beyond the right edge counts as the wrapped left side. */
 export const OPPONENT_WRAPPED_LEFT_FROM = OPPONENT_RIGHT_EDGE + UnitWidth.bothPlaces;
-/** The measured limit for the player's anchor, independent of the current pose. */
+/** The limit for the player's anchor, independent of the current pose. */
 export const PLAYER_RIGHT_EDGE = 292;
 /** Past the player's full width beyond that limit, resolve against the left edge. */
 export const PLAYER_WRAPPED_LEFT_FROM = PLAYER_RIGHT_EDGE + UnitWidth.player;

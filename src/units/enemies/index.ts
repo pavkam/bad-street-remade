@@ -8,9 +8,8 @@ export interface BlowPrice {
 }
 
 /**
- * Contact anchors in world units for shared fighter reactions. The original upright
- * alignment measured the player's ready and extended strikes, the low alignment his
- * crouch. Fighters keep those distances even if the player changes artwork.
+ * Contact anchors in world units for shared fighter reactions: the upright one is for the
+ * player's standing strikes, the low one for his crouch. Fighters keep those distances even if the player changes artwork.
  */
 export const Contact = {
   upright: { anchor: 52 },

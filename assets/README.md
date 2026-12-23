@@ -1,6 +1,6 @@
 # Assets
 
-Every picture of the game lives here, and the recording of every effect. The scores of the music and the effects live in [`src/sounds/`](../src/sounds/README.md). These files are the game's content. The pictures and panoramas of the original are held by name by pinned tests: replace one in place (same name, same size) and the tests that hold it fail, as they should; add a file beside them and nothing of the original is touched, so no pin fails. A folder of your own, as the examples do ([`examples/`](../examples)), keeps new content out of the shipped set; the guides for an [enemy](../docs/authoring-enemies.md) and a [street](../docs/authoring-streets.md) say how to wire it in.
+Every picture of the game lives here, and the recording of every effect. The scores of the music and the effects live in [`src/sounds/`](../src/sounds/README.md). These files are the game's content. To repaint a picture, replace it in place with the same name and size. A folder of your own, as the examples do ([`examples/`](../examples)), keeps new content out of the shipped set; the guides for an [enemy](../docs/authoring-enemies.md) and a [street](../docs/authoring-streets.md) say how to wire it in.
 
 ## Where each kind of file is
 

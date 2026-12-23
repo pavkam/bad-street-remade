@@ -10,7 +10,7 @@ import {
   validateObject,
 } from '../utils.js';
 
-// The original stage clock runs slightly faster than real time.
+// The stage clock runs slightly faster than real time.
 const STAGE_SECOND_MS = 944;
 const TIME_BONUS_ROUNDS = 10;
 const MAX_TENS = 90;

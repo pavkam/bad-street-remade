@@ -81,10 +81,10 @@ const SCORE_DIGITS = 6;
 const LIFE_SLOTS = 7;
 const STAMINA_SEGMENTS = 10;
 const PERCENT = 100;
-// One pixel of the original 320 × 200 screen, in percents.
+// One pixel of a 320 × 200 screen, in percents.
 const NATIVE_X = PERCENT / DefaultResolution.width;
 const NATIVE_Y = PERCENT / DefaultResolution.height;
-// The original's header: the player's number and the stage.
+// The header: the player's number and the stage.
 const PLAYER_LABEL = '1P ST';
 /** Stands where the lives are counted while a tester's game never runs out of them. */
 const ENDLESS_LABEL = 'GOD MODE';

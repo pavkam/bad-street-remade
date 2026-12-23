@@ -148,8 +148,7 @@ export interface UnitState {
    * Whether the player stands on the floor row. It is
    * not computed where it is read (the held size is the player's and the row is the floor row)
    * because it lags in one place: when the player has left, it keeps the value of his last standing, and
-   * his origin correction reads it then (10 sightings over the gameplay replays, all with no size held
-   * and the row at the floor; leaving writes only the role and the standing).
+   * his origin correction reads it then (leaving writes only the role and the standing).
    */
   onFloorRow: boolean;
   /** What the last render step left of this unit: what the hits and placement read. */

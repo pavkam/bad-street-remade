@@ -1,11 +1,9 @@
 /**
- * Where the attack that holds a partner stands. Every writer stores one of these four (the
- * original kept them as the bytes 0, 1, 254 and 255 and compared them by order).
+ * Where the attack that holds a partner stands. Every writer stores one of these four.
  */
 export const HoldState = {
   /**
-   * The attacker has let go of its target. RULE (play reaches both: 40 against 8 tests
-   * of a transformed victim over every tape): a transformed victim of a released attacker leaves its
+   * The attacker has let go of its target. RULE (play reaches both): a transformed victim of a released attacker leaves its
    * fight cloud as it is; one whose attacker has gone on to a new action (Idle) first restores its artwork.
    */
   Released: 'released',

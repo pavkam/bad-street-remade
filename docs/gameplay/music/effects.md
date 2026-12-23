@@ -84,7 +84,7 @@ Every punch, grab, swish and fall is made of synthesized thumps, filtered noise 
 | [Screech](../../../src/sounds/effects/cat-screech.json)                                                                                                                                                                          | The Cat on the player's face, once for each turn of its paws                                                                                                                                      |
 | [Flying phone](../../../src/sounds/effects/phone-ring.json) and [shoe](../../../src/sounds/effects/shoe-whistle.json)                                                                                                            | What the Businessman and the Street girl throw; the [whistle](../../../src/sounds/effects/pimp-whistle.json) is the Pimp's, the [gum](../../../src/sounds/effects/gum-pop.json) the Street girl's |
 
-Lifting and holding a fighter spins both into a cloud with a [high whirl](../../../src/sounds/effects/fight-cloud.json) that repeats with each turn of the arms: mostly a G5 (784 Hz), dipping to a low G2 (98 Hz) twice a turn, over a faint rush of air. It stops when the throw, a blow or a pause ends the hold, and by itself if the move stops asking for it. The [throw](../../../src/sounds/effects/overhead-toss.json) runs straight on from it in the rhythm of the original: the same G5 twice, a C♯5, then two falling pairs, each heavier than the one before, and half a second after the release one big hit over a low C and a ringing G4.
+Lifting and holding a fighter spins both into a cloud with a [high whirl](../../../src/sounds/effects/fight-cloud.json) that repeats with each turn of the arms: mostly a G5 (784 Hz), dipping to a low G2 (98 Hz) twice a turn, over a faint rush of air. It stops when the throw, a blow or a pause ends the hold, and by itself if the move stops asking for it. The [throw](../../../src/sounds/effects/overhead-toss.json) runs straight on from it in the same rhythm: the same G5 twice, a C♯5, then two falling pairs, each heavier than the one before, and half a second after the release one big hit over a low C and a ringing G4.
 
 ## Holds, swings and slams
 
@@ -100,7 +100,7 @@ Each turn of Granny's purse rings its own jingle, over the tail of the one befor
 
 ## The award fanfare
 
-A [heart](../units/objects.md#heart-or-bomb) and an [extra life](../scoring.md#extra-lives) use the same [fanfare](../../../src/sounds/effects/extra-life.json): five quick notes up the chord of C, then a high C that rings out with a sparkle over it, a second and a half in all. The original held two notes for two seconds. It plays with the fight like any other sound, and a second award rings beside it.
+A [heart](../units/objects.md#heart-or-bomb) and an [extra life](../scoring.md#extra-lives) use the same [fanfare](../../../src/sounds/effects/extra-life.json): five quick notes up the chord of C, then a high C that rings out with a sparkle over it, a second and a half in all. It plays with the fight like any other sound, and a second award rings beside it.
 
 ## The sound of a shake
 

@@ -110,8 +110,7 @@ export interface UnitControl {
     readonly struck?: Struck;
   } | null;
   /**
-   * Whether a request that may interrupt was pending this update, taken or not. RULE (traced over
-   * 58 starts of every tape): a signal the unit does not react to stays pending, and the next start
+   * Whether a request that may interrupt was pending this update, taken or not. RULE: a signal the unit does not react to stays pending, and the next start
    * it makes while it may be interrupted still sets the running action aside (see beginAction), as if
    * the signal had been taken.
    */

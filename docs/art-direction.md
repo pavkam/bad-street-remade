@@ -20,7 +20,7 @@ Keep the characters in on the joke. Give them long noses, daft expressions, big 
 
 ## Draw for the small screen
 
-Use the original DOS title and the game's own sprites as the visual reference. Think ink outlines, broad shapes, loud flat colors, hard pixel edges and little patches of checkerboard shading. Save white and yellow for the things that need to leap off the screen. Keep the brick red, the ridiculous pink muscles and the royal blue. Leave out glossy tournament poses, cinematic lighting and neon gradients.
+Use the game's own title, streets and sprites as the visual reference. Think ink outlines, broad shapes, loud flat colors, hard pixel edges and little patches of checkerboard shading. Save white and yellow for the things that need to leap off the screen. Keep the brick red, the ridiculous pink muscles and the royal blue. Leave out glossy tournament poses, cinematic lighting and neon gradients.
 
 Check the art at the game's native size and at the displayed aspect ratio. Can you tell what happened from the silhouette? Can you still read the score in the middle of the commotion? If the answer to either is no, simplify the picture.
 

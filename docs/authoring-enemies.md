@@ -161,7 +161,7 @@ The width and height come from the picture. Name each frame after the visible ac
 
 Follow [Authoring a unit in motion](authoring-units.md) to check alignment, run a move in both directions and extract individual drawings with `--at` or `--extract`.
 
-Keep the same pose while only the drawing changes. The [player](../src/units/player.ts) uses four walking poses, each with a second drawing halfway through its hold. All eight drawings keep the original stride length. Give the pose its own PNG first, then list the other file names in order without their folder or extension.
+Keep the same pose while only the drawing changes. The [player](../src/units/player.ts) uses four walking poses, each with a second drawing halfway through its hold. All eight drawings keep the same stride length. Give the pose its own PNG first, then list the other file names in order without their folder or extension.
 
 ```ts
 WalkRearFootRaised: { frames: ['walk-foot-passing'] },
@@ -354,7 +354,7 @@ _Act on others and on the world_
 - `changeSize(request)`: borrow another size (`{ size }`, with the place to try first as `prefer`), or give it back with `'previous'`; returns `false` when the street has no room for it.
 - `alignPartnerAnchor(pose)`: line this unit up with the partner that holds or pushes it.
 - `followPartner()`: after lining up, move as far as the partner has since its blow.
-- `takePartner(other)`: record that this unit is linked to `other` (its attacker, thrower or last broadcaster, or the player). Every write of a link goes through it; Shorty overrides it to keep its encounter count, which the original holds in the same byte.
+- `takePartner(other)`: record that this unit is linked to `other` (its attacker, thrower or last broadcaster, or the player). Every write of a link goes through it; Shorty overrides it to keep its encounter count.
 - `becomePartnerOf(other)`: make this unit the partner of the one it struck or threw, which then knows the action that did it; `strike` and `launch` do it for you.
 - `setPlayerAttackerHeading()`: make the player react as if hit from this unit's side.
 
@@ -368,7 +368,7 @@ _Decide and react_
 - `chance(percent)`: true in that many rolls of a hundred, from the injected random draw (never `Math.random`); odds are written as percent.
   The draw has 200 values, so odds come in half percents (`chance(44.5)`); a chance of 0 or less never happens and 100 or more always does. It is one request for a draw whatever the odds.
 - `partnerCommandMatches()`: whether the partner is still doing the action this one was partnered with.
-- `countedPasses(passes)`: the passes of a stretch that repeats a count of times, local to that place of the action, so it survives a suspension and a resume: `const barks = actor.countedPasses(move.barks); do { ... } while (barks.another());`. A counted stretch runs at least two passes (the original's loop tests after its second pass), so fewer than two is an error.
+- `countedPasses(passes)`: the passes of a stretch that repeats a count of times, local to that place of the action, so it survives a suspension and a resume: `const barks = actor.countedPasses(move.barks); do { ... } while (barks.another());`. A counted stretch runs at least two passes, so fewer than two is an error.
 - `carriedCountLeft(passes)`: not for a new enemy. It is the one counter per unit that the moves of the granny, the gorilla and Shorty hand on from one stretch to the next.
 
 _End the action_
@@ -432,6 +432,6 @@ The [page](../examples/lurker/page.ts) selects the campaign. The [street](../exa
 - Read another unit again after each yield; do not keep what it was.
 - Turn with `face(...)`. Never write `state.facing` or `state.direction`.
 - Keep a move's progress in its own variables: a move that was set aside carries on with them.
-- Chance comes from `actor.chance(percent)`, never from `Math.random`. Moving a draw or a sound to another moment changes the recorded plays of a shipped enemy.
+- Chance comes from `actor.chance(percent)`, never from `Math.random`. Moving a draw or a sound to another moment changes how a shipped enemy plays from the same random draws.
 - Link units with `takePartner`, never by writing `linked`.
 - For a shipped enemy, check [movement and attacks](verifying-gameplay.md) in both directions. Add cases for the new target, incoming hits, launches and departures. Run `npm run test:gameplay`.

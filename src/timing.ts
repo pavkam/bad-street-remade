@@ -1,6 +1,6 @@
 import { ok, validateInteger } from './utils.js';
 
-/** The recorded distance of a stride and its attack windows assume this much playing time per turn. */
+/** The strides and the attack windows are authored for this many turns a second. */
 const TURNS_PER_SECOND = 18;
 
 /** Duration of one ordered movement and combat update. Display refreshes have no effect on it. */

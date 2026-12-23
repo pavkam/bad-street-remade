@@ -206,8 +206,7 @@ function baseFighter(game: UnitContext, state: UnitState): Fighter {
       const partner = partnerOf(actor.state);
 
       // A partner that has left the street can no longer let go. A bomb that went off leaves its hold marked
-      // active, and a victim that is still waiting on it would lie there for good. The original freed the
-      // place for the next arrival to reset, but this street gives no unit a place of its own.
+      // active, and a victim that is still waiting on it would lie there for good.
       return partner.role !== undefined && isLinkedAttackInProgress(partner.holdState);
     },
 

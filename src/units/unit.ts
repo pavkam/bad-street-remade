@@ -334,7 +334,7 @@ export function baseUnit(game: UnitContext, state: UnitState): Unit {
     },
 
     /**
-     * The original streets pit the occupant of the player's place against everyone else. That place
+     * The streets pit the occupant of the player's place against everyone else. That place
      * can briefly hold another unit after a death. A different cast can choose other opponents.
      */
     canStrike(target: Unit): boolean {

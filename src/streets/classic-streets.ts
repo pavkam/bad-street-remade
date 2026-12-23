@@ -11,9 +11,8 @@ import { tenthStreet } from './street-ten.js';
 import type { Street } from './engine/index.js';
 
 /**
- * The ten streets of the original game, in its order, at their original length and with their
- * original encounters. They are the record the game is checked against: a street the shipped game
- * lengthens or recasts gets a definition of its own, and its entry here stays as it is.
+ * The first ten streets at the length of a short walk. The page plays each at twice the length, with
+ * encounters of its own (`long-streets.ts`), which builds on the definition here.
  */
 export const CLASSIC_STREETS: readonly Street[] = [
   firstStreet,

@@ -323,7 +323,7 @@ export function streetScenery(options: {
         return;
       }
 
-      // Sample the original hold once. A hit can interrupt it, but a repaint cannot restart it.
+      // Sample the hold once. A hit can interrupt it, but a repaint cannot restart it.
       // A turn on the spot shows the same pose the other way round, from its first drawing.
       const last = prior?.spotTurns === placement.spotTurns ? prior.sequence : undefined;
       const sequence =
@@ -389,7 +389,7 @@ export function streetScenery(options: {
       surface.fill(SCREEN_COLORS.ground, { ...view, height: -view.top });
     }
 
-    // Longer streets still have real scenery beyond the original repeat point.
+    // Longer streets still have real scenery beyond the repeat point.
     if (view.left + view.width > width && view.left + view.width > PanoramaRepeatX) {
       surface.draw(PanoramaRepeatX, 0, panorama, size);
     }

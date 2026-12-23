@@ -239,9 +239,7 @@ const ENTRY_NEARER_UNITS = 40;
 export const shorty = enemy({
   name: 'shorty',
   attributes: { health: 10, timeoutMilliseconds: 7111 },
-  // The hurt box of a pose numbered 128 or more is the box of the player's pose 128 lower: the
-  // original doubles the number in one byte before indexing the table, and the game really hits
-  // these poses by that box. Each such pose below states that box as its own.
+  // He is hit where these boxes say, which is not always where he is drawn.
   poses: {
     WalkFeetTogether: {
       frames: [{ picture: 'walk-foot-passing', offsetX: -1 }],
