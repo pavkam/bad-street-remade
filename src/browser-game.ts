@@ -55,7 +55,8 @@ function boast(score: number): string {
 
 /**
  * Use the page's controls by default. Custom pages can supply their own streets and enemies. Only the
- * game as shipped keeps its high scores in the browser: other streets pay other points.
+ * game as shipped keeps its high scores in the browser: other streets, or another order, pay other
+ * points.
  */
 export function browserGame(
   options: Pick<GameOptions, 'streets' | 'streetOrder' | 'nextStreetIndex' | 'families'> & {
@@ -159,7 +160,7 @@ export function browserGame(
       nextStreetIndex,
       families,
       chatterInteger: smallTalk,
-      scoreStore: streets || play ? undefined : browserScores,
+      scoreStore: streets || streetOrder || nextStreetIndex || play ? undefined : browserScores,
     });
 
     if (godMode) {
