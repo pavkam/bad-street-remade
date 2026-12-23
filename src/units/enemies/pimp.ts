@@ -59,6 +59,14 @@ export function pimpCrew(): { downs: number; girls: UnitState[] } {
  */
 export const pimp = enemy({
   name: 'pimp',
+  lines: {
+    jumpedOver: ['wha', 'oi'],
+    defeated: ['bruh'],
+    hurt: ['oi', 'yikes'],
+    gloat: ['ha'],
+    arrive: ['oi'],
+    banter: ['oi', 'ha', 'meh'],
+  },
   attributes: { health: 6 },
   enters: { right: {} },
   companions: [speechBubble],

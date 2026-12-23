@@ -32,6 +32,14 @@ const LEAP = [9, 7, 5, 1, 0, -1, -5, -7] as const;
 /** The bulldog trots in from the left edge, bites, and gives up after a while. */
 export const bulldog = enemy({
   name: 'bulldog',
+  lines: {
+    jumpedOver: ['woof', 'confused'],
+    defeated: ['woof'],
+    hurt: ['woof', 'ow'],
+    gloat: ['woof', 'grr'],
+    arrive: ['woof', 'grr'],
+    banter: ['woof', 'grr', 'confused'],
+  },
   companions: [speechBubble],
   // Kicked dirt goes over a dog's head, even one in the air.
   attributes: { health: 5, timeoutMilliseconds: 26667, unanswered: [Impact.Dust] },

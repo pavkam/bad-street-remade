@@ -20,6 +20,22 @@ export const Contact = {
 export const DUSTED = 'impact:Dust';
 
 /**
+ * What an enemy mutters, by what has just happened. It picks one of the words, and each is the name of
+ * a bubble (`assets/graphics/bubbles`).
+ */
+export interface EnemyLines {
+  /** It has walked into the picture. */
+  readonly arrive?: readonly string[];
+  /** Nothing has happened for a while. */
+  readonly banter?: readonly string[];
+  readonly jumpedOver?: readonly string[];
+  /** It has hit the player, itself or with what it threw. */
+  readonly gloat?: readonly string[];
+  readonly hurt?: readonly string[];
+  readonly defeated?: readonly string[];
+}
+
+/**
  * What an enemy is like, apart from its pictures and its moves. An enemy states only what differs from
  * `DEFAULT_ATTRIBUTES`; an entrance may state its own health and time.
  */
@@ -40,6 +56,8 @@ export interface Attributes {
   readonly headOutOfReach: boolean;
   /** Somebody who should be left alone: the demo's player goes around it and never strikes it. */
   readonly bystander: boolean;
+  /** The player frets when it comes into the picture. */
+  readonly alarming: boolean;
 }
 
 /** An ordinary figure, one of two that fit in the street, that stays until it is beaten and answers every blow. */
@@ -51,4 +69,5 @@ export const DEFAULT_ATTRIBUTES: Attributes = {
   unanswered: [],
   headOutOfReach: false,
   bystander: false,
+  alarming: false,
 };

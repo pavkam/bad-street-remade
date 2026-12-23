@@ -79,6 +79,14 @@ function returnStrokeX(x: number, facing: Facing): number {
 /** The thug carries his knife in the same picture as his body. */
 export const thug = enemy({
   name: 'thug',
+  lines: {
+    jumpedOver: ['wha', 'huh'],
+    defeated: ['bruh'],
+    hurt: ['yikes', 'ow'],
+    gloat: ['ha', 'meh'],
+    arrive: ['oi'],
+    banter: ['oi', 'meh', 'hmph', 'ha'],
+  },
   poses: {
     WalkLongStride: {
       frames: ['walk-heel-lift'],

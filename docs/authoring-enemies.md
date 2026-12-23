@@ -118,6 +118,7 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 | `reactions`      | A pose for one part of a reaction, where `fighter` is not enough: `{ walkSecond: 'Walk' }`. The parts are `ReactionRole` in `shared/pose-sheet.ts`. |
 | `enters`         | `right` and `left`, the edges it can come in from: `{}`, or the `health` and `timeoutMilliseconds` it has there when the two edges differ.          |
 | `attributes`     | What differs from an ordinary enemy: its `health`, its `size`, how long it stays, what does not move it. See [Attributes](#attributes).             |
+| `lines`          | The words it mutters when it arrives, is hurt and so on (`EnemyLines`). Each names a [bubble](../assets/graphics/bubbles/). Omit to keep it quiet.  |
 | `companions`     | What it makes while it fights: a purse, a thrown pebble. See [Throwing something](#throwing-something).                                             |
 | `pictures`       | The PNGs used by this unit, imported individually or as a folder.                                                                                   |
 | `pictureOptions` | `common`: the `anchor` and `hurt` of every pose that states none. `artScale`: the resolution of the pictures (the renderer accepts 1 and 2).        |
@@ -126,7 +127,7 @@ The rest of this guide is for looking things up. The larger example is the Lurke
 
 In your [street](authoring-streets.md), set `units: [stomper]`. Inside a checkpoint write `yield* scene.spawn(stomper, 'Stomper')`. A single entrance needs no direction. The playfield chooses when there is space and creates a fresh actor for each arrival.
 
-An enemy added to the shipped cast also needs a few things that live outside its file. List it last in [the cast](../src/units/families.ts) and among [the lab's volunteers](../examples/punch-lab/settings.ts). Its [face on the status panel](../src/hud/hud.ts) is picked by name, with the bulldog standing in until it has one. Its [small talk](../src/playfield/chatter.ts) is listed there too; a kind with no lines keeps quiet.
+An enemy added to the shipped cast also needs a few things that live outside its file. List it last in [the cast](../src/units/families.ts) and among [the lab's volunteers](../examples/punch-lab/settings.ts). Its [face on the status panel](../src/hud/hud.ts) is picked by name, with the bulldog standing in until it has one.
 
 ## Attributes
 
@@ -141,6 +142,7 @@ What an enemy is like, apart from its pictures and its moves, is one value of th
 | `unanswered`          | none           | The blows that do not move it: `unanswered: [Impact.Lift]`.                                                                  |
 | `headOutOfReach`      | `false`        | Too tall to be had by the head: a hit marked `atHead` does nothing to it, and it is told through `whenHeadMissed(attacker)`. |
 | `bystander`           | `false`        | Somebody who should be left alone. The player can still hit it; the demo's brawler walks round it.                           |
+| `alarming`            | `false`        | The player frets when it comes into the picture, as he does over a bomb.                                                     |
 
 A sound of its own is a value beside it (`thud` above), which a move passes to `actor.sound`: [The sounds of the game](../src/sounds/README.md) says how one is written. The shipped ones are imported from [`index.ts`](../src/sounds/index.ts) there.
 

@@ -37,6 +37,14 @@ const BACK_AWAY_STRIDES = 2;
  */
 export const businessman = enemy({
   name: 'businessman',
+  lines: {
+    jumpedOver: ['wha', 'rude'],
+    defeated: ['nope'],
+    hurt: ['rude', 'yikes'],
+    gloat: ['ha', 'meh'],
+    arrive: ['hmph'],
+    banter: ['hmph', 'meh', 'nope'],
+  },
   attributes: { health: 4 },
   enters: { right: {} },
   companions: [brickPhone],

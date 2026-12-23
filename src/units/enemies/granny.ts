@@ -78,6 +78,14 @@ function firstDrawingOf(pose: Pose): Pose {
 /** The granny: she walks at the player and swings her purse, which she also throws. */
 export const granny = enemy({
   name: 'granny',
+  lines: {
+    jumpedOver: ['wha', 'hmph'],
+    defeated: ['rude'],
+    hurt: ['rude', 'ow'],
+    gloat: ['ha', 'hmph'],
+    arrive: ['hmph'],
+    banter: ['hmph', 'rude', 'wha'],
+  },
   attributes: { bystander: true },
   poses: {
     WalkLongStride: {

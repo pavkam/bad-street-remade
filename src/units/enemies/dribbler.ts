@@ -33,6 +33,14 @@ const THROW_MS = 389;
 /** The dribbler comes in from the right edge, dribbling. */
 export const dribbler = enemy({
   name: 'dribbler',
+  lines: {
+    jumpedOver: ['huh'],
+    defeated: ['bruh', 'zoinks'],
+    hurt: ['yikes', 'bruh'],
+    gloat: ['ha'],
+    arrive: ['oi', 'meh'],
+    banter: ['meh', 'oi'],
+  },
   // A linked strike does not hold him, and his head is where the player's hands do not reach.
   attributes: {
     size: UnitSize.Tall,

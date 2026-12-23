@@ -13,11 +13,13 @@ import {
   IDLE_TURNS,
   LULL_TURNS,
   OPENING_TURNS,
+  PLAYER_LINES,
   QUIET_TURNS,
-  spokenWords,
   UNIT_QUIET_TURNS,
 } from '../dist/playfield/chatter.js';
 import { SpawnBehavior } from '../dist/units/action.js';
+import { enemy } from '../dist/units/declaration.js';
+import { FAMILIES } from '../dist/units/families.js';
 import { STEP_MS } from '../dist/timing.js';
 import { StopRun } from '../dist/testing/stop-run.js';
 import { testHost } from '../dist/testing/test-host.js';
@@ -43,7 +45,11 @@ function street(randomInteger = () => 0) {
       standing: { size: KINDS[role].attributes.size },
       shownPose: { image: `${role}/stand` },
     };
-    const unit = { state, sprite: () => ({ left: state.x, top: 150 }) };
+    const unit = {
+      state,
+      definition: KINDS[role],
+      sprite: () => ({ left: state.x, top: 150 }),
+    };
 
     units.push(unit);
 
@@ -344,9 +350,11 @@ test('while the street scrolls, a bubble stays over the spot where it was said',
     motion: { speed: 0 },
     shownFrame: { framesLeft: 1 },
     shownPose: { image: 'thug/stand' },
+    standing: { size: 'ordinary' },
   };
   const speaker = {
     state,
+    definition: KINDS.thug,
     drawnPose: (shown) => shown,
     sprite: () => ({
       image: 'thug/stand',
@@ -362,6 +370,7 @@ test('while the street scrolls, a bubble stays over the spot where it was said',
   };
   const player = {
     state: { role: 'player', x: 60, health: 5 },
+    definition: KINDS.player,
     drawnPose: () => undefined,
     sprite: () => undefined,
   };
@@ -468,8 +477,58 @@ test('the player crows over a beaten enemy and grunts as he hoists one up', () =
   assert.equal(knockout.talk.bubble.word, 'ha');
 });
 
+test('an enemy with nothing to say is an enemy all the same', () => {
+  for (const role of ['biker', 'cat']) {
+    const knockout = street();
+    const silent = knockout.add(role);
+
+    silent.state.health = 1;
+    knockout.turns(OPENING_TURNS);
+    hurt(knockout, silent);
+    assert.equal(knockout.talk.bubble?.speaker, knockout.player, `he crows over the ${role}`);
+    assert.equal(knockout.talk.bubble.word, 'ha');
+
+    const miss = street();
+
+    miss.add(role, 150);
+    miss.turns(OPENING_TURNS);
+    miss.talk.swung(miss.player.state, false);
+    miss.talk.turn();
+    assert.equal(miss.talk.bubble, undefined, `a miss beside the ${role} is just a miss`);
+  }
+
+  const thing = street();
+
+  thing.add('basketball', 150);
+  thing.turns(OPENING_TURNS);
+  thing.talk.swung(thing.player.state, false);
+  thing.talk.turn();
+  assert.equal(thing.talk.bubble?.word, 'confused', 'a ball in the air is nobody');
+});
+
+test('a street can bring an enemy with words of its own', () => {
+  const heckler = enemy({
+    name: 'heckler',
+    lines: { hurt: ['rude'] },
+    poses: {
+      Stand: { picture: null, anchor: 24, hurt: { near: 8, far: 24, floor: 6, ceiling: 60 } },
+    },
+    enters: { right: {} },
+    unit: () => () => undefined,
+  });
+
+  assert.deepEqual(cast([...FAMILIES, heckler]).kinds.heckler.lines, { hurt: ['rude'] });
+  assert.throws(
+    () => enemy({ name: 'mute', lines: { hurt: 'rude' }, poses: {}, enters: {}, unit: () => {} }),
+    /lines/,
+  );
+});
+
 test('every word that can be said has a picture, and every picture is used', () => {
-  assert.deepEqual([...spokenWords()].sort(), [...artwork.bubbles.keys()].sort());
+  const lines = [PLAYER_LINES, ...Object.values(KINDS).flatMap((kind) => kind.lines ?? [])];
+  const words = new Set(lines.flatMap((said) => Object.values(said).flat()));
+
+  assert.deepEqual([...words].sort(), [...artwork.bubbles.keys()].sort());
 });
 
 test('the cosmetic generator repeats and stays within its limit', () => {

@@ -18,7 +18,7 @@ const GRAB_SCORE = 500;
 /** The bomb Shorty drops. */
 export const bomb = companion({
   name: 'bomb',
-  attributes: { size: UnitSize.Prop },
+  attributes: { size: UnitSize.Prop, alarming: true },
   // The sphere is drawn tall because the bomb shows at half height; 28 rows of inset keep its foot
   // where it stood when the picture was shorter.
   poses: {

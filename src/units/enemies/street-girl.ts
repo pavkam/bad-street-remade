@@ -49,6 +49,14 @@ const BACK_AWAY_STRIDES = 2;
  */
 export const streetGirl = enemy({
   name: 'street-girl',
+  lines: {
+    jumpedOver: ['wha'],
+    defeated: ['rude'],
+    hurt: ['rude', 'ow'],
+    gloat: ['ha'],
+    arrive: ['meh'],
+    banter: ['meh', 'hmph'],
+  },
   companions: [stiletto],
   poses: {
     WalkLongStride: {

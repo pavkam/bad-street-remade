@@ -36,6 +36,13 @@ const LEFT_IN_PEACE_POINTS = 500;
  */
 export const catLady = enemy({
   name: 'cat-lady',
+  lines: {
+    jumpedOver: ['wha'],
+    defeated: ['rude'],
+    hurt: ['rude', 'yikes'],
+    arrive: ['oi', 'yikes'],
+    banter: ['oi', 'wha', 'yikes'],
+  },
   companions: [speechBubble],
   // She has eyes only for the cat: kicked dirt does not reach them.
   attributes: { unanswered: [Impact.Dust], bystander: true },

@@ -72,7 +72,7 @@ const CHANCES = {
   knockedDown: 70,
   whiff: 50,
   idle: 100,
-  bomb: 70,
+  alarm: 70,
   jumpedOver: 70,
   defeated: 60,
   knockout: 50,
@@ -87,128 +87,15 @@ type Occasion = keyof typeof CHANCES;
 
 type Lines = Readonly<Partial<Record<Occasion, readonly string[]>>>;
 
-const PLAYER_LINES: Lines = {
+/** What the player says. An enemy's words are in its declaration. */
+export const PLAYER_LINES: Lines = {
   knockedDown: ['oof', 'ugh', 'ow'],
   whiff: ['confused', 'huh'],
   idle: ['meh', 'hmph'],
-  bomb: ['yikes', 'zoinks', 'nope'],
+  alarm: ['yikes', 'zoinks', 'nope'],
   knockout: ['ha', 'meh'],
   lift: ['hmph', 'oi', 'ha'],
 };
-
-/** What each kind of enemy says, to suit it. A kind that is not listed keeps quiet. */
-const ENEMY_LINES: Readonly<Record<string, Lines>> = {
-  thug: {
-    jumpedOver: ['wha', 'huh'],
-    defeated: ['bruh'],
-    hurt: ['yikes', 'ow'],
-    gloat: ['ha', 'meh'],
-    arrive: ['oi'],
-    banter: ['oi', 'meh', 'hmph', 'ha'],
-  },
-  pimp: {
-    jumpedOver: ['wha', 'oi'],
-    defeated: ['bruh'],
-    hurt: ['oi', 'yikes'],
-    gloat: ['ha'],
-    arrive: ['oi'],
-    banter: ['oi', 'ha', 'meh'],
-  },
-  'street-girl': {
-    jumpedOver: ['wha'],
-    defeated: ['rude'],
-    hurt: ['rude', 'ow'],
-    gloat: ['ha'],
-    arrive: ['meh'],
-    banter: ['meh', 'hmph'],
-  },
-  'cat-lady': {
-    jumpedOver: ['wha'],
-    defeated: ['rude'],
-    hurt: ['rude', 'yikes'],
-    arrive: ['oi', 'yikes'],
-    banter: ['oi', 'wha', 'yikes'],
-  },
-  'old-man': {
-    jumpedOver: ['wha', 'hmph'],
-    defeated: ['rude'],
-    hurt: ['rude', 'oi'],
-    gloat: ['ha', 'hmph'],
-    arrive: ['hmph'],
-    banter: ['hmph', 'meh', 'wha'],
-  },
-  businessman: {
-    jumpedOver: ['wha', 'rude'],
-    defeated: ['nope'],
-    hurt: ['rude', 'yikes'],
-    gloat: ['ha', 'meh'],
-    arrive: ['hmph'],
-    banter: ['hmph', 'meh', 'nope'],
-  },
-  bruiser: {
-    jumpedOver: ['huh'],
-    defeated: ['ugh'],
-    hurt: ['ugh', 'grr'],
-    gloat: ['ha'],
-    arrive: ['oi', 'grr'],
-    banter: ['grr', 'oi', 'hmph'],
-  },
-  granny: {
-    jumpedOver: ['wha', 'hmph'],
-    defeated: ['rude'],
-    hurt: ['rude', 'ow'],
-    gloat: ['ha', 'hmph'],
-    arrive: ['hmph'],
-    banter: ['hmph', 'rude', 'wha'],
-  },
-  bulldog: {
-    jumpedOver: ['woof', 'confused'],
-    defeated: ['woof'],
-    hurt: ['woof', 'ow'],
-    gloat: ['woof', 'grr'],
-    arrive: ['woof', 'grr'],
-    banter: ['woof', 'grr', 'confused'],
-  },
-  dribbler: {
-    jumpedOver: ['huh'],
-    defeated: ['bruh', 'zoinks'],
-    hurt: ['yikes', 'bruh'],
-    gloat: ['ha'],
-    arrive: ['oi', 'meh'],
-    banter: ['meh', 'oi'],
-  },
-  'black-belt': {
-    jumpedOver: ['wha'],
-    defeated: ['nope'],
-    hurt: ['yikes', 'nope'],
-    gloat: ['ha', 'meh'],
-    arrive: ['hmph'],
-    banter: ['hmph', 'meh', 'ha'],
-  },
-  gorilla: {
-    jumpedOver: ['ook'],
-    defeated: ['ook', 'ugh'],
-    hurt: ['ook'],
-    gloat: ['ook', 'ha'],
-    arrive: ['ook', 'grr'],
-    banter: ['ook', 'grr', 'huh'],
-  },
-  shorty: {
-    jumpedOver: ['eek'],
-    defeated: ['zoinks', 'eek'],
-    hurt: ['eek'],
-    gloat: ['ha'],
-    arrive: ['oi', 'eek'],
-    banter: ['oi', 'ha', 'eek'],
-  },
-};
-
-/** Every word there is a bubble for. */
-export function spokenWords(): ReadonlySet<string> {
-  return new Set(
-    [PLAYER_LINES, ...Object.values(ENEMY_LINES)].flatMap((lines) => Object.values(lines).flat()),
-  );
-}
 
 export interface Bubble {
   readonly speaker: Unit;
@@ -314,7 +201,7 @@ export function chatter(options: {
 
       // The granny and the bulldog have their own bubbles. Nobody starts small talk over them; a
       // remark already in the air is left to finish, or it would only flash.
-      const scripted = present.some(({ state }) => state.role === 'speech-bubble');
+      const scripted = present.some(({ state }) => isSize(state.standing, UnitSize.Bubble));
 
       if (bubble && now >= bubble.until) {
         bubble = undefined;
@@ -404,7 +291,7 @@ export function chatter(options: {
       (unit) =>
         unit.state !== units.player &&
         !isDepleted(unit.state.health) &&
-        linesOf(unit.state) !== undefined &&
+        linesOf(unit) !== undefined &&
         onScreen(unit),
     );
 
@@ -421,7 +308,7 @@ export function chatter(options: {
 
   function say({ speaker, occasion }: Remark): boolean {
     const { state } = speaker;
-    const lines = linesOf(state)?.[occasion];
+    const lines = linesOf(speaker)?.[occasion];
 
     if (
       !lines?.length ||
@@ -462,12 +349,13 @@ export function chatter(options: {
     return target === state && isLinkedAttackInProgress(holdState);
   }
 
-  function linesOf(state: UnitState): Lines | undefined {
-    if (state === units.player) {
-      return PLAYER_LINES;
-    }
+  function linesOf({ state, definition }: Unit): Lines | undefined {
+    return state === units.player ? PLAYER_LINES : definition.lines;
+  }
 
-    return state.role === undefined ? undefined : ENEMY_LINES[state.role];
+  /** Whether this is somebody, rather than a thing or a bubble. */
+  function isFigure({ standing }: UnitState): boolean {
+    return !isSize(standing, UnitSize.Prop) && !isSize(standing, UnitSize.Bubble);
   }
 
   function onScreen(unit: Unit): boolean {
@@ -497,8 +385,8 @@ export function chatter(options: {
         yield* observePlayer(unit, known);
       } else if (arrived && known?.arrived !== true) {
         // A unit walks on some turns after it joins the street.
-        if (player && state.role === 'bomb') {
-          yield { speaker: player, occasion: 'bomb' };
+        if (player && unit.definition.attributes.alarming) {
+          yield { speaker: player, occasion: 'alarm' };
         } else {
           yield { speaker: unit, occasion: 'arrive' };
         }
@@ -510,7 +398,7 @@ export function chatter(options: {
         yield { speaker: unit, occasion: down ? 'defeated' : 'hurt' };
 
         // If the loser keeps quiet, the player may have the word instead.
-        if (player && down && !isDepleted(known.health) && linesOf(state) !== undefined) {
+        if (player && down && !isDepleted(known.health) && isFigure(state)) {
           yield { speaker: player, occasion: 'knockout' };
         }
       } else if (side !== known.side && jumpHeight(units.player) > 0) {
@@ -562,8 +450,7 @@ export function chatter(options: {
         const crowded = present.some(
           ({ state }) =>
             state !== attacker &&
-            state.role !== undefined &&
-            ENEMY_LINES[state.role] !== undefined &&
+            isFigure(state) &&
             Math.abs(state.x - attacker.x) < NOBODY_NEAR_UNITS,
         );
 

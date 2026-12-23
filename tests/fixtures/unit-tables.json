@@ -272,7 +272,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "thug": {
@@ -283,7 +284,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "dribbler": {
@@ -294,7 +296,8 @@
         "tooHeavyToLift": false,
         "unanswered": ["linked"],
         "headOutOfReach": true,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "basketball": {
@@ -305,7 +308,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "granny": {
@@ -316,7 +320,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": true
+        "bystander": true,
+        "alarming": false
       }
     },
     "granny-purse": {
@@ -327,7 +332,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "gorilla": {
@@ -339,7 +345,8 @@
         "tooHeavyToLift": false,
         "unanswered": ["lift", "dust"],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "banana": {
@@ -350,7 +357,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "bulldog": {
@@ -362,7 +370,8 @@
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "black-belt": {
@@ -374,7 +383,8 @@
         "tooHeavyToLift": false,
         "unanswered": ["lift", "stagger", "knockback"],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "bruiser": {
@@ -385,7 +395,8 @@
         "tooHeavyToLift": true,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "biker": {
@@ -396,7 +407,8 @@
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "shorty": {
@@ -408,7 +420,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "bomb-drop": {
@@ -419,7 +432,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "speech-bubble": {
@@ -431,7 +445,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "flying-heart": {
@@ -442,7 +457,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "invisible-projectile": {
@@ -453,7 +469,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "bomb": {
@@ -464,7 +481,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": true
       }
     },
     "businessman": {
@@ -475,7 +493,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "brick-phone": {
@@ -486,7 +505,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "old-man": {
@@ -497,7 +517,8 @@
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
         "headOutOfReach": false,
-        "bystander": true
+        "bystander": true,
+        "alarming": false
       }
     },
     "cat": {
@@ -509,7 +530,8 @@
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
         "headOutOfReach": false,
-        "bystander": true
+        "bystander": true,
+        "alarming": false
       }
     },
     "cat-lady": {
@@ -520,7 +542,8 @@
         "tooHeavyToLift": false,
         "unanswered": ["dust"],
         "headOutOfReach": false,
-        "bystander": true
+        "bystander": true,
+        "alarming": false
       }
     },
     "pimp": {
@@ -531,7 +554,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "street-girl": {
@@ -542,7 +566,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     },
     "stiletto": {
@@ -553,7 +578,8 @@
         "tooHeavyToLift": false,
         "unanswered": [],
         "headOutOfReach": false,
-        "bystander": false
+        "bystander": false,
+        "alarming": false
       }
     }
   },

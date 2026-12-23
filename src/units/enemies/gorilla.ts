@@ -60,6 +60,14 @@ const ENTRY_NEARER_UNITS = 20;
 /** The gorilla comes in from the right edge. */
 export const gorilla = enemy({
   name: 'gorilla',
+  lines: {
+    jumpedOver: ['ook'],
+    defeated: ['ook', 'ugh'],
+    hurt: ['ook'],
+    gloat: ['ook', 'ha'],
+    arrive: ['ook', 'grr'],
+    banter: ['ook', 'grr', 'huh'],
+  },
   // He is not lifted.
   // Dirt in the eyes is nothing to him: he does not so much as blink.
   attributes: { health: 5, timeoutMilliseconds: 80000, unanswered: [Impact.Lift, Impact.Dust] },

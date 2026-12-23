@@ -1,5 +1,5 @@
 import type { Hit } from './hit.js';
-import type { Attributes } from './enemies/index.js';
+import type { Attributes, EnemyLines } from './enemies/index.js';
 import type { UnitSize } from './unit-size.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
 import type { UnitSpawn } from './entry.js';
@@ -40,6 +40,8 @@ export type FamilyKind = {
   readonly size: UnitSize;
   /** What differs from `DEFAULT_ATTRIBUTES`, besides the size. */
   readonly attributes?: Partial<Attributes>;
+  /** Its small talk. */
+  readonly lines?: EnemyLines;
 } & (
   | {
       /**

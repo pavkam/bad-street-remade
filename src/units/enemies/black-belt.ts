@@ -17,6 +17,14 @@ const ROLL_INSTEAD_PERCENT = 5;
 /** The black belt rolls in from the right edge. */
 export const blackBelt = enemy({
   name: 'black-belt',
+  lines: {
+    jumpedOver: ['wha'],
+    defeated: ['nope'],
+    hurt: ['yikes', 'nope'],
+    gloat: ['ha', 'meh'],
+    arrive: ['hmph'],
+    banter: ['hmph', 'meh', 'ha'],
+  },
   // He is not lifted, staggered or knocked back.
   attributes: {
     health: 4,

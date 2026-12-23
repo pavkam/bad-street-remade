@@ -73,6 +73,14 @@ interface Temper {
  */
 export const oldMan = enemy({
   name: 'old-man',
+  lines: {
+    jumpedOver: ['wha', 'hmph'],
+    defeated: ['rude'],
+    hurt: ['rude', 'oi'],
+    gloat: ['ha', 'hmph'],
+    arrive: ['hmph'],
+    banter: ['hmph', 'meh', 'wha'],
+  },
   companions: [speechBubble],
   // Dirt kicked his way is not a hand laid on him: he does not so much as blink.
   attributes: { unanswered: [Impact.Dust], bystander: true },

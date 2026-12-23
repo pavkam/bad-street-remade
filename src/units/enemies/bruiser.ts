@@ -15,6 +15,14 @@ const BUMPS = 3;
 /** Walk in from the right, charge, bump with the belly and back away. */
 export const bruiser = enemy({
   name: 'bruiser',
+  lines: {
+    jumpedOver: ['huh'],
+    defeated: ['ugh'],
+    hurt: ['ugh', 'grr'],
+    gloat: ['ha'],
+    arrive: ['oi', 'grr'],
+    banter: ['grr', 'oi', 'hmph'],
+  },
   attributes: { health: 5, tooHeavyToLift: true },
   enters: { right: {} },
   poses: {

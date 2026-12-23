@@ -1,7 +1,7 @@
 import { validateSize } from './unit-size.js';
 import { validateArray, validateBoolean, validateMethods, validateObject } from '../utils.js';
 import type { Hit } from './hit.js';
-import { type Attributes, DEFAULT_ATTRIBUTES } from './enemies/index.js';
+import { type Attributes, DEFAULT_ATTRIBUTES, type EnemyLines } from './enemies/index.js';
 import type { Image } from '../rendering/index.js';
 import {
   type EnemyCast,
@@ -45,6 +45,8 @@ interface KindDeclaration<Poses extends string, Hits extends string> {
   readonly pictures?: Readonly<Record<string, Image>>;
   /** What differs from `DEFAULT_ATTRIBUTES`: its size, its health, what moves it. */
   readonly attributes?: Partial<Attributes>;
+  /** Its small talk. A kind without any keeps quiet. */
+  readonly lines?: EnemyLines;
   /** Its poses, by name (each states only what its picture cannot tell), or a sheet built elsewhere. */
   readonly poses: Readonly<Record<Poses, PoseDraft>> | PoseSheet<Poses>;
   /** The poses of a fighter; the reactions it does not state take them. Only with poses stated here. */
@@ -122,6 +124,7 @@ function kindOf<Poses extends string, Hits extends string>(
     ...(declaration.hits && { hits: declaration.hits }),
     size: declaration.attributes?.size ?? DEFAULT_ATTRIBUTES.size,
     attributes: declaration.attributes ?? {},
+    ...(declaration.lines && { lines: declaration.lines }),
     poses: sheet,
   };
 }
@@ -152,7 +155,7 @@ function validateDeclaration<Poses extends string, Hits extends string>(
 ): void {
   validateMethods(declaration, 'declaration', 'unit');
 
-  const { name, poses, hits, attributes } = declaration;
+  const { name, poses, hits, attributes, lines } = declaration;
 
   if (typeof name !== 'string' || name.trim().length === 0) {
     throw new TypeError('name must be a nonempty string');
@@ -164,9 +167,17 @@ function validateDeclaration<Poses extends string, Hits extends string>(
     validateObject(hits, 'hits');
   }
 
+  if (lines !== undefined) {
+    validateObject(lines, 'lines');
+
+    for (const words of Object.values(lines)) {
+      validateArray(words, 'lines');
+    }
+  }
+
   if (attributes !== undefined) {
     validateObject(attributes, 'attributes');
-    const { size, tooHeavyToLift, unanswered, headOutOfReach, bystander } = attributes;
+    const { size, tooHeavyToLift, unanswered, headOutOfReach, bystander, alarming } = attributes;
 
     if (size !== undefined) {
       validateSize(size);
@@ -182,6 +193,10 @@ function validateDeclaration<Poses extends string, Hits extends string>(
 
     if (bystander !== undefined) {
       validateBoolean(bystander, 'bystander');
+    }
+
+    if (alarming !== undefined) {
+      validateBoolean(alarming, 'alarming');
     }
 
     if (unanswered !== undefined) {

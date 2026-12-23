@@ -4,7 +4,7 @@
 
 ![A comic bubble saying OI](../../../assets/graphics/bubbles/oi.png)
 
-Comic words over somebody's head. See the [bubble pictures](../../../assets/graphics/bubbles/). The rules live in [speech-bubble.ts](../../../src/units/props/speech-bubble.ts) and in [chatter.ts](../../../src/playfield/chatter.ts).
+Comic words over somebody's head. See the [bubble pictures](../../../assets/graphics/bubbles/). The rules live in [speech-bubble.ts](../../../src/units/props/speech-bubble.ts) and in [chatter.ts](../../../src/playfield/chatter.ts). What an enemy mutters is in its own file, beside its moves.
 
 ## The two kinds
 

@@ -238,6 +238,14 @@ const ENTRY_NEARER_UNITS = 40;
 /** Shorty opens his coat to drop a bomb or a heart. */
 export const shorty = enemy({
   name: 'shorty',
+  lines: {
+    jumpedOver: ['eek'],
+    defeated: ['zoinks', 'eek'],
+    hurt: ['eek'],
+    gloat: ['ha'],
+    arrive: ['oi', 'eek'],
+    banter: ['oi', 'ha', 'eek'],
+  },
   attributes: { health: 10, timeoutMilliseconds: 7111 },
   // He is hit where these boxes say, which is not always where he is drawn.
   poses: {
