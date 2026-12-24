@@ -80,12 +80,17 @@ export function game(options: GameOptions = {}): Game {
 
   let screen = surface(renderer?.resolution ?? DefaultResolution);
 
+  /** Whether the window has changed size since the last picture was composed. */
+  function resized(): boolean {
+    const { width, height } = renderer?.resolution ?? DefaultResolution;
+
+    return screen.width !== width || screen.height !== height;
+  }
+
   // Keep the last composed image intact until the next draw. An opening scroll may still need it.
   function drawingSurface(): Surface {
-    const size = renderer?.resolution ?? DefaultResolution;
-
-    if (screen.width !== size.width || screen.height !== size.height) {
-      screen = surface(size);
+    if (resized()) {
+      screen = surface(renderer?.resolution ?? DefaultResolution);
     }
 
     return screen;
@@ -98,6 +103,8 @@ export function game(options: GameOptions = {}): Game {
   let paused = false;
   let pauseAsked = false;
   let pendingCard: (() => Surface) | undefined;
+  // The card on display, to draw it again when the window changes size.
+  let shownCard: (() => Surface) | undefined;
   let godMode = false;
   let inPlay = false;
 
@@ -239,6 +246,7 @@ export function game(options: GameOptions = {}): Game {
       return false;
     }
 
+    shownCard = undefined;
     await finishFrame((progress) => instance.drawFrame(drawingSurface(), outgoing, progress));
 
     if (instance.isStopped()) {
@@ -418,6 +426,7 @@ export function game(options: GameOptions = {}): Game {
 
     beginScreen(): void {
       pendingCard = undefined;
+      shownCard = undefined;
       field?.hide();
     },
 
@@ -474,9 +483,11 @@ export function game(options: GameOptions = {}): Game {
       // Keep the exact picture and any pending stage card. The menu draws on its own surface.
       const held = screen;
       const card = pendingCard;
+      const covered = shownCard;
 
       screen = surface(held);
       pendingCard = undefined;
+      shownCard = undefined;
       paused = true;
 
       try {
@@ -492,6 +503,7 @@ export function game(options: GameOptions = {}): Game {
         pauseAsked = false;
         screen = held;
         pendingCard = card;
+        shownCard = covered;
       }
     },
 
@@ -545,11 +557,16 @@ export function game(options: GameOptions = {}): Game {
       }
 
       if (!pendingCard) {
+        if (shownCard && resized()) {
+          render(shownCard());
+        }
+
         return finishFrame();
       }
 
       const card = pendingCard();
 
+      shownCard = pendingCard;
       pendingCard = undefined;
 
       return finishFrame(card);
@@ -570,10 +587,14 @@ export function game(options: GameOptions = {}): Game {
 
       if (lines) {
         validateArray(lines, 'lines');
-        render(drawCard(lines, (target) => target.draw(0, 0, image, { width: 100, height: 100 })));
-      } else {
-        render(image);
       }
+
+      const compose = (): Image =>
+        lines
+          ? drawCard(lines, (target) => target.draw(0, 0, image, { width: 100, height: 100 }))
+          : image;
+
+      render(compose());
 
       // A queued key can shorten the hold after its first input poll.
       const deadline = now() + milliseconds;
@@ -585,6 +606,10 @@ export function game(options: GameOptions = {}): Game {
 
         if (instance.isStopped() || instance.pollKey() !== undefined) {
           return;
+        }
+
+        if (lines && resized()) {
+          render(compose());
         }
       } while (lastTime < deadline);
     },

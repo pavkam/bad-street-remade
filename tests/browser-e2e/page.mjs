@@ -190,26 +190,28 @@ export class PlayedPage {
 }
 
 /**
- * Opens the game on a stage of exactly 960 × 720. The page takes that size before the game starts:
- * the menu is a still picture, and the browser would only stretch it to a size set later.
+ * Opens the game on a stage of exactly this size. The page takes it before the game starts: a size
+ * set later has the menu drawn a second time, a picture that the same game in Node does not show.
  */
-export async function openStage(page) {
-  await page.addInitScript(() => {
+export async function openStage(page, { width, height } = { width: 960, height: 720 }) {
+  const rule = `main { flex: none; width: ${String(width)}px; height: ${String(height)}px; }`;
+
+  await page.addInitScript((content) => {
     globalThis.document.addEventListener(
       'readystatechange',
       () => {
         const style = globalThis.document.createElement('style');
 
-        style.textContent = 'main { flex: none; width: 960px; height: 720px; }';
+        style.textContent = content;
         globalThis.document.head.append(style);
       },
       { once: true },
     );
-  });
+  }, rule);
 
   const played = await PlayedPage.open(page);
 
-  expect((await played.canvas.boundingBox()).height).toBe(720);
+  expect((await played.canvas.boundingBox()).height).toBe(height);
 
   return played;
 }

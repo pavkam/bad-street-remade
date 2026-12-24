@@ -318,7 +318,7 @@ export interface Game {
   drawFrame(target?: Surface, outgoing?: Image, progress?: number): Surface;
   /** Queue a card for the next tick. The optional painter runs before the text and owns the whole background. */
   showCard(lines: readonly ScreenLine[], paint?: (screen: Surface) => void): void;
-  /** Wait one frame without advancing the street. Only changed cards need drawing. */
+  /** Wait one frame without advancing the street. Only a changed card or window size needs drawing. */
   waitFrame(): Promise<void>;
   /** Present an illustration with optional lettering once. Hold until the timeout or a key without stepping the stage. */
   showImage(image: Image, milliseconds: number, lines?: readonly ScreenLine[]): Promise<void>;

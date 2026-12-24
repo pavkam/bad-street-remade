@@ -136,6 +136,96 @@ test('a held card advances time and sound without moving the street or redrawing
   assert.deepEqual(shown, [1]);
 });
 
+/** A game in a window the test resizes. `shown` keeps the width and the moment of every picture. */
+function windowedGame() {
+  const clock = new ScriptedClock(0);
+  const shown = [];
+  const renderer = {
+    resolution: { width: 320, height: 240 },
+    render: ({ width }) => shown.push([width, clock.tick]),
+  };
+  const game = createGame({ ...STAND_IN_DISPLAY, clock, randomInteger: () => 0, renderer });
+
+  return {
+    game,
+    clock,
+    shown,
+    resize: (width) => (renderer.resolution = { width, height: (width * 3) / 4 }),
+  };
+}
+
+test('a still screen is drawn again once, at the new size, on the turn after the window changes', async () => {
+  const { game, shown, resize } = windowedGame();
+  let painted = 0;
+
+  game.showCard([{ x: 25, top: 20, text: 'STAGE 1' }], () => painted++);
+  await game.waitFrame();
+  await game.waitFrame();
+  assert.deepEqual(shown, [[320, 1]]);
+  resize(640);
+  await game.waitFrame();
+  await game.waitFrame();
+  assert.deepEqual(shown, [
+    [320, 1],
+    [640, 2],
+  ]);
+  assert.equal(painted, 2);
+});
+
+test('the pause menu follows the window, and so does the card it covered', async () => {
+  const { game, shown, resize } = windowedGame();
+
+  game.startSession(game.newGame());
+  game.showCard([{ x: 25, top: 20, text: 'STAGE 1' }]);
+  await game.waitFrame();
+
+  const paused = game.pause();
+  const { waitFrame } = game;
+  let turns = 0;
+
+  game.waitFrame = async () => {
+    turns++;
+
+    if (turns === 3) {
+      resize(640);
+    } else if (turns === 6) {
+      game.keyboard.press('Escape');
+    }
+
+    await waitFrame();
+  };
+
+  assert.equal(await paused, 'continue');
+  // The menu in both sizes, then the card as it was left.
+  assert.deepEqual(
+    shown.map(([width]) => width),
+    [320, 320, 640, 320],
+  );
+  await waitFrame();
+  assert.equal(shown.at(-1)[0], 640);
+  assert.equal(shown.length, 5);
+});
+
+test('the card of the original authors follows the window while it is held', async () => {
+  const { game, clock, shown, resize } = windowedGame();
+  const wait = clock.waitUntil.bind(clock);
+
+  clock.waitUntil = async (...args) => {
+    if (clock.tick === 4) {
+      resize(640);
+    }
+
+    return wait(...args);
+  };
+
+  await game.showImage(game.assets.title, 1000, [{ x: 25, top: 20, text: 'PROGRAM' }]);
+  assert.deepEqual(shown, [
+    [320, 0],
+    [640, 5],
+  ]);
+  assert.equal(clock.tick, 18);
+});
+
 test('a clock crossing the frame deadline between the check and the wait costs no extra tick', async () => {
   const { game, clock, shown } = pacedGame();
   const readTime = clock.readMilliseconds.bind(clock);

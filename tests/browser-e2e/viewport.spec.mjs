@@ -97,6 +97,11 @@ test.describe('resizing the window', () => {
 
     await page.setViewportSize({ width: 700, height: 560 });
     await expect.poll(async () => (await canvas.boundingBox()).width).toBeLessThan(before.width);
+    // The menu is a still screen. Its next turn draws it again, for the window it is now in.
+    const { width, height } = await canvas.boundingBox();
+
+    await page.clock.runFor(120);
+    expect(await readFrame(canvas)).toMatchObject({ width, height });
     await page.setViewportSize({ width: 1280, height: 1100 });
     await expect.poll(async () => (await canvas.boundingBox()).width).toBe(before.width);
   });

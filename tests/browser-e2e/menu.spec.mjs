@@ -1,16 +1,13 @@
 import { expect, test } from 'playwright/test';
-import { openGame, PlayedPage, readFrame, screenshotPixels, shownFrames } from './page.mjs';
+import { openGame, openStage, readFrame, screenshotPixels, shownFrames } from './page.mjs';
 
 test.use({ viewport: { width: 900, height: 760 }, deviceScaleFactor: 1 });
 
 test('the title and pause menus match the game in Node, including selection, settings, help and scores', async ({
   page,
 }, info) => {
-  const played = await PlayedPage.open(page);
+  const played = await openStage(page, { width: 640, height: 480 });
   const { canvas } = played;
-
-  await page.addStyleTag({ content: 'main { flex: none; width: 640px; height: 480px; }' });
-  await expect.poll(async () => (await canvas.boundingBox()).height).toBe(480);
 
   async function see(name, selected) {
     const { frame, pixels } = await screenshotPixels(
@@ -37,9 +34,6 @@ test('the title and pause menus match the game in Node, including selection, set
   }
 
   await page.clock.runFor(3500);
-  // The menu was drawn before the canvas took this size, and a still screen is not drawn again.
-  // Move the bar away and back.
-  await press('ArrowDown', 'ArrowUp');
   await see('start', 45);
   await press('ArrowDown', 'ArrowRight');
   await see('street two', 62);
