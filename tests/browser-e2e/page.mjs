@@ -189,6 +189,31 @@ export class PlayedPage {
   }
 }
 
+/**
+ * Opens the game on a stage of exactly 960 × 720. The page takes that size before the game starts:
+ * the menu is a still picture, and the browser would only stretch it to a size set later.
+ */
+export async function openStage(page) {
+  await page.addInitScript(() => {
+    globalThis.document.addEventListener(
+      'readystatechange',
+      () => {
+        const style = globalThis.document.createElement('style');
+
+        style.textContent = 'main { flex: none; width: 960px; height: 720px; }';
+        globalThis.document.head.append(style);
+      },
+      { once: true },
+    );
+  });
+
+  const played = await PlayedPage.open(page);
+
+  expect((await played.canvas.boundingBox()).height).toBe(720);
+
+  return played;
+}
+
 /** Confirms the way out at the foot of the menu: Quit on the title menu, Main Menu on the pause menu. */
 export async function confirmLastRow(page) {
   for (const key of ['ArrowUp', 'Enter', 'ArrowDown', 'Enter']) {

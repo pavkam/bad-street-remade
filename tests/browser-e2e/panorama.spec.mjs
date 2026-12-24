@@ -1,7 +1,7 @@
 import { expect, test } from 'playwright/test';
 import { frameOf } from './node-game.mjs';
 import { PNG } from 'pngjs';
-import { PlayedPage } from './page.mjs';
+import { openStage } from './page.mjs';
 
 test.use({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 1 });
 
@@ -9,13 +9,9 @@ test('the street scrolls on the composited page as it does in the game', async (
   // It compares every device pixel many times over, which a busy machine does slowly.
   test.slow();
 
-  const played = await PlayedPage.open(page);
+  // The picture is sampled at 960 × 720.
+  const played = await openStage(page);
   const { canvas } = played;
-
-  // Give the page's stage the 960 × 720 the picture is sampled at (the page itself fits the
-  // canvas to whatever stage the window leaves).
-  await page.addStyleTag({ content: 'main { flex: none; width: 960px; height: 720px; }' });
-  await expect.poll(async () => (await canvas.boundingBox()).height).toBe(720);
 
   const see = (name) =>
     played.see(name, async () => {

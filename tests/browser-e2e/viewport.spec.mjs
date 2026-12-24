@@ -79,8 +79,8 @@ for (const { name, viewport, ratio } of windows) {
       expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
       await page.clock.runFor(3500);
       const resolution =
-        box.width * ratio > 960
-          ? { width: 960, height: 720 }
+        box.width * ratio > 1600
+          ? { width: 1600, height: 1200 }
           : { width: Math.round(box.width * ratio), height: Math.round(box.height * ratio) };
 
       expect(await readFrame(canvas)).toMatchObject(resolution);

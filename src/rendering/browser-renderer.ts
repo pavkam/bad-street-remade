@@ -1,9 +1,10 @@
 import type { Image, Renderer, Size } from './index.js';
 import { validateSize } from './validation.js';
 
-// The CPU paints every pixel on every refresh. Let the browser scale the finished
-// picture beyond this width, even on a high-density display.
-const MAX_RENDER_WIDTH = 960;
+// The CPU paints every pixel on every refresh. Let the browser scale the finished picture beyond
+// this width, even on a high-density display. At 1600 × 1200 every pixel of the 320 × 200 view
+// covers exactly 5 × 6, so the art and the lettering stay even.
+const MAX_RENDER_WIDTH = 1600;
 
 /** Render on demand. A resize changes only the displayed size and never advances the game. */
 export function browserRenderer(

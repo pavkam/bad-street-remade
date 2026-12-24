@@ -24,11 +24,11 @@ for (const [name, area, ratio, width, height] of cases) {
   });
 }
 
-test('high density enlarges the display without making the CPU repaint millions of pixels', (t) => {
+test('a large dense display shows at most 1600 × 1200 pixels, enlarged by the browser', (t) => {
   const { style, renderer, stage, window } = viewport(t, { width: 1920, height: 1440 }, 2);
 
   assert.deepEqual(style, { width: '1920px', height: '1440px' });
-  assert.deepEqual(renderer.resolution, { width: 960, height: 720 });
+  assert.deepEqual(renderer.resolution, { width: 1600, height: 1200 });
   stage.clientWidth = 400;
   window.dispatchEvent(new Event('resize'));
   assert.deepEqual(renderer.resolution, { width: 800, height: 600 });

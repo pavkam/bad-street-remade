@@ -1,6 +1,6 @@
 import { expect, test } from 'playwright/test';
 import { fileBitmap } from '../adapters/artwork.mjs';
-import { PlayedPage, screenshotPixels } from './page.mjs';
+import { openStage, screenshotPixels } from './page.mjs';
 
 const background = fileBitmap('assets/graphics/hud/background.png');
 
@@ -29,10 +29,8 @@ function strip(pixels, x, y, width) {
 }
 
 test('the stage card shows the leader next to the player', async ({ page }) => {
-  const played = await PlayedPage.open(page);
+  const played = await openStage(page);
 
-  await page.addStyleTag({ content: 'main { flex: none; width: 960px; height: 720px; }' });
-  await expect.poll(async () => (await played.canvas.boundingBox()).height).toBe(720);
   await page.clock.runFor(3500);
   await played.press('Enter');
   await page.clock.runFor(500);
@@ -46,10 +44,7 @@ test('the stage card shows the leader next to the player', async ({ page }) => {
 test('the status panel keeps the leader while the clock waits for street entry', async ({
   page,
 }, info) => {
-  const played = await PlayedPage.open(page);
-
-  await page.addStyleTag({ content: 'main { flex: none; width: 960px; height: 720px; }' });
-  await expect.poll(async () => (await played.canvas.boundingBox()).height).toBe(720);
+  const played = await openStage(page);
 
   async function see(name) {
     const { pixels, frame } = await screenshotPixels(played.canvas, info.outputPath(`${name}.png`));
