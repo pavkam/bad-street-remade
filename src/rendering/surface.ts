@@ -14,6 +14,7 @@ export function surface(size: Size): Surface {
     sourceColumns: new Int32Array(width),
     ends: new Int32Array(width),
     stretches: new Int32Array(width + 1),
+    enlarged: [],
   });
 }
 
@@ -24,12 +25,23 @@ interface Scratch {
   readonly ends: Int32Array;
   /** Where the opaque stretches start and end, in turn. */
   readonly stretches: Int32Array;
+  /** Wide solid pictures at the widths they were last drawn, the latest at the end. */
+  readonly enlarged: Enlarged[];
+}
+
+/** A picture with every row already stretched or shrunk to the width it is drawn at. */
+interface Enlarged {
+  readonly pixels: Uint32Array;
+  readonly drawnWidth: number;
+  readonly rows: Uint32Array;
 }
 
 const WHOLE: Area = { left: 0, top: 0, width: 100, height: 100 };
 const BLACK = 0x000000;
 /** From this many pixels a block copy is quicker than a loop. */
 const LONG_STRETCH = 48;
+/** The street and the panel. The street alternates between two widths in a window of an odd size. */
+const MAX_ENLARGED = 4;
 const ALIGNMENT = { left: 0, centre: 0.5, right: 1 } as const;
 
 function validatePosition(x: number, y: number): void {
@@ -82,6 +94,14 @@ function pixelsOf({ width, height }: Size, frame: Area): Area {
   };
 }
 
+/** One axis of a drawn picture in pixels: its unclipped edges and the part that is visible. */
+interface Span {
+  readonly start: number;
+  readonly end: number;
+  readonly from: number;
+  readonly to: number;
+}
+
 /** Map one axis to pixels, keeping the unclipped edges for sampling mirrored pictures. */
 function span(
   origin: number,
@@ -92,7 +112,7 @@ function span(
 ) {
   const scale = extent / viewLength;
 
-  return (position: number, length: number) => {
+  return (position: number, length: number): Span => {
     const offset = position - viewStart;
     const start = origin + Math.round(offset * scale);
     const end = origin + Math.round((offset + length) * scale);
@@ -108,6 +128,83 @@ function span(
       to: Math.min(limit, origin + extent, end),
     };
   };
+}
+
+/** Find the rows of a solid picture at the drawn width, or make and keep them. */
+function enlargedRows(
+  { pixels, width, height }: Image,
+  drawnWidth: number,
+  kept: Enlarged[],
+): Uint32Array {
+  if (drawnWidth === width) {
+    return pixels;
+  }
+
+  const at = kept.findIndex((copy) => copy.pixels === pixels && copy.drawnWidth === drawnWidth);
+  const found = at < 0 ? undefined : kept[at];
+
+  if (found) {
+    if (at < kept.length - 1) {
+      kept.splice(at, 1);
+      kept.push(found);
+    }
+
+    return found.rows;
+  }
+
+  const rows = new Uint32Array(drawnWidth * height);
+
+  for (let column = 0; column < drawnWidth; column++) {
+    const sourceColumn = Math.floor((column * width) / drawnWidth);
+
+    for (let row = 0; row < height; row++) {
+      rows[row * drawnWidth + column] = pixels[row * width + sourceColumn] ?? 0;
+    }
+  }
+
+  kept.push({ pixels, drawnWidth, rows });
+
+  if (kept.length > MAX_ENLARGED) {
+    kept.shift();
+  }
+
+  return rows;
+}
+
+/** Copy whole lines of a solid picture. The street and the panel cover the screen this way. */
+function drawSolid(
+  source: Image,
+  { pixels: screen, width: screenWidth }: Image,
+  columns: Span,
+  lines: Span,
+  kept: Enlarged[],
+): void {
+  const visible = columns.to - columns.from;
+
+  if (visible <= 0 || lines.to <= lines.from) {
+    return;
+  }
+
+  const drawnWidth = columns.end - columns.start;
+  const drawnHeight = lines.end - lines.start;
+  const rows = enlargedRows(source, drawnWidth, kept);
+  let drawnRow = -1;
+  let drawnStart = 0;
+
+  for (let line = lines.from; line < lines.to; line++) {
+    const row = Math.floor(((line - lines.start) * source.height) / drawnHeight);
+    const start = line * screenWidth + columns.from;
+
+    if (row === drawnRow) {
+      screen.copyWithin(start, drawnStart, drawnStart + visible);
+    } else {
+      const first = row * drawnWidth + columns.from - columns.start;
+
+      screen.set(rows.subarray(first, first + visible), start);
+      drawnRow = row;
+      drawnStart = start;
+    }
+  }
 }
 
 /** Draw one line and note where each opaque stretch starts and ends. Return how many notes there are. */
@@ -213,12 +310,22 @@ function drawingView(target: Image, view: Area, region: Area, scratch: Scratch):
    * above copies its opaque stretches.
    */
   function blit(source: Image, area: Area, mirrored: boolean, ink?: number): void {
+    const columns = across(area.left, area.width);
+    const lines = down(area.top, area.height);
+
+    // A smaller picture gains nothing from a kept copy and would push the street's out.
+    const wide = columns.end - columns.start >= target.width;
+
+    if (source.solid && wide && !mirrored && ink === undefined) {
+      drawSolid(source, target, columns, lines, scratch.enlarged);
+
+      return;
+    }
+
     const { width, height } = source;
     const { pixels: screen, width: screenWidth } = target;
     // A surface can draw itself. Read the original pixels even where the two areas overlap.
     const pixels = source.pixels.buffer === screen.buffer ? source.pixels.slice() : source.pixels;
-    const columns = across(area.left, area.width);
-    const lines = down(area.top, area.height);
     const drawnWidth = columns.end - columns.start;
     const drawnHeight = lines.end - lines.start;
     const visible = columns.to - columns.from;

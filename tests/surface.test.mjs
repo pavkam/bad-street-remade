@@ -93,6 +93,7 @@ test('every pixel shows the source pixel under it, enlarged, reduced, mirrored, 
       pixels: Uint32Array.from({ length: width * height }, () =>
         random(4) < holes ? SCREEN_COLORS.Transparent : colorOf(1 + random(0xffffff)),
       ),
+      solid: holes === 0,
     });
     const screen = { width: 160, height: 24 };
     const place = { left: random(180) - 40, top: random(40) - 12 };
@@ -126,6 +127,34 @@ test('every pixel shows the source pixel under it, enlarged, reduced, mirrored, 
 
     assert.deepEqual(view.pixels, expected, `round ${String(round)}`);
   }
+});
+
+test('a solid picture is the same picture at every size and place it is drawn again', () => {
+  const plain = picture('1237', '7123', '3712');
+  const solid = image({ ...plain, solid: true });
+  const kept = inPixels(64, 12);
+
+  for (let round = 0; round < 60; round++) {
+    const fresh = inPixels(64, 12);
+    const size = { width: 60 + ((round * 7) % 53), height: 1 + ((round * 5) % 17) };
+
+    for (const [screen, source] of [
+      [kept, solid],
+      [fresh, plain],
+    ]) {
+      screen.fill(RGB[2]);
+      screen.draw((round % 9) - 8, (round % 5) - 2, source, size);
+      screen.draw(20, 0, source, { width: 23, height: 9 });
+    }
+
+    assert.deepEqual(kept.pixels, fresh.pixels, `round ${String(round)}`);
+  }
+});
+
+test('a picture with holes cannot call itself solid', () => {
+  const { width, height, pixels } = sprite;
+
+  assert.throws(() => image({ width, height, pixels, solid: true }), /transparent/);
 });
 
 test('a picture whose pixels change between draws shows its new holes', () => {

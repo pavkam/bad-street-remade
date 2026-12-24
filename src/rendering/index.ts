@@ -12,6 +12,8 @@ export interface Image extends Size {
   /** Imported PNGs use their filename without the extension for artwork replacements. */
   readonly name?: string;
   readonly pixels: Uint32Array<ArrayBuffer>;
+  /** No pixel is transparent and none will ever change. A surface may keep an enlarged copy. */
+  readonly solid?: boolean;
   /** A live view of this image's bytes in RGBA order. Copy it to retain a frame. */
   rgbaBytes(): Uint8ClampedArray<ArrayBuffer>;
 }
@@ -21,6 +23,10 @@ export function image(data: Omit<Image, 'rgbaBytes'>): Image {
   const result = { ...data, rgbaBytes };
 
   validateImage(result);
+
+  if (result.solid && result.pixels.includes(SCREEN_COLORS.Transparent)) {
+    throw new RangeError('A solid image has no transparent pixels');
+  }
 
   return result;
 }
@@ -70,7 +76,7 @@ export function opaqueStrip(name: string, sections: readonly Image[]): Image {
     left += section.width;
   }
 
-  return image({ name, width, height, pixels });
+  return image({ name, width, height, pixels, solid: true });
 }
 
 /** A part of something: where its upper left corner is and how large it is. */

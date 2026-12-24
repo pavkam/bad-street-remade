@@ -35,6 +35,7 @@ export function fileBitmap(path) {
     pixels: Uint32Array.from(pixels, (index) =>
       index === transparent ? SCREEN_COLORS.Transparent : colorOf(palette[index]),
     ),
+    ...(pixels.includes(transparent) ? {} : { solid: true }),
   });
 }
 

@@ -38,7 +38,9 @@ export function pictureModule(value) {
 
       const data = `new Uint32Array(buffer, ${start}, ${pixels.length})`;
 
-      return `image({ ...${JSON.stringify({ width, height, name })}, pixels: ${data} })`;
+      const solid = pixels.includes(0) ? undefined : true;
+
+      return `image({ ...${JSON.stringify({ width, height, name, solid })}, pixels: ${data} })`;
     }
 
     if (item instanceof Map) {
