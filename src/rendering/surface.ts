@@ -10,11 +10,26 @@ export function surface(size: Size): Surface {
   const { width, height } = size;
   const pixels = new Uint32Array(width * height).fill(colorOf(BLACK));
 
-  return drawingView(image({ width, height, pixels }), WHOLE, WHOLE);
+  return drawingView(image({ width, height, pixels }), WHOLE, WHOLE, {
+    sourceColumns: new Int32Array(width),
+    ends: new Int32Array(width),
+    stretches: new Int32Array(width + 1),
+  });
+}
+
+/** Notes about the line being drawn. A screen and its views share them, so drawing allocates nothing. */
+interface Scratch {
+  /** The source column behind each run of equal screen columns, and where that run ends. */
+  readonly sourceColumns: Int32Array;
+  readonly ends: Int32Array;
+  /** Where the opaque stretches start and end, in turn. */
+  readonly stretches: Int32Array;
 }
 
 const WHOLE: Area = { left: 0, top: 0, width: 100, height: 100 };
 const BLACK = 0x000000;
+/** From this many pixels a block copy is quicker than a loop. */
+const LONG_STRETCH = 48;
 const ALIGNMENT = { left: 0, centre: 0.5, right: 1 } as const;
 
 function validatePosition(x: number, y: number): void {
@@ -95,8 +110,59 @@ function span(
   };
 }
 
+/** Draw one line and note where each opaque stretch starts and ends. Return how many notes there are. */
+function drawLine(
+  pixels: Uint32Array,
+  row: number,
+  screen: Uint32Array,
+  start: number,
+  { sourceColumns, ends, stretches }: Scratch,
+  cells: number,
+  ink?: number,
+): number {
+  const { Transparent } = SCREEN_COLORS;
+  let notes = 0;
+  let opaque = false;
+  let at = 0;
+
+  for (let cell = 0; cell < cells; cell++) {
+    const color = pixels[row + (sourceColumns[cell] ?? 0)];
+    const end = ends[cell] ?? 0;
+
+    if (color === undefined) {
+      throw new Error('Clipped sample fell outside the source image');
+    }
+
+    if (color === Transparent) {
+      if (opaque) {
+        stretches[notes++] = at;
+        opaque = false;
+      }
+    } else {
+      const pixel = ink ?? color;
+
+      if (!opaque) {
+        stretches[notes++] = at;
+        opaque = true;
+      }
+
+      for (; at < end; at++) {
+        screen[start + at] = pixel;
+      }
+    }
+
+    at = end;
+  }
+
+  if (opaque) {
+    stretches[notes++] = at;
+  }
+
+  return notes;
+}
+
 /** Keep clipping and scaling local to each view, including when a camera moves between frames. */
-function drawingView(target: Image, view: Area, region: Area): Surface {
+function drawingView(target: Image, view: Area, region: Area, scratch: Scratch): Surface {
   const frame = pixelsOf(target, region);
   const across = span(frame.left, frame.width, view.left, view.width, target.width);
   const down = span(frame.top, frame.height, view.top, view.height, target.height);
@@ -139,31 +205,63 @@ function drawingView(target: Image, view: Area, region: Area): Surface {
     }
   }
 
-  /** Pictures carry their own colors. A text mask uses the requested ink for every opaque pixel. */
+  /**
+   * Pictures carry their own colors. A text mask uses the requested ink for every opaque pixel.
+   *
+   * This runs for every picture of every frame. An enlarged picture repeats its pixels both ways, so
+   * each source pixel is read once for all the columns it covers, and a line that repeats the one
+   * above copies its opaque stretches.
+   */
   function blit(source: Image, area: Area, mirrored: boolean, ink?: number): void {
     const { width, height } = source;
+    const { pixels: screen, width: screenWidth } = target;
     // A surface can draw itself. Read the original pixels even where the two areas overlap.
-    const pixels =
-      source.pixels.buffer === target.pixels.buffer ? source.pixels.slice() : source.pixels;
+    const pixels = source.pixels.buffer === screen.buffer ? source.pixels.slice() : source.pixels;
     const columns = across(area.left, area.width);
     const lines = down(area.top, area.height);
     const drawnWidth = columns.end - columns.start;
     const drawnHeight = lines.end - lines.start;
+    const visible = columns.to - columns.from;
+    const { sourceColumns, ends, stretches } = scratch;
+    let cells = 0;
 
-    for (let line = lines.from; line < lines.to; line++) {
+    for (let at = 0; at < visible; at++) {
+      const column = columns.from + at;
+      const along = mirrored ? columns.end - 1 - column : column - columns.start;
+      const sourceColumn = Math.floor((along * width) / drawnWidth);
+
+      if (cells === 0 || sourceColumns[cells - 1] !== sourceColumn) {
+        sourceColumns[cells++] = sourceColumn;
+      }
+
+      ends[cells - 1] = at + 1;
+    }
+
+    let drawnRow = -1;
+    let drawnStart = 0;
+    let notes = 0;
+
+    for (let line = lines.from; line < lines.to && visible > 0; line++) {
       const row = Math.floor(((line - lines.start) * height) / drawnHeight) * width;
-      const start = line * target.width;
+      const start = line * screenWidth + columns.from;
 
-      for (let at = columns.from; at < columns.to; at++) {
-        const along = mirrored ? columns.end - 1 - at : at - columns.start;
-        const color = pixels[row + Math.floor((along * width) / drawnWidth)];
+      if (row !== drawnRow) {
+        notes = drawLine(pixels, row, screen, start, scratch, cells, ink);
+        drawnRow = row;
+        drawnStart = start;
+        continue;
+      }
 
-        if (color === undefined) {
-          throw new Error('Clipped sample fell outside the source image');
-        }
+      for (let note = 0; note < notes; note += 2) {
+        const from = stretches[note] ?? 0;
+        const to = stretches[note + 1] ?? 0;
 
-        if (color !== SCREEN_COLORS.Transparent) {
-          target.pixels[start + at] = ink ?? color;
+        if (to - from >= LONG_STRETCH) {
+          screen.copyWithin(start + from, drawnStart + from, drawnStart + to);
+        } else {
+          for (let at = from; at < to; at++) {
+            screen[start + at] = screen[drawnStart + at] ?? 0;
+          }
         }
       }
     }
@@ -175,7 +273,7 @@ function drawingView(target: Image, view: Area, region: Area): Surface {
       validateArea(area);
       validateArea(region);
 
-      return drawingView(target, area, region);
+      return drawingView(target, area, region, scratch);
     },
     fill,
     draw(x, y, source, textOrExtra = {}, extra: Parameters<Surface['draw']>[4] = {}): void {

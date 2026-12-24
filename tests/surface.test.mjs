@@ -75,6 +75,71 @@ test('what leaves the view is cut off', () => {
   assert.deepEqual(drawn({ left: 40 }), ['....', '....', '....', '....']);
 });
 
+test('every pixel shows the source pixel under it, enlarged, reduced, mirrored, clipped or inked', () => {
+  let seed = 7;
+  const random = (limit) => {
+    seed = (seed * 48271) % 2147483647;
+
+    return seed % limit;
+  };
+
+  for (let round = 0; round < 400; round++) {
+    const width = 1 + random(9);
+    const height = 1 + random(5);
+    const holes = random(4);
+    const source = image({
+      width,
+      height,
+      pixels: Uint32Array.from({ length: width * height }, () =>
+        random(4) < holes ? SCREEN_COLORS.Transparent : colorOf(1 + random(0xffffff)),
+      ),
+    });
+    const screen = { width: 160, height: 24 };
+    const place = { left: random(180) - 40, top: random(40) - 12 };
+    const size = { width: 1 + random(150), height: 1 + random(30) };
+    const mirrored = random(2) === 1;
+    const ink = random(3) === 0 ? RGB[2] : undefined;
+    const view = inPixels(screen.width, screen.height);
+    const expected = new Uint32Array(screen.width * screen.height).fill(colorOf(0));
+
+    for (let y = Math.max(0, place.top); y < Math.min(24, place.top + size.height); y++) {
+      for (let x = Math.max(0, place.left); x < Math.min(160, place.left + size.width); x++) {
+        const along =
+          mirrored && ink === undefined ? place.left + size.width - 1 - x : x - place.left;
+        const pixel =
+          source.pixels[
+            Math.floor(((y - place.top) * height) / size.height) * width +
+              Math.floor((along * width) / size.width)
+          ];
+
+        if (pixel !== SCREEN_COLORS.Transparent) {
+          expected[y * screen.width + x] = ink === undefined ? pixel : colorOf(ink);
+        }
+      }
+    }
+
+    if (ink === undefined) {
+      view.draw(place.left, place.top, source, { ...size, mirrored });
+    } else {
+      view.draw(place.left, place.top, { print: () => source }, 'A', { ...size, color: ink });
+    }
+
+    assert.deepEqual(view.pixels, expected, `round ${String(round)}`);
+  }
+});
+
+test('a picture whose pixels change between draws shows its new holes', () => {
+  const screen = inPixels(4, 2);
+  const live = picture('12');
+
+  screen.draw(0, 0, live, { width: 4, height: 2 });
+  assert.deepEqual(rowsOf(screen), ['1122', '1122']);
+  live.pixels[0] = SCREEN_COLORS.Transparent;
+  screen.fill(RGB[3]);
+  screen.draw(0, 0, live, { width: 4, height: 2 });
+  assert.deepEqual(rowsOf(screen), ['3322', '3322']);
+});
+
 test('a clipped view and its parent share one image and draw in call order', () => {
   const screen = surface({ width: 4, height: 2 });
   const front = screen.view(
