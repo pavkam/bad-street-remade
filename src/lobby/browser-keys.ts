@@ -35,10 +35,10 @@ export const browserKeys: KeyStore = {
         return undefined;
       }
 
-      const { choice, own } = saved as { choice?: unknown; own?: unknown };
+      const { choice, own, cross } = saved as Partial<Record<string, unknown>>;
 
       return typeof choice === 'string'
-        ? { choice, own: isPlayKeys(own) ? own : undefined }
+        ? { choice, own: isPlayKeys(own) ? own : undefined, cross: cross === true }
         : undefined;
     } catch {
       return undefined;

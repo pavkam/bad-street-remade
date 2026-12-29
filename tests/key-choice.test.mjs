@@ -163,7 +163,59 @@ test('a player picks a key of their own, after one that cannot be, and keeps it 
 
   assert.deepEqual(game.keyboard.keys, own);
   assert.equal(game.keyboard.purpose, 'play');
-  assert.deepEqual(store.saved, { choice: 'own', own });
+  assert.deepEqual(store.saved, { choice: 'own', own, cross: false });
+});
+
+test('a cross stays a cross when one of its keys changes, also in the next game', async () => {
+  const store = memory({ choice: 'numpad' });
+
+  await walk(
+    [
+      ...TO_CONTROLS,
+      ['NUMPAD', 'ArrowDown'],
+      ['JUMP', 'Enter'],
+      ['TO JUMP', 'KeyT', 't'],
+      ['MY KEYS'],
+    ],
+    store,
+  );
+  assert.equal(store.saved.cross, true);
+
+  let page;
+  const show = (lines) => {
+    page = lines;
+  };
+
+  const host = testHost({
+    onBoundary(name, game) {
+      if (name === 'frame.after') {
+        const step = steps.shift();
+
+        if (step) {
+          game.keyboard.press(step);
+          game.keyboard.release(step);
+        } else {
+          game.stop();
+        }
+      }
+    },
+  });
+  const steps = TO_CONTROLS.map(([, key]) => key);
+  const game = createGame({ ...STAND_IN_DISPLAY, ...host, keyStore: store });
+  const { showCard } = game;
+
+  game.showCard = (lines, paint) => {
+    show(lines);
+    showCard(lines, paint);
+  };
+
+  await game.run();
+
+  const tooth = (text) => page.find((line) => line.text === text && line.x > 50);
+
+  assert.equal(tooth('5').top, tooth('4').top, 'the attack is still between left and right');
+  assert.ok(tooth('2').top > tooth('5').top);
+  assert.ok(tooth('T').top < tooth('5').top);
 });
 
 test('Escape takes the question back and leaves the key', async () => {
@@ -229,6 +281,24 @@ test('a tooth in the picture is the row of its key', () => {
   const front = menu({ ...CONTROLS, page: 'main', selected: 0 });
 
   assert.equal(front.hit(73, 38), undefined);
+});
+
+test('the Controls page has its own backdrop, from either menu, and leaves the cat outside', () => {
+  const pictures = { keys: 'mouth', menu: 'street', pause: 'break' };
+
+  for (const paused of [false, true]) {
+    const surface = new RecordingSurface();
+
+    menu({ ...CONTROLS, paused, selected: 0 }).show({
+      assets: pictures,
+      showCard: (_, paint) => paint(surface),
+    });
+
+    const drawn = surface.drawn.flatMap(({ picture }) => picture ?? []);
+
+    assert.equal(drawn[0], 'mouth');
+    assert.ok(drawn.every(({ name }) => name !== 'menu-github'));
+  }
 });
 
 test('the pointer picks a row while a key is asked for, but only with a click', async () => {
@@ -308,9 +378,8 @@ test('the picture has a tooth for each key, gold for the attack and a gap for th
     return surface.drawn.map(({ picture }) => picture.name);
   }
 
-  assert.deepEqual(drawn(setOf('wasdx')), ['keys', 'key', 'key', 'key', 'key', 'key-hit']);
+  assert.deepEqual(drawn(setOf('wasdx')), ['key', 'key', 'key', 'key', 'key-hit']);
   assert.deepEqual(drawn(setOf('wasd-space'), 'up'), [
-    'keys',
     'key-gap',
     'key',
     'key',
@@ -318,7 +387,6 @@ test('the picture has a tooth for each key, gold for the attack and a gap for th
     'key-hit-wide',
   ]);
   assert.deepEqual(drawn(setOf('arrows')), [
-    'keys',
     ...['up', 'left', 'left', 'down'].flatMap((way) => ['key', `key-${way}`]),
     'key-hit-half',
     'key-hit-half',
@@ -356,8 +424,8 @@ test('the browser gives back only keys that the player could have chosen', (t) =
 
   const { keys } = setOf('ijklm');
 
-  browserKeys.write({ choice: 'own', own: keys });
-  assert.deepEqual(browserKeys.read(), { choice: 'own', own: keys });
+  browserKeys.write({ choice: 'own', own: keys, cross: true });
+  assert.deepEqual(browserKeys.read(), { choice: 'own', own: keys, cross: true });
   const [key] = kept.keys();
 
   assert.match(key, /bad-street/);
@@ -375,11 +443,13 @@ test('the browser gives back only keys that the player could have chosen', (t) =
     { ...keys, up: ['KeyK'] },
     { ...keys, up: ['Enter'] },
     { ...keys, up: ['ControlLeft'] },
+    { ...keys, up: ['KeyI', 'KeyO'] },
+    { ...keys, attack: ['KeyK', 'KeyO', 'KeyP'] },
     { ...keys, up: ['KeyW'], attack: ['ControlLeft'] },
     { up: ['KeyI'] },
   ]) {
     kept.set(key, JSON.stringify({ choice: 'own', own }));
-    assert.deepEqual(browserKeys.read(), { choice: 'own', own: undefined });
+    assert.deepEqual(browserKeys.read(), { choice: 'own', own: undefined, cross: false });
     // The game then plays with the arrows.
     const game = createGame({ ...testHost(), keyStore: browserKeys });
 

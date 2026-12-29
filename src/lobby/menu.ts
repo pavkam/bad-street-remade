@@ -379,13 +379,14 @@ export function menu(choices: {
         return;
       }
 
-      const artwork = paused ? game.assets.pause : game.assets.menu;
+      const { assets } = game;
+      const artwork = page === 'controls' ? assets.keys : paused ? assets.pause : assets.menu;
 
       game.showCard(lines, (screen) => {
+        screen.draw(0, 0, artwork, { width: 100, height: 100 });
+
         if (page === 'controls') {
           picture.paint(screen);
-        } else {
-          screen.draw(0, 0, artwork, { width: 100, height: 100 });
         }
 
         screen.fill(cyan, { left: LEFT, top: 14, width: RIGHT - LEFT, height: 0.5 });

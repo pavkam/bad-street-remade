@@ -1,6 +1,6 @@
 import type { Button, PlayKeys } from '../game/index.js';
 import { ARROW_KEYS } from '../game/keyboard.js';
-import { keyName } from './key-names.js';
+import { keyName, keyNames } from './key-names.js';
 
 /** A set of keys on the Controls page. */
 export interface KeySet {
@@ -82,7 +82,12 @@ export function playable(keys: PlayKeys): boolean {
   const codes = BUTTONS.flatMap((button) => keys[button]);
 
   return (
-    BUTTONS.every((button) => keys[button].length > 0) &&
+    // A row of the Controls page has room for the names of two keys that hit, and of one for a direction.
+    BUTTONS.every((button) => {
+      const names = keyNames(keys[button]).length;
+
+      return names > 0 && names <= (button === 'attack' ? 2 : 1);
+    }) &&
     codes.every((code) => keyName(code) !== undefined) &&
     new Set(codes).size === codes.length &&
     BUTTONS.every(

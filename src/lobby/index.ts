@@ -45,6 +45,8 @@ export interface SavedKeys {
   readonly choice: string;
   /** The player's own keys, also while they play with another set. */
   readonly own?: PlayKeys | undefined;
+  /** Their own keys lie in a cross, with the attack in the middle. */
+  readonly cross?: boolean | undefined;
 }
 
 /** Where the choice of keys stays between visits. */

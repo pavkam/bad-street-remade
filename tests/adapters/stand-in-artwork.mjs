@@ -106,6 +106,7 @@ const artwork = {
   title: standIn('title', shippedArtwork.title),
   menu: standIn('menu', shippedArtwork.menu),
   pause: standIn('pause', shippedArtwork.pause),
+  keys: standIn('keys', shippedArtwork.keys),
   scores: standIn('scores', shippedArtwork.scores),
   won: standIn('won', shippedArtwork.won),
   // About a quarter of a sprite shows what is behind it.

@@ -2,7 +2,7 @@
 
 [Gameplay](index.md)
 
-The page opens on the main menu. Your keys stand under the choices. At first the arrows move, **Enter** or **Ctrl** selects and attacks, **Esc** opens the menu or goes back. **Controls** lets you [choose other keys](units/player.md#choosing-your-keys). Click or tap an item, or use **Up** and **Down** to move the yellow bar. **Enter** or letting go of **Ctrl** selects the highlighted item. **Left** and **Right** change the stage or audio setting. Choose **Start Game** when you're ready.
+The page opens on the main menu. Your keys stand under the choices. At first the arrows move, **Enter** or **Ctrl** selects and attacks, **Esc** opens the menu or goes back. **Controls** lets you [choose other keys](units/player.md#choosing-your-keys). Click or tap an item, or use **Up** and **Down** to move the yellow bar. **Enter** or your attack key selects the highlighted item, **Ctrl** when you let it go. **Left** and **Right** change the stage or audio setting. Choose **Start Game** when you're ready.
 
 Browsers keep sound off until you interact with the page, so the game plays silently until your first key press or tap. That press or tap also reaches the game.
 

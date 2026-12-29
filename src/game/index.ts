@@ -97,6 +97,8 @@ export interface GameArtwork {
   menu: Image;
   /** A soda break beside the pause menu. */
   pause: Image;
+  /** The brawler's open mouth, where the Controls page sets the keys as teeth. */
+  keys: Image;
   /** Backdrop for the standings and initials entry. */
   scores: Image;
   /** Every pose's picture, by the pose's image name (`player/walk-long-stride`). */

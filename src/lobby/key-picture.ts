@@ -1,7 +1,6 @@
 import type { Button, ScreenLine } from '../game/index.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import type { Image, Surface } from '../rendering/index.js';
-import mouth from '../../assets/graphics/keys.png';
 import tooth from '../../assets/graphics/key.png';
 import gap from '../../assets/graphics/key-gap.png';
 import gold from '../../assets/graphics/key-hit.png';
@@ -88,7 +87,7 @@ function pictureOf({ button, places }: Tooth): Image {
   return places === 1 ? gold : places === COLUMNS ? wideGold : halfGold;
 }
 
-/** The open mouth with the keys of a set. The key that is being changed is knocked out. */
+/** The keys of a set as teeth, for the mouth of the backdrop. The key that is being changed is knocked out. */
 export function keyPicture(
   set: KeySet,
   missing?: Button,
@@ -132,8 +131,6 @@ export function keyPicture(
       )?.button;
     },
     paint(screen) {
-      screen.draw(0, 0, mouth, { width: 100, height: 100 });
-
       for (const each of teeth) {
         const { button, name, middle, row } = each;
         const top = MOUTH.top + row * TOOTH.height;

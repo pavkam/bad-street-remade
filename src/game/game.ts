@@ -651,7 +651,7 @@ export function game(options: GameOptions = {}): Game {
         return;
       }
 
-      const { splash, title, menu, pause, scores } = instance.assets;
+      const { splash, title, menu, pause, keys, scores } = instance.assets;
 
       ok(clock, 'Running a game requires a clock');
       ok(renderer, 'Running a game requires a renderer');
@@ -661,6 +661,7 @@ export function game(options: GameOptions = {}): Game {
       ok(scores, 'The high scores need a backdrop');
       ok(menu, 'The title menu needs a backdrop');
       ok(pause, 'The pause menu needs a backdrop');
+      ok(keys, 'The Controls page needs a backdrop');
       instance.lobby.open();
 
       while (!instance.isStopped()) {
