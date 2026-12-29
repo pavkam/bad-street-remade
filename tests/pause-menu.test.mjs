@@ -132,7 +132,7 @@ test('the pause menu changes audio, opens help and scores, and requires confirma
     ['MUSIC', 'ArrowLeft'],
     ['OFF', 'ArrowDown'],
     ['CONTROLS', 'Enter'],
-    ['ATTACK', 'Escape'],
+    ['HIT', 'Escape'],
     ['CONTROLS', 'ArrowDown'],
     ['HIGH SCORES', 'Enter'],
     ['ESC  BACK', 'Enter'],

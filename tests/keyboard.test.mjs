@@ -113,6 +113,104 @@ test('keyboard handlers work detached and reject invalid input before changing s
   assert.equal(keys.pendingCount, 0);
 });
 
+const WASD = {
+  up: ['KeyW'],
+  down: ['KeyS'],
+  left: ['KeyA'],
+  right: ['KeyD'],
+  attack: ['Space'],
+};
+
+test('other keys take over the buttons, Enter attacks as ever, and the arrows are left to the menus', () => {
+  const keyboard = createKeyboard();
+
+  keyboard.press('ArrowUp');
+  keyboard.keys = WASD;
+  assert.equal(keyboard.heldButtons().size, 0, 'a change of keys lets go of everything');
+
+  for (const [code, key, held] of [
+    ['KeyW', 'w', ['up']],
+    ['KeyA', 'a', ['left']],
+    ['Space', ' ', ['attack']],
+    ['Enter', 'Enter', ['attack']],
+    ['ArrowUp', 'ArrowUp', []],
+  ]) {
+    assert.equal(keyboard.press(code, key), true, code);
+    assert.deepEqual([...keyboard.heldButtons()], held, code);
+    keyboard.release(code);
+  }
+
+  assert.equal(keyboard.press('ControlLeft', 'Control'), false, 'Ctrl is the browser’s again');
+  assert.equal(keyboard.plays('KeyS'), true);
+  assert.equal(keyboard.plays('ArrowUp'), false);
+});
+
+test('the number pad plays with and without Num Lock, and types no digit', () => {
+  const keyboard = createKeyboard();
+
+  keyboard.keys = {
+    up: ['Numpad8'],
+    down: ['Numpad2'],
+    left: ['Numpad4'],
+    right: ['Numpad6'],
+    attack: ['Numpad5'],
+  };
+
+  for (const key of ['4', 'ArrowLeft']) {
+    assert.equal(keyboard.press('Numpad4', key), true);
+    assert.deepEqual([...keyboard.heldButtons()], ['left']);
+    assert.deepEqual(keyboard.nextPress(), { key: 'Numpad4', button: 'left' });
+    keyboard.release('Numpad4');
+  }
+
+  assert.equal(keyboard.press('Numpad7', '7'), false, 'a key without a button is the page’s');
+});
+
+test('a direction goes with Ctrl only where Ctrl attacks', () => {
+  const keyboard = createKeyboard();
+
+  assert.equal(keyboard.playsWithControl('ArrowLeft'), true);
+  assert.equal(keyboard.playsWithControl('Enter'), false);
+  assert.equal(keyboard.playsWithControl('KeyL'), false);
+  keyboard.keys = WASD;
+  assert.equal(keyboard.playsWithControl('KeyW'), false);
+  keyboard.keys = { ...WASD, up: ['KeyI'], attack: ['ControlLeft'] };
+  assert.equal(keyboard.playsWithControl('KeyI'), true);
+});
+
+test('letters press no button while initials are typed', () => {
+  const keyboard = createKeyboard();
+
+  keyboard.keys = { ...WASD, attack: ['KeyM'] };
+  keyboard.purpose = 'type';
+  keyboard.press('KeyM', 'm');
+  assert.equal(keyboard.heldButtons().size, 0);
+  assert.deepEqual(keyboard.nextPress(), { key: 'M', button: 'attack' });
+  keyboard.release('KeyM');
+  keyboard.purpose = 'play';
+  keyboard.press('KeyM', 'm');
+  assert.deepEqual([...keyboard.heldButtons()], ['attack']);
+});
+
+test('a key that is picked is queued by its place, does nothing else and is not let go twice', () => {
+  const keyboard = createKeyboard();
+
+  keyboard.purpose = 'pick';
+
+  for (const [code, key, taken] of [
+    ['ControlLeft', 'Control', true],
+    ['ShiftLeft', 'Shift', true],
+    ['Numpad4', '4', true],
+    ['F5', 'F5', false],
+  ]) {
+    assert.equal(keyboard.press(code, key), taken, code);
+    assert.equal(keyboard.heldButtons().size, 0);
+    assert.equal(keyboard.nextKey(), code);
+    assert.equal(keyboard.release(code), false);
+    assert.equal(keyboard.pendingCount, 0);
+  }
+});
+
 const buttonsNow = (keys) => [...(keys.unansweredTap() ?? keys.heldButtons())].sort();
 
 test('a tap waits for the player with the directions it was pressed with', () => {

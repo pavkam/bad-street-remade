@@ -1,4 +1,4 @@
-import type { FlowStep, Game, ScreenLine } from '../game/index.js';
+import type { FlowStep, Game, KeyPress, ScreenLine } from '../game/index.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import { nowMilliseconds, simulationSteps } from '../timing.js';
 import { ok, requiredAt, validateInteger, validateNumber, validateObject } from '../utils.js';
@@ -55,6 +55,8 @@ const HEADINGS: readonly ScreenLine[] = [
 /** What Granny shouts, and what she says once the score is on its way. */
 const SHOUTS = {
   offer: ['SHARE!', 'PRESS S'],
+  // S may be one of the player's keys, and a blow must not share anything.
+  click: ['SHARE!', 'CLICK ME'],
   copied: ['COPIED!', 'PASTE IT'],
   failed: ['OH NO!', 'TRY AGAIN'],
 } as const;
@@ -224,10 +226,12 @@ export function highScores(game: Game, store?: ScoreStore): HighScores {
     }
 
     /** One key of the name. True when it ends the entry. */
-    function take(key: string): boolean {
+    function take({ key, button }: KeyPress): boolean {
       ok(typeof key === 'string', 'Expected a name entry key');
+      const letter = /^[0-9A-Z]$/.test(key);
 
-      if (key === '\r' && !answers()) {
+      // A letter can be one of the keys of the fight too.
+      if ((key === '\r' || (letter && button !== undefined)) && !answers()) {
         return false;
       }
 
@@ -240,7 +244,7 @@ export function highScores(game: Game, store?: ScoreStore): HighScores {
 
       const erase = key === '\b' && initials.length > 0;
 
-      if (erase || (initials.length < NAME_LENGTH && /^[0-9A-Z]$/.test(key))) {
+      if (erase || (initials.length < NAME_LENGTH && letter)) {
         initials = erase ? initials.slice(0, -1) : initials + key;
         // A valid edit blanks the cursor.
         rows[rank] = Object.freeze({ score, name: initials.padEnd(NAME_LENGTH) });
@@ -250,6 +254,8 @@ export function highScores(game: Game, store?: ScoreStore): HighScores {
 
       return false;
     }
+
+    game.keyboard.purpose = 'type';
 
     try {
       // Whatever was pressed before the table came up belongs to the fight.
@@ -277,15 +283,16 @@ export function highScores(game: Game, store?: ScoreStore): HighScores {
 
         // Several letters can arrive in one turn, and each one counts.
         for (
-          let key = game.keyboard.nextKey();
-          key !== undefined && !ended;
-          key = game.keyboard.nextKey()
+          let press = game.keyboard.nextPress();
+          press !== undefined && !ended;
+          press = game.keyboard.nextPress()
         ) {
-          ended = take(key);
+          ended = take(press);
         }
       }
     } finally {
       entry = undefined;
+      game.keyboard.purpose = 'play';
     }
 
     if (!game.isStopped() && initials.length < NAME_LENGTH) {
@@ -301,7 +308,7 @@ export function highScores(game: Game, store?: ScoreStore): HighScores {
     const draw = (shout?: keyof typeof SHOUTS): void => drawTable(rank, undefined, exit, shout);
 
     offer = score === undefined ? undefined : { score, draw };
-    draw(offer && 'offer');
+    draw(offer && (game.keyboard.plays('KeyS') ? 'click' : 'offer'));
   }
 
   /** Whether the player leaves for the menu before the table's time is up. */

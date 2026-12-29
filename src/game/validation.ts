@@ -34,6 +34,10 @@ export function validateGame(options: GameOptions): void {
     validateMethods(options.scoreStore, 'scoreStore', 'read', 'write');
   }
 
+  if (options.keyStore !== undefined) {
+    validateMethods(options.keyStore, 'keyStore', 'read', 'write');
+  }
+
   if (options.onBoundary !== undefined) {
     validateMethods(options, 'options', 'onBoundary');
   }

@@ -1,15 +1,15 @@
-import type { Button, Keyboard } from './index.js';
+import type { Button, Keyboard, KeyboardPurpose, KeyPress, PlayKeys } from './index.js';
 
-/** The keys that are buttons, by their place on the keyboard (`KeyboardEvent.code`). */
-const BUTTON_KEYS = new Map<string, Button>([
-  ['ArrowUp', 'up'],
-  ['ArrowDown', 'down'],
-  ['ArrowLeft', 'left'],
-  ['ArrowRight', 'right'],
-  ['Enter', 'attack'],
-  ['ControlLeft', 'attack'],
-  ['ControlRight', 'attack'],
-]);
+/** The keys of a new player, by their place on the keyboard (`KeyboardEvent.code`). */
+export const ARROW_KEYS: PlayKeys = {
+  up: ['ArrowUp'],
+  down: ['ArrowDown'],
+  left: ['ArrowLeft'],
+  right: ['ArrowRight'],
+  attack: ['Enter', 'ControlLeft', 'ControlRight'],
+};
+
+const BUTTONS: readonly Button[] = ['up', 'down', 'left', 'right', 'attack'];
 
 /**
  * How many turns a tap waits for the player after its release. Walking asks for orders once per
@@ -20,9 +20,16 @@ const TAP_TURNS = 4;
 
 const CONTROL_KEYS: ReadonlySet<string> = new Set(['ControlLeft', 'ControlRight']);
 
-/** The keys without a character that the game takes; every key that types one is the game's too. */
+/**
+ * The keys without a character that the menus take, whichever keys play the game; every key that types
+ * one is the game's too.
+ */
 const NAMED_KEYS: ReadonlySet<string> = new Set([
-  ...BUTTON_KEYS.keys(),
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'Enter',
   'Backspace',
   'Escape',
   'Tab',
@@ -34,17 +41,34 @@ const NAMED_CHARACTERS = new Map([
   ['Backspace', '\b'],
 ]);
 
+const NUMBER_PAD = 'Numpad';
+/** The page and the browser keep these, even while the player picks a key. */
+const FUNCTION_KEY = /^F\d+$/;
+/** What initials are made of. */
+const LETTER = /^[0-9A-Z]$/;
+
 function checkCode(code: string): void {
   if (typeof code !== 'string') {
     throw new TypeError('Key code must be a string');
   }
 }
 
+/** The button of each key. Enter always attacks. */
+function buttonsByKey(keys: PlayKeys): ReadonlyMap<string, Button> {
+  return new Map([
+    ...BUTTONS.flatMap((button) => keys[button].map((code) => [code, button] as const)),
+    ['Enter', 'attack'],
+  ]);
+}
+
 /** Create an independent input queue. Handlers can be passed directly to a host. */
 export function keyboard(): Keyboard {
+  let keys = ARROW_KEYS;
+  let buttonOf = buttonsByKey(keys);
+  let purpose: KeyboardPurpose = 'play';
   const keysDown = new Set<string>();
   const buttons = new Set<Button>();
-  const pressed: string[] = [];
+  const pressed: KeyPress[] = [];
   let tap: { readonly buttons: ReadonlySet<Button>; turnsLeft: number } | undefined;
   let attackPresses = 0;
 
@@ -72,7 +96,44 @@ export function keyboard(): Keyboard {
     }
   }
 
+  /** Whether the game takes a key: a button, a key of the menus, or one that types a character (not on the number pad). */
+  function takes(code: string, key: string): boolean {
+    if (purpose === 'pick') {
+      return !FUNCTION_KEY.test(code);
+    }
+
+    return (
+      buttonOf.has(code) ||
+      NAMED_KEYS.has(code) ||
+      (key.length === 1 && !code.startsWith(NUMBER_PAD))
+    );
+  }
+
+  function releaseAll(): void {
+    keysDown.clear();
+    buttons.clear();
+    tap = undefined;
+  }
+
   return {
+    get keys() {
+      return keys;
+    },
+
+    set keys(next) {
+      releaseAll();
+      keys = next;
+      buttonOf = buttonsByKey(next);
+    },
+
+    get purpose() {
+      return purpose;
+    },
+
+    set purpose(next) {
+      purpose = next;
+    },
+
     get pendingCount() {
       return pressed.length;
     },
@@ -84,13 +145,21 @@ export function keyboard(): Keyboard {
         throw new TypeError('Key must be a string');
       }
 
-      if (!isGameKey(code, key)) {
+      // A key that cannot be picked is queued too, so that the menu can say so.
+      if (purpose === 'pick') {
+        pressed.push({ key: code });
+
+        return takes(code, key);
+      }
+
+      if (!takes(code, key)) {
         return false;
       }
 
-      const button = BUTTON_KEYS.get(code);
+      const button = buttonOf.get(code);
+      const typed = typedKey(code, key);
 
-      if (button !== undefined) {
+      if (button !== undefined && !(purpose === 'type' && LETTER.test(typed))) {
         pushDown(button);
       }
 
@@ -98,13 +167,27 @@ export function keyboard(): Keyboard {
 
       // Control also starts browser shortcuts, so it is a key press only once let go on its own.
       if (!CONTROL_KEYS.has(code)) {
-        pressed.push(typedKey(code, key));
+        pressed.push({ key: typed, button });
       }
 
       return true;
     },
 
-    takes: isGameKey,
+    takes,
+
+    plays(code: string): boolean {
+      return buttonOf.has(code);
+    },
+
+    playsWithControl(code: string): boolean {
+      const button = buttonOf.get(code);
+
+      return (
+        button !== undefined &&
+        button !== 'attack' &&
+        [...CONTROL_KEYS].some((control) => buttonOf.has(control))
+      );
+    },
 
     release(code: string): boolean {
       checkCode(code);
@@ -114,7 +197,7 @@ export function keyboard(): Keyboard {
       }
 
       // All attack keys operate the same button. Either release clears it.
-      const button = BUTTON_KEYS.get(code);
+      const button = buttonOf.get(code);
 
       if (button !== undefined) {
         buttons.delete(button);
@@ -122,17 +205,13 @@ export function keyboard(): Keyboard {
 
       // A shortcut or lost focus releases everything first, so it never gets here.
       if (CONTROL_KEYS.has(code)) {
-        pressed.push(code);
+        pressed.push({ key: code, button });
       }
 
       return true;
     },
 
-    releaseAll(): void {
-      keysDown.clear();
-      buttons.clear();
-      tap = undefined;
-    },
+    releaseAll,
 
     heldButtons(): ReadonlySet<Button> {
       return new Set(buttons);
@@ -158,18 +237,24 @@ export function keyboard(): Keyboard {
     },
 
     nextKey(): string | undefined {
+      return pressed.shift()?.key;
+    },
+
+    nextPress(): KeyPress | undefined {
       return pressed.shift();
     },
   };
 }
 
-/** Whether the game takes a key: one of its named keys, or one that types a character (not on the number pad). */
-function isGameKey(code: string, key: string): boolean {
-  return NAMED_KEYS.has(code) || (key.length === 1 && !code.startsWith('Numpad'));
-}
-
-/** What a key is to the game: the character it types, a letter as a capital, else its name. */
+/**
+ * What a key is to the game: the character it types, a letter as a capital, else its name. The number
+ * pad types nothing: its keys are buttons, and change their characters with Num Lock.
+ */
 function typedKey(code: string, key: string): string {
+  if (code.startsWith(NUMBER_PAD)) {
+    return code;
+  }
+
   const character = NAMED_CHARACTERS.get(key) ?? key;
 
   if (character.length !== 1) {

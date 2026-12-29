@@ -74,6 +74,12 @@ Hold an arrow and hit attack. **Forward** and **up** change from street to stree
 
 On a Mac, use **Enter** to attack: **Ctrl** with an arrow switches desktops.
 
+<img src="docs/media/controls.png" width="420" align="right" alt="The Controls page: the keys are teeth in the brawler's open mouth, and the bulldog is the dentist">
+
+Rather use other fingers? **Controls** on the menu has the number pad, **IJKLM**, **WASDX**, **IJKL** with **Ctrl** and **WASD** with **Space**, or pull any tooth and put in a key of your own. The gold one hits. [All the keys](docs/gameplay/units/player.md#choosing-your-keys).
+
+<br clear="right">
+
 ## Fourteen bad streets
 
 ![The fourteen streets, one after another](docs/streets.webp)

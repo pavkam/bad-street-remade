@@ -46,7 +46,7 @@ test('initials entered on the last life stay in the rankings while the next game
 });
 
 /** The name a top score gets when `type` works the keys on each turn of the entry. */
-async function nameAfter(type) {
+async function nameAfter(type, keys) {
   let turn = 0;
   const host = testHost({
     onBoundary(name, game) {
@@ -56,6 +56,10 @@ async function nameAfter(type) {
     },
   });
   const game = createGame({ ...STAND_IN_DISPLAY, ...host });
+
+  if (keys) {
+    game.keyboard.keys = keys;
+  }
 
   game.startSession(game.newGame());
   await game.highScores.show(500_000);
@@ -113,4 +117,28 @@ test('Enter after a moment of peace still declines to give a name', async () => 
 
   assert.equal(name, '?  ');
   assert.equal(turn, peace);
+});
+
+test('the keys of the fight sign the table as letters, but not while the fight still echoes', async () => {
+  const keys = {
+    up: ['KeyI'],
+    down: ['KeyA'],
+    left: ['KeyJ'],
+    right: ['KeyL'],
+    attack: ['KeyM'],
+  };
+  const echo = 20;
+  const quiet = 40;
+  const { name } = await nameAfter((turn, keyboard) => {
+    if (turn <= echo) {
+      keyboard[turn % 2 ? 'press' : 'release']('KeyM', 'm');
+    } else if (turn > quiet) {
+      // M is the attack here. It must neither be lost nor save the name after one letter.
+      const letter = 'MAX'[turn - quiet - 1];
+
+      tap(keyboard, letter ? `Key${letter}` : 'Enter', letter ?? 'Enter');
+    }
+  }, keys);
+
+  assert.equal(name, 'MAX');
 });

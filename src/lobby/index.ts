@@ -1,4 +1,4 @@
-import type { FlowStep, Session } from '../game/index.js';
+import type { FlowStep, PlayKeys, Session } from '../game/index.js';
 
 /** The painted and clickable Back button under the standings, in canvas percentages. */
 export const SCORE_BACK = { left: 3.75, top: 90, width: 40, height: 7.5 } as const;
@@ -38,6 +38,19 @@ export interface ScoreStore {
   /** Best first. */
   read(): readonly HighScore[];
   write(scores: readonly HighScore[]): void;
+}
+
+/** The keys a player chose: one of the game's sets by its name, or their own. */
+export interface SavedKeys {
+  readonly choice: string;
+  /** The player's own keys, also while they play with another set. */
+  readonly own?: PlayKeys | undefined;
+}
+
+/** Where the choice of keys stays between visits. */
+export interface KeyStore {
+  read(): SavedKeys | undefined;
+  write(saved: SavedKeys): void;
 }
 
 /** What came of sharing a score, when nothing but the game can say so. */

@@ -2,6 +2,7 @@ import type { AudioSink } from './audio/index.js';
 import { AUDIO_POLL_MS } from './audio/time.js';
 import { browserAudioSink } from './audio/browser-audio-sink.js';
 import { game } from './game/game.js';
+import { browserKeys } from './lobby/browser-keys.js';
 import { browserScores } from './lobby/browser-scores.js';
 import type { Game, GameArtwork, GameOptions, TimingProvider } from './game/index.js';
 import { validateGame } from './game/validation.js';
@@ -161,6 +162,8 @@ export function browserGame(
       families,
       chatterInteger: smallTalk,
       scoreStore: streets || streetOrder || nextStreetIndex || play ? undefined : browserScores,
+      // A page with a session of its own says which keys to press, so it starts with the arrows.
+      keyStore: play ? undefined : browserKeys,
     });
 
     if (godMode) {
@@ -523,8 +526,8 @@ export function browserGame(
     const { key, ctrlKey, metaKey } = event;
     const code = controlCode(event);
     const control = code === 'ControlLeft' || code === 'ControlRight';
-    // Control is an attack button, so it goes with the arrows. Any other key with it is a shortcut.
-    const shortcut = metaKey || (ctrlKey && !control && !code.startsWith('Arrow'));
+    // Control can be the attack, and then it goes with the directions. Any other key with it is a shortcut.
+    const shortcut = metaKey || (ctrlKey && !control && !active.keyboard.playsWithControl(code));
 
     // Browser shortcuts can consume the release of a key that was down already.
     if (shortcut) {
@@ -535,8 +538,13 @@ export function browserGame(
 
     const score = active.highScores.shareable;
 
-    // The standings name this key in the Share bubble. Anywhere else it is a letter like the others.
-    if (score !== undefined && (code === 'KeyS' || key.toLowerCase() === 's')) {
+    // The standings name this key in the Share bubble. Anywhere else it is a letter like the others, and
+    // a player who fights with it clicks the bubble.
+    if (
+      score !== undefined &&
+      !active.keyboard.plays(code) &&
+      (code === 'KeyS' || key.toLowerCase() === 's')
+    ) {
       event.preventDefault();
 
       if (!event.repeat) {

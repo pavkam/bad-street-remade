@@ -37,4 +37,4 @@ Your scores stay in the browser, so they are still on the table the next time yo
 
 ### Tell everyone
 
-Granny shouts **Share!** from the finished table. Click the bubble or press **S** to send your score with a link to the game. On a phone, and in browsers that have one, this opens the usual share sheet. Elsewhere it copies the message, and the bubble tells you to paste it. **High Scores** on either menu shares the best score you've made. The table a new game starts with isn't yours, so there's nothing to share before your first entry.
+Granny shouts **Share!** from the finished table. Click the bubble or press **S** (unless you [fight with that key](units/player.md#choosing-your-keys)) to send your score with a link to the game. On a phone, and in browsers that have one, this opens the usual share sheet. Elsewhere it copies the message, and the bubble tells you to paste it. **High Scores** on either menu shares the best score you've made. The table a new game starts with isn't yours, so there's nothing to share before your first entry.

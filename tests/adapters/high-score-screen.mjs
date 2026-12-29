@@ -34,12 +34,13 @@ export async function runHighScoreScreen(components, services, score) {
       pollKey: () => services.pollKey(),
       // One key of the name for each turn of the entry.
       keyboard: {
-        nextKey() {
+        plays: () => false,
+        nextPress() {
           const key = typing ? services.readNameKey() : undefined;
 
           typing = false;
 
-          return key;
+          return key === undefined ? undefined : { key };
         },
       },
     }),

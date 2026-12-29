@@ -23,9 +23,7 @@ for (const paused of [false, true]) {
 
       assert.deepEqual(card.actions, actions);
 
-      for (const key of ['\r', 'ControlLeft', 'ControlRight']) {
-        assert.equal(card.actionFor(key), action);
-      }
+      assert.equal(card.actionFor('\r'), action);
 
       for (const key of ['ArrowLeft', 'ArrowRight']) {
         const adjustable = ['stage', 'sound', 'music'].includes(action);
@@ -40,7 +38,7 @@ for (const paused of [false, true]) {
   });
 
   test(`the ${title} menu defaults to cancel on secondary pages`, () => {
-    for (const page of ['scores', 'controls', 'credits', 'confirm']) {
+    for (const page of ['scores', 'credits', 'confirm']) {
       const card = menu({ ...base, page, selected: 0 });
 
       assert.equal(card.actionFor('\r'), 'back');
@@ -138,7 +136,7 @@ test('only the title menu shows the keys and lets its cat lead to the source', (
     menu({ ...choices, paused: false, page: 'confirm' }),
   ]) {
     assert.equal(other.link(94, 92), undefined);
-    assert.ok(other.lines.every(({ text }) => text !== 'ARROWS' && text !== 'GITHUB'));
+    assert.ok(other.lines.every(({ text }) => text !== 'OK/HIT' && text !== 'GITHUB'));
   }
 });
 

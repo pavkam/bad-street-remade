@@ -682,7 +682,7 @@ export function game(options: GameOptions = {}): Game {
     },
   } satisfies Game;
 
-  const titles = lobby(instance);
+  const titles = lobby(instance, options.keyStore);
   const stagePlay = new StagePlay(instance, options.nextStreetIndex ?? nextStop);
   const scores = highScores(instance, options.scoreStore);
 

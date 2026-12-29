@@ -8,6 +8,8 @@ A blond, bare-chested bruiser with a lot of chin. See the [sprites](../../../ass
 
 ## Controls
 
+These are the keys of a new player. You can [choose others](#choosing-your-keys).
+
 | Key                    | In a fight                           | In a menu                              |
 | ---------------------- | ------------------------------------ | -------------------------------------- |
 | **Arrows**             | Walk, jump, crouch and aim an attack | Move the bar; change a setting         |
@@ -17,6 +19,27 @@ A blond, bare-chested bruiser with a lot of chin. See the [sprites](../../../ass
 | **Backspace**          |                                      | Go back, or erase an initial           |
 
 Click or tap a menu row to select it. Ctrl selects on release, so a browser shortcut does not pick a row, and other shortcuts with Ctrl or Command stay the browser's own. On macOS, Ctrl with an arrow switches desktops or opens Mission Control by default, so use Enter there or turn those shortcuts off. Holding a key does not repeat a menu choice.
+
+### Choosing your keys
+
+**Controls** on the main menu and the pause menu shows the keys as teeth in the brawler's open mouth. The gold one hits. **Left** and **Right** on the first row turn through the sets:
+
+| Set            | Jump, left, crouch, right                    | Attack                 |
+| -------------- | -------------------------------------------- | ---------------------- |
+| **Arrows**     | The arrows                                   | **Enter** or **Ctrl**  |
+| **Numpad**     | **8**, **4**, **2**, **6** on the number pad | **5**, in the middle   |
+| **IJKLM**      | **I**, **J**, **M**, **L**                   | **K**, in the middle   |
+| **WASDX**      | **W**, **A**, **X**, **D**                   | **S**, in the middle   |
+| **IJKL+Ctrl**  | **I**, **J**, **K**, **L**                   | **Ctrl** (either side) |
+| **WASD+Space** | **W**, **A**, **S**, **D**                   | **Space**              |
+
+To use a key of your own, choose the move, then press the key. **Esc** keeps the old one. The result is called **My keys** and stays beside the sets. A key that already has a move changes places with the one you replace. Ctrl and Shift count on either side.
+
+- The choice is used at once and stays in your browser, also after **Quit**.
+- Whatever you choose, **Enter** attacks as well, and the arrows, **Enter** and **Esc** work in every menu. Your own keys do there what they do in a fight.
+- **Esc**, **Tab**, **Backspace**, **Alt**, **Command** and the function keys cannot be a move. **Enter** can only be the attack. **Ctrl** does not go with **W**, **T** or **N**: together they close or open a tab, and no page can prevent it.
+- Keys go by their place on the keyboard and are named as on a QWERTY one.
+- While you sign the [high scores](../scoring.md#high-scores), letters are letters. If **S** is one of your keys, click Granny's bubble to share.
 
 ## Aiming
 

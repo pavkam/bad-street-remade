@@ -3,7 +3,7 @@ import type { Button } from '../units/player.js';
 import type { AudioSink } from '../audio/index.js';
 import type { synthesizer } from '../audio/synthesizer.js';
 import type { Font, Image, Renderer, Surface } from '../rendering/index.js';
-import type { HighScores, Lobby, ScoreStore } from '../lobby/index.js';
+import type { HighScores, KeyStore, Lobby, ScoreStore } from '../lobby/index.js';
 import type { Street } from '../streets/engine/index.js';
 import type { UnitFamily } from '../units/families.js';
 import type { RandomInteger, sharedValues } from '../utils.js';
@@ -27,14 +27,39 @@ export interface ScreenLine {
 
 export type { Button } from '../units/player.js';
 
+/**
+ * The physical keys (`KeyboardEvent.code`) that press each button. No key presses two. Enter attacks
+ * whatever the player chose, so that every screen has a way on.
+ */
+export type PlayKeys = Readonly<Record<Button, readonly string[]>>;
+
+/** A press in the queue: what the key types, and the button it is in a fight. */
+export interface KeyPress {
+  readonly key: string;
+  readonly button?: Button | undefined;
+}
+
+/**
+ * What the keys are for. While initials are being typed, a letter is a letter and presses no button.
+ * While the player picks a new key, every key is queued by its code and none does anything else.
+ */
+export type KeyboardPurpose = 'play' | 'type' | 'pick';
+
 /** Physical keys feed held buttons and an independent queue of typed presses. */
 export interface Keyboard {
+  /** The keys of the buttons. Changing them lets go of everything held. */
+  keys: PlayKeys;
+  purpose: KeyboardPurpose;
   /** Number of presses left in the queue. */
   readonly pendingCount: number;
   /** Accept a physical key and its character. False leaves the key to the page. */
   press(code: string, key?: string): boolean;
   /** Whether the game takes this key at all. */
   takes(code: string, key: string): boolean;
+  /** Whether this key is one of the buttons. */
+  plays(code: string): boolean;
+  /** Whether this key is a direction to be held with Control, which attacks. Then it is no shortcut. */
+  playsWithControl(code: string): boolean;
   /** Release a key and report whether its press was accepted. */
   release(code: string): boolean;
   /** Clear held buttons on focus loss while retaining queued presses. */
@@ -54,6 +79,8 @@ export interface Keyboard {
   endTurn(): void;
   /** Consume the oldest press, even if its key has been released. */
   nextKey(): string | undefined;
+  /** The same, with the button of the key. */
+  nextPress(): KeyPress | undefined;
 }
 
 /** Pictures for the opening, status panel, streets and units. */
@@ -119,6 +146,8 @@ export interface GameOptions {
   readonly chatterInteger?: RandomInteger | undefined;
   /** Keeps the player's high scores between games. Without it they last as long as the game. */
   readonly scoreStore?: ScoreStore | undefined;
+  /** Keeps the keys the player chose. Without it they last as long as the game. */
+  readonly keyStore?: KeyStore | undefined;
 }
 
 /** Monotonic time measured from the start of the run. */

@@ -1,4 +1,4 @@
-import type { Game, ScreenLine } from '../game/index.js';
+import type { Button, Game, KeyPress, ScreenLine } from '../game/index.js';
 import { SCREEN_COLORS } from '../rendering/color.js';
 import {
   requiredAt,
@@ -9,7 +9,9 @@ import {
 } from '../utils.js';
 import { nowMilliseconds, simulationSteps, STEP_MS } from '../timing.js';
 import { menu, type MenuPage } from './menu.js';
-import type { Lobby } from './index.js';
+import type { KeyStore, Lobby } from './index.js';
+import { keyChoice } from './key-choice.js';
+import type { Refusal } from './key-sets.js';
 
 /** Time from the first visible menu picture to the demo, in milliseconds. */
 export const DEMO_IDLE_MS = 9_000;
@@ -31,9 +33,25 @@ const CREDITS: readonly ScreenLine[] = [
   { x: 23, top: 95, align: 'centre', text: 'RUSSEL COMTE', color: white },
 ];
 
+/** What a button is in a menu. */
+const MENU_KEYS: Readonly<Record<Button, string>> = {
+  up: 'ArrowUp',
+  down: 'ArrowDown',
+  left: 'ArrowLeft',
+  right: 'ArrowRight',
+  attack: '\r',
+};
+
+/** The arrows work in every menu. The player's own keys do the same there as in a fight. */
+function menuKey({ key, button }: KeyPress): string {
+  return button === undefined || Object.values(MENU_KEYS).includes(key) ? key : MENU_KEYS[button];
+}
+
 /** Keep the menu's choices across sessions, including an interruption by the demo. */
-export function lobby(game: Game): Lobby {
+export function lobby(game: Game, keyStore?: KeyStore): Lobby {
   validateObject(game, 'game');
+
+  const keys = keyChoice(game.keyboard, keyStore);
 
   // The choice is a place in the menu's order of streets, not in the list of streets.
   let stage = 0;
@@ -50,7 +68,16 @@ export function lobby(game: Game): Lobby {
     let page: MenuPage = 'main';
     let selected = 0;
     let parent = 0;
+    let asking: Button | undefined;
+    let refusal: Refusal | undefined;
     const { audio, keyboard } = game;
+
+    /** Wait for the new key of a button, or for nothing any more. */
+    function ask(button?: Button): void {
+      asking = button;
+      refusal = undefined;
+      keyboard.purpose = button ? 'pick' : 'play';
+    }
 
     keyboard.releaseAll();
     game.pollKey();
@@ -70,6 +97,9 @@ export function lobby(game: Game): Lobby {
           godMode,
           page,
           selected,
+          keys: keys.current,
+          asking,
+          refusal,
         });
 
         visible = card;
@@ -96,13 +126,36 @@ export function lobby(game: Game): Lobby {
           const click = pointer;
 
           pointer = undefined;
-          const key = click ? undefined : keyboard.nextKey();
+          const press = click ? undefined : keyboard.nextPress();
 
-          if (!click && key === undefined) {
+          if (!click && press === undefined) {
             await game.waitFrame();
             visibleSince ??= nowMilliseconds(game.clock);
             continue;
           }
+
+          if (asking) {
+            // The pointer passing over another row does not take the question back. A click does.
+            if (click && !click.activate) {
+              continue;
+            }
+
+            if (press && press.key !== 'Escape') {
+              refusal = keys.change(asking, press.key);
+
+              if (refusal) {
+                break;
+              }
+            }
+
+            ask();
+
+            if (press) {
+              break;
+            }
+          }
+
+          const key = press && menuKey(press);
 
           if (click) {
             if (!click.activate && selected === click.row) {
@@ -154,6 +207,16 @@ export function lobby(game: Game): Lobby {
               break;
             }
 
+            case 'keys':
+              keys.turn(key === 'ArrowLeft' || click?.previous ? -1 : 1);
+              break;
+            case 'up':
+            case 'down':
+            case 'left':
+            case 'right':
+            case 'attack':
+              ask(action);
+              break;
             case 'sound':
               audio.toggleSound();
               break;
@@ -201,6 +264,7 @@ export function lobby(game: Game): Lobby {
       visible = undefined;
       pointer = undefined;
       game.highScores.closeTable();
+      ask();
       keyboard.releaseAll();
     }
   }

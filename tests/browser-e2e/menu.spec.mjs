@@ -42,7 +42,7 @@ test('the title and pause menus match the game in Node, including selection, set
   await press('Enter', 'ArrowDown', 'Enter');
   await see('music off', 96);
   await press('ArrowDown', 'Enter');
-  await see('controls', 156);
+  await see('controls', 45);
   await press('Escape', 'ArrowDown', 'Enter');
   await see('scores');
   await press('Escape', 'ArrowDown', 'Enter');
