@@ -97,6 +97,8 @@ function helpFor(
     switch (refusal) {
       case 'unusable':
         return ['NOT THAT ONE.', 'ANOTHER KEY?', hint];
+      case 'attack-only':
+        return ['ENTER AND CTRL', 'CAN ONLY HIT', hint];
       case 'browser':
         return ['CTRL+W, T OR N', "IS THE BROWSER'S", hint];
       case 'taken':
@@ -407,6 +409,13 @@ export function menu(choices: {
       }
     },
     hit(x, y) {
+      const tooth = page === 'controls' ? picture.buttonAt(x, y) : undefined;
+
+      // A tooth is the row of its key.
+      if (tooth) {
+        return { row: rows.findIndex(({ action }) => action === tooth), previous: false };
+      }
+
       const row = Math.floor((y - bar.top + (rowHeight - bar.height) / 2) / rowHeight);
 
       if (x < bar.left || x >= bar.left + bar.width || !rows[row]) {

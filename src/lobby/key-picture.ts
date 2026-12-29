@@ -14,16 +14,16 @@ import { keyNames } from './key-names.js';
 import type { KeySet } from './key-sets.js';
 
 // The keys are the brawler's teeth, three across and three down in his open mouth. The one that hits is gold.
-const TOOTH = { width: 12.5, height: 17 } as const;
+const TOOTH = { width: 12.5, height: 16 } as const;
 const COLUMNS = 3;
-const MOUTH = { middle: 73, top: 30 } as const;
+const MOUTH = { middle: 73, top: 29.5 } as const;
 const LETTER = { width: 6.25, height: 10 } as const;
 const WORD = { width: 3.75, height: 6 } as const;
 const ARROW = { width: 5.625, height: 9 } as const;
 /** How much of a tooth a word may cover. */
 const WORD_ROOM = 0.72;
 /** The words stand on the face of the tooth, above its middle. */
-const FACE_MIDDLE = 0.4;
+const FACE_MIDDLE = 0.44;
 
 const ARROWS: ReadonlyMap<string, { readonly picture: Image; readonly mirrored?: boolean }> =
   new Map([
@@ -92,7 +92,12 @@ function pictureOf({ button, places }: Tooth): Image {
 export function keyPicture(
   set: KeySet,
   missing?: Button,
-): { readonly lines: readonly ScreenLine[]; paint(screen: Surface): void } {
+): {
+  readonly lines: readonly ScreenLine[];
+  paint(screen: Surface): void;
+  /** The button of the tooth at a place in percentages of the screen. */
+  buttonAt(x: number, y: number): Button | undefined;
+} {
   const teeth = teethOf(set);
   const lines: ScreenLine[] = [];
 
@@ -119,6 +124,13 @@ export function keyPicture(
 
   return {
     lines,
+    buttonAt(x, y) {
+      const row = Math.floor((y - MOUTH.top) / TOOTH.height);
+
+      return teeth.find(
+        (each) => each.row === row && Math.abs(x - each.middle) < (each.places * TOOTH.width) / 2,
+      )?.button;
+    },
     paint(screen) {
       screen.draw(0, 0, mouth, { width: 100, height: 100 });
 

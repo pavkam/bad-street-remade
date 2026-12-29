@@ -98,6 +98,27 @@ test('Granny shares the best score with the key and with a click, and says so', 
   expect(await page.pageErrors()).toEqual([]);
 });
 
+test('S shares nothing when it is a key of the fight, and the bubble still does', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('bad-street-remade.keys', '{"choice":"wasdx"}'),
+  );
+  const canvas = await openWithScore(page, { sheet: false });
+
+  await showHighScores(page);
+  await page.clock.runFor(200);
+  await click(page, canvas, BUBBLE);
+  expect(await page.evaluate(() => globalThis.copied)).toHaveLength(1);
+  await page.keyboard.press('s');
+  await page.clock.runFor(200);
+  expect(await page.evaluate(() => globalThis.copied)).toHaveLength(1);
+  // It left the table instead, as any other key of the fight does.
+  await click(page, canvas, BUBBLE);
+  expect(await page.evaluate(() => globalThis.copied)).toHaveLength(1);
+  expect(await page.pageErrors()).toEqual([]);
+});
+
 test('a device with a share sheet gets the score, the words and the address', async ({ page }) => {
   const canvas = await openWithScore(page, { sheet: true });
 

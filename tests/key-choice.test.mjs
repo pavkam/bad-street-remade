@@ -98,12 +98,6 @@ test('a key that has a button changes places with the one it replaces', () => {
     ...keys,
     attack: ['ShiftLeft', 'ShiftRight'],
   });
-  // The arrows attack with Enter or Ctrl. A direction that takes Ctrl leaves Enter.
-  assert.deepEqual(withKey(setOf('arrows').keys, 'up', 'ControlRight'), {
-    ...setOf('arrows').keys,
-    up: ['ControlLeft', 'ControlRight'],
-    attack: ['Enter'],
-  });
 });
 
 test('no key can leave the player stuck or close the tab', () => {
@@ -113,9 +107,11 @@ test('no key can leave the player stuck or close the tab', () => {
     assert.equal(withKey(keys, 'attack', code), 'unusable', code);
   }
 
-  // Enter answers the menus.
-  assert.equal(withKey(keys, 'up', 'Enter'), 'unusable');
-  assert.equal(withKey({ ...keys, attack: ['Enter'] }, 'attack', 'KeyW'), 'taken');
+  // Enter answers the menus, and a blow with Ctrl held for a direction would be a browser's shortcut.
+  assert.equal(withKey(keys, 'up', 'Enter'), 'attack-only');
+  assert.equal(withKey(keys, 'left', 'ControlRight'), 'attack-only');
+  assert.equal(withKey(setOf('arrows').keys, 'attack', 'ArrowUp'), 'taken');
+  assert.equal(withKey(setOf('ijkl-ctrl').keys, 'attack', 'KeyI'), 'taken');
   // Ctrl and W together close a tab.
   assert.equal(withKey(keys, 'attack', 'ControlLeft'), 'browser');
   assert.equal(withKey(setOf('ijkl-ctrl').keys, 'up', 'KeyT'), 'browser');
@@ -188,6 +184,53 @@ test('Escape takes the question back and leaves the key', async () => {
   assert.equal(store.saved, undefined);
 });
 
+test('a key pressed right after Enter is the new key', async () => {
+  let turn = 0;
+  const host = testHost({
+    onBoundary(name, { keyboard, stop }) {
+      if (name !== 'frame.after') {
+        return;
+      }
+
+      if (++turn > 3) {
+        stop();
+      } else if (turn === 1) {
+        // All of it within one turn, before the page can ask.
+        for (const code of [...TO_CONTROLS.map(([, key]) => key), 'ArrowDown', 'Enter']) {
+          keyboard.press(code);
+          keyboard.release(code);
+        }
+
+        keyboard.press('KeyE', 'e');
+        keyboard.release('KeyE');
+      }
+    },
+  });
+  const game = createGame({ ...STAND_IN_DISPLAY, ...host });
+
+  await game.run();
+  assert.deepEqual(game.keyboard.keys.up, ['KeyE']);
+});
+
+test('a tooth in the picture is the row of its key', () => {
+  for (const { id, keys, cross } of KEY_SETS) {
+    const { hit, actions } = menu({ ...CONTROLS, selected: 0, keys: setOf(id) });
+    const at = (x, y) => actions[hit(x, y)?.row];
+
+    assert.ok(keys);
+    assert.equal(at(73, 38), 'up', id);
+    assert.equal(at(61, 55), 'left', id);
+    assert.equal(at(85, 55), 'right', id);
+    assert.equal(at(73, 55), cross ? 'attack' : 'down', id);
+    assert.equal(at(cross ? 73 : 62, 72), cross ? 'down' : 'attack', id);
+    assert.equal(at(61, 38), undefined, 'beside the teeth is only the mouth');
+  }
+
+  const front = menu({ ...CONTROLS, page: 'main', selected: 0 });
+
+  assert.equal(front.hit(73, 38), undefined);
+});
+
 test('the pointer picks a row while a key is asked for, but only with a click', async () => {
   const place = { sets: [20, 21], jump: [20, 29], back: [20, 69] };
   const seen = [];
@@ -241,6 +284,7 @@ test('every line of the Controls page fits its column, whatever the keys', () =>
       ['down', 'unusable'],
       ['up', 'browser'],
       ['up', 'taken'],
+      ['up', 'attack-only'],
     ]) {
       const { lines } = menu({ ...CONTROLS, selected: 0, keys, asking, refusal });
       const column = lines.filter(({ x }) => x < 45);
@@ -330,6 +374,7 @@ test('the browser gives back only keys that the player could have chosen', (t) =
     { ...keys, up: ['Escape'] },
     { ...keys, up: ['KeyK'] },
     { ...keys, up: ['Enter'] },
+    { ...keys, up: ['ControlLeft'] },
     { ...keys, up: ['KeyW'], attack: ['ControlLeft'] },
     { up: ['KeyI'] },
   ]) {

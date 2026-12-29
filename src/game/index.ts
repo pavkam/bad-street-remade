@@ -33,15 +33,17 @@ export type { Button } from '../units/player.js';
  */
 export type PlayKeys = Readonly<Record<Button, readonly string[]>>;
 
-/** A press in the queue: what the key types, and the button it is in a fight. */
+/** A press in the queue: what the key types, its place on the keyboard and the button it is in a fight. */
 export interface KeyPress {
   readonly key: string;
+  readonly code: string;
   readonly button?: Button | undefined;
 }
 
 /**
  * What the keys are for. While initials are being typed, a letter is a letter and presses no button.
- * While the player picks a new key, every key is queued by its code and none does anything else.
+ * While the player picks a new key, every key is queued, also one the game never takes, and none
+ * presses a button.
  */
 export type KeyboardPurpose = 'play' | 'type' | 'pick';
 

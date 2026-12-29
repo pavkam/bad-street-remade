@@ -64,7 +64,7 @@ async function nameAfter(type, keys) {
   game.startSession(game.newGame());
   await game.highScores.show(500_000);
 
-  return { name: game.highScores.leader.name, turn };
+  return { name: game.highScores.leader.name, turn, purpose: game.keyboard.purpose };
 }
 
 function tap(keyboard, code, key) {
@@ -129,7 +129,7 @@ test('the keys of the fight sign the table as letters, but not while the fight s
   };
   const echo = 20;
   const quiet = 40;
-  const { name } = await nameAfter((turn, keyboard) => {
+  const { name, purpose } = await nameAfter((turn, keyboard) => {
     if (turn <= echo) {
       keyboard[turn % 2 ? 'press' : 'release']('KeyM', 'm');
     } else if (turn > quiet) {
@@ -141,4 +141,5 @@ test('the keys of the fight sign the table as letters, but not while the fight s
   }, keys);
 
   assert.equal(name, 'MAX');
+  assert.equal(purpose, 'play', 'the letters are keys of the fight again');
 });

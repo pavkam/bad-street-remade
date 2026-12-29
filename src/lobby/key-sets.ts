@@ -59,8 +59,14 @@ export const BUTTONS: readonly Button[] = ['up', 'down', 'left', 'right', 'attac
 // With Ctrl these close the tab or open another, and no page can stop a browser from doing it.
 const BROWSER_LETTERS = ['KeyW', 'KeyT', 'KeyN'];
 
-/** Why a key cannot be a button: nobody can play with it, the browser wants it with Ctrl, or it is needed where it is. */
-export type Refusal = 'unusable' | 'browser' | 'taken';
+// Enter answers the menus, and whatever is pressed while Ctrl is held is a shortcut to the browser.
+const ATTACK_ONLY = ['Enter', ...CTRL];
+
+/**
+ * Why a key cannot be a button: nobody can play with it, it can only attack, the browser wants it with
+ * Ctrl, or it is needed where it is.
+ */
+export type Refusal = 'unusable' | 'attack-only' | 'browser' | 'taken';
 
 /** The letter that must not meet Ctrl in one set of keys, if one does. */
 export function browserLetter(keys: PlayKeys): string | undefined {
@@ -79,8 +85,9 @@ export function playable(keys: PlayKeys): boolean {
     BUTTONS.every((button) => keys[button].length > 0) &&
     codes.every((code) => keyName(code) !== undefined) &&
     new Set(codes).size === codes.length &&
-    // Enter answers the menus, so it can only be the attack.
-    BUTTONS.every((button) => button === 'attack' || !keys[button].includes('Enter')) &&
+    BUTTONS.every(
+      (button) => button === 'attack' || !keys[button].some((code) => ATTACK_ONLY.includes(code)),
+    ) &&
     browserLetter(keys) === undefined
   );
 }
@@ -90,8 +97,12 @@ export function playable(keys: PlayKeys): boolean {
  * on either side of the keyboard.
  */
 export function withKey(keys: PlayKeys, button: Button, code: string): PlayKeys | Refusal {
-  if (keyName(code) === undefined || (code === 'Enter' && button !== 'attack')) {
+  if (keyName(code) === undefined) {
     return 'unusable';
+  }
+
+  if (button !== 'attack' && ATTACK_ONLY.includes(code)) {
+    return 'attack-only';
   }
 
   const codes = [CTRL, SHIFT].find((sides) => sides.includes(code)) ?? [code];
@@ -101,7 +112,8 @@ export function withKey(keys: PlayKeys, button: Button, code: string): PlayKeys 
     if (other !== button && keys[other].some((key) => codes.includes(key))) {
       const left = keys[other].filter((key) => !codes.includes(key));
 
-      next[other] = left.length > 0 ? left : keys[button].filter((key) => key !== 'Enter');
+      next[other] =
+        left.length > 0 ? left : keys[button].filter((key) => !ATTACK_ONLY.includes(key));
     }
   }
 
@@ -109,6 +121,6 @@ export function withKey(keys: PlayKeys, button: Button, code: string): PlayKeys 
     return 'browser';
   }
 
-  // The attack was Enter alone, which cannot take the place of a direction.
+  // The attack was Enter or Ctrl, which cannot take the place of a direction.
   return playable(next) ? next : 'taken';
 }

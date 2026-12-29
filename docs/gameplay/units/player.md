@@ -33,11 +33,11 @@ Click or tap a menu row to select it. Ctrl selects on release, so a browser shor
 | **IJKL+Ctrl**  | **I**, **J**, **K**, **L**                   | **Ctrl** (either side) |
 | **WASD+Space** | **W**, **A**, **S**, **D**                   | **Space**              |
 
-To use a key of your own, choose the move, then press the key. **Esc** keeps the old one. The result is called **My keys** and stays beside the sets. A key that already has a move changes places with the one you replace. Ctrl and Shift count on either side.
+To use a key of your own, choose the move or click its tooth, then press the key. **Esc** keeps the old one. The result is called **My keys** and stays beside the sets. A key that already has a move changes places with the one you replace. Ctrl and Shift count on either side.
 
 - The choice is used at once and stays in your browser, also after **Quit**.
 - Whatever you choose, **Enter** attacks as well, and the arrows, **Enter** and **Esc** work in every menu. Your own keys do there what they do in a fight.
-- **Esc**, **Tab**, **Backspace**, **Alt**, **Command** and the function keys cannot be a move. **Enter** can only be the attack. **Ctrl** does not go with **W**, **T** or **N**: together they close or open a tab, and no page can prevent it.
+- **Esc**, **Tab**, **Backspace**, **Alt**, **Command** and the function keys cannot be a move. **Enter** and **Ctrl** can only be the attack. **Ctrl** does not go with **W**, **T** or **N**: together they close or open a tab, and no page can prevent it.
 - Keys go by their place on the keyboard and are named as on a QWERTY one.
 - While you sign the [high scores](../scoring.md#high-scores), letters are letters. If **S** is one of your keys, click Granny's bubble to share.
 

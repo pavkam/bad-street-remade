@@ -131,6 +131,11 @@ export function keyboard(): Keyboard {
     },
 
     set purpose(next) {
+      // A key held from before must not be picked when it is let go.
+      if (next === 'pick') {
+        releaseAll();
+      }
+
       purpose = next;
     },
 
@@ -145,21 +150,18 @@ export function keyboard(): Keyboard {
         throw new TypeError('Key must be a string');
       }
 
+      const taken = takes(code, key);
+
       // A key that cannot be picked is queued too, so that the menu can say so.
-      if (purpose === 'pick') {
-        pressed.push({ key: code });
-
-        return takes(code, key);
-      }
-
-      if (!takes(code, key)) {
+      if (!taken && purpose !== 'pick') {
         return false;
       }
 
       const button = buttonOf.get(code);
       const typed = typedKey(code, key);
+      const spells = purpose === 'type' && LETTER.test(typed);
 
-      if (button !== undefined && !(purpose === 'type' && LETTER.test(typed))) {
+      if (button !== undefined && purpose !== 'pick' && !spells) {
         pushDown(button);
       }
 
@@ -167,10 +169,10 @@ export function keyboard(): Keyboard {
 
       // Control also starts browser shortcuts, so it is a key press only once let go on its own.
       if (!CONTROL_KEYS.has(code)) {
-        pressed.push({ key: typed, button });
+        pressed.push({ key: typed, code, button });
       }
 
-      return true;
+      return taken;
     },
 
     takes,
@@ -205,7 +207,7 @@ export function keyboard(): Keyboard {
 
       // A shortcut or lost focus releases everything first, so it never gets here.
       if (CONTROL_KEYS.has(code)) {
-        pressed.push({ key: code, button });
+        pressed.push({ key: code, code, button });
       }
 
       return true;

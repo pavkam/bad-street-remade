@@ -140,8 +140,8 @@ export function lobby(game: Game, keyStore?: KeyStore): Lobby {
               continue;
             }
 
-            if (press && press.key !== 'Escape') {
-              refusal = keys.change(asking, press.key);
+            if (press && press.code !== 'Escape') {
+              refusal = keys.change(asking, press.code);
 
               if (refusal) {
                 break;

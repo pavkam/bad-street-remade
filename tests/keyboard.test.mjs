@@ -159,7 +159,7 @@ test('the number pad plays with and without Num Lock, and types no digit', () =>
   for (const key of ['4', 'ArrowLeft']) {
     assert.equal(keyboard.press('Numpad4', key), true);
     assert.deepEqual([...keyboard.heldButtons()], ['left']);
-    assert.deepEqual(keyboard.nextPress(), { key: 'Numpad4', button: 'left' });
+    assert.deepEqual(keyboard.nextPress(), { key: 'Numpad4', code: 'Numpad4', button: 'left' });
     keyboard.release('Numpad4');
   }
 
@@ -185,28 +185,41 @@ test('letters press no button while initials are typed', () => {
   keyboard.purpose = 'type';
   keyboard.press('KeyM', 'm');
   assert.equal(keyboard.heldButtons().size, 0);
-  assert.deepEqual(keyboard.nextPress(), { key: 'M', button: 'attack' });
+  assert.deepEqual(keyboard.nextPress(), { key: 'M', code: 'KeyM', button: 'attack' });
   keyboard.release('KeyM');
   keyboard.purpose = 'play';
   keyboard.press('KeyM', 'm');
   assert.deepEqual([...keyboard.heldButtons()], ['attack']);
 });
 
-test('a key that is picked is queued by its place, does nothing else and is not let go twice', () => {
+test('a key that is picked is queued with its place and presses no button', () => {
   const keyboard = createKeyboard();
 
+  keyboard.press('ControlLeft', 'Control');
   keyboard.purpose = 'pick';
+  assert.equal(keyboard.release('ControlLeft'), false, 'it was held from before');
+  assert.equal(keyboard.pendingCount, 0);
+
+  // Ctrl may start a shortcut, so it is picked when it is let go on its own.
+  keyboard.press('ControlLeft', 'Control');
+  keyboard.releaseAll();
+  keyboard.release('ControlLeft');
+  assert.equal(keyboard.pendingCount, 0);
+  keyboard.press('ControlLeft', 'Control');
+  assert.equal(keyboard.pendingCount, 0);
+  keyboard.release('ControlLeft');
+  assert.equal(keyboard.nextPress().code, 'ControlLeft');
 
   for (const [code, key, taken] of [
-    ['ControlLeft', 'Control', true],
+    ['ArrowUp', 'ArrowUp', true],
     ['ShiftLeft', 'Shift', true],
     ['Numpad4', '4', true],
     ['F5', 'F5', false],
   ]) {
     assert.equal(keyboard.press(code, key), taken, code);
     assert.equal(keyboard.heldButtons().size, 0);
-    assert.equal(keyboard.nextKey(), code);
-    assert.equal(keyboard.release(code), false);
+    assert.equal(keyboard.nextPress().code, code);
+    keyboard.release(code);
     assert.equal(keyboard.pendingCount, 0);
   }
 });
